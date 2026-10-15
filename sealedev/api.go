@@ -35,9 +35,10 @@ type priceSnapshot struct {
 	Buylist map[string]map[string]float64
 }
 
-const (
-	banAPIURL = "https://www.mtgban.com/api/v2/all%s.json?sig=%s"
+// banAPIURL is where loadPrices reads the snapshot; a var so a test can serve it.
+var banAPIURL = "https://www.mtgban.com/api/v2/all%s.json?sig=%s"
 
+const (
 	// tcgItemLowStore is TCGplayer's lowest listing per sku, its item price
 	// without the shipping.
 	tcgItemLowStore = "TCGItemLow"
@@ -146,6 +147,17 @@ func setPrice(b *matcher.Backend, side map[string]map[string]float64, uuid, stor
 		side[uuid] = map[string]float64{}
 	}
 	side[uuid][store] = price
+}
+
+// sypDirectPrice is what a SYP sale of the card goes for on Direct today,
+// or, when Direct does not list it, the site's trailing average of its
+// recorded Direct prices (the TCGDirectHist store), which the site serves
+// only for SYP cards.
+func sypDirectPrice(b *matcher.Backend, r *priceSnapshot, uuid string) float64 {
+	if direct := r.getRetail(b, uuid, "TCGDirect"); direct > 0 {
+		return direct
+	}
+	return r.getRetail(b, uuid, "TCGDirectHist")
 }
 
 func getCT0fees(price float64) float64 {
@@ -267,8 +279,7 @@ func (r *priceSnapshot) adjust(b *matcher.Backend, mkm *mkmCalibration, uuid str
 	}
 
 	// Create a custom price
-	direct := r.getRetail(b, uuid, "TCGDirect")
-	directSyp := tcgplayer.DirectSYPPriceAfterFees(direct)
+	directSyp := tcgplayer.DirectSYPPriceAfterFees(sypDirectPrice(b, r, uuid))
 	r.setBuylist(b, uuid, "TCGDirectSYPNet", directSyp)
 
 	// CardTrader Zero: subtract its flat fee.
