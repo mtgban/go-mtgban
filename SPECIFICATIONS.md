@@ -1976,11 +1976,11 @@ cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames,
 vegassingles, cardrush and games401's retail count failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
 hareruya, strikezone, mtgseattle, gamenerdz's singles, games401's buylist,
-toamagic and secretdeskorrigans log and publish what they read, and those
-bantool runs, `Index` apart, close with how much they lost ("Lost 3 of 120
-expansions"); cardmarket's `Market` aborts after a run of consecutive failed
-requests. No scraper recovers a panic: a nil dereference fails the run, and
-the last dump stands.
+bazaarofmagic's singles, toamagic and secretdeskorrigans log and publish what
+they read, and those bantool runs, `Index` apart, close with how much they
+lost ("Lost 3 of 120 expansions"); cardmarket's `Market` aborts after a run of
+consecutive failed requests. No scraper recovers a panic: a nil dereference
+fails the run, and the last dump stands.
 
 **The preprocess → `b.Match()` contract** (per listing): free text goes
 through `b.Match()`; an outside id through the `MatchID` family
@@ -2072,6 +2072,8 @@ one request a second, since it refuses a faster client for a minute,
 `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
 Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
+`bazaarofmagic` (EUR, Dutch, Magic, `CreditMultiplier 1.3`, every set walked
+under the 2,880 rows each listing stops at),
 `bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh and Palworld,
 by the store's own id first, then by name),
 `strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no
