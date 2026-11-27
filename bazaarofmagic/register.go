@@ -9,6 +9,17 @@ import (
 )
 
 func init() {
+	mtgban.Register("bazaarofmagic", []matcher.Game{matcher.GameMagic},
+		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
+			scraper := NewScraper(b)
+			scraper.logCallback = opts.LogCallback
+			// The site rate limits, so a caller may only lower the
+			// concurrency, never raise it.
+			if opts.MaxConcurrency != 0 && opts.MaxConcurrency < scraper.maxConcurrency {
+				scraper.maxConcurrency = opts.MaxConcurrency
+			}
+			return scraper, nil
+		})
 	mtgban.Register("bazaarofmagic_sealed", slices.Sorted(maps.Keys(sealedCategories)),
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 			scraper, err := NewScraperSealed(b)
