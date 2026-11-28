@@ -160,3 +160,26 @@ func TestMatchSealedCatalogPageCountFails(t *testing.T) {
 		t.Errorf("made %d requests, want the page count alone", served.Load())
 	}
 }
+
+// TestLoadLostPage pins Load refusing a short walk, as the export does,
+// rather than publishing the pages that answered.
+func TestLoadLostPage(t *testing.T) {
+	for _, tc := range []struct {
+		failing map[string]int
+		lost    bool
+	}{
+		{nil, false},
+		{map[string]int{"2": http.StatusInternalServerError}, true},
+		{map[string]int{"1": http.StatusForbidden}, true},
+	} {
+		mm, err := newSealedMatcher(sealedMatchBackend(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		mm.client = &http.Client{Transport: walkTransport{failing: tc.failing}}
+		err = mm.Load(context.Background())
+		if (err != nil) != tc.lost {
+			t.Errorf("failing %v: Load() = %v, want an error %v", tc.failing, err, tc.lost)
+		}
+	}
+}
