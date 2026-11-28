@@ -344,24 +344,9 @@ func (csi *Sealed) markPriced(pid string, via mtgban.SealedVia) {
 func (csi *Sealed) Load(ctx context.Context) error {
 	csi.priced = nil
 	err := csi.load(ctx)
-	byID, bridged, named := pricedByVia(csi.priced)
+	byID, bridged, named := mtgban.CountSealedVia(csi.priced)
 	csi.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)
 	return err
-}
-
-// pricedByVia counts the products of a run by how each was placed.
-func pricedByVia(priced map[string]mtgban.SealedVia) (byID, bridged, named int) {
-	for _, via := range priced {
-		switch via {
-		case mtgban.SealedByID:
-			byID++
-		case mtgban.SealedByBridge:
-			bridged++
-		case mtgban.SealedByName:
-			named++
-		}
-	}
-	return byID, bridged, named
 }
 
 // load is the work Load does before that line.

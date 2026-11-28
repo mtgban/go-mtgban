@@ -288,20 +288,13 @@ func pricedProducts(inventory mtgban.InventoryRecord, placed sealedPlacement) (b
 			priced[entry.OriginalID] = true
 		}
 	}
+	via := map[int]mtgban.SealedVia{}
 	for id := range placed.productMap {
-		if !priced[strconv.Itoa(id)] {
-			continue
-		}
-		switch placed.matches[id].Via {
-		case mtgban.SealedByID:
-			byID++
-		case mtgban.SealedByBridge:
-			bridged++
-		case mtgban.SealedByName:
-			named++
+		if priced[strconv.Itoa(id)] {
+			via[id] = placed.matches[id].Via
 		}
 	}
-	return byID, bridged, named
+	return mtgban.CountSealedVia(via)
 }
 
 // nameFallback reports whether what the datastore has no Cardmarket id for
