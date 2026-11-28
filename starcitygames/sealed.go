@@ -69,21 +69,6 @@ func (scg *Sealed) markPriced(sku string, via mtgban.SealedVia) {
 	scg.priced[sku] = via
 }
 
-// pricedByVia counts the products of a run by how each was placed.
-func pricedByVia(priced map[string]mtgban.SealedVia) (byID, bridged, named int) {
-	for _, via := range priced {
-		switch via {
-		case mtgban.SealedByID:
-			byID++
-		case mtgban.SealedByBridge:
-			bridged++
-		case mtgban.SealedByName:
-			named++
-		}
-	}
-	return byID, bridged, named
-}
-
 // NewScraperSealed returns a sealed scraper for one game, using the given API
 // key.
 func NewScraperSealed(b *matcher.Backend, apiKey string) (*Sealed, error) {
@@ -449,7 +434,7 @@ func (scg *Sealed) Load(ctx context.Context) error {
 		scg.printf("Dropped %d products: %s", scg.dropped[reason], reason)
 	}
 	scg.printf("Priced %d sealed products", scg.pricedProducts())
-	byID, bridged, named := pricedByVia(scg.priced)
+	byID, bridged, named := mtgban.CountSealedVia(scg.priced)
 	scg.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)
 
 	now := time.Now()

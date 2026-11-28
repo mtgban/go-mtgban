@@ -629,27 +629,12 @@ func (mm *Miniaturemarket) Load(ctx context.Context) error {
 	for _, reason := range slices.Sorted(maps.Keys(dropped)) {
 		mm.printf("Dropped %d listings: %s", dropped[reason], reason)
 	}
-	byID, bridged, named := pricedByVia(pricedVia)
+	byID, bridged, named := mtgban.CountSealedVia(pricedVia)
 	mm.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)
 
 	mm.inventoryDate = time.Now()
 
 	return nil
-}
-
-// pricedByVia counts the products of a run by how each was placed.
-func pricedByVia(priced map[string]mtgban.SealedVia) (byID, bridged, named int) {
-	for _, via := range priced {
-		switch via {
-		case mtgban.SealedByID:
-			byID++
-		case mtgban.SealedByBridge:
-			bridged++
-		case mtgban.SealedByName:
-			named++
-		}
-	}
-	return byID, bridged, named
 }
 
 // newSealedMatcher builds the scraper the export matches through, refusing

@@ -50,3 +50,19 @@ type SealedMatch struct {
 	// Reason says why, set for SealedSkipped and SealedRefused.
 	Reason string
 }
+
+// CountSealedVia counts the priced products of a run, keyed by the store's
+// id, by how each was placed; skipped and refused ones count nowhere.
+func CountSealedVia[K comparable](priced map[K]SealedVia) (byID, bridged, named int) {
+	for _, via := range priced {
+		switch via {
+		case SealedByID:
+			byID++
+		case SealedByBridge:
+			bridged++
+		case SealedByName:
+			named++
+		}
+	}
+	return byID, bridged, named
+}

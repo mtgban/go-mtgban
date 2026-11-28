@@ -606,24 +606,17 @@ func pricedBlueprints(inventory mtgban.InventoryRecord, placed sealedPlacement) 
 			priced[entry.OriginalID] = true
 		}
 	}
+	via := map[int]mtgban.SealedVia{}
 	for id := range placed.productMap {
 		if !priced[strconv.Itoa(id)] {
 			continue
 		}
-		via := mtgban.SealedByID
+		via[id] = mtgban.SealedByID
 		if match, found := placed.matches[id]; found {
-			via = match.Via
-		}
-		switch via {
-		case mtgban.SealedByID:
-			byID++
-		case mtgban.SealedByBridge:
-			bridged++
-		case mtgban.SealedByName:
-			named++
+			via[id] = match.Via
 		}
 	}
-	return byID, bridged, named
+	return mtgban.CountSealedVia(via)
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
