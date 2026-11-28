@@ -96,7 +96,8 @@ func TestProfitabilityQuantityDoesNotLiftAThinSpread(t *testing.T) {
 	if stack >= single {
 		t.Errorf("11 copies at +$1.01 score %v, want under one copy at +$0.58 (%v)", stack, single)
 	}
-	if more := Profitability(6.99, 8.00, 12, 0); more <= stack {
+	more := Profitability(6.99, 8.00, 12, 0)
+	if more <= stack {
 		t.Errorf("12 copies score %v, want over 11 copies (%v)", more, stack)
 	}
 }
