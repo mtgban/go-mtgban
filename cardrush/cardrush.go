@@ -122,6 +122,7 @@ func walk[T any](ctx context.Context, cr *CardRush, get func(context.Context, in
 		return nil, 0, err
 	}
 	var pages []int
+	var read int
 	for page := 2; page <= lastPage; page++ {
 		pages = append(pages, page)
 	}
@@ -136,9 +137,18 @@ func walk[T any](ctx context.Context, cr *CardRush, get func(context.Context, in
 		},
 		func(page []T) {
 			items = append(items, page...)
+			read++
 		},
 		cr.printf)
-	return items, lastPage, ctx.Err()
+	err = ctx.Err()
+	if err != nil {
+		return nil, 0, err
+	}
+	// A short walk would replace a full inventory with part of it.
+	if read < len(pages) {
+		return nil, 0, fmt.Errorf("read %d of %d pages", read+1, lastPage)
+	}
+	return items, lastPage, nil
 }
 
 func (cr *CardRush) loadStore(ctx context.Context, rate float64) error {
