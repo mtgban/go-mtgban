@@ -207,11 +207,12 @@ func slabGrade(description string) (grader string, score float64) {
 	}
 
 	// Only the named grader's score counts: another one is the slab it
-	// compares itself to, "GRAAD, PSA 10 equivalent", or a lower case "tag".
+	// compares itself to, "GRAAD, PSA 10 equivalent". TAG is only TAG in
+	// upper case, as reSlabGrader reads it: "price tag 5" is a word.
 	var value string
 	for _, match := range reSlab.FindAllStringSubmatch(description, -1) {
 		scored := slabGrader(match[1])
-		if grader != "" && scored != grader {
+		if grader != "" && scored != grader || scored == "TAG" && match[1] != "TAG" {
 			continue
 		}
 		grader, value = scored, match[2]
@@ -222,8 +223,9 @@ func slabGrade(description string) (grader string, score float64) {
 		if match == nil {
 			return grader, 0
 		}
-		scored := slabGrader(cmp.Or(match[2], match[3], match[5]))
-		if grader != "" && scored != grader {
+		named := cmp.Or(match[2], match[3], match[5])
+		scored := slabGrader(named)
+		if grader != "" && scored != grader || scored == "TAG" && named != "TAG" {
 			return grader, 0
 		}
 		grader, value = scored, cmp.Or(match[1], match[4])
