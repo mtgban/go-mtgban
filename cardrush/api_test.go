@@ -2,6 +2,8 @@ package cardrush
 
 import (
 	"bytes"
+	"context"
+	"errors"
 	"os"
 	"testing"
 )
@@ -76,5 +78,28 @@ func TestEnglishName(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("englishName(%q) = %q, want %q", tc.in, got, tc.want)
 		}
+	}
+}
+
+// TestWalkLostPage pins that a page lost after its retries fails the walk,
+// rather than publishing the pages that did arrive.
+func TestWalkLostPage(t *testing.T) {
+	cr := &CardRush{maxConcurrency: 2}
+	get := func(lost int) func(context.Context, int) ([]int, int, error) {
+		return func(_ context.Context, page int) ([]int, int, error) {
+			if page == lost {
+				return nil, 0, errors.New("503")
+			}
+			return []int{page}, 4, nil
+		}
+	}
+
+	items, lastPage, err := walk(context.Background(), cr, get(0))
+	if err != nil || lastPage != 4 || len(items) != 4 {
+		t.Fatalf("full walk: got %v over %d pages, %v", items, lastPage, err)
+	}
+	items, _, err = walk(context.Background(), cr, get(3))
+	if err == nil {
+		t.Fatalf("walk losing page 3: got %v, want an error", items)
 	}
 }
