@@ -181,12 +181,42 @@ func (cr *CardRush) loadBuylist(ctx context.Context, rate float64) error {
 		return err
 	}
 	cr.printf("Found %d buylist entries over %d pages", len(rows), lastPage)
-
-	for _, row := range rows {
-		cr.add(row, rate)
-	}
+	cr.addBuylist(rows, rate)
 	cr.buylistDate = time.Now()
 	return nil
+}
+
+// addBuylist adds the walk's rows to the buylist. The NM, NM- and EX+ rows
+// of a card all buy as NM, and a row that moved during the walk is read
+// twice, so each card keeps its best price per grade.
+func (cr *CardRush) addBuylist(rows []BuyingPrice, rate float64) {
+	type rowKey struct {
+		name, pack, lang string
+		grade            mtgban.Condition
+	}
+	var keys []rowKey
+	best := map[rowKey]BuyingPrice{}
+	for _, row := range rows {
+		if row.Amount <= 0 {
+			continue
+		}
+		grade, err := crCondition(row.Condition)
+		if err != nil {
+			cr.printf("unsupported %s condition", row.Condition)
+			continue
+		}
+		key := rowKey{row.Name, row.PackCode, row.Language, grade}
+		prev, seen := best[key]
+		if !seen {
+			keys = append(keys, key)
+		}
+		if !seen || row.Amount > prev.Amount {
+			best[key] = row
+		}
+	}
+	for _, key := range keys {
+		cr.add(best[key], key.grade, rate)
+	}
 }
 
 // match finds the card the store's naming stands for, logging what it cannot
@@ -263,19 +293,13 @@ func (cr *CardRush) addProduct(product Product, rate float64) {
 	}
 }
 
-func (cr *CardRush) add(row BuyingPrice, rate float64) {
+func (cr *CardRush) add(row BuyingPrice, grade mtgban.Condition, rate float64) {
 	cardID, name, found := cr.match(row.Name, row.PackCode, row.Language)
 	if !found {
 		return
 	}
 
-	grade, err := crCondition(row.Condition)
-	if err != nil {
-		cr.printf("unsupported %s condition", row.Condition)
-		return
-	}
-
-	err = cr.buylist.Add(cardID, &mtgban.BuylistEntry{
+	err := cr.buylist.Add(cardID, &mtgban.BuylistEntry{
 		Conditions: grade,
 		BuyPrice:   float64(row.Amount) * rate,
 		URL:        buylistURL + "?" + url.Values{"name": {name}}.Encode(),

@@ -2,7 +2,9 @@ package cardrush
 
 import (
 	"errors"
+	"fmt"
 	"os"
+	"slices"
 	"sync"
 	"testing"
 
@@ -183,5 +185,33 @@ func TestAddProduct(t *testing.T) {
 	}
 	if len(cr.inventory) != before {
 		t.Error("a sealed box, a slab, an unknown grade or an unpriced listing was sold")
+	}
+}
+
+// TestAddBuylist pins that the NM, NM- and EX+ rows of a card, a row read
+// twice and a row priced at nothing leave one NM price, the best.
+func TestAddBuylist(t *testing.T) {
+	cr := NewScraper(withMagic(t))
+	name := "稲妻/Lightning Bolt"
+	cr.addBuylist([]BuyingPrice{
+		{ID: 1, Name: name, PackCode: "M10", Language: "英語", Amount: 100},
+		{ID: 2, Name: name, PackCode: "M10", Language: "英語", Amount: 120, Condition: "〔NM-〕"},
+		{ID: 2, Name: name, PackCode: "M10", Language: "英語", Amount: 120, Condition: "〔NM-〕"},
+		{ID: 3, Name: name, PackCode: "M10", Language: "英語", Amount: 120, Condition: "〔EX+〕"},
+		{ID: 4, Name: name, PackCode: "M10", Language: "英語", Amount: 60, Condition: "〔EX〕"},
+		{ID: 5, Name: name, PackCode: "M10", Language: "英語", Condition: "〔PLD〕"},
+	}, 1)
+	if len(cr.buylist) != 1 {
+		t.Fatalf("got %d cards, want 1", len(cr.buylist))
+	}
+	for _, entries := range cr.buylist {
+		var got []string
+		for _, entry := range entries {
+			got = append(got, fmt.Sprintf("%s %v", entry.Conditions, entry.BuyPrice))
+		}
+		want := []string{"NM 120", "SP 60"}
+		if !slices.Equal(got, want) {
+			t.Errorf("got %v, want %v", got, want)
+		}
 	}
 }
