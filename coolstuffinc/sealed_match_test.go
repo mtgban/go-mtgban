@@ -83,21 +83,18 @@ func TestMatchSealedCatalogAgreesWithLoad(t *testing.T) {
 		t.Fatal(err)
 	}
 	searchFixture(t, "testdata/sealed_match_search.html")
-	channel := make(chan responseChan, 16)
-	_, err = csi.processSealedSearch(context.Background(), channel, "box")
+	csi.client = &http.Client{Transport: buylistOrSearch{fixtureTransport{
+		fmt.Sprintf(csiBuylistURL, csi.shelf): "testdata/sealed_match_buylist.json",
+	}}}
+	err = csi.Load(context.Background())
 	if err != nil {
-		t.Fatalf("processSealedSearch(): %v", err)
+		t.Fatalf("Load(): %v", err)
 	}
-	close(channel)
 	retail := map[string]string{}
-	for record := range channel {
-		retail[record.invEntry.OriginalID] = record.cardID
-	}
-
-	csi.client = sealedMatchBuylistClient(csi.shelf)
-	err = csi.parseBL(context.Background())
-	if err != nil {
-		t.Fatalf("parseBL(): %v", err)
+	for uuid, entries := range csi.inventory {
+		for _, entry := range entries {
+			retail[entry.OriginalID] = uuid
+		}
 	}
 	pidOf := map[string]string{"1": "40", "2": "200", "3": "700", "4": "800", "5": "900", "6": "950", "7": "960"}
 	buylist := map[string]string{}
@@ -112,19 +109,17 @@ func TestMatchSealedCatalogAgreesWithLoad(t *testing.T) {
 		exported[match.StoreID] = match.UUID
 	}
 
-	const disputed = "950"
+	// The export refuses 950, which the two feeds place apart, and Load
+	// prices it in neither.
 	for source, priced := range map[string]map[string]string{"search": retail, "buylist": buylist} {
 		for pid, uuid := range priced {
-			if pid == disputed {
-				continue
-			}
 			if exported[pid] != uuid {
 				t.Errorf("%s: the %s prices it on %q, the export says %q", pid, source, uuid, exported[pid])
 			}
 		}
 	}
 	for pid, uuid := range exported {
-		if uuid == "" || pid == disputed {
+		if uuid == "" {
 			continue
 		}
 		_, inRetail := retail[pid]

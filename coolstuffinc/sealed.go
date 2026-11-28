@@ -32,6 +32,10 @@ type Sealed struct {
 	productMap map[string]string
 	// priced holds how each product a run priced was placed, by its id.
 	priced map[string]mtgban.SealedVia
+	// bought is where the buylist placed each id, read before the search;
+	// disputed is every id the two feeds place on different products.
+	bought   map[string]string
+	disputed map[string]bool
 
 	inventory mtgban.InventoryRecord
 	buylist   mtgban.BuylistRecord
@@ -264,10 +268,30 @@ func (csi *Sealed) parseBL(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	csi.addBuylist(products, csi.buylistMatches(products))
+	return nil
+}
+
+// buylistMatches matches the buylist's boxes, the only rows it prices, one
+// match per product; any other row's is the zero value.
+func (csi *Sealed) buylistMatches(products []CSIPriceEntry) []mtgban.SealedMatch {
+	matches := make([]mtgban.SealedMatch, len(products))
+	for i, product := range products {
+		if product.RarityName == "Box" {
+			matches[i] = csi.matchProduct(product.PID, product.Name, fromBuylist)
+		}
+	}
+	return matches
+}
+
+// addBuylist prices the boxes buylistMatches placed, but for an id the
+// search disputed.
+func (csi *Sealed) addBuylist(products []CSIPriceEntry, matches []mtgban.SealedMatch) {
 	csi.printf("Found %d products", len(products))
 
-	for _, product := range products {
-		if product.RarityName != "Box" {
+	for i, product := range products {
+		match := matches[i]
+		if !placed(match) || csi.disputed[product.PID] {
 			continue
 		}
 
@@ -279,11 +303,6 @@ func (csi *Sealed) parseBL(ctx context.Context) error {
 		v.Set("name", product.Name)
 		u.RawQuery = v.Encode()
 		link := u.String()
-
-		match := csi.matchProduct(product.PID, product.Name, fromBuylist)
-		if !placed(match) {
-			continue
-		}
 		uuid := match.UUID
 
 		buyPrice, err := matcher.ParsePrice(product.Price)
@@ -320,8 +339,6 @@ func (csi *Sealed) parseBL(ctx context.Context) error {
 	}
 
 	csi.buylistDate = time.Now()
-
-	return nil
 }
 
 // SetConfig applies options after the scraper was built. See
@@ -355,17 +372,34 @@ func (csi *Sealed) load(ctx context.Context) error {
 	// other games ride the same set-facet search the singles use, with
 	// the product ids and the sealed-name resolver telling the sealed
 	// rows apart from the card ones.
+	// Here the buylist is read first: an id its name places on one product
+	// and the search's on another is priced by neither.
 	if csi.backend.Game != matcher.GameMagic {
 		var errs []error
+		var products []CSIPriceEntry
+		var matches []mtgban.SealedMatch
+		csi.bought, csi.disputed = map[string]string{}, map[string]bool{}
+		if !csi.disableBuylist {
+			var err error
+			products, err = GetBuylist(ctx, csi.client, csi.shelf)
+			if err != nil {
+				errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
+			}
+			matches = csi.buylistMatches(products)
+			for _, match := range matches {
+				if placed(match) && match.StoreID != "" {
+					csi.bought[match.StoreID] = match.UUID
+				}
+			}
+		}
 		if !csi.disableRetail {
-			if err := csi.scrapeBysets(ctx); err != nil {
+			err := csi.scrapeBysets(ctx)
+			if err != nil {
 				errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err))
 			}
 		}
-		if !csi.disableBuylist {
-			if err := csi.parseBL(ctx); err != nil {
-				errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
-			}
+		if products != nil {
+			csi.addBuylist(products, matches)
 		}
 		return errors.Join(errs...)
 	}
@@ -422,6 +456,13 @@ func (csi *Sealed) scrapeBysets(ctx context.Context) error {
 			return walk.add(err)
 		},
 		func(record responseChan) {
+			if record.disputed != "" {
+				if !csi.disputed[record.storeID] {
+					csi.printf("%s: the search places it on %s, the buylist on %s", record.storeID, record.cardID, record.disputed)
+				}
+				csi.disputed[record.storeID] = true
+				return
+			}
 			key := record.cardID + "|" + record.invEntry.OriginalID
 			if seen[key] {
 				return
@@ -503,6 +544,11 @@ func (csi *Sealed) processSealedSearch(ctx context.Context, channel chan<- respo
 			return
 		}
 		uuid := match.UUID
+		bought, found := csi.bought[pid]
+		if found && bought != uuid {
+			channel <- responseChan{cardID: uuid, storeID: pid, disputed: bought}
+			return
+		}
 
 		link := "https://www.coolstuffinc.com/p/" + pid
 		if csi.partner != "" {

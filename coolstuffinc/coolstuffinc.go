@@ -233,6 +233,9 @@ type responseChan struct {
 	// placed, for the line a sealed run ends on.
 	storeID string
 	via     mtgban.SealedVia
+	// disputed is where the buylist placed a sealed row the search placed
+	// on cardID, which prices neither.
+	disputed string
 }
 
 func (csi *Coolstuffinc) printf(format string, a ...any) {

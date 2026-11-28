@@ -76,7 +76,8 @@ mixes card rows in, so a search row is reported only when it is placed: a
 skipped or refused one is left out. Every buylist box is reported, placed,
 skipped or refused. A row of either feed with no id is left out. When the
 two feeds place one id on different products, the export refuses that id
-and names both products, while the scraper prices each feed's own answer.
+and names both products, and the scraper, which reads the buylist first
+for this, prices it in neither feed and logs both.
 A lost search, searches answering no row at all, or rows none of which
 carries a product id (the markup may have moved it), is an error.
 
