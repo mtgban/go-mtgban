@@ -85,6 +85,11 @@ func TestCTSlab(t *testing.T) {
 		{"AI GRADING -8-", "AiGrading", 8, "", mtgban.NM},
 		{"GRAAD GRADATA 10", "GRAAD", 10, "", mtgban.NM},
 		{"GRAAD grading 10/10", "GRAAD", 10, "", mtgban.NM},
+		// Another grader's score is only what it compares itself to
+		{"GRAAD, PSA 10 equivalent", "GRAAD", 0, "GRAAD, PSA 10 equivalent", ""},
+		{"[GRAAD] PSA 10 equivalent", "GRAAD", 0, "GRAAD", ""},
+		{"AiGrading - equivalent BGS 9.5", "AiGrading", 0, "AiGrading - equivalent BGS 9.5", ""},
+		{"GRAAD, graded 10 PSA", "GRAAD", 0, "GRAAD, graded 10 PSA", ""},
 
 		// Wordings no listing in the capture carries
 		{"PSA 1st Edition 9", "PSA", 0, "PSA 1st Edition 9", ""},
