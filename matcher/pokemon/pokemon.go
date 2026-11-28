@@ -382,10 +382,9 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		for _, former := range card.ExternalLinks.FormerTcgPlayerIDs {
 			pid := fmt.Sprint(former)
 			// Two cards claiming one deleted product is the datastore's
-			// error; the first claim stands and the second is logged.
+			// error; the first claim stands.
 			prev, claimed := formerIDs[pid]
 			if claimed && prev != card.ID {
-				b.Logf("former TCGplayer id %s claimed by %s and %s; keeping %s", pid, prev, card.ID, prev)
 				continue
 			}
 			formerIDs[pid] = card.ID
