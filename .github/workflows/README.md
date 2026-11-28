@@ -125,9 +125,9 @@ Workflows pass `secrets: inherit`. They read:
   `MKM_PARTNER`, `CT_PARTNER`, `CSI_PARTNER` and the rest),
   `DATASTORE_MAGIC`, `MAX_CONCURRENCY` and
   `RELOAD_GAMES`;
-- **secrets:** the dumps bucket key (`B2_KEY_ID`, `B2_APP_KEY`), the
-  datastore bucket key, `BAN_SECRET` for the reload signature, and each
-  vendor's API credentials.
+- **secrets:** the dumps bucket key (`B2_APPLICATION_KEY_ID_DUMPS`,
+  `B2_APPLICATION_KEY_DUMPS`), the datastore bucket key, `BAN_SECRET`
+  for the reload signature, and each vendor's API credentials.
 
 ## Adding a store
 

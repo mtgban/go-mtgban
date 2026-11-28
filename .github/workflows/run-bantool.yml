@@ -89,8 +89,8 @@ jobs:
           # the same schedule, and names the product each sku belongs to.
           TCGPLAYER_CATALOG_PATH: "b2://mtgban-datastore/${{ inputs.game }}/tcgplayer-catalog.json.xz"
 
-          B2_APP_KEY: "${{ secrets.B2_APP_KEY }}"
-          B2_KEY_ID: "${{ secrets.B2_KEY_ID }}"
+          B2_APP_KEY: "${{ secrets.B2_APPLICATION_KEY_DUMPS }}"
+          B2_KEY_ID: "${{ secrets.B2_APPLICATION_KEY_ID_DUMPS }}"
           # Reading a datastore straight from its bucket (b2:// filepath)
           # needs the datastore key; the output key above cannot read it.
           B2_APP_KEY_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_DATASTORE }}"
