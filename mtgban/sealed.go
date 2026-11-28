@@ -1,12 +1,12 @@
 package mtgban
 
 // SealedVia says how a store's sealed product reached a datastore product, or
-// why it did not.
+// why it did not. The zero value is none of these, a match left unfilled.
 type SealedVia int
 
 const (
 	// SealedByID means the datastore carries the store's own id.
-	SealedByID SealedVia = iota
+	SealedByID SealedVia = iota + 1
 	// SealedByBridge means it was placed through another store's id.
 	SealedByBridge
 	// SealedByName means it was placed by the name resolver.
