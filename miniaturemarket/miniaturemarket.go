@@ -14,6 +14,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
@@ -435,9 +436,8 @@ func (mm *Miniaturemarket) printf(format string, a ...any) {
 }
 
 // fetchPage reads one page of the widget's listing, handing logf a line
-// when the page does not parse. A strict read refuses a non-2xx answer,
-// which Load parses anyway.
-func (mm *Miniaturemarket) fetchPage(ctx context.Context, page int, strict bool, logf mtgban.LogCallbackFunc) (*goquery.Document, error) {
+// when the page does not parse.
+func (mm *Miniaturemarket) fetchPage(ctx context.Context, page int, logf mtgban.LogCallbackFunc) (*goquery.Document, error) {
 	u, err := url.Parse(mm.mainURL())
 	if err != nil {
 		return nil, err
@@ -445,11 +445,11 @@ func (mm *Miniaturemarket) fetchPage(ctx context.Context, page int, strict bool,
 	v := u.Query()
 	v.Set("p", fmt.Sprint(page))
 	u.RawQuery = v.Encode()
-	return mm.fetchDoc(ctx, u.String(), strict, logf)
+	return mm.fetchDoc(ctx, u.String(), logf)
 }
 
-// fetchDoc reads and parses one page, refusing a non-2xx answer when strict.
-func (mm *Miniaturemarket) fetchDoc(ctx context.Context, link string, strict bool, logf mtgban.LogCallbackFunc) (*goquery.Document, error) {
+// fetchDoc reads and parses one page, refusing a non-2xx answer.
+func (mm *Miniaturemarket) fetchDoc(ctx context.Context, link string, logf mtgban.LogCallbackFunc) (*goquery.Document, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
 	if err != nil {
 		return nil, err
@@ -460,7 +460,7 @@ func (mm *Miniaturemarket) fetchDoc(ctx context.Context, link string, strict boo
 	}
 	defer resp.Body.Close()
 
-	if strict && (resp.StatusCode < 200 || resp.StatusCode > 299) {
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
 		return nil, fmt.Errorf("status %d", resp.StatusCode)
 	}
 
@@ -491,7 +491,7 @@ func listingOf(s *goquery.Selection) listing {
 }
 
 func (mm *Miniaturemarket) processPage(ctx context.Context, channel chan<- respChan, page int) error {
-	doc, err := mm.fetchPage(ctx, page, false, mm.printf)
+	doc, err := mm.fetchPage(ctx, page, mm.printf)
 	if err != nil {
 		return err
 	}
@@ -534,12 +534,7 @@ func (mm *Miniaturemarket) processPage(ctx context.Context, channel chan<- respC
 // NumberOfPages returns how many pages the widget paginates into, read off
 // the last link in its pagination.
 func (mm *Miniaturemarket) NumberOfPages(ctx context.Context) (int, error) {
-	return mm.numberOfPages(ctx, false)
-}
-
-// numberOfPages is NumberOfPages, refusing a non-2xx answer when strict.
-func (mm *Miniaturemarket) numberOfPages(ctx context.Context, strict bool) (int, error) {
-	doc, err := mm.fetchDoc(ctx, mm.mainURL(), strict, mm.printf)
+	doc, err := mm.fetchDoc(ctx, mm.mainURL(), mm.printf)
 	if err != nil {
 		return 0, err
 	}
@@ -595,11 +590,17 @@ func (mm *Miniaturemarket) Load(ctx context.Context) error {
 
 	// The consumer runs on one goroutine, so the tally needs no locking.
 	var listed, priced int
+	var walked atomic.Int64
 	dropped := map[string]int{}
 	pricedVia := map[string]mtgban.SealedVia{}
 	mtgban.WorkerPool(ctx, mm.maxConcurrency, pageNums,
 		func(ctx context.Context, page int, results chan<- respChan) error {
-			return mm.processPage(ctx, results, page)
+			err := mm.processPage(ctx, results, page)
+			if err != nil {
+				return fmt.Errorf("page %d: %w", page, err)
+			}
+			walked.Add(1)
+			return nil
 		},
 		func(record respChan) {
 			listed++
@@ -631,6 +632,19 @@ func (mm *Miniaturemarket) Load(ctx context.Context) error {
 	}
 	byID, bridged, named := mtgban.CountSealedVia(pricedVia)
 	mm.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)
+
+	// A short walk would replace a full inventory with part of it, and the
+	// widget always lists something.
+	err = ctx.Err()
+	if err != nil {
+		return err
+	}
+	if int(walked.Load()) != totalPages {
+		return fmt.Errorf("walked %d of %d pages", walked.Load(), totalPages)
+	}
+	if listed == 0 {
+		return fmt.Errorf("no listings on %d pages", totalPages)
+	}
 
 	mm.inventoryDate = time.Now()
 
@@ -671,7 +685,7 @@ func MatchSealedCatalog(ctx context.Context, b *matcher.Backend) ([]mtgban.Seale
 
 // matchSealedCatalog is the export's fetch and match, over mm's client.
 func (mm *Miniaturemarket) matchSealedCatalog(ctx context.Context) ([]mtgban.SealedMatch, error) {
-	totalPages, err := mm.numberOfPages(ctx, true)
+	totalPages, err := mm.NumberOfPages(ctx)
 	if err != nil {
 		return nil, err
 	}
@@ -726,7 +740,7 @@ func (mm *Miniaturemarket) matchSealedCatalog(ctx context.Context) ([]mtgban.Sea
 
 // pageListings answers every listing on one page.
 func (mm *Miniaturemarket) pageListings(ctx context.Context, page int) ([]listing, error) {
-	doc, err := mm.fetchPage(ctx, page, true, func(string, ...any) {})
+	doc, err := mm.fetchPage(ctx, page, func(string, ...any) {})
 	if err != nil {
 		return nil, err
 	}
