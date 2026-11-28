@@ -268,7 +268,7 @@ func (mkm *Sealed) addResult(result responseChan) {
 			mkm.printf("%s - %s: %s", result.entry.OriginalID, cerr.Error(), result.cardID)
 			return
 		}
-		mkm.printf("%d - %s", result.ogID, err.Error())
+		mkm.printf("%s - %s", result.entry.OriginalID, err.Error())
 	}
 }
 
@@ -400,6 +400,14 @@ func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLook
 	named := map[string][]int{}
 	names := map[int]string{}
 	matches := map[int]mtgban.SealedMatch{}
+	// A product listed twice is fetched and counted once, on the row it
+	// is priced on.
+	type placedRow struct {
+		match sealedMatch
+		name  string
+	}
+	var order []int
+	placedRows := map[int]placedRow{}
 	for _, product := range productList {
 		if mkm.targetProduct != "" && mkm.targetProduct != product.Name {
 			continue
@@ -426,15 +434,22 @@ func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLook
 			mkm.printf("%q (%d): %s", product.Name, product.IDProduct, match.reason)
 			dropped[match.reason]++
 			continue
-		case settledByName:
-			if !match.printRun {
-				named[match.uuids[0]] = append(named[match.uuids[0]], product.IDProduct)
-				resolved++
-			}
 		}
-		productMap[product.IDProduct] = match.uuids
-		names[product.IDProduct] = product.Name
-		productIDs = append(productIDs, product.IDProduct)
+		_, seen = placedRows[product.IDProduct]
+		if !seen {
+			order = append(order, product.IDProduct)
+		}
+		placedRows[product.IDProduct] = placedRow{match: match, name: product.Name}
+	}
+	for _, id := range order {
+		row := placedRows[id]
+		if row.match.how == settledByName && !row.match.printRun {
+			named[row.match.uuids[0]] = append(named[row.match.uuids[0]], id)
+			resolved++
+		}
+		productMap[id] = row.match.uuids
+		names[id] = row.name
+		productIDs = append(productIDs, id)
 	}
 	productIDs, subsumed := mkm.pruneSubsumed(names, productMap, named, productIDs)
 	if subsumed > 0 {
