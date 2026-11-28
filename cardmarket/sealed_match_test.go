@@ -159,6 +159,26 @@ func TestMatchSealedCatalogOnePerID(t *testing.T) {
 	}
 }
 
+// TestPlaceProductsOncePerID pins an id the catalog lists on two placed rows
+// being fetched and counted once, on the later row.
+func TestPlaceProductsOncePerID(t *testing.T) {
+	mkm, err := newSealedMatcher(sealedMatchBackend(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	catalog := []cm.ProductList{
+		{IDProduct: 30, Name: "Paramount War Booster Box", CategoryName: "One Piece Booster Boxes"},
+		{IDProduct: 30, Name: "Romance Dawn Booster Pack", CategoryName: "One Piece Boosters"},
+	}
+	placed := mkm.placeProducts(catalog, mkm.newLookup())
+	if !slices.Equal(placed.productIDs, []int{30}) || placed.resolved != 1 {
+		t.Errorf("got ids %v, %d resolved; want [30], 1", placed.productIDs, placed.resolved)
+	}
+	if !slices.Equal(placed.productMap[30], []string{"op01-pack"}) {
+		t.Errorf("id 30 priced on %v, want the later row's op01-pack", placed.productMap[30])
+	}
+}
+
 // TestMatchSealedCatalogRefusesMagic pins the games the export refuses before
 // it downloads anything: Magic, whose sealed map is ids alone, and a game the
 // sealed scraper is not registered for.
