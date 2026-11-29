@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
@@ -304,22 +305,24 @@ func TestResolveByNamedCard(t *testing.T) {
 	}
 }
 
-// TestResolveListingKeepsTheResolvedAnswer pins that a name the resolver
-// answers only once its decoration is trimmed keeps that answer. The fallback
-// runs after the resolver, and running it over an answer already found both
-// discarded the answer and left nothing to report the failure with.
-func TestResolveListingKeepsTheResolvedAnswer(t *testing.T) {
+// TestMatchListingNameKeepsTheResolvedAnswer pins that a name the resolver
+// answers only once its decoration is trimmed keeps that answer, rather than
+// the fallback after the resolver running over it. It asks matchListingName,
+// not resolveListing, since the datastore may list Miniature Market's own id
+// for the product, and a name reaching that product is refused.
+func TestMatchListingNameKeepsTheResolvedAnswer(t *testing.T) {
 	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
 
 	mm, err := NewScraperSealed(b)
 	if err != nil {
 		t.Fatal(err)
 	}
-	uuid, drop := mm.resolveListing("", "Flesh & Blood TCG: Usurp the Shadow Throne - Booster Pack (Preorder)")
-	if drop != "" || uuid == "" {
-		t.Fatalf("resolveListing = (%q, %q), want the booster pack", uuid, drop)
+	listed := "Flesh & Blood TCG: Usurp the Shadow Throne - Booster Pack (Preorder)"
+	match := mm.matchListingName(mtgban.SealedMatch{Name: listed}, listed)
+	if match.Reason != "" || match.UUID == "" {
+		t.Fatalf("matchListingName = (%q, %q), want the booster pack", match.UUID, match.Reason)
 	}
-	co, err := b.GetUUID(uuid)
+	co, err := b.GetUUID(match.UUID)
 	if err != nil || co.Name != "Usurp the Shadow Throne Booster Pack" {
 		t.Errorf("resolved to %v, want the Usurp the Shadow Throne Booster Pack", co)
 	}
