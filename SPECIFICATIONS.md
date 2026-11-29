@@ -855,6 +855,33 @@ product it priced once. It counts distinct store products with a recorded
 price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
 
+**Store ids on cards.** The eight datastore loaders read a card's store
+ids from its optional `identifiers` object, string values, first and from
+the older `externalLinks` object when `identifiers` lacks one, through
+`matcher.LinkID` and `matcher.LinkString`. An `identifiers` value wins over
+the link it stands for; an absent or empty one keeps the link, and so does
+a numeric id that is not a positive decimal (no sign, space or leading
+zero).
+
+| `identifiers` name | Fills | Games |
+|---|---|---|
+| `tcgplayerProductId` | `tcgPlayerId` | all eight |
+| `mcmId` | `cardmarketId` | Lorcana, One Piece, Pokemon |
+| `cardtraderId` | `cardTraderId` | Lorcana |
+| `fabId`, `bandaiId`, `konamiId`, `tcgdexId` | the link of the same name | Flesh and Blood, One Piece, Yu-Gi-Oh, Pokemon |
+| `formerTcgPlayerId` | `formerTcgPlayerIds` | Pokemon |
+| `tcgplayerAlternativeProductId` | `tcgPlayerExtraIds` | Lorcana |
+| `mcmAlternativeId` | `cardmarketExtraIds` | Lorcana |
+
+The last three hold one id, which replaces the whole list, so a card whose
+`externalLinks` list holds more than one is only read in full from the list.
+Every `identifiers` value must be a JSON string: a value of another type
+refuses the datastore, while a string that is not a usable id counts as
+absent. A loaded card's
+own `Identifiers` holds the same keys as before: the datastore's map is
+not copied onto it. Sealed entries go through `matcher.SealedIdentifiers`
+as above.
+
 Sealed products are modeled end-to-end, in `matcher/sealed`, whose
 functions take the backend first:
 

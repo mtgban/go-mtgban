@@ -378,10 +378,14 @@ keeps it:
   anything else, and any card missing its id or name, as "not a <Game>
   datastore". A card with no printing is skipped, not refused.
 - Cards are read by the names every datastore publishes: `setCode`,
-  `number`, `image`, `externalLinks.tcgPlayerId`, and `baseSetSize`,
-  `language` and `watermark` where the game has them. Lorcana's `images` is
-  the one upstream field read instead, for a thumbnail the common `image`
-  lacks.
+  `number`, `image`, and `baseSetSize`, `language` and `watermark` where
+  the game has them. Lorcana's `images` is the one upstream field read
+  instead, for a thumbnail the common `image` lacks.
+- A card's store ids are read from its `identifiers` object first and from
+  `externalLinks` when `identifiers` lacks one. A new loader decodes
+  `identifiers` and fills its links through `matcher.LinkID` and
+  `matcher.LinkString` right after `Load` decodes and checks the envelope, before
+  anything reads them.
 - `IsOversized` comes from the game's oversized promo type. `Language` is
   `cmp.Or(card.Language, "English")`, since core's filter drops a
   non-English candidate. `AllSets` is sorted before `IndexSets`.
