@@ -1,0 +1,263 @@
+package enndal
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"os"
+	"slices"
+	"sync"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
+)
+
+var (
+	magicOnce sync.Once
+	magicErr  error
+	magicB    *matcher.Backend
+)
+
+// withMagic loads AllPrintings the first time a test asks for it, and skips
+// where the run carries none.
+func withMagic(t *testing.T) *matcher.Backend {
+	t.Helper()
+	magicOnce.Do(func() {
+		path := os.Getenv("ALLPRINTINGS5_PATH")
+		if path == "" {
+			return
+		}
+		magicB, magicErr = datastore.Read("magic", path)
+	})
+	if magicErr != nil {
+		t.Fatal(magicErr)
+	}
+	if magicB == nil {
+		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
+	}
+	return magicB
+}
+
+// TestAddBuylist runs a collection's products through the path Load takes:
+// an English copy lands on the number its code names, and a Japanese copy of a
+// set printed in English alone is not bought.
+func TestAddBuylist(t *testing.T) {
+	en := NewScraper(withMagic(t))
+	body, err := os.ReadFile("testdata/products.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	products, err := parseProducts(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, product := range products {
+		for _, variant := range product.Variants {
+			en.addBuylist(product, variant, 1)
+		}
+	}
+
+	want := map[string]struct {
+		number string
+		price  float64
+	}{
+		"50837349794077": {"4", 250},
+		"50837350187293": {"52", 20},
+	}
+	var got int
+	for cardID, entries := range en.buylist {
+		co, err := en.backend.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			got++
+			w, found := want[entry.OriginalID]
+			if !found {
+				t.Errorf("%s bought as %s %s", entry.OriginalID, co.SetCode, co.Number)
+				continue
+			}
+			if co.SetCode != "ECL" || co.Number != w.number || entry.Conditions != mtgban.NM || entry.BuyPrice != w.price {
+				t.Errorf("%s bought as %s %s %s at %v, want ECL %s NM at %v", entry.OriginalID, co.SetCode, co.Number, entry.Conditions, entry.BuyPrice, w.number, w.price)
+			}
+		}
+	}
+	if got != len(want) {
+		t.Errorf("bought %d copies, want %d", got, len(want))
+	}
+}
+
+// TestBuylistCard pins how a buylist SKU's finish and set qualifiers pick a
+// printing, or refuse one.
+func TestBuylistCard(t *testing.T) {
+	b := withMagic(t)
+	for _, tc := range []struct {
+		sku, name   string
+		set, number string
+		foil        bool
+	}{
+		{"MSC-UW-0130-EN-NM-normal", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130", false},
+		{"MSC-UW-0130-EN-NM-surgefoil", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130★", true},
+		{"TMC-UA-0059-EN-NM-surgefoil", "(TMC-UA)Sol Ring/太陽の指輪【英語】", "TMC", "59★", true},
+		{"SOS-MU-0306-EN-NM-double_rainbow_foil", "(SOS-MU)Emeritus of Ideation/観念の名誉教授 + Ancestral Recall/Ancestral Recall【英語】", "SOS", "306", true},
+		{"FRA-MB-0402-EN-NM-doublerainbowfoil", "(FRA-MB)Bloodline Recollector/血統の回顧者 + Ancestral Craving/祖先の渇望【英語】", "FRA", "402", true},
+		{"PZA-MA-0017-EN-NM-normal", "【ソース・マテリアル】(PZA-MA)『ドナテロの六尺棒』Shadowspear/影槍【No.0017】【英語】", "PZA", "17", false},
+	} {
+		theCard, err := buylistCard(b, tc.name, tc.sku)
+		if err != nil {
+			t.Errorf("%s: %v", tc.sku, err)
+			continue
+		}
+		cardID, err := b.Match(theCard)
+		if err != nil {
+			t.Errorf("%s: %v", tc.sku, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.SetCode != tc.set || co.Number != tc.number || co.Foil != tc.foil {
+			t.Errorf("%s landed on %s %s foil=%v, want %s %s foil=%v", tc.sku, co.SetCode, co.Number, co.Foil, tc.set, tc.number, tc.foil)
+		}
+	}
+
+	for _, tc := range []struct{ sku, name string }{
+		// The catalog has no foil at MSC 430.
+		{"MSC-RA-0430-EN-NM-foil", "(MSC-RA)Currency Converter/通貨変換機【英語】"},
+		// A play promo is not the set's own card 148.
+		{"TRK-PLAYPROMO-RR-0005-EN-NM-normal", "(TRK-PLAYPROMO-RR)Encounter the Unknown/未知との遭遇【英語】"},
+	} {
+		theCard, err := buylistCard(b, tc.name, tc.sku)
+		if err == nil {
+			cardID, _ := b.Match(theCard)
+			co, _ := b.GetUUID(cardID)
+			t.Errorf("%s bought as %s", tc.sku, co)
+		}
+	}
+
+	// A Japanese copy of a set printed in English alone is dropped quietly.
+	_, err := buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal")
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a Japanese ECL copy gave %v, want ErrUnsupported", err)
+	}
+}
+
+// TestBuylistSkipsMT checks an MT price is not bought, since it is above what
+// an NM copy fetches, nor a copy the buylist is not taking.
+func TestBuylistSkipsMT(t *testing.T) {
+	en := NewScraper(withMagic(t))
+	product := BuylistProduct{Handle: "ecl-mw-0004-en-mt-normal", Title: "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【英語】"}
+	variant := BuylistVariant{ID: 1, Price: "300", SKU: "ECL-MW-0004-EN-MT-normal", Available: true}
+	en.addBuylist(product, variant, 1)
+	if len(en.buylist) != 0 {
+		t.Error("an MT copy was bought")
+	}
+	variant.SKU = "ECL-MW-0004-EN-NM-normal"
+	variant.Available = false
+	en.addBuylist(product, variant, 1)
+	if len(en.buylist) != 0 {
+		t.Error("a copy the buylist is not taking was bought")
+	}
+	variant.Available = true
+	en.addBuylist(product, variant, 1)
+	if len(en.buylist) != 1 {
+		t.Error("the same copy at NM was not bought")
+	}
+}
+
+// TestStoreCard pins store rows, taken from a crawl, to the printing each
+// is sold as.
+func TestStoreCard(t *testing.T) {
+	b := withMagic(t)
+	for _, tc := range []struct {
+		code, title, label string
+		set, number        string
+		finish             string
+	}{
+		// The store's regular-art "b" is the catalog's "a".
+		{"BFZ-CL-260b-JP-NM-normal", "(BFZ-CL)Swamp/沼【No.260, Regular Art】", "English NM", "BFZ", "260a", matcher.FinishNonfoil},
+		// The title says etched where the code says foil.
+		{"CMR-MM-516-JP-NM-foil", "【エッチング仕様】(CMR-MM)Brago, King Eternal/永遠王、ブレイゴ", "English NM", "CMR", "516", matcher.FinishEtched},
+		{"UMA-Box_Topper-MC-002-EN-NM-foil", "(UMA-Box_Topper-MC)Karn Liberated/解放された者、カーン", "English NM", "PUMA", "U2", matcher.FinishFoil},
+		// Sold under its flavor name.
+		{"IKO-Godzilla_Series-370-JP-NM-normal", "(IKO-Godzilla)King Caesar, Ancient Guardian/古代の守護神、キングシーサー", "English NM", "IKO", "370", matcher.FinishNonfoil},
+		{"ONE-MU-057-JP-NM-normal", "(ONE-MU)Jace, the Perfected Mind/完成化した精神、ジェイス", "プロモパック版(English) NM", "PONE", "57p", matcher.FinishNonfoil},
+		{"KLD-RA-235-JP-NM-foil", "【Foil】(KLD-RA)Smuggler's Copter/密輸人の回転翼機", "プレリリース版(English) NM", "PKLD", "235s", matcher.FinishFoil},
+		{"CMB1-C-001-EN-NM-normal", "(CMB1-C)Ral's Vanguard", "English NM (2021)", "CMB2", "1", matcher.FinishNonfoil},
+		{"SLD-TG-1613-EN-NM-normal", "(SLD-TG)Wolf Token/狼トークン【No.1613】", "English NM", "SLD", "1613", matcher.FinishNonfoil},
+		{"Promo-FNM-1-029-EN-NM-foil", "(Promo-FNM)Mogg Fanatic/モグの狂信者", "English NM", "F02", "11", matcher.FinishFoil},
+		// A black-bordered copy goes to the set for its language.
+		{"4ED-RW-004-JP-NM-fbb", "(4ED-RW-FBB)Animate Wall/動く壁", "Japanese NM", "4BB", "4", matcher.FinishNonfoil},
+		{"3ED-RL-283-DE-NM-fbb", "(3ED-RL)Bayou【黒枠欧州言語】", "German NM", "FBBDE", "283", matcher.FinishNonfoil},
+		{"LTC-RW-0549-EN-NM-surgefoil", "【Surge Foil・ボーダーレス】(LTC-RW)Rammas Echor, Ancient Shield【No.0549】", "English NM", "LTC", "549", matcher.FinishFoil},
+	} {
+		l := Listing{Code: tc.code, Title: tc.title}
+		theCard, err := storeCard(b, l, tc.label)
+		if err != nil {
+			t.Errorf("%s %s: %v", tc.code, tc.label, err)
+			continue
+		}
+		cardID, err := b.Match(theCard)
+		if err != nil {
+			t.Errorf("%s %s: %v", tc.code, tc.label, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		finish := matcher.FinishNonfoil
+		if co.Etched {
+			finish = matcher.FinishEtched
+		} else if co.Foil {
+			finish = matcher.FinishFoil
+		}
+		if co.SetCode != tc.set || co.Number != tc.number || finish != tc.finish {
+			t.Errorf("%s %s landed on %s %s %s, want %s %s %s", tc.code, tc.label, co.SetCode, co.Number, finish, tc.set, tc.number, tc.finish)
+		}
+	}
+
+	// A Japanese copy of a printing made in English alone is not sold.
+	l := Listing{Code: "TRK-MW-0007-JP-normal", Title: "(TRK-MW)Captain Jean-Luc Picard/ジャン=リュック・ピカード艦長"}
+	_, err := storeCard(b, l, "Japanese NM")
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a Japanese TRK copy gave %v, want ErrUnsupported", err)
+	}
+}
+
+// TestAddListing runs the fixture's listings through the path Load takes: the
+// Library of Alexandria's PR copy sells as HP, and a row with no price or no
+// stock is not sold.
+func TestAddListing(t *testing.T) {
+	en := NewScraper(withMagic(t))
+	body, err := os.ReadFile("testdata/product_list.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	listings, _, err := parseStorePage(bytes.NewReader(body))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, listing := range listings {
+		en.addListing(listing, 1)
+	}
+	var got []string
+	for cardID, entries := range en.inventory {
+		co, err := en.backend.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			got = append(got, fmt.Sprintf("%s %s %s %v %d", co.SetCode, co.Number, entry.Conditions, entry.Price, entry.Quantity))
+		}
+	}
+	want := []string{"ARN 76 HP 199999 1"}
+	if !slices.Equal(got, want) {
+		t.Errorf("sold %q, want %q", got, want)
+	}
+}

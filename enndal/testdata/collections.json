@@ -1,0 +1,22 @@
+{
+ "collections": [
+  {
+   "id": 476487942429,
+   "title": "30th Anniversary Edition",
+   "handle": "30th-anniversary-edition",
+   "products_count": 0
+  },
+  {
+   "id": 473242403101,
+   "title": "All",
+   "handle": "all",
+   "products_count": 83449
+  },
+  {
+   "id": 645639962909,
+   "title": "Book Promo",
+   "handle": "book-promo",
+   "products_count": 24
+  }
+ ]
+}
