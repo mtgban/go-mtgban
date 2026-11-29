@@ -47,6 +47,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/coolstuffinc"
 	_ "github.com/mtgban/go-mtgban/enndal"
 	_ "github.com/mtgban/go-mtgban/gamenerdz"
+	_ "github.com/mtgban/go-mtgban/games401"
 	_ "github.com/mtgban/go-mtgban/hareruya"
 	_ "github.com/mtgban/go-mtgban/manaleak"
 	_ "github.com/mtgban/go-mtgban/manapool"

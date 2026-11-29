@@ -1,0 +1,238 @@
+// Package games401 scrapes 401 Games.
+package games401
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"net/url"
+	"strconv"
+	"time"
+
+	"github.com/mtgban/go-mtgban/internal/storepass"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+const (
+	defaultConcurrency = 8
+
+	// The buylist subdomain fronts StorePass, which also reads the Shopify
+	// storefront's stock.
+	host       = "https://buylist.401games.ca"
+	storeID    = "USYSFNJ9bg"
+	storefront = "https://store.401games.ca"
+)
+
+// GameMagic is the product line 401 Games sells Magic under.
+const GameMagic = "Magic: the Gathering"
+
+// games401 names the product line a game is sold under, and the product type
+// its singles are filed as: an unknown line answers with rows of other games
+// rather than an error, so each row's own type is checked too.
+var games401 = map[matcher.Game]struct{ line, singles string }{
+	matcher.GameMagic: {GameMagic, "Magic: The Gathering Singles"},
+}
+
+// Games401 prices 401 Games's stock of one game.
+type Games401 struct {
+	logCallback    mtgban.LogCallbackFunc
+	maxConcurrency int
+
+	disableRetail  bool
+	disableBuylist bool
+
+	client  *storepass.Client
+	backend *matcher.Backend
+	line    string
+	singles string
+	// rate converts the store's Canadian dollars to US dollars.
+	rate float64
+
+	inventoryDate time.Time
+	buylistDate   time.Time
+	inventory     mtgban.InventoryRecord
+	buylist       mtgban.BuylistRecord
+}
+
+// NewScraper returns a scraper for the datastore's game.
+func NewScraper(b *matcher.Backend) (*Games401, error) {
+	game, ok := games401[b.Game]
+	if !ok {
+		return nil, fmt.Errorf("unsupported game %q", b.Game)
+	}
+	g := Games401{}
+	g.inventory = mtgban.InventoryRecord{}
+	g.buylist = mtgban.BuylistRecord{}
+	g.client = storepass.NewClient(host, storeID, game.line)
+	g.backend = b
+	g.line = game.line
+	g.singles = game.singles
+	g.maxConcurrency = defaultConcurrency
+	return &g, nil
+}
+
+// SetConfig applies options after the scraper was built. See
+// mtgban.ScraperConfig.
+func (g *Games401) SetConfig(opt mtgban.ScraperOptions) {
+	g.disableRetail = opt.DisableRetail
+	g.disableBuylist = opt.DisableBuylist
+}
+
+func (g *Games401) printf(format string, a ...any) {
+	if g.logCallback != nil {
+		g.logCallback("[401] "+format, a...)
+	}
+}
+
+func (g *Games401) processProduct(mode string, product storepass.Product) {
+	if product.ProductType != g.singles {
+		return
+	}
+	cardID, err := g.resolve(product)
+	if err != nil {
+		if !errors.Is(err, matcher.ErrUnsupported) {
+			g.printf("%s %q: %v", product.ID, product.DisplayName, err)
+		}
+		return
+	}
+
+	if mode == storepass.ModeBuylist {
+		g.addOffers(cardID, product)
+		return
+	}
+
+	link := storefront + "/products/" + product.Handle
+	for _, variant := range product.RetailVariants {
+		if variant.Price <= 0 || variant.InventoryQuantity < 1 {
+			continue
+		}
+		cond, err := mtgban.ParseCondition(variant.Title)
+		if err != nil {
+			g.printf("unsupported %s condition", variant.Title)
+			continue
+		}
+		err = g.inventory.Add(cardID, &mtgban.InventoryEntry{
+			Conditions: cond,
+			Price:      variant.Price * g.rate,
+			Quantity:   variant.InventoryQuantity,
+			URL:        link,
+			OriginalID: strconv.FormatInt(product.ProductID, 10),
+			InstanceID: variant.SKU,
+		})
+		if err != nil {
+			g.printf("%s: %s", product.ID, err.Error())
+		}
+	}
+}
+
+// addOffers files a product's buylist offers, one per condition, each
+// measured against the store's own price for that condition.
+func (g *Games401) addOffers(cardID string, product storepass.Product) {
+	u, _ := url.Parse(host + "/retailer/buylist")
+	q := u.Query()
+	q.Set("product_line", g.line)
+	q.Set("q", product.DisplayName)
+	u.RawQuery = q.Encode()
+	link := u.String()
+
+	sells := map[string]float64{}
+	for _, variant := range product.RetailVariants {
+		sells[variant.Title] = variant.Price
+	}
+
+	for _, variant := range product.BuyVariants {
+		if variant.OfferPrice <= 0 || variant.OfferHidden {
+			continue
+		}
+		cond, err := mtgban.ParseCondition(variant.Title)
+		if err != nil {
+			g.printf("unsupported %s condition", variant.Title)
+			continue
+		}
+		var priceRatio float64
+		sell := sells[variant.Title]
+		if sell > 0 {
+			priceRatio = variant.OfferPrice / sell * 100
+		}
+		err = g.buylist.Add(cardID, &mtgban.BuylistEntry{
+			Conditions: cond,
+			BuyPrice:   variant.OfferPrice * g.rate,
+			PriceRatio: priceRatio,
+			URL:        link,
+			OriginalID: strconv.FormatInt(product.ProductID, 10),
+			InstanceID: strconv.FormatInt(variant.ID, 10),
+		})
+		if err != nil {
+			g.printf("%s: %s", product.ID, err.Error())
+		}
+	}
+}
+
+func (g *Games401) scrape(ctx context.Context, mode string) error {
+	crawler := storepass.Crawler{
+		Client:         g.client,
+		MaxConcurrency: g.maxConcurrency,
+		Logf:           g.printf,
+	}
+	seen, err := crawler.Crawl(ctx, mode, func(product storepass.Product) {
+		g.processProduct(mode, product)
+	})
+	if err != nil {
+		return err
+	}
+	g.printf("%s processed %d products", mode, seen)
+	return nil
+}
+
+// Load fetches everything this scraper offers. See mtgban.Scraper.
+func (g *Games401) Load(ctx context.Context) error {
+	rate, err := mtgban.GetExchangeRate(ctx, "CAD")
+	if err != nil {
+		return err
+	}
+	g.rate = rate
+
+	var errs []error
+	if !g.disableRetail {
+		err := g.scrape(ctx, storepass.ModeRetail)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err))
+		} else {
+			g.inventoryDate = time.Now()
+		}
+	}
+	if !g.disableBuylist {
+		err := g.scrape(ctx, storepass.ModeBuylist)
+		if err != nil {
+			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
+		} else {
+			g.buylistDate = time.Now()
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// Inventory returns what Load collected. See mtgban.Seller.
+func (g *Games401) Inventory() mtgban.InventoryRecord {
+	return g.inventory
+}
+
+// Buylist returns what Load collected. See mtgban.Vendor.
+func (g *Games401) Buylist() mtgban.BuylistRecord {
+	return g.buylist
+}
+
+// Info describes this scraper. See mtgban.Scraper.
+func (g *Games401) Info() (info mtgban.ScraperInfo) {
+	info.Name = "401 Games"
+	info.Shorthand = "401"
+	info.CountryFlag = "CA"
+	info.InventoryTimestamp = &g.inventoryDate
+	info.BuylistTimestamp = &g.buylistDate
+	// Store credit is 130% of the cash offer on every offer of a dollar or
+	// more; smaller ones differ only by rounding.
+	info.CreditMultiplier = 1.3
+	info.Game = g.backend.Game
+	return
+}
