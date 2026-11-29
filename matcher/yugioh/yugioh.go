@@ -99,6 +99,9 @@ type DatastoreCard struct {
 		TcgPlayerID int `json:"tcgPlayerId"`
 		KonamiID    int `json:"konamiId"`
 	} `json:"externalLinks"`
+
+	// Identifiers are the store ids by name; they win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
 }
 
 // DatastoreSealed is one sealed product as the datastore publishes it.
@@ -138,6 +141,9 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 		if card.ID == "" || card.Name == "" || card.Finish == "" {
 			return nil, errors.New("not a Yu-Gi-Oh datastore")
 		}
+	}
+	for i := range payload.Cards {
+		payload.Cards[i].readIdentifiers()
 	}
 	return payload.newBackend(), nil
 }
@@ -365,4 +371,11 @@ func (card *DatastoreCard) productKey() string {
 		return "number " + card.Number
 	}
 	return card.ID
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+func (card *DatastoreCard) readIdentifiers() {
+	links := &card.ExternalLinks
+	links.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", links.TcgPlayerID)
+	links.KonamiID = matcher.LinkID(card.Identifiers, "konamiId", links.KonamiID)
 }
