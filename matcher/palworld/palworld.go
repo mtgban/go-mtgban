@@ -103,6 +103,9 @@ type DatastoreCard struct {
 	ExternalLinks struct {
 		TcgPlayerID int `json:"tcgPlayerId"`
 	} `json:"externalLinks"`
+
+	// Identifiers are the store ids by name; they win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
 }
 
 // DatastoreSealed is one sealed product as the datastore publishes it.
@@ -140,6 +143,9 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 		if card.ID == "" || card.Name == "" || card.Finish == "" {
 			return nil, errors.New("not a Palworld datastore")
 		}
+	}
+	for i := range payload.Cards {
+		payload.Cards[i].readIdentifiers()
 	}
 	return payload.newBackend(), nil
 }
@@ -314,4 +320,9 @@ func cardTypes(cardType string) []string {
 		return nil
 	}
 	return []string{cardType}
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+func (card *DatastoreCard) readIdentifiers() {
+	card.ExternalLinks.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", card.ExternalLinks.TcgPlayerID)
 }
