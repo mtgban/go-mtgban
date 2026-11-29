@@ -98,6 +98,9 @@ type DatastoreCard struct {
 		// product sells is priced by, published for the hand-carried ones.
 		CardmarketID int `json:"cardmarketId,omitempty"`
 	} `json:"externalLinks"`
+
+	// Identifiers are the store ids by name; they win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
 }
 
 // DatastoreSealed is one sealed product as the datastore publishes it.
@@ -136,6 +139,9 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 		if card.ID == "" || card.Name == "" || card.Finish == "" {
 			return nil, errors.New("not a One Piece datastore")
 		}
+	}
+	for i := range payload.Cards {
+		payload.Cards[i].readIdentifiers()
 	}
 	return payload.newBackend(), nil
 }
@@ -361,4 +367,12 @@ func (card *DatastoreCard) productKey() string {
 		return fmt.Sprint(card.ExternalLinks.TcgPlayerID)
 	}
 	return card.ID
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+func (card *DatastoreCard) readIdentifiers() {
+	links := &card.ExternalLinks
+	links.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", links.TcgPlayerID)
+	links.BandaiID = matcher.LinkString(card.Identifiers, "bandaiId", links.BandaiID)
+	links.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", links.CardmarketID)
 }

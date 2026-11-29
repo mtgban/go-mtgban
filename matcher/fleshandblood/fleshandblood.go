@@ -107,6 +107,9 @@ type DatastoreCard struct {
 		// annotated where the builder could align the two sources.
 		FabID string `json:"fabId,omitempty"`
 	} `json:"externalLinks"`
+
+	// Identifiers are the store ids by name; they win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
 }
 
 // DatastoreSealed is one sealed product as the datastore publishes it.
@@ -146,6 +149,9 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 		if card.ID == "" || card.Name == "" || card.Finish == "" {
 			return nil, errors.New("not a Flesh and Blood datastore")
 		}
+	}
+	for i := range payload.Cards {
+		payload.Cards[i].readIdentifiers()
 	}
 	return payload.newBackend(), nil
 }
@@ -469,4 +475,11 @@ func (card *DatastoreCard) productKey() string {
 		return id
 	}
 	return card.ID
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+func (card *DatastoreCard) readIdentifiers() {
+	links := &card.ExternalLinks
+	links.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", links.TcgPlayerID)
+	links.FabID = matcher.LinkString(card.Identifiers, "fabId", links.FabID)
 }
