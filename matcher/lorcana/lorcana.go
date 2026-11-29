@@ -153,6 +153,9 @@ type AllCards struct {
 			// id. Populated by datastore-gen.
 			CardmarketExtraIDs []int `json:"cardmarketExtraIds,omitempty"`
 		} `json:"externalLinks"`
+
+		// Identifiers are the card's store ids, which win over ExternalLinks.
+		Identifiers map[string]string `json:"identifiers"`
 	} `json:"cards"`
 
 	// Sealed is not part of the upstream file; datastore-gen appends every
@@ -199,8 +202,27 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 			return nil, errors.New("not a Lorcana datastore")
 		}
 	}
+	payload.readIdentifiers()
 	payload.adoptPrintings()
 	return payload.newBackend(), nil
+}
+
+// readIdentifiers fills each card's links from its identifiers, which win.
+// A single alternative id replaces the list.
+func (ac *AllCards) readIdentifiers() {
+	for i := range ac.Cards {
+		card := &ac.Cards[i]
+		l := &card.ExternalLinks
+		l.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", l.TcgPlayerID)
+		l.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", l.CardmarketID)
+		l.CardTraderID = matcher.LinkID(card.Identifiers, "cardtraderId", l.CardTraderID)
+		if id := matcher.LinkID(card.Identifiers, "tcgplayerAlternativeProductId", 0); id != 0 {
+			l.TcgPlayerExtraIDs = []int{id}
+		}
+		if id := matcher.LinkID(card.Identifiers, "mcmAlternativeId", 0); id != 0 {
+			l.CardmarketExtraIDs = []int{id}
+		}
+	}
 }
 
 // englishCards drops the entries that repeat a card already listed under
