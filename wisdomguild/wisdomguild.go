@@ -1,0 +1,330 @@
+// Package wisdomguild prices Wisdom Guild, which collects the single-card
+// listings of Japanese shops: the cheapest offer in stock per printing and
+// grade.
+package wisdomguild
+
+import (
+	"cmp"
+	"context"
+	"errors"
+	"fmt"
+	"maps"
+	"net/http"
+	"net/url"
+	"slices"
+	"strings"
+	"time"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+const (
+	// MinimumPrice is the TCGplayer Low, in dollars, a printing has to
+	// exceed for its card to be crawled. The site serves one card at a
+	// time, so every card is at least one request.
+	MinimumPrice = 1.0
+
+	// pace is the Crawl-delay the site's robots.txt asks for.
+	pace = 5 * time.Second
+)
+
+// WisdomGuild prices the cheapest offers Wisdom Guild collects.
+type WisdomGuild struct {
+	logCallback mtgban.LogCallbackFunc
+
+	backend *matcher.Backend
+	banKey  string
+
+	inventoryDate time.Time
+	inventory     mtgban.InventoryRecord
+
+	client *http.Client
+}
+
+// NewScraper returns a scraper matching against b, choosing which cards to
+// crawl by the BAN API prices sig signs for.
+func NewScraper(b *matcher.Backend, sig string) *WisdomGuild {
+	wg := WisdomGuild{backend: b, banKey: sig}
+	wg.inventory = mtgban.InventoryRecord{}
+	wg.client = mtgban.NewHTTPClient()
+	return &wg
+}
+
+func (wg *WisdomGuild) printf(format string, a ...any) {
+	if wg.logCallback != nil {
+		wg.logCallback("[WG] "+format, a...)
+	}
+}
+
+// setCodes are the site's codes for the sets the catalog codes otherwise.
+var setCodes = map[string]string{
+	"_MB": "MB1",
+	"_BD": "BTD",
+	"_BR": "BRB",
+}
+
+// wgCondition reads a row's grade on the site's scale, NM, EX+, EX, VG, GD,
+// PR.
+func wgCondition(grade string) (mtgban.Condition, error) {
+	switch grade {
+	case "EX+":
+		return mtgban.NM, nil
+	case "VG":
+		return mtgban.MP, nil
+	case "GD":
+		return mtgban.HP, nil
+	case "PR":
+		return mtgban.PO, nil
+	}
+	return mtgban.ParseCondition(grade)
+}
+
+// target is one card to crawl, and the site's codes for the sets to ask for.
+type target struct {
+	name string
+	sets []string
+}
+
+// targets lists every card with a printing over MinimumPrice in a set the
+// site prices, with the sets holding those printings.
+func (wg *WisdomGuild) targets(siteSets []string, prices map[string]float64) []target {
+	catalogToSite := map[string]string{}
+	for _, code := range siteSets {
+		catalogToSite[cmp.Or(setCodes[code], code)] = code
+	}
+
+	byName := map[string]map[string]bool{}
+	for uuid, price := range prices {
+		if price <= MinimumPrice {
+			continue
+		}
+		co, err := wg.backend.GetUUID(uuid)
+		if err != nil || co.Sealed {
+			continue
+		}
+		code, found := catalogToSite[co.SetCode]
+		if !found {
+			continue
+		}
+		if byName[co.Name] == nil {
+			byName[co.Name] = map[string]bool{}
+		}
+		byName[co.Name][code] = true
+	}
+
+	var out []target
+	for _, name := range slices.Sorted(maps.Keys(byName)) {
+		out = append(out, target{name: name, sets: slices.Sorted(maps.Keys(byName[name]))})
+	}
+	return out
+}
+
+// Load crawls every card over MinimumPrice. See mtgban.Scraper.
+func (wg *WisdomGuild) Load(ctx context.Context) error {
+	err := wg.load(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
+	}
+	return nil
+}
+
+// offerKey is what an offer is the cheapest of.
+type offerKey struct {
+	cardID string
+	grade  mtgban.Condition
+}
+
+type offer struct {
+	price int
+	stock int
+	link  string
+}
+
+func (wg *WisdomGuild) load(ctx context.Context) error {
+	rate, err := mtgban.GetExchangeRate(ctx, "JPY")
+	if err != nil {
+		return err
+	}
+	siteSets, err := GetSets(ctx, wg.client)
+	if err != nil {
+		return err
+	}
+	prices, err := getTCGLow(ctx, wg.client, wg.banKey)
+	if err != nil {
+		return err
+	}
+	targets := wg.targets(siteSets, prices)
+	wg.printf("Crawling %d cards over $%.0f, one page every %s", len(targets), MinimumPrice, pace)
+
+	cheapest, err := wg.crawl(ctx, targets)
+	if err != nil {
+		return err
+	}
+	for key, o := range cheapest {
+		err := wg.inventory.Add(key.cardID, &mtgban.InventoryEntry{
+			Conditions: key.grade,
+			Price:      float64(o.price) * rate,
+			Quantity:   o.stock,
+			URL:        o.link,
+		})
+		if err != nil {
+			wg.printf("%v", err)
+		}
+	}
+	wg.inventoryDate = time.Now()
+	return nil
+}
+
+// crawl reads every page of in-stock offers on each target, one every pace,
+// and returns the cheapest offer per printing and grade. A card with a page
+// that fails is left out whole, so a price is never the cheapest of part of
+// its offers; the run fails only when every card did.
+func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKey]offer, error) {
+	tick := time.NewTicker(pace)
+	defer tick.Stop()
+
+	cheapest := map[offerKey]offer{}
+	var pages, failed int
+	for i, t := range targets {
+		if i%500 == 0 {
+			wg.printf("%d/%d cards, %d pages, %d failed", i, len(targets), pages, failed)
+		}
+		offers, read, err := wg.crawlCard(ctx, tick, t)
+		pages += read
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		if err != nil {
+			failed++
+			wg.printf("%s: %v", t.name, err)
+			continue
+		}
+		// A card's printings are its own, so no two cards share a key.
+		maps.Copy(cheapest, offers)
+	}
+	if len(targets) > 0 && failed == len(targets) {
+		return nil, fmt.Errorf("all %d cards failed", failed)
+	}
+	wg.printf("Read %d pages, %d cards failed", pages, failed)
+	return cheapest, nil
+}
+
+// crawlCard reads every page of one target, waiting for tick before each,
+// and returns its cheapest offers and the pages it read.
+func (wg *WisdomGuild) crawlCard(ctx context.Context, tick *time.Ticker, t target) (map[offerKey]offer, int, error) {
+	cheapest := map[offerKey]offer{}
+	for page := 1; ; page++ {
+		select {
+		case <-ctx.Done():
+			return nil, page - 1, ctx.Err()
+		case <-tick.C:
+		}
+		p, err := GetPage(ctx, wg.client, t.name, t.sets, page)
+		if err != nil {
+			return nil, page - 1, err
+		}
+		if !sameCard(p.Name, t.name) {
+			return nil, page, fmt.Errorf("answered with %q", p.Name)
+		}
+		for _, err := range p.Unread {
+			wg.printf("%s page %d: %v", t.name, page, err)
+		}
+		for _, row := range p.Rows {
+			wg.keepCheapest(cheapest, t, row)
+		}
+		if page >= p.LastPage {
+			return cheapest, page, nil
+		}
+	}
+}
+
+// sameCard reports whether the page is for the card asked for: the site
+// answers a name it does not know with the nearest it does. It titles a
+// double-faced card by its front, and a split card "Fire+Ice".
+func sameCard(title, name string) bool {
+	front, _, _ := strings.Cut(name, " // ")
+	return matcher.Normalize(title) == matcher.Normalize(front) ||
+		matcher.Normalize(strings.ReplaceAll(title, "+", " // ")) == matcher.Normalize(name)
+}
+
+func (wg *WisdomGuild) keepCheapest(cheapest map[offerKey]offer, t target, row Row) {
+	// A shop that names no grade could be selling any; the site has none
+	// to give either, and files the row as unknown.
+	if row.Grade == "" {
+		return
+	}
+	cardID, err := wg.match(t.name, row)
+	if errors.Is(err, matcher.ErrUnsupported) {
+		return
+	}
+	if err != nil {
+		wg.printf("%v", err)
+		return
+	}
+	grade, err := wgCondition(row.Grade)
+	if err != nil {
+		wg.printf("unsupported %s condition", row.Grade)
+		return
+	}
+
+	key := offerKey{cardID: cardID, grade: grade}
+	best, found := cheapest[key]
+	if found && best.price <= row.Price {
+		return
+	}
+	link := PriceURL(t.name, row.Set)
+	if row.Foil {
+		link += "&" + url.Values{"quality[]": {"foil"}}.Encode()
+	}
+	cheapest[key] = offer{price: row.Price, stock: row.Stock, link: link}
+}
+
+// match finds the printing a row stands for. A row naming no set, or a
+// frame or promo it does not say which of, could be any printing, and a
+// copy in another language than English is another product: those are
+// ErrUnsupported, and so is a set the row does not tell apart.
+func (wg *WisdomGuild) match(name string, row Row) (string, error) {
+	if row.Set == "" || row.Special || row.Promo || row.Language != "ENG" {
+		return "", matcher.ErrUnsupported
+	}
+	edition := cmp.Or(setCodes[row.Set], row.Set)
+	cardID, err := wg.backend.Match(&matcher.InputCard{
+		Name:    name,
+		Edition: edition,
+		Foil:    row.Foil,
+	})
+	var alias *matcher.AliasingError
+	if errors.As(err, &alias) {
+		return "", matcher.ErrUnsupported
+	}
+	if err != nil {
+		return "", fmt.Errorf("%s in %s: %w", name, row.Set, err)
+	}
+
+	// A set without the card widens to every printing, and a finish the
+	// printing lacks is clamped to one it has.
+	co, err := wg.backend.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	if co.SetCode != edition || co.Language != "English" || co.Foil != row.Foil || co.Etched {
+		return "", matcher.ErrUnsupported
+	}
+	return cardID, nil
+}
+
+// Inventory returns what Load collected. See mtgban.Seller.
+func (wg *WisdomGuild) Inventory() mtgban.InventoryRecord {
+	return wg.inventory
+}
+
+// Info describes this scraper. See mtgban.Scraper.
+func (wg *WisdomGuild) Info() (info mtgban.ScraperInfo) {
+	info.Name = "Wisdom Guild"
+	info.Shorthand = "WG"
+	info.CountryFlag = "JP"
+	info.InventoryTimestamp = &wg.inventoryDate
+	info.Game = wg.backend.Game
+	return
+}
