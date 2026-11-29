@@ -27,6 +27,9 @@ const (
 
 	// pace is the Crawl-delay the site's robots.txt asks for.
 	pace = 5 * time.Second
+
+	// progressEvery is how often a run of many hours reports how far it is.
+	progressEvery = 10 * time.Minute
 )
 
 // WisdomGuild prices the cheapest offers Wisdom Guild collects.
@@ -186,9 +189,14 @@ func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKe
 
 	cheapest := map[offerKey]offer{}
 	var pages, failed int
+	start := time.Now()
+	reported := start
 	for i, t := range targets {
-		if i%500 == 0 {
-			wg.printf("%d/%d cards, %d pages, %d failed", i, len(targets), pages, failed)
+		if i > 0 && time.Since(reported) >= progressEvery {
+			reported = time.Now()
+			eta := start.Add(time.Since(start) * time.Duration(len(targets)) / time.Duration(i))
+			wg.printf("%d/%d cards (%d left), %d pages, %d failed, ETA %s",
+				i, len(targets), len(targets)-i, pages, failed, eta.UTC().Format("Jan 2 15:04 MST"))
 		}
 		offers, read, err := wg.crawlCard(ctx, tick, t)
 		pages += read
