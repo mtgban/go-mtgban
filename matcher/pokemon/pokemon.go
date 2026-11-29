@@ -150,6 +150,9 @@ type DatastoreCard struct {
 		// from, the only product selling it.
 		CardmarketID int `json:"cardmarketId,omitempty"`
 	} `json:"externalLinks"`
+
+	// Identifiers are the card's store ids, which win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
 }
 
 // DatastoreSealed is a sealed product, which carries no printing of its own
@@ -189,7 +192,22 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 			return nil, errors.New("not a Pokemon datastore")
 		}
 	}
+	for i := range payload.Cards {
+		payload.Cards[i].readIdentifiers()
+	}
 	return payload.newBackend(), nil
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+// A single former id replaces the list.
+func (card *DatastoreCard) readIdentifiers() {
+	l := &card.ExternalLinks
+	l.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", l.TcgPlayerID)
+	l.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", l.CardmarketID)
+	l.TcgdexID = matcher.LinkString(card.Identifiers, "tcgdexId", l.TcgdexID)
+	if id := matcher.LinkID(card.Identifiers, "formerTcgPlayerId", 0); id != 0 {
+		l.FormerTcgPlayerIDs = []int{id}
+	}
 }
 
 // describingPromoTypes keeps the labels worth declaring as tags: the ones a
