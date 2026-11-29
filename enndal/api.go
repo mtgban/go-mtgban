@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/PuerkitoBio/goquery"
 )
@@ -24,22 +25,6 @@ const (
 )
 
 var errTooManyRequests = errors.New("429 Too Many Requests")
-
-const enndalUserAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
-
-// userAgentTransport stamps the agent on every request that does not name
-// one of its own, retries included.
-type userAgentTransport struct {
-	base http.RoundTripper
-}
-
-func (t userAgentTransport) RoundTrip(req *http.Request) (*http.Response, error) {
-	if req.Header.Get("User-Agent") == "" {
-		req = req.Clone(req.Context())
-		req.Header.Set("User-Agent", enndalUserAgent)
-	}
-	return t.base.RoundTrip(req)
-}
 
 // Collection is one of the buylist's collections, a set or a promo kind.
 type Collection struct {
@@ -195,7 +180,7 @@ func get(ctx context.Context, client *http.Client, link string) ([]byte, error) 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return nil, fmt.Errorf("%s: %w", link, errTooManyRequests)
+		return nil, fmt.Errorf("%s: %w", link, &buylistThrottle{retryAfter: parseRetryAfter(resp.Header.Get("Retry-After"), time.Now())})
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: %s", link, resp.Status)

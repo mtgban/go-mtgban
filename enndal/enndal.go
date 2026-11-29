@@ -10,7 +10,6 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/hashicorp/go-retryablehttp"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -43,14 +42,6 @@ func NewScraper(b *matcher.Backend) *Enndal {
 	en.inventory = mtgban.InventoryRecord{}
 	en.buylist = mtgban.BuylistRecord{}
 	en.storeClient = mtgban.NewHTTPClient()
-	// The buylist's 429s come back to paced, which waits far longer than the
-	// client's own retries would.
-	en.buylistClient = mtgban.NewHTTPClient(
-		mtgban.WithHTTPRetries(0),
-		mtgban.WithHTTPErrorHandler(retryablehttp.PassthroughErrorHandler),
-		mtgban.WithHTTPTransport(func(rt http.RoundTripper) http.RoundTripper {
-			return userAgentTransport{base: rt}
-		}))
 	en.maxConcurrency = defaultConcurrency
 	return &en
 }
@@ -204,38 +195,20 @@ func (en *Enndal) Inventory() mtgban.InventoryRecord {
 	return en.inventory
 }
 
-const (
-	// buylistPause is the wait before each buylist request.
-	buylistPause = 2 * time.Second
-
-	// buylistBackoff is the first wait after a 429; it doubles each retry.
-	buylistBackoff = time.Minute
-	buylistRetries = 3
-)
-
-// paced runs a buylist request after a pause, retrying it after a longer one
-// each time the buylist answers 429.
-func (en *Enndal) paced(ctx context.Context, request func() error) error {
-	wait := buylistPause
-	for attempt := 0; ; attempt++ {
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		case <-time.After(wait):
-		}
-		err := request()
-		if !errors.Is(err, errTooManyRequests) || attempt == buylistRetries {
+func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
+	if en.buylistClient == nil {
+		client, err := newBuylistClient()
+		if err != nil {
 			return err
 		}
-		wait = buylistBackoff << attempt
+		en.buylistClient = client
 	}
-}
+	pace := buylistPacer{pause: buylistPause, wait: waitBuylist, logf: en.printf}
 
-func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 	var collections []Collection
 	for page := 1; ; page++ {
 		var items []Collection
-		err := en.paced(ctx, func() error {
+		err := pace.do(ctx, func() error {
 			var err error
 			items, err = GetCollections(ctx, en.buylistClient, page)
 			return err
@@ -250,9 +223,8 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 	}
 	en.printf("Found %d buylist collections", len(collections))
 
-	// The buylist answers 429 to two clients at once, so pages are read one at
-	// a time, each after a pause, and a collection that fails is logged and
-	// skipped rather than ending the walk.
+	// One client walks the pages serially, with the same pacer across every
+	// collection so a throttle slows the rest of the walk too.
 	var products []BuylistProduct
 	for _, collection := range collections {
 		// Shopify's own "all" repeats every set's products, and stops
@@ -263,7 +235,7 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		pages := int(math.Ceil(float64(collection.ProductsCount) / buylistPageSize))
 		for page := 1; page <= pages; page++ {
 			var items []BuylistProduct
-			err := en.paced(ctx, func() error {
+			err := pace.do(ctx, func() error {
 				var err error
 				items, err = GetCollectionProducts(ctx, en.buylistClient, collection.Handle, page)
 				return err
@@ -272,7 +244,9 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 				return ctx.Err()
 			}
 			if err != nil {
-				en.printf("%v", err)
+				return fmt.Errorf("collection %q page %d: %w", collection.Handle, page, err)
+			}
+			if len(items) == 0 {
 				break
 			}
 			products = append(products, items...)

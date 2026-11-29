@@ -2,8 +2,6 @@ package enndal
 
 import (
 	"bytes"
-	"net/http"
-	"net/http/httptest"
 	"os"
 	"slices"
 	"testing"
@@ -163,33 +161,5 @@ func TestParseRow(t *testing.T) {
 	_, ok := parseRow("Japanese版")
 	if ok {
 		t.Error("a sealed product's row parsed")
-	}
-}
-
-func TestUserAgentTransport(t *testing.T) {
-	var got []string
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		got = append(got, r.Header.Get("User-Agent"))
-	}))
-	defer server.Close()
-
-	client := &http.Client{Transport: userAgentTransport{base: http.DefaultTransport}}
-	for _, agent := range []string{"", "own"} {
-		req, err := http.NewRequest(http.MethodGet, server.URL, http.NoBody)
-		if err != nil {
-			t.Fatal(err)
-		}
-		if agent != "" {
-			req.Header.Set("User-Agent", agent)
-		}
-		resp, err := client.Do(req)
-		if err != nil {
-			t.Fatal(err)
-		}
-		resp.Body.Close()
-	}
-	want := []string{enndalUserAgent, "own"}
-	if !slices.Equal(got, want) {
-		t.Errorf("sent %q, want %q", got, want)
 	}
 }
