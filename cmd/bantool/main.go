@@ -60,6 +60,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/strikezone"
 	_ "github.com/mtgban/go-mtgban/trolltrader"
 	_ "github.com/mtgban/go-mtgban/vegassingles"
+	_ "github.com/mtgban/go-mtgban/wisdomguild"
 )
 
 // Commit is the revision this binary was built from, read out of the build
