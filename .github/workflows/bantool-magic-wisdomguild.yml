@@ -1,0 +1,35 @@
+name: magic / wisdomguild
+
+# A run reads ~11,400 cards one page at a time, 5s apart as the site's
+# robots.txt asks, an estimated 18h, so it has a 4 GB runner of its own. The
+# concurrency group queues a slow run's successor instead of overlapping it.
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [magic-wisdomguild, magic-all]
+  schedule:
+    - cron: "0 12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-wisdomguild
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  # No cache-datastore job on a self-hosted runner: actions/cache cannot
+  # restore there an entry a GitHub-hosted job saved (a documented gap,
+  # confirmed live twice against this key). The datastore is read over
+  # HTTPS straight from DATASTORE_MAGIC, which simplecloud.Open reads
+  # directly, and the id map straight from its bucket, as every game's is.
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: wisdomguild
+      game: "magic"
+      datastore-filepath: ${{ vars.DATASTORE_MAGIC }}
+      runs-on: '["self-hosted", "wisdomguild"]'
+    secrets: inherit

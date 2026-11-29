@@ -91,6 +91,16 @@ the later Pokemon and YuGiOh jobs use the same group too.`,
 	{Game: "magic", Store: "tcg_syplist", Cron: "8 12 * * *", Group: "bantool-tcgplayer", Affiliate: "TCG_PARTNER"},
 	{Game: "magic", Store: "trolltrader", Cron: "40 2 * * *"},
 	{Game: "magic", Store: "vegassingles", Cron: "50 5,17 * * *", Group: "bantool-vegassingles"},
+	{
+		Game:   "magic",
+		Store:  "wisdomguild",
+		Cron:   "0 12 * * *",
+		Group:  "bantool-wisdomguild",
+		Runner: `["self-hosted", "wisdomguild"]`,
+		Note: `A run reads ~11,400 cards one page at a time, 5s apart as the site's
+robots.txt asks, an estimated 18h, so it has a 4 GB runner of its own. The
+concurrency group queues a slow run's successor instead of overlapping it.`,
+	},
 	{Game: "onepiece", Store: "cardgamecorner", Cron: "9 20 * * *", Group: "bantool-cardgamecorner"},
 	{Game: "onepiece", Store: "cardmarket", Cron: "44 9,21 * * *", Affiliate: "MKM_PARTNER", Catalog: true},
 	{Game: "onepiece", Store: "cardmarket_market", Cron: "30 9 * * *", Group: "bantool-cardmarket", Affiliate: "MKM_PARTNER", Catalog: true},
