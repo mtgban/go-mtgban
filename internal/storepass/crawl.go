@@ -198,9 +198,12 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 		}
 	}
 
-	for start := 1; !sawEmpty && start <= maxPages; start += hint {
-		pageNums := make([]int, 0, hint)
-		for page := start; page < start+hint && page <= maxPages; page++ {
+	// A round asks for no more pages than a few per worker: 401 Games
+	// reports 4,354 pages for a feed whose window serves 417.
+	round := min(hint, 4*max(cr.MaxConcurrency, 1))
+	for start := 1; !sawEmpty && start <= maxPages; start += round {
+		pageNums := make([]int, 0, round)
+		for page := start; page < start+round && page <= maxPages; page++ {
 			pageNums = append(pageNums, page)
 		}
 
