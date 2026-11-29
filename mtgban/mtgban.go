@@ -291,6 +291,30 @@ var slabGrades = map[string]map[string]Condition{
 		"1":                 PO,
 		"Authentic Altered": PO,
 	},
+	"GRAAD": {
+		"10": NM,
+		"9":  NM,
+		"8":  NM,
+		"7":  NM,
+		"6":  SP,
+		"5":  SP,
+		"4":  MP,
+		"3":  MP,
+		"2":  HP,
+		"1":  PO,
+	},
+	"AiGrading": {
+		"10": NM,
+		"9":  NM,
+		"8":  NM,
+		"7":  NM,
+		"6":  SP,
+		"5":  SP,
+		"4":  MP,
+		"3":  MP,
+		"2":  HP,
+		"1":  PO,
+	},
 }
 
 // Scraper is the interface both Sellers and Vendors need to implement

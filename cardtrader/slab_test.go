@@ -83,6 +83,8 @@ func TestCTSlab(t *testing.T) {
 		{"AI GRADING 9.5", "AiGrading", 9.5, "", mtgban.NM},
 		{"ai grading 10", "AiGrading", 10, "", mtgban.NM},
 		{"AI GRADING -8-", "AiGrading", 8, "", mtgban.NM},
+		{"[AiGrad 6.0]", "AiGrading", 6, "", mtgban.SP},
+		{"GRAAD 4", "GRAAD", 4, "", mtgban.MP},
 		{"GRAAD GRADATA 10", "GRAAD", 10, "", mtgban.NM},
 		{"GRAAD grading 10/10", "GRAAD", 10, "", mtgban.NM},
 		// Another grader's score is only what it compares itself to

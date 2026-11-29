@@ -39,6 +39,10 @@ func TestFold(t *testing.T) {
 	}{
 		{Slab{Grader: "BGS", Score: 9.5}, NM, true},
 		{Slab{Grader: "BGS", Score: 8.5}, SP, true},
+		{Slab{Grader: "AiGrading", Score: 6}, SP, true},
+		{Slab{Grader: "GRAAD", Score: 4.5}, MP, true},
+		{Slab{Grader: "GRAAD", Score: 2}, HP, true},
+		{Slab{Grader: "TAG", Score: 6}, "", false},
 		{Slab{Grader: "CGC", Score: 10, Label: "Pristine"}, NM, true},
 		{Slab{Grader: "CGC", Label: "Authentic Altered"}, PO, true},
 		{Slab{Grader: "PSA", Label: "Authentic"}, "", false},
