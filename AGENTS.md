@@ -113,6 +113,11 @@ outside the import graph of the library itself.
 
 ## Build, test, format
 
+To match CI, set `GOTOOLCHAIN` to the release on `go.mod`'s `toolchain` line
+and use that release's formatter at `$(go env GOROOT)/bin/gofmt`. The
+`toolchain` directive permits newer local Go versions, whose formatter can
+report alignment-only differences in untouched files.
+
 ```sh
 go build ./...              # must stay green
 gofmt -s -l .               # must print nothing
