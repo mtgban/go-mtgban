@@ -1,0 +1,526 @@
+package enndal
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+	"unicode"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
+)
+
+// code is a store code split into its parts: "ECL-MW-0004-EN-NM-normal" is
+// set ECL, a white mythic, number 0004, an English copy at NM, nonfoil. The
+// grade is missing from newer sets' codes. Between set and number most codes
+// carry the rarity and colour; others say what the card is instead:
+// "MH2-token-001", "Promo-Judge-1-001", "TRK-PLAYPROMO-RR-0005".
+type code struct {
+	Set, Qualifier, Number, Language, Grade, Finish string
+}
+
+var reCode = regexp.MustCompile(`^([A-Za-z0-9_]+)(?:-(.+?))?-([0-9]+[a-z]?|[A-Z]+[0-9]+)-([A-Z]{2})(?:-([A-Z]{2}))?-([a-z_]+)$`)
+
+func parseCode(s string) (code, bool) {
+	m := reCode.FindStringSubmatch(s)
+	if m == nil {
+		return code{}, false
+	}
+	return code{Set: m[1], Qualifier: m[2], Number: m[3], Language: m[4], Grade: m[5], Finish: m[6]}, true
+}
+
+var reRarityColour = regexp.MustCompile(`^[A-Z]{1,3}$`)
+
+// plain reports whether a code's qualifier is only the rarity and colour, so
+// its number is the set's own.
+func (c code) plain() bool {
+	return reRarityColour.MatchString(c.Qualifier)
+}
+
+// token reports whether the code is a token's or a sticker's, neither of which
+// the store numbers the catalog's way.
+func (c code) token() bool {
+	return strings.EqualFold(c.Qualifier, "token") || c.Qualifier == "Sticker"
+}
+
+// title is a listing's name split into its parts:
+// "【Foil】(10E-RW)Angelic Chorus/天使の合唱【英語】".
+type title struct {
+	Tags []string
+
+	// Group is the parenthesised code, "10E-RW", "Promo-Buy_a_Box".
+	Group string
+	Set   string
+	Name  string
+}
+
+var (
+	reTitle     = regexp.MustCompile(`^((?:【[^】]*】|★[^★]*★)*)\(+([^)]+)\)(.+)$`)
+	reTag       = regexp.MustCompile(`【([^】]*)】`)
+	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|\([^)]*\)|\[[^\]]*\])\s*$`)
+	reSetPrefix = regexp.MustCompile(`^[A-Za-z0-9]+`)
+	reQuoted    = regexp.MustCompile(`^『[^』]*』\s*`)
+)
+
+func parseTitle(s string) (title, bool) {
+	m := reTitle.FindStringSubmatch(strings.TrimSpace(s))
+	if m == nil {
+		return title{}, false
+	}
+	var tags []string
+	for _, tag := range reTag.FindAllStringSubmatch(m[1], -1) {
+		tags = append(tags, tag[1])
+	}
+	// A source-material card names its piece first: "『ドナテロの六尺棒』Shadowspear".
+	name := reQuoted.ReplaceAllString(m[3], "")
+	for {
+		trimmed := reTrailing.ReplaceAllString(name, "")
+		if trimmed == name {
+			break
+		}
+		name = trimmed
+	}
+	return title{
+		Tags:  tags,
+		Group: m[2],
+		Set:   reSetPrefix.FindString(m[2]),
+		Name:  englishName(name),
+	}, true
+}
+
+// apply reads the finish a title's tags state over the code's: an etched
+// card's code often says foil, and a foil's code sometimes says normal.
+func (t title) apply(f finish) finish {
+	if slices.Contains(t.Tags, "エッチング仕様") {
+		return finish{Etched: true}
+	}
+	foil := slices.ContainsFunc(t.Tags, func(tag string) bool {
+		return strings.HasSuffix(tag, "Foil")
+	})
+	if foil && !f.Foil && !f.Etched {
+		f.Foil = true
+	}
+	return f
+}
+
+// englishName reads the English name off "English/日本語", where a split card
+// is "Assure/確証 + Assemble/確立" and an adventure "A // B/日本語".
+func englishName(s string) string {
+	var halves []string
+	for half := range strings.SplitSeq(s, " + ") {
+		halves = append(halves, strings.TrimSpace(beforeSlash(half)))
+	}
+	return strings.Join(halves, " // ")
+}
+
+// beforeSlash cuts at the first slash that is not part of " // ".
+func beforeSlash(s string) string {
+	for i := 0; i < len(s); i++ {
+		if s[i] != '/' {
+			continue
+		}
+		if i+1 < len(s) && s[i+1] == '/' {
+			i++
+			continue
+		}
+		return s[:i]
+	}
+	return s
+}
+
+// setAliases maps the store's set codes that MTGJSON spells differently.
+var setAliases = map[string]string{
+	"PLIST":   "PLST",
+	"A30":     "30A",
+	"PO2":     "P02",
+	"PC1":     "HOP",
+	"MPS2":    "MP2",
+	"MPS_AKH": "MP2",
+	"MPS_HOU": "MP2",
+}
+
+// finish is how a code's finish reads: foil, etched or neither, and the promo
+// types of a special foil, one of which the printing has to carry.
+type finish struct {
+	Foil, Etched bool
+	Promos       []string
+
+	// BlackBorder is a foreign black-bordered copy of a white-bordered set.
+	BlackBorder bool
+}
+
+func special(promos ...string) finish {
+	return finish{Foil: true, Promos: promos}
+}
+
+// finishes reads a code's finish, with the store's typos and any trailing
+// underscore taken off first.
+var finishes = map[string]finish{
+	"normal":           {},
+	"foil":             {Foil: true},
+	"etched":           {Etched: true},
+	"promo":            {},
+	"fbb":              {BlackBorder: true},
+	"promo_foil":       {Foil: true},
+	"foil_serial":      special(magic.PromoTypeSerialized),
+	"surgefoil":        special(magic.PromoTypeSurgeFoil),
+	"fracturefoil":     special(magic.PromoTypeFractureFoil),
+	"fractured_foil":   special(magic.PromoTypeFractureFoil),
+	"facetfoil":        special(magic.PromoTypeFacetFoil),
+	"confetti_foil":    special(magic.PromoTypeConfettiFoil),
+	"halo_foil":        special(magic.PromoTypeHaloFoil),
+	"dragonscale_foil": special(magic.PromoTypeDragonScaleFoil),
+	// A silver foil is the one foil at its number; the catalog does not tag it.
+	"silverfoil":        {Foil: true},
+	"gilded":            special(magic.PromoTypeGilded),
+	"doublerainbowfoil": special(magic.PromoTypeDoubleRainbow, magic.PromoTypeRainbowFoil),
+	// A double rainbow foil is "rainbowfoil" in some sets.
+	"double_rainbow_foil": special(magic.PromoTypeDoubleRainbow, magic.PromoTypeRainbowFoil),
+}
+
+var finishTypos = map[string]string{
+	"nomal":         "normal",
+	"nromal":        "normal",
+	"fractured_foi": "fractured_foil",
+}
+
+func readFinish(s string) (finish, bool) {
+	s = strings.TrimRight(s, "_")
+	s = cmp.Or(finishTypos[s], s)
+	f, found := finishes[s]
+	return f, found
+}
+
+// codeLanguages reads a buylist SKU's language.
+var codeLanguages = map[string]string{
+	"EN": "English",
+	"JP": "Japanese",
+}
+
+// rowLanguages reads the language opening a store row's label.
+var rowLanguages = map[string]string{
+	"English":            "English",
+	"Japanese":           "Japanese",
+	"Italian":            "Italian",
+	"French":             "French",
+	"German":             "German",
+	"Spanish":            "Spanish",
+	"Portuguese":         "Portuguese",
+	"Korean":             "Korean",
+	"Russian":            "Russian",
+	"Chinese Simplified": "Chinese Simplified",
+	"Phyrexian":          "Phyrexian",
+}
+
+// resolve finds the printing a code stands for, by the set and number when
+// they name exactly one printing of the card in that language and finish.
+// Where they name none, a plain code falls back to name and set, and the
+// matcher refuses what it cannot tell apart; a code that says more than the
+// rarity and colour ("TRK-PLAYPROMO-RR") is refused.
+func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*matcher.InputCard, error) {
+	set := setCode(t.Set)
+	// The matcher files a black-bordered copy by its language.
+	if f.BlackBorder {
+		black, found := blackBorders[set]
+		if !found {
+			return nil, fmt.Errorf("no black-bordered %s for %s", set, t.Name)
+		}
+		return &matcher.InputCard{Name: t.Name, Edition: black, Variation: strings.TrimLeft(c.Number, "0"), Language: language}, nil
+	}
+	_, err := b.GetSet(set)
+	if err != nil {
+		return nil, fmt.Errorf("unknown edition %s for %s", set, t.Name)
+	}
+	number := strings.TrimLeft(c.Number, "0")
+	topper, found := boxToppers[set]
+	if found && strings.Contains(c.Qualifier, "Box_Topper") {
+		set, number = topper.set, topper.prefix+number
+	}
+	// BFZ's regular-art lands are the store's "b", the catalog's "a".
+	if set == "BFZ" && strings.HasSuffix(number, "b") {
+		number = strings.TrimSuffix(number, "b") + "a"
+	}
+
+	printed := atNumber(b, t.Name, set, number)
+	inLang := inLanguage(b, printed, language)
+	// A copy in a language the printing was not made in is not priced.
+	if len(printed) > 0 && len(inLang) == 0 {
+		return nil, matcher.ErrUnsupported
+	}
+	cards := inFinish(inLang, f)
+	// A special foil filed at its own number, "130★".
+	if len(cards) == 0 && f.Foil {
+		cards = inFinish(inLanguage(b, atNumber(b, t.Name, set, number+"★"), language), f)
+	}
+	if len(cards) == 1 {
+		// The matcher admits a token only by a name that says so.
+		if cards[0].Layout == "token" {
+			return &matcher.InputCard{Name: t.Name, Edition: set, Variation: cards[0].Number, Foil: f.Foil, Language: language}, nil
+		}
+		id, err := b.MatchIDFinish(cards[0].UUID, finishName(f))
+		if err != nil {
+			return nil, err
+		}
+		return &matcher.InputCard{ID: id, Foil: f.Foil, Language: language}, nil
+	}
+	if len(cards) > 1 {
+		alias := matcher.NewAliasingError()
+		for _, card := range cards {
+			alias.Dupes = append(alias.Dupes, card.UUID)
+		}
+		return nil, alias
+	}
+	for word, variation := range promoWords {
+		if strings.Contains(c.Qualifier, word) && len(printed) == 0 {
+			return &matcher.InputCard{Name: t.Name, Edition: set, Variation: variation, Foil: f.Foil, Language: language}, nil
+		}
+	}
+	if len(f.Promos) > 0 || !c.plain() || len(printed) > 0 {
+		return nil, fmt.Errorf("no printing of %s at %s %s in %s", t.Name, set, c.Number, describe(f))
+	}
+	return &matcher.InputCard{Name: t.Name, Edition: set, Foil: f.Foil, Language: language}, nil
+}
+
+// blackBorders are the black-bordered printings of white-bordered sets.
+var blackBorders = map[string]string{
+	"3ED": "FBB",
+	"4ED": "4BB",
+	"CHR": "BCHR",
+}
+
+// boxToppers are the sets whose box toppers the catalog files apart:
+// Ultimate Masters' 40 are PUMA U1 to U40.
+var boxToppers = map[string]struct{ set, prefix string }{
+	"UMA": {"PUMA", "U"},
+}
+
+// promoWords are the promos a code names beside its set, "SNC-Promo-Promo_Pack".
+var promoWords = map[string]string{
+	"Promo_Pack": "Promo Pack",
+	"Buy_a_Box":  "Buy a Box",
+	"Prerelease": "Prerelease",
+}
+
+func setCode(s string) string {
+	alias, found := setAliases[s]
+	if found {
+		return alias
+	}
+	return s
+}
+
+func finishName(f finish) string {
+	switch {
+	case f.Etched:
+		return matcher.FinishEtched
+	case f.Foil:
+		return matcher.FinishFoil
+	}
+	return matcher.FinishNonfoil
+}
+
+func describe(f finish) string {
+	if len(f.Promos) > 0 {
+		return strings.Join(f.Promos, " or ")
+	}
+	return finishName(f)
+}
+
+// atNumber returns the printings of the card at the number, by its front
+// face where the catalog files one face alone.
+func atNumber(b *matcher.Backend, name, set, number string) []matcher.Card {
+	cards := b.MatchWithNumber(name, set, number)
+	if len(cards) == 0 {
+		front, _, twoFaced := strings.Cut(name, " // ")
+		if twoFaced {
+			cards = b.MatchInSetNumber(front, set, number)
+		}
+	}
+	// The store names a token "Food Token" where the catalog says "Food".
+	if len(cards) == 0 {
+		token, found := strings.CutSuffix(name, " Token")
+		if found {
+			cards = b.MatchInSetNumber(token, set, number)
+		}
+	}
+	// A card sold under its flavor name, "Babygodzilla, Ruin Reborn".
+	if len(cards) == 0 {
+		for _, card := range b.MatchWithNumber("", set, number) {
+			if card.FlavorName == name || card.FaceFlavorName == name {
+				cards = append(cards, card)
+			}
+		}
+	}
+	return cards
+}
+
+// inFinish keeps the printings sold in the finish.
+func inFinish(cards []matcher.Card, f finish) []matcher.Card {
+	var kept []matcher.Card
+	for _, card := range cards {
+		if !card.HasFinish(finishName(f)) {
+			continue
+		}
+		if len(f.Promos) > 0 && !slices.ContainsFunc(f.Promos, card.HasPromoType) {
+			continue
+		}
+		kept = append(kept, card)
+	}
+	return kept
+}
+
+// inLanguage keeps the printings in the language, taking the copy minted
+// beside an English printing ("422jpn") for a Japanese one.
+func inLanguage(b *matcher.Backend, cards []matcher.Card, language string) []matcher.Card {
+	var kept []matcher.Card
+	for _, card := range cards {
+		if card.Language == language {
+			kept = append(kept, card)
+			continue
+		}
+		if language == "Japanese" {
+			kept = append(kept, b.MatchWithNumber(card.Name, card.SetCode, card.Number+"jpn")...)
+		}
+	}
+	return kept
+}
+
+// promoCard reads a store promo, "Promo-Judge-1-001", whose number is the
+// store's own: the card is matched by name among the promos its code names,
+// or its title's group where the code does not open with "Promo".
+func promoCard(t title, c code, language string, f finish) *matcher.InputCard {
+	source := c.Qualifier
+	if c.Set != "Promo" {
+		source = strings.TrimPrefix(t.Group, "Promo-")
+	}
+	var words []string
+	for part := range strings.SplitSeq(source, "-") {
+		// A series counter, "Judge-1"; a year, "SDCC-2013", is kept.
+		if len(part) < 4 && strings.IndexFunc(part, func(r rune) bool { return !unicode.IsDigit(r) }) < 0 {
+			continue
+		}
+		// The rarity and colour after the promo's name, "FIN-RU".
+		if len(words) > 0 && reRarityColour.MatchString(part) {
+			continue
+		}
+		words = append(words, strings.ReplaceAll(part, "_", " "))
+	}
+	return &matcher.InputCard{
+		Name:          t.Name,
+		Variation:     strings.Join(words, " "),
+		Foil:          f.Foil,
+		Language:      language,
+		PromoWildcard: true,
+	}
+}
+
+var errNotACard = errors.New("not a card")
+
+// printing is a product's title and code read together: the store and the
+// buylist name their products the same way, and both read them here.
+type printing struct {
+	title  title
+	code   code
+	finish finish
+}
+
+// readPrinting reads a product's title and code, "(ECL-MW)Ajani, Outland
+// Chaperone/…" and "ECL-MW-0004-EN-NM-normal". A token or sticker is not
+// priced, nor anything whose title or code does not read as a card's.
+func readPrinting(name, sku string) (printing, error) {
+	t, ok := parseTitle(name)
+	if !ok {
+		return printing{}, fmt.Errorf("%w: %q", errNotACard, name)
+	}
+	c, ok := parseCode(sku)
+	if !ok {
+		return printing{}, fmt.Errorf("%w: %q", errNotACard, sku)
+	}
+	if c.token() {
+		return printing{}, matcher.ErrUnsupported
+	}
+	f, found := readFinish(c.Finish)
+	if !found {
+		return printing{}, fmt.Errorf("unknown finish %q for %s", c.Finish, name)
+	}
+	return printing{title: t, code: c, finish: t.apply(f)}, nil
+}
+
+// card finds the card a printing stands for in the language: a store promo by
+// name among its kind, anything else by set and number.
+func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
+	if p.title.Set == "Promo" || p.code.Set == "Promo" {
+		return promoCard(p.title, p.code, language, p.finish), nil
+	}
+	return resolve(b, p.title, p.code, language, p.finish)
+}
+
+// buylistCard reads a buylist product's title and its variant's code into the
+// card it buys, in the language the code names.
+func buylistCard(b *matcher.Backend, name, sku string) (*matcher.InputCard, error) {
+	p, err := readPrinting(name, sku)
+	if err != nil {
+		return nil, err
+	}
+	language, found := codeLanguages[p.code.Language]
+	if !found {
+		return nil, matcher.ErrUnsupported
+	}
+	return p.card(b, language)
+}
+
+// row is a store row's label split into its parts: "English NM",
+// "English NM (2021)", "プロモパック版(Japanese) NM".
+type row struct {
+	Printing, Language, Grade, Note string
+}
+
+var reRow = regexp.MustCompile(`^(?:(プロモパック版|プレリリース版)\(([A-Za-z ]+)\)|([A-Za-z][A-Za-z ]*?)) (MT|NM|EX|VG|PR)(?: \((.+)\))?$`)
+
+func parseRow(label string) (row, bool) {
+	m := reRow.FindStringSubmatch(label)
+	if m == nil {
+		return row{}, false
+	}
+	return row{Printing: m[1], Language: cmp.Or(m[2], m[3]), Grade: m[4], Note: m[5]}, true
+}
+
+// sameNotes name how a copy came to the store, which is still the one
+// printing: a Kaladesh Invention's gloss, a booster's origin.
+var sameNotes = []string{"", "Partially Matte", "Fully Foiled", "通常パック産", "2019"}
+
+// storeCard reads one row of a store listing into the card it sells, in the
+// language the row names. A row may name a promo-pack or prerelease printing
+// of the listed card, or the 2021 reprint of a Mystery Booster playtest card.
+func storeCard(b *matcher.Backend, l Listing, label string) (*matcher.InputCard, error) {
+	p, err := readPrinting(l.Title, l.Code)
+	if err != nil {
+		return nil, err
+	}
+	r, ok := parseRow(label)
+	if !ok {
+		return nil, fmt.Errorf("%w: %q", errNotACard, label)
+	}
+	language, found := rowLanguages[r.Language]
+	if !found {
+		return nil, fmt.Errorf("unknown language %q for %s", r.Language, l.Title)
+	}
+
+	t, f := p.title, p.finish
+	switch {
+	case r.Printing != "":
+		variation := "Prerelease"
+		if r.Printing == "プロモパック版" {
+			variation = "Promo Pack"
+		}
+		return &matcher.InputCard{Name: t.Name, Edition: setCode(t.Set), Variation: variation, Foil: f.Foil, Language: language}, nil
+	case r.Note == "2021":
+		return &matcher.InputCard{Name: t.Name, Edition: "CMB2", Foil: f.Foil, Language: language}, nil
+	case !slices.Contains(sameNotes, r.Note):
+		return nil, fmt.Errorf("unknown note %q for %s", r.Note, l.Title)
+	}
+	return p.card(b, language)
+}
