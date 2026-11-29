@@ -1,4 +1,4 @@
-package gamenerdz
+package storepass
 
 import "testing"
 
@@ -19,9 +19,9 @@ func TestContainsWords(t *testing.T) {
 		{"Wasteland (TMP-330) - Tempest", "Waste Land", false},
 		{"Delver of Secrets", "", false},
 	} {
-		got := containsWords(tt.outer, tt.inner)
+		got := ContainsWords(tt.outer, tt.inner)
 		if got != tt.want {
-			t.Errorf("containsWords(%q, %q) = %v, want %v", tt.outer, tt.inner, got, tt.want)
+			t.Errorf("ContainsWords(%q, %q) = %v, want %v", tt.outer, tt.inner, got, tt.want)
 		}
 	}
 }
