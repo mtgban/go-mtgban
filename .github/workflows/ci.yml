@@ -284,7 +284,7 @@ jobs:
         env:
           LORCANA_PATH: "${{ github.workspace }}/${{ needs.cache-lorcana.outputs.filepath }}"
         run: |
-          go test ./matcher/lorcana/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./internal/vocabulary/... -v
+          go test ./matcher/lorcana/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./games401/... ./internal/vocabulary/... -v
 
   test-riftbound:
     needs: cache-riftbound
@@ -319,7 +319,7 @@ jobs:
         env:
           RIFTBOUND_PATH: "${{ github.workspace }}/${{ needs.cache-riftbound.outputs.filepath }}"
         run: |
-          go test ./matcher/riftbound/... ./vegassingles/... ./starcitygames/... ./coolstuffinc/... ./cardmarket/... ./internal/vocabulary/... -v
+          go test ./matcher/riftbound/... ./vegassingles/... ./starcitygames/... ./coolstuffinc/... ./cardmarket/... ./games401/... ./internal/vocabulary/... -v
 
   test-gundam:
     needs: cache-gundam
@@ -354,7 +354,7 @@ jobs:
         env:
           GUNDAM_PATH: "${{ github.workspace }}/${{ needs.cache-gundam.outputs.filepath }}"
         run: |
-          go test ./matcher/gundam/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./internal/vocabulary/... -v
+          go test ./matcher/gundam/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./internal/vocabulary/... -v
 
   test-palworld:
     needs: cache-palworld
@@ -424,7 +424,7 @@ jobs:
         env:
           ONEPIECE_PATH: "${{ github.workspace }}/${{ needs.cache-onepiece.outputs.filepath }}"
         run: |
-          go test ./matcher/onepiece/... ./vegassingles/... ./coolstuffinc/... ./cardgamecorner/... ./internal/vocabulary/... -v
+          go test ./matcher/onepiece/... ./vegassingles/... ./coolstuffinc/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   test-yugioh:
     needs: cache-yugioh
@@ -459,7 +459,7 @@ jobs:
         env:
           YUGIOH_PATH: "${{ github.workspace }}/${{ needs.cache-yugioh.outputs.filepath }}"
         run: |
-          go test ./matcher/yugioh/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./internal/vocabulary/... -v
+          go test ./matcher/yugioh/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   test-fleshandblood:
     needs: cache-fleshandblood
@@ -529,7 +529,7 @@ jobs:
         env:
           POKEMON_PATH: "${{ github.workspace }}/${{ needs.cache-pokemon.outputs.filepath }}"
         run: |
-          go test ./matcher/pokemon/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./internal/vocabulary/... -v
+          go test ./matcher/pokemon/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   # The one check master's branch protection requires, kept as a name rather
   # than as work: it fans the per-game jobs back into a single verdict. It has

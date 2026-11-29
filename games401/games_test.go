@@ -1,0 +1,202 @@
+package games401
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/internal/storepass"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+
+	_ "github.com/mtgban/go-mtgban/matcher/games"
+)
+
+func TestGames401Condition(t *testing.T) {
+	for title, want := range map[string]mtgban.Condition{
+		"NM":  mtgban.NM,
+		"SP":  mtgban.SP,
+		"PLD": mtgban.MP,
+		"DMG": mtgban.PO,
+	} {
+		got, err := games401Condition(title)
+		if err != nil || got != want {
+			t.Errorf("games401Condition(%q) = %s, %v, want %s", title, got, err, want)
+		}
+	}
+}
+
+// Rows read off the live feed of each game whose titles read the way
+// TCGplayer writes them, each landing on the number and finish it names.
+func TestResolveTCGTitle(t *testing.T) {
+	for _, tt := range []struct {
+		desc    string
+		game    matcher.Game
+		product storepass.Product
+		number  string
+		finish  string
+	}{
+		{
+			"a reverse holo the feed calls Normal",
+			matcher.GamePokemon,
+			gameRow("Agatha - 129/198 - Uncommon - Reverse Holo", "Normal", "Pokemon Singles", "TCG_241811"),
+			"129", "Reverse Holofoil",
+		},
+		{
+			"a promo whose title writes its number its own way",
+			matcher.GamePokemon,
+			gameRow("Ampharos - MEP075 - Promo", "Holofoil", "Pokemon Singles", "TCG_694681"),
+			"075", "Holofoil",
+		},
+		{
+			"a foil the feed calls Normal, which Lorcana prints as Cold Foil",
+			matcher.GameLorcana,
+			gameRow("99 Puppies - 24/204 - Uncommon (Foil)", "Normal", "Disney Lorcana Singles", "TCG_534480"),
+			"24", "Cold Foil",
+		},
+		{
+			"a name carrying a dash, and an edition for a finish",
+			matcher.GameYuGiOh,
+			gameRow("Adamancipator Crystal - Dragite - MP21-EN229 - Common - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_248932"),
+			"MP21-EN229", "1st Edition",
+		},
+		{
+			"a champion's name and title split by a dash",
+			matcher.GameRiftbound,
+			gameRow("Ahri - Alluring - 066/298 - Rare", "Foil", "Riftbound: League of Legends Singles", "TCG_652842"),
+			"66", "Foil",
+		},
+		{
+			"a two-faced token's two numbers",
+			matcher.GameRiftbound,
+			gameRow("Reflection // Gold - T06 // T05", "Normal", "Riftbound: League of Legends Singles", "TCG_695878"),
+			"T6", "Normal",
+		},
+		{
+			"a plain common the feed calls Holofoil",
+			matcher.GamePokemon,
+			gameRow("Victini - 007/073 - Uncommon", "Holofoil", "Pokemon Singles", "TCG_223003"),
+			"7", "Normal",
+		},
+		{
+			"a plain listing the feed calls Reverse Holofoil",
+			matcher.GamePokemon,
+			gameRow("Misty's Determination - 104/122 - Uncommon", "Reverse Holofoil", "Pokemon Singles", "TCG_111571"),
+			"104", "Normal",
+		},
+		{
+			"a print run the title closes on",
+			matcher.GamePokemon,
+			gameRow("Energy Removal - 92/102 - Common - 1st Edition", "Normal", "Pokemon Singles", "TCG_107089"),
+			"92", "1st Edition",
+		},
+		{
+			"a rarity named for its foil, not a finish",
+			matcher.GameYuGiOh,
+			gameRow("Big Jaws - SP13-EN006 - Starfoil Rare - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_77532"),
+			"SP13-EN006", "1st Edition",
+		},
+		{
+			"a note bracketed after the number",
+			matcher.GameOnePiece,
+			gameRow("Ice Block Pheasant Peck - OP12-057 (OP12 Release Event) - Common", "Normal", "One Piece Singles", "TCG_649272"),
+			"OP12-057", "Normal",
+		},
+		{
+			"a promo whose title spells Non Foil with a space",
+			matcher.GameOnePiece,
+			gameRow("Nami (Demo Deck 2023) (Non Foil) - OP01-016 - Rare", "Normal", "One Piece Singles", "TCG_602796"),
+			"OP01-016", "Normal",
+		},
+		{
+			"a token whose title brackets its number inside the name",
+			matcher.GameGundam,
+			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
+			"T-001", "Normal",
+		},
+	} {
+		// A subtest each, so a job carrying one game's datastore skips the
+		// other games' rows and still runs its own.
+		t.Run(tt.desc, func(t *testing.T) {
+			b := gametest.Backend(t, tt.game)
+			g, err := NewScraper(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			cardID, err := g.resolve(tt.product)
+			if err != nil {
+				t.Fatal(err)
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !numbersAgree(co.Number, tt.number) || co.Finish != matcher.FinishSlug(tt.finish) {
+				t.Errorf("landed %s %s %s, want %s %s", co.SetCode, co.Number, co.Finish, tt.number, tt.finish)
+			}
+		})
+	}
+}
+
+func gameRow(display, finish, productType string, tags ...string) storepass.Product {
+	return storepass.Product{
+		DisplayName:    display,
+		SelectedFinish: finish,
+		Tags:           tags,
+		ProductType:    productType,
+	}
+}
+
+// Rows whose id names another printing than the title, or a printing the
+// datastore does not keep, are refused, and a language copy it does not
+// carry is unsupported.
+func TestResolveTCGTitleRefusals(t *testing.T) {
+	for _, tt := range []struct {
+		desc        string
+		game        matcher.Game
+		product     storepass.Product
+		unsupported bool
+	}{
+		{
+			// The id is the BPW2 printing's; the title writes WGRT's number.
+			"a set-coded number naming another set",
+			matcher.GameYuGiOh,
+			gameRow("Playful Possum - WGRT-EN033 - Common - Limited Edition", "1st Edition", "Yugioh Singles", "TCG_78889"),
+			false,
+		},
+		{
+			"a starter deck rainbow foil the datastore does not keep",
+			matcher.GameLorcana,
+			gameRow("Judy Hopps (Uncovering Clues) - 156/204 - Super Rare (Whispers in the Well Starter Deck Rainbow Foil)", "Normal", "Disney Lorcana Singles", "TCG_653916"),
+			false,
+		},
+		{
+			// The datastore keeps this promo as a plain printing alone.
+			"a holo title whose id names a plain-only printing",
+			matcher.GamePokemon,
+			gameRow("Keldeo - BW60 - Holo Promo", "Normal", "Pokemon Singles", "TCG_96885"),
+			false,
+		},
+		{
+			"a Chinese promo the datastore carries in English alone",
+			matcher.GameGundam,
+			gameRow("EX Resource (EXRP-014) (GAMA Expo 2026) (Chinese) - EXRP-014 - Promo", "Holofoil", "Gundam Card Game Singles", "TCG_681981"),
+			true,
+		},
+	} {
+		t.Run(tt.desc, func(t *testing.T) {
+			b := gametest.Backend(t, tt.game)
+			g, err := NewScraper(b)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = g.resolve(tt.product)
+			switch {
+			case err == nil:
+				t.Error("landed")
+			case tt.unsupported != errors.Is(err, matcher.ErrUnsupported):
+				t.Errorf("%v, want unsupported %v", err, tt.unsupported)
+			}
+		})
+	}
+}
