@@ -108,6 +108,9 @@ type GalleryCard struct {
 		TcgPlayerID int `json:"tcgPlayerId"`
 	} `json:"externalLinks"`
 
+	// Identifiers are the store ids by name; they win over ExternalLinks.
+	Identifiers map[string]string `json:"identifiers"`
+
 	CardType struct {
 		Type []struct {
 			ID string `json:"id"`
@@ -171,6 +174,9 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 			if card.ID == "" || card.Name == "" {
 				return nil, errors.New("not a Riftbound datastore")
 			}
+		}
+		for i := range blade.Cards.Items {
+			blade.Cards.Items[i].readIdentifiers()
 		}
 		return blade.newBackend(payload.Properties), nil
 	}
@@ -485,4 +491,9 @@ func canonicalNumber(number string) string {
 		trimmed = "0"
 	}
 	return prefix + trimmed
+}
+
+// readIdentifiers fills the card's links from its identifiers, which win.
+func (card *GalleryCard) readIdentifiers() {
+	card.ExternalLinks.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", card.ExternalLinks.TcgPlayerID)
 }
