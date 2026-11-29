@@ -180,10 +180,9 @@ func ctSlab(description string) (slab *mtgban.Slab, grade mtgban.Condition, unre
 		}
 	}
 
-	// A scored slab of a grader with no fold table, TAG, GRAAD or AiGrading,
-	// is NM under its score.
+	// A scored TAG slab, whose grader has no fold table, is NM under its score.
 	grade, found := slab.Fold()
-	if !found && slab.Grader != "" && slab.Score > 0 {
+	if !found && slab.Grader == "TAG" && slab.Score > 0 {
 		return slab, mtgban.NM, ""
 	}
 	if !found {
