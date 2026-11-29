@@ -25,11 +25,19 @@ var conditionSuffixes = []string{"DMG", "HP+", "HP", "MP", "SP", "NM-"}
 // bracketed is a parenthesized group of a title, "(Rainbow Foil)" or "(MH3)".
 var bracketed = regexp.MustCompile(`\(([^()]*)\)`)
 
-// resolve names the printing a product is: by the TCGplayer id its tag
-// carries, by the card record's id where the tag's does not land, and by its
-// wording where neither does. A language copy is the English printing's,
-// since TCGplayer sells it under the English product.
+// resolve names the printing a product is, the way its game's titles read.
 func (g *Games401) resolve(product storepass.Product) (string, error) {
+	if g.backend.Game == matcher.GameMagic {
+		return g.resolveMagic(product)
+	}
+	return g.resolveTCGTitle(product)
+}
+
+// resolveMagic names a Magic printing: by the TCGplayer id its tag carries,
+// by the card record's id where the tag's does not land, and by its wording
+// where neither does. A language copy is the English printing's, since
+// TCGplayer sells it under the English product.
+func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 	if notACard(product.DisplayName) {
 		return "", matcher.ErrUnsupported
 	}
@@ -250,6 +258,12 @@ func languageName(word string) string {
 	if found && code != "en" {
 		return title
 	}
+	// "Chinese" names either script the datastore spells out.
+	for tag := range matcher.LanguageTag2LanguageCode {
+		if strings.HasPrefix(tag, title+" ") {
+			return title
+		}
+	}
 	return ""
 }
 
@@ -263,6 +277,294 @@ func notACard(display string) bool {
 		}
 	}
 	return false
+}
+
+// resolveTCGTitle names a printing of a game whose titles read the way
+// TCGplayer writes them, "Name - Number - Rarity", with the finish in a
+// bracket or a closing segment: "Agatha - 129/198 - Uncommon - Reverse Holo",
+// "99 Puppies - 24/204 - Uncommon (Foil)", "Abaddon - JUSH-EN040 - Starlight
+// Rare - 1st Edition". These titles name no set, so only an id places one:
+// a row whose ids the datastore does not know is refused.
+func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
+	// A misprint the store lists beside its card shares the card's id, and
+	// no datastore keeps it apart.
+	if strings.Contains(product.DisplayName, "Misprint") {
+		return "", matcher.ErrUnsupported
+	}
+	language := titleLanguage(product.DisplayName)
+	var refused error
+	for _, id := range tcgIDs(product) {
+		cardID, err := g.matchTitleFinish(id, product)
+		if err != nil {
+			if !errors.Is(err, matcher.ErrCardUnknownID) {
+				refused = fmt.Errorf("id %s: %w", id, err)
+			}
+			continue
+		}
+		co, err := g.backend.GetUUID(cardID)
+		if err != nil {
+			return "", err
+		}
+		if !g.titleNamesCard(cardID, product.DisplayName) {
+			refused = fmt.Errorf("id %s names %q", id, co.Name)
+			continue
+		}
+		if !g.titleNumberLands(co, product.DisplayName) {
+			refused = fmt.Errorf("id %s names %s %s", id, co.SetCode, co.Number)
+			continue
+		}
+		if language == "" {
+			return cardID, nil
+		}
+		return g.languageCopy(cardID, language)
+	}
+	if refused != nil {
+		return "", refused
+	}
+	return "", errors.New("no TCGplayer id the datastore knows")
+}
+
+// languageCopy is the printing of a card in another language than English,
+// and unsupported where the datastore carries none: a foreign name it
+// carries no printing for answers with the English card.
+func (g *Games401) languageCopy(cardID, language string) (string, error) {
+	copyID, err := g.backend.MatchIDLanguage(cardID, language)
+	if err == nil {
+		co, err := g.backend.GetUUID(copyID)
+		if err == nil && strings.Contains(co.Language, language) {
+			return copyID, nil
+		}
+	}
+	return "", fmt.Errorf("%w: no %s copy", matcher.ErrUnsupported, language)
+}
+
+// titleLanguage is the language a title brackets in full, "(Chinese)", and
+// empty for English.
+func titleLanguage(display string) string {
+	for _, group := range bracketed.FindAllStringSubmatch(display, -1) {
+		tag := languageName(group[1])
+		if tag != "" {
+			return tag
+		}
+	}
+	return ""
+}
+
+// matchTitleFinish lands an id on the finish the title names, then on the
+// others titleFinishes lists. Where none is one the printing is sold in, it
+// lands where the id does if that printing is sold in one finish alone: the
+// feed calls a holo-only promo Normal, and a Yu-Gi-Oh title and the feed
+// can name different editions of a card printed in one. A title naming a
+// foil treatment lands that way only on a foil, so a rainbow foil or a
+// reverse holo is never priced as a plain-only printing.
+func (g *Games401) matchTitleFinish(id string, product storepass.Product) (string, error) {
+	finishes, held := titleFinishes(product.DisplayName, product.SelectedFinish)
+	// A finish the game does not name at all, Normal for Yu-Gi-Oh, is
+	// skipped rather than reported.
+	var err error
+	for _, finish := range finishes {
+		cardID, finishErr := g.backend.MatchIDFinish(id, finish)
+		switch {
+		case finishErr == nil:
+			return cardID, nil
+		case errors.Is(finishErr, matcher.ErrCardUnknownID):
+			return "", finishErr
+		case errors.Is(finishErr, matcher.ErrCardUnnamedFinish):
+			if err == nil {
+				err = finishErr
+			}
+		default:
+			err = finishErr
+		}
+	}
+	if err != nil && !errors.Is(err, matcher.ErrCardWrongFinish) && !errors.Is(err, matcher.ErrCardUnnamedFinish) {
+		return "", err
+	}
+	cardID, idErr := g.backend.MatchID(id)
+	if idErr != nil {
+		return "", idErr
+	}
+	co, idErr := g.backend.GetUUID(cardID)
+	if idErr != nil {
+		return "", idErr
+	}
+	if len(finishes) > 0 && len(co.Finishes) != 1 {
+		return "", err
+	}
+	if held && !matcher.IsFoilFinish(co.Finish) {
+		return "", err
+	}
+	return cardID, nil
+}
+
+// titleFinishes are the finishes to ask an id for, most trusted first. The
+// title's own wording comes first, its print run ("1st Edition",
+// "Unlimited", "Limited Edition") joined to its treatment ("Reverse Holo",
+// "Holo", "(Foil)", "Non-Holo"), since two listings the feed tags and
+// finishes alike are told apart only there. A title naming a treatment is
+// held to it, so a starter deck's rainbow foil the datastore does not keep
+// is not priced as the plain card. Otherwise the feed's finish follows,
+// spelled the way the matcher reads it, without a Reverse Holofoil the
+// title does not name, as every reverse holo title does; and a title naming
+// nothing at all is last read as Normal. It also reports whether the title
+// named a treatment other than Normal.
+func titleFinishes(display, feed string) ([]string, bool) {
+	run, treatment := "", ""
+	segments := strings.Split(display, " - ")
+	for _, segment := range segments[1:] {
+		switch strings.TrimSpace(bracketed.ReplaceAllString(segment, "")) {
+		case "1st Edition":
+			run = "1st Edition"
+		case "Unlimited":
+			run = "Unlimited"
+		case "Limited Edition":
+			run = "Limited"
+		}
+	}
+	wording := strings.ToLower(strings.Join(segments[1:], " - ") + " " +
+		strings.Join(bracketGroups(segments[0]), " "))
+	switch {
+	case strings.Contains(wording, "reverse holo"):
+		treatment = "Reverse Holofoil"
+	case strings.Contains(wording, "rainbow foil"):
+		treatment = "Rainbow Foil"
+	case strings.Contains(wording, "cold foil"):
+		treatment = "Cold Foil"
+	case nonFoilWord.MatchString(wording):
+		treatment = "Normal"
+	case foilWord.MatchString(wording):
+		treatment = "Foil"
+	case holoWord.MatchString(wording):
+		treatment = "Holofoil"
+	}
+
+	var finishes []string
+	switch {
+	case run != "" && (treatment == "" || treatment == "Normal"):
+		finishes = append(finishes, run)
+	case run != "" && run != "Limited":
+		finishes = append(finishes, run+" "+treatment)
+	case treatment != "":
+		finishes = append(finishes, treatment)
+	}
+	if treatment != "" && treatment != "Normal" {
+		return finishes, true
+	}
+
+	switch strings.ToLower(feed) {
+	case "":
+	case "nonfoil":
+		finishes = append(finishes, "Normal")
+	case "foil":
+		finishes = append(finishes, "Foil")
+	case "reverse holofoil":
+		finishes = append(finishes, "Normal")
+	default:
+		finishes = append(finishes, feed)
+	}
+	if run == "" && treatment == "" {
+		finishes = append(finishes, "Normal")
+	}
+	return finishes, false
+}
+
+// holoWord and foilWord are a holo or a foil a title's rarity or bracket
+// names, "Holo Rare", "(Cosmos Holo)" or "(Foil)", as whole words: a
+// Yu-Gi-Oh "Shatterfoil Rare" is a rarity, not a finish.
+var (
+	holoWord = regexp.MustCompile(`\bholo\b`)
+	foilWord = regexp.MustCompile(`\bfoil\b`)
+	// One Piece writes "(Non Foil)", Pokemon "Non-Holo".
+	nonFoilWord = regexp.MustCompile(`\bnon[- ]?(foil|holo)\b`)
+)
+
+// bracketGroups are what a title's name brackets, "(Foil)" or "(Non-Foil)".
+func bracketGroups(name string) []string {
+	var groups []string
+	for _, group := range bracketed.FindAllStringSubmatch(name, -1) {
+		groups = append(groups, group[1])
+	}
+	return groups
+}
+
+// titleNamesCard reports whether a printing is the card a title names. The
+// name runs up to a dash, but a card's own name can carry one ("Ahri -
+// Alluring"), and a bracket can sit inside it ("Gundam (T-001) Token"), so
+// the title is read whole and without its brackets too. A star the title
+// writes into a name ("Cooky☆Yummy", "Evil★Twin") the datastore writes
+// either as nothing or as a space, and a Pokemon Gold Star as Star.
+func (g *Games401) titleNamesCard(cardID, display string) bool {
+	display = strings.ReplaceAll(display, " Gold Star", " Star")
+	plain := strings.Join(strings.Fields(bracketed.ReplaceAllString(display, "")), " ")
+	stars := strings.NewReplacer("☆", "", "★", "")
+	spaced := strings.NewReplacer("☆", " ", "★", " ")
+	for _, title := range []string{display, plain, stars.Replace(plain), spaced.Replace(plain)} {
+		head, _, _ := strings.Cut(title, " - ")
+		if storepass.NamesCard(g.backend, cardID, title, head) {
+			return true
+		}
+	}
+	return false
+}
+
+// titleNumberLands reports whether a printing's number is one a title
+// writes, in any of its segments and either half of a two-faced one
+// ("T06 // T05"). A set-coded number, Yu-Gi-Oh's BPW2-EN033 or One Piece's
+// ST22-014, has to agree outright: it names the set too. A plain one that
+// differs refuses the id only where it names another printing of the card
+// in the set, since some titles write a promo's number their own way,
+// "MEP075" for 075.
+func (g *Games401) titleNumberLands(co *matcher.CardObject, display string) bool {
+	if co.Number == "" {
+		return true
+	}
+	numbers := titleNumbers(display)
+	agrees := func(number string) bool {
+		for _, written := range numbers {
+			if numbersAgree(number, written) {
+				return true
+			}
+		}
+		return false
+	}
+	if agrees(co.Number) {
+		return true
+	}
+	for _, written := range numbers {
+		if setCoded(written) {
+			return false
+		}
+	}
+	for _, card := range g.backend.MatchInSet(co.Name, co.SetCode) {
+		if card.Number != co.Number && agrees(card.Number) {
+			return false
+		}
+	}
+	return true
+}
+
+// setCoded reports a number that carries its set's code, one word holding a
+// letter, a digit and a dash: BPW2-EN033, not "Pre-Release Promo".
+func setCoded(number string) bool {
+	return strings.Contains(number, "-") && !strings.Contains(number, " ") &&
+		strings.ContainsFunc(number, unicode.IsLetter) && strings.ContainsFunc(number, unicode.IsDigit)
+}
+
+// titleNumbers are the collector numbers a title's segments write, past the
+// name and without a set size or a note: "129/198" is 129, "OP12-057 (OP12
+// Release Event)" is OP12-057.
+func titleNumbers(display string) []string {
+	var numbers []string
+	segments := strings.Split(bracketed.ReplaceAllString(display, ""), " - ")
+	for _, segment := range segments[1:] {
+		for side := range strings.SplitSeq(segment, "//") {
+			number, _, _ := strings.Cut(strings.TrimSpace(side), "/")
+			if number != "" {
+				numbers = append(numbers, number)
+			}
+		}
+	}
+	return numbers
 }
 
 // tcgIDs lists the TCGplayer ids a product carries, the tag first: the card

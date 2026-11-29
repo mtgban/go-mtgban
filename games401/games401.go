@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/internal/storepass"
@@ -24,14 +25,40 @@ const (
 	storefront = "https://store.401games.ca"
 )
 
-// GameMagic is the product line 401 Games sells Magic under.
-const GameMagic = "Magic: the Gathering"
+// The product lines 401 Games sells each game under, as its buylist's own
+// configuration names them. Flesh and Blood is a line it holds nothing in,
+// and Japanese Pokemon is sold under TCGplayer ids the datastore does not
+// load, so neither is read.
+const (
+	GameMagic     = "Magic: the Gathering"
+	GamePokemon   = "Pokemon"
+	GameYuGiOh    = "YuGiOh"
+	GameOnePiece  = "One Piece"
+	GameLorcana   = "Lorcana"
+	GameGundam    = "Gundam"
+	GameRiftbound = "Riftbound"
+)
 
 // games401 names the product line a game is sold under, and the product type
 // its singles are filed as: an unknown line answers with rows of other games
 // rather than an error, so each row's own type is checked too.
 var games401 = map[matcher.Game]struct{ line, singles string }{
-	matcher.GameMagic: {GameMagic, "Magic: The Gathering Singles"},
+	matcher.GameMagic:     {GameMagic, "Magic: The Gathering Singles"},
+	matcher.GamePokemon:   {GamePokemon, "Pokemon Singles"},
+	matcher.GameYuGiOh:    {GameYuGiOh, "Yugioh Singles"},
+	matcher.GameOnePiece:  {GameOnePiece, "One Piece Singles"},
+	matcher.GameLorcana:   {GameLorcana, "Disney Lorcana Singles"},
+	matcher.GameGundam:    {GameGundam, "Gundam Card Game Singles"},
+	matcher.GameRiftbound: {GameRiftbound, "Riftbound: League of Legends Singles"},
+}
+
+// games401Condition reads a variant's grade. Yu-Gi-Oh grades a played copy
+// PLD, which the store's own configuration spells out as Played.
+func games401Condition(title string) (mtgban.Condition, error) {
+	if strings.EqualFold(title, "PLD") {
+		title = "Played"
+	}
+	return mtgban.ParseCondition(title)
 }
 
 // Games401 prices 401 Games's stock of one game.
@@ -107,7 +134,7 @@ func (g *Games401) processProduct(mode string, product storepass.Product) {
 		if variant.Price <= 0 || variant.InventoryQuantity < 1 {
 			continue
 		}
-		cond, err := mtgban.ParseCondition(variant.Title)
+		cond, err := games401Condition(variant.Title)
 		if err != nil {
 			g.printf("unsupported %s condition", variant.Title)
 			continue
@@ -145,7 +172,7 @@ func (g *Games401) addOffers(cardID string, product storepass.Product) {
 		if variant.OfferPrice <= 0 || variant.OfferHidden {
 			continue
 		}
-		cond, err := mtgban.ParseCondition(variant.Title)
+		cond, err := games401Condition(variant.Title)
 		if err != nil {
 			g.printf("unsupported %s condition", variant.Title)
 			continue

@@ -1,0 +1,26 @@
+name: pokemon / 401games
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-401games, pokemon-all]
+  schedule:
+    - cron: "40 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-401games
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: 401games
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

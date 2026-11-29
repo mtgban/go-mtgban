@@ -6,7 +6,15 @@ endpoint serves retail and buylist, and both modes carry the Shopify product:
 its tags, its variants with their SKUs, prices and stock, and its product
 page. Prices are Canadian dollars, converted once per run.
 
-## How a product is placed
+## Games
+
+Magic, Pokemon, Yu-Gi-Oh, One Piece, Lorcana, Gundam and Riftbound, under
+the product lines the buylist's own configuration
+(`/retailer/store-info?store_id=USYSFNJ9bg`) names. Its Flesh and Blood line
+holds nothing, and its Japanese Pokemon line is sold under TCGplayer's
+Japanese catalog, which the Pokemon datastore does not load.
+
+## How a Magic product is placed
 
 Every row carries its TCGplayer id as a `TCG_<id>` Shopify tag, in both
 modes, so the buylist needs no id from the retail crawl. A retail row also
@@ -42,6 +50,40 @@ A language copy is named by the retail row's `lang`, a title (`Japanese`,
 the English printing's id leads to; one the datastore does not carry is
 skipped.
 
+## How another game's product is placed
+
+Every other game's titles read the way TCGplayer writes them, "Name -
+Number - Rarity" with the finish in a bracket or a closing segment, and
+name no set. So only the TCGplayer id places a row, and a row whose ids the
+datastore does not know is refused rather than read by wording. The id's
+printing is kept where it is the card the title names, read whole and
+without its brackets too, since a name can carry a dash ("Ahri -
+Alluring") or a bracket ("Gundam (T-001) Token"). A number the title writes
+in no segment refuses it only where it names another printing of the card
+in that set: a Pokemon promo is written "MEP075" for its 075.
+
+The finish is read from the title first: its print run ("1st Edition",
+"Unlimited", "Limited Edition") joined to its treatment ("Reverse Holo",
+"Holo", "(Foil)", "Non-Holo"), since two listings the feed tags and
+finishes alike, "Energy Removal - ... - 1st Edition" and "- Shadowless", are
+told apart only there. A title naming a treatment is held to it, so a
+Lorcana starter deck rainbow foil the datastore does not keep is refused
+rather than priced as the plain card. Otherwise the feed's finish follows,
+without a Reverse Holofoil the title does not name, and a title naming
+nothing is last read as Normal: the feed calls Pokemon commons Holofoil.
+Where none of these is sold, a printing sold in one finish alone is kept,
+unless the title named a foil and that finish is plain: "Keldeo - BW60 -
+Holo Promo" is refused where the datastore keeps the promo plain only.
+"Foil" reaches the foil each game prints, Lorcana's Cold Foil and Gundam's
+Holofoil (`docs/finishes.md`). "Shatterfoil Rare" is a Yu-Gi-Oh rarity, not
+a finish, and its played copies are graded `PLD`, the store's own Played.
+
+A set-coded number (`BPW2-EN033`, `ST22-014`) names the set and has to agree
+outright: 401 tags some War Gods Limited Edition listings with the 1st
+Edition reprint's id. A title bracketing a language (`(Chinese)`) lands on
+that copy or is skipped, and a misprint (`(No Set Symbol Misprint)`) shares
+its card's id and is skipped.
+
 ## Feed facts
 
 - An unknown product line answers with rows of other games rather than an
@@ -55,6 +97,10 @@ skipped.
   cards and are skipped.
 
 ## Known remaining
+
+- Pokemon listings TCGplayer sells as one product the store lists twice
+  (staff, sealed and retailer-exclusive stamps, Cosmos and Starlight holo)
+  land on one printing, and One Piece's pre- and post-errata Luffys do too.
 
 - Game Day promos the title files under their expansion (`(MBS)`) where the
   datastore keeps them in `DCI`, and List reprints whose tag names another

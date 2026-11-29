@@ -1,0 +1,26 @@
+name: onepiece / 401games
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [onepiece-401games, onepiece-all]
+  schedule:
+    - cron: "40 15 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-401games
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: 401games
+      game: "onepiece"
+      datastore-filepath: b2://mtgban-datastore/onepiece/onepiece.json.xz
+    secrets: inherit
