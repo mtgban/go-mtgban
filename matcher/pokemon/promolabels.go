@@ -136,6 +136,7 @@ var promoTypeLabels = map[string]string{
 	"northamericachampionships":             "North America Championships",
 	"northamericainternationalchampionship": "North America International Championship",
 	"oceaniachampionships":                  "Oceania Championships",
+	"organizedplay":                         "Organized Play",
 	"originsgamefair":                       "Origins Game Fair",
 	"originsinternationalgameexpo":          "Origins International Game Expo",
 	"paldeaevolvedstamp":                    "Paldea Evolved Stamp",
