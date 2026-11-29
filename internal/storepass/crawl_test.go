@@ -1,0 +1,152 @@
+package storepass
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"slices"
+	"strconv"
+	"strings"
+	"sync"
+	"testing"
+)
+
+// fakeFeed serves products the way the platform does: a result window of a
+// few pages per ordering, a page size per mode, a page count that
+// understates the feed, the three slicing filters, and one page that fails.
+type fakeFeed struct {
+	products []Product
+	window   int
+	pageSize map[string]int
+}
+
+func (f *fakeFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	q := r.URL.Query()
+	if strings.HasSuffix(r.URL.Path, "/filters/sets") {
+		var resp struct {
+			Sets []map[string]string `json:"sets"`
+		}
+		for _, name := range []string{"Set A", "Set B", "Set C"} {
+			resp.Sets = append(resp.Sets, map[string]string{"name": name})
+		}
+		_ = json.NewEncoder(w).Encode(resp)
+		return
+	}
+
+	mode := ModeBuylist
+	if q.Get(ModeRetail) == "true" {
+		mode = ModeRetail
+	}
+	var rows []Product
+	for _, product := range f.products {
+		if q.Has("rarity") && product.ProductData.Rarity != q.Get("rarity") {
+			continue
+		}
+		if q.Has("finish") && product.SelectedFinish != q.Get("finish") {
+			continue
+		}
+		if q.Has("set_name") && product.ProductData.SetName != q.Get("set_name") {
+			continue
+		}
+		rows = append(rows, product)
+	}
+	if q.Get("sort") == SortBackward {
+		slices.Reverse(rows)
+	}
+
+	size := f.pageSize[mode]
+	pages := (len(rows) + size - 1) / size
+	if q.Get("with_count") == "true" {
+		_ = json.NewEncoder(w).Encode(Response{Count: len(rows), Pages: max(pages/2, 1)})
+		return
+	}
+
+	page, _ := strconv.Atoi(q.Get("page"))
+	if mode == ModeBuylist && page == 2 && q.Get("sort") == SortBackward && !q.Has("rarity") {
+		http.Error(w, "boom", http.StatusBadRequest)
+		return
+	}
+	var served []Product
+	if page >= 1 && page <= f.window {
+		start := (page - 1) * size
+		served = rows[min(start, len(rows)):min(start+size, len(rows))]
+	}
+	_ = json.NewEncoder(w).Encode(Response{Products: served})
+}
+
+// feedFixture is sorted by name, as the feed serves it forward. Commons
+// outnumber the rest so that one rarity and finish still overflows both
+// windows and the crawl has to split it by set too.
+func feedFixture() []Product {
+	var products []Product
+	for i := range 360 {
+		rarity := "common"
+		if i%4 == 0 {
+			rarity = []string{"uncommon", "rare", "mythic"}[i%3]
+		}
+		products = append(products, Product{
+			ID:             fmt.Sprintf("p%04d", i),
+			DisplayName:    fmt.Sprintf("Card %04d", i),
+			SelectedFinish: []string{"nonfoil", "foil"}[i%2],
+			ProductData: ProductData{
+				Rarity:  rarity,
+				SetName: []string{"Set A", "Set B", "Set C"}[i%3],
+			},
+		})
+	}
+	return products
+}
+
+// Crawl reaches past the result window by paging both ways and splitting by
+// rarity, finish and set, survives a failing page, and hands every product
+// over exactly once.
+func TestCrawlReachesEveryProduct(t *testing.T) {
+	products := feedFixture()
+	server := httptest.NewServer(&fakeFeed{
+		products: products,
+		window:   4,
+		pageSize: map[string]int{ModeRetail: 10, ModeBuylist: 12},
+	})
+	defer server.Close()
+
+	for _, mode := range []string{ModeRetail, ModeBuylist} {
+		var mu sync.Mutex
+		var logs []string
+		crawler := Crawler{
+			Client:         NewClient(server.URL, "store", "line"),
+			MaxConcurrency: 4,
+			Logf: func(format string, a ...any) {
+				mu.Lock()
+				logs = append(logs, fmt.Sprintf(format, a...))
+				mu.Unlock()
+			},
+		}
+		handed := map[string]int{}
+		seen, err := crawler.Crawl(context.Background(), mode, func(product Product) {
+			handed[product.ID]++
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if seen != len(products) {
+			t.Errorf("%s: Crawl reported %d products, want %d", mode, seen, len(products))
+		}
+		for _, product := range products {
+			if handed[product.ID] != 1 {
+				t.Errorf("%s: %s handed over %d times, want once", mode, product.ID, handed[product.ID])
+			}
+		}
+
+		joined := strings.Join(logs, "\n")
+		for _, axis := range []string{"rarity", "finish", "set_name"} {
+			if !strings.Contains(joined, "splitting by "+axis) {
+				t.Errorf("%s: the fixture never split by %s", mode, axis)
+			}
+		}
+		if mode == ModeBuylist && !strings.Contains(joined, "page 2") {
+			t.Errorf("%s: the failing page was never reported", mode)
+		}
+	}
+}
