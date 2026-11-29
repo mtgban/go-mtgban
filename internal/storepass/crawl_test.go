@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"slices"
@@ -15,15 +16,28 @@ import (
 
 // fakeFeed serves products the way the platform does: a result window of a
 // few pages per ordering, a page size per mode, a page count that
-// understates the feed, the three slicing filters, and one page that fails.
+// understates the feed or, with overstate set, reports that many times the
+// pages it holds, the three slicing filters, and one page that fails. It
+// counts the page requests each ordering of each slice receives.
 type fakeFeed struct {
-	products []Product
-	window   int
-	pageSize map[string]int
+	products  []Product
+	window    int
+	pageSize  map[string]int
+	overstate int
+
+	mu       sync.Mutex
+	requests map[string]int
 }
 
 func (f *fakeFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
+	if q.Has("page") {
+		slice := maps.Clone(q)
+		delete(slice, "page")
+		f.mu.Lock()
+		f.requests[slice.Encode()]++
+		f.mu.Unlock()
+	}
 	if strings.HasSuffix(r.URL.Path, "/filters/sets") {
 		var resp struct {
 			Sets []map[string]string `json:"sets"`
@@ -59,7 +73,11 @@ func (f *fakeFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	size := f.pageSize[mode]
 	pages := (len(rows) + size - 1) / size
 	if q.Get("with_count") == "true" {
-		_ = json.NewEncoder(w).Encode(Response{Count: len(rows), Pages: max(pages/2, 1)})
+		reported := max(pages/2, 1)
+		if f.overstate > 0 {
+			reported = pages * f.overstate
+		}
+		_ = json.NewEncoder(w).Encode(Response{Count: len(rows), Pages: reported})
 		return
 	}
 
@@ -108,6 +126,7 @@ func TestCrawlReachesEveryProduct(t *testing.T) {
 		products: products,
 		window:   4,
 		pageSize: map[string]int{ModeRetail: 10, ModeBuylist: 12},
+		requests: map[string]int{},
 	})
 	defer server.Close()
 
@@ -147,6 +166,40 @@ func TestCrawlReachesEveryProduct(t *testing.T) {
 		}
 		if mode == ModeBuylist && !strings.Contains(joined, "page 2") {
 			t.Errorf("%s: the failing page was never reported", mode)
+		}
+	}
+}
+
+// A feed reporting far more pages than its window serves, as 401 Games's
+// does, is still read whole, and no ordering asks for many more pages than
+// the window plus one round.
+func TestCrawlRoundsAreCapped(t *testing.T) {
+	products := feedFixture()
+	fake := &fakeFeed{
+		products:  products,
+		window:    4,
+		pageSize:  map[string]int{ModeRetail: 10, ModeBuylist: 12},
+		overstate: 10,
+		requests:  map[string]int{},
+	}
+	server := httptest.NewServer(fake)
+	defer server.Close()
+
+	crawler := Crawler{Client: NewClient(server.URL, "store", "line"), MaxConcurrency: 4}
+	handed := map[string]int{}
+	seen, err := crawler.Crawl(context.Background(), ModeRetail, func(product Product) {
+		handed[product.ID]++
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if seen != len(products) || len(handed) != len(products) {
+		t.Errorf("handed over %d of %d products", len(handed), len(products))
+	}
+	bound := fake.window + 4*crawler.MaxConcurrency
+	for slice, n := range fake.requests {
+		if n > bound {
+			t.Errorf("%s: %d page requests, want at most %d", slice, n, bound)
 		}
 	}
 }
