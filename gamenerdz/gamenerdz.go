@@ -5,14 +5,13 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"net/url"
 	"regexp"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
@@ -844,14 +843,9 @@ func (state *crawlState) settle(product GNProduct) (GNProduct, bool) {
 	return product, true
 }
 
-// crawlState is what one mode's passes accumulate together: the products any
-// pass already processed, and the rarity and finish vocabularies harvested
-// from the rows themselves, so a narrower slice never has to be known ahead
-// of time.
+// crawlState is what one mode's crawl accumulates for the products it holds
+// back.
 type crawlState struct {
-	seen     map[string]bool
-	rarities map[string]bool
-	finishes map[string]bool
 	// A product whose body names a set its own display name does not is
 	// held back until the crawl has been everywhere: what tells a body
 	// belonging to another product from a shelf this storefront simply
@@ -865,64 +859,31 @@ type crawlState struct {
 	foilPrices map[string]float64
 }
 
-func sorted(set map[string]bool) []string {
-	names := make([]string, 0, len(set))
-	for name := range set {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	return names
-}
-
-// sliceAxis is one way a slice too deep for the crawl windows can be split
-// further: the query parameter that narrows it, and where its values come
-// from once the wider passes have run.
-type sliceAxis struct {
-	param  string
-	values func(ctx context.Context, state *crawlState) ([]string, error)
-}
-
-func (gn *Gamenerdz) axes() []sliceAxis {
-	fromState := func(pick func(*crawlState) map[string]bool) func(context.Context, *crawlState) ([]string, error) {
-		return func(_ context.Context, state *crawlState) ([]string, error) {
-			return sorted(pick(state)), nil
-		}
-	}
-	return []sliceAxis{
-		{"rarity", fromState(func(s *crawlState) map[string]bool { return s.rarities })},
-		{"finish", fromState(func(s *crawlState) map[string]bool { return s.finishes })},
-		// The set list comes from the storefront rather than the harvest:
-		// it is the one vocabulary wide enough that a slice of it can hold
-		// products every wider pass ran out of window before reaching.
-		{"set_name", func(ctx context.Context, _ *crawlState) ([]string, error) {
-			return gn.client.getSets(ctx)
-		}},
-	}
-}
-
 func (gn *Gamenerdz) scrape(ctx context.Context, mode string) error {
-	// One ordering cannot see past the storefront's result window, so
-	// coverage widens as far as each slice proves it needs: the alphabet
-	// forward, then backward only when the forward pass was cut off, and a
-	// slice whose own two windows both ran out split along the next axis -
-	// rarity, then finish, then set, each vocabulary read from the crawl
-	// itself or the storefront's own filters. The store's Magic buylist
-	// runs deep enough to need all three. Every decision reads what the
-	// crawl observed rather than where the window sat last measured, so
-	// the storefront resizing it resizes the crawl.
 	state := &crawlState{
-		seen:       map[string]bool{},
-		rarities:   map[string]bool{},
-		finishes:   map[string]bool{},
 		bodies:     map[string]map[string]bool{},
 		foilPrices: map[string]float64{},
 	}
-	err := gn.widen(ctx, mode, map[string]string{}, gn.axes(), state)
+	crawler := storepass.Crawler{
+		Client:         gn.client,
+		MaxConcurrency: gn.maxConcurrency,
+		Logf:           gn.printf,
+	}
+	seen, err := crawler.Crawl(ctx, mode, func(product GNProduct) {
+		if gn.admit(product, state) {
+			state.held = append(state.held, product)
+			return
+		}
+		err := gn.processProduct(mode, product)
+		if err != nil {
+			gn.printf("process error: %s", err.Error())
+		}
+	})
 	if err != nil {
 		return err
 	}
 	gn.release(mode, state)
-	gn.printf("%s processed %d products", mode, len(state.seen))
+	gn.printf("%s processed %d products", mode, seen)
 	if mode == modeBuylist {
 		gn.dropUnbought()
 	}
@@ -944,54 +905,6 @@ func (gn *Gamenerdz) dropUnbought() {
 	gn.printf("buylist dropped %d cards with no NM offer", dropped)
 }
 
-// widen crawls one slice of the feed both ways, and when both windows ran
-// out with products still unserved, splits the slice along the next axis and
-// widens each piece the same way. A slice no axis is left to split reports
-// its unreachable middle instead of guessing at one.
-//
-// A last page can be flush by chance - a feed holding an exact multiple of
-// the page size ends looking cut - so looking cut is never enough on its
-// own: only a backward pass that reached products the forward one could not
-// proves something sat past the window. A backward pass that found nothing
-// new proves the opposite, whatever the page edges looked like, and the
-// slice is done.
-func (gn *Gamenerdz) widen(ctx context.Context, mode string, filters map[string]string, axes []sliceAxis, state *crawlState) error {
-	hint, err := gn.client.getCount(ctx, mode, filters)
-	if err != nil {
-		return err
-	}
-
-	if !gn.crawl(ctx, mode, sortForward, filters, hint, state) {
-		return nil
-	}
-	before := len(state.seen)
-	if !gn.crawl(ctx, mode, sortBackward, filters, hint, state) {
-		return nil
-	}
-	if len(state.seen) == before {
-		return nil
-	}
-	if len(axes) == 0 {
-		gn.printf("%s slice %v exceeds both crawl windows, its middle is unreachable", mode, filters)
-		return nil
-	}
-
-	gn.printf("%s slice %v cut both ways, splitting by %s", mode, filters, axes[0].param)
-	values, err := axes[0].values(ctx, state)
-	if err != nil {
-		return err
-	}
-	for _, value := range values {
-		sub := maps.Clone(filters)
-		sub[axes[0].param] = value
-		err := gn.widen(ctx, mode, sub, axes[1:], state)
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // admit notes what a Magic product tells the crawl about the others, and
 // reports whether it has to wait until the crawl has been everywhere.
 func (gn *Gamenerdz) admit(product GNProduct, state *crawlState) bool {
@@ -1010,106 +923,6 @@ func (gn *Gamenerdz) admit(product GNProduct, state *crawlState) bool {
 		state.foilPrices[family] = product.Price
 	}
 	return !bodyNamesOwnSet(product) || doubtfulFoil(product)
-}
-
-// crawl fetches every page of one ordering, optionally narrowed to a rarity,
-// processing what it has not seen yet and noting the rarities it passes. It
-// reports whether the feed was cut off rather than finished: a catalog that
-// really ends leaves a ragged last page, so ending flush on a full one means
-// the storefront's result window ran out with products still unserved. That
-// reads the cut wherever the window happens to sit, at the cost of a false
-// positive when a catalog is an exact multiple of the page size, which only
-// spends a redundant pass.
-//
-// How full a full page is comes from the pages this crawl was served rather
-// than from a number written here: every page but the last carries the same
-// count, so the widest one seen is the size the storefront is serving - and
-// this storefront serves differently sized pages per mode.
-//
-// The page count the storefront reports is only a fan-out hint: both modes
-// understate their feeds, by as much as half, so the walk keeps fanning out
-// rounds of pages until one of them comes back empty, which is the only way
-// this feed ends. The bound is not a page the crawl expects to reach; it
-// only keeps a misbehaving feed finite.
-//
-// A page that will not load never fails the crawl: the pool logs it and
-// carries on, and the walk still ends at the first empty page behind it. So a
-// run's inventory is never thrown away over one page, and there is nothing
-// here for a caller to handle.
-func (gn *Gamenerdz) crawl(ctx context.Context, mode, sortDir string, filters map[string]string, hint int, state *crawlState) bool {
-	if hint < 1 {
-		hint = 1
-	}
-
-	lastPage := 0
-	lastPageLen := 0
-	fullPageLen := 0
-	pages := 0
-	sawEmpty := false
-	consume := func(result pageResult) {
-		if len(result.products) == 0 {
-			sawEmpty = true
-			return
-		}
-		pages++
-		if len(result.products) > fullPageLen {
-			fullPageLen = len(result.products)
-		}
-		if result.page > lastPage {
-			lastPage = result.page
-			lastPageLen = len(result.products)
-		}
-		for _, product := range result.products {
-			if state.seen[product.ID] {
-				continue
-			}
-			state.seen[product.ID] = true
-			if product.ProductData.Rarity != "" {
-				state.rarities[product.ProductData.Rarity] = true
-			}
-			if product.SelectedFinish != "" {
-				state.finishes[product.SelectedFinish] = true
-			}
-			if gn.admit(product, state) {
-				state.held = append(state.held, product)
-				continue
-			}
-			err := gn.processProduct(mode, product)
-			if err != nil {
-				gn.printf("process error: %s", err.Error())
-			}
-		}
-	}
-
-	for start := 1; !sawEmpty && start <= maxPages; start += hint {
-		pageNums := make([]int, 0, hint)
-		for page := start; page < start+hint && page <= maxPages; page++ {
-			pageNums = append(pageNums, page)
-		}
-
-		mtgban.WorkerPool(ctx, gn.maxConcurrency, pageNums,
-			func(ctx context.Context, page int, results chan<- pageResult) error {
-				products, err := gn.client.getPage(ctx, mode, page, sortDir, filters)
-				if err != nil {
-					return fmt.Errorf("page %d: %s", page, err.Error())
-				}
-				results <- pageResult{page: page, products: products}
-				return nil
-			},
-			consume,
-			gn.printf,
-		)
-	}
-
-	// One page of its own says nothing: it is both the widest and the last,
-	// and a result window running out inside a single page is not what the
-	// storefront does.
-	return pages > 1 && lastPageLen == fullPageLen
-}
-
-type pageResult struct {
-	page     int
-	products []GNProduct
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.

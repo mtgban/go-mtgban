@@ -90,9 +90,6 @@ func TestReleaseHeldProducts(t *testing.T) {
 		t.Fatal(err)
 	}
 	state := &crawlState{
-		seen:     map[string]bool{},
-		rarities: map[string]bool{},
-		finishes: map[string]bool{},
 		bodies: map[string]map[string]bool{
 			// the twin of the Guildgate says "rna" where this one says "pre"
 			skuFamily(corrupt): {"pre": true, "rna": true},

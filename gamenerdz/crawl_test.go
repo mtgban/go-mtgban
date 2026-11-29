@@ -14,6 +14,7 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/jsonflex"
+	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -74,7 +75,7 @@ func (f *fakeStorePass) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	slices.SortFunc(rows, func(a, b GNProduct) int {
 		return strings.Compare(a.DisplayName+a.ID, b.DisplayName+b.ID)
 	})
-	if q.Get("sort") == sortBackward {
+	if q.Get("sort") == storepass.SortBackward {
 		slices.Reverse(rows)
 	}
 
@@ -86,7 +87,7 @@ func (f *fakeStorePass) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 
 	page, _ := strconv.Atoi(q.Get("page"))
-	if mode == modeBuylist && page == 2 && q.Get("sort") == sortBackward && len(q["rarity"]) == 0 {
+	if mode == modeBuylist && page == 2 && q.Get("sort") == storepass.SortBackward && len(q["rarity"]) == 0 {
 		http.Error(w, "boom", http.StatusInternalServerError)
 		return
 	}
@@ -217,8 +218,7 @@ func TestCrawlMatchesDirect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	crawled.client.baseURL = server.URL + "/saas/search"
-	crawled.client.setsURL = server.URL + "/saas/filters/sets"
+	crawled.client = storepass.NewClient(server.URL, storeID, GameMagic)
 	crawled.logCallback = func(format string, a ...any) {
 		logMu.Lock()
 		logs = append(logs, fmt.Sprintf(format, a...))
