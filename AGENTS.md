@@ -152,7 +152,7 @@ environment variables:
   suite and `matcher/magic`, both of which load it through `magic.Load`, as
   well as every scraper suite that needs a real Magic datastore to test its
   `preprocess.go` (abugames, cardgamecorner, cardkingdom, cardmarket,
-  cardrush, cardtrader, coolstuffinc, enndal, gamenerdz, hareruya,
+  cardrush, cardtrader, coolstuffinc, enndal, gamenerdz, games401, hareruya,
   manaleak, manapool, mintcard, mtgseattle, sealedev, starcitygames,
   strikezone, tcgplayer, toamagic, trolltrader, and vegassingles; grep a
   package's tests for `ALLPRINTINGS5_PATH` rather than for a skip message,
