@@ -51,6 +51,11 @@ type Product struct {
 	ProductData    ProductData     `json:"product_data"`
 	BuyVariants    []BuyVariant    `json:"store_pass_variant_info"`
 	RetailVariants []RetailVariant `json:"variant_info"`
+	// The storefront's own record, where the store runs on Shopify: its
+	// tags, its product page and the product type it files the row under.
+	Tags        []string `json:"tags"`
+	Handle      string   `json:"handle"`
+	ProductType string   `json:"productType"`
 }
 
 // ProductData is the body of a product, apart from the envelope it arrives
@@ -73,6 +78,7 @@ type ProductData struct {
 	CatalogName  string          `json:"name"`
 	Number       jsonflex.String `json:"collector_number"`
 	NumberDigits jsonflex.String `json:"collector_number_normalized"`
+	Lang         string          `json:"lang"`
 }
 
 // BuyVariant is one buylist offer on a product.
@@ -82,6 +88,8 @@ type BuyVariant struct {
 	OfferPrice       float64 `json:"offer_price"`
 	OfferPriceCredit float64 `json:"offer_price_credit"`
 	SelectedFinish   string  `json:"selected_finish"`
+	// An offer the store keeps off its own buylist page.
+	OfferHidden bool `json:"offer_hidden"`
 }
 
 // RetailVariant is the storefront variant behind a product, which is where
@@ -93,6 +101,9 @@ type RetailVariant struct {
 	Price              float64 `json:"price"`
 	InventoryLevel     int     `json:"inventory_level"`
 	PurchasingDisabled bool    `json:"purchasing_disabled"`
+	// A Shopify variant names its condition and counts its stock here.
+	Title             string `json:"title"`
+	InventoryQuantity int    `json:"inventory_quantity"`
 }
 
 // Client reads one store's StorePass feed, one product line at a time.
