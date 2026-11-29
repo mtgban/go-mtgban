@@ -378,7 +378,7 @@ func (gn *Gamenerdz) matchByID(product GNProduct, theCard *matcher.InputCard, tc
 	idCard := ""
 	if tcgID != 0 {
 		found, err := gn.backend.MatchIDFinish(strconv.FormatInt(tcgID, 10), product.SelectedFinish)
-		if err == nil && gn.namesCard(found, product.DisplayName, theCard.Name) && !gn.numberConflicts(found, theCard.Variation) {
+		if err == nil && storepass.NamesCard(gn.backend, found, product.DisplayName, theCard.Name) && !gn.numberConflicts(found, theCard.Variation) {
 			idCard = found
 		}
 	}
@@ -423,7 +423,7 @@ func resolveMagic(gn *Gamenerdz, mode string, product GNProduct, tcgID int64) (s
 			etched = true
 		}
 		cardID, err := gn.backend.MatchID(idStr, foil, etched)
-		named := err == nil && gn.namesCard(cardID, product.DisplayName, magicName(gn.backend, product.DisplayName))
+		named := err == nil && storepass.NamesCard(gn.backend, cardID, product.DisplayName, magicName(gn.backend, product.DisplayName))
 		if err == nil && !named && gn.skuConflicts(cardID, product) {
 			if mode == modeRetail {
 				gn.printf("%s %q: dropped, its catalog link names another card", product.ID, product.DisplayName)
@@ -642,60 +642,6 @@ func mintedRipple(b *matcher.Backend, cardID, displayName string) bool {
 		!strings.Contains(strings.ToLower(displayName), "ripple")
 }
 
-// namesCard reports whether a printing is the card a display name writes: its
-// name is in the display, or the card name read off the display is the front
-// of it, as whole words either way. A flavor name before the dash ("Torgal,
-// Clive's Companion - Yoshimaru, Ever Faithful") and a double-faced card's
-// other face both pass; a name inside a longer word does not.
-func (gn *Gamenerdz) namesCard(cardID, displayName, cardName string) bool {
-	co, err := gn.backend.GetUUID(cardID)
-	if err != nil {
-		return false
-	}
-	return containsWords(displayName, co.Name) || containsWords(co.Name, cardName)
-}
-
-// containsWords reports whether inner is in outer as Normalize reads both,
-// starting and ending where words of outer do. The whole-string reading
-// keeps the names Normalize protects, such as "waste land", apart.
-func containsWords(outer, inner string) bool {
-	text, bounds := normalizedWords(outer)
-	want, _ := normalizedWords(inner)
-	if want == "" || !strings.Contains(matcher.Normalize(outer), matcher.Normalize(inner)) {
-		return false
-	}
-	for from := 0; from < len(text); {
-		idx := strings.Index(text[from:], want)
-		if idx < 0 {
-			return false
-		}
-		start := from + idx
-		if bounds[start] && bounds[start+len(want)] {
-			return true
-		}
-		from = start + 1
-	}
-	return false
-}
-
-// normalizedWords is s as Normalize reads it, a word at a time, with the
-// offsets where its words start and end. The joining words Normalize drops
-// are dropped here too.
-func normalizedWords(s string) (string, map[int]bool) {
-	var text strings.Builder
-	bounds := map[int]bool{0: true}
-	for word := range strings.FieldsSeq(s) {
-		norm := matcher.Normalize(word)
-		switch norm {
-		case "", "and", "to", "&":
-			continue
-		}
-		text.WriteString(norm)
-		bounds[text.Len()] = true
-	}
-	return text.String(), bounds
-}
-
 // numberConflicts reports whether the number a variation opens with is not the
 // printing's own. Only the digits are compared, so "95" and "095a" agree and
 // "98" and "105" do not; a variation or a printing with no digits says nothing.
@@ -709,8 +655,8 @@ func (gn *Gamenerdz) numberConflicts(cardID, variation string) bool {
 		return false
 	}
 	written, _, _ := strings.Cut(fields[0], "/")
-	wrote := numberDigits(written)
-	return wrote != "" && numberDigits(co.Number) != "" && wrote != numberDigits(co.Number)
+	wrote := storepass.NumberDigits(written)
+	return wrote != "" && storepass.NumberDigits(co.Number) != "" && wrote != storepass.NumberDigits(co.Number)
 }
 
 // onTheList reports whether a printing is one of The List's.
@@ -729,18 +675,7 @@ func (gn *Gamenerdz) skuConflicts(cardID string, product GNProduct) bool {
 		return false
 	}
 	wrote := skuNumber(product)
-	return wrote != "" && wrote != numberDigits(co.Number)
-}
-
-// numberDigits is the digits of a collector number without their leading zeros.
-func numberDigits(number string) string {
-	digits := strings.Map(func(r rune) rune {
-		if r >= '0' && r <= '9' {
-			return r
-		}
-		return -1
-	}, number)
-	return strings.TrimLeft(digits, "0")
+	return wrote != "" && wrote != storepass.NumberDigits(co.Number)
 }
 
 // pokemonMiscShelf is the shelf the storefront files its promos under, and

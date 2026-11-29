@@ -7,6 +7,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -89,7 +90,7 @@ func skuNumber(product GNProduct) string {
 			for end < len(fields) && len(fields[end]) != 10 {
 				end++
 			}
-			return numberDigits(strings.Join(fields[2:end], ""))
+			return storepass.NumberDigits(strings.Join(fields[2:end], ""))
 		}
 	}
 	return ""
