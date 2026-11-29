@@ -112,10 +112,13 @@ read one wording as one slab, each in its own helper:
   up is a typo); the rest of the wording is the label.
 - CGC Pristine with no score is a 10. BGS Quad 10, four 10 subgrades, is a
   10 labelled Black Label.
-- TAG, GRAAD and AiGrading are in the grader list with no column in the fold
-  table. Such a slab with a score keeps its grader, score and label and is
-  published as NM without a log line: there is nothing in it left to read.
-  One with no score is unread.
+- GRAAD and AiGrading, which only CardTrader names, fold by columns read off
+  the condition its sellers give those slabs, except 4 and 3 (MP) and 2
+  (HP), set by hand where the sellers split or list one slab.
+- TAG is in the grader list with no column in the fold table. A TAG slab
+  with a score keeps its grader, score and label and is published as NM
+  without a log line: there is nothing in it left to read. One with no
+  score is unread.
 - A grader outside the list is an unread slab, also at ABU, where a slab that
   names no grader at all is graded by its shelf condition.
 
