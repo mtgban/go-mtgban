@@ -106,9 +106,11 @@ type GNRetailVariant struct {
 type GNClient struct {
 	client      *http.Client
 	productLine string
-	// The storefront's search endpoint, held rather than referenced so a
-	// test can point the client at a server it controls.
+	// The storefront's endpoints and store, held rather than referenced so
+	// a test can point the client at a server it controls.
 	baseURL string
+	setsURL string
+	storeID string
 }
 
 // NewGNClient returns a client for one product line, in the storefront's own
@@ -119,6 +121,8 @@ func NewGNClient(productLine string) *GNClient {
 	gn.client = mtgban.NewHTTPClient()
 	gn.productLine = productLine
 	gn.baseURL = baseURL
+	gn.setsURL = setsURL
+	gn.storeID = storeID
 	return &gn
 }
 
@@ -126,7 +130,7 @@ func (gn *GNClient) buildURL(mode string, params map[string]string) string {
 	u, _ := url.Parse(gn.baseURL)
 	q := u.Query()
 
-	q.Set("store_id", storeID)
+	q.Set("store_id", gn.storeID)
 	q.Set("product_line", gn.productLine)
 	q.Set("mongo", "true")
 	q.Set(mode, "true")
@@ -210,9 +214,9 @@ func (gn *GNClient) getPage(ctx context.Context, mode string, page int, sort str
 // getSets lists the sets the storefront files a product line under, from the
 // same filter endpoint its own set dropdown reads.
 func (gn *GNClient) getSets(ctx context.Context) ([]string, error) {
-	u, _ := url.Parse(setsURL)
+	u, _ := url.Parse(gn.setsURL)
 	q := u.Query()
-	q.Set("store_id", storeID)
+	q.Set("store_id", gn.storeID)
 	q.Set("product_line", gn.productLine)
 	u.RawQuery = q.Encode()
 
