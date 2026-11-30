@@ -1,7 +1,9 @@
 package wisdomguild
 
 import (
+	"maps"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -52,11 +54,11 @@ func TestCheapest(t *testing.T) {
 		price       int
 	}
 	for _, tc := range []struct {
-		file, name string
-		want       []want
+		file, name, query string
+		want              []want
 	}{
 		// The rows naming no grade, LEA's only one among them, are skipped.
-		{"testdata/bolt_alpha_beta.html", "Lightning Bolt", []want{
+		{"testdata/bolt_alpha_beta.html", "Lightning Bolt", "Lightning Bolt", []want{
 			{"LEB", "162", false, mtgban.NM, 70000},
 			{"LEB", "162", false, mtgban.SP, 49000},
 			{"LEB", "162", false, mtgban.MP, 39999},
@@ -66,10 +68,10 @@ func TestCheapest(t *testing.T) {
 			{"2ED", "162", false, mtgban.MP, 2499},
 		}},
 		// Every row names no set or a frame it does not say which of.
-		{"testdata/sheoldred.html", "Sheoldred, the Apocalypse", nil},
+		{"testdata/sheoldred.html", "Sheoldred, the Apocalypse", "Sheoldred, the Apocalypse", nil},
 		// Foil and nonfoil rows of the plain printing; the special frames
 		// are skipped.
-		{"testdata/sheoldred_dmu.html", "Sheoldred, the Apocalypse", []want{
+		{"testdata/sheoldred_dmu.html", "Sheoldred, the Apocalypse", "Sheoldred, the Apocalypse", []want{
 			{"DMU", "107", false, mtgban.NM, 13000},
 			{"DMU", "107", false, mtgban.SP, 13500},
 			{"DMU", "107", true, mtgban.NM, 16000},
@@ -77,7 +79,7 @@ func TestCheapest(t *testing.T) {
 		}},
 	} {
 		page := readPage(t, tc.file)
-		tg := target{name: tc.name}
+		tg := target{name: tc.name, query: tc.query}
 		cheapest := map[offerKey]offer{}
 		for _, row := range page.Rows {
 			wg.keepCheapest(cheapest, tg, row)
@@ -101,6 +103,48 @@ func TestCheapest(t *testing.T) {
 		}
 		if len(got) != len(tc.want) {
 			t.Errorf("%s: kept %d offers, want %d: %v", tc.name, len(got), len(tc.want), got)
+		}
+	}
+}
+
+// TestTargets checks the name each card is asked for: a card of two faces
+// by its front, a split card whole.
+func TestTargets(t *testing.T) {
+	b := withMagic(t)
+	wg := NewScraper(b, "")
+
+	want := map[string]string{
+		"Emeritus of Conflict // Lightning Bolt":             "Emeritus of Conflict",
+		"Delver of Secrets // Insectile Aberration":          "Delver of Secrets",
+		"Bonecrusher Giant // Stomp":                         "Bonecrusher Giant",
+		"Mishra, Claimed by Gix // Mishra, Lost to Phyrexia": "Mishra, Claimed by Gix",
+		"Fire // Ice":      "Fire // Ice",
+		"Commit // Memory": "Commit // Memory",
+		"Lightning Bolt":   "Lightning Bolt",
+	}
+	prices := map[string]float64{}
+	sets := map[string]bool{}
+	for name := range want {
+		uuids, err := b.SearchEquals(name)
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		for _, uuid := range uuids {
+			co, err := b.GetUUID(uuid)
+			if err != nil {
+				t.Fatal(err)
+			}
+			prices[uuid] = 5
+			sets[co.SetCode] = true
+		}
+	}
+	got := map[string]string{}
+	for _, tg := range wg.targets(slices.Collect(maps.Keys(sets)), prices) {
+		got[tg.name] = tg.query
+	}
+	for name, query := range want {
+		if got[name] != query {
+			t.Errorf("%s asked for as %q, want %q", name, got[name], query)
 		}
 	}
 }
