@@ -147,7 +147,7 @@ from: a multi-game scraper reads `b.Game` off its datastore, converts it to the
 vendor's own naming through one unexported map, and reports `Game` back from
 the backend. The vendor's spellings stay exported - each package's API
 helpers take one - but nothing outside has to know them to ask for a game. The scrapers that serve more than one game are
-cardmarket, cardtrader, coolstuffinc, gamenerdz, miniaturemarket,
+cardmarket, cardtrader, coolstuffinc, gamenerdz, games401, miniaturemarket,
 starcitygames, strikezone, tcgplayer's `TCGGame`/`TCGGameIndex`/`TCGSYPList`,
 and vegassingles. The behavior flags are `MetadataOnly` (index
 prices only, no conditions or quantities), `NoQuantityInventory`,
@@ -1054,6 +1054,8 @@ row.
 | `arcanafrisia` | Public buylist endpoint | Buylist-only EU vendor, shorthand `AF`; matches by Scryfall id and maps the store's NM/EX/GD grades onto NM/SP/MP |
 | `cardrush` | Public buylist page, its rows read from the page's Next.js data; the storefront's in-stock product list | Japanese store, shorthand `CR`, Magic alone (JPY); no identifiers, so each row and listing is read from its set and the treatment notes ahead of the name, and only English copies and printings made only in Japanese are priced. NM- and EX+ count as NM on both halves; slabs and sealed are skipped |
 | `enndal` | The store's in-stock product list, walked edition by edition; its Shopify buylist, read from the JSON product lists of its collections | Japanese store, shorthand `ENN`, Magic alone (JPY), buylist paid 20% more in store credit; each product code names its set, number, language and finish (`ECL-MW-0004-EN-NM-normal`), so a card is found by set and number first and by name and set only where the code's number is the store's own. English copies, and other languages only where the printing was made in them; MT and NM are NM, EX SP, VG MP, PR HP, and the buylist's MT row is not bought |
+| `gamenerdz` | StorePass search feed, retail and buylist, through `internal/storepass` | Magic, Lorcana, One Piece and Pokemon; `CreditMultiplier 1.25`; reads a product by the TCGplayer id on its retail record first, then by wording (see its README) |
+| `games401` | StorePass search feed through `internal/storepass`, as `gamenerdz` | Canadian store, shorthand `401`, seven games (CAD); `CreditMultiplier 1.3`; see its README |
 | `trolltrader` | Public Shopify storefront, one request a second | UK store, shorthand `TTC`, Magic retail alone (GBP, `NoQuantityInventory`); matches by MTGJSON set code and collector number; see [trolltrader/README.md](trolltrader/README.md) |
 | `cardsphere` | Session cookie (gentle 3s) | Unregistered, not run by bantool; buylist-only; `BuyPrice ×0.87` fee **and** `CreditMultiplier 1.1` |
 | `mtgstocks` | Public API, fixed `curl` User-Agent | Unregistered, not run by bantool; MetadataOnly index (average/market interests) |
@@ -1104,7 +1106,10 @@ grade is filed at the best offer at it or below, the one PLD skips included,
 (`CreditMultiplier 1.33`), `mintcard` (rides TCG SKUs,
 `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from Hippolink by
 TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only),
-and the unregistered `secretdeskorrigans` (CAD, French) and `toamagic`
+`strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no
+identifiers), `wisdomguild` (JPY, Magic retail alone: the cheapest in-line
+offer per printing and grade across Japanese shops, one page every 5s, on a
+self-hosted runner), and the unregistered `secretdeskorrigans` (CAD, French) and `toamagic`
 (retail alone, English), which bantool does not run.
 
 `sealedev` builds sealed-EV "scrapers" from matcher probabilities or

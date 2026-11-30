@@ -154,7 +154,8 @@ environment variables:
   `preprocess.go` (abugames, cardgamecorner, cardkingdom, cardmarket,
   cardrush, cardtrader, coolstuffinc, enndal, gamenerdz, games401, hareruya,
   manaleak, manapool, mintcard, mtgseattle, sealedev, starcitygames,
-  strikezone, tcgplayer, toamagic, trolltrader, and vegassingles; grep a
+  strikezone, tcgplayer, toamagic, trolltrader, vegassingles, and
+  wisdomguild; grep a
   package's tests for `ALLPRINTINGS5_PATH` rather than for a skip message,
   which is not worded the same everywhere). Magic is the one game whose
   datastore is not built by `datastore-gen`.
