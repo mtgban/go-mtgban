@@ -83,10 +83,12 @@ func wgCondition(grade string) (mtgban.Condition, error) {
 	return mtgban.ParseCondition(grade)
 }
 
-// target is one card to crawl, and the site's codes for the sets to ask for.
+// target is one card to crawl, the name to ask the site for, and the site's
+// codes for the sets to ask for.
 type target struct {
-	name string
-	sets []string
+	name  string
+	query string
+	sets  []string
 }
 
 // targets lists every card with a printing over MinimumPrice in a set the
@@ -98,6 +100,7 @@ func (wg *WisdomGuild) targets(siteSets []string, prices map[string]float64) []t
 	}
 
 	byName := map[string]map[string]bool{}
+	layouts := map[string]string{}
 	for uuid, price := range prices {
 		if price <= MinimumPrice {
 			continue
@@ -114,11 +117,20 @@ func (wg *WisdomGuild) targets(siteSets []string, prices map[string]float64) []t
 			byName[co.Name] = map[string]bool{}
 		}
 		byName[co.Name][code] = true
+		layouts[co.Name] = co.Layout
 	}
 
 	var out []target
 	for _, name := range slices.Sorted(maps.Keys(byName)) {
-		out = append(out, target{name: name, sets: slices.Sorted(maps.Keys(byName[name]))})
+		// A card of two faces is asked for by its front, as a full name
+		// whose back is a card of its own answers with that card; a split
+		// card is asked for whole, as the site has no page for a half.
+		query := name
+		layout := layouts[name]
+		if layout != "split" && layout != "aftermath" {
+			query, _, _ = strings.Cut(name, " // ")
+		}
+		out = append(out, target{name: name, query: query, sets: slices.Sorted(maps.Keys(byName[name]))})
 	}
 	return out
 }
@@ -228,7 +240,7 @@ func (wg *WisdomGuild) crawlCard(ctx context.Context, tick *time.Ticker, t targe
 			return nil, page - 1, ctx.Err()
 		case <-tick.C:
 		}
-		p, err := GetPage(ctx, wg.client, t.name, t.sets, page)
+		p, err := GetPage(ctx, wg.client, t.query, t.sets, page)
 		if err != nil {
 			return nil, page - 1, err
 		}
@@ -281,7 +293,7 @@ func (wg *WisdomGuild) keepCheapest(cheapest map[offerKey]offer, t target, row R
 	if found && best.price <= row.Price {
 		return
 	}
-	link := PriceURL(t.name, row.Set)
+	link := PriceURL(t.query, row.Set)
 	if row.Foil {
 		link += "&" + url.Values{"quality[]": {"foil"}}.Encode()
 	}
