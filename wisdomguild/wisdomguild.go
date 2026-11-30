@@ -1,6 +1,6 @@
 // Package wisdomguild prices Wisdom Guild, which collects the single-card
 // listings of Japanese shops: the cheapest offer in stock per printing and
-// grade.
+// grade that is in line with the others.
 package wisdomguild
 
 import (
@@ -144,16 +144,59 @@ func (wg *WisdomGuild) Load(ctx context.Context) error {
 	return nil
 }
 
-// offerKey is what an offer is the cheapest of.
+// offerKey is what an offer prices.
 type offerKey struct {
 	cardID string
 	grade  mtgban.Condition
 }
 
+// offer is one shop's in-stock copies of a printing.
 type offer struct {
+	shop  string
+	grade mtgban.Condition
+	foil  bool
 	price int
 	stock int
 	link  string
+}
+
+// dragonStar lists foils far under every other shop, often as the only
+// copy offered, so its foil counts only beside another shop's.
+const dragonStar = "ドラゴンスター"
+
+// pick returns one printing's offer per grade: the cheapest that is at least
+// half the next offer in the same or a worse grade. One far under every
+// other is likely another product listed as this one.
+func pick(offers []offer) map[mtgban.Condition]offer {
+	lone := !slices.ContainsFunc(offers, func(o offer) bool { return o.shop != dragonStar })
+	if lone && offers[0].foil {
+		return nil
+	}
+
+	slices.SortStableFunc(offers, func(a, b offer) int { return cmp.Compare(a.price, b.price) })
+	rank := func(grade mtgban.Condition) int { return slices.Index(mtgban.FullGradeTags, grade) }
+	out := map[mtgban.Condition]offer{}
+	for i, o := range offers {
+		if _, found := out[o.grade]; found {
+			continue
+		}
+		next := slices.IndexFunc(offers[i+1:], func(n offer) bool { return rank(n.grade) >= rank(o.grade) })
+		if next < 0 || o.price*2 >= offers[i+1+next].price {
+			out[o.grade] = o
+		}
+	}
+	return out
+}
+
+// priced picks each printing's offer per grade.
+func priced(offers map[string][]offer) map[offerKey]offer {
+	out := map[offerKey]offer{}
+	for cardID, list := range offers {
+		for grade, o := range pick(list) {
+			out[offerKey{cardID: cardID, grade: grade}] = o
+		}
+	}
+	return out
 }
 
 func (wg *WisdomGuild) load(ctx context.Context) error {
@@ -192,9 +235,9 @@ func (wg *WisdomGuild) load(ctx context.Context) error {
 }
 
 // crawl reads every page of in-stock offers on each target, one every pace,
-// and returns the cheapest offer per printing and grade. A card with a page
-// that fails is left out whole, so a price is never the cheapest of part of
-// its offers; the run fails only when every card did.
+// and returns the offer priced per printing and grade. A card with a page
+// that fails is left out whole, so a price is never picked from part of its
+// offers; the run fails only when every card did.
 func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKey]offer, error) {
 	tick := time.NewTicker(pace)
 	defer tick.Stop()
@@ -231,9 +274,9 @@ func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKe
 }
 
 // crawlCard reads every page of one target, waiting for tick before each,
-// and returns its cheapest offers and the pages it read.
+// and returns its offers priced and the pages it read.
 func (wg *WisdomGuild) crawlCard(ctx context.Context, tick *time.Ticker, t target) (map[offerKey]offer, int, error) {
-	cheapest := map[offerKey]offer{}
+	offers := map[string][]offer{}
 	for page := 1; ; page++ {
 		select {
 		case <-ctx.Done():
@@ -251,10 +294,10 @@ func (wg *WisdomGuild) crawlCard(ctx context.Context, tick *time.Ticker, t targe
 			wg.printf("%s page %d: %v", t.name, page, err)
 		}
 		for _, row := range p.Rows {
-			wg.keepCheapest(cheapest, t, row)
+			wg.collect(offers, t, row)
 		}
 		if page >= p.LastPage {
-			return cheapest, page, nil
+			return priced(offers), page, nil
 		}
 	}
 }
@@ -288,7 +331,8 @@ func (wg *WisdomGuild) flavorNamed(title, name string) bool {
 	return false
 }
 
-func (wg *WisdomGuild) keepCheapest(cheapest map[offerKey]offer, t target, row Row) {
+// collect adds the row to the offers on the printing it stands for.
+func (wg *WisdomGuild) collect(offers map[string][]offer, t target, row Row) {
 	// A shop that names no grade could be selling any; the site has none
 	// to give either, and files the row as unknown.
 	if row.Grade == "" {
@@ -308,16 +352,18 @@ func (wg *WisdomGuild) keepCheapest(cheapest map[offerKey]offer, t target, row R
 		return
 	}
 
-	key := offerKey{cardID: cardID, grade: grade}
-	best, found := cheapest[key]
-	if found && best.price <= row.Price {
-		return
-	}
 	link := PriceURL(t.query, row.Set)
 	if row.Foil {
 		link += "&" + url.Values{"quality[]": {"foil"}}.Encode()
 	}
-	cheapest[key] = offer{price: row.Price, stock: row.Stock, link: link}
+	offers[cardID] = append(offers[cardID], offer{
+		shop:  row.Shop,
+		grade: grade,
+		foil:  row.Foil,
+		price: row.Price,
+		stock: row.Stock,
+		link:  link,
+	})
 }
 
 // match finds the printing a row stands for. A row naming no set, or a

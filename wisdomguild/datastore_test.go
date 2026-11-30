@@ -43,7 +43,7 @@ func withMagic(t *testing.T) *matcher.Backend {
 }
 
 // TestCheapest runs a page's rows through match, as Load does, and checks
-// the cheapest offer kept per printing and grade.
+// the offer priced per printing and grade.
 func TestCheapest(t *testing.T) {
 	b := withMagic(t)
 	wg := NewScraper(b, "")
@@ -87,10 +87,11 @@ func TestCheapest(t *testing.T) {
 	} {
 		page := readPage(t, tc.file)
 		tg := target{name: tc.name, query: tc.query}
-		cheapest := map[offerKey]offer{}
+		offers := map[string][]offer{}
 		for _, row := range page.Rows {
-			wg.keepCheapest(cheapest, tg, row)
+			wg.collect(offers, tg, row)
 		}
+		cheapest := priced(offers)
 
 		got := map[want]bool{}
 		for key, o := range cheapest {

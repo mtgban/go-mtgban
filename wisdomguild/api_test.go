@@ -2,6 +2,7 @@ package wisdomguild
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -131,6 +132,75 @@ func TestCondition(t *testing.T) {
 		_, err := wgCondition(grade)
 		if err == nil {
 			t.Errorf("grade %q read", grade)
+		}
+	}
+}
+
+// TestPick runs rows read off the site through pick.
+func TestPick(t *testing.T) {
+	const (
+		hareruya = "晴れる屋"
+		goodgame = "GOODGAME"
+		nukenin  = "カードショップ抜忍"
+	)
+	for _, tc := range []struct {
+		name   string
+		foil   bool
+		offers []offer
+		want   map[mtgban.Condition]int
+	}{
+		// The only NM copy is under half of the EX one.
+		{"One with Nothing", true, []offer{
+			{shop: dragonStar, grade: mtgban.NM, price: 100},
+			{shop: hareruya, grade: mtgban.SP, price: 3600},
+		}, map[mtgban.Condition]int{mtgban.SP: 3600}},
+		{"Patron of the Moon", true, []offer{
+			{shop: dragonStar, grade: mtgban.NM, price: 200},
+			{shop: goodgame, grade: mtgban.NM, price: 4000},
+			{shop: hareruya, grade: mtgban.NM, price: 4000},
+		}, map[mtgban.Condition]int{mtgban.NM: 4000}},
+		{"Tezzeret, Cruel Captain", false, []offer{
+			{shop: nukenin, grade: mtgban.NM, price: 50},
+			{shop: hareruya, grade: mtgban.NM, price: 4000},
+			{shop: goodgame, grade: mtgban.NM, price: 4500},
+		}, map[mtgban.Condition]int{mtgban.NM: 4000}},
+		{"Sliver Queen", false, []offer{
+			{shop: hareruya, grade: mtgban.MP, price: 21000},
+			{shop: hareruya, grade: mtgban.SP, price: 24500},
+			{shop: "BIGWEB", grade: mtgban.HP, price: 28000},
+			{shop: "カードラッシュ", grade: mtgban.MP, price: 28800},
+		}, map[mtgban.Condition]int{mtgban.MP: 21000, mtgban.SP: 24500, mtgban.HP: 28000}},
+		// Not caught: the worst grade listed has nothing to be measured
+		// against, and two cheap copies vouch for each other.
+		{"worst grade", false, []offer{
+			{shop: nukenin, grade: mtgban.HP, price: 50},
+			{shop: hareruya, grade: mtgban.NM, price: 4000},
+		}, map[mtgban.Condition]int{mtgban.HP: 50, mtgban.NM: 4000}},
+		{"two cheap copies", false, []offer{
+			{shop: nukenin, grade: mtgban.NM, price: 50},
+			{shop: goodgame, grade: mtgban.NM, price: 60},
+			{shop: hareruya, grade: mtgban.NM, price: 4000},
+		}, map[mtgban.Condition]int{mtgban.NM: 50}},
+		// A lone foil counts, unless Dragon Star's.
+		{"Levitation", true, []offer{
+			{shop: hareruya, grade: mtgban.NM, price: 2500},
+		}, map[mtgban.Condition]int{mtgban.NM: 2500}},
+		{"Treasonous Ogre", true, []offer{
+			{shop: dragonStar, grade: mtgban.NM, price: 4000},
+		}, map[mtgban.Condition]int{}},
+		{"Night's Whisper", false, []offer{
+			{shop: dragonStar, grade: mtgban.NM, price: 200},
+		}, map[mtgban.Condition]int{mtgban.NM: 200}},
+	} {
+		for i := range tc.offers {
+			tc.offers[i].foil = tc.foil
+		}
+		got := map[mtgban.Condition]int{}
+		for grade, o := range pick(tc.offers) {
+			got[grade] = o.price
+		}
+		if !maps.Equal(got, tc.want) {
+			t.Errorf("%s: picked %v, want %v", tc.name, got, tc.want)
 		}
 	}
 }
