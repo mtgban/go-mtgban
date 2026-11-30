@@ -1,6 +1,7 @@
 package wisdomguild
 
 import (
+	"errors"
 	"maps"
 	"os"
 	"slices"
@@ -77,6 +78,12 @@ func TestCheapest(t *testing.T) {
 			{"DMU", "107", true, mtgban.NM, 16000},
 			{"DMU", "107", true, mtgban.SP, 15840},
 		}},
+		// The page is filed under Godzilla's name, which IKO's 275 carries.
+		{"testdata/zilortha.html", "Zilortha, Strength Incarnate", "Zilortha, Strength Incarnate", []want{
+			{"CMM", "366", false, mtgban.NM, 80},
+			{"CMM", "366", true, mtgban.NM, 100},
+			{"IKO", "275", false, mtgban.NM, 3000},
+		}},
 	} {
 		page := readPage(t, tc.file)
 		tg := target{name: tc.name, query: tc.query}
@@ -145,6 +152,35 @@ func TestTargets(t *testing.T) {
 	for name, query := range want {
 		if got[name] != query {
 			t.Errorf("%s asked for as %q, want %q", name, got[name], query)
+		}
+	}
+}
+
+func TestFlavorNamed(t *testing.T) {
+	wg := NewScraper(withMagic(t), "")
+	if !wg.flavorNamed("Godzilla, King of the Monsters", "Zilortha, Strength Incarnate") {
+		t.Error("Zilortha's page not taken for its flavor name")
+	}
+	if wg.flavorNamed("Lightning Bolt", "Emeritus of Conflict // Lightning Bolt") {
+		t.Error("a back face taken for a flavor name")
+	}
+	// French Badlands is flavor-named for another card.
+	if wg.flavorNamed("Desolation", "Badlands") {
+		t.Error("a translated flavor name taken")
+	}
+}
+
+// TestMatchForeignOnly checks that an English row in a set printed only in
+// another language finds no printing.
+func TestMatchForeignOnly(t *testing.T) {
+	wg := NewScraper(withMagic(t), "")
+	for _, tc := range []struct{ name, set string }{
+		{"Badlands", "FBB"},
+		{"Lightning Bolt", "4BB"},
+	} {
+		_, err := wg.match(tc.name, Row{Set: tc.set, Language: "ENG", Grade: "NM"})
+		if !errors.Is(err, matcher.ErrUnsupported) {
+			t.Errorf("%s in %s: %v", tc.name, tc.set, err)
 		}
 	}
 }

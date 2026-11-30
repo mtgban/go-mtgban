@@ -244,7 +244,7 @@ func (wg *WisdomGuild) crawlCard(ctx context.Context, tick *time.Ticker, t targe
 		if err != nil {
 			return nil, page - 1, err
 		}
-		if !sameCard(p.Name, t.name) {
+		if !sameCard(p.Name, t.name) && !wg.flavorNamed(p.Name, t.name) {
 			return nil, page, fmt.Errorf("answered with %q", p.Name)
 		}
 		for _, err := range p.Unread {
@@ -266,6 +266,26 @@ func sameCard(title, name string) bool {
 	front, _, _ := strings.Cut(name, " // ")
 	return matcher.Normalize(title) == matcher.Normalize(front) ||
 		matcher.Normalize(strings.ReplaceAll(title, "+", " // ")) == matcher.Normalize(name)
+}
+
+// flavorNamed reports whether title is the flavor name an English printing
+// of the card carries, which the site files a few cards under: Zilortha's
+// page is "Godzilla, King of the Monsters".
+func (wg *WisdomGuild) flavorNamed(title, name string) bool {
+	uuids, err := wg.backend.SearchEquals(name)
+	if err != nil {
+		return false
+	}
+	for _, uuid := range uuids {
+		co, err := wg.backend.GetUUID(uuid)
+		if err != nil || co.Name != name || co.Language != "English" || co.FlavorName == "" {
+			continue
+		}
+		if matcher.Normalize(co.FlavorName) == matcher.Normalize(title) {
+			return true
+		}
+	}
+	return false
 }
 
 func (wg *WisdomGuild) keepCheapest(cheapest map[offerKey]offer, t target, row Row) {
