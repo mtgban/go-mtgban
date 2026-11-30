@@ -96,11 +96,6 @@ func search(ctx context.Context, client *http.Client, link string, page int) ([]
 	return response.Response.Docs, nil
 }
 
-// SearchCardSet returns one page of the listings in a set.
-func SearchCardSet(ctx context.Context, client *http.Client, cardSet string, page int) ([]Product, error) {
-	return SearchCardSetFiltered(ctx, client, cardSet, "", page)
-}
-
 // SearchCardSetFiltered returns one page of the listings in a set, narrowed
 // by a search filter ("&fq.color=1") unless it is empty.
 func SearchCardSetFiltered(ctx context.Context, client *http.Client, cardSet, filter string, page int) ([]Product, error) {
