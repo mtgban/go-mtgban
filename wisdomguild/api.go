@@ -100,11 +100,14 @@ func parsePage(r io.Reader) (*Page, error) {
 	}
 
 	// "稲妻/Lightning Bolt：シングル価格 - Wisdom Guild", or the English
-	// name alone for a card never printed in Japanese.
-	title, _, found := strings.Cut(doc.Find("title").Text(), "：")
-	if !found {
+	// name alone for a card never printed in Japanese. Either name may hold
+	// a colon of its own, "召喚：バハムート/Summon: Bahamut".
+	title := doc.Find("title").Text()
+	cut := strings.LastIndex(title, "：")
+	if cut < 0 {
 		return nil, errors.New("page title names no card")
 	}
+	title = title[:cut]
 	english := title[strings.LastIndex(title, "/")+1:]
 	out := Page{Name: strings.TrimSpace(english), LastPage: 1}
 

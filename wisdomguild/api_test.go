@@ -48,9 +48,16 @@ func TestParsePage(t *testing.T) {
 		t.Errorf("split card titled %q", page.Name)
 	}
 
-	page, err := parsePage(strings.NewReader("<title>Mox Sapphire：シングル価格 - Wisdom Guild</title>"))
-	if err != nil || page.Name != "Mox Sapphire" {
-		t.Errorf("card with no Japanese name read as %+v, %v", page, err)
+	for title, want := range map[string]string{
+		"Mox Sapphire": "Mox Sapphire",
+		"召喚：バハムート/Summon: Bahamut":                     "Summon: Bahamut",
+		"シーモア：終異体/Seymour Flux":                        "Seymour Flux",
+		"Vault 101：誕生日パーティー/Vault 101: Birthday Party": "Vault 101: Birthday Party",
+	} {
+		page, err := parsePage(strings.NewReader("<title>" + title + "：シングル価格 - Wisdom Guild</title>"))
+		if err != nil || page.Name != want {
+			t.Errorf("%s read as %+v, %v", title, page, err)
+		}
 	}
 }
 
