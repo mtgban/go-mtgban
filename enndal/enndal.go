@@ -14,12 +14,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
-const defaultConcurrency = 2
-
 // Enndal prices what ENNDAL GAMES sells and buys.
 type Enndal struct {
-	logCallback    mtgban.LogCallbackFunc
-	maxConcurrency int
+	logCallback mtgban.LogCallbackFunc
 
 	disableRetail  bool
 	disableBuylist bool
@@ -42,7 +39,6 @@ func NewScraper(b *matcher.Backend) *Enndal {
 	en.inventory = mtgban.InventoryRecord{}
 	en.buylist = mtgban.BuylistRecord{}
 	en.storeClient = mtgban.NewHTTPClient()
-	en.maxConcurrency = defaultConcurrency
 	return &en
 }
 
@@ -118,31 +114,35 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 	}
 	en.printf("Found %d store editions", len(ids))
 
-	// Each edition's first page says how many listings it has in stock.
+	// One request at a time, since the store's firewall blocks a burst. Each
+	// edition's first page says how many listings it has in stock.
+	pace := pacer{name: "store", floor: storePause, pause: storePause, wait: waitPace, logf: en.printf}
 	var listings []Listing
-	mtgban.WorkerPool(ctx, en.maxConcurrency, ids,
-		func(ctx context.Context, edition string, results chan<- []Listing) error {
-			items, count, err := GetStorePage(ctx, en.storeClient, edition, 1)
-			if err != nil {
-				return err
-			}
-			results <- items
-			pages := int(math.Ceil(float64(count) / storePageSize))
-			for page := 2; page <= pages; page++ {
-				items, _, err := GetStorePage(ctx, en.storeClient, edition, page)
-				if err != nil {
-					return err
+	for _, edition := range ids {
+		pages := 1
+		for page := 1; page <= pages; page++ {
+			var items []Listing
+			var count int
+			err := pace.do(ctx, func() error {
+				var err error
+				items, count, err = GetStorePage(ctx, en.storeClient, edition, page)
+				if errors.Is(err, errForbidden) {
+					return &throttle{retryAfter: storeBlock}
 				}
-				results <- items
+				return err
+			})
+			if ctx.Err() != nil {
+				return ctx.Err()
 			}
-			return nil
-		},
-		func(items []Listing) {
+			if err != nil {
+				en.printf("%v", err)
+				break
+			}
+			if page == 1 {
+				pages = int(math.Ceil(float64(count) / storePageSize))
+			}
 			listings = append(listings, items...)
-		},
-		en.printf)
-	if ctx.Err() != nil {
-		return ctx.Err()
+		}
 	}
 	en.printf("Found %d store listings", len(listings))
 
@@ -203,7 +203,7 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		}
 		en.buylistClient = client
 	}
-	pace := buylistPacer{pause: buylistPause, wait: waitBuylist, logf: en.printf}
+	pace := pacer{name: "buylist", floor: buylistPause, pause: buylistPause, wait: waitPace, logf: en.printf}
 
 	var collections []Collection
 	for page := 1; ; page++ {
