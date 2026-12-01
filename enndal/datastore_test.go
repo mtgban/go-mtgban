@@ -191,6 +191,10 @@ func TestStoreCard(t *testing.T) {
 		{"CMB1-C-001-EN-NM-normal", "(CMB1-C)Ral's Vanguard", "English NM (2021)", "CMB2", "1", matcher.FinishNonfoil},
 		{"SLD-TG-1613-EN-NM-normal", "(SLD-TG)Wolf Token/狼トークン【No.1613】", "English NM", "SLD", "1613", matcher.FinishNonfoil},
 		{"Promo-FNM-1-029-EN-NM-foil", "(Promo-FNM)Mogg Fanatic/モグの狂信者", "English NM", "F02", "11", matcher.FinishFoil},
+		// A promo code naming a catalog set is that set's number.
+		{"promo-SLP-0020-EN-NM-foil", "【Foil】(Promo-SLP)Swords to Plowshares/剣を鍬に【No.0020】", "English NM", "SLP", "20", matcher.FinishFoil},
+		{"promo-SLP-0020-EN-NM-normal", "(Promo-SLP)Swords to Plowshares/剣を鍬に【No.0020】", "English NM", "SLP", "20", matcher.FinishNonfoil},
+		{"Promo-PR23-002-EN-NM-foil", "【Foil】(Promo-PR23)Snapcaster Mage/瞬唱の魔道士【No.002】", "English NM", "PR23", "2", matcher.FinishFoil},
 		// A black-bordered copy goes to the set for its language.
 		{"4ED-RW-004-JP-NM-fbb", "(4ED-RW-FBB)Animate Wall/動く壁", "Japanese NM", "4BB", "4", matcher.FinishNonfoil},
 		{"3ED-RL-283-DE-NM-fbb", "(3ED-RL)Bayou【黒枠欧州言語】", "German NM", "FBBDE", "283", matcher.FinishNonfoil},
@@ -227,6 +231,14 @@ func TestStoreCard(t *testing.T) {
 	_, err := storeCard(b, l, "Japanese NM")
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a Japanese TRK copy gave %v, want ErrUnsupported", err)
+	}
+
+	// A promo code naming a set is refused where the printing lacks its
+	// finish: SLP 2 is foil alone.
+	l = Listing{Code: "Promo-SLP-0002-EN-NM-normal", Title: "(Promo-SLP)Ragavan, Nimble Pilferer/敏捷なこそ泥、ラガバン 【No.0002】"}
+	theCard, err := storeCard(b, l, "English NM")
+	if err == nil {
+		t.Errorf("a nonfoil SLP 2 gave %+v, want an error", *theCard)
 	}
 }
 

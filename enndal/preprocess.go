@@ -450,12 +450,33 @@ func readPrinting(name, sku string) (printing, error) {
 }
 
 // card finds the card a printing stands for in the language: a store promo by
-// name among its kind, anything else by set and number.
+// name among its kind unless its code names a set and number, anything else
+// by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
 	if p.title.Set == "Promo" || p.code.Set == "Promo" {
-		return promoCard(p.title, p.code, language, p.finish), nil
+		t, c, found := promoSet(b, p.title, p.code)
+		if !found {
+			return promoCard(p.title, p.code, language, p.finish), nil
+		}
+		return resolve(b, t, c, language, p.finish)
 	}
 	return resolve(b, p.title, p.code, language, p.finish)
+}
+
+// promoSet reads a promo code that names a catalog set and its number,
+// "promo-SLP-0020", as that set's printing where the card is at the number.
+func promoSet(b *matcher.Backend, t title, c code) (title, code, bool) {
+	set, rest, _ := strings.Cut(c.Qualifier, "-")
+	set = setCode(set)
+	_, err := b.GetSet(set)
+	if err != nil {
+		return t, c, false
+	}
+	if len(atNumber(b, t.Name, set, strings.TrimLeft(c.Number, "0"))) == 0 {
+		return t, c, false
+	}
+	t.Set, c.Qualifier = set, rest
+	return t, c, true
 }
 
 // buylistCard reads a buylist product's title and its variant's code into the
