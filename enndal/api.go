@@ -24,7 +24,10 @@ const (
 	buylistPageSize = 250
 )
 
-var errTooManyRequests = errors.New("429 Too Many Requests")
+var (
+	errTooManyRequests = errors.New("429 Too Many Requests")
+	errForbidden       = errors.New("403 Forbidden")
+)
 
 // Collection is one of the buylist's collections, a set or a promo kind.
 type Collection struct {
@@ -180,7 +183,10 @@ func get(ctx context.Context, client *http.Client, link string) ([]byte, error) 
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode == http.StatusTooManyRequests {
-		return nil, fmt.Errorf("%s: %w", link, &buylistThrottle{retryAfter: parseRetryAfter(resp.Header.Get("Retry-After"), time.Now())})
+		return nil, fmt.Errorf("%s: %w", link, &throttle{retryAfter: parseRetryAfter(resp.Header.Get("Retry-After"), time.Now())})
+	}
+	if resp.StatusCode == http.StatusForbidden {
+		return nil, fmt.Errorf("%s: %w", link, errForbidden)
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: %s", link, resp.Status)
