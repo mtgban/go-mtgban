@@ -1,0 +1,30 @@
+// Package auctionmatch matches the auction sales and live lots stored in the
+// newspaper database to cards, and writes one verdict per row back to it.
+//
+// It is the run that cmd/auctionmatch makes from the command line and the
+// website makes on a schedule. The caller hands Run an open *sql.DB, the
+// game's slabtitle.Matcher and the date of the datastore the matcher was
+// built from; the package opens no database, closes none and reads no
+// environment variable. It reads auctionsalemodel and auctionlotmodel, writes
+// auctionmatchmodel, and after the lot pass deletes from that table the
+// verdicts of lots no longer live.
+//
+// Each page of rows is read with the database's clock at the read
+// (statement_timestamp()), and its verdicts are saved with that time as their
+// matched_at, not the save's: a row the crawl rewrites between the read and
+// the save is then newer than its verdict and pending on the next run.
+//
+// A run saves each batch of verdicts whole before it reads the next, so a run
+// that is cancelled keeps what it saved and the next run reads only the rest.
+// Verdicts are upserts on (kind, source, item_id), so two runs at once leave
+// the table as one run would. Two caveats: a save can, rarely, conflict with
+// another run's removal of the same just-ended lot's verdict, in which case
+// PostgreSQL aborts one of them with a deadlock error, Run returns it, and the
+// next run recovers; and two writers that hold different matcher versions of
+// one game overwrite each other's verdicts on every run, so one deployment
+// should write a game. A Run holds at most one pooled connection at a time,
+// and none while it is matching.
+//
+// The database role needs SELECT on auctionsalemodel and auctionlotmodel, and
+// SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel.
+package auctionmatch
