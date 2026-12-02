@@ -37,8 +37,8 @@ const (
 var reAltered = regexp.MustCompile(`Singed|Signed|Ink|Water|サイン|欠け`)
 
 // reSlab reads a graded slab's label: the grader, and the score and words
-// after it ("BGS8.5", "CGC Pristine 10"). SGC and ARS are graders no Slab
-// names yet, read so their slabs are published unread rather than dropped.
+// after it ("BGS8.5", "CGC Pristine 10"). ARS is a grader no Slab names yet,
+// read so its slabs are published unread rather than dropped.
 var reSlab = regexp.MustCompile(`^(PSA|BGS|CGC|TAG|SGC|ARS)\s*(.*)$`)
 
 // Hareruya prices Hareruya's singles.
@@ -511,9 +511,9 @@ func cartClass(item *goquery.Selection) string {
 
 // haCondition maps Hareruya's condition text to our grade and, for a copy in
 // a grading service's slab, the slab, which grades by its score: a score
-// between two half steps, or past the 10, is the one below. A scored TAG slab
-// is NM, TAG having no grade table. A slab it cannot read is published as NM,
-// and logged.
+// between two half steps, or past the 10, is the one below. A slab scored by
+// a grader with no fold table (TAG, SGC) is NM. A slab it cannot read is
+// published as NM, and logged.
 func (ha *Hareruya) haCondition(s string) (mtgban.Condition, *mtgban.Slab, error) {
 	match := reSlab.FindStringSubmatch(s)
 	if match == nil {
@@ -543,7 +543,7 @@ func (ha *Hareruya) haCondition(s string) (mtgban.Condition, *mtgban.Slab, error
 	if found {
 		return grade, slab, nil
 	}
-	if slab.Grader == "TAG" && slab.Score > 0 {
+	if slab.ScoredWithoutFoldTable() {
 		return mtgban.NM, slab, nil
 	}
 	ha.printf(mtgban.UnreadSlabFormat, s)

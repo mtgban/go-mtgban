@@ -38,7 +38,10 @@ func TestHaCondition(t *testing.T) {
 		{"TAG", mtgban.NM, &mtgban.Slab{Grader: "TAG", Label: "TAG"}},
 		{"BGS Quad 10", mtgban.NM, &mtgban.Slab{Grader: "BGS", Score: 10, Label: "Black Label"}},
 		{"BGS Quad 9", mtgban.NM, &mtgban.Slab{Grader: "BGS", Score: 9, Label: "Quad"}},
-		{"SGC 9", mtgban.NM, &mtgban.Slab{Label: "SGC 9"}},
+		// SGC has no grade table, as TAG has none: a score is kept, at NM.
+		{"SGC 9", mtgban.NM, &mtgban.Slab{Grader: "SGC", Score: 9}},
+		{"SGC10", mtgban.NM, &mtgban.Slab{Grader: "SGC", Score: 10}},
+		{"SGC", mtgban.NM, &mtgban.Slab{Grader: "SGC", Label: "SGC"}},
 		{"ARS10", mtgban.NM, &mtgban.Slab{Label: "ARS10"}},
 		{"PSA", mtgban.NM, &mtgban.Slab{Grader: "PSA", Label: "PSA"}},
 	} {

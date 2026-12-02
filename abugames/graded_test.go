@@ -66,10 +66,16 @@ func TestSlabCondition(t *testing.T) {
 		{[]string{"Graded", "TAG", "TAG Pristine 10"}, "MINT", false, false, mtgban.NM, slab{Grader: "TAG", Score: 10, Label: "Pristine"}, ""},
 		{[]string{"Graded", "TAG"}, "PLD", false, false, mtgban.NM, slab{Grader: "TAG", Label: "TAG"}, "TAG"},
 		{[]string{"Graded", "TAG", "TAG Less than 8"}, "NM", false, false, mtgban.NM, slab{Grader: "TAG", Label: "TAG Less than 8 NM"}, "TAG Less than 8 NM"},
+		// SGC has no grade table either; a score is kept, at NM, and one with
+		// no bucket is unread, as TAG's is.
+		{[]string{"Graded", "SGC", "SGC 9"}, "PLD", false, false, mtgban.NM, slab{Grader: "SGC", Score: 9}, ""},
+		{[]string{"SGC 9", "Graded", "SGC"}, "NM", false, false, mtgban.NM, slab{Grader: "SGC", Score: 9}, ""},
+		{[]string{"Graded", "SGC", "SGC 9.5"}, "MINT", false, false, mtgban.NM, slab{Grader: "SGC", Score: 9.5}, ""},
+		{[]string{"Dual Land", "Graded", "SGC"}, "NM", false, false, mtgban.NM, slab{Grader: "SGC", Label: "SGC"}, "SGC"},
+		{[]string{"Graded", "SGC", "SGC Less than 8"}, "NM", false, false, mtgban.NM, slab{Grader: "SGC", Label: "SGC Less than 8 NM"}, "SGC Less than 8 NM"},
 		// A grader outside the supported ones is unread, whatever ABU's condition.
-		{[]string{"Graded", "SGC", "SGC 9"}, "PLD", false, false, mtgban.NM, slab{Label: "SGC 9"}, "SGC 9"},
-		{[]string{"SGC 9", "Graded", "SGC"}, "NM", false, false, mtgban.NM, slab{Label: "SGC 9"}, "SGC 9"},
-		{[]string{"Dual Land", "Graded", "SGC"}, "NM", false, false, mtgban.NM, slab{Label: "SGC"}, "SGC"},
+		{[]string{"Graded", "ARS", "ARS 9"}, "PLD", false, false, mtgban.NM, slab{Label: "ARS 9"}, "ARS 9"},
+		{[]string{"Dual Land", "Graded", "ARS"}, "NM", false, false, mtgban.NM, slab{Label: "ARS"}, "ARS"},
 		// A score off the half steps reads as the one below it.
 		{[]string{"Graded", "BGS", "BGS 9.25"}, "MINT", false, false, mtgban.NM, slab{Grader: "BGS", Score: 9}, ""},
 		{[]string{"Graded", "BGS", "BGS 8.75"}, "MINT", false, false, mtgban.SP, slab{Grader: "BGS", Score: 8.5}, ""},

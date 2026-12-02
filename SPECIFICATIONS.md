@@ -94,8 +94,11 @@ record built by hand or a dump written by anything else must keep to this.
 A scraper reads a store's grade text with `ParseCondition`, which knows the
 spellings stores share and returns `ErrInvalidCondition` for anything else.
 A slab's grade is `Slab.Fold()` (PSA 9 is NM), set by the scraper; a slab
-it cannot read is published as NM with `UnreadSlab`, keeping the store's
-wording, and logged with `UnreadSlabFormat`.
+scored by a grader with no fold table (TAG, SGC) is
+`Slab.ScoredWithoutFoldTable()` and published as NM under its score, with
+nothing logged (`Slab.GraderWithoutFoldTable()` asks the grader alone; see
+ADR-0008); any other slab it cannot read is published as NM with
+`UnreadSlab`, keeping the store's wording, and logged with `UnreadSlabFormat`.
 
 **Insertion semantics** (`add()` in `mtgban/base.go`) - the de-dup engine
 every scraper relies on. Defaults are applied first, and the two sides differ:
