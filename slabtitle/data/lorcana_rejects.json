@@ -1,0 +1,35 @@
+{
+  "phrases": [
+    "factory sealed",
+    "unopened",
+    "sealed",
+    "booster box",
+    "booster boxes",
+    "booster case",
+    "booster pack",
+    "booster packs",
+    "booster display",
+    "display box",
+    "starter deck",
+    "starter decks",
+    "trove",
+    "illumineers trove",
+    "lot of",
+    "complete set",
+    "master set",
+    "playmat",
+    "filler card",
+    "discard",
+    "puzzle insert",
+    "insert card",
+    "pair",
+    "two cards"
+  ],
+  "patterns": [
+    "\\(\\s*\\d+\\s*(?:different|packs?|cards?|boxes|examples)?\\s*\\)",
+    "\\bset of \\d+\\b"
+  ],
+  "not_card_numbers_after": [
+    "pop"
+  ]
+}

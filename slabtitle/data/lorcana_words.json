@@ -1,0 +1,244 @@
+{
+  "game_phrases": [
+    "disney lorcana tcg",
+    "disney lorcana",
+    "lorcana tcg",
+    "lorcana"
+  ],
+  "dropped_words": [
+    "the",
+    "and"
+  ],
+  "filler_words": [
+    "of", "in", "on", "to", "a", "an", "for", "at", "by", "with", "from", "as", "is", "his", "her", "its", "my",
+    "your", "our", "their"
+  ],
+  "set_words": {
+    "2": ["floodborn", "rise floodborn"],
+    "3": ["inklands"],
+    "7": ["archazias"],
+    "13": ["vine"],
+    "D23": ["d23", "d23 expo", "expo"],
+    "D100": ["disney100", "disney 100", "d100", "100"],
+    "DLPC": ["promo", "promos", "promotional cards"]
+  },
+  "promo_descriptions": [
+    "promo",
+    "promos",
+    "promotional",
+    "promotional cards",
+    "promo cards",
+    "tournament",
+    "tournament promo",
+    "tournament promos",
+    "exclusive",
+    "prize",
+    "expo",
+    "set",
+    "collection",
+    "collectors set",
+    "collector set",
+    "collectors edition",
+    "collector edition",
+    "coll"
+  ],
+  "prize_words": [
+    "prize"
+  ],
+  "distributions": [
+    {"phrases": ["box topper"], "products": [644838, 648450]},
+    {"phrases": ["costco bundle exclusive", "costco bundle", "costco", "bundle", "collector set bundle"],
+      "products": [614149, 662005]},
+    {"phrases": ["collection starter set", "starter set"], "products": [650204, 683651]},
+    {"phrases": ["gift box"], "products": [650189, 683650, 619355]},
+    {"phrases": ["zootopia 2", "theatrical exclusive"], "products": [662256]},
+    {"phrases": ["toy story 5"], "products": [692489]},
+    {"phrases": ["ticket purchase"], "products": [662256, 692489]},
+    {"phrases": ["curators collection", "heroines edition"],
+      "products": [702517, 702518, 702519, 702520, 702521, 702603]},
+    {"phrases": ["pax unplugged"], "products": [525095]},
+    {"phrases": ["official fan club", "gold membership"], "products": [630086]},
+    {"phrases": ["epcot festival of arts"], "products": [668574, 668573]},
+    {"phrases": ["side event"], "products": [595439]},
+    {"phrases": ["event exclusive", "event"], "products": [520857, 588076]},
+    {"phrases": ["toy friends stamp rally"], "products": [714954]}
+  ],
+  "participant_tag": "participant",
+  "participation_copies": [
+    {"product": 544498, "source": "Ravensburger's Disney Lorcana Challenge Year 1 announcement: the extended-art Dragon Fire (1/C1) went to every participant; the stored Participation Dragon Fire #1 title agrees"}
+  ],
+  "labels": [
+    {"phrases": ["league", "lorcana league", "lgs", "organized play", "op kit"], "tags": ["organizedplay"]},
+    {"phrases": ["store championship", "set championship", "championship", "championship set", "store"],
+      "tags": ["storechampionship"]},
+    {"phrases": ["participation", "participant"], "tags": ["participant"]},
+    {"phrases": ["top 8"], "tags": ["storechampionship", "top8"], "not": ["participant"]},
+    {"phrases": ["challenge top 8"], "tags": ["top8"], "not": ["participant"]},
+    {"phrases": ["top prize"], "tags": ["challenge", "storechampionship", "top8", "challengewinner"],
+      "not": ["participant"]},
+    {"phrases": ["top 32", "top 64", "top 128"], "tags": ["challenge"], "not": ["participant"]},
+    {"phrases": ["challenge", "lorcana challenge", "challenge event"],
+      "tags": ["challenge", "challengewinner", "challengeworldchampionship"]},
+    {"phrases": ["challenge world championship"], "tags": ["challenge", "challengeworldchampionship"]},
+    {"phrases": ["world championship", "infinity weekend"], "tags": ["challenge", "challengeworldchampionship"]},
+    {"phrases": ["winner", "challenge winner"], "tags": ["challengewinner"], "not": ["participant"]},
+    {"phrases": ["cruise", "disney cruise"], "tags": ["disneycruise"]},
+    {"phrases": ["disney parks", "parks", "epcot"], "tags": ["disneyparksstores"]},
+    {"phrases": ["magical places"], "tags": ["magicalplaces"]},
+    {"phrases": ["puzzle", "ravensburger puzzle"], "tags": ["puzzle"]},
+    {"phrases": ["collectors gift set", "collector gift set", "stitch collectors gift set",
+      "stitch collector gift set"], "tags": ["stitchcollectorsgiftset"]},
+    {"phrases": ["prerelease", "pre release"], "tags": ["prerelease", "organizedplay"]},
+    {"phrases": ["extended art"], "tags": ["extendedart"], "runs": ["D23/d23"]},
+    {"phrases": ["alternate art", "alt art"], "tags": ["alternateart"]},
+    {"phrases": ["serialized", "serial numbered", "serial"], "tags": ["serialnumbered"]},
+    {"phrases": ["oversized", "jumbo"], "tags": ["oversized"]},
+    {"phrases": ["errata", "errata version"], "tags": ["errata"]},
+    {"phrases": ["jp exclusive", "japan exclusive", "japanese"], "tags": ["jpexclusive"], "language": "Japanese"},
+    {"phrases": ["cs exclusive", "simplified chinese"], "tags": ["csexclusive"], "language": "Chinese Simplified"},
+    {"phrases": ["blue"], "tags": ["blue"]},
+    {"phrases": ["lore star"], "tags": ["lore"]}
+  ],
+  "treatments": [
+    "satin",
+    "magma",
+    "verticalwave",
+    "lava",
+    "freeform",
+    "tinsel",
+    "rainbowpillars",
+    "glitter",
+    "tempest",
+    "lore",
+    "seawave",
+    "calendarwave",
+    "rainbowhotfoil",
+    "mattehotfoil"
+  ],
+  "never_implied": [
+    "serialnumbered",
+    "oversized",
+    "errata",
+    "extendedart",
+    "alternateart",
+    "jpexclusive",
+    "csexclusive",
+    "blue"
+  ],
+  "implied_by_run": [
+    "extendedart"
+  ],
+  "rarities": {
+    "common": "Common",
+    "uncommon": "Uncommon",
+    "rare": "Rare",
+    "super rare": "Super Rare",
+    "sr": "Super Rare",
+    "legendary": "Legendary",
+    "enchanted": "Enchanted",
+    "epic": "Epic",
+    "iconic": "Iconic",
+    "special": "Special"
+  },
+  "languages": {
+    "english": "English",
+    "en": "English",
+    "japanese": "Japanese",
+    "japan": "Japanese",
+    "jpn": "Japanese",
+    "jp": "Japanese",
+    "ja": "Japanese",
+    "simplified chinese": "Chinese Simplified",
+    "chinese": "Chinese",
+    "korean": "Korean",
+    "french": "French",
+    "german": "German",
+    "deutsch": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "portuguese": "Portuguese"
+  },
+  "language_prefixes": {
+    "en": "English",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "zh": "Chinese",
+    "ja": "Japanese"
+  },
+  "language_prefix_pattern": "\\b(de|en|fr|it|ja|zh) +(?:[0-9]+|p[0-9]+)-",
+  "printings": {
+    "cold foil": "Cold Foil",
+    "holofoil": "Holofoil",
+    "non foil": "Normal",
+    "nonfoil": "Normal"
+  },
+  "chase_printings": {
+    "rainbow foil": "Holofoil",
+    "rainbow": "Holofoil",
+    "glimmer foil": "Holofoil",
+    "glimmer": "Holofoil",
+    "holo": "Holofoil"
+  },
+  "chase_rarities": [
+    "Enchanted",
+    "Epic",
+    "Iconic"
+  ],
+  "foil_words": [
+    "foil"
+  ],
+  "one_foil_printing": "Cold Foil",
+  "silent_plain_graders": [
+    "CGC",
+    "PSA"
+  ],
+  "silent_plain_graders_evidence": "A CGC label of a plain card reads 'The First Chapter - 72/204 / Rare' with no finish line (Fanatics, Cruella De Vil 1/72, CGC 9.5), where the titles of foil copies say 'Cold Foil'; PSA has foil-named titles at both houses. Other graders' titles name a foil too (9 BGS, all on foil-only cards, and 1 SGC, First Chapter Foil Aurora Dreaming Guardian #139, a card sold both ways), but no plain copy of theirs shows what their silence means.",
+  "twin_mark": "★",
+  "star_marks": ["★", "☆", "*"],
+  "harmless_words": [
+    "disney lorcana",
+    "lorcana",
+    "disney",
+    "tcg",
+    "card"
+  ],
+  "not_the_plain_card": [
+    "auto",
+    "autograph",
+    "autographed",
+    "signed",
+    "signing",
+    "signature",
+    "jsa",
+    "dna",
+    "error",
+    "misprint",
+    "miscut",
+    "test print",
+    "proof"
+  ],
+  "serial_patterns": [
+    "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
+  ],
+  "serial_word": "serialized",
+  "print_runs": [
+    {"set": "D23", "total": "P1", "run": "900"}
+  ],
+  "grader_words_in_names": [],
+  "promo_runs": [
+    {"set": "D23", "total": "P1", "from": 2022, "to": 2023},
+    {"set": "D23", "total": "D23", "from": 2024, "to": 2026},
+    {"set": "D100", "total": "P1", "from": 2023, "to": 2023},
+    {"set": "DLPC", "total": "P1", "from": 2023, "to": 2024},
+    {"set": "DLPC", "total": "P2", "from": 2024, "to": 2025},
+    {"set": "DLPC", "total": "P3", "from": 2025, "to": 2026},
+    {"set": "DLPC", "total": "P4", "from": 2026, "to": 2027},
+    {"set": "DLPC", "total": "C1", "from": 2024, "to": 2025},
+    {"set": "DLPC", "total": "C2", "from": 2025, "to": 2026},
+    {"set": "DLPC", "total": "DIS", "from": 2025, "to": 2026},
+    {"set": "DLPC", "total": "PD1", "from": 2026, "to": 2026},
+    {"set": "DLPC", "total": "CC1", "from": 2026, "to": 2026},
+    {"set": "DLPC", "total": "RPH", "from": 2026, "to": 2026}
+  ]
+}

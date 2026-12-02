@@ -17,6 +17,7 @@ var matcherVersions = map[matcher.Game]string{
 	matcher.GameMagic:     "magic-6",
 	matcher.GameGundam:    "gundam-6",
 	matcher.GameRiftbound: "riftbound-6",
+	matcher.GameLorcana:   "lorcana-7",
 }
 
 // gameWithoutMatcher is a game no title matcher is built for.
