@@ -1,0 +1,200 @@
+{
+  "game_openings": [
+    "gundam card game",
+    "gundam game",
+    "gundam",
+    "card game"
+  ],
+  "set_words": {
+    "GD01-B": [
+      "beta edition",
+      "ed beta",
+      "beta"
+    ],
+    "ST10": [
+      "gen pulse"
+    ]
+  },
+  "promo_words": [
+    "promo",
+    "promos",
+    "promo cards",
+    "tournament promo",
+    "tournament promos"
+  ],
+  "optional_variant_words": [
+    "gundam",
+    "store"
+  ],
+  "winner_words": {
+    "newtypechallenge": [
+      "winner prize",
+      "winner",
+      "prize"
+    ]
+  },
+  "winner_rarity": "Legend Rare",
+  "game_phrases": [
+    "gundam card game"
+  ],
+  "alt_art_words": [
+    "alternate art",
+    "alternative art",
+    "alt art",
+    "parallel"
+  ],
+  "alt_art_rarities": [
+    "C+",
+    "C++",
+    "U+",
+    "R+",
+    "LR+",
+    "LR++",
+    "P +"
+  ],
+  "rarities": {
+    "c": "Common",
+    "common": "Common",
+    "c plus": "C+",
+    "common plus": "C+",
+    "c plus plus": "C++",
+    "common plus plus": "C++",
+    "u": "Uncommon",
+    "uc": "Uncommon",
+    "uncommon": "Uncommon",
+    "u plus": "U+",
+    "uncommon plus": "U+",
+    "r": "Rare",
+    "rare": "Rare",
+    "r plus": "R+",
+    "rare plus": "R+",
+    "lr": "Legend Rare",
+    "legend rare": "Legend Rare",
+    "legendary rare": "Legend Rare",
+    "lr plus": "LR+",
+    "legend rare plus": "LR+",
+    "legendary rare plus": "LR+",
+    "lr plus plus": "LR++",
+    "legend rare plus plus": "LR++",
+    "legendary rare plus plus": "LR++"
+  },
+  "languages": {
+    "english": "English",
+    "japanese": "Japanese",
+    "japan": "Japanese",
+    "jp": "Japanese",
+    "korean": "Korean",
+    "chinese": "Chinese",
+    "simplified chinese": "Chinese",
+    "traditional chinese": "Chinese",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "portuguese": "Portuguese",
+    "thai": "Thai",
+    "indonesian": "Indonesian",
+    "jpn": "Japanese",
+    "jap": "Japanese",
+    "cn": "Chinese",
+    "asia": "Asian"
+  },
+  "printings": {
+    "foil": "Holofoil",
+    "holo": "Holofoil",
+    "holofoil": "Holofoil",
+    "non foil": "Normal",
+    "nonfoil": "Normal"
+  },
+  "harmless_words": [
+    "card game",
+    "bandai",
+    "tcg"
+  ],
+  "not_the_plain_card": [
+    "signed",
+    "signature",
+    "autograph",
+    "autographed",
+    "error",
+    "misprint",
+    "miscut",
+    "oversized",
+    "jumbo",
+    "proof",
+    "test print"
+  ],
+  "serial_patterns": [
+    "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
+  ],
+  "serial_word": "serialized",
+  "serial_tags": [
+    "serialized",
+    "serialnumbered"
+  ],
+  "language_patterns": {
+    "Japanese, Chinese or Korean": "[\\p{Han}\\p{Hiragana}\\p{Katakana}\\p{Hangul}]"
+  },
+  "weak_name_words": [
+    "gundam",
+    "mode",
+    "custom",
+    "type",
+    "ver",
+    "unit",
+    "the",
+    "flag",
+    "destroy",
+    "form"
+  ],
+  "subject_types": [
+    "Unit",
+    "Pilot"
+  ],
+  "placement_words": [
+    "winner",
+    "finalist",
+    "champion",
+    "participant",
+    "top",
+    "prize",
+    "place",
+    "1st",
+    "2nd",
+    "3rd",
+    "card",
+    "pack",
+    "bonus"
+  ],
+  "generic_names": [
+    "Resource",
+    "EX Resource",
+    "EX Base"
+  ],
+  "subject_variant_words": [
+    "gold",
+    "silver",
+    "red",
+    "blue",
+    "black",
+    "white",
+    "green",
+    "yellow",
+    "purple",
+    "prototype",
+    "full armor",
+    "rebuild",
+    "awakened"
+  ],
+  "known_subjects": [
+    {"number": "RP-025", "subjects": ["Wing Gundam"], "evidence": "Premium Accessory Set W: one stored title names Wing Gundam; the stored titles alternate pilot and unit through the set (024 Heero Yuy's slot, 025 Wing Gundam, 026 Duo Maxwell, 027 Deathscythe, 028 Trowa Barton, 029 Heavyarms, 030 Quatre, 031 Sandrock, 032 Wufei, 033 Shenlong)"},
+    {"number": "RP-026", "subjects": ["Duo Maxwell"], "evidence": "Premium Accessory Set W: two stored Fanatics titles name Duo Maxwell, none another subject"},
+    {"number": "RP-027", "subjects": ["Gundam Deathscythe"], "evidence": "Premium Accessory Set W: two stored titles name Gundam Deathscythe or Deathscythe"},
+    {"number": "RP-028", "subjects": ["Trowa Barton"], "evidence": "Premium Accessory Set W: two stored titles name Trowa Barton (written #RP), in the pilot slot between Deathscythe (027) and Heavyarms (029)"},
+    {"number": "RP-029", "subjects": ["Gundam Heavyarms"], "evidence": "Premium Accessory Set W: one stored title names Gundam Heavyarms; Trowa Barton's unit, after his pilot slot (028), as the set alternates"},
+    {"number": "RP-030", "subjects": ["Quatre Raberba Winner"], "evidence": "Premium Accessory Set W: two stored titles name Quatre Raberba Winner"},
+    {"number": "RP-031", "subjects": ["Gundam Sandrock"], "evidence": "Premium Accessory Set W: two stored titles name Gundam Sandrock or Sandrock"},
+    {"number": "RP-032", "subjects": ["Chang Wufei"], "evidence": "Premium Accessory Set W: two stored titles name Chang Wufei"},
+    {"number": "RP-033", "subjects": ["Shenlong Gundam"], "evidence": "Premium Accessory Set W: three stored titles name Shenlong or Shenlong Gundam"}
+  ]
+}
