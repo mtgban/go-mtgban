@@ -463,8 +463,12 @@ func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard,
 	return resolve(b, p.title, p.code, language, p.finish)
 }
 
+var reYearNumber = regexp.MustCompile(`^[0-9]{4}-[0-9]+$`)
+
 // promoSet reads a promo code that names a catalog set and its number,
 // "promo-SLP-0020", as that set's printing where the card is at the number.
+// A set numbered by year, "PPRO 2025-1", is counted the store's own way, so
+// there the card's one printing in the set is taken.
 func promoSet(b *matcher.Backend, t title, c code) (title, code, bool) {
 	set, rest, _ := strings.Cut(c.Qualifier, "-")
 	set = setCode(set)
@@ -473,7 +477,11 @@ func promoSet(b *matcher.Backend, t title, c code) (title, code, bool) {
 		return t, c, false
 	}
 	if len(atNumber(b, t.Name, set, strings.TrimLeft(c.Number, "0"))) == 0 {
-		return t, c, false
+		cards := b.MatchInSet(t.Name, set)
+		if len(cards) != 1 || !reYearNumber.MatchString(cards[0].Number) {
+			return t, c, false
+		}
+		c.Number = cards[0].Number
 	}
 	t.Set, c.Qualifier = set, rest
 	return t, c, true
