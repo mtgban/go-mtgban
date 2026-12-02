@@ -195,6 +195,11 @@ func TestStoreCard(t *testing.T) {
 		{"promo-SLP-0020-EN-NM-foil", "【Foil】(Promo-SLP)Swords to Plowshares/剣を鍬に【No.0020】", "English NM", "SLP", "20", matcher.FinishFoil},
 		{"promo-SLP-0020-EN-NM-normal", "(Promo-SLP)Swords to Plowshares/剣を鍬に【No.0020】", "English NM", "SLP", "20", matcher.FinishNonfoil},
 		{"Promo-PR23-002-EN-NM-foil", "【Foil】(Promo-PR23)Snapcaster Mage/瞬唱の魔道士【No.002】", "English NM", "PR23", "2", matcher.FinishFoil},
+		// A set numbered by year counts its promos the store's own way.
+		{"Promo-PPRO-0001-EN-NM-normal", "(Promo-Pro_Tour)Cloud, Midgar Mercenary/ミッドガルの傭兵、クラウド", "English NM", "PPRO", "2025-1", matcher.FinishNonfoil},
+		{"Promo-PPRO-0001-EN-NM-foil", "【Foil】(Promo-Pro_Tour)Cloud, Midgar Mercenary/ミッドガルの傭兵、クラウド", "English NM", "PPRO", "2025-1", matcher.FinishFoil},
+		{"Promo-PJSC-0001-JP-NM-foil", "【Foil】(Promo-PJSC)Tishana's Tidebinder/ティシャーナの潮縛り 【No.0001】", "Japanese NM", "PJSC", "2025-1", matcher.FinishFoil},
+		{"Promo-PWCS-2019Autumn-2019-001-JP-NM-foil", "【Foil】(Promo-PWCS)Vraska, Golgari Queen/ゴルガリの女王、ヴラスカ", "Japanese NM", "PWCS", "2019-3", matcher.FinishFoil},
 		// A black-bordered copy goes to the set for its language.
 		{"4ED-RW-004-JP-NM-fbb", "(4ED-RW-FBB)Animate Wall/動く壁", "Japanese NM", "4BB", "4", matcher.FinishNonfoil},
 		{"3ED-RL-283-DE-NM-fbb", "(3ED-RL)Bayou【黒枠欧州言語】", "German NM", "FBBDE", "283", matcher.FinishNonfoil},
