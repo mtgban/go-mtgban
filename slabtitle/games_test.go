@@ -11,11 +11,12 @@ import (
 // one's stored verdicts were matched with: a game joins with one line, and
 // must not make another's verdicts stale.
 var matcherVersions = map[matcher.Game]string{
-	matcher.GamePokemon:  "pokemon-9",
-	matcher.GameOnePiece: "onepiece-8",
-	matcher.GameYuGiOh:   "yugioh-6",
-	matcher.GameMagic:    "magic-6",
-	matcher.GameGundam:   "gundam-6",
+	matcher.GamePokemon:   "pokemon-9",
+	matcher.GameOnePiece:  "onepiece-8",
+	matcher.GameYuGiOh:    "yugioh-6",
+	matcher.GameMagic:     "magic-6",
+	matcher.GameGundam:    "gundam-6",
+	matcher.GameRiftbound: "riftbound-6",
 }
 
 // gameWithoutMatcher is a game no title matcher is built for.

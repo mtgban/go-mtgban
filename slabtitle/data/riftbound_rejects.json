@@ -1,0 +1,31 @@
+{
+  "phrases": [
+    "factory sealed",
+    "unopened",
+    "booster box",
+    "booster boxes",
+    "booster case",
+    "booster display",
+    "booster pack",
+    "display box",
+    "lot of",
+    "complete set",
+    "playmat",
+    "sleeves",
+    "pair",
+    "two cards",
+    "arsenal base",
+    "pokemon",
+    "one piece",
+    "lorcana",
+    "magic the gathering",
+    "yu gi oh"
+  ],
+  "patterns": [
+    "\\(\\s*\\d+\\s*(?:different|packs?|cards?|boxes|examples)?\\s*\\)",
+    "\\bcomplete set\\b"
+  ],
+  "not_card_numbers_after": [
+    "pop"
+  ]
+}

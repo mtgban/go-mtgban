@@ -318,7 +318,7 @@ jobs:
         env:
           RIFTBOUND_PATH: "${{ github.workspace }}/${{ needs.cache-riftbound.outputs.filepath }}"
         run: |
-          go test ./matcher/riftbound/... ./vegassingles/... ./starcitygames/... ./coolstuffinc/... ./cardmarket/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/riftbound/... ./slabtitle/... ./vegassingles/... ./starcitygames/... ./coolstuffinc/... ./cardmarket/... ./games401/... ./internal/vocabulary/... -v
 
   test-gundam:
     needs: cache-gundam

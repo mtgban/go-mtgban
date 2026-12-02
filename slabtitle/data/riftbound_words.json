@@ -1,0 +1,142 @@
+{
+  "set_words": {
+    "OGN": ["ogn", "origin"],
+    "OGS": ["origins proving grounds"],
+    "SGN": ["secret garden bundle", "secret bundle garden", "garden"],
+    "JDG": ["judge", "judge promo", "judge tournament promo"],
+    "OPP": [
+      "release event",
+      "release event prize pack",
+      "release event pack",
+      "release prize pack",
+      "prize pack",
+      "nexus night",
+      "nexus night pack",
+      "pre rift kit",
+      "pre rift",
+      "summoner skirmish",
+      "organized play"
+    ],
+    "PR": ["arcane box set"],
+    "RWB": ["worlds bundle", "worlds bundle 2025"],
+    "T12025": ["t1 worlds champion", "t1 world champions", "t1 champion", "worlds champion", "world champion"],
+    "RXK-DA": ["k da couture collection", "couture collection", "k da"]
+  },
+  "promo_words": [
+    "promo",
+    "promos",
+    "promotional",
+    "promotional cards",
+    "tcg promos",
+    "tournament promo",
+    "tournament promos"
+  ],
+  "program_words": ["nexus night", "nexus night pack"],
+  "implied_tags": {
+    "OGS": ["starter"],
+    "SGN": ["alternateart"],
+    "T12025": ["t1worldschampion"]
+  },
+  "star_glyphs": ["⭐️", "⭐", "★", "☆", "＊", "✱", "∗"],
+  "independent_stated": [
+    {"source": "fanatics", "reason": "Fanatics states the star its title leaves off: 23 starless Fanatics titles carry the star in the stated number. Alt states its title's number, star or none (139 of 139 Alt Signature titles)."}
+  ],
+  "articles": ["the", "a", "an"],
+  "number_aliases": {
+    "PR": {"202b": "202"}
+  },
+  "numbered_words": [
+    {"set": "VEN", "letters": "sp", "phrases": ["crystal rose", "alternate art"]}
+  ],
+  "never_implied": ["serialnumbered"],
+  "overnumbered_tag": "overnumbered",
+  "signature_tag": "signature",
+  "variants": [
+    {"phrases": ["alternate art", "alt art"], "tags": ["alternateart"]},
+    {"phrases": ["special alternate art", "special art", "k da special art card"], "tags": ["kdaspecialartcard"]},
+    {"phrases": ["overnumber", "overnumbered", "overumbered", "over numbered"], "tags": ["overnumbered"]},
+    {"phrases": ["signature"], "tags": ["signature"]},
+    {"phrases": ["heartsteel signature"], "tags": ["heartsteelsignature"], "covers": ["signature"]},
+    {"phrases": ["heartsteel overnumbered", "heartsteel overnumber"], "tags": ["heartsteelovernumbered"], "covers": ["overnumbered"]},
+    {"phrases": ["metal", "plated legends", "metal champion legends"], "tags": ["metal"]},
+    {"phrases": ["prize wall", "prizewall"], "tags": ["prizewall"], "covers": ["metal"]},
+    {"phrases": ["best of prize", "best of"], "tags": ["bestof"], "covers": ["metal"]},
+    {"phrases": ["champion", "champion stamp", "summoner skirmish champion"], "tags": ["champion"]},
+    {"phrases": ["top 8"], "tags": ["top8"]},
+    {"phrases": ["launch exclusive"], "tags": ["launchexclusive"]},
+    {"phrases": ["gg ez"], "tags": ["ggez"]},
+    {"phrases": ["fist bump"], "tags": ["fistbump"]},
+    {"phrases": ["player bundle"], "tags": ["playerbundle"]},
+    {"phrases": ["signature edition bundle"], "tags": ["signatureeditionbundle"]},
+    {"phrases": ["serialized", "serial", "serial numbered"], "tags": ["serialnumbered"]},
+    {"phrases": ["oversized", "jumbo"], "tags": ["oversized"]},
+    {"phrases": ["ultimate rare", "ultimate"], "tags": ["ultimate"]},
+    {"phrases": ["full art"], "tags": ["fullart"]},
+    {"phrases": ["starter"], "tags": ["starter"]}
+  ],
+  "tag_words": {
+    "metal": ["regional qualifier", "regional qualifer", "houston", "official event prize"]
+  },
+  "set_harmless": {
+    "RWB": ["beijing", "chengdu", "shanghai"]
+  },
+  "rarities": {
+    "common": "common",
+    "uncommon": "uncommon",
+    "rare": "rare",
+    "epic": "epic",
+    "showcase": "showcase"
+  },
+  "languages": {
+    "english": "English",
+    "japanese": "Japanese",
+    "japan": "Japanese",
+    "korean": "Korean",
+    "chinese": "Chinese",
+    "simplified chinese": "Chinese",
+    "traditional chinese": "Chinese",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "portuguese": "Portuguese",
+    "thai": "Thai",
+    "cn": "Chinese",
+    "zh": "Chinese",
+    "simplified": "Chinese",
+    "jp": "Japanese",
+    "kr": "Korean"
+  },
+  "printings": {
+    "foil": "Foil",
+    "non foil": "Normal",
+    "nonfoil": "Normal"
+  },
+  "harmless_words": [
+    "riftbound",
+    "riftboud",
+    "league of legends",
+    "league of league",
+    "league legends",
+    "lol",
+    "tcg",
+    "card game",
+    "trading card game"
+  ],
+  "not_the_plain_card": [
+    "trial deck",
+    "trial decks",
+    "sample",
+    "demo",
+    "participation",
+    "signed",
+    "autograph",
+    "autographed",
+    "error",
+    "misprint",
+    "proxy",
+    "test print"
+  ],
+  "serial_patterns": ["(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"],
+  "serial_word": "serialized"
+}
