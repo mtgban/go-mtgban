@@ -1,0 +1,205 @@
+{
+  "game_phrases": [
+    "magic the gathering",
+    "magic gathering",
+    "mtg"
+  ],
+  "set_words": {
+    "LEA": ["alpha", "first edition alpha", "alpha limited edition"],
+    "LEB": ["beta", "beta limited edition"],
+    "2ED": ["unlimited"],
+    "3ED": ["revised"],
+    "CEI": ["international collectors edition", "international edition"],
+    "30A": ["30th anniversary"],
+    "SLD": ["sld", "secret lair", "secret lair drop series"],
+    "BRO": ["bro"],
+    "2X2": ["2x2"],
+    "LTR": ["the lord of the rings", "tales of middle earth", "lord of the rings", "lord of the rings tales of middle earth"],
+    "LTC": ["ltc", "lord of the rings tales of middle earth commander"],
+    "FIC": ["commander final fantasy"],
+    "FCA": ["final fantasy through the ages", "through the ages"],
+    "SOA": ["strixhaven mystical archive"],
+    "BLC": ["commander bloomburrow"],
+    "TLA": ["avatar"],
+    "TLE": ["avatar eternal"],
+    "SPM": ["spider man"],
+    "PGRU": ["guru lands"],
+    "M10": ["m10", "magic 2010 core set", "m10 core set"],
+    "M11": ["m11", "magic 2011 core set", "m11 core set"],
+    "M12": ["m12", "magic 2012 core set", "m12 core set"],
+    "M13": ["m13", "magic 2013 core set", "m13 core set"],
+    "M14": ["m14", "magic 2014 core set", "m14 core set"],
+    "M15": ["m15", "magic 2015 core set", "m15 core set"]
+  },
+  "optional_leading_words": [
+    "the"
+  ],
+  "numbers_printed_from": "1998-06-15",
+  "starred_number": "#?([0-9]+)(★)",
+  "open_ended_set_types": [
+    "box",
+    "promo"
+  ],
+  "treatments": [
+    {"phrases": ["borderless"], "tags": ["borderless"]},
+    {"phrases": ["extended art", "extended"], "tags": ["extendedart"]},
+    {"phrases": ["showcase"], "tags": ["showcase"]},
+    {"phrases": ["retro frame", "retro"], "tags": ["retroframe"]},
+    {"phrases": ["full art"], "tags": ["fullart"]},
+    {"phrases": ["surge foil"], "tags": ["surgefoil"], "printing": "Foil"},
+    {"phrases": ["foil etched", "etched foil", "etched"], "tags": ["etched"], "printing": "Foil"},
+    {"phrases": ["raised foil"], "tags": ["raisedfoil"], "printing": "Foil"},
+    {"phrases": ["textured foil", "textured"], "tags": ["textured"], "printing": "Foil"},
+    {"phrases": ["galaxy foil"], "tags": ["galaxyfoil"], "printing": "Foil"},
+    {"phrases": ["silver scroll foil", "silver scroll"], "tags": ["silverscroll"], "printing": "Foil"},
+    {"phrases": ["double rainbow foil", "double rainbow"], "tags": ["doublerainbow"], "printing": "Foil"},
+    {"phrases": ["halo foil"], "tags": ["halofoil"], "printing": "Foil"},
+    {"phrases": ["confetti foil"], "tags": ["confettifoil"], "printing": "Foil"},
+    {"phrases": ["oil slick foil", "oil slick"], "tags": ["oilslick"], "printing": "Foil"},
+    {"phrases": ["neon ink foil", "neon ink"], "tags": ["neonink", "neoninkyellow", "neoninkgreen", "neoninkblue", "neoninkred", "neoninkpink", "neoninkpurple", "neoninkrainbow", "neoninkmulticolor", "neoninkthreecolor"], "printing": "Foil"},
+    {"phrases": ["step and compleat foil", "compleat foil"], "tags": ["stepandcompleat"], "printing": "Foil"},
+    {"phrases": ["serialized", "serial numbered"], "tags": ["serialized"]},
+    {"phrases": ["oversized"], "tags": ["oversized"]},
+    {"phrases": ["alternate art", "alt art"], "tags": ["jpwalker", "languagevariant"]},
+    {"phrases": ["japan showcase"], "tags": ["japanshowcase", "showcase"]},
+    {"phrases": ["godzilla series", "godzilla"], "tags": ["godzillaseries"]}
+  ],
+  "never_implied": [
+    "serialized",
+    "etched"
+  ],
+  "border_tags": {
+    "borderless": "borderless"
+  },
+  "oversized_tag": "oversized",
+  "language_variant_tag": "languagevariant",
+  "basic_supertype": "Basic",
+  "plain_tags": [
+    "universesbeyond",
+    "legendary",
+    "enchantment",
+    "sunmoondfc",
+    "devoid",
+    "tombstone",
+    "snow",
+    "lesson",
+    "companion",
+    "fandfc",
+    "compasslanddfc",
+    "colorshifted",
+    "miracle",
+    "convertdfc",
+    "spree",
+    "mooneldrazidfc",
+    "draft",
+    "originpwdfc",
+    "waxingandwaningmoondfc",
+    "upsidedowndfc",
+    "boosterfun",
+    "inverted",
+    "ffi", "ffii", "ffiii", "ffiv", "ffv", "ffvi", "ffvii", "ffviii", "ffix", "ffx",
+    "ffxi", "ffxii", "ffxiii", "ffxiv", "ffxv", "ffxvi"
+  ],
+  "rarities": {
+    "common": ["common"],
+    "uncommon": ["uncommon"],
+    "rare": ["rare"],
+    "mythic": ["mythic"],
+    "mythic rare": ["mythic"]
+  },
+  "label_rarities": {
+    "c": ["common"],
+    "u": ["uncommon"],
+    "r": ["rare"],
+    "m": ["mythic"]
+  },
+  "label_colors": {
+    "w": {"color": "white"},
+    "u": {"color": "blue"},
+    "k": {"color": "black"},
+    "r": {"color": "red"},
+    "g": {"color": "green"},
+    "a": {"type": "Artifact"}
+  },
+  "type_words": {
+    "dual land": "Land",
+    "basic land": "Land",
+    "land": "Land"
+  },
+  "art_descriptions": [
+    "blue sky",
+    "brown sky",
+    "green sky",
+    "orange yellow sky",
+    "blue tint",
+    "brown tint",
+    "gray tint",
+    "trees",
+    "no trees",
+    "pink horizon",
+    "mushrooms",
+    "path",
+    "eyes"
+  ],
+  "promo_words": [
+    "promo",
+    "promos"
+  ],
+  "languages": {
+    "english": "English",
+    "japanese": "Japanese",
+    "japan": "Japanese",
+    "jp": "Japanese",
+    "korean": "Korean",
+    "chinese": "Chinese",
+    "simplified chinese": "Chinese Simplified",
+    "traditional chinese": "Chinese Traditional",
+    "french": "French",
+    "german": "German",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "portuguese": "Portuguese (Brazil)",
+    "russian": "Russian",
+    "foreign black border": "Foreign",
+    "foreign white border": "Foreign",
+    "fbb": "Foreign",
+    "fwb": "Foreign",
+    "phyrexian": "Phyrexian",
+    "quenya": "Quenya"
+  },
+  "printings": {
+    "foil": "Foil",
+    "non foil": "Normal",
+    "nonfoil": "Normal"
+  },
+  "harmless_words": [
+    "card"
+  ],
+  "not_the_plain_card": [
+    "signed",
+    "signature",
+    "autograph",
+    "autographed",
+    "auto",
+    "artist proof",
+    "artists proof",
+    "misprint",
+    "miscut",
+    "error",
+    "test print",
+    "playtest",
+    "proxy",
+    "gold border",
+    "world championship",
+    "world championships",
+    "dna"
+  ],
+  "serial_patterns": [
+    "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
+  ],
+  "serial_word": "serialized",
+  "grade_words": {
+    "ex nm": [6, 6.5],
+    "mt": [9]
+  }
+}

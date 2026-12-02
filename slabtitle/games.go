@@ -66,6 +66,24 @@ const (
 	// population count as the grade and takes the title's grade over the house's
 	// only for a CGC 10 the title calls 9.5, refusing any other disagreement.
 	YuGiOhVersion = "yugioh-6"
+	// MagicVersion: magic-1 is the first Magic matcher; magic-2 chooses by a
+	// title's silence only the base printing, never names a language-only
+	// variant or a serial-numbered copy by the language or the set alone,
+	// accepts the tags of a product its number names, ignores a house's
+	// number for sets that print none, and keeps a language title's own
+	// reason where the catalog sells the card in that language; magic-3 lets a
+	// title's silence choose only a base set's printing that every other
+	// printing of the name differs from by a word, reads a starred number,
+	// and names a product by a tag only it carries among its name's printings;
+	// magic-4 lets silence choose no printing beside another sold in its
+	// printing, but takes the plain foil beside an etched or serial-numbered
+	// copy in every set type, Secret Lair included (every stored etched and
+	// serialized slab title names it), and, without a number, takes no
+	// printing for lacking a tag the title leaves unsaid; magic-5 takes the
+	// title's grade over a house grade that differs; magic-6 reads no population
+	// count as the grade and takes the title's grade over the house's only for a
+	// CGC 10 the title calls 9.5, refusing any other disagreement.
+	MagicVersion = "magic-6"
 )
 
 // Matcher matches one game's titles.
@@ -90,6 +108,7 @@ var gameMatchers = map[matcher.Game]gameMatcher{
 	matcher.GameYuGiOh: {YuGiOhVersion, func(b *matcher.Backend) (Matcher, error) {
 		return NewYuGiOh(b)
 	}},
+	matcher.GameMagic: {MagicVersion, func(b *matcher.Backend) (Matcher, error) { return NewMagic(b) }},
 }
 
 // Games answers the games with a title matcher, sorted.
