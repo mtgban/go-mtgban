@@ -1,0 +1,30 @@
+// Package slabtitle reads the titles auction houses give graded cards and
+// matches them to a card and printing in a game's catalog.
+//
+// The houses write one shape:
+//
+//	2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 CGC 9.5 GEM MINT
+//	year game    set                  finish       name     no. grader grade label
+//
+// Parse splits a title into those pieces without looking at a catalog. A
+// per-game matcher (Pokemon, OnePiece, YuGiOh) then finds the card: New builds the
+// matcher of a game, and Version answers the matcher version its verdicts
+// are stored under. What the matchers share (the data files, word
+// spelling, the slab, the stated number and year) is in shared.go. A wrong card under a real
+// price is worse than no row, so a matcher answers Matched only when one card
+// and one printing are left; anything else is Ambiguous, Rejected or
+// Unmatched, with the reason kept.
+//
+// A house may state a collector number and a year beside its title
+// (Row.Number, Row.Year). The stated year replaces the title's for the
+// near-year rule. The stated number supplies a number the title lacks, or
+// replaces one that names no card. Where it disagrees with a title number
+// that names a card, or with a number the title carries without a "#", two
+// of the house's own fields disagree and the row is Ambiguous with
+// ReasonNumberMismatch (number_mismatch), unless both numbers end the same
+// unmatched way for another reason, which is then the reason kept. A store's
+// wording with a digit ("2-Pack") is not a number the title carries. Nor is
+// a plausible print year (1995 to the year after the catalog's latest set),
+// but only where the title opened with no year or the word is the house's
+// stated year.
+package slabtitle
