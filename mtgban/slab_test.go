@@ -46,12 +46,86 @@ func TestFold(t *testing.T) {
 		{Slab{Grader: "CGC", Score: 10, Label: "Pristine"}, NM, true},
 		{Slab{Grader: "CGC", Label: "Authentic Altered"}, PO, true},
 		{Slab{Grader: "PSA", Label: "Authentic"}, "", false},
+		// SGC is a grader with no grades here, as TAG is: its scraper
+		// publishes a scored one as NM.
 		{Slab{Grader: "SGC", Score: 10}, "", false},
 		{Slab{}, "", false},
 	} {
 		got, found := tt.slab.Fold()
 		if got != tt.want || found != tt.found {
 			t.Errorf("%+v: got %q, %v; want %q, %v", tt.slab, got, found, tt.want, tt.found)
+		}
+	}
+}
+
+// A slab is scored without a fold table only when a grader whose scale has
+// no table gave it a score; a grader with a table, or one outside the list,
+// is not.
+func TestScoredWithoutFoldTable(t *testing.T) {
+	for _, tt := range []struct {
+		slab Slab
+		want bool
+	}{
+		{Slab{Grader: "TAG", Score: 9.5}, true},
+		{Slab{Grader: "SGC", Score: 10}, true},
+		{Slab{Grader: "SGC", Score: 1, Label: "Pristine"}, true},
+		{Slab{Grader: "TAG", Label: "TAG"}, false},
+		{Slab{Grader: "SGC"}, false},
+		{Slab{Grader: "PSA", Score: 10}, false},
+		{Slab{Grader: "BGS", Score: 9.5}, false},
+		{Slab{Grader: "CGC", Score: 8}, false},
+		{Slab{Grader: "ARS", Score: 10}, false},
+		{Slab{Score: 10}, false},
+	} {
+		got := tt.slab.ScoredWithoutFoldTable()
+		if got != tt.want {
+			t.Errorf("%+v: got %v, want %v", tt.slab, got, tt.want)
+		}
+		_, folds := tt.slab.Fold()
+		if got && folds {
+			t.Errorf("%+v: scored without a fold table, yet Fold reads it", tt.slab)
+		}
+	}
+}
+
+// A slab's grader is one without a fold table whatever its score: the
+// question asks of the grader alone.
+func TestGraderWithoutFoldTable(t *testing.T) {
+	for _, tt := range []struct {
+		slab Slab
+		want bool
+	}{
+		{Slab{Grader: "TAG", Score: 9.5}, true},
+		{Slab{Grader: "TAG", Label: "TAG"}, true},
+		{Slab{Grader: "SGC"}, true},
+		{Slab{Grader: "SGC", Score: 10}, true},
+		{Slab{Grader: "PSA", Score: 10}, false},
+		{Slab{Grader: "PSA"}, false},
+		{Slab{Grader: "BGS", Score: 9.5}, false},
+		{Slab{Grader: "CGC", Label: "Pristine"}, false},
+		{Slab{Grader: "ARS", Score: 10}, false},
+		{Slab{Score: 10}, false},
+		{Slab{}, false},
+	} {
+		got := tt.slab.GraderWithoutFoldTable()
+		if got != tt.want {
+			t.Errorf("%+v: got %v, want %v", tt.slab, got, tt.want)
+		}
+		if tt.slab.ScoredWithoutFoldTable() != (got && tt.slab.Score > 0) {
+			t.Errorf("%+v: ScoredWithoutFoldTable disagrees with its grader and score", tt.slab)
+		}
+	}
+}
+
+// Every tableless grader is a grader a Slab may name, and has no column in
+// the fold table.
+func TestTablelessGradersHaveNoTable(t *testing.T) {
+	for _, grader := range tablelessGraders {
+		if !slices.Contains(graders, grader) {
+			t.Errorf("%s is not in graders", grader)
+		}
+		if _, found := slabGrades[grader]; found {
+			t.Errorf("%s has a fold table", grader)
 		}
 	}
 }
@@ -69,8 +143,12 @@ func TestUnreadSlab(t *testing.T) {
 	if *got != (Slab{Grader: "GRAAD", Label: "GRAAD"}) {
 		t.Errorf("grader with no fold table: got %+v", *got)
 	}
-	got = UnreadSlab("SGC", "SGC 10")
-	if *got != (Slab{Label: "SGC 10"}) {
+	got = UnreadSlab("SGC", "SGC")
+	if *got != (Slab{Grader: "SGC", Label: "SGC"}) {
+		t.Errorf("grader with no fold table: got %+v", *got)
+	}
+	got = UnreadSlab("ARS", "ARS 10")
+	if *got != (Slab{Label: "ARS 10"}) {
 		t.Errorf("unsupported grader: got %+v", *got)
 	}
 }
@@ -81,7 +159,7 @@ func TestUnreadSlab(t *testing.T) {
 func TestAddRefusesASlabItCannotPublish(t *testing.T) {
 	for _, entry := range []InventoryEntry{
 		{Price: 100, Slab: &Slab{Grader: "PSA", Score: 10}},
-		{Conditions: NM, Price: 100, Slab: &Slab{Grader: "SGC", Score: 10}},
+		{Conditions: NM, Price: 100, Slab: &Slab{Grader: "ARS", Score: 10}},
 		{Conditions: NM, Price: 100, Slab: &Slab{Grader: "PSA", Score: 9.3}},
 		{Conditions: NM, Price: 100, Slab: &Slab{Grader: "PSA", Score: 11}},
 		{Conditions: NM, Price: 100, Slab: &Slab{Grader: "PSA", Score: 0.5}},
@@ -96,6 +174,23 @@ func TestAddRefusesASlabItCannotPublish(t *testing.T) {
 		}
 	}
 
+}
+
+// SGC is a supported grader: a scored SGC slab, which its scraper publishes
+// as NM, is added like any other.
+func TestAddTakesAnSGCSlab(t *testing.T) {
+	if !slices.Contains(Graders(), "SGC") {
+		t.Fatalf("Graders() = %q, want SGC among them", Graders())
+	}
+	inv := InventoryRecord{}
+	entry := InventoryEntry{Conditions: NM, Price: 100, Slab: &Slab{Grader: "SGC", Score: 9.5}}
+	err := inv.Add("uuid", &entry)
+	if err != nil {
+		t.Fatalf("Add: %v", err)
+	}
+	if len(inv["uuid"]) != 1 || *inv["uuid"][0].Slab != (Slab{Grader: "SGC", Score: 9.5}) {
+		t.Errorf("inventory = %+v, want the SGC 9.5", inv["uuid"])
+	}
 }
 
 // Copies at one grade and price stay apart when their slabs differ, a raw

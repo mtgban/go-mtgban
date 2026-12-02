@@ -24,8 +24,13 @@ type Slab struct {
 }
 
 // graders are the grading services a Slab may name, in the order a list of
-// slabs runs.
-var graders = []string{"PSA", "BGS", "CGC", "TAG", "GRAAD", "AiGrading"}
+// slabs runs: the graders the stores name first, those with a fold table
+// ahead of those without, then the two only CardTrader names.
+var graders = []string{"PSA", "BGS", "CGC", "TAG", "SGC", "GRAAD", "AiGrading"}
+
+// tablelessGraders are the graders in graders whose scale has no column in
+// slabGrades, so Fold reads none of their slabs.
+var tablelessGraders = []string{"TAG", "SGC"}
 
 // Graders returns the grading services a Slab may name, in the order a list
 // of slabs runs. The slice is the caller's to change.
@@ -50,8 +55,8 @@ func UnreadSlab(grader, wording string) *Slab {
 // Fold reads a slab as a condition, for the singles view of it: PSA 9 is NM.
 // A half point reads as the whole point below it; a slab with no score
 // folds only by a label the grader's table names. It reports false for
-// anything else: the scraper publishes a scored TAG slab, whose grader has
-// no grades here, as NM under its score, and any other as an UnreadSlab.
+// anything else: the scraper publishes a slab ScoredWithoutFoldTable as NM
+// under its score, and any other as an UnreadSlab.
 func (s Slab) Fold() (Condition, bool) {
 	key := s.Label
 	if s.Score > 0 {
@@ -59,6 +64,21 @@ func (s Slab) Fold() (Condition, bool) {
 	}
 	grade, found := slabGrades[s.Grader][key]
 	return grade, found
+}
+
+// ScoredWithoutFoldTable reports whether the slab carries a score from a
+// grader whose scale has no fold table (TAG, SGC). Fold reads no such slab;
+// its scraper publishes it as NM under its score, with nothing left to log.
+// See docs/adr/0008-sgc-slabs.md.
+func (s Slab) ScoredWithoutFoldTable() bool {
+	return s.Score > 0 && s.GraderWithoutFoldTable()
+}
+
+// GraderWithoutFoldTable reports whether the slab's grader is one whose
+// scale has no fold table (TAG, SGC), whatever the slab's score: a store
+// shelf cannot grade such a slab, and only its score can.
+func (s Slab) GraderWithoutFoldTable() bool {
+	return slices.Contains(tablelessGraders, s.Grader)
 }
 
 // sameSlab reports whether two entries carry the same slab, or are both raw.

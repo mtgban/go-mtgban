@@ -415,17 +415,16 @@ func isUnique(conditions string) bool {
 }
 
 // reSlab reads a slab's grader, and the score and words after it, off the
-// condition wording ("PSA 10", "PRE-ERRATA BGS 10"). SGC and ARS are graders
-// no Slab names yet, read so their slabs are published unread rather than
-// dropped.
+// condition wording ("PSA 10", "PRE-ERRATA BGS 10"). ARS is a grader no Slab
+// names yet, read so its slabs are published unread rather than dropped.
 var reSlab = regexp.MustCompile(`\b(PSA|BGS|CGC|TAG|SGC|ARS)(\d.*|\s.*)?$`)
 
 // slabCondition reads a slab off the condition wording and grades it by its
 // score: one between two half steps, or past the 10, is the one below, and
-// the words beside it are the label, less the printing they name. A scored
-// TAG slab is NM, TAG having no grade table. A slab it cannot read is NM, an
-// UnreadSlab, with its wording returned to log; that is "" for any other. A
-// wording naming no grader answers a nil slab.
+// the words beside it are the label, less the printing they name. A slab
+// scored by a grader with no fold table (TAG, SGC) is NM. A slab it cannot
+// read is NM, an UnreadSlab, with its wording returned to log; that is "" for
+// any other. A wording naming no grader answers a nil slab.
 func slabCondition(conditions string) (mtgban.Condition, *mtgban.Slab, string) {
 	// The row writes the wording twice, a non-breaking space between.
 	wording, _, _ := strings.Cut(conditions, "\u00a0")
@@ -463,7 +462,7 @@ func slabCondition(conditions string) (mtgban.Condition, *mtgban.Slab, string) {
 	if found {
 		return grade, slab, ""
 	}
-	if slab.Grader == "TAG" && slab.Score > 0 {
+	if slab.ScoredWithoutFoldTable() {
 		return mtgban.NM, slab, ""
 	}
 	return mtgban.NM, mtgban.UnreadSlab(match[1], wording), wording

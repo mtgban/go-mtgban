@@ -188,7 +188,11 @@ func TestSlabCondition(t *testing.T) {
 		{"1 BGS Quad 10 \u00a0BGS Quad 10\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "BGS", Score: 10, Label: "Black Label"}, ""},
 		{"1 PSA Authentic \u00a0PSA Authentic\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "PSA", Label: "PSA Authentic"}, "PSA Authentic"},
 		{"1 TAG \u00a0TAG\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "TAG", Label: "TAG"}, "TAG"},
-		{"1 SGC 10 \u00a0SGC 10\u00a0$99.99Add to Cart", mtgban.NM, &slab{Label: "SGC 10"}, "SGC 10"},
+		// SGC has no grade table, as TAG has none: a score is kept, at NM.
+		{"1 SGC 10 \u00a0SGC 10\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "SGC", Score: 10}, ""},
+		{"1 SGC 9.5 \u00a0SGC 9.5\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "SGC", Score: 9.5}, ""},
+		{"1 SGC \u00a0SGC\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "SGC", Label: "SGC"}, "SGC"},
+		{"1 ARS 10 \u00a0ARS 10\u00a0$99.99Add to Cart", mtgban.NM, &slab{Label: "ARS 10"}, "ARS 10"},
 
 		{"1 Unique \u00a0See image for details.\u00a0$59.99Add to Cart", "", nil, ""},
 		{"1 PRE-ERRATA \u00a0PRE-ERRATA\u00a0$59.99Add to Cart", "", nil, ""},

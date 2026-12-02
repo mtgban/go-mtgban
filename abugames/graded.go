@@ -12,10 +12,10 @@ import (
 )
 
 // slabGraders are the grading services ABU names in magic_features.
-var slabGraders = []string{"PSA", "BGS", "CGC", "TAG"}
+var slabGraders = []string{"PSA", "BGS", "CGC", "TAG", "SGC"}
 
 // reOtherGrader is a feature naming a service outside slabGraders, alone or
-// with its bucket: "SGC", "SGC 9.5".
+// with its bucket: "ARS", "ARS 9.5".
 var reOtherGrader = regexp.MustCompile(`^[A-Z]{3,4}( .+)?$`)
 
 func isSlab(doc *ABUCard) bool {
@@ -28,10 +28,10 @@ func isSlab(doc *ABUCard) bool {
 // a Black Label 10, and a word beside the score is its label: "CGC Pristine
 // 10", a 10 with the number or without it. With no bucket it grades by ABU's
 // condition, read as on a plain copy of the card (stricter when lowerGrade or
-// foil) and held under the grader's 7 for "Less than 8". A scored TAG slab is
-// NM, TAG having no grade table, and one with no bucket is unread. A slab it
-// cannot grade is NM, an UnreadSlab, with its wording returned to log; that is
-// "" for any other.
+// foil) and held under the grader's 7 for "Less than 8". A slab scored by a
+// grader with no fold table (TAG, SGC) is NM, and one with no bucket is
+// unread. A slab it cannot grade is NM, an UnreadSlab, with its wording
+// returned to log; that is "" for any other.
 func slabCondition(doc *ABUCard, lowerGrade, foil bool) (mtgban.Condition, *mtgban.Slab, string) {
 	slab := &mtgban.Slab{}
 	var bucket, other string
@@ -64,7 +64,9 @@ func slabCondition(doc *ABUCard, lowerGrade, foil bool) (mtgban.Condition, *mtgb
 	read := err == nil
 	switch bucket {
 	case "":
-		if slab.Grader == "TAG" {
+		// A grader with no fold table is not graded by the shelf: unscored,
+		// its slab is unread.
+		if slab.GraderWithoutFoldTable() {
 			break
 		}
 		if read {
@@ -101,7 +103,7 @@ func slabCondition(doc *ABUCard, lowerGrade, foil bool) (mtgban.Condition, *mtgb
 		if ok {
 			return grade, slab, ""
 		}
-		if slab.Grader == "TAG" && slab.Score > 0 {
+		if slab.ScoredWithoutFoldTable() {
 			return mtgban.NM, slab, ""
 		}
 	}

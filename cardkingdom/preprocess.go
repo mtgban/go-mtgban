@@ -888,18 +888,18 @@ var gradedScryfallIDs = map[string]string{
 }
 
 var supportedScores = []string{
-	"PSA", "BGS", "CGC", "TAG",
+	"PSA", "BGS", "CGC", "TAG", "SGC",
 }
 
 // reOtherSlab is the grade of a service outside supportedScores, closing the
-// title's parenthesis or the edition split off it: "SGC 9.5".
+// title's parenthesis or the edition split off it: "ARS 9.5".
 var reOtherSlab = regexp.MustCompile(`\b([A-Z]{3,4}) \d{1,2}(\.\d+)?\+?(\)|$)`)
 
 // parseGradedSlab reads the slab off a graded listing's title, "CGC Pristine
 // 10" as a CGC 10 labelled Pristine, and its grade. A score between two half
-// steps, or past the 10, is the one below. A scored TAG slab is NM, TAG having
-// no grade table. A slab that does not fold is an unread one, graded NM, and
-// unread is the wording to log it by.
+// steps, or past the 10, is the one below. A slab scored by a grader with no
+// fold table (TAG, SGC) is NM. A slab that does not fold is an unread
+// one, graded NM, and unread is the wording to log it by.
 func parseGradedSlab(title string) (slab *mtgban.Slab, grade mtgban.Condition, unread string) {
 	for _, grader := range supportedScores {
 		_, after, found := strings.Cut(title, grader)
@@ -932,7 +932,7 @@ func parseGradedSlab(title string) (slab *mtgban.Slab, grade mtgban.Condition, u
 		if found {
 			return slab, grade, ""
 		}
-		if slab.Grader == "TAG" && slab.Score > 0 {
+		if slab.ScoredWithoutFoldTable() {
 			return slab, mtgban.NM, ""
 		}
 		unread = strings.TrimSpace(grader + wording)

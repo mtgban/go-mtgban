@@ -277,9 +277,19 @@ func TestParseGradedSlab(t *testing.T) {
 			slab:  mtgban.Slab{Grader: "CGC", Score: 10}, grade: mtgban.NM,
 		},
 		{
+			// SGC has no grade table, as TAG has none: a score is kept, at NM.
 			title: "Royal Assassin (Beta SGC 9) #6115",
-			slab:  mtgban.Slab{Label: "SGC 9"}, grade: mtgban.NM,
-			unread: "SGC 9",
+			slab:  mtgban.Slab{Grader: "SGC", Score: 9}, grade: mtgban.NM,
+		},
+		{
+			title: "Royal Assassin (Beta SGC) #6115",
+			slab:  mtgban.Slab{Grader: "SGC", Label: "SGC"}, grade: mtgban.NM,
+			unread: "SGC",
+		},
+		{
+			title: "Royal Assassin (Beta ARS 9) #6115",
+			slab:  mtgban.Slab{Label: "ARS 9"}, grade: mtgban.NM,
+			unread: "ARS 9",
 		},
 		{
 			title: "Academy Ruins (Time Spiral Foil TAG 9.5) #5396",
@@ -371,14 +381,13 @@ func TestGradedPageCarriesSlabs(t *testing.T) {
 		"319260": {Grader: "CGC", Score: 10, Label: "Pristine"},
 		"326480": {Grader: "CGC", Label: "Authentic Altered"},
 		"270508": {Grader: "PSA", Label: "PSA Authentic"},
-		"330176": {Label: "SGC 9"},
+		"330176": {Grader: "SGC", Score: 9},
 	}
 	if !maps.Equal(slabs, want) {
 		t.Errorf("slabs = %v, want %v", slabs, want)
 	}
 	wantLogs := []string{
 		`[CKGraded] unsupported slab "PSA Authentic", published as NM`,
-		`[CKGraded] unsupported slab "SGC 9", published as NM`,
 	}
 	if !slices.Equal(logs, wantLogs) {
 		t.Errorf("logs = %q, want %q", logs, wantLogs)
@@ -398,7 +407,8 @@ func TestGradedAliasedSlabs(t *testing.T) {
 		logged bool
 	}{
 		{title: "Forest (Alpha CGC 9) #1"},
-		{title: "Forest (Alpha SGC 9) #1", logged: true},
+		{title: "Forest (Alpha SGC 9) #1"},
+		{title: "Forest (Alpha ARS 9) #1", logged: true},
 	} {
 		t.Run(tt.title, func(t *testing.T) {
 			page := `<div class="productListWrapper gradedMagic"><span class="productTitle"><a href="/f">` +
