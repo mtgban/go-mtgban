@@ -2,6 +2,7 @@ package cardkingdom
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"regexp"
 	"slices"
@@ -555,6 +556,13 @@ func Preprocess(b *matcher.Backend, card cardkingdom.Product) (*matcher.InputCar
 				edition = trimmed
 				break
 			}
+		}
+		// A sheet holding nothing at the sku's number has no printing for
+		// it, and the name alone would reach the one printing it does hold
+		sheet, err := b.GetSet(edition)
+		if err == nil && sheet.Type == "token" &&
+			tokenPrinting(b, edition, number) == nil {
+			return nil, fmt.Errorf("%w: %s", matcher.ErrCardWrongVariant, card.SKU)
 		}
 	}
 
