@@ -1,0 +1,835 @@
+# title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
+# own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
+# none is stored; a grade of 0 is none stated). Every distinct Disney Lorcana title Alt and Fanatics Collect sold
+# or listed by 2026-11-30, as lorcana-3 reads it: the matched rows each checked against the catalog entry (name,
+# set, number, rarity, tags, printing), and the refusals.
+2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900	matched	454233	Normal		PSA	10	1	0
+2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900	matched	454233	Normal		PSA	9	1	0
+2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900 PSA 10	matched	454233	Normal		PSA	10	1	2022
+2022 Disney Lorcana Promo D23 Expo Collector Set Cruella De Vil #4 /900	matched	454229	Holofoil		PSA	8	4	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Captain Hook #7 PSA 10 GEM	matched	454231	Holofoil		PSA	10	7	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Captain Hook #7 PSA 9 MINT	matched	454231	Holofoil		PSA	9	7	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Cruella De Vil #4 PSA 10 GEM	matched	454229	Holofoil		PSA	10	4	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Elsa Snow Queen #3 PSA 4 VGEX	matched	454230	Holofoil		PSA	4	3	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Maleficent #5 /900	matched	454232	Holofoil		PSA	9	5	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Maleficent #5 PSA 10 GEM MINT	matched	454232	Holofoil		PSA	10	5	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Maleficent #5 PSA 9 MINT	matched	454232	Holofoil		PSA	9	5	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Maleficent Monstruos Dragon #5 PSA 10 GEM	ambiguous	0		unexplained_words	PSA	10	5	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Robin Hood #6 /900	matched	454234	Holofoil		PSA	8	6	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Robin Hood #6 PSA 10 GEM MINT	matched	454234	Holofoil		PSA	10	6	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Robin Hood Unrivaled Archer #6 PSA 10 GEM	matched	454234	Holofoil		PSA	10	6	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Stitch #2 /900	matched	454245	Holofoil		PSA	9	2	0
+2022 Disney Lorcana Promo D23 Expo Collector's Set Stitch #2 PSA 10 GEM MINT	matched	454245	Holofoil		PSA	10	2	0
+2022 Disney Lorcana Promo D23 Expo Cruella De Vil Nicholas Kole AUTO DNA 9 #4 PSA 9 MINT	rejected	0		variant	PSA/DNA	9	4	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse #1 PSA 10 GEM MINT	matched	454233	Normal		PSA	10	1	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse #1 PSA 9 MINT	matched	454233	Normal		PSA	9	1	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse AUTO DNA 9 #1 PSA 10 GEM MINT	rejected	0		variant	PSA/DNA	10	1	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse Brave Little Tailor #1 BGS 9 MINT	matched	454233	Normal		BGS	9	1	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse Brave Little Tailor #1 PSA 10 GEM MINT	matched	454233	Normal		PSA	10	1	0
+2022 Disney Lorcana Promo D23 Expo Mickey Mouse Brave Little Tailor #1 PSA 9 MINT	matched	454233	Normal		PSA	9	1	0
+2022 Disney Lorcana Promo D23 Expo Set Cruella De Vil Miserable As Usual #4 PSA 10 GEM MINT	matched	454229	Holofoil		PSA	10	4	0
+2022 Disney Lorcana Promo D23 Expo Set Cruella De Vil Miserable As Usual #4 PSA 9(OC) MINT	rejected	0		qualified_grade	PSA	9	4	0
+2022 Disney Lorcana Promo D23 Mickey Mouse AUTO #1 PSA/DNA 10 GEM MINT	rejected	0		variant	PSA/DNA	10	1	0
+2023 Disney Lorcana 100 Promo Foil Maleficent Uninvited #22 CGC 9 MINT	matched	516459	Holofoil		CGC	9	22	0
+2023 Disney Lorcana 100 Promo Foil Maui Demigod #23 CGC 8.5 NM-MT+	matched	516460	Holofoil		CGC	8.5	23	0
+2023 Disney Lorcana D100 Collector's Edition Promo Genie Powers Unleashed #20 PSA 10 GEM MINT	matched	516454	Holofoil		PSA	10	20	0
+2023 Disney Lorcana D100 Promo Foil Elsa Gloves Off #19 CGC 10 GEM MINT	matched	516452	Holofoil		CGC	10	19	0
+2023 Disney Lorcana D100 Promo Foil Genie Powers Unleashed #20 CGC 9.5 MINT+	matched	516454	Holofoil		CGC	9.5	20	0
+2023 Disney Lorcana D100 Promo Foil Maleficent Uninvited #22 CGC 9 MINT	matched	516459	Holofoil		CGC	9	22	0
+2023 Disney Lorcana D100 Promo Foil Maui Demigod #23 CGC 9 MINT	matched	516460	Holofoil		CGC	9	23	0
+2023 Disney Lorcana D100 Promo Foil Mickey Mouse Friendly Face #18 CGC 10 GEM MINT	matched	516448	Holofoil		CGC	10	18	0
+2023 Disney Lorcana D100 Promo Foil Stitch Abomination #21 CGC 9 MINT	matched	516456	Holofoil		CGC	9	21	0
+2023 Disney Lorcana Disney100 Collector’S Edition Friendly Face Mickey Mouse #18/P1	matched	516448	Holofoil		PSA	9	18/P1	0
+2023 Disney Lorcana Disney100 Foil Elsa Gloves Off #19 CGC 9 MINT	matched	516452	Holofoil		CGC	9	19	0
+2023 Disney Lorcana Disney100 Foil Genie Powers Unleashed #20 CGC 9 MINT	matched	516454	Holofoil		CGC	9	20	0
+2023 Disney Lorcana Disney100 Foil Stitch Abomination #21 CGC 10 GEM MINT	matched	516456	Holofoil		CGC	10	21	0
+2023 Disney Lorcana Disney100 Promo Foil Elsa Gloves Off #19 CGC 10 PRISTINE	matched	516452	Holofoil		CGC	10	19	0
+2023 Disney Lorcana Disney100 Promo Foil Elsa Gloves Off #19 CGC 8.5 NM-MT+	matched	516452	Holofoil		CGC	8.5	19	0
+2023 Disney Lorcana Disney100 Promo Foil Genie Powers Unleashed #20 CGC 9 MINT	matched	516454	Holofoil		CGC	9	20	0
+2023 Disney Lorcana Disney100 Promo Foil Maleficent Uninvited #22 CGC 10 GEM MINT	matched	516459	Holofoil		CGC	10	22	0
+2023 Disney Lorcana Disney100 Promo Foil Maleficent Uninvited #22 CGC 8.5 NM-MT+	matched	516459	Holofoil		CGC	8.5	22	0
+2023 Disney Lorcana Disney100 Promo Foil Maleficent Uninvited #22 CGC 9 MINT	matched	516459	Holofoil		CGC	9	22	0
+2023 Disney Lorcana Disney100 Promo Foil Maui Demigod #23 CGC 8.5 NM-MT+	matched	516460	Holofoil		CGC	8.5	23	0
+2023 Disney Lorcana Disney100 Promo Foil Maui Demigod #23 CGC 9 MINT	matched	516460	Holofoil		CGC	9	23	0
+2023 Disney Lorcana Disney100 Promo Foil Mickey Mouse Friendly Face #18 CGC 10 GEM MINT	matched	516448	Holofoil		CGC	10	18	0
+2023 Disney Lorcana Disney100 Promo Foil Mickey Mouse Friendly Face #18 CGC 10 PRISTINE	matched	516448	Holofoil		CGC	10	18	0
+2023 Disney Lorcana Disney100 Promo Foil Mickey Mouse Friendly Face #18 CGC 9 MINT	matched	516448	Holofoil		CGC	9	18	0
+2023 Disney Lorcana Disney100 Promo Foil Stitch Abomination #21 CGC 10 PRISTINE	matched	516456	Holofoil		CGC	10	21	0
+2023 Disney Lorcana Disney100 Promo Foil Stitch Abomination #21 CGC 8.5 NM-MT+	matched	516456	Holofoil		CGC	8.5	21	0
+2023 Disney Lorcana En 1-the First Chapter Ariel #2 PSA 9 MINT	matched	504451	Normal		PSA	9	2	0
+2023 Disney Lorcana Filler Card Black Background Enchanted Discard Card PSA 8 NM-MT	rejected	0		non_set_product	PSA	8		0
+2023 Disney Lorcana Filler Card Black Background Enchanted Discard Card PSA 9 MINT	rejected	0		non_set_product	PSA	9		0
+2023 Disney Lorcana First Chapter Enchanted Belle Strange But Special #214 PSA 10 GEM MINT	matched	510161	Holofoil		PSA	10	214	0
+2023 Disney Lorcana First Chapter Enchanted Belle Strange But Special #214 PSA 9 MINT	matched	510161	Holofoil		PSA	9	214	0
+2023 Disney Lorcana First Chapter Enchanted Elsa #207 PSA 10 GEM MINT	matched	510153	Holofoil		PSA	10	207	0
+2023 Disney Lorcana First Chapter Enchanted Elsa Spirit Of Winter #207 PSA 10 GEM MINT	matched	510153	Holofoil		PSA	10	207	0
+2023 Disney Lorcana First Chapter Enchanted Rainbow Foil Mickey Mouse Wayward Sorcerer CGC 10	matched	510154	Holofoil		CGC	10	208	0
+2023 Disney Lorcana First Chapter Enchanted Stitch Carefree Surfer #206 PSA 10 GEM MINT	matched	510152	Holofoil		PSA	10	206	0
+2023 Disney Lorcana First Chapter Foil Mickey Mouse K. Hale A. Accorsi AUTO DNA 8 PSA AUTH	rejected	0		variant	PSA/DNA	0	88	0
+2023 Disney Lorcana First Chapter Mickey Mouse Artful Rogue Hale Accorsi AUTO DNA 9 PSA AUTH	rejected	0		variant	PSA/DNA	0	88	0
+2023 Disney Lorcana Floodborn Enchanted Sisu Divine Water Dragon #214 CGC 10 PRISTINE	matched	528112	Holofoil		CGC	10	214	0
+2023 Disney Lorcana Genie Powers Unleashed D100 Collector's Edition Promo #20 PSA 10 GEM MT	matched	516454	Holofoil		PSA	10	20	0
+2023 Disney Lorcana League Promo Cold Foil Mickey Mouse #34 CGC 8.5 NM-MT+	matched	551695	Cold Foil		CGC	8.5	34	0
+2023 Disney Lorcana League Promo Cold Foil Mickey Mouse Leader Of The Band #34 CGC 10 GEM MINT	matched	551695	Cold Foil		CGC	10	34	0
+2023 Disney Lorcana League Promo Cold Foil Mickey Mouse Leader Of The Band #34 CGC 8 NM-MT	matched	551695	Cold Foil		CGC	8	34	0
+2023 Disney Lorcana League Promo Cold Foil Mickey Mouse Leader Of The Band #34 CGC 8.5 NM-MT+	matched	551695	Cold Foil		CGC	8.5	34	0
+2023 Disney Lorcana League Promo Cold Foil Mickey Mouse Leader Of The Band #34 CGC 9 MINT	matched	551695	Cold Foil		CGC	9	34	0
+2023 Disney Lorcana League Promo Mickey Mouse Detective #8 PSA 9 MINT	matched	501773	Cold Foil		PSA	9	8	0
+2023 Disney Lorcana LGS Promo Cold Foil Cinderella Knight In Training #14 CGC 8 NM-MT	matched	518408	Cold Foil		CGC	8	14	0
+2023 Disney Lorcana LGS Promo Cold Foil Robin Hood #17 CGC 8 NM-MT	matched	518413	Cold Foil		CGC	8	17	0
+2023 Disney Lorcana Organized Play Promo Cinderella Knight Training #14 PSA 10	ambiguous	0		unexplained_words	PSA	10	14	0
+2023 Disney Lorcana Promo 100 Collector's Edition Elsa Gloves Off #19 PSA 10 GEM MINT	matched	516452	Holofoil		PSA	10	19	0
+2023 Disney Lorcana Promo 100 Collector's Edition Maleficent Uninvited #22 PSA 10 GEM MINT	matched	516459	Holofoil		PSA	10	22	0
+2023 Disney Lorcana Promo 100 Collector's Edition Mickey Mouse Friendly Face #18 PSA 10 GEM	matched	516448	Holofoil		PSA	10	18	0
+2023 Disney Lorcana Promo 100 Collector's Edition Stitch Abomination #21 PSA 10 GEM MINT	matched	516456	Holofoil		PSA	10	21	0
+2023 Disney Lorcana Promo D100 Collector's Edition Genie Powers Unleashed #20 PSA 10 GEM MINT	matched	516454	Holofoil		PSA	10	20	0
+2023 Disney Lorcana Promo D100 Collector's Edition Maleficent #22 CGC 9 MINT	matched	516459	Holofoil		CGC	9	22	0
+2023 Disney Lorcana Promo D100 Collector's Edition Mickey Mouse Friendly Face #18 PSA 9 MINT	matched	516448	Holofoil		PSA	9	18	0
+2023 Disney Lorcana Promo D100 Collector's Edition Stitch Abomination #21 PSA 10 GEM MINT	matched	516456	Holofoil		PSA	10	21	0
+2023 Disney Lorcana Promo D100 Collector's Edition Stitch Abomination #21 PSA 9	matched	516456	Holofoil		PSA	9	21	0
+2023 Disney Lorcana Promo Disney100 Collector's Edition Abomination Stitch #21	matched	516456	Holofoil		PSA	10	21	0
+2023 Disney Lorcana Promo Event Exclusive Gaston Arrogant Hunter #24 PSA 9 MINT	matched	520857	Cold Foil		PSA	9	24	0
+2023 Disney Lorcana Promo League Cold Foil Mickey Mouse Leader Of The Band #34 CGC 10 GEM MINT	matched	551695	Cold Foil		CGC	10	34	0
+2023 Disney Lorcana Promo League Cold Foil Mickey Mouse Leader Of The Band #34 CGC 7.5 NRMT+	matched	551695	Cold Foil		CGC	7.5	34	0
+2023 Disney Lorcana Promo League Cold Foil Mickey Mouse Leader Of The Band #34 CGC 9 MINT	matched	551695	Cold Foil		CGC	9	34	0
+2023 Disney Lorcana Promo League Cold Foil Mulan #37/P1 CGC 9 MINT	matched	551698	Cold Foil		CGC	9	37	0
+2023 Disney Lorcana Promo LGS Cold Foil Mickey Mouse Detective #8 CGC 9 MINT	matched	501773	Cold Foil		CGC	9	8	0
+2023 Disney Lorcana Promo Organized Play Cinderella Knight In Training #14	matched	518408	Cold Foil		PSA	10	14	0
+2023 Disney Lorcana Promo PAX Unplugged Cold Foil Rapunzel Gifted Artist #31 CGC 8.5 NM-MT+	matched	525095	Cold Foil		CGC	8.5	31	0
+2023 Disney Lorcana Rise Floodborn Cold Foil Queen Of Hearts Sensing Weakness CGC 10 PRISTINE	matched	527758	Cold Foil		CGC	10	120	0
+2023 Disney Lorcana Rise Of Floodborn Enchanted Rainbow Foil Arthur Wizard's Apprentice CGC 9	matched	527797	Holofoil		CGC	9	207	0
+2023 Disney Lorcana Rise Of Floodborn Enchanted Rainbow Foil Shere Khan Menacing Predator CGC 9	matched	528110	Holofoil		CGC	9	212	0
+2023 Disney Lorcana Rise Of Floodborn Enchanted Snow White Well Wisher #206 CGC 9 MINT	matched	527799	Holofoil		CGC	9	206	0
+2023 Disney Lorcana Rise of the Floodborn Bad Guy Enchanted Pete #209	matched	528108	Holofoil		PSA	10	209	0
+2023 Disney Lorcana Rise Of The Floodborn Beast #70 CGC 8.5 NM-MT+	matched	520858	Normal		CGC	8.5	70	0
+2023 Disney Lorcana Rise Of the Floodborn Cheshire Cat From The Shadows #75 CGC 10 PRISTINE	matched	526613	Normal		CGC	10	75	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Bashful #1 CGC 9.5 MINT+	matched	526599	Cold Foil		CGC	9.5	1	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Basil Of Baker Street #139 CGC 10 GEM MINT	matched	525239	Cold Foil		CGC	10	139	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Cinderella #177 CGC 10 PRISTINE	matched	516391	Cold Foil		CGC	10	177	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Enchantress Unexpected Judge CGC 8.5 NM-MT+	matched	525116	Cold Foil		CGC	8.5	80	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Gaston Intellectual Powerhouse #147 CGC 10	matched	516406	Cold Foil		CGC	10	147	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil I'm Stuck! #63 CGC 9.5 MINT+	matched	517032	Cold Foil		CGC	9.5	63	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Lawrence Jealous Manservant #186 CGC 10 GEM	matched	527776	Cold Foil		CGC	10	186	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Legend Of Sword In The Stone #64 CGC 8.5	matched	526302	Cold Foil		CGC	8.5	64	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Merlin Shapeshifter #53 CGC 9 MINT	matched	516329	Cold Foil		CGC	9	53	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Raya Headstrong #122 CGC 10 GEM MINT	matched	527183	Cold Foil		CGC	10	122	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Snow White #23 CGC 7 NRMT	matched	527721	Cold Foil		CGC	7	23	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Snow White #23 CGC 9.5 MINT+	matched	527721	Cold Foil		CGC	9.5	23	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil The Queen Commanding Presence #26 CGC 9	matched	516386	Cold Foil		CGC	9	26	0
+2023 Disney Lorcana Rise Of The Floodborn Cold Foil Tiana Celebrating Princess #196 CGC 10 GEM	matched	516398	Cold Foil		CGC	10	196	0
+2023 Disney Lorcana Rise of the Floodborn Divine Water Dragon Enchanted Sisu #214	matched	528112	Holofoil		PSA	10	214	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Alice Growing Girl #213 PSA 9 MINT	matched	528111	Holofoil		PSA	9	213	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Beast Relentless #210 PSA 10 GEM MINT	matched	527800	Holofoil		PSA	10	210	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Beast Relentless #210 PSA 8 NM-MT	matched	527800	Holofoil		PSA	8	210	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Cinderella #205 PSA 9 MINT	matched	527802	Holofoil		PSA	9	205	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Madam Mim Purple Dragon #208 PSA 9 MINT	matched	528107	Holofoil		PSA	9	208	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Rainbow Foil Hercules Divine Hero CGC AUTH	rejected	0		no_grade	CGC	0	215	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Rainbow Foil Shere Khan Menacing CGC AUTH	rejected	0		no_grade	CGC	0	212	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Sisu Divine Water Dragon #214 PSA 10 GEM	matched	528112	Holofoil		PSA	10	214	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Sisu Divine Water Dragon #214 PSA 9 MINT	matched	528112	Holofoil		PSA	9	214	0
+2023 Disney Lorcana Rise Of The Floodborn Enchanted Snow White Well Wisher #206 PSA 9 MINT	matched	527799	Holofoil		PSA	9	206	0
+2023 Disney Lorcana Rise Of The Floodborn Foil Minnie Mouse #114 PSA 10 GEM MINT	matched	519169	Cold Foil		PSA	10	114	0
+2023 Disney Lorcana Rise Of The Floodborn Madam Mim Purple Dragon #47 CGC 10 GEM	matched	523223	Normal		CGC	10	47	0
+2023 Disney Lorcana Rise Of The Floodborn Minnie Mouse Zipping Around #115 CGC 10 GEM MINT	matched	524290	Normal		CGC	10	115	0
+2023 Disney Lorcana Rise of the Floodborn Rob Di Salvo Signing On 4/25/24 Jafar Royal Vizier #184	rejected	0		variant	CGC	10	184	0
+2023 Disney Lorcana Rise of the Floodborn Rob Di Salvo Signing On 4/25/24 Jafar Royal Vizier #184	rejected	0		variant	CGC	9	184	0
+2023 Disney Lorcana The First Chapter Aladdin Heroic Outlaw #104 PSA 9 MINT	matched	492740	Normal		PSA	9	104	0
+2023 Disney Lorcana the First Chapter Aurora #139	matched	493497	Normal		PSA	10	139	0
+2023 Disney Lorcana the First Chapter Belle Strange But Special #142	ambiguous	0		printing	BGS	9.5	142	0
+2023 Disney Lorcana the First Chapter Carefree Surfer Enchanted Stitch #206	matched	510152	Holofoil		PSA	10	206	0
+2023 Disney Lorcana The First Chapter Cold Foil Develop Your Brain #161 CGC 10 GEM MINT	matched	493478	Cold Foil		CGC	10	161	0
+2023 Disney Lorcana The First Chapter Cold Foil Dr. Facilier Charlatan #38 CGC 10 GEM MINT	matched	494099	Cold Foil		CGC	10	38	0
+2023 Disney Lorcana The First Chapter Cold Foil Elsa Queen Regent #40 CGC 10 PRISTINE	matched	507276	Cold Foil		CGC	10	40	0
+2023 Disney Lorcana the First Chapter Cold Foil Kristoff Official Ice Master #182	matched	492998	Cold Foil		PSA	9	182	0
+2023 Disney Lorcana The First Chapter Cold Foil Let It Go #163 CGC 9 MINT	matched	492997	Cold Foil		CGC	9	163	0
+2023 Disney Lorcana The First Chapter Cold Foil Mad Hatter Gracious Host #86 CGC 10 GEM MINT	matched	508770	Cold Foil		CGC	10	86	0
+2023 Disney Lorcana The First Chapter Cold Foil Megara Pulling The Strings #87 CGC 8.5 NM-MT+	matched	507124	Cold Foil		CGC	8.5	87	0
+2023 Disney Lorcana The First Chapter Cold Foil Mickey Mouse #12 CGC 10 GEM MINT	matched	493476	Cold Foil		CGC	10	12	0
+2023 Disney Lorcana The First Chapter Cold Foil Mickey Mouse Detective #154 CGC 9 MINT	matched	508863	Cold Foil		CGC	9	154	0
+2023 Disney Lorcana The First Chapter Cold Foil Mother Gothel Selfish Manipulator #90 CGC 9	matched	508772	Cold Foil		CGC	9	90	0
+2023 Disney Lorcana The First Chapter Cold Foil The Beast Is Mine! #99 CGC 10 GEM MINT	matched	494154	Cold Foil		CGC	10	99	0
+2023 Disney Lorcana The First Chapter Cold Foil Triton The Sea King #160 CGC 8 NM-MT	matched	506023	Cold Foil		CGC	8	160	0
+2023 Disney Lorcana The First Chapter Cold Foil You Have Forgotten Me #31 CGC 9 MINT	matched	508716	Cold Foil		CGC	9	31	0
+2023 Disney Lorcana the First Chapter Cold Foil Yzma Alchemist #60	matched	492715	Cold Foil		PSA	9	60	0
+2023 Disney Lorcana The First Chapter Cruella De Vil Miserable As Usual #72 CGC 9.5 MINT+	matched	492703	Normal		CGC	9.5	72	0
+2023 Disney Lorcana The First Chapter Dr. Facilier #37 PSA 10 GEM MINT	matched	508723	Normal		PSA	10	37	0
+2023 Disney Lorcana The First Chapter Elsa Ice Surfer #109 CGC 10 GEM MINT	matched	507482	Normal		CGC	10	109	0
+2023 Disney Lorcana The First Chapter Elsa Spirit Of Winter #42 PSA 10 GEM MINT	matched	507512	Normal		PSA	10	42	0
+2023 Disney Lorcana The First Chapter Enchanted Aladdin Heroic Outlaw #211 PSA 10 GEM MINT	matched	510157	Holofoil		PSA	10	211	0
+2023 Disney Lorcana The First Chapter Enchanted Aladdin Heroic Outlaw #211 PSA 9 MINT	matched	510157	Holofoil		PSA	9	211	0
+2023 Disney Lorcana The First Chapter Enchanted Aurora Dreaming Guardian #213 PSA 9 MINT	matched	510159	Holofoil		PSA	9	213	0
+2023 Disney Lorcana The First Chapter Enchanted Belle Strange But Special #214 CGC 9 MINT	matched	510161	Holofoil		CGC	9	214	0
+2023 Disney Lorcana the First Chapter Enchanted Elsa Spirit of Winter #207	matched	510153	Holofoil		BGS	10	207	0
+2023 Disney Lorcana the First Chapter Enchanted Elsa Spirit of Winter #207	matched	510153	Holofoil		PSA	10	207	0
+2023 Disney Lorcana the First Chapter Enchanted Elsa Spirit of Winter #207	matched	510153	Holofoil		PSA	9	207	0
+2023 Disney Lorcana The First Chapter Enchanted Genie On The Job #209 PSA 10 GEM MINT	matched	510155	Holofoil		PSA	10	209	0
+2023 Disney Lorcana The First Chapter Enchanted Hades #205 CGC 10 PRISTINE	matched	510148	Holofoil		CGC	10	205	0
+2023 Disney Lorcana the First Chapter Enchanted Hades King of Olympus #205	matched	510148	Holofoil		PSA	10	205	0
+2023 Disney Lorcana The First Chapter Enchanted Hades King Of Olympus #205 PSA 10 GEM MINT	matched	510148	Holofoil		PSA	10	205	0
+2023 Disney Lorcana The First Chapter Enchanted Maui Hero To All #212 CGC 10 PRISTINE	matched	510158	Holofoil		CGC	10	212	0
+2023 Disney Lorcana The First Chapter Enchanted Mickey Mouse Artful Rogue #210 PSA 9 MINT	matched	510156	Holofoil		PSA	9	210	0
+2023 Disney Lorcana The First Chapter Enchanted Mickey Mouse Wayward Sorcerer #208 PSA 10 GEM	matched	510154	Holofoil		PSA	10	208	0
+2023 Disney Lorcana The First Chapter Enchanted Mickey Mouse Wayward Sorcerer #208 PSA 8 NM-MT	matched	510154	Holofoil		PSA	8	208	0
+2023 Disney Lorcana The First Chapter Enchanted Mickey Mouse Wayward Sorcerer #208 PSA 9 MINT	matched	510154	Holofoil		PSA	9	208	0
+2023 Disney Lorcana The First Chapter Enchanted Rainbow Foil Aladdin Heroic Outlaw #211 CGC 8.5	matched	510157	Holofoil		CGC	8.5	211	0
+2023 Disney Lorcana The First Chapter Enchanted Rainbow Foil Mickey Mouse Artful Rogue CGC 10	matched	510156	Holofoil		CGC	10	210	0
+2023 Disney Lorcana The First Chapter Enchanted Simba Returned King #215 PSA 10 GEM MINT	matched	510162	Holofoil		PSA	10	215	0
+2023 Disney Lorcana The First Chapter Enchanted Simba Returned King #215 PSA 9 MINT	matched	510162	Holofoil		PSA	9	215	0
+2023 Disney Lorcana The First Chapter Enchanted Stitch Carefree Surfer #206 PSA 10 GEM MINT	matched	510152	Holofoil		PSA	10	206	0
+2023 Disney Lorcana The First Chapter Enchanted Stitch Carefree Surfer #206 PSA 9 MINT	matched	510152	Holofoil		PSA	9	206	0
+2023 Disney Lorcana The First Chapter Enchanted Tinker Bell Giant Fairy #216 PSA 10 GEM MINT	matched	510163	Holofoil		PSA	10	216	0
+2023 Disney Lorcana the First Chapter Foil Aladdin - Cornered Swordsman #171	matched	508895	Cold Foil		PSA	10	171	0
+2023 Disney Lorcana The First Chapter Foil Aurora Dreaming Guardian #139 SGC 9.5 MINT+	matched	493497	Cold Foil		SGC	9.5	139	0
+2023 Disney Lorcana The First Chapter Foil Dr. Facilier Charlatan #38 PSA 9 MINT	matched	494099	Cold Foil		PSA	9	38	0
+2023 Disney Lorcana the First Chapter Foil Elsa #109	matched	507482	Cold Foil		PSA	10	109	0
+2023 Disney Lorcana The First Chapter Foil Hades Infernal Schemer #147 PSA 10 GEM MINT	matched	508848	Cold Foil		PSA	10	147	0
+2023 Disney Lorcana The First Chapter Foil Mickey Mouse Artful Rogue #88 PSA 10 GEM MINT	matched	506827	Cold Foil		PSA	10	88	0
+2023 Disney Lorcana The First Chapter Foil Mickey Mouse Juan Diego Leon AUTO DNA 10 #89 PSA 10	rejected	0		variant	PSA/DNA	10	89	0
+2023 Disney Lorcana The First Chapter Foil Mickey Mouse Wayward Sorcerer #51 PSA 10 GEM MINT	matched	492369	Cold Foil		PSA	10	51	0
+2023 Disney Lorcana The First Chapter Foil Rafiki Mysterious Sage #54 PSA 9 MINT	matched	501405	Cold Foil		PSA	9	54	0
+2023 Disney Lorcana the First Chapter Foil Stitch #21	matched	502009	Cold Foil		PSA	8	21	0
+2023 Disney Lorcana The First Chapter Foil Stitch Simangaliso Sibaya AUTO DNA 10 #23 PSA 10 GEM	rejected	0		variant	PSA/DNA	10	23	0
+2023 Disney Lorcana the First Chapter Foil Tinker Bell #193	matched	503357	Cold Foil		PSA	10	193	0
+2023 Disney Lorcana the First Chapter Imperial Solider Mulan Sr #118	ambiguous	0		unexplained_words	PSA	10	118	0
+2023 Disney Lorcana The First Chapter Maleficent #113 PSA 10 GEM MINT	matched	492706	Normal		PSA	10	113	0
+2023 Disney Lorcana The First Chapter Maleficent Monstrous Dragon #113 PSA 10 GEM MINT	matched	492706	Normal		PSA	10	113	0
+2023 Disney Lorcana the First Chapter Mickey Mouse #115	matched	508785	Normal		PSA	9	115	0
+2023 Disney Lorcana the First Chapter Mickey Mouse #154	matched	508863	Normal		CGC	10	154	0
+2023 Disney Lorcana the First Chapter Mickey Mouse - Steamboat Pilot #89	matched	492709	Normal		CGC	10	89	0
+2023 Disney Lorcana The First Chapter Mickey Mouse Artful Rogue #88 CGC 10 GEM MINT	matched	506827	Normal		CGC	10	88	0
+2023 Disney Lorcana The First Chapter Mickey Mouse Artful Rogue #88 CGC 10 PRISTINE	matched	506827	Normal		CGC	10	88	0
+2023 Disney Lorcana The First Chapter Mickey Mouse Musketeer #186 CGC 10 GEM MINT	matched	494141	Normal		CGC	10	186	0
+2023 Disney Lorcana The First Chapter Mickey Mouse Wayward Sorcerer #51 CGC 10 GEM MINT	matched	492369	Normal		CGC	10	51	0
+2023 Disney Lorcana The First Chapter Mickey Mouse Wayward Sorcerer #51 CGC 9.5 MINT+	matched	492369	Normal		CGC	9.5	51	0
+2023 Disney Lorcana the First Chapter Not All There Foil Cheshire Cat #71	matched	492122	Cold Foil		PSA	10	71	0
+2023 Disney Lorcana The First Chapter Rainbow Foil Belle Strange But Special #214 CGC 5 EX	matched	510161	Holofoil		CGC	5	214	0
+2023 Disney Lorcana The First Chapter Rainbow Foil Elsa #207 CGC 10 PRISTINE	matched	510153	Holofoil		CGC	10	207	0
+2023 Disney Lorcana The First Chapter Rainbow Foil Simba Returned King #215 CGC 10 GEM MINT	matched	510162	Holofoil		CGC	10	215	0
+2023 Disney Lorcana the First Chapter Rapunzel #18	ambiguous	0		printing	BGS	8.5	18	0
+2023 Disney Lorcana The First Chapter SR Mickey Mouse Wayward Sorcerer #51 CGC 9 MINT	matched	492369	Normal		CGC	9	51	0
+2023 Disney Lorcana The First Chapter Tinker Bell Giant Fairy #193 PSA 10 GEM MINT	matched	503357	Normal		PSA	10	193	0
+2023 Disney100 Lorcana Promo Foil Maui Demigod #23 CGC 9 MINT	matched	516460	Holofoil		CGC	9	23	0
+2024 Disney Lorcana Azurite Sea Calhoun Marine Sergeant #191 CGC 10 GEM MINT	matched	592017	Normal		CGC	10	191	0
+2024 Disney Lorcana Azurite Sea Cold Foil Mickey Mouse Pirate Captain #103 CGC 8 NM-MT	matched	593027	Cold Foil		CGC	8	103	0
+2024 Disney Lorcana Azurite Sea Donald Duck First Mate #80 CGC 9 MINT	matched	593002	Normal		CGC	9	80	0
+2024 Disney Lorcana Azurite Sea Enchanted Daisy Duck Pirate Captain #211 PSA 10 GEM MINT	matched	592040	Holofoil		PSA	10	211	0
+2024 Disney Lorcana Azurite Sea Enchanted Foil Sugar Rush Speedway Finish Line #207 BGS 9.5 GEM	matched	592001	Holofoil		BGS	9.5	207	0
+2024 Disney Lorcana Azurite Sea Enchanted Foil The Islands I Pulled From The Sea #216 BGS 9.5	matched	592000	Holofoil		BGS	9.5	216	0
+2024 Disney Lorcana Azurite Sea Enchanted Rainbow Foil Chip N Dale Recovery Rangers #205 CGC 9	matched	592030	Holofoil		CGC	9	205	0
+2024 Disney Lorcana Azurite Sea Enchanted Treasure Mountain #222 PSA 10 GEM MINT	matched	593162	Holofoil		PSA	10	222	0
+2024 Disney Lorcana Azurite Sea Enchanted You Came Back #213 PSA 9 MINT	matched	591998	Holofoil		PSA	9	213	0
+2024 Disney Lorcana Azurite Sea Foil Heihei #146	matched	588363	Cold Foil		PSA	10	146	0
+2024 Disney Lorcana Azurite Sea Legendary Maui Half-Shark #124 CGC 8.5 NM-MT+	matched	588357	Normal		CGC	8.5	124	0
+2024 Disney Lorcana Azurite Sea Legendary Tiana #16 CGC 10 GEM MINT	matched	588155	Normal		CGC	10	16	0
+2024 Disney Lorcana Azurite Sea Maleficent's Staff #65 CGC 10 GEM MINT	matched	588369	Normal		CGC	10	65	0
+2024 Disney Lorcana Challenge Promo Participation Dragon Fire #1 PSA 10 GEM MINT	matched	544498	Holofoil		PSA	10	1	0
+2024 Disney Lorcana Challenge Promo Top Prize Cinderella Stouthearted #3	matched	544502	Holofoil		PSA	10	3	0
+2024 Disney Lorcana Challenge Promo Top Prize Cinderella Stouthearted #3 PSA 10	matched	544502	Holofoil		PSA	10	3	2024
+2024 Disney Lorcana Challenge Promo Top Prize Let It Go #2 PSA 9 MINT	matched	544501	Holofoil		PSA	9	2	0
+2024 Disney Lorcana D23 Coll. Rainbow Foil Extended Art Bruno Madrigal Undetected Uncle CGC 10	matched	559535	Holofoil		CGC	10	04	0
+2024 Disney Lorcana D23 Expo Bruno Mardrigal #04D23 BGS 10 PRISTINE	unmatched	0		no_card	BGS	10	04D23	0
+2024 Disney Lorcana D23 Expo Cinderella #02D23 BGS 10 PRISTINE	matched	559533	Holofoil		BGS	10	02D23	0
+2024 Disney Lorcana D23 Expo Oswald #06D23 BGS 10 PRISTINE	matched	559538	Holofoil		BGS	10	06D23	0
+2024 Disney Lorcana D23 Expo Promo Mickey Mouse #01D23	matched	559532	Holofoil		PSA	10	01D23	0
+2024 Disney Lorcana D23 Expo Promo Mickey Mouse #01D23	matched	559532	Holofoil		PSA	9	01D23	0
+2024 Disney Lorcana D23 Expo Promo Mickey Mouse #01D23 BGS 10 PRISTINE	matched	559532	Holofoil		BGS	10	01D23	0
+2024 Disney Lorcana D23 Expo Promo Mickey Mouse #01D23 PSA 10	matched	559532	Holofoil		PSA	10	01D23	2024
+2024 Disney Lorcana D23 Expo Promo Mickey Mouse #7 PSA 10 GEM MINT	matched	559564	Holofoil		PSA	10	07	0
+2024 Disney Lorcana D23 Expo Rainbow Foil Mickey Mouse #07 CGC 9 MINT	matched	559564	Holofoil		CGC	9	07	0
+2024 Disney Lorcana D23 Expo Vanellope Von Schweetz #05D23 BGS 10 PRISTINE	matched	559537	Holofoil		BGS	10	05D23	0
+2024 Disney Lorcana D23 Rainbow Foil Extended Art Bruno Madrigal Undetected Uncle #04 CGC 8.5	matched	559535	Holofoil		CGC	8.5	04	0
+2024 Disney Lorcana D23 Rainbow Foil Extended Art Cinderella Stouthearted #02 CGC 10 GEM MINT	matched	559533	Holofoil		CGC	10	02	0
+2024 Disney Lorcana D23 Rainbow Foil Extended Art Mickey Mouse Brave Little Tailor #01 CGC 10	matched	559532	Holofoil		CGC	10	01	0
+2024 Disney Lorcana D23 Rainbow Foil Extended Art Oswald The Lucky Rabbit #06 CGC 10 GEM	matched	559538	Holofoil		CGC	10	06	0
+2024 Disney Lorcana D23 Rainbow Foil Extended Art Ursula Deceiver #03 CGC 10 GEM MINT	matched	559534	Holofoil		CGC	10	03	0
+2024 Disney Lorcana D23 Rainbow Foil Vanellope Von Schweetz Sugar Rush Princess #05 CGC 9 MINT	matched	559537	Holofoil		CGC	9	05	0
+2024 Disney Lorcana Expo Promo D23 Collection Ursula #03D23	matched	559534	Holofoil		PSA	10	03D23	0
+2024 Disney Lorcana Illumineer's Quest Deep Trouble Minnie Mouse #12 CGC 9 MINT	matched	552757	Normal		CGC	9	12	0
+2024 Disney Lorcana Illumineer's Quest: Deep Trouble Anna #1 CGC 10 GEM MINT	matched	552746	Normal		CGC	10	1	0
+2024 Disney Lorcana Illumineer's Quest: Deep Trouble Minnie Mouse #12 CGC 10 PRISTINE	matched	552757	Normal		CGC	10	12	0
+2024 Disney Lorcana Into The Inklands Chernabog Evildoer #3 CGC 10 GEM MINT	matched	539061	Normal		CGC	10	3	0
+2024 Disney Lorcana Into The Inklands Cold Foil Dalmatian Puppy Tail Wagger #4a CGC 10 GEM MINT	matched	532867	Cold Foil		CGC	10	4a	0
+2024 Disney Lorcana Into The Inklands Cold Foil Genie Supportive Friend #38 CGC 10 GEM MINT	matched	538724	Cold Foil		CGC	10	38	0
+2024 Disney Lorcana Into The Inklands Cold Foil How Far I'll Go #161 CGC 8.5 NM-MT+	matched	539102	Cold Foil		CGC	8.5	161	0
+2024 Disney Lorcana Into The Inklands Cold Foil Lyle Tiberius Rourke Cunning Mercenary CGC 10	matched	536279	Cold Foil		CGC	10	78	0
+2024 Disney Lorcana Into The Inklands Cold Foil Mickey Mouse Stalwart Explorer #181 CGC 9 MINT	matched	539109	Cold Foil		CGC	9	181	0
+2024 Disney Lorcana Into The Inklands Cold Foil Minnie Mouse Funky Spelunker #183 CGC 10 GEM	matched	531824	Cold Foil		CGC	10	183	0
+2024 Disney Lorcana Into The Inklands Cold Foil Moana Born Leader #116 CGC 10 PRISTINE	matched	532861	Cold Foil		CGC	10	116	0
+2024 Disney Lorcana Into The Inklands Cold Foil Moana Born Leader #116 CGC 9 MINT	matched	532861	Cold Foil		CGC	9	116	0
+2024 Disney Lorcana Into The Inklands Cold Foil Peter Pan Lost Boy Leader #82 CGC 8.5 NM-MT+	matched	531823	Cold Foil		CGC	8.5	82	0
+2024 Disney Lorcana Into the Inklands Cold Foil Robin Hood #190	matched	537944	Cold Foil		PSA	10	190	0
+2024 Disney Lorcana Into The Inklands Cold Foil Scrooge McDuck #154 CGC 9 MINT	matched	532860	Cold Foil		CGC	9	154	0
+2024 Disney Lorcana Into The Inklands Cold Foil The Boss Is On A Roll #63 CGC 10 GEM MINT	matched	537633	Cold Foil		CGC	10	63	0
+2024 Disney Lorcana Into The Inklands Cold Foil Tinker Bell Very Clever Fairy #157 CGC 8.5	matched	536268	Cold Foil		CGC	8.5	157	0
+2024 Disney Lorcana Into The Inklands Enchanted Captain Hook Master Swordsman #214 PSA 10 GEM	matched	539166	Holofoil		PSA	10	214	0
+2024 Disney Lorcana Into The Inklands Enchanted Gramma Tala Spirit Of The Ocean #217 PSA 10 GEM	matched	539275	Holofoil		PSA	10	217	0
+2024 Disney Lorcana Into The Inklands Enchanted Kida #206 PSA 10 GEM MINT	matched	539273	Holofoil		PSA	10	206	0
+2024 Disney Lorcana Into The Inklands Enchanted Kida Protector Of Atlantis #206 CGC 6.5 EXMT+	matched	539273	Holofoil		CGC	6.5	206	0
+2024 Disney Lorcana Into The Inklands Enchanted Mickey Mouse Trumpeter #220 CGC 8.5 NM-MT+	matched	539276	Holofoil		CGC	8.5	220	0
+2024 Disney Lorcana Into The Inklands Enchanted Mickey Mouse Trumpeter #220 PSA 9 MINT	matched	539276	Holofoil		PSA	9	220	0
+2024 Disney Lorcana Into The Inklands Enchanted Morph #211 PSA 9 MINT	matched	539163	Holofoil		PSA	9	211	0
+2024 Disney Lorcana Into The Inklands Enchanted Morph Space Goo #211 CGC 7 NRMT	matched	539163	Holofoil		CGC	7	211	0
+2024 Disney Lorcana Into The Inklands Enchanted Rainbow Foil Mickey Mouse Trumpeter #220 CGC 9	matched	539276	Holofoil		CGC	9	220	0
+2024 Disney Lorcana Into The Inklands Enchanted Scrooge McDuck Richest Duck In The World PSA 9	matched	539168	Holofoil		PSA	9	218	0
+2024 Disney Lorcana Into the Inklands Enchanted Text Error Peter Pan #215	rejected	0		variant	PSA	10	215	0
+2024 Disney Lorcana Into The Inklands Enchanted Text Error Peter Pan #215 PSA 10 GEM MINT	rejected	0		variant	PSA	10	215	0
+2024 Disney Lorcana Into The Inklands Enchanted The Sorcerer's Hat #210 CGC 8.5 NM-MT+	matched	539162	Holofoil		CGC	8.5	210	0
+2024 Disney Lorcana Into The Inklands Enchanted Ursula Deceiver Of All #212 PSA 10 GEM MINT	matched	539164	Holofoil		PSA	10	212	0
+2024 Disney Lorcana Into The Inklands Enchanted Ursula Deceiver Of All #212 PSA 8 NM-MT	matched	539164	Holofoil		PSA	8	212	0
+2024 Disney Lorcana Into The Inklands Foil I Will Find My Way Carmine Pucci AUTO PSA/DNA 10	rejected	0		variant	PSA/DNA	10	95	0
+2024 Disney Lorcana Into The Inklands Genie Supportive Friend #38 CGC 10 GEM MINT	matched	538724	Normal		CGC	10	38	0
+2024 Disney Lorcana Into the Inklands Isabella Ceravolo Signing On 6/17/24 Rare and Then Along Came Zeus #195	rejected	0		variant	CGC	10	195	0
+2024 Disney Lorcana Into The Inklands Jafar AUTO #41 CGC 9 MINT	rejected	0		variant	CGC	9	41	0
+2024 Disney Lorcana Into The Inklands Legendary Mickey Mouse Trumpeter #182 CGC 10 GEM MINT	matched	539110	Normal		CGC	10	182	0
+2024 Disney Lorcana Into The Inklands Legendary Mickey Mouse Trumpeter #182 CGC 9 MINT	matched	539110	Normal		CGC	9	182	0
+2024 Disney Lorcana Into The Inklands Mickey Mouse Trumpeter #182 CGC 8 NM-MT	matched	539110	Normal		CGC	8	182	0
+2024 Disney Lorcana Into The Inklands Mr Smee Bumbling Mate #184 CGC 10 PRISTINE	matched	539111	Normal		CGC	10	184	0
+2024 Disney Lorcana Into the Inklands Mufasa Livio Cacciatore AUTO #185 JSA CGC 9.5 MINT+	rejected	0		variant	CGC	9.5	185	0
+2024 Disney Lorcana Into The Inklands Peter Pan Never Land Hero #119 CGC 9.5 MINT+	matched	537951	Normal		CGC	9.5	119	0
+2024 Disney Lorcana Into The Inklands Rainbow Foil Pride Lands #207 CGC 10 PRISTINE	matched	539157	Holofoil		CGC	10	207	0
+2024 Disney Lorcana Into the Inklands Set Championship Prize Stitch #30P1	matched	533447	Holofoil		PSA	10	30P1	0
+2024 Disney Lorcana Into the Inklands Simone Buonfantino Signing On 6/1/24 Captain Hook #105	rejected	0		variant	CGC	10	105	0
+2024 Disney Lorcana League Promo Cold Foil Kristoff Reindeer Keeper #2 CGC AUTH	rejected	0		no_grade	CGC	0	2	0
+2024 Disney Lorcana League Promo Cold Foil Minnie Mouse Pirate Lookout #12 CGC 8 NM-MT	matched	593834	Cold Foil		CGC	8	12	0
+2024 Disney Lorcana League Promo Cold Foil Stitch Team Underdog #6 CGC 8.5 NM-MT+	matched	561999	Cold Foil		CGC	8.5	6	0
+2024 Disney Lorcana Promo Azurite Sea Event Cold Foil Aladdin Intrepid Commander #9 CGC 9 MINT	matched	588076	Cold Foil		CGC	9	9	0
+2024 Disney Lorcana Promo Costco Bundle Glimmer Foil Mickey Mouse Pirate Captain #18 CGC 10 GEM	matched	614149	Holofoil		CGC	10	18	0
+2024 Disney Lorcana Promo Costco Bundle Glimmer Foil Mickey Mouse Pirate Captain #18 CGC 8.5	matched	614149	Holofoil		CGC	8.5	18	0
+2024 Disney Lorcana Promo D23 Collection Mickey Mouse #1 PSA 9 MINT	ambiguous	0		variant	PSA	9	01	0
+2024 Disney Lorcana Promo D23 Collection Mickey Mouse Brave Little Tailor #1 CGC 10 PRISTINE	ambiguous	0		variant	CGC	10	01	0
+2024 Disney Lorcana Promo D23 Expo Mickey Mouse Playful Sorcerer #7 PSA 10 GEM MINT	matched	559564	Holofoil		PSA	10	07	0
+2024 Disney Lorcana Promo D23 Expo Mickey Mouse Playful Sorcerer #7 PSA 8 NM-MT	matched	559564	Holofoil		PSA	8	07	0
+2024 Disney Lorcana Promo D23 Expo Mickey Mouse Playful Sorcerer #7 PSA 9 MINT	matched	559564	Holofoil		PSA	9	07	0
+2024 Disney Lorcana Promo D23 Expo Vanellope Von Schweetz #5 BGS 10 PRISTINE	matched	559537	Holofoil		BGS	10	05D23	0
+2024 Disney Lorcana Promo Expo Mickey Mouse Playful Sorcerer #7 PSA 10 GEM MINT	matched	559564	Holofoil		PSA	10	07	0
+2024 Disney Lorcana Promo Expo Mickey Mouse Playful Sorcerer #7 PSA 8 NM-MT	matched	559564	Holofoil		PSA	8	07	0
+2024 Disney Lorcana Promo League Cold Foil Minnie Mouse Pirate Lookout #12 CGC 10 GEM MINT	matched	593834	Cold Foil		CGC	10	12	0
+2024 Disney Lorcana Promo League Cold Foil Minnie Mouse Pirate Lookout #12 CGC AUTH	rejected	0		no_grade	CGC	0	12	0
+2024 Disney Lorcana Promo League Cold Foil Nala Mischievous Cub #3 CGC 10 GEM MINT	matched	561996	Cold Foil		CGC	10	3	0
+2024 Disney Lorcana Promo League Cold Foil Nala Mischievous Cub #3 CGC 10 PRISTINE	matched	561996	Cold Foil		CGC	10	3	0
+2024 Disney Lorcana Promo League Cold Foil Nala Mischievous Cub #3 CGC 9 MINT	matched	561996	Cold Foil		CGC	9	3	0
+2024 Disney Lorcana Promo League Cold Foil Stitch Team Underdog #6 CGC 10 GEM MINT	matched	561999	Cold Foil		CGC	10	6	0
+2024 Disney Lorcana Promo League Cold Foil Stitch Team Underdog #6 CGC 10 PRISTINE	matched	561999	Cold Foil		CGC	10		0
+2024 Disney Lorcana Promo League Cold Foil Stitch Team Underdog #6 CGC 8 NM-MT	matched	561999	Cold Foil		CGC	8	6	0
+2024 Disney Lorcana Promo League Cold Foil Stitch Team Underdog #6 CGC 8.5 NM-MT+	matched	561999	Cold Foil		CGC	8.5	6	0
+2024 Disney Lorcana Promo League Cold Foil Stitch Team Underdog CGC 8.5	matched	561999	Cold Foil		CGC	8.5	6	0
+2024 Disney Lorcana Promo Lorcana League Cold Foil Chicha #5 CGC 10 PRISTINE	matched	561998	Cold Foil		CGC	10	5	0
+2024 Disney Lorcana Promo Lorcana League Cold Foil Stitch Team Underdog #6 CGC 10 GEM MINT	matched	561999	Cold Foil		CGC	10	6	0
+2024 Disney Lorcana Promo Lorcana League Cold Foil Stitch Team Underdog #6 CGC 10 PRISTINE	matched	561999	Cold Foil		CGC	10	6	0
+2024 Disney Lorcana Promo Lorcana League Cold Foil Stitch Team Underdog #6 CGC 8.5 NM-MT+	matched	561999	Cold Foil		CGC	8.5	6	0
+2024 Disney Lorcana Promo Lorcana League Cold Foil Stitch Team Underdog #6 CGC 9 MINT	matched	561999	Cold Foil		CGC	9	6	0
+2024 Disney Lorcana Promo Set Championship Prize Stitch Rock Star #30 PSA 10 GEM MINT	matched	533447	Holofoil		PSA	10	30	0
+2024 Disney Lorcana Promo Set Championship Prize Stitch Rock Star #30 PSA 9 MINT	matched	533447	Holofoil		PSA	9	30	0
+2024 Disney Lorcana Promo Set Championship Prize Ursula Sea Witch Queen #38 PSA 10 GEM MINT	matched	551699	Holofoil		PSA	10	38	0
+2024 Disney Lorcana Promo Set Championship Prize Ursula Sea Witch Queen #38 PSA 9 MINT	matched	551699	Holofoil		PSA	9	38	0
+2024 Disney Lorcana Promo Stitch Collector's Gift Set Foil Stitch #8 CGC 10 GEM	matched	578236	Holofoil		CGC	10	8	0
+2024 Disney Lorcana Promotional Cards Playful Sorcerer Foil D23 Exclusive Mickey Mouse #7 PSA 10	matched	559564	Holofoil		PSA	10	7	2024
+2024 Disney Lorcana Shimmering Skies Clarabelle #84	matched	561959	Normal		PSA	10	84	0
+2024 Disney Lorcana Shimmering Skies Cold Foil Mickey Mouse Food Fighter Defender #176 CGC 9.5	ambiguous	0		unexplained_words	CGC	9.5	176	0
+2024 Disney Lorcana Shimmering Skies Enchanted Archimedes Electrified Owl CGC 10 PRISTINE	matched	561977	Holofoil		CGC	10	208	0
+2024 Disney Lorcana Shimmering Skies Enchanted Donald Duck Pie Slinger #214 CGC 9 MINT	matched	559716	Holofoil		CGC	9	214	0
+2024 Disney Lorcana Shimmering Skies Enchanted King Candy Sweet Abomination CGC 10 PRISTINE	matched	561995	Holofoil		CGC	10	218	0
+2024 Disney Lorcana Shimmering Skies Enchanted Mufasa Ruler Of Pride Rock #217 CGC 10 GEM MINT	matched	562021	Holofoil		CGC	10	217	0
+2024 Disney Lorcana Shimmering Skies Enchanted Rainbow Foil Donald Duck Pie Slinger CGC 7.5	matched	559716	Holofoil		CGC	7.5	214	0
+2024 Disney Lorcana Shimmering Skies Enchanted Rainbow Foil Finders Keepers #210 CGC 8.5 NM-MT+	matched	561982	Holofoil		CGC	8.5	210	0
+2024 Disney Lorcana Shimmering Skies Enchanted Rainbow Foil Finders Keepers #210 CGC 9 MINT	matched	561982	Holofoil		CGC	9	210	0
+2024 Disney Lorcana Shimmering Skies Enchanted Revive #207 CGC 10 GEM MINT	matched	561979	Holofoil		CGC	10	207	0
+2024 Disney Lorcana Shimmering Skies Enchanted Robin Hood Sharpshooter #215 PSA 9 MINT	matched	561984	Holofoil		PSA	9	215	0
+2024 Disney Lorcana Shimmering Skies Enchanted Scar Vengeful Lion #212	matched	561980	Holofoil		PSA	10	212	0
+2024 Disney Lorcana Shimmering Skies Enchanted Vanellope Sugar Rush Princess CGC 8 NM-MT	unmatched	0		no_card	CGC	8	206	0
+2024 Disney Lorcana Shimmering Skies Enchanted You're Welcome #213 PSA 9 MINT	matched	561983	Holofoil		PSA	9	213	0
+2024 Disney Lorcana Shimmering Skies Error Merlin Back From Bermuda #142 CGC 8.5 NM-MT+	rejected	0		variant	CGC	8.5	142	0
+2024 Disney Lorcana Shimmering Skies Foil Luisa Madrigal #45	matched	557729	Cold Foil		PSA	10	45	0
+2024 Disney Lorcana Shimmering Skies Foil Remember Who You Are #97 PSA 10 GEM MINT	matched	556975	Cold Foil		PSA	10	97	0
+2024 Disney Lorcana Shimmering Skies Legendary Clarabelle Light On Her Hooves CGC 10 PRISTINE	matched	561959	Normal		CGC	10	84	0
+2024 Disney Lorcana Shimmering Skies Pete Games Referee #195 CGC 9 MINT	matched	561975	Normal		CGC	9	195	0
+2024 Disney Lorcana Shimmering Skies Prince Naveen #3	matched	561187	Normal		PSA	10	3	0
+2024 Disney Lorcana Shimmering Skies Prince Naveen #3 PSA 10	matched	561187	Normal		PSA	10	3	2024
+2024 Disney Lorcana Shimmering Skies Seedy Back Room Enchanted Ratigan's Party #216	matched	562000	Holofoil		PSA	10	216	0
+2024 Disney Lorcana Shimmering Skies Sleepy Sluggish Knight #177 CGC 10 PRISTINE	matched	559664	Normal		CGC	10	177	0
+2024 Disney Lorcana Shimmering Skies The Queen Crown Of The Council #148 CGC 9 MINT	matched	561969	Normal		CGC	9	148	0
+2024 Disney Lorcana Shimmering Skies Vanellope Von Schweetz Sugar Rush Princess #19 CGC 10 GEM	matched	561473	Normal		CGC	10	19	0
+2024 Disney Lorcana Stitch Collector Gift Set Foil Stitch Alien Buccaneer #8 CGC 9.5 MINT+	matched	578236	Holofoil		CGC	9.5	8	0
+2024 Disney Lorcana TCG Shimmering Skies Genie #49	matched	561953	Normal		PSA	10	49	0
+2024 Disney Lorcana Top Prize Holo Rapunzel #4	matched	544503	Holofoil		PSA	9	4	0
+2024 Disney Lorcana Tournament Promo Armored Companion Side Event Baymax #9	ambiguous	0		printing	PSA	10	9	0
+2024 Disney Lorcana Ursula's Return Bruno Madrigal Undetected Uncle #39 CGC 10 GEM MINT	matched	550566	Normal		CGC	10	39	0
+2024 Disney Lorcana Ursula's Return Bruno Madrigal Undetected Uncle #39 CGC 9 MINT	matched	550566	Normal		CGC	9	39	0
+2024 Disney Lorcana Ursula's Return Cold Foil Ariel #139 CGC 10 GEM MINT	matched	549440	Cold Foil		CGC	10	139	0
+2024 Disney Lorcana Ursula's Return Cold Foil Ariel #174 CGC 9 MINT	matched	550522	Cold Foil		CGC	9	174	0
+2024 Disney Lorcana Ursula's Return Cold Foil Aurora Tranquil Princess #141 CGC 10 GEM MINT	matched	550524	Cold Foil		CGC	10	141	0
+2024 Disney Lorcana Ursula's Return Cold Foil Golden Harp Enchanter Of The Land #11 CGC 10	matched	549623	Cold Foil		CGC	10	11	0
+2024 Disney Lorcana Ursula's Return Cold Foil Mickey Mouse Standar Bearer #188 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC	10	188	0
+2024 Disney Lorcana Ursula's Return Cold Foil Mickey Mouse Standar Bearer #188 CGC 9.5 MINT+	ambiguous	0		unexplained_words	CGC	9.5	188	0
+2024 Disney Lorcana Ursula's Return Cold Foil Stitch Alien Dancer #23 CGC 10 GEM MINT	matched	550562	Cold Foil		CGC	10	23	0
+2024 Disney Lorcana Ursula's Return Cold Foil Tick-Tock Ever-Present Pursuer CGC 10 PRISTINE	matched	547782	Cold Foil		CGC	10	56	0
+2024 Disney Lorcana Ursula's Return Cold Foil Ursula Mad Sea Witch #57 CGC 8.5 NM-MT+	matched	550570	Cold Foil		CGC	8.5	57	0
+2024 Disney Lorcana Ursula's Return Cold Foil Zeus Mr. Lighting Bolts #92 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	92	0
+2024 Disney Lorcana Ursula's Return Enchanted Anna True-Hearted #217 PSA 10 GEM MINT	matched	550674	Holofoil		PSA	10	217	0
+2024 Disney Lorcana Ursula's Return Enchanted Anna True-Hearted #217 PSA 9 MINT	matched	550674	Holofoil		PSA	9	217	0
+2024 Disney Lorcana Ursula's Return Enchanted Ariel Sonic Warrior #220 PSA 10 GEM MINT	matched	550549	Holofoil		PSA	10	220	0
+2024 Disney Lorcana Ursula's Return Enchanted Ariel Sonic Warrior #220 PSA 9 MINT	matched	550549	Holofoil		PSA	9	220	0
+2024 Disney Lorcana Ursula's Return Enchanted Diablo Devoted Herald #211 PSA 10 GEM MINT	matched	550535	Holofoil		PSA	10	211	0
+2024 Disney Lorcana Ursula's Return Enchanted Foil Look At This Family #207 BGS 9.5 GEM MINT	matched	550718	Holofoil		BGS	9.5	207	0
+2024 Disney Lorcana Ursula's Return Enchanted Goofy Super Goof #214 CGC 8.5 NM-MT+	matched	550542	Holofoil		CGC	8.5	214	0
+2024 Disney Lorcana Ursula's Return Enchanted Minnie Mouse #206 PSA 10	matched	550537	Holofoil		PSA	10	206	2024
+2024 Disney Lorcana Ursula's Return Enchanted Minnie Mouse Musketeer Champion #206 PSA 9 MINT	matched	550537	Holofoil		PSA	9	206	0
+2024 Disney Lorcana Ursula's Return Enchanted Piglet Sturdy Swordsman #221 PSA 10 GEM MINT	matched	550721	Holofoil		PSA	10	221	0
+2024 Disney Lorcana Ursula's Return Enchanted Rainbow Foil Cinderella Melody Weaver #205 CGC 8	matched	550544	Holofoil		CGC	8	205	0
+2024 Disney Lorcana Ursula's Return Enchanted Rainbow Foil Goofy Super Goof #214 CGC 8.5 NM-MT+	matched	550542	Holofoil		CGC	8.5	214	0
+2024 Disney Lorcana Ursula's Return Enchanted Rainbow Foil Piglet Sturdy Swordsman CGC AUTH	rejected	0		no_grade	CGC	0	221	0
+2024 Disney Lorcana Ursula's Return Enchanted Ursula Sea Witch Queen #208 PSA 9 MINT	matched	550844	Holofoil		PSA	9	208	0
+2024 Disney Lorcana Ursula's Return Enchanted Yen Sid Powerful Sorcerer #209 CGC 9 MINT	matched	550538	Holofoil		CGC	9	209	0
+2024 Disney Lorcana Ursula's Return Enchanted Yen Sid Powerful Sorcerer #209 PSA 8 NM-MT	matched	550538	Holofoil		PSA	8	209	0
+2024 Disney Lorcana Ursula's Return Mickey Mouse Playful Sorcerer #187 CGC 8 NM-MT	matched	543909	Normal		CGC	8	187	0
+2024 Disney Lorcana Ursula's Return Mickey Mouse Playful Sorcerer #187 CGC 8.5 NM-MT+	matched	543909	Normal		CGC	8.5	187	0
+2024 Disney Lorcana Ursula's Return Pegasus Gift For Hercules Brian Weisz AUTO DNA 9 PSA AUTH	rejected	0		variant	PSA/DNA	0	84	0
+2024 Disney Lorcana Ursula's Return Peter Pan Shadow Finder #54 CGC 10 GEM MINT	matched	549458	Normal		CGC	10	54	0
+2024 Disney Lorcana Ursula's Return Peter Pan Shadow Finder #54 CGC 9 MINT	matched	549458	Normal		CGC	9	54	0
+2024 Disney Lorcana Ursula's Return SR Bruno Madrigal Undetected Uncle #39 CGC 10 PRISTINE	matched	550566	Normal		CGC	10	39	0
+2024 Disney Lorcana Ursula's Return SR Peter Pan Shadow Finder #54 CGC 8.5 NM-MT+	matched	549458	Normal		CGC	8.5	54	0
+2024 Disney Lorcana Ursula's Return The Muses Proclaimers Of Heroes #90 CGC 10 GEM MINT	matched	547727	Normal		CGC	10	90	0
+2024 Disney Lorcana Ursula's Return The Muses Proclaimers Of Heroes #90 CGC 9 MINT	matched	547727	Normal		CGC	9	90	0
+2024 Disney Lorcana Ursula's Return Triton #158 PSA 10 GEM MINT	matched	550611	Normal		PSA	10	158	0
+2024 Disney Lorcana Ursula's Return We Don't Talk About Bruno #97 CGC 9 MINT	matched	546891	Normal		CGC	9	97	0
+2024 Disney Lorcana Ursula’S Return Enchanted Rainbow Foil Goofy #214	matched	550542	Holofoil		PSA	10	214	0
+2025 Disney Lorcana  Store Championship Rainbow Foil Maleficent Monstrous Dragon #5/P3 CGC 8.5	matched	650187	Holofoil		CGC	8.5	5	0
+2025 Disney Lorcana Archazia Island Enchanted Rainbow Foil Mad Hatter Unruly Eccentric CGC 8.5	rejected	0		no_set_overlap	CGC	8.5	213	0
+2025 Disney Lorcana Archazia's Cold Foil Mickey Mouse Inspirational Warrior CGC 10 PRISTINE	matched	619523	Cold Foil		CGC	10	200	0
+2025 Disney Lorcana Archazia's Island Cold Foil Beast #136 CGC 8.5 NM-MT+	matched	618145	Cold Foil		CGC	8.5	136	0
+2025 Disney Lorcana Archazia's Island Cold Foil Mickey Mouse Inspirational Warrior CGC 10 GEM	matched	619523	Cold Foil		CGC	10	200	0
+2025 Disney Lorcana Archazia's Island Enchanted All Is Found #220 PSA 9 MINT	matched	619748	Holofoil		PSA	9	220	0
+2025 Disney Lorcana Archazia's Island Enchanted Belle Mechanic Extraordinaire #217 PSA 10 GEM	matched	619745	Holofoil		PSA	10	217	0
+2025 Disney Lorcana Archazia's Island Enchanted Bolt Superdog #207 PSA 10 GEM MINT	matched	619735	Holofoil		PSA	10	207	0
+2025 Disney Lorcana Archazia's Island Enchanted Foil Devil's Eye Diamond #218 BGS 9.5 GEM MINT	matched	619746	Holofoil		BGS	9.5	218	0
+2025 Disney Lorcana Archazia's Island Enchanted Foil Hiro Hamada Armor Designer #214 BGS 9.5	matched	619742	Holofoil		BGS	9.5	214	0
+2025 Disney Lorcana Archazia's Island Enchanted Foil Mad Hatter Unruly Eccentric #213 CGC 8.5	matched	619741	Holofoil		CGC	8.5	213	0
+2025 Disney Lorcana Archazia's Island Enchanted Rainbow Foil Bolt Superdog #207 CGC 9 MINT	matched	619735	Holofoil		CGC	9	207	0
+2025 Disney Lorcana Archazia's Island Foil Aurora Waking Beauty #14	matched	619414	Cold Foil		PSA	10	14	0
+2025 Disney Lorcana Archazia's Island Minnie Mouse Storyteller #31 CGC 9 MINT	matched	619424	Normal		CGC	9	31	0
+2025 Disney Lorcana Archazia's Island Rainbow Foil All Is Found #220 CGC 9 MINT	matched	619748	Holofoil		CGC	9	220	0
+2025 Disney Lorcana Box Topper Reign Of Jafar Minnie Mouse Daring Defender #35 CGC 10 PRISTINE	matched	644838	Cold Foil		CGC	10	35	0
+2025 Disney Lorcana Challenge Promo Infinity Weekend A Whole New World #10	ambiguous	0		printing	PSA	10	10	0
+2025 Disney Lorcana Challenge Promo Top 64 Simba Pride Protector #4	matched	695330	Holofoil		PSA	10	4	0
+2025 Disney Lorcana Chinese The First Chapter Foil Rapunzel #18 CGC 10 GEM MINT	rejected	0		language	CGC	10	18	0
+2025 Disney Lorcana Chinese The First Chapter Maleficent #113 CGC 10 GEM MINT	rejected	0		language	CGC	10	113	0
+2025 Disney Lorcana Costco Bundle Promo the Queen #12	matched	662005	Holofoil		PSA	10	12	0
+2025 Disney Lorcana D23 Official Fan Club Promo Gold Membership Iago Out Of Reach #8 PSA 8	matched	630086	Holofoil		PSA	8	8	0
+2025 Disney Lorcana En P3-Promo Collector Set Bundle The Queen #12 PSA 10 GEM MINT	matched	662005	Holofoil		PSA	10	12	0
+2025 Disney Lorcana Fabled Accomplished Mystic Enchanted Foil Belle #226	matched	651121	Holofoil		BGS	10	226	0
+2025 Disney Lorcana Fabled Brave Little Prince Iconic Mickey Mouse #242	matched	647663	Holofoil		BGS	10	242	0
+2025 Disney Lorcana Fabled Brave Little Prince Iconic Mickey Mouse #242	matched	647663	Holofoil		PSA	10	242	0
+2025 Disney Lorcana Fabled Elsa Snow Queen #210 PSA 10 GEM MINT	matched	647660	Holofoil		PSA	10	210	0
+2025 Disney Lorcana Fabled Enchanted Ariel Adventurous Collector #232 PSA 10 GEM MINT	matched	651123	Holofoil		PSA	10	232	0
+2025 Disney Lorcana Fabled Enchanted Belle Accomplished Mystic #226 PSA 10 GEM MINT	matched	651121	Holofoil		PSA	10	226	0
+2025 Disney Lorcana Fabled Enchanted Circle of Life #225	matched	649230	Holofoil		PSA	10	225	0
+2025 Disney Lorcana Fabled Enchanted Circle Of Life #225 PSA 10 GEM MINT	matched	649230	Holofoil		PSA	10	225	0
+2025 Disney Lorcana Fabled Enchanted Foil Jasmine Fearless Princess #240	matched	651114	Holofoil		PSA	10	240	0
+2025 Disney Lorcana Fabled Enchanted Genie #229	matched	651118	Holofoil		PSA	10	229	0
+2025 Disney Lorcana Fabled Enchanted Jasmine Fearless Princess #240 PSA 10 GEM MINT	matched	651114	Holofoil		PSA	10	240	0
+2025 Disney Lorcana Fabled Enchanted Max Goof #230	matched	651113	Holofoil		PSA	10	230	0
+2025 Disney Lorcana Fabled Enchanted Mickey Mouse Steamboat Pilot #231	matched	651112	Holofoil		PSA	10	231	0
+2025 Disney Lorcana Fabled Enchanted Mulan Considerate Diplomat #235	matched	651111	Holofoil		PSA	10	235	0
+2025 Disney Lorcana Fabled Enchanted Powerline World's Greatest Rock Star #233 PSA 10 GEM MINT	matched	649231	Holofoil		PSA	10	233	0
+2025 Disney Lorcana Fabled Enchanted Winnie The Pooh Hunny Wizard #227 PSA 10 GEM MINT	matched	651107	Holofoil		PSA	10	227	0
+2025 Disney Lorcana Fabled Epic Aurora Holding Court #206	matched	650142	Holofoil		PSA	9	206	0
+2025 Disney Lorcana Fabled Epic Pegasus #212	matched	650149	Holofoil		PSA	9	212	0
+2025 Disney Lorcana Fabled Holofoil Anna Braving The Storm #218 CGC 10 PRISTINE	matched	650153	Holofoil		CGC	10	218	0
+2025 Disney Lorcana Fabled Holofoil Stand Out #213 CGC 10 PRISTINE	matched	647659	Holofoil		CGC	10	213	0
+2025 Disney Lorcana Fabled Holofoil The Queen Conceited Ruler #205 CGC 10 PRISTINE	matched	650141	Holofoil		CGC	10	205	0
+2025 Disney Lorcana Fabled Iconic Mickey Mouse Brave Little Prince #242 PSA 10 GEM MINT	matched	647663	Holofoil		PSA	10	242	0
+2025 Disney Lorcana Fabled Iconic Mickey Mouse Brave Little Prince #242 PSA 9 MINT	matched	647663	Holofoil		PSA	9	242	0
+2025 Disney Lorcana Fabled Iconic Minnie Mouse Sweetheart Princess #241 PSA 10 GEM MINT	matched	651106	Holofoil		PSA	10	241	0
+2025 Disney Lorcana Fabled Legendary Mickey Mouse Brave Little Prince #111 CGC 10 PRISTINE	matched	650047	Normal		CGC	10	111	0
+2025 Disney Lorcana Fabled Mickey Mouse #111	matched	650047	Normal		PSA	9	111	0
+2025 Disney Lorcana Fabled Sweetheart Princess Iconic Minnie Mouse #241	matched	651106	Holofoil		BGS	10	241	0
+2025 Disney Lorcana Fabled Sweetheart Princess Iconic Minnie Mouse #241	matched	651106	Holofoil		BGS	9.5	241	0
+2025 Disney Lorcana Fabled Sweetheart Princess Iconic Minnie Mouse #241	matched	651106	Holofoil		PSA	10	241	0
+2025 Disney Lorcana Illumineer's Quest Palace Heist Jasmine Ephermeral Princess #9 CGC 10 GEM	ambiguous	0		unexplained_words	CGC	10	9	0
+2025 Disney Lorcana Into The Inklands Bundle Mickey Mouse Pirate Captain #18 PSA 10 GEM MINT	matched	614149	Holofoil		PSA	10	18	0
+2025 Disney Lorcana Japanese Promo Zootopia 2 Ticket Purchase Putting It All Together #27 CGC 9	rejected	0		language	CGC	9	27	0
+2025 Disney Lorcana Japanese Promo Zootopia 2 Ticket Purchase Putting It All Together CGC 8.5	rejected	0		language	CGC	8.5	27	0
+2025 Disney Lorcana Japanese The First Chapter Enchanted Stitch #206 CGC 10 PRISTINE	rejected	0		language	CGC	10	206	0
+2025 Disney Lorcana LGS Promo Cold Foil Elsa Exploring The Unknown #22 CGC AUTH	rejected	0		no_grade	CGC	0	22	0
+2025 Disney Lorcana LGS Promo Cold Foil Snow White Fairest In The Land #23 CGC 10 GEM MINT	matched	620274	Cold Foil		CGC	10	23	0
+2025 Disney Lorcana LGS Promo Cold Foil Snow White Fairest In The Land #23 CGC 8 NM-MT	matched	620274	Cold Foil		CGC	8	23	0
+2025 Disney Lorcana LGS Promo Cold Foil Snow White Fairest In The Land #23 CGC 9 MINT	matched	620274	Cold Foil		CGC	9	23	0
+2025 Disney Lorcana LGS Promo Cold Foil Snow White Fairest In The Land #23 CGC AUTH	rejected	0		no_grade	CGC	0	23	0
+2025 Disney Lorcana Lorcana Challenge Promo Ice Maker Foil Top 32 Elsa #2C2	matched	672472	Holofoil		PSA	10	2C2	0
+2025 Disney Lorcana Lorcana Challenge Promo Ice Maker Foil Top 32 Elsa #2C2	matched	672472	Holofoil		PSA	9	2C2	0
+2025 Disney Lorcana Lorcana Challenge Promo Ice Maker Foil Top 32 Elsa #2C2 BGS 9.5	matched	672472	Holofoil		BGS	9.5	2C2	2025
+2025 Disney Lorcana Promo Archazia's Island Gift Box Lilo Escape Artist #25 CGC 10 GEM MINT	matched	619355	Holofoil		CGC	10	25	0
+2025 Disney Lorcana Promo Challenge Event Foil Elsa Ice Maker #2C2 BGS 9.5 GEM MINT	matched	672472	Holofoil		BGS	9.5	2C2	0
+2025 Disney Lorcana Promo Challenge Event Top 32 Foil Elsa Ice Maker #2C2 BGS 9.5 GEM MINT	matched	672472	Holofoil		BGS	9.5	2C2	0
+2025 Disney Lorcana Promo Challenge World Championship A Whole New World #10 PSA 9 MINT	ambiguous	0		printing	PSA	9	10	0
+2025 Disney Lorcana Promo Championship Rainbow Foil Maleficent Monstrous Dragon CGC 10 PRISTINE	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Cold Foil Dumbo The Flying Elephant #1 CGC 8.5 NM-MT+	matched	650177	Cold Foil		CGC	8.5	1	0
+2025 Disney Lorcana Promo Cold Foil Dumbo The Flying Elephant #1 CGC 9 MINT	matched	650177	Cold Foil		CGC	9	1	0
+2025 Disney Lorcana Promo Collection Quest Beast Gracious Prince #40 PSA 9 MINT	ambiguous	0		unexplained_words	PSA	9	40	0
+2025 Disney Lorcana Promo Collection Starter Set Glimmer Foil Tinker Bell #11 CGC 10 PRISTINE	matched	650204	Holofoil		CGC	10	11	0
+2025 Disney Lorcana Promo Costco Bundle Exclusive Glimmer Foil The Queen #12 CGC 9.5 MINT+	matched	662005	Holofoil		CGC	9.5	12	0
+2025 Disney Lorcana Promo Costco Bundle Exclusive Glimmer Foil The Queen Mirror Seeker CGC 9	matched	662005	Holofoil		CGC	9	12	0
+2025 Disney Lorcana Promo Cruise Goofy Expert Shipwright #14 PSA 10 GEM MINT	matched	650209	Holofoil		PSA	10	14	0
+2025 Disney Lorcana Promo Fabled Box Topper Alice Accidentally Adrift #2 CGC 9 MINT	matched	648450	Cold Foil		CGC	9	2	0
+2025 Disney Lorcana Promo Fabled Collection Starter Set Tinker Bell Giant Fairy #11 PSA 10 GEM	matched	650204	Holofoil		PSA	10	11	0
+2025 Disney Lorcana Promo Fabled Collection Starter Set Tinker Bell Giant Fairy #11 PSA 9 MINT	matched	650204	Holofoil		PSA	9	11	0
+2025 Disney Lorcana Promo Fabled Set Championship Prize Maleficent Monstrous Dragon #5 PSA 10	matched	650187	Holofoil		PSA	10	5	0
+2025 Disney Lorcana Promo Foil Prerelease The Horseman Strikes! #20 CGC 9 MINT	matched	662893	Cold Foil		CGC	9	20	0
+2025 Disney Lorcana Promo Giant Fairy Fabled Collection Starter Set Glimmer Foil Tinker Bell #11P3	matched	650204	Holofoil		BGS	10	11P3	0
+2025 Disney Lorcana Promo Gift Box Elsa The Fifth Spirit #6 PSA 9 MINT	matched	650189	Holofoil		PSA	9	6	0
+2025 Disney Lorcana Promo Gift Box Glimmer Foil Elsa The Fifth Spirit #6 CGC 10 GEM MINT	matched	650189	Holofoil		CGC	10	6	0
+2025 Disney Lorcana Promo Gift Box Glimmer Foil Elsa The Fifth Spirit #6 CGC 9 MINT	matched	650189	Holofoil		CGC	9	6	0
+2025 Disney Lorcana Promo LGS Cold Foil Anna Ice Breaker #19 CGC 8.5 NM-MT+	rejected	0		variant	CGC	8.5	19	0
+2025 Disney Lorcana Promo LGS Cold Foil Elsa Exploring The Unknown #22 CGC 8.5 NM-MT+	matched	661795	Cold Foil		CGC	8.5	22	0
+2025 Disney Lorcana Promo LGS Cold Foil Snow White Fairest In The Land #23 CGC 7.5 NRMT+	matched	620274	Cold Foil		CGC	7.5	23	0
+2025 Disney Lorcana Promo LGS Cold Foil Snow White Fairest In The Land #23 CGC 8 NM-MT	matched	620274	Cold Foil		CGC	8	23	0
+2025 Disney Lorcana Promo LGS Cold Foil Snow White Fairest In The Land #23 CGC 8.5 NM-MT+	matched	620274	Cold Foil		CGC	8.5	23	0
+2025 Disney Lorcana Promo Palace Heist Rainbow Foil Archimedes #34 CGC 10 GEM MINT	matched	648600	Holofoil		CGC	10	34	0
+2025 Disney Lorcana Promo Ravensburger Puzzle Glimmer Foil Mickey Mouse True Friend #36 CGC 7.5	matched	653906	Holofoil		CGC	7.5	36	0
+2025 Disney Lorcana Promo Ravensburger Puzzle Glimmer Foil Mickey Mouse True Friend #36 CGC 8	matched	653906	Holofoil		CGC	8	36	0
+2025 Disney Lorcana Promo Ravensburger Puzzle Glimmer Foil Mickey Mouse True Friend #36 CGC 9	matched	653906	Holofoil		CGC	9	36	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 4.5	matched	644838	Cold Foil		CGC	4.5	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 5.5	matched	644838	Cold Foil		CGC	5.5	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 6 EXMT	matched	644838	Cold Foil		CGC	6	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 7 NRMT	matched	644838	Cold Foil		CGC	7	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 8	matched	644838	Cold Foil		CGC	8	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 8.5	matched	644838	Cold Foil		CGC	8.5	35	0
+2025 Disney Lorcana Promo Reign Of Jafar Box Topper Minnie Mouse Daring Defender #35 CGC 9 MINT	matched	644838	Cold Foil		CGC	9	35	0
+2025 Disney Lorcana Promo Set Championship Top 8 Daisy Duck #24 CGC 10 GEM MINT	matched	662883	Holofoil		CGC	10	24	0
+2025 Disney Lorcana Promo Set Championship Top 8 Daisy Duck #24 CGC 10 PRISTINE	matched	662883	Holofoil		CGC	10	24	0
+2025 Disney Lorcana Promo Set Championship Top 8 Daisy Duck #24 CGC 9 MINT	matched	662883	Holofoil		CGC	9	24	0
+2025 Disney Lorcana Promo Set Championship Top 8 Daisy Duck Paranormal Investigator #24 CGC 10	matched	662883	Holofoil		CGC	10	24	0
+2025 Disney Lorcana Promo Set Championship Top 8 Daisy Duck Paranormal Investigator #24 CGC 8	matched	662883	Holofoil		CGC	8	24	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada #24B CGC 10 GEM MINT	matched	620276	Holofoil		CGC	10	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada #24B CGC 8 NM-MT	matched	620276	Holofoil		CGC	8	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada #24B CGC 9 MINT	matched	620276	Holofoil		CGC	9	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada #24B CGC 9.5 MINT+	matched	620276	Holofoil		CGC	9.5	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada Armor Designer #24B CGC 9 MINT	matched	620276	Holofoil		CGC	9	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada Armor Desinger #24B CGC 6.5 EXMT+	ambiguous	0		unexplained_words	CGC	6.5	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada Armor Desinger #24B CGC 7.5 NRMT+	ambiguous	0		unexplained_words	CGC	7.5	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Hiro Hamada Armor Desinger #24B CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	24B	0
+2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 6.5 EXMT+	matched	634261	Holofoil		CGC	6.5	33	0
+2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 7.5 NRMT+	matched	634261	Holofoil		CGC	7.5	33	0
+2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 8 NM-MT	matched	634261	Holofoil		CGC	8	33	0
+2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 9 MINT	matched	634261	Holofoil		CGC	9	33	0
+2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 9.5 MINT+	matched	634261	Holofoil		CGC	9.5	33	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent #5 CGC 10 GEM MINT	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent #5 CGC 10 PRISTINE	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent #5 CGC 9 MINT	matched	650187	Holofoil		CGC	9	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon #5 CGC 10	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon #5 CGC 9	matched	650187	Holofoil		CGC	9	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 10	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 7.5	matched	650187	Holofoil		CGC	7.5	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 8	matched	650187	Holofoil		CGC	8	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 8.5	matched	650187	Holofoil		CGC	8.5	5	0
+2025 Disney Lorcana Promo Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 9.5	matched	650187	Holofoil		CGC	9.5	5	0
+2025 Disney Lorcana Promo Store Rainbow Foil Maleficent Monstrous Dragon CGC 10 PRISTINE	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Promo Tournament Championship Top 8 Hiro Hamada Armor Desinger #24B CGC 10	ambiguous	0		unexplained_words	CGC	10	24B	0
+2025 Disney Lorcana Promo World Championship A Whole New World #10 CGC 10 GEM MINT	ambiguous	0		printing	CGC	10	10	0
+2025 Disney Lorcana Promo World Championship A Whole New World #10 CGC 8.5 NM-MT+	ambiguous	0		printing	CGC	8.5	10	0
+2025 Disney Lorcana Promo World Championship A Whole New World #10 CGC 9 MINT	ambiguous	0		printing	CGC	9	10	0
+2025 Disney Lorcana Promo Zootopia 2 Theatrical Exclusive Putting It All Together #27P3	matched	662256	Holofoil		PSA	10	27P3	0
+2025 Disney Lorcana Promo Zootopia 2 Theatrical Exclusive Putting It All Together #27P3 BGS 10	matched	662256	Holofoil		BGS	10	27P3	2025
+2025 Disney Lorcana Promo Zootopia 2 Theatrical Exclusive Putting It All Together #27P3 BGS 8	matched	662256	Holofoil		BGS	8	27P3	2025
+2025 Disney Lorcana Promo Zootopia 2 Theatrical Exclusive Putting It All Together #27P3 BGS 8.5	matched	662256	Holofoil		BGS	8.5	27P3	2025
+2025 Disney Lorcana Promo Zootopia 2 Theatrical Exclusive Putting It All Together #27P3 BGS 9.5	matched	662256	Holofoil		BGS	9.5	27P3	2025
+2025 Disney Lorcana Promo Zootopia 2 Ticket Purchase Putting It All Together #27 CGC 10	matched	662256	Holofoil		CGC	10	27	0
+2025 Disney Lorcana Promo Zootopia 2 Ticket Purchase Putting It All Together #27 CGC 8.5 NM-MT+	matched	662256	Holofoil		CGC	8.5	27	0
+2025 Disney Lorcana Promo Zootopia 2 Ticket Purchase Putting It All Together #27 CGC 9 MINT	matched	662256	Holofoil		CGC	9	27	0
+2025 Disney Lorcana Promo Zootopia 2 Ticket Purchase Putting It All Together #27 CGC 9.5 MINT+	matched	662256	Holofoil		CGC	9.5	27	0
+2025 Disney Lorcana Quest Promo Rainbow Foil Belle Accomplished Mystic #41 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC	10	41	0
+2025 Disney Lorcana Quest Promo Rainbow Foil Belle Accomplished Mystic #41 CGC 8.5 NM-MT+	ambiguous	0		unexplained_words	CGC	8.5	41	0
+2025 Disney Lorcana Reign Jafar Enchanted Captain Hook Pirate King CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC	10	215	0
+2025 Disney Lorcana Reign Of Jafar Cold Foil Mickey Mouse Giant Mouse #199 CGC 10 GEM MINT	matched	631331	Cold Foil		CGC	10	199	0
+2025 Disney Lorcana Reign Of Jafar Cold Foil Mickey Mouse Giant Mouse #199 CGC 9 MINT	matched	631331	Cold Foil		CGC	9	199	0
+2025 Disney Lorcana Reign of Jafar Enchanted Into the Unknown #213	matched	632720	Holofoil		PSA	10	213	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Into The Unknown #213 PSA 9 MINT	matched	632720	Holofoil		PSA	9	213	0
+2025 Disney Lorcana Reign of Jafar Enchanted Jasmine Steady Strategist #221	matched	633098	Holofoil		PSA	10	221	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Lilo Causing An Uproar #217 PSA 9 MINT	matched	632684	Holofoil		PSA	9	217	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Mother Gothel Knows What's Best #211 PSA 10 GEM	matched	632208	Holofoil		PSA	10	211	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Mother Gothel Knows What's Best #211 PSA 9 MINT	matched	632208	Holofoil		PSA	9	211	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Mushu Your Worst Nightmare CGC AUTH	rejected	0		no_grade	CGC	0	218	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Rainbow Foil Kuzco Impulsive Llama #210 CGC 9 MINT	matched	632245	Holofoil		CGC	9	210	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Rainbow Foil Rapunzel High Climber #214 CGC 9.5	matched	633103	Holofoil		CGC	9.5	214	0
+2025 Disney Lorcana Reign Of Jafar Enchanted Rainbow Foil The Sword Of Shan Yu #219 CGC 9 MINT	matched	631989	Holofoil		CGC	9	219	0
+2025 Disney Lorcana Reign Of Jafar Mickey Mouse #199 CGC 8.5 NM-MT+	matched	631331	Normal		CGC	8.5	199	0
+2025 Disney Lorcana Reign Of Jafar Prerelease Cold Foil Pull The Lever! #31 CGC 9 MINT	matched	637635	Cold Foil		CGC	9	31	0
+2025 Disney Lorcana Reign Of Jafar Rainbow Foil Mushu Your Worst Nightmare #218 CGC AUTH	rejected	0		no_grade	CGC	0	218	0
+2025 Disney Lorcana Rise Of The Floodborn Enchanted Cinderella Dream Come True #236 PSA 10 GEM	rejected	0		no_set_overlap	PSA	10	236	0
+2025 Disney Lorcana Set Championship Prize Daisy Duck Paranormal Investigator #24 PSA 10 GEM MINT	matched	662883	Holofoil		PSA	10	24	0
+2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon #5/P3 CGC 10	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon #5/P3 CGC 9	matched	650187	Holofoil		CGC	9	5	0
+2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 10 GEM MINT	matched	650187	Holofoil		CGC	10	5	0
+2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 7.5 NRMT+	matched	650187	Holofoil		CGC	7.5	5	0
+2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 8 NM-MT	matched	650187	Holofoil		CGC	8	5	0
+2025 Disney Lorcana TCG Promos Mickey Mouse #13P3	matched	650208	Holofoil		PSA	10	13P3	0
+2025 Disney Lorcana Tournament Promo Challenge Mulan Charging Ahead #3 CGC 10 PRISTINE	matched	655960	Holofoil		CGC	10	3	0
+2025 Disney Lorcana Tournament Promo Challenge Mulan Charging Ahead #3 CGC 9 MINT	matched	655960	Holofoil		CGC	9	3	0
+2025 Disney Lorcana Tournament Promo Lorcana Challenge Pegasus #1 CGC 10 GEM MINT	matched	655961	Holofoil		CGC	10	1	0
+2025 Disney Lorcana Tournament Promo Set Championship Top 8 Daisy Duck #24 CGC 10 GEM MINT	matched	662883	Holofoil		CGC	10	24	0
+2025 Disney Lorcana Tournament Promo Set Championship Top 8 Daisy Duck #24 CGC 8.5 NM-MT+	matched	662883	Holofoil		CGC	8.5	24	0
+2025 Disney Lorcana Tournament Promo Set Championship Top 8 Hiro Hamada #24B CGC 10 GEM MINT	matched	620276	Holofoil		CGC	10	24B	0
+2025 Disney Lorcana Tournament Promo Set Championship Top 8 Hiro Hamada #24B CGC 9 MINT	matched	620276	Holofoil		CGC	9	24B	0
+2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B CGC 10 GEM MINT	matched	620276	Holofoil		CGC	10	24B	0
+2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B/P2 CGC 10 GEM MINT	matched	620276	Holofoil		CGC	10	24B	0
+2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B/P2 CGC 8 NM-MT	matched	620276	Holofoil		CGC	8	24B	0
+2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B/P2 CGC 8.5 NM-MT+	matched	620276	Holofoil		CGC	8.5	24B	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 10 GEM MINT	ambiguous	0		printing	CGC	10	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 10 PRISTINE	ambiguous	0		printing	CGC	10	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 7 NRMT	ambiguous	0		printing	CGC	7	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 7.5 NRMT+	ambiguous	0		printing	CGC	7.5	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 8 NM-MT	ambiguous	0		printing	CGC	8	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 8.5 NM-MT+	ambiguous	0		printing	CGC	8.5	10	0
+2025 Disney Lorcana Tournament Promo World Championship A Whole New World #10 CGC 9 MINT	ambiguous	0		printing	CGC	9	10	0
+2025 Disney Lorcana Tournament Promos Infinity Weekend A Whole New World #10 CGC 10 GEM MINT	ambiguous	0		printing	CGC	10	10	0
+2025 Disney Lorcana Tournament Promos Infinity Weekend A Whole New World #10 CGC 9 MINT	ambiguous	0		printing	CGC	9	10	0
+2025 Disney Lorcana Tournament Promos Lorcana Challenge Pegasus #1 CGC 10 PRISTINE	matched	655961	Holofoil		CGC	10	1	0
+2025 Disney Lorcana Tournament Promos Lorcana Challenge Pegasus #1 CGC 9 MINT	matched	655961	Holofoil		CGC	9	1	0
+2025 Disney Lorcana Whispers In The Well Cold Foil Demona Scourge Of The Wyvern Clan #55 CGC 10	matched	657887	Cold Foil		CGC	10	55	0
+2025 Disney Lorcana Whispers In The Well Cold Foil Fergus McDuck Scrooge's Father #144 CGC 10	matched	659601	Cold Foil		CGC	10	144	0
+2025 Disney Lorcana Whispers In The Well Cold Foil Flynn Rider #81 CGC 10 GEM MINT	matched	659452	Holofoil		CGC	10	81	0
+2025 Disney Lorcana Whispers In The Well Cold Foil Megara #86 CGC 8.5 NM-MT+	matched	657892	Cold Foil		CGC	8.5	86	0
+2025 Disney Lorcana Whispers In The Well Cold Foil Merlin Completing The Research CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	58	0
+2025 Disney Lorcana Whispers In the Well Enchanted Can'T Hold It Back Anymore #228	matched	660041	Holofoil		PSA	10	228	0
+2025 Disney Lorcana Whispers In The Well Enchanted Can't Hold It Back Anymore #228 PSA 10 GEM	matched	660041	Holofoil		PSA	10	228	0
+2025 Disney Lorcana Whispers In The Well Enchanted Can't Hold It Back Anymore CGC 10 PRISTINE	matched	660041	Holofoil		CGC	10	228	0
+2025 Disney Lorcana Whispers In The Well Enchanted Cinderella Dream Come True #236 PSA 10 GEM	matched	660029	Holofoil		PSA	10	236	0
+2025 Disney Lorcana Whispers In The Well Enchanted Cinderella Dream Come True #236 PSA 9 MINT	matched	660029	Holofoil		PSA	9	236	0
+2025 Disney Lorcana Whispers In The Well Enchanted Rainbow Foil Baloo Carefree Bear #230 CGC 9	matched	659443	Holofoil		CGC	9	230	0
+2025 Disney Lorcana Whispers In The Well Enchanted Rainbow Foil Spooky Sight #237 CGC 8 NM-MT	matched	660011	Holofoil		CGC	8	237	0
+2025 Disney Lorcana Whispers In the Well Enchanted Simba #224	matched	658449	Holofoil		PSA	10	224	0
+2025 Disney Lorcana Whispers In the Well Enchanted Spooky Sight #237	matched	660011	Holofoil		PSA	10	237	0
+2025 Disney Lorcana Whispers In The Well Enchanted Spooky Sight #237 PSA 10 GEM MINT	matched	660011	Holofoil		PSA	10	237	0
+2025 Disney Lorcana Whispers In The Well Epic Rainbow Foil Daisy Duck Ghost Finder #217 CGC 9	matched	660363	Holofoil		CGC	9	217	0
+2025 Disney Lorcana Whispers In the Well Ethereal Voice Iconic Ariel #241	matched	657885	Holofoil		CGC	9	241	0
+2025 Disney Lorcana Whispers In the Well Ethereal Voice Iconic Ariel #241	matched	657885	Holofoil		PSA	10	241	0
+2025 Disney Lorcana Whispers In The Well Holofoil Simba #20 CGC 9 MINT	matched	657894	Holofoil		CGC	9	20	0
+2025 Disney Lorcana Whispers In The Well Iconic Hades Looking For A Deal #242 PSA 10 GEM MINT	matched	657889	Holofoil		PSA	10	242	0
+2025 Disney Lorcana Whispers In The Well Legendary Cold Foil Hades Looking For A Deal CGC 9	matched	658329	Cold Foil		CGC	9	56	0
+2025 Disney Lorcana Whispers In The Well Legendary Daisy Duck Paranormal Investigator CGC 9	matched	657886	Normal		CGC	9	154	0
+2025 Disney Lorcana Whispers In The Well Legendary Demona #55 CGC AUTH	rejected	0		no_grade	CGC	0	55	0
+2025 Disney Lorcana Whispers In The Well Rainbow Foil Simba King In The Making #224 CGC 10	matched	658449	Holofoil		CGC	10	224	0
+2025 Disney Lorcana Whispers In Well Enchanted Rainbow Foil The Horned King Wicked Ruler CGC 9	matched	660044	Holofoil		CGC	9	226	0
+2026 Disney Lorcana Attack of the Vine Enchanted Mickey Mouse and Minnie Mouse Adventuring Duo #238	matched	704729	Holofoil		PSA	10	238	0
+2026 Disney Lorcana Attack of the Vine Enchanted Mickey Mouse and Minnie Mouse Adventuring Duo #238 PSA 10	matched	704729	Holofoil		PSA	10	238	2026
+2026 Disney Lorcana Attack Of The Vine Enchanted Rainbow Foil Meilin Lee Red Panda CGC AUTH	rejected	0		no_grade	CGC	0	240	0
+2026 Disney Lorcana Attack Of The Vine Enchanted Rainbow Foil Winnie Pooh & Piglet CGC AUTH	rejected	0		no_grade	CGC	0	234	0
+2026 Disney Lorcana Attack of the Vine Enchanted Winnie the Pooh and Piglet Hunny Mages #234	matched	704725	Holofoil		BGS	10	234	0
+2026 Disney Lorcana Attack of the Vine Enchanted Winnie the Pooh and Piglet Hunny Mages #234	matched	704725	Holofoil		PSA	10	234	0
+2026 Disney Lorcana Attack Of The Vine Epic Rainbow Foil Mulan Created By Vine #224 CGC AUTH	rejected	0		no_grade	CGC	0	224	0
+2026 Disney Lorcana Attack of the Vine Iconic Belle and Beast Certain As the Sun #245	matched	702667	Holofoil		PSA	10	245	0
+2026 Disney Lorcana Attack of the Vine Iconic Lilo/Stitch #244	matched	702666	Holofoil		BGS	10	244	0
+2026 Disney Lorcana Attack of the Vine Iconic Lilo/Stitch #244	matched	702666	Holofoil		BGS	9.5	244	0
+2026 Disney Lorcana Attack of the Vine Iconic Lilo/Stitch #244	matched	702666	Holofoil		PSA	10	244	0
+2026 Disney Lorcana Attack Of The Vine Rainbow Foil Peter Pan & Tinker Bell Fast Friends CGC 9	matched	704724	Holofoil		CGC	9	233	0
+2026 Disney Lorcana Attack Of The Vine Rainbow Foil Peter Pan Created By The Vine #216 CGC AUTH	rejected	0		no_grade	CGC	0	216	0
+2026 Disney Lorcana Attack Of The Vine Rainbow Foil Winnie Pooh Hunny Archmage #212 CGC 10 GEM	matched	702665	Holofoil		CGC	10	212	0
+2026 Disney Lorcana Attack Of The Vine Rainbow Foil Winnie Pooh Hunny Archmage #212 CGC AUTH	rejected	0		no_grade	CGC	0	212	0
+2026 Disney Lorcana Attack Of The Vine Rainbow Foil Winnie Pooh Hunny Archmage CGC 10 PRISTINE	matched	702665	Holofoil		CGC	10	212	0
+2026 Disney Lorcana Attack Of The Vine! Belle & Beast #132 CGC 10 PRISTINE	matched	702661	Normal		CGC	10	132	0
+2026 Disney Lorcana Attack Of The Vine! Belle & Beast Certain As The Sun #245 BGS 10 PRISTINE	matched	702667	Holofoil		BGS	10	245	0
+2026 Disney Lorcana Attack Of The Vine! Enchanted Maleficent Diablo Evil Incarnate #235 BGS 9.5	matched	704726	Holofoil		BGS	9.5	235	0
+2026 Disney Lorcana Attack of the Vine! Enchanted Mike Wazowski Heroic Climber #226	matched	704717	Holofoil		PSA	10	226	0
+2026 Disney Lorcana Attack of the Vine! Enchanted Scar Created By the Vine #243	matched	704734	Holofoil		PSA	10	243	0
+2026 Disney Lorcana Attack Of The Vine! Enchanted Scar Created By The Vine #243 BGS 9.5 GEM	matched	704734	Holofoil		BGS	9.5	243	0
+2026 Disney Lorcana Attack Of The Vine! Enchanted Tod & Copper Best Of Friends #236 BGS 9 MINT	matched	704727	Holofoil		BGS	9	236	0
+2026 Disney Lorcana Attack Of The Vine! Iconic Lilo & Stitch Fun-Loving Friends #244 PSA 9 MINT	matched	702666	Holofoil		PSA	9	244	0
+2026 Disney Lorcana Attack Of The Vine! Legendary Woody & Buzz Lightyear Best Buddies #28 CGC 9	matched	702673	Normal		CGC	9	28	0
+2026 Disney Lorcana Attack Of The Vine! Pre-Release Buzz Lightyear Providing Cover #5 CGC 10	matched	705073	Holofoil		CGC	10	5	0
+2026 Disney Lorcana Attack Of The Vine! Rainbow Foil Dash Parr Dodgeball Dynamo #219 CGC 9 MINT	matched	704710	Holofoil		CGC	9	219	0
+2026 Disney Lorcana Attack Of The Vine! Rainbow Foil Lilo & Stitch #244 CGC 10 PRISTINE	matched	702666	Holofoil		CGC	10	244	0
+2026 Disney Lorcana Attack Of The Vine! Rainbow Foil Meilin Lee Losing Control #210 CGC 9 MINT	matched	704702	Holofoil		CGC	9	210	0
+2026 Disney Lorcana Attack Of The Vine! Rainbow Foil Mike Wazowski Heroic Climber #226 CGC 10	matched	704717	Holofoil		CGC	10	226	0
+2026 Disney Lorcana Attack Of The Vine! Rainbow Foil Sun Yee Red Panda Spirit #218 CGC 10 GEM	matched	704709	Holofoil		CGC	10	218	0
+2026 Disney Lorcana Attack Of Vine Enchanted Rainbow Foil Dash Violet Parr Super Siblings CGC 9	unmatched	0		no_card	CGC	9	241	0
+2026 Disney Lorcana Attack Of Vine Enchanted Rainbow Foil Meilin Lee Popular Red Panda CGC 9	matched	704731	Holofoil		CGC	9	240	0
+2026 Disney Lorcana Attack Of Vine Epic Rainbow Foil Peter Pan Created By Vine #216 CGC AUTH	rejected	0		no_grade	CGC	0	216	0
+2026 Disney Lorcana Attack Of Vine! Enchanted Rainbow Foil Meilin Lee Popular Red Panda CGC 9	matched	704731	Holofoil		CGC	9	240	0
+2026 Disney Lorcana Attack Of Vine! Rainbow Foil Mickey Mouse & Minnie #238 CGC 10 PRISTINE	unmatched	0		no_card	CGC	10	238	0
+2026 Disney Lorcana Attack Vine! Enchanted Mickey Minnie Mouse Adventuring Duo BGS 10 PRISTINE	unmatched	0		no_card	BGS	10	238	0
+2026 Disney Lorcana Championship Promo Set Championship Tinker Bell Snowflake Collector CGC 9	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Curator's Collection Heroines Edition Foil Elsa Trusted Sister #2 CGC 10	matched	702518	Holofoil		CGC	10	2	0
+2026 Disney Lorcana Curator's Collection Heroines Edition Foil Jasmine Royal Seafarer CGC 9.5	matched	702519	Holofoil		CGC	9.5	3	0
+2026 Disney Lorcana Enchanted Touch the Sky #240	rejected	0		no_set_overlap	PSA	9	240	0
+2026 Disney Lorcana Enchanted You'Ve Got A Friend In Me  #225 PSA 10 GEM MT	rejected	0		no_set_overlap	PSA	10	225	0
+2026 Disney Lorcana Japanese Ja P3-Promo Set Championship Top Prize Woody #54 PSA 10	rejected	0		language	PSA	10	54	2026
+2026 Disney Lorcana Japanese Ja P3-Promo Toy Friends Stamp Rally Buzz Lightyear #63 PSA 10	matched	714954	Holofoil		PSA	10	63	2026
+2026 Disney Lorcana Merida Formidable Archer Iconic #242 PSA 10 GEM MT	rejected	0		no_set_overlap	PSA	10	242	0
+2026 Disney Lorcana Promo Championship Participation Tinker Bell Snowflake Collector #33 CGC 10	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Championship Participation Tinker Bell Snowflake Collector #33 CGC 9	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Promo Championship Participation Tinker Bell Snowflake Collector CGC 6.5	matched	673334	Normal		CGC	6.5	33	0
+2026 Disney Lorcana Promo Championship Participation Tinker Bell Snowflake Collector CGC 8.5	matched	673334	Normal		CGC	8.5	33	0
+2026 Disney Lorcana Promo Championship Set Tinker Bell Snowflake Collector #33 CGC 10 GEM MINT	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Championship Set Tinker Bell Snowflake Collector #33 CGC 10 PRISTINE	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Championship Set Tinker Bell Snowflake Collector #33 CGC 9.5 MINT+	matched	673334	Normal		CGC	9.5	33	0
+2026 Disney Lorcana Promo Championship Tinker Bell Snowflake Collector #33 CGC 10 PRISTINE	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Championship Top 8 Tinker Bell Snowflake Collector #34 CGC 10 GEM	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Championship Top 8 Tinker Bell Snowflake Collector #34 CGC 9 MINT	matched	673333	Holofoil		CGC	9	34	0
+2026 Disney Lorcana Promo Championship Top 8 Tinker Bell Snowflake Collector CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Cold Foil Violet Parr Leading New Powers #55 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	55	0
+2026 Disney Lorcana Promo Collection Starter Set Foil Stitch Carefree Snowboarder #42 CGC 10	matched	683651	Holofoil		CGC	10	42	0
+2026 Disney Lorcana Promo Collection Starter Set Foil Stitch Carefree Snowboarder #42 CGC 9	matched	683651	Holofoil		CGC	9	42	0
+2026 Disney Lorcana Promo Collection Starter Set Stitch #42 BGS 10	matched	683651	Holofoil		BGS	10	42	2026
+2026 Disney Lorcana Promo Collection Starter Set Stitch #42 CGC 10 PRISTINE	matched	683651	Holofoil		CGC	10	42	0
+2026 Disney Lorcana Promo Collection Starter Set Stitch Carefree Snowboarder #42 CGC 8 NM-MT	matched	683651	Holofoil		CGC	8	42	0
+2026 Disney Lorcana Promo Collection Starter Set Stitch Carefree Snowboarder #42 CGC 8.5 NM-MT+	matched	683651	Holofoil		CGC	8.5	42	0
+2026 Disney Lorcana Promo Collection Starter Set Stitch Carefree Snowboarder #42 CGC 9 MINT	matched	683651	Holofoil		CGC	9	42	0
+2026 Disney Lorcana Promo EPCOT Festival Of The Arts Donald Duck Pie Slinger #2/DIS CGC 8 NM-MT	matched	668573	Holofoil		CGC	8	2	0
+2026 Disney Lorcana Promo EPCOT Festival Of The Arts Donald Duck Pie Slinger #2/DIS CGC 9 MINT	matched	668573	Holofoil		CGC	9	2	0
+2026 Disney Lorcana Promo EPCOT Festival Of The Arts Rapunzel Appreciative Artist #1/DIS CGC 8	matched	668574	Holofoil		CGC	8	1	0
+2026 Disney Lorcana Promo EPCOT Festival Of The Arts Rapunzel Appreciative Artist CGC AUTH	rejected	0		no_grade	CGC	0	1	0
+2026 Disney Lorcana Promo Gift Box Scrooge McDuck S.H.U.S.H. Agent #36 CGC 10 GEM MINT	matched	683650	Holofoil		CGC	10	36	0
+2026 Disney Lorcana Promo Gift Box Scrooge McDuck S.H.U.S.H. Agent #36 CGC 10 PRISTINE	matched	683650	Holofoil		CGC	10	36	0
+2026 Disney Lorcana Promo Gift Box Scrooge McDuck S.H.U.S.H. Agent #36 CGC 3.5 VG+	matched	683650	Holofoil		CGC	3.5	36	0
+2026 Disney Lorcana Promo Gift Box Scrooge McDuck S.H.U.S.H. Agent #36 CGC 8.5 NM-MT+	matched	683650	Holofoil		CGC	8.5	36	0
+2026 Disney Lorcana Promo Gift Box Scrooge McDuck S.H.U.S.H. Agent #36 CGC 9 MINT	matched	683650	Holofoil		CGC	9	36	0
+2026 Disney Lorcana Promo Set Championship Participation Tinker Bell Snowflake Collector CGC 10	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Set Championship Participation Woody Jungle Guide #53 CGC 10 GEM MINT	matched	692485	Normal		CGC	10	53	0
+2026 Disney Lorcana Promo Set Championship Participation Woody Jungle Guide #53 CGC 10 PRISTINE	matched	692485	Normal		CGC	10	53	0
+2026 Disney Lorcana Promo Set Championship Participation Woody Jungle Guide #53 CGC 7.5 NRMT+	matched	692485	Normal		CGC	7.5	53	0
+2026 Disney Lorcana Promo Set Championship Participation Woody Jungle Guide #53 CGC 8 NM-MT	matched	692485	Normal		CGC	8	53	0
+2026 Disney Lorcana Promo Set Championship Participation Woody Jungle Guide #53 CGC 9 MINT	matched	692485	Normal		CGC	9	53	0
+2026 Disney Lorcana Promo Set Championship Prize Tinker Bell Snowflake Collector #34 PSA 10 GEM	matched	673333	Holofoil		PSA	10	34	0
+2026 Disney Lorcana Promo Set Championship Prize Woody Jungle Guide #54 PSA 10 GEM MINT	matched	692486	Holofoil		PSA	10	54	0
+2026 Disney Lorcana Promo Set Championship Prize Woody Jungle Guide #54 PSA 8 NM-MT	matched	692486	Holofoil		PSA	8	54	0
+2026 Disney Lorcana Promo Set Championship Tinker Bell Snowflake Collector #33 CGC 10 PRISTINE	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Promo Set Championship Top 8 Tinker Bell #34 CGC 10 GEM MINT	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Set Championship Top 8 Tinker Bell #34 CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Set Championship Top 8 Tinker Bell #34 CGC 8.5 NM-MT+	matched	673333	Holofoil		CGC	8.5	34	0
+2026 Disney Lorcana Promo Set Championship Top 8 Tinker Bell Snowflake Collector #34 CGC 10 GEM	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Set Championship Top 8 Woody Jungle Guide #54 CGC 10 GEM MINT	matched	692486	Holofoil		CGC	10	54	0
+2026 Disney Lorcana Promo Set Championship Top 8 Woody Jungle Guide #54 CGC 10 PRISTINE	matched	692486	Holofoil		CGC	10	54	0
+2026 Disney Lorcana Promo Starter Set Foil Stitch Carefree Snowboarder #42 CGC 10 GEM MINT	matched	683651	Holofoil		CGC	10	42	0
+2026 Disney Lorcana Promo Top 8 Tinker Bell Snowflake Collector #34/P3 CGC 10 GEM MINT	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Top 8 Tinker Bell Snowflake Collector #34/P3 CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Promo Top 8 Tinker Bell Snowflake Collector #34/P3 CGC 9.5 MINT+	matched	673333	Holofoil		CGC	9.5	34	0
+2026 Disney Lorcana Promo Toy Story 5 Ticket Purchase Buzz Lightyear Space Ranger #57 CGC 10	matched	692489	Holofoil		CGC	10	57	0
+2026 Disney Lorcana Promo Toy Story 5 Ticket Purchase Buzz Lightyear Space Ranger #57 CGC 7	matched	692489	Holofoil		CGC	7	57	0
+2026 Disney Lorcana Promo Toy Story 5 Ticket Purchase Buzz Lightyear Space Ranger #57 CGC 9	matched	692489	Holofoil		CGC	9	57	0
+2026 Disney Lorcana Promo Toy Story 5 Ticket Purchase Buzz Lightyear Space Ranger #57/P3 CGC 9	matched	692489	Holofoil		CGC	9	57	0
+2026 Disney Lorcana Promo Wilds Unknown OP Kit Cold Foil Will O' The Wisp #51 CGC 10 PRISTINE	ambiguous	0		printing	CGC	10	51	0
+2026 Disney Lorcana Promo Wilds Unknown OP Kit Cold Foil Will O' The Wisp #51 CGC 9 MINT	ambiguous	0		printing	CGC	9	51	0
+2026 Disney Lorcana Promo Winterspell Championship Participation Prize Tinker Bell Snowflake Collector #33P3	matched	673334	Normal		CGC	10	33P3	0
+2026 Disney Lorcana Promo Winterspell Prerelease Foil Timon #32 CGC 9 MINT	matched	673342	Holofoil		CGC	9	32	0
+2026 Disney Lorcana Promo Winterspell Prerelease Foil Timon Snowball Swiper #32 CGC 9.5 MINT+	matched	673342	Holofoil		CGC	9.5	32	0
+2026 Disney Lorcana Tcg Wilds Unknown Buzz Lightyear - Jungle Ranger I #241 BGS 10 PRISTINE	ambiguous	0		unexplained_words	BGS	10	241	0
+2026 Disney Lorcana Tournament Promo Championship Set Tinker Bell #33 CGC 10 GEM MINT	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Tournament Promo Championship Set Tinker Bell #33 CGC 10 PRISTINE	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Tournament Promo Championship Set Tinker Bell #33 CGC 9 MINT	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Tournament Promo Championship Set Tinker Bell Snowflake Collector #33 CGC 9	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Tournament Promo Championship Top 8 Tinker Bell #34 CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Tournament Promo Lorcana Challenge Let It Go #10 CGC 10 PRISTINE	matched	672385	Normal		CGC	10	10	0
+2026 Disney Lorcana Tournament Promo Set Championship Tinker Bell Snowflake Collector #33 CGC 9	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Tournament Promo Set Championship Tinker Bell Snowflake Collector CGC 10	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Tournament Promo Set Championship Tinker Bell Snowflake Collector CGC 9	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Tournament Promo Set Championship Top 8 Tinker Bell #34 CGC 10 GEM MINT	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Tournament Promo Set Championship Top 8 Tinker Bell #34 CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Tournament Promo Set Championship Top 8 Woody #54 CGC 10 PRISTINE	matched	692486	Holofoil		CGC	10	54	0
+2026 Disney Lorcana Tournament Promo Set Championship Top 8 Woody Jungle Guide #54 CGC 9 MINT	matched	692486	Holofoil		CGC	9	54	0
+2026 Disney Lorcana Tournament Promo Set Championship Top 8 Woody Jungle Guide CGC 10 PRISTINE	matched	692486	Holofoil		CGC	10	54	0
+2026 Disney Lorcana Tournament Promo Set Championship Woody Jungle Guide #53 CGC 10 GEM MINT	matched	692485	Normal		CGC	10	53	0
+2026 Disney Lorcana Tournament Promo Set Championship Woody Jungle Guide #53 CGC 10 PRISTINE	matched	692485	Normal		CGC	10	53	0
+2026 Disney Lorcana Tournament Promo Set Championship Woody Jungle Guide #53 CGC 8.5 NM-MT+	matched	692485	Normal		CGC	8.5	53	0
+2026 Disney Lorcana Tournament Promo Set Championship Woody Jungle Guide #53 CGC 9 MINT	matched	692485	Normal		CGC	9	53	0
+2026 Disney Lorcana Tournament Promo Tinker Bell Snowflake Collector #33 CGC 10 PRISTINE	matched	673334	Normal		CGC	10	33	0
+2026 Disney Lorcana Tournament Promo Tinker Bell Snowflake Collector #33 CGC 8.5 NM-MT+	matched	673334	Normal		CGC	8.5	33	0
+2026 Disney Lorcana Tournament Promo Tinker Bell Snowflake Collector #33 CGC 9 MINT	matched	673334	Normal		CGC	9	33	0
+2026 Disney Lorcana Tournament Promo Top 8 Tinker Bell Snowflake Collector #34 CGC 10 PRISTINE	matched	673333	Holofoil		CGC	10	34	0
+2026 Disney Lorcana Tournament Promo Top 8 Tinker Bell Snowflake Collector #34/P3 CGC 9 MINT	matched	673333	Holofoil		CGC	9	34	0
+2026 Disney Lorcana Tournament Promos Championship Top 8 Woody Jungle Guide #54 CGC 10 GEM MINT	matched	692486	Holofoil		CGC	10	54	0
+2026 Disney Lorcana TWU Epic Rainbow Foil Lyle Tiberius Rourke Crystallized Commander CGC 9	rejected	0		no_set_overlap	CGC	9	214	0
+2026 Disney Lorcana Vine Enchanted Rainbow Carl Fredricksen Russell Intrepid Explorers CGC 10	matched	704728	Holofoil		CGC	10	237	0
+2026 Disney Lorcana Vine Enchanted Rainbow Carl Fredricksen Russell Intrepid Explorers CGC 9	matched	704728	Holofoil		CGC	9	237	0
+2026 Disney Lorcana Vine Enchanted Rainbow Foil Pocahontas & Meeko Adventurous Friends CGC 10	matched	704718	Holofoil		CGC	10	227	0
+2026 Disney Lorcana Wilds Unknown Buzz Lightyear Jungle Ranger #91 CGC 10 GEM MINT	matched	690208	Normal		CGC	10	91	0
+2026 Disney Lorcana Wilds Unknown Cold Foil Fauna Good-Natured Fairy #140 CGC 8 NM-MT	matched	692061	Cold Foil		CGC	8	140	0
+2026 Disney Lorcana Wilds Unknown Cold Foil Mickey Mouse Expedition Leader SR #26 CGC 8 NM-MT	matched	690520	Cold Foil		CGC	8	26	0
+2026 Disney Lorcana Wilds Unknown Cold Foil Woody Jungle Guide #15 CGC 9 MINT	matched	690203	Cold Foil		CGC	9	15	0
+2026 Disney Lorcana Wilds Unknown Cold Foil Woody Jungle Guide #15 CGC AUTH	rejected	0		no_grade	CGC	0	15	0
+2026 Disney Lorcana Wilds Unknown Dale #22 CGC AUTH	rejected	0		no_grade	CGC	0	22	0
+2026 Disney Lorcana Wilds Unknown Dale Ready For His Shot #22 CGC 10 GEM MINT	matched	692152	Normal		CGC	10	22	0
+2026 Disney Lorcana Wilds Unknown Enchanted Alien #229	matched	692220	Holofoil		PSA	10	229	0
+2026 Disney Lorcana Wilds Unknown Enchanted Dunbroch Family Tapestry #228	matched	692219	Holofoil		PSA	9	228	0
+2026 Disney Lorcana Wilds Unknown Enchanted Foil Mrs. Incredible Determined Rescuer CGC 8.5	matched	692229	Holofoil		CGC	8.5	239	0
+2026 Disney Lorcana Wilds Unknown Enchanted Frozone #226	matched	692090	Holofoil		PSA	9	226	0
+2026 Disney Lorcana Wilds Unknown Enchanted Jack Jack Parr #232	matched	692223	Holofoil		PSA	10	232	0
+2026 Disney Lorcana Wilds Unknown Enchanted Luisa Madrigal #227 CGC 10 GEM MINT	matched	692218	Holofoil		CGC	10	227	0
+2026 Disney Lorcana Wilds Unknown Enchanted Mr. Incredible #234	matched	692225	Holofoil		PSA	10	234	0
+2026 Disney Lorcana Wilds Unknown Enchanted Rainbow Foil Frozone Super Cool #226 CGC 8 NM-MT	matched	692090	Holofoil		CGC	8	226	0
+2026 Disney Lorcana Wilds Unknown Enchanted Rainbow Foil Luisa Madrigal #227 CGC 9 MINT	matched	692218	Holofoil		CGC	9	227	0
+2026 Disney Lorcana Wilds Unknown Enchanted Rainbow Foil Syndrome Out For Revenge #238 CGC 8.5	matched	692228	Holofoil		CGC	8.5	238	0
+2026 Disney Lorcana Wilds Unknown Enchanted Rainbow Foil What Else Can I Do? CGC 10 GEM MINT	matched	690556	Holofoil		CGC	10	237	0
+2026 Disney Lorcana Wilds Unknown Enchanted Rainbow Foil Zipper Big Helper #235 CGC 8 NM-MT	matched	692226	Holofoil		CGC	8	235	0
+2026 Disney Lorcana Wilds Unknown Enchanted Syndrome Out For Revenge #238 PSA 9 MINT	matched	692228	Holofoil		PSA	9	238	0
+2026 Disney Lorcana Wilds Unknown Enchanted You'Ve Got A Friend In Me #225	matched	690747	Holofoil		PSA	10	225	0
+2026 Disney Lorcana Wilds Unknown Enchanted You've Got A Friend In Me #225 PSA 10 GEM MINT	matched	690747	Holofoil		PSA	10	225	0
+2026 Disney Lorcana Wilds Unknown Enchanted Zipper Big Helper #235 PSA 10 GEM MINT	matched	692226	Holofoil		PSA	10	235	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Buzz Lightyear Space Ranger #211 CGC 8.5	matched	692208	Holofoil		CGC	8.5	211	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Buzz Lightyear Space Ranger #211 CGC 9 MINT	matched	692208	Holofoil		CGC	9	211	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Buzz Lightyear Space Ranger #211 CGC AUTH	rejected	0		no_grade	CGC	0	211	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Edna Mode Fashion Designer #209 CGC 10 GEM	matched	692206	Holofoil		CGC	10	209	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Woody Waiting For A Friends #205 CGC 5.5	ambiguous	0		unexplained_words	CGC	5.5	205	0
+2026 Disney Lorcana Wilds Unknown Epic Rainbow Foil Woody Waiting For A Friends #205 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	205	0
+2026 Disney Lorcana Wilds Unknown Epic Rex #206 BGS 9.5	matched	692204	Holofoil		BGS	9.5	206	2026
+2026 Disney Lorcana Wilds Unknown Iconic Buzz Lightyear Jungle Ranger #241	matched	690216	Holofoil		BGS	10	241	0
+2026 Disney Lorcana Wilds Unknown Iconic Buzz Lightyear Jungle Ranger #241	matched	690216	Holofoil		PSA	10	241	0
+2026 Disney Lorcana Wilds Unknown Iconic Buzz Lightyear Jungle Ranger #241	matched	690216	Holofoil		PSA	9	241	0
+2026 Disney Lorcana Wilds Unknown Iconic Merida #242	matched	690217	Holofoil		BGS	10	242	0
+2026 Disney Lorcana Wilds Unknown Iconic Merida #242	matched	690217	Holofoil		PSA	10	242	0
+2026 Disney Lorcana Wilds Unknown Iconic Merida Formidable Archer #242 PSA 10 GEM MT	matched	690217	Holofoil		PSA	10	242	0
+2026 Disney Lorcana Wilds Unknown Kida Crystal Scion #160 CGC 10 GEM MINT	matched	690381	Normal		CGC	10	160	0
+2026 Disney Lorcana Wilds Unknown Lore Star Foil Merida Formidable Archer #242 CGC 10 PRISTINE	matched	690217	Holofoil		CGC	10	242	0
+2026 Disney Lorcana Wilds Unknown Lore Star Foil Merida Formidable Archer #242 CGC 8.5 NM-MT+	matched	690217	Holofoil		CGC	8.5	242	0
+2026 Disney Lorcana Wilds Unknown Mr. Incredible Super Strong #127 CGC 10 GEM MINT	matched	690546	Normal		CGC	10	127	0
+2026 Disney Lorcana Wilds Unknown Mrs. Incredible Determined Rescuer #195 CGC 9 MINT	matched	690554	Normal		CGC	9	195	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Donald Duck Distracted Traveler #212 CGC 10 GEM	matched	692209	Holofoil		CGC	10	212	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Donald Duck Distracted Traveler #212 CGC 9 MINT	matched	692209	Holofoil		CGC	9	212	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Jack-Jack Parr #232 CGC 9 MINT	matched	692223	Holofoil		CGC	9	232	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Minnie Mouse Practical Traveler #219 CGC 10 GEM	matched	692214	Holofoil		CGC	10	219	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Minnie Mouse Practical Traveler #219 CGC 6.5	matched	692214	Holofoil		CGC	6.5	219	0
+2026 Disney Lorcana Wilds Unknown Rainbow Foil Mrs. Incredible #239 CGC 9 MINT	matched	692229	Holofoil		CGC	9	239	0
+2026 Disney Lorcana Wilds Unknown Snow White Merry As The Morning #37 CGC 9.5 MINT+	matched	692014	Normal		CGC	9.5	37	0
+2026 Disney Lorcana Winterspell Cold Foil Stitch Carefree Snowboarder #7 CGC 8.5 NM-MT+	matched	658221	Cold Foil		CGC	8.5	7	0
+2026 Disney Lorcana Winterspell Enchanted Anna Soothing Sister #227 PSA 7 NRMT	matched	677160	Holofoil		PSA	7	227	0
+2026 Disney Lorcana Winterspell Enchanted Elsa #233	matched	675515	Holofoil		PSA	10	233	0
+2026 Disney Lorcana Winterspell Enchanted Elsa #233 CGC 10 GEM MINT	matched	675515	Holofoil		CGC	10	233	0
+2026 Disney Lorcana Winterspell Enchanted Elsa Ice Artisan #233 PSA 10 GEM MINT	matched	675515	Holofoil		PSA	10	233	0
+2026 Disney Lorcana Winterspell Enchanted Lilo Rock Star #223 PSA 9 MINT	matched	677158	Holofoil		PSA	9	223	0
+2026 Disney Lorcana Winterspell Enchanted Mulan Resourceful Recruit #229 PSA 9 MINT	matched	677162	Holofoil		PSA	9	229	0
+2026 Disney Lorcana Winterspell Enchanted Negaduck Public Enemy Number One #232 PSA 9 MINT	matched	677164	Holofoil		PSA	9	232	0
+2026 Disney Lorcana Winterspell Enchanted Rainbow Foil Freeze The Vine #231 CGC 10 GEM MINT	matched	675395	Holofoil		CGC	10	231	0
+2026 Disney Lorcana Winterspell Enchanted Rainbow Foil Freeze The Vine #231 CGC AUTH	rejected	0		no_grade	CGC	0	231	0
+2026 Disney Lorcana Winterspell Enchanted Rainbow Foil Let's Get Dangerous #240 CGC 9 MINT	matched	677171	Holofoil		CGC	9	240	0
+2026 Disney Lorcana Winterspell Enchanted Tamatoa Seeker Of Shine #237 PSA 9 MINT	matched	677168	Holofoil		PSA	9	237	0
+2026 Disney Lorcana Winterspell Epic Holofoil Aladdin On The Edge Of Adventure #211 CGC AUTH	rejected	0		no_grade	CGC	0	211	0
+2026 Disney Lorcana Winterspell Epic Rainbow Foil Aladdin On The Edge Of Adventure #211 CGC 9	matched	677146	Holofoil		CGC	9	211	0
+2026 Disney Lorcana Winterspell Foil Grandmother Willow Ancient Advisor #206 CGC 10 GEM MINT	matched	677143	Holofoil		CGC	10	206	0
+2026 Disney Lorcana Winterspell Foil Grandmother Willow Ancient Advisor #206 CGC 9 MINT	matched	677143	Holofoil		CGC	9	206	0
+2026 Disney Lorcana Winterspell Foil Grandmother Willow Ancient Advisor #206 CGC 9.5 MINT+	matched	677143	Holofoil		CGC	9.5	206	0
+2026 Disney Lorcana Winterspell Foil Grandmother Willow Ancient Advisor #206 CGC AUTH	rejected	0		no_grade	CGC	0	206	0
+2026 Disney Lorcana Winterspell Foil Winnie The Pooh Hungry Bear #217 CGC 10 GEM MINT	matched	677152	Holofoil		CGC	10	217	0
+2026 Disney Lorcana Winterspell Holofoil Aladdin On The Edge Of Adventure #211 CGC 9.5 MINT+	matched	677146	Holofoil		CGC	9.5	211	0
+2026 Disney Lorcana Winterspell Holofoil Anna Little Sister #209 CGC AUTH	rejected	0		no_grade	CGC	0	209	0
+2026 Disney Lorcana Winterspell Holofoil Mickey Mouse Bob Cratchit #219 CGC 9 MINT	matched	677154	Holofoil		CGC	9	219	0
+2026 Disney Lorcana Winterspell Holofoil Mushu #212 CGC 10 GEM MINT	matched	677147	Holofoil		CGC	10	212	0
+2026 Disney Lorcana Winterspell Holofoil Stitch #207 CGC 10 GEM MINT	matched	675380	Holofoil		CGC	10	207	0
+2026 Disney Lorcana Winterspell Holofoil Stitch Carefree Snowboarder #207 CGC 10 GEM MINT	matched	675380	Holofoil		CGC	10	207	0
+2026 Disney Lorcana Winterspell Holofoil Stitch Carefree Snowboarder #207 CGC AUTH	rejected	0		no_grade	CGC	0	207	0
+2026 Disney Lorcana Winterspell Legendary Angel Experiment 624 #191 CGC 9 MINT	matched	673311	Normal		CGC	9	191	0
+2026 Disney Lorcana Winterspell Legendary Cold Foil Angel Experiment 624 #191 CGC AUTH	rejected	0		no_grade	CGC	0	191	0
+2026 Disney Lorcana Winterspell Legendary Cold Foil Moana Curious Explorer #155 CGC 10 GEM MINT	matched	673299	Cold Foil		CGC	10	155	0
+2026 Disney Lorcana Winterspell Legendary Cold Foil Moana Curious Explorer #155 CGC AUTH	rejected	0		no_grade	CGC	0	155	0
+2026 Disney Lorcana Winterspell Legendary Moana Curious Explorer #155 CGC AUTH	rejected	0		no_grade	CGC	0	155	0
+2026 Disney Lorcana Winterspell Let's Get Dangerous #240 BGS 10 PRISTINE	matched	677171	Holofoil		BGS	10	240	0
+2026 Disney Lorcana Winterspell Lore Star Iconic Moana #242	matched	673300	Holofoil		PSA	10	242	0
+2026 Disney Lorcana Winterspell Peacekeeper Iconic Pocahontas #241	matched	673298	Holofoil		CGC	10	241	0
+2026 Disney Lorcana Winterspell Rainbow Foil Anna #227 CGC 10 GEM MINT	matched	677160	Holofoil		CGC	10	227	0
+2026 Disney Lorcana Winterspell Rainbow Foil Lilo #223 CGC 10 PRISTINE	matched	677158	Holofoil		CGC	10	223	0
+2026 Disney Lorcana Winterspell Rainbow Foil Raging Storm #225 CGC 10 PRISTINE	matched	677159	Holofoil		CGC	10	225	0
+2026 Disney Lorcana Winterspell Rainbow Foil The Cold Never Bothered Me #234 CGC 10 PRISTINE	matched	677165	Holofoil		CGC	10	234	0
+2026 Disney Lorcana Winterspell Rainbow HoloFoil Winnie The Pooh Hungry Bear #217 CGC 10 GEM	matched	677152	Holofoil		CGC	10	217	0
+2026 Disney Lorcana Winterspell Reformed Ebenezer Scrooge Mcduck #235	matched	677166	Holofoil		PSA	10	235	0
+Disney Lorcana Filler Card Minor Miscut Error Yellow QR Code "Discard" CGC AUTH	rejected	0		non_set_product	CGC	0		0
+Disney Lorcana French Promo League Cold Foil Mickey Mouse Leader Of The Band #34 CGC 7.5 NRMT+	rejected	0		language	CGC	7.5		0
+Disney Lorcana French Promo League Cold Foil Mickey Mouse Leader Of The Band #34 CGC 8 NM-MT	rejected	0		language	CGC	8		0
+Disney Lorcana Rainbow Foil Solid Black "Discard" Filler Card CGC 9.5 MINT+	rejected	0		non_set_product	CGC	9.5		0

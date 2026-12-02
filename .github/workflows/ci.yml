@@ -283,7 +283,7 @@ jobs:
         env:
           LORCANA_PATH: "${{ github.workspace }}/${{ needs.cache-lorcana.outputs.filepath }}"
         run: |
-          go test ./matcher/lorcana/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/lorcana/... ./slabtitle/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./games401/... ./internal/vocabulary/... -v
 
   test-riftbound:
     needs: cache-riftbound

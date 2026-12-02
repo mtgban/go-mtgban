@@ -117,6 +117,25 @@ const (
 	// house's only for a CGC 10 the title calls 9.5, refusing any other
 	// disagreement.
 	RiftboundVersion = "riftbound-6"
+	// LorcanaVersion: lorcana-1 is the first Disney Lorcana matcher;
+	// lorcana-2 keeps a placing off a participation copy, names a copy by
+	// its own tag, reads silence as plain only under CGC and PSA, a twin's
+	// finish, a language by its label or prefix, distributions by product,
+	// and the D23 print run and extended art; lorcana-3 reads a starred
+	// number as the twin, refuses a placing beside the participation
+	// printing, takes 1/C1 Dragon Fire as a participation copy and reads a
+	// grading label's language prefix as the language; lorcana-4 takes
+	// "Prize" without "Participation" for no participation copy and no
+	// promotion sold in no foil; lorcana-5 takes the title's grade over a
+	// house grade that differs; lorcana-6 reads no population count as the grade
+	// and takes the title's grade over the house's only for a CGC 10 the title
+	// calls 9.5, refusing any other disagreement; lorcana-7 refuses a promotion title that names no version of
+	// a card when another version of that name carries the same number and fits the
+	// title's years (ambiguous, several_cards, where it used to match the one
+	// copy the catalog sells as a plain promotion), and gives a title that
+	// names a promotion set of its own (D23) beside "Promo" to that set alone,
+	// so no longer offers it the plain promotion set's card.
+	LorcanaVersion = "lorcana-7"
 )
 
 // Matcher matches one game's titles.
@@ -147,6 +166,9 @@ var gameMatchers = map[matcher.Game]gameMatcher{
 	}},
 	matcher.GameRiftbound: {RiftboundVersion, func(b *matcher.Backend) (Matcher, error) {
 		return NewRiftbound(b)
+	}},
+	matcher.GameLorcana: {LorcanaVersion, func(b *matcher.Backend) (Matcher, error) {
+		return NewLorcana(b)
 	}},
 }
 
