@@ -15,6 +15,7 @@ var matcherVersions = map[matcher.Game]string{
 	matcher.GameOnePiece: "onepiece-8",
 	matcher.GameYuGiOh:   "yugioh-6",
 	matcher.GameMagic:    "magic-6",
+	matcher.GameGundam:   "gundam-6",
 }
 
 // gameWithoutMatcher is a game no title matcher is built for.

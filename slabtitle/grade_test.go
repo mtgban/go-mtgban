@@ -115,3 +115,22 @@ func TestPopSeriesAndPopplioAreNotPopulationWordings(t *testing.T) {
 		t.Errorf("got %s %s product %d grade %v, want matched 97809 grade 9", m.Status, m.Reason, m.ProductID, m.Grade)
 	}
 }
+
+// A row refused for a grade that differs carries no grader, grade or label,
+// in any game.
+func TestAGradeDisagreementRefusalStoresNoSlab(t *testing.T) {
+	g := row("2025 Gundam Card Game Newtype Rising LR+ Gundam Deathscythe #GD01-025 CGC 9 MINT")
+	g.Grader, g.Grade = "CGC", 10
+	pk := row("1999 Pokemon Base Set Holo Clefairy #5 PSA 9 MINT")
+	pk.Grader, pk.Grade = "PSA", 10
+	for name, got := range map[string]Verdict{"gundam": gundam(t).Match(g), "pokemon": pokemon(t).Match(pk)} {
+		if got.Status != Rejected || got.Reason != ReasonGradeMismatch || got.Grader != "" || got.Grade != 0 || got.GradeLabel != "" {
+			t.Errorf("%s: got %s %s grader %q grade %v label %q, want rejected grade_mismatch with no slab",
+				name, got.Status, got.Reason, got.Grader, got.Grade, got.GradeLabel)
+		}
+	}
+	verdict, refusal := readSlab(Row{Grader: "PSA", Grade: 10}, Parse("2023 Pokemon Mew #1 PSA 9 MINT"))
+	if refusal != ReasonGradeMismatch || verdict.Grader != "" || verdict.Grade != 0 || verdict.GradeLabel != "" {
+		t.Errorf("readSlab handed back %+v with %q, want empty and grade_mismatch", verdict, refusal)
+	}
+}

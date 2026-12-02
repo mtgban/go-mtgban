@@ -1,0 +1,34 @@
+{
+  "phrases": [
+    "factory sealed",
+    "sealed",
+    "unopened",
+    "booster box",
+    "booster boxes",
+    "booster case",
+    "display box",
+    "lot of",
+    "complete set",
+    "arsenal base",
+    "wafer",
+    "wafers",
+    "wafer cards",
+    "niformation",
+    "gundam war",
+    "nex a",
+    "try age",
+    "itajaga",
+    "carddass",
+    "cardass",
+    "battle spirits",
+    "card builder",
+    "pair",
+    "two cards"
+  ],
+  "patterns": [
+    "\\(\\s*\\d+\\s*(?:different|packs?|cards?|boxes|examples)\\s*\\)"
+  ],
+  "not_card_numbers_after": [
+    "pop"
+  ]
+}

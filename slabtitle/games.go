@@ -84,6 +84,21 @@ const (
 	// count as the grade and takes the title's grade over the house's only for a
 	// CGC 10 the title calls 9.5, refusing any other disagreement.
 	MagicVersion = "magic-6"
+	// GundamVersion: gundam-1 is the first Gundam Card Game matcher;
+	// gundam-2 reads a plain rarity word as saying no more than silence,
+	// placement words only of the product's label, a language in any
+	// script, part of a card's name on a full number, and the subject of a
+	// generic resource's art; gundam-3 defers part of a name to a card whose
+	// whole name the title spells, wants a distinctive word of it, reads a
+	// subject only as a unit's or pilot's name, the game's phrase anywhere,
+	// and "Winner" of a number's sole Newtype Challenge Legend Rare;
+	// gundam-4 reads a subject only as a whole unit's or pilot's name that
+	// is not colour, finish or form words alone, and as the number's own
+	// where the houses' titles settle it; gundam-5 takes the title's grade
+	// over a house grade that differs; gundam-6 reads no population count as the
+	// grade and takes the title's grade over the house's only for a CGC 10 the
+	// title calls 9.5, refusing any other disagreement.
+	GundamVersion = "gundam-6"
 )
 
 // Matcher matches one game's titles.
@@ -109,6 +124,9 @@ var gameMatchers = map[matcher.Game]gameMatcher{
 		return NewYuGiOh(b)
 	}},
 	matcher.GameMagic: {MagicVersion, func(b *matcher.Backend) (Matcher, error) { return NewMagic(b) }},
+	matcher.GameGundam: {GundamVersion, func(b *matcher.Backend) (Matcher, error) {
+		return NewGundam(b)
+	}},
 }
 
 // Games answers the games with a title matcher, sorted.
