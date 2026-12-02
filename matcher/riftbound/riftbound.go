@@ -11,9 +11,12 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"runtime"
 	"slices"
 	"strings"
+	"sync"
 	"time"
+	"weak"
 
 	"github.com/mtgban/go-mtgban/matcher"
 )
@@ -98,6 +101,11 @@ type GalleryCard struct {
 	ID   string `json:"id"`
 	Name string `json:"name"`
 
+	// Subtitle is a champion unit's epithet, which the gallery prints under
+	// the name rather than in it ("Jinx" is "Rebel" at Origins #202). The
+	// loader keeps it aside (Subtitle), never in the card's name.
+	Subtitle string `json:"subtitle,omitempty"`
+
 	// SetCode, Number, Image and ExternalLinks are the gallery's set,
 	// publicCode, cardImage and the builder's TCGplayer id, under the names
 	// every other datastore uses; the builder publishes both spellings.
@@ -147,6 +155,38 @@ type GalleryCard struct {
 	// "metal" and "best of"), so sibling promos share one clean name and
 	// are told apart by number or by the storefront's own wording.
 	PromoTypes []string `json:"promoTypes,omitempty"`
+}
+
+// subtitles holds, for each live backend Load built, the gallery subtitle
+// of every printing by its uuid. matcher.Card has no field for it, and the
+// title matcher (slabtitle) is the one reader: it accepts a champion's
+// epithet only when it is the card's own. It is keyed by a weak pointer, so
+// it keeps no backend alive, and an entry is deleted once its backend is
+// collected (keepSubtitles): a process that reloads its datastore holds the
+// subtitles of the backends it still uses only.
+var subtitles sync.Map
+
+// keepSubtitles files a backend's subtitles and arranges for them to go
+// when the backend does.
+func keepSubtitles(b *matcher.Backend, subtitled map[string]string) {
+	key := weak.Make(b)
+	subtitles.Store(key, subtitled)
+	runtime.AddCleanup(b, forgetSubtitles, key)
+}
+
+// forgetSubtitles deletes a collected backend's subtitles.
+func forgetSubtitles(key weak.Pointer[matcher.Backend]) {
+	subtitles.Delete(key)
+}
+
+// Subtitle answers the gallery subtitle of a card of a backend Load built,
+// "" for a card the gallery prints none for.
+func Subtitle(b *matcher.Backend, card *matcher.Card) string {
+	held, found := subtitles.Load(weak.Make(b))
+	if !found {
+		return ""
+	}
+	return held.(map[string]string)[card.UUID]
 }
 
 // Load reads an official card-gallery payload from r and returns a Backend
@@ -265,6 +305,7 @@ func (gallery *GalleryBlade) newBackend(properties map[string][]string) *matcher
 	}
 
 	b := matcher.NewBackend(matcher.IDSpaceTCGplayer)
+	subtitled := map[string]string{}
 
 	// Load all sets first
 	for _, set := range gallery.Sets.Items {
@@ -384,6 +425,9 @@ func (gallery *GalleryBlade) newBackend(properties map[string][]string) *matcher
 			PlainNumber: Rules{}.PlainNumber(number),
 		}
 		convertedCard.FoilUUIDs = foilUUIDs
+		if card.Subtitle != "" {
+			subtitled[uuid] = card.Subtitle
+		}
 
 		if card.ExternalLinks.TcgPlayerID != 0 {
 			pid := fmt.Sprint(card.ExternalLinks.TcgPlayerID)
@@ -425,6 +469,7 @@ func (gallery *GalleryBlade) newBackend(properties map[string][]string) *matcher
 		b.AddSealed(product.ID, product.Name, product.SetCode, product.Image, matcher.SealedIdentifiers(product.Identifiers, product.ExternalLinks.TcgPlayerID))
 	}
 	b.Complete(Rules{})
+	keepSubtitles(b, subtitled)
 
 	return b
 }
