@@ -70,3 +70,48 @@ func TestReadSlabResolvesOnlyTheEvidencedDisagreement(t *testing.T) {
 		}
 	}
 }
+
+// Through a matcher: a population count is not a grade, so the house's is
+// used with no mismatch; another disagreement is refused with no grade.
+func TestPokemonReadsThePopulationNotAsAGradeAndRefusesOtherDisagreements(t *testing.T) {
+	p := pokemon(t)
+	r := row("1999 Pokemon Base Set Holo Clefairy #5 PSA Pop 3")
+	r.Grader, r.Grade = "PSA", 10
+	got := p.Match(r)
+	if got.Status != Matched || got.Grade != 10 || got.Reason != "" {
+		t.Errorf("Pop 3: got %s %s grade %v, want matched grade 10, no reason", got.Status, got.Reason, got.Grade)
+	}
+	r = row("1999 Pokemon Base Set Holo Clefairy #5 PSA 9 MINT")
+	r.Grader, r.Grade = "PSA", 10
+	got = p.Match(r)
+	if got.Status != Rejected || got.Reason != ReasonGradeMismatch || got.Grade != 0 || got.ProductID != 0 {
+		t.Errorf("PSA 10 vs 9: got %s %s grade %v product %d, want rejected grade_mismatch, no grade", got.Status, got.Reason, got.Grade, got.ProductID)
+	}
+}
+
+// "Pop Series" is a real set family and "Popplio" a card: neither is a
+// population wording, in the parser or the tail gate, and a set named for it
+// still matches.
+func TestPopSeriesAndPopplioAreNotPopulationWordings(t *testing.T) {
+	got := Parse("2006 Pokemon POP Series 3 Holo Ho-Oh Ex #17 PSA 9")
+	if got.Score != 9 || got.Body != "POP Series 3 Holo Ho-Oh Ex #17" {
+		t.Errorf("Parse: score %v body %q, want 9 and the whole set and card", got.Score, got.Body)
+	}
+	words, err := readGradeWords()
+	if err != nil {
+		t.Fatal(err)
+	}
+	// In a tail, only a count after the word is a population.
+	if got := words.tailWords("9 Pop Series Popplio", 9); got != "pop series popplio" {
+		t.Errorf("tailWords kept %q, want the words that are no count", got)
+	}
+	if got := words.tailWords("9 Population 3", 9); got != "" {
+		t.Errorf("tailWords kept %q of a population count", got)
+	}
+	r := row("2006 Pokemon POP Series 3 Holo Ho-Oh Ex #17 PSA 9")
+	r.Grader, r.Grade = "PSA", 9
+	m := pokemon(t).Match(r)
+	if m.Status != Matched || m.ProductID != 97809 || m.Grade != 9 || m.Reason != "" {
+		t.Errorf("got %s %s product %d grade %v, want matched 97809 grade 9", m.Status, m.Reason, m.ProductID, m.Grade)
+	}
+}

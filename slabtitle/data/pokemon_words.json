@@ -1,0 +1,488 @@
+{
+  "optional_set_phrases": [
+    "trainer gallery",
+    "galarian gallery",
+    "shiny vault"
+  ],
+  "era_phrases": [
+    "sword and shield",
+    "swsh",
+    "scarlet and violet",
+    "sv",
+    "sun and moon",
+    "sm",
+    "xy",
+    "black and white",
+    "bw",
+    "diamond and pearl",
+    "dp",
+    "heartgold and soulsilver",
+    "hgss",
+    "platinum",
+    "mega evolution",
+    "mega",
+    "ex",
+    "neo",
+    "e card"
+  ],
+  "era_sets": {
+    "heartgold and soulsilver": "heartgold soulsilver",
+    "xy": "xy base set",
+    "sword and shield": "sword and shield base set"
+  },
+  "harmless_words": [
+    "holo",
+    "holofoil",
+    "foil",
+    "reverse",
+    "1st",
+    "first",
+    "edition",
+    "shadowless",
+    "unlimited",
+    "full art",
+    "alt art",
+    "alternate art",
+    "gold rare",
+    "rainbow rare",
+    "secret rare",
+    "shiny rare",
+    "ultra rare",
+    "hyper rare",
+    "illustration rare",
+    "special illustration rare",
+    "double rare",
+    "ir",
+    "sir",
+    "sar",
+    "ar",
+    "chr",
+    "csr",
+    "sec",
+    "ur",
+    "hr",
+    "rr",
+    "rare",
+    "secret",
+    "promo",
+    "vault",
+    "shiny",
+    "trainer gallery",
+    "galarian gallery",
+    "radiant",
+    "amazing rare",
+    "mhr",
+    "ma",
+    "bwr",
+    "crystal",
+    "prime",
+    "rgb",
+    "mega attack rare",
+    "tcg",
+    "tag team",
+    "pokemon"
+  ],
+  "variants": {
+    "pokeballpattern": [
+      "poke ball",
+      "pokeball"
+    ],
+    "masterballpattern": [
+      "master ball",
+      "masterball"
+    ],
+    "friendball": [
+      "friend ball"
+    ],
+    "energysymbolpattern": [
+      "energy symbol",
+      "energy pattern"
+    ],
+    "metalcard": [
+      "metal"
+    ],
+    "pokemonday": [
+      "pokemon day",
+      "pokemon day collection"
+    ],
+    "exdecktin": [
+      "ex deck tin",
+      "deck tin"
+    ],
+    "targetpromo": [
+      "target",
+      "target promo"
+    ],
+    "tinselholo": [
+      "tinsel holo",
+      "tinsel"
+    ],
+    "pokemoncenterny": [
+      "pokemon center ny",
+      "pokemon center new york",
+      "center new york",
+      "ny pokemon center",
+      "new york center",
+      "ny opening",
+      "ny center opening",
+      "center ny opening",
+      "new york"
+    ],
+    "originsgamefair": [
+      "origins game fair"
+    ],
+    "toysrus": [
+      "toys r us"
+    ],
+    "cosmosholo": [
+      "cosmos holo"
+    ],
+    "crackediceholo": [
+      "cracked ice holo"
+    ],
+    "pokemoncenterexclusive": [
+      "pokemon center exclusive",
+      "pokemon center etb",
+      "center etb"
+    ],
+    "winner": [
+      "winner",
+      "winners"
+    ],
+    "organizedplay": []
+  },
+  "variant_hints": {
+    "pokemoncenterexclusive": [
+      "center",
+      "centre",
+      "pc",
+      "pokemon center",
+      "pokemoncenter"
+    ],
+    "cosmosholo": [
+      "cosmos",
+      "cosmo"
+    ],
+    "crackediceholo": [
+      "cracked ice",
+      "cracked"
+    ]
+  },
+  "patterns": [
+    "pokeballpattern",
+    "masterballpattern",
+    "friendball",
+    "energysymbolpattern"
+  ],
+  "black_star_promo_sets": {
+    "wotc promo": [],
+    "nintendo promos": [
+      "ex"
+    ]
+  },
+  "traits": {
+    "deltaspecies": [
+      "delta species"
+    ],
+    "exseriescollectorstin": [
+      "ex series collectors tin",
+      "series collectors tin"
+    ],
+    "teamplasma": [
+      "team plasma"
+    ]
+  },
+  "era_promo_sets": {
+    "scarlet and violet promo cards": [
+      "scarlet and violet",
+      "sv"
+    ],
+    "mega evolution promo": [
+      "mega evolution",
+      "mega"
+    ]
+  },
+  "era_promo_expansion_codes": {
+    "scarlet and violet promo cards": [
+      "SV"
+    ],
+    "mega evolution promo": [
+      "ME"
+    ]
+  },
+  "promo_boxes": [
+    "elite trainer box",
+    "premium figure collection",
+    "premium poster collection",
+    "first partner illustration collection series 1",
+    "first partner illustration collection",
+    "etb",
+    "ultra premium collection",
+    "premium collection",
+    "figure collection",
+    "poster collection",
+    "illustration collection",
+    "tech sticker collection",
+    "blister"
+  ],
+  "promo_packaging": [
+    "tin",
+    "tins",
+    "collectors tin",
+    "collectors tins",
+    "collector tin",
+    "collector tins",
+    "window tin",
+    "box",
+    "collection",
+    "coll",
+    "blister",
+    "blisters",
+    "1 pack blister",
+    "1 pack",
+    "single pack blister",
+    "single pack blisters",
+    "single pack",
+    "3 pack blister",
+    "3 pack",
+    "three pack blister",
+    "three pack blisters",
+    "three pack",
+    "blister pack",
+    "mega battle deck",
+    "battle deck",
+    "collector chest",
+    "collection chest",
+    "pin collection",
+    "pin",
+    "premium",
+    "super premium",
+    "super premium collection",
+    "special illustration collection",
+    "special illustration",
+    "special",
+    "powers",
+    "power",
+    "premium tournament collection",
+    "premium tournament",
+    "triple blisters pack",
+    "three blister packs",
+    "mega powers",
+    "2 pack",
+    "illustration",
+    "chest",
+    "special collection",
+    "figure",
+    "poster",
+    "battle box",
+    "ultra premium",
+    "upc",
+    "deck holder"
+  ],
+  "promo_box_names": [
+    "battle heart",
+    "red and blue",
+    "mythical",
+    "sylveon",
+    "azure legends",
+    "moonlit",
+    "mega moonlit",
+    "first partner illustration",
+    "triple power",
+    "team plasma",
+    "tag team",
+    "tag team powers",
+    "powers",
+    "mega powers",
+    "sidekick",
+    "pikachu sidekick",
+    "go",
+    "power partnership",
+    "powers beyond",
+    "evolution celebration",
+    "hidden potential",
+    "v heroes",
+    "v strikers",
+    "legends of galar",
+    "paldea partners",
+    "mysterious powers",
+    "legendary",
+    "spring",
+    "fall",
+    "holiday",
+    "ex",
+    "nintendo",
+    "vstar",
+    "vmax",
+    "v",
+    "gx",
+    "grand adventure",
+    "shiny mega gyarados",
+    "pale moon",
+    "legends of justice",
+    "151",
+    "mythical pokemon",
+    "mega charizard x ex",
+    "charizard x ex",
+    "charizard x",
+    "adventure",
+    "power",
+    "legends",
+    "unova",
+    "first partner",
+    "volcanion mythical",
+    "pale moon gx",
+    "fall 19",
+    "mega gengar ex",
+    "gengar ex",
+    "diancie ex",
+    "steven rival",
+    "rival",
+    "trainer xy",
+    "champions path"
+  ],
+  "promo_descriptions": [
+    "cosmos holo",
+    "game"
+  ],
+  "promo_set_wordings": {
+    "wotc promo": [
+      "movie",
+      "the movie",
+      "the first movie",
+      "mewtwo strikes back",
+      "mewtwo strikes back movie",
+      "movie mewtwo strikes back",
+      "strikes back",
+      "the movie 2000",
+      "3 the movie",
+      "spell of the unown",
+      "the power of one",
+      "game boy",
+      "nintendo power",
+      "nintendo power magazine",
+      "august nintendo power magazine",
+      "nintendo magazine",
+      "league",
+      "pokemon league",
+      "league season 1",
+      "league season 2",
+      "league season 3",
+      "league season 4",
+      "league season 5",
+      "league season 6",
+      "tcg guide",
+      "pokemon center ny",
+      "pokemon center new york",
+      "center new york",
+      "ny pokemon center",
+      "ny pokemon center opening",
+      "new york center",
+      "ny opening",
+      "ny center opening",
+      "center ny opening",
+      "new york"
+    ],
+    "nintendo promos": [
+      "nintendo",
+      "retail exclusive",
+      "value pack",
+      "nintendo power",
+      "dvd release"
+    ],
+    "kids wb promos": [
+      "5250"
+    ],
+    "scarlet and violet promo cards": [
+      "van gogh",
+      "x van gogh",
+      "illustration contest 24",
+      "illustration contest 24 winner",
+      "unova"
+    ],
+    "mega evolution promo": [
+      "first partner illustration s1",
+      "first partner illustration series 1",
+      "first partner illustration collection s1",
+      "first partner illustration collection series 1",
+      "first partner illustration coll s1",
+      "first partner illustration coll series 1",
+      "first partner illustration s2",
+      "first partner illustration series 2",
+      "first partner illustration collection s2",
+      "first partner illustration collection series 2",
+      "first partner illustration coll s2",
+      "first partner illustration coll series 2",
+      "first partner illustration s3",
+      "first partner illustration series 3",
+      "first partner illustration collection s3",
+      "first partner illustration collection series 3",
+      "first partner illustration coll s3",
+      "first partner illustration coll series 3"
+    ],
+    "diamond and pearl promos": [
+      "blister exclusive"
+    ]
+  },
+  "grader_words_in_names": [
+    "tag team"
+  ],
+  "kit_half_deck": "half deck",
+  "kit_name": "trainer kit",
+  "ex_era": {
+    "from": 2003,
+    "to": 2007
+  },
+  "reprint_rarities": [
+    "Classic Collection"
+  ],
+  "label_openings": {
+    "game": "base set",
+    "go": "pokemon go",
+    "mew": "scarlet and violet 151"
+  },
+  "not_the_plain_card": [
+    "auto",
+    "autograph",
+    "autographed",
+    "signed",
+    "error",
+    "misprint",
+    "miscut",
+    "holiday calendar",
+    "mini tin",
+    "crosshatch",
+    "gray stamp",
+    "staff",
+    "prerelease",
+    "pre release",
+    "stamped",
+    "red cheeks",
+    "yellow cheeks",
+    "stamp",
+    "double holo",
+    "eu print",
+    "test print",
+    "test prints",
+    "corrected symbol",
+    "for position only",
+    "inverted back",
+    "faded",
+    "1st place",
+    "2nd place",
+    "3rd place",
+    "4th place",
+    "top prize",
+    "city championships",
+    "state championships",
+    "state champions",
+    "regional championships"
+  ],
+  "name_suffixes": [
+    "ex",
+    "v",
+    "gx",
+    "vmax",
+    "vstar"
+  ]
+}

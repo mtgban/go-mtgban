@@ -1,0 +1,30 @@
+{
+  "phrases": [
+    "factory sealed",
+    "sealed",
+    "unopened",
+    "opened",
+    "booster box",
+    "booster boxes",
+    "booster case",
+    "booster pack",
+    "display box",
+    "display pack",
+    "possible",
+    "lot of",
+    "complete set",
+    "set of",
+    "uncut sheet",
+    "pokemon",
+    "magic the gathering",
+    "pair",
+    "two cards"
+  ],
+  "patterns": [
+    "\\(\\s*\\d+\\s*(?:different|sealed|packs?|cards?|boxes|tins|examples)?\\s*\\)",
+    "\\bcollection \\(\\d+"
+  ],
+  "not_card_numbers_after": [
+    "pop"
+  ]
+}

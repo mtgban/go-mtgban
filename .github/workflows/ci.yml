@@ -423,7 +423,7 @@ jobs:
         env:
           ONEPIECE_PATH: "${{ github.workspace }}/${{ needs.cache-onepiece.outputs.filepath }}"
         run: |
-          go test ./matcher/onepiece/... ./vegassingles/... ./coolstuffinc/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/onepiece/... ./slabtitle/... ./vegassingles/... ./coolstuffinc/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   test-yugioh:
     needs: cache-yugioh
@@ -458,7 +458,7 @@ jobs:
         env:
           YUGIOH_PATH: "${{ github.workspace }}/${{ needs.cache-yugioh.outputs.filepath }}"
         run: |
-          go test ./matcher/yugioh/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/yugioh/... ./slabtitle/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   test-fleshandblood:
     needs: cache-fleshandblood
@@ -528,7 +528,7 @@ jobs:
         env:
           POKEMON_PATH: "${{ github.workspace }}/${{ needs.cache-pokemon.outputs.filepath }}"
         run: |
-          go test ./matcher/pokemon/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/pokemon/... ./slabtitle/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
 
   # The one check master's branch protection requires, kept as a name rather
   # than as work: it fans the per-game jobs back into a single verdict. It has

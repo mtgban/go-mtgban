@@ -1,0 +1,668 @@
+{
+  "optional_set_phrases": [
+    "the",
+    "yu gi oh",
+    "ots"
+  ],
+  "set_words": {
+    "LOB": [
+      "legend of blue eyes white dragon bewd",
+      "legend of blue eyes"
+    ],
+    "JUMP": [
+      "shonen jump magazine",
+      "shonen jump"
+    ],
+    "JMP": [
+      "shonen jump magazine",
+      "shonen jump"
+    ],
+    "JMPS": [
+      "shonen jump magazine",
+      "shonen jump"
+    ],
+    "LOB-EN-23050": [
+      "legend of blue eyes white dragon 25th anniversary"
+    ],
+    "MFC": [
+      "magician force"
+    ],
+    "SDK": [
+      "kaiba starter deck"
+    ],
+    "RA03": [
+      "qc bonanza"
+    ],
+    "RA04": [
+      "qc stampede"
+    ],
+    "RA05": [
+      "rarity collection v"
+    ],
+    "AP01": [
+      "astral pack one"
+    ],
+    "AP05": [
+      "astral pack five"
+    ],
+    "LART": [
+      "lost art promo"
+    ],
+    "RP01": [
+      "retro pack 1"
+    ]
+  },
+  "code_words": {
+    "DDS": [
+      "dark duel stories"
+    ],
+    "EDS": [
+      "eternal duelist soul"
+    ],
+    "SDD": [
+      "stairway to destined duel"
+    ],
+    "DOR": [
+      "duelists of the roses",
+      "duelist of the roses"
+    ],
+    "DOD": [
+      "dawn of destiny"
+    ],
+    "TSC": [
+      "sacred cards"
+    ],
+    "ROD": [
+      "reshef of destruction"
+    ],
+    "FMR": [
+      "forbidden memories"
+    ],
+    "GBI": [
+      "game boy advance"
+    ]
+  },
+  "name_spellings": {
+    "Red-Eyes B. Dragon": [
+      "red eyes black dragon"
+    ]
+  },
+  "name_openings": [
+    {
+      "from": "the",
+      "to": ""
+    },
+    {
+      "from": "number",
+      "to": "no"
+    }
+  ],
+  "joining_words": {
+    "and": "&"
+  },
+  "bare_number": "^[0-9]{3}$",
+  "twin_sets_shared": 5,
+  "untrusted_release_dates": [
+    "MRD-EN",
+    "PSV-EN",
+    "SRL-EN",
+    "IOC-EN",
+    "DCR-EN",
+    "LEDD-23984",
+    "LCKC"
+  ],
+  "reprint_floors": {
+    "2020 Date Reprint": 2020,
+    "2020 Reprint": 2020,
+    "25th Anniversary Edition": 2023
+  },
+  "placeholder_colours": 2,
+  "rarities": {
+    "common": [
+      "Common"
+    ],
+    "rare": [
+      "Rare"
+    ],
+    "super rare": [
+      "Super Rare"
+    ],
+    "sr": [
+      "Super Rare"
+    ],
+    "ultra rare": [
+      "Ultra Rare"
+    ],
+    "ultra": [
+      "Ultra Rare"
+    ],
+    "ur": [
+      "Ultra Rare"
+    ],
+    "secret rare": [
+      "Secret Rare"
+    ],
+    "secret": [
+      "Secret Rare"
+    ],
+    "scr": [
+      "Secret Rare"
+    ],
+    "sec": [
+      "Secret Rare"
+    ],
+    "ultimate rare": [
+      "Ultimate Rare",
+      "Prismatic Ultimate Rare"
+    ],
+    "ultimate": [
+      "Ultimate Rare",
+      "Prismatic Ultimate Rare"
+    ],
+    "utr": [
+      "Ultimate Rare",
+      "Prismatic Ultimate Rare"
+    ],
+    "ghost rare": [
+      "Ghost Rare",
+      "Ghost/Gold Rare"
+    ],
+    "ghost": [
+      "Ghost Rare",
+      "Ghost/Gold Rare"
+    ],
+    "gold rare": [
+      "Gold Rare"
+    ],
+    "ghost gold rare": [
+      "Ghost/Gold Rare"
+    ],
+    "gold ghost rare": [
+      "Ghost/Gold Rare"
+    ],
+    "starlight rare": [
+      "Starlight Rare"
+    ],
+    "starlight": [
+      "Starlight Rare"
+    ],
+    "slr": [
+      "Starlight Rare"
+    ],
+    "quarter century secret rare": [
+      "Quarter Century Secret Rare"
+    ],
+    "quarter century secret": [
+      "Quarter Century Secret Rare"
+    ],
+    "quarter century scr": [
+      "Quarter Century Secret Rare"
+    ],
+    "qc secret rare": [
+      "Quarter Century Secret Rare"
+    ],
+    "qcsr": [
+      "Quarter Century Secret Rare"
+    ],
+    "platinum secret rare": [
+      "Platinum Secret Rare"
+    ],
+    "prismatic secret rare": [
+      "Prismatic Secret Rare"
+    ],
+    "prismatic secret": [
+      "Prismatic Secret Rare"
+    ],
+    "prism secret rare": [
+      "Prismatic Secret Rare"
+    ],
+    "collectors rare": [
+      "Collector's Rare",
+      "Prismatic Collector's Rare"
+    ],
+    "prismatic collectors rare": [
+      "Prismatic Collector's Rare"
+    ],
+    "prismatic ultimate rare": [
+      "Prismatic Ultimate Rare"
+    ],
+    "grand master rare": [
+      "Grand Master Rare"
+    ],
+    "10000 secret rare": [
+      "10000 Secret Rare"
+    ],
+    "parallel rare": [
+      "Parallel Rare"
+    ],
+    "starfoil rare": [
+      "Starfoil Rare"
+    ],
+    "starfoil": [
+      "Starfoil Rare"
+    ],
+    "shatterfoil rare": [
+      "Shatterfoil Rare"
+    ],
+    "shatterfoil": [
+      "Shatterfoil Rare"
+    ],
+    "mosaic rare": [
+      "Mosaic Rare"
+    ],
+    "premium gold rare": [
+      "Premium Gold Rare"
+    ],
+    "gold secret rare": [
+      "Gold Secret Rare"
+    ],
+    "platinum rare": [
+      "Platinum Rare"
+    ],
+    "ultra pharaohs rare": [
+      "Ultra Pharaoh's Rare"
+    ],
+    "secret pharaohs rare": [
+      "Secret Pharaoh's Rare"
+    ],
+    "emblazoned secret rare": [
+      "Emblazoned Secret Rare"
+    ],
+    "emblazoned ultra rare": [
+      "Emblazoned Ultra Rare"
+    ],
+    "ultra parallel rare": [
+      "Duel Terminal Ultra Parallel Rare"
+    ],
+    "duel terminal ultra parallel rare": [
+      "Duel Terminal Ultra Parallel Rare"
+    ],
+    "super parallel rare": [
+      "Duel Terminal Super Parallel Rare"
+    ],
+    "duel terminal super parallel rare": [
+      "Duel Terminal Super Parallel Rare"
+    ],
+    "rare parallel rare": [
+      "Duel Terminal Rare Parallel Rare"
+    ],
+    "duel terminal rare parallel rare": [
+      "Duel Terminal Rare Parallel Rare"
+    ],
+    "normal parallel rare": [
+      "Duel Terminal Normal Parallel Rare"
+    ],
+    "duel terminal normal parallel rare": [
+      "Duel Terminal Normal Parallel Rare"
+    ],
+    "duel terminal technology ultra rare": [
+      "Duel Terminal Technology Ultra Rare"
+    ],
+    "duel terminal technology common": [
+      "Duel Terminal Technology Common"
+    ]
+  },
+  "editions": {
+    "1st edition": "1st Edition",
+    "1st ed": "1st Edition",
+    "first edition": "1st Edition",
+    "limited edition": "Limited",
+    "limited editon": "Limited",
+    "limited ed": "Limited",
+    "unlimited": "Unlimited",
+    "unlimited edition": "Unlimited"
+  },
+  "languages": {
+    "english": "English",
+    "japanese": "Japanese",
+    "japan": "Japanese",
+    "jpn": "Japanese",
+    "jp": "Japanese",
+    "ocg": "Japanese",
+    "korean": "Korean",
+    "chinese": "Chinese",
+    "simplified chinese": "Chinese",
+    "traditional chinese": "Chinese",
+    "asian": "Asian English",
+    "asian english": "Asian English",
+    "english asian": "Asian English",
+    "german": "German",
+    "french": "French",
+    "italian": "Italian",
+    "spanish": "Spanish",
+    "portuguese": "Portuguese",
+    "thai": "Thai"
+  },
+  "language_regions": {
+    "jp": "Japanese",
+    "jpb": "Japanese",
+    "jpm": "Japanese",
+    "jptkn": "Japanese",
+    "kr": "Korean",
+    "krm": "Korean",
+    "k": "Korean",
+    "ae": "Asian English",
+    "sc": "Chinese",
+    "tc": "Chinese",
+    "cn": "Chinese",
+    "p": "Portuguese",
+    "pt": "Portuguese",
+    "s": "Spanish",
+    "sp": "Spanish",
+    "g": "German",
+    "de": "German",
+    "f": "French",
+    "fr": "French",
+    "i": "Italian",
+    "it": "Italian"
+  },
+  "suffix_regions": [
+    "jp",
+    "kr",
+    "ae"
+  ],
+  "product_language_regions": [
+    "JP"
+  ],
+  "dropped_regions": [
+    "EN"
+  ],
+  "tag_phrases": {
+    "european": [
+      "europe",
+      "european",
+      "eu"
+    ],
+    "alternateart": [
+      "alternate art",
+      "alt art",
+      "alternative art"
+    ],
+    "25thanniversaryedition": [
+      "25th anniversary edition",
+      "25th anniversary"
+    ]
+  },
+  "north_american_words": [
+    "north american",
+    "north america"
+  ],
+  "harmless_words": [
+    "yu gi oh",
+    "yugioh",
+    "tcg",
+    "konami",
+    "english",
+    "the"
+  ],
+  "foil_words": [
+    "holofoil",
+    "holo",
+    "foil"
+  ],
+  "plain_rarities": [
+    "Common",
+    "Rare"
+  ],
+  "promo_words": [
+    "promo",
+    "promos",
+    "promotional"
+  ],
+  "promo_sets": [
+    {
+      "code": "TP1",
+      "name": "Tournament Pack 1"
+    },
+    {
+      "code": "TP2",
+      "name": "Tournament Pack 2"
+    },
+    {
+      "code": "TP3",
+      "name": "Tournament Pack 3"
+    },
+    {
+      "code": "TP4",
+      "name": "Tournament Pack 4"
+    },
+    {
+      "code": "TP5",
+      "name": "Tournament Pack 5"
+    },
+    {
+      "code": "TP6",
+      "name": "Tournament Pack 6"
+    },
+    {
+      "code": "TP7",
+      "name": "Tournament Pack 7"
+    },
+    {
+      "code": "TP8",
+      "name": "Tournament Pack 8"
+    },
+    {
+      "code": "OP01",
+      "name": "OTS Tournament Pack 1"
+    },
+    {
+      "code": "OP02",
+      "name": "OTS Tournament Pack 2"
+    },
+    {
+      "code": "OP03",
+      "name": "OTS Tournament Pack 3"
+    },
+    {
+      "code": "OP04",
+      "name": "OTS Tournament Pack 4"
+    },
+    {
+      "code": "OP05",
+      "name": "OTS Tournament Pack 5"
+    },
+    {
+      "code": "OP06",
+      "name": "OTS Tournament Pack 6"
+    },
+    {
+      "code": "OP07",
+      "name": "OTS Tournament Pack 7"
+    },
+    {
+      "code": "OP08",
+      "name": "OTS Tournament Pack 8"
+    },
+    {
+      "code": "OP09",
+      "name": "OTS Tournament Pack 9"
+    },
+    {
+      "code": "OP10",
+      "name": "OTS Tournament Pack 10"
+    },
+    {
+      "code": "OP11",
+      "name": "OTS Tournament Pack 11"
+    },
+    {
+      "code": "OP12",
+      "name": "OTS Tournament Pack 12"
+    },
+    {
+      "code": "OP13",
+      "name": "OTS Tournament Pack 13"
+    },
+    {
+      "code": "OP14",
+      "name": "OTS Tournament Pack 14"
+    },
+    {
+      "code": "OP15",
+      "name": "OTS Tournament Pack 15"
+    },
+    {
+      "code": "OP16",
+      "name": "OTS Tournament Pack 16"
+    },
+    {
+      "code": "OP17",
+      "name": "OTS Tournament Pack 17"
+    },
+    {
+      "code": "OP18",
+      "name": "OTS Tournament Pack 18"
+    },
+    {
+      "code": "OP19",
+      "name": "OTS Tournament Pack 19"
+    },
+    {
+      "code": "OP20",
+      "name": "OTS Tournament Pack 20"
+    },
+    {
+      "code": "OP21",
+      "name": "OTS Tournament Pack 21"
+    },
+    {
+      "code": "OP22",
+      "name": "OTS Tournament Pack 22"
+    },
+    {
+      "code": "OP23",
+      "name": "OTS Tournament Pack 23"
+    },
+    {
+      "code": "OP24",
+      "name": "OTS Tournament Pack 24"
+    },
+    {
+      "code": "OP25",
+      "name": "OTS Tournament Pack 25"
+    },
+    {
+      "code": "OP26",
+      "name": "OTS Tournament Pack 26"
+    },
+    {
+      "code": "OP27",
+      "name": "OTS Tournament Pack 27"
+    },
+    {
+      "code": "OP28",
+      "name": "OTS Tournament Pack 28"
+    },
+    {
+      "code": "OP29",
+      "name": "OTS Tournament Pack 29"
+    },
+    {
+      "code": "OP30",
+      "name": "OTS Tournament Pack 30"
+    },
+    {
+      "code": "STP1",
+      "name": "Speed Duel: Tournament Pack 1"
+    },
+    {
+      "code": "STP2",
+      "name": "Speed Duel: Tournament Pack 2"
+    },
+    {
+      "code": "STP3",
+      "name": "Speed Duel: Tournament Pack 3"
+    },
+    {
+      "code": "STP4",
+      "name": "Speed Duel: Tournament Pack 4"
+    },
+    {
+      "code": "STP5",
+      "name": "Speed Duel: Tournament Pack 5"
+    },
+    {
+      "code": "STP6",
+      "name": "Speed Duel: Tournament Pack 6"
+    },
+    {
+      "code": "STP7",
+      "name": "Speed Duel: Tournament Pack 7"
+    },
+    {
+      "code": "UP01",
+      "name": "Ultimate Tournament Pack 1"
+    },
+    {
+      "code": "UP02",
+      "name": "Ultimate Tournament Pack 2"
+    },
+    {
+      "code": "GBI",
+      "name": "Yu-Gi-Oh! Duel Monsters International: Worldwide Edition"
+    },
+    {
+      "code": "DOD",
+      "name": "Dawn of Destiny Xbox"
+    },
+    {
+      "code": "DOR",
+      "name": "Duelist of the Roses"
+    },
+    {
+      "code": "EDS",
+      "name": "Eternal Duelist Soul"
+    },
+    {
+      "code": "SDD",
+      "name": "Stairway to the Destined Duel"
+    },
+    {
+      "code": "ROD",
+      "name": "Reshef of Destruction"
+    },
+    {
+      "code": "DMG",
+      "name": "Duel Master's Guide"
+    },
+    {
+      "code": "UE02",
+      "name": "Ultimate Edition 2"
+    },
+    {
+      "code": "EP1",
+      "name": "Yu-Gi-Oh! Movie Exclusive Pack"
+    },
+    {
+      "code": "SJCS",
+      "name": "Shonen Jump Championship Series Prize Cards"
+    },
+    {
+      "code": "YCSW",
+      "name": "Yu-Gi-Oh! Championship Series Prize Cards"
+    },
+    {
+      "code": "25YC",
+      "name": "Yu-Gi-Oh! Championship Series 2025 Prize Cards"
+    },
+    {
+      "code": "BATT",
+      "name": "Battle Pack Tournament Prize Cards"
+    }
+  ],
+  "not_the_plain_card": [
+    "error",
+    "misprint",
+    "signed",
+    "autograph",
+    "autographed",
+    "crimp",
+    "miscut",
+    "test print",
+    "proof"
+  ],
+  "serial_patterns": [
+    "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
+  ]
+}
