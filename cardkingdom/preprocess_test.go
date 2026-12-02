@@ -456,6 +456,22 @@ func TestPreprocessSurgeFoilStarredDuplicate(t *testing.T) {
 	}
 }
 
+// TestPreprocessTokenSheetLacksNumber pins a surge-foil sku naming a number
+// the Star Trek token sheet does not hold: its one Treasure is 26.
+func TestPreprocessTokenSheetLacksNumber(t *testing.T) {
+	b := realDatastore(t)
+	theCard, err := Preprocess(b, cardkingdom.Product{
+		SKU:       "SFTTRK-0039",
+		Name:      "Treasure Token",
+		Variation: "0039 - Surge Foil",
+		Edition:   "Star Trek",
+		IsFoil:    true,
+	})
+	if !errors.Is(err, matcher.ErrCardWrongVariant) {
+		t.Fatalf("Preprocess = %v, %v, want ErrCardWrongVariant", theCard, err)
+	}
+}
+
 // TestPreprocessTokenSheetPairs pins the two-sided sheets that reach the
 // printing carrying both faces: an emblem backed by a token, named in a
 // parenthetical or in the variation; mtgjson's own double-faced token named
