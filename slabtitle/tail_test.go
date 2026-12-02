@@ -83,3 +83,61 @@ func TestTheTailKeepsOnlyTheWordsThatAreNotTheGrades(t *testing.T) {
 		}
 	}
 }
+
+// A parenthesised count is a quantity wherever it stands, and an altered
+// card is not the card. "Promo" reads alike before and after the grade.
+func TestPokemonRefusesACountAndAnAlteredCardAfterTheGrade(t *testing.T) {
+	p := pokemon(t)
+	for _, title := range []string{
+		"2004 Pokemon EX Hidden Legends Reverse Holo #67 Minun - PSA MINT 9 (2)",
+		"2004 Pokemon EX Hidden Legends Reverse Holo #67 Minun (2) - PSA MINT 9",
+	} {
+		if got := p.Match(row(title)); got.Status != Rejected || got.Reason != ReasonNonSetProduct {
+			t.Errorf("%q: got %s %s %d, want rejected non_set_product", title, got.Status, got.Reason, got.ProductID)
+		}
+	}
+	altered := p.Match(row("2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT Altered"))
+	if altered.Status == Matched {
+		t.Errorf("an altered card: got matched %d", altered.ProductID)
+	}
+	before := p.Match(row("2002 Pokemon Legendary Collection Promo Slowpoke #93 PSA 9 MINT"))
+	after := p.Match(row("2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT Promo"))
+	if before.Status != after.Status || before.ProductID != after.ProductID || before.Reason != after.Reason {
+		t.Errorf("Promo before the grade: %s %d %s; after it: %s %d %s", before.Status, before.ProductID, before.Reason,
+			after.Status, after.ProductID, after.Reason)
+	}
+	for _, title := range []string{
+		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 1, None Higher",
+		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 1 of 1",
+		"2002 Pokemon Legendary Collection Slowpoke #93 BGS 9.5 Gold Label",
+		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 1 PR",
+	} {
+		if got := p.Match(row(title)); got.Status != Matched || got.ProductID != 89324 {
+			t.Errorf("%q: got %s %s %d, want matched 89324", title, got.Status, got.Reason, got.ProductID)
+		}
+	}
+}
+
+// Pokemon reads the tail through the same gates as the words before the
+// grade: a word there that nothing explains keeps the row from a match.
+func TestPokemonReadsTheWordsAfterTheGrade(t *testing.T) {
+	p := pokemon(t)
+	for _, tt := range []struct {
+		title   string
+		status  Status
+		product int64
+	}{
+		{"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 4", Matched, 89324},
+		{"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT Prototype", Ambiguous, 0},
+		{"2002 Pokemon Legendary Collection Slowpoke #93 CGC 9.5 GEM MINT - Reverse Holo", Matched, 89324},
+	} {
+		got := p.Match(row(tt.title))
+		if got.Status != tt.status || got.ProductID != tt.product {
+			t.Errorf("%q: got %s %d %s, want %s %d", tt.title, got.Status, got.ProductID, got.Reason, tt.status, tt.product)
+		}
+	}
+	got := p.Match(row("2002 Pokemon Legendary Collection Slowpoke #93 CGC 9.5 GEM MINT - Reverse Holo"))
+	if got.Printing != "Reverse Holofoil" {
+		t.Errorf("a finish word in the tail: printing %q, want Reverse Holofoil", got.Printing)
+	}
+}

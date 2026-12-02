@@ -1,0 +1,48 @@
+{
+  "phrases": [
+    "ultra premium collection",
+    "jumbo",
+    "oversized",
+    "lot of",
+    "carddass",
+    "bandai",
+    "vending",
+    "sticker",
+    "playing cards",
+    "topps",
+    "lenticular",
+    "box topper",
+    "booster box",
+    "booster pack",
+    "sealed",
+    "newsstand",
+    "one piece",
+    "light up trophy",
+    "trophy bundle",
+    "finalist trophy",
+    "sealdass",
+    "stickers",
+    "merlin",
+    "art academy",
+    "pencil board",
+    "bear walker",
+    "pokemon tv"
+  ],
+  "not_card_numbers_after": [
+    "deck",
+    "pop",
+    "serial"
+  ],
+  "patterns": [
+    "\\(\\d+ different\\)",
+    "\\bcollection \\(\\d+\\)",
+    "\\bcomplete set\\b",
+    "\\bpair\\b",
+    "\\(set of \\d+\\)",
+    "\\blot ?\\(\\d+\\)",
+    "\\b\\d+-card pack\\b",
+    "\\bfoil pack\\b",
+    "\\(\\d+ cards\\)",
+    "\\(\\s*\\d+\\s*\\)"
+  ]
+}

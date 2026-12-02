@@ -1,0 +1,39 @@
+{
+  "phrases": [
+    "factory sealed",
+    "unopened",
+    "opened",
+    "booster box",
+    "booster boxes",
+    "booster case",
+    "booster pack",
+    "retail packs",
+    "foil pack",
+    "possible",
+    "starter decks",
+    "lot of",
+    "complete set",
+    "canvas print",
+    "shueisha",
+    "weekly shonen jump",
+    "ccg",
+    "collectible card game",
+    "carddass",
+    "cardass",
+    "dragon ball",
+    "gundam",
+    "encapsulated",
+    "display box",
+    "pair",
+    "two cards"
+  ],
+  "patterns": [
+    "\\(\\s*\\d+\\s*(?:different|packs?|cards?|boxes|tins|examples)?\\s*\\)",
+    "\\bcollection \\(\\d+",
+    "\\bcomplete set\\b"
+  ],
+  "not_card_numbers_after": [
+    "legacy",
+    "pop"
+  ]
+}

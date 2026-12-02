@@ -1,0 +1,316 @@
+package slabtitle
+
+import (
+	"bufio"
+	"os"
+	"slices"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+	_ "github.com/mtgban/go-mtgban/matcher/onepiece"
+)
+
+// onePiece builds the matcher from the One Piece datastore, skipping the
+// test where the run carries none.
+func onePiece(t *testing.T) *OnePiece {
+	t.Helper()
+	o, err := NewOnePiece(gametest.Backend(t, matcher.GameOnePiece))
+	if err != nil {
+		t.Fatalf("NewOnePiece: %v", err)
+	}
+	return o
+}
+
+// onePieceCase is a title and the verdict it must end with: the product and
+// printing when matched, the reason otherwise.
+type onePieceCase struct {
+	title    string
+	status   Status
+	product  int64
+	printing string
+	reason   string
+}
+
+// checkOnePiece matches each case's title and fails each whose verdict is
+// not the one given.
+func checkOnePiece(t *testing.T, o *OnePiece, cases []onePieceCase) {
+	t.Helper()
+	for _, tt := range cases {
+		got := o.Match(row(tt.title))
+		if got.Status != tt.status || got.ProductID != tt.product || got.Printing != tt.printing || got.Reason != tt.reason {
+			t.Errorf("%q:\n got %s %d %q %q (candidates %v)\nwant %s %d %q %q", tt.title,
+				got.Status, got.ProductID, got.Printing, got.Reason, got.Candidates, tt.status, tt.product, tt.printing, tt.reason)
+		}
+	}
+}
+
+func TestOnePieceMatchesAProductAndItsPrinting(t *testing.T) {
+	o := onePiece(t)
+	got := o.Match(row("2023 One Piece Pillars of Strength Alternate Art Nami #OP03-040 BGS 10"))
+	if got.Status != Matched || got.ProductID != 498254 || got.Printing != "Foil" {
+		t.Fatalf("got %s %d %q (%s), want matched 498254 Foil", got.Status, got.ProductID, got.Printing, got.Reason)
+	}
+	card := o.byNumber["op03040"]
+	at := slices.IndexFunc(card, func(c *onePieceCard) bool { return c.product == 498254 })
+	if at < 0 || got.CardID != card[at].card.FoilUUIDs[matcher.FinishFoil] {
+		t.Errorf("CardID = %q, want the product's foil printing", got.CardID)
+	}
+	if got.Grader != "BGS" || got.Grade != 10 || got.Method != methodNumberNameSet || got.Score != 1 {
+		t.Errorf("slab and method = %s %v %s %v", got.Grader, got.Grade, got.Method, got.Score)
+	}
+}
+
+// The houses call the catalog's "Parallel" and its "Alternate Art" alike
+// "Alternate Art", and its manga copies "Manga": the set the title names
+// says which the catalog means. "Alternate Art" names no copy beside a
+// manga copy that is an alternate art too: the houses write it on manga
+// copies (Fanatics' "SR Alt Art" Ace #OP02-013 at $990 and $1,170 BGS 9.5,
+// onepiece-6).
+func TestOnePieceReadsTheHousesVariantWords(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2022 One Piece Romance Dawn Alternate Art Shanks #OP01-120 PSA 10", Ambiguous, 0, "", ReasonVariant},
+		{"2022 One Piece Romance Dawn Manga Alternate Art Shanks #OP01-120 PSA 10", Matched, 454666, "Foil", ""},
+		// A title naming no variant is no copy in particular (onepiece-4).
+		{"2022 One Piece Romance Dawn SCR #OP01120 Shanks - BGS PRISTINE/Black Label 10", Ambiguous, 0, "", ReasonVariant},
+		{"2023 One Piece Awakening of the New Era Manga Alternate Art Monkey D. Luffy #OP05119 PSA 10", Matched, 527026, "Foil", ""},
+		{"2023 One Piece Awakening Of The New Era Alternate Art #OP05-119 Monkey D. Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonVariant},
+		{"2023 One Piece Awakening of the New Era Special Alternate Art Kaido #OP04-044 PSA 10", Matched, 527041, "Foil", ""},
+		{"2022 One Piece Romance Dawn L PAR #OP01-060 Donquixote Doflamingo - BGS PRISTINE/Black Label 10", Matched, 454586, "Foil", ""},
+		{"2024 One Piece the Best Premium Booster Manga Alternate Art Nami #OP01-016 BGS 10", Matched, 587966, "Foil", ""},
+		{"2025 One Piece Royal Blood Treasure Rare Portgas D. Ace #OP08-052 PSA 10", Matched, 620135, "Foil", ""},
+		{"2025 One Piece Carrying On His Will Wanted Alternate Art Sabo #OP13-120 BGS 10", Matched, 657414, "Foil", ""},
+	})
+}
+
+// A title with no variant word means the set's own card. Where the set the
+// title names holds the number only as a copy priced apart, nothing is
+// taken.
+func TestOnePieceTakesThePlainCardOnlyForAPlainTitle(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		// Romance Dawn holds Nami plain and parallel: a title naming neither
+		// is either (the photographed slab was the parallel).
+		{"2022 One Piece Romance Dawn #OP01-016 Nami - BGS GEM MT 9.5", Ambiguous, 0, "", ReasonVariant},
+		// Starter Deck 2 holds Kid's ST02-013 as one product.
+		{"2022 One Piece Starter Deck Worst Generation SR Eustass \"Captain\" Kid #ST02-013 CGC 10 GEM MINT", Matched, 288261, "Foil", ""},
+		// Emperors in the New World holds OP08-106 only as an SP.
+		{"2024 One Piece Emperors in the New World #OP08-106 Nami - BGS PRISTINE 10", Ambiguous, 0, "", ReasonVariant},
+		// Premium Booster -The Best- holds Shanks as an alternate art, a manga
+		// copy and a reprint, and the title names none of them.
+		{"2024 One Piece the Best Premium Booster Shanks #OP01-120 PSA 10", Ambiguous, 0, "", ReasonVariant},
+		// The promotion set holds Nami under five labels and no plain card.
+		{"2023 One Piece Promo Nami #OP01-016 PSA 10", Ambiguous, 0, "", ReasonVariant},
+	})
+}
+
+// A number written by its digits alone is the card's own digits: the set
+// the title names supplies its letters.
+func TestOnePieceReadsANumberWithoutItsSetLetters(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2023 One Piece OP03 Alternate Art #040 Nami - PSA GEM MT 10", Matched, 498254, "Foil", ""},
+		{"2023 One Piece Awakening of the New Era OP05 Special Alternate Art #121 Yamato - PSA GEM MT 10", Matched, 527036, "Foil", ""},
+		{"2022 One Piece Alternate Art #016 Nami - PSA GEM MT 10", Rejected, 0, "", ReasonNoSetOverlap},
+	})
+}
+
+// A promo is named by the promo words and its label, or by its label alone;
+// a label the catalog dates by the year it ran is one the title's year must
+// agree with.
+func TestOnePieceNamesAPromoByItsLabel(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2023 One Piece Promo Gift Collection Nami #OP01-016 PSA 10", Matched, 523775, "Foil", ""},
+		{"2023 One Piece Gift Collection Sanji #OP01013 PSA 10", Matched, 523811, "Foil", ""},
+		{"2022-23 One Piece Gift Collection Promo #OP01016 Nami - BGS PRISTINE 10 Black Label", Matched, 523775, "Foil", ""},
+		{"2023 One Piece Promo Gift Collection '23 Tony Tony Chopper #ST01-006 PSA 10", Matched, 523819, "Foil", ""},
+		{"2025 One Piece Promo Gift Collection Nami #OP01-016 PSA 10", Ambiguous, 0, "", ReasonVariant},
+		{"2024 One Piece Promo 1st Anniversary Set Nami #OP01016 CGC 10", Matched, 557286, "Foil", ""},
+		{"2022 One Piece Super Pre-Release Winner #001 Monkey D. Luffy - PSA GEM MT 10", Matched, 450301, "Foil", ""},
+	})
+}
+
+// A label word a sibling carries is one the product must carry: a title
+// naming "Winner" is the winner's copy, one silent on it either copy, and
+// an expansion's name is no word of a promo's.
+func TestOnePieceTellsAPromoFromItsWinnersCopy(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		// A title silent on "Winner" is either copy (onepiece-4).
+		{"2023 One Piece Promo Pre Release Smoker #P-025 PSA 10", Ambiguous, 0, "", ReasonVariant},
+		{"2023 One Piece Promo Pre Release Winner Smoker #P-025 PSA 10", Matched, 482216, "Foil", ""},
+		{"2023 One Piece Paramount War Promo Pre Release Winner Smoker #P-025 BGS 10", Ambiguous, 0, "", ReasonUnexplained},
+	})
+}
+
+// A copy the catalog does not sell as a product of its own is refused, not
+// filed as the nearest product.
+func TestOnePieceRefusesACopyTheCatalogDoesNotSell(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2023 One Piece Promo Serialized Top Prize Shanks #OP01-120 670/1000 PSA 10", Rejected, 0, "", ReasonVariant},
+		{"2025 One Piece Promo Treasure Cup November Top 8 Prize Sanji #OP10-005 BGS 10", Rejected, 0, "", ReasonVariant},
+		{"2024 One Piece OP07 500 Years In The Future Rare #OP07-053 Portgas D. Ace, Signed by Toshio Furukawa - CGC MINT 9", Rejected, 0, "", ReasonVariant},
+		{"2022 One Piece OP01 Alternate Art Wave 1 Holo Color Wheel Error #OP01-025 Roronoa Zoro - PSA GEM MT 10", Rejected, 0, "", ReasonVariant},
+		// The catalog's Roger manga is no gold copy.
+		{"2024 One Piece OP09 Gold Manga Alternate Art #OP09-118 Gol.D.Roger - PSA GEM MT 10", Rejected, 0, "", ReasonVariant},
+		// A serial number the catalog sells is named by the serial alone, and
+		// the rest of the title must still be the product's.
+		{"2023 One Piece Championship Serialized Promo #ST01-001 Monkey D. Luffy (#502/700) - BGS PRISTINE 10", Ambiguous, 0, "", ReasonUnexplained},
+		{"2023 One Piece Promo Serialized Top Prize Shanks #OP01-120 PSA 10", Rejected, 0, "", ReasonVariant},
+	})
+}
+
+// A printing TCGplayer does not sell has no product to file a row under,
+// and the title that names it does not fall to the sibling it names.
+func TestOnePieceDoesNotFileAPrintingTCGplayerDoesNotSell(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2022 One Piece OP01 English Alternate Art Pre-Errata #OP01-003 Monkey.D.Luffy - PSA GEM MT 10", Unmatched, 0, "", ReasonNoCard},
+		// Silent on the pre-errata, the parallel is either printing, and the
+		// pre-errata one has no product: refused (onepiece-4).
+		{"2022 One Piece OP01 Alternate Art #OP01-003 Monkey.D.Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonVariant},
+	})
+}
+
+// Every word must be the product's, its set's or a harmless description;
+// two products the title cannot tell apart are both refused.
+func TestOnePieceRefusesWhatItCannotSettle(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		// "Errata" is not read: a stored title writes it for a copy the
+		// catalog calls "Pre-Errata Demo Deck".
+		{"2022 One Piece Romance Dawn Alternate Art Errata Kaido #OP01-061 PSA 10", Ambiguous, 0, "", ReasonUnexplained},
+		{"2025 One Piece Card Game Carrying On His Will Alternate Art St. Jaygarcia Saturn #OP13083 PSA 10", Ambiguous, 0, "", ReasonSeveralCards},
+		{"2026 One Piece Pillars of Strength Alternate Art Nami #OP03-040 PSA 10", Ambiguous, 0, "", ReasonYear},
+		// Starter Deck 4 holds Kaido's ST04-003 as one product sold Normal
+		// and Foil: a title naming no printing is either; "Foil" names one.
+		{"2022 One Piece Starter Deck Animal Kingdom Pirates Kaido #ST04-003 PSA 10", Ambiguous, 0, "", ReasonPrinting},
+		{"2022 One Piece Starter Deck Animal Kingdom Pirates Foil Kaido #ST04-003 PSA 10", Matched, 288274, "Foil", ""},
+		{"2023 One Piece Paramount War #OP02041 Monkey D. Luffy - BGS PRISTINE 10 Black Label", Ambiguous, 0, "", ReasonVariant},
+		// A finish word chooses no product: the plain leader is Normal, its
+		// alternate art Foil, and "Foil" is all the title says.
+		{"2024 One Piece Wings of the Captain Foil #OP06080 Gecko Moria - BGS PRISTINE 10 Black Label", Ambiguous, 0, "", ReasonVariant},
+		{"2024 One Piece Wings of the Captain Foil #OP06093 Perona - BGS PRISTINE 10 Black Label", Ambiguous, 0, "", ReasonVariant},
+		{"2023 One Piece Paramount War Alternate Art Luffey #OP02-041 PSA 10", Unmatched, 0, "", ReasonNoCard},
+	})
+}
+
+// The catalog is the English game. A product it sells in another language
+// is named only by a title that names the language; any other title that
+// names one is refused for it.
+func TestOnePieceRefusesAnotherLanguageUnlessTheCatalogSellsIt(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2022 One Piece Japanese OP01 Alternate Art #016 Nami - PSA GEM MT 10", Rejected, 0, "", ReasonLanguage},
+		{"2024 One Piece Japan OP09 Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10", Rejected, 0, "", ReasonLanguage},
+		{"2025 One Piece OP11 JP A Fist of Divine Speed Alternate Art #119 Sanji - PSA GEM MT 10", Rejected, 0, "", ReasonLanguage},
+		{"2025 One Piece Promo Korean Official Event Top Prize Shanks #OP01-120 PSA 10", Rejected, 0, "", ReasonLanguage},
+		{"2024-25 One Piece Japanese Factory-Sealed Promo Pack Vol. 6, 8 Collection (22 Packs)", Rejected, 0, "", ReasonLanguage},
+		{"2025 One Piece 3rd Anniversary Set Japanese Nami #OP11-054 PSA 9", Matched, 680492, "Foil", ""},
+		// The Japanese set's Nami with no language named is not filed as it.
+		{"2025 One Piece Promo 3rd Anniversary Set Nami #OP11-054 PSA 9", Ambiguous, 0, "", ReasonVariant},
+		// English is a description of every product.
+		{"2024 One Piece OP07 English #073 Monkey D. Luffy - PSA GEM MT 10", Matched, 545867, "Foil", ""},
+	})
+}
+
+// Sealed product, lots, comics and other games are no card.
+func TestOnePieceRejectsWhatIsNotACard(t *testing.T) {
+	checkOnePiece(t, onePiece(t), []onePieceCase{
+		{"2022 One Piece Romance Dawn Factory-Sealed Booster Box (24 Packs) - Possible Manga Alternative Art Shanks", Rejected, 0, "", ReasonNonSetProduct},
+		{"2023-24 One Piece Manga Alternate Art PSA GEM MT 10 Collection (10 Different) - Featuring Monkey D. Luffy, Nami, Roronoa Zoro Examples", Rejected, 0, "", ReasonNonSetProduct},
+		{"One Piece #2 (1998 Shueisha) - Beckett 9.2 - 1st Printing", Rejected, 0, "", ReasonNonSetProduct},
+		{"2005 Shonen Jump's One Piece CCG The Quest Begins Foil #CH005 Red-Haired Shanks - PSA MINT 9", Rejected, 0, "", ReasonNonSetProduct},
+		{"2022 Bandai One Piece Romance Dawn Unopened Foil Pack (12 Cards) - PSA GEM MT 10 - Possible Monkey D. Luffy Cards", Rejected, 0, "", ReasonNonSetProduct},
+		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 #OP01-017", Rejected, 0, "", ReasonNonSetProduct},
+		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016", Rejected, 0, "", ReasonNotGraded},
+	})
+}
+
+// A card name that holds a grader's ("Portgas.D.Ace") is no grader: the
+// house's grader is the slab's.
+func TestOnePieceReadsNoGraderOutOfACardName(t *testing.T) {
+	got := onePiece(t).Match(Row{Kind: "sale", Source: "alt", ID: "x", Grader: "PSA", Grade: 10,
+		Title: "2025 One Piece Royal Blood Treasure Rare Portgas D. Ace #OP08-052"})
+	if got.Status != Matched || got.ProductID != 620135 || got.Grader != "PSA" {
+		t.Errorf("got %s %d %s (%s), want matched 620135 graded PSA", got.Status, got.ProductID, got.Grader, got.Reason)
+	}
+}
+
+// The house's stated number supplies one the title lacks and must agree
+// with one it carries.
+func TestOnePieceReadsTheStatedNumber(t *testing.T) {
+	o := onePiece(t)
+	supplied := o.Match(Row{Grader: "PSA", Grade: 10, Number: "OP03-040",
+		Title: "2023 One Piece Pillars of Strength Alternate Art Nami"})
+	if supplied.Status != Matched || supplied.ProductID != 498254 {
+		t.Errorf("stated number: got %s %d (%s), want matched 498254", supplied.Status, supplied.ProductID, supplied.Reason)
+	}
+	bare := o.Match(Row{Grader: "PSA", Grade: 10, Number: "040",
+		Title: "2023 One Piece Pillars of Strength Alternate Art Nami #OP03-040"})
+	if bare.Status != Matched || bare.ProductID != 498254 {
+		t.Errorf("stated digits: got %s %d (%s), want matched 498254", bare.Status, bare.ProductID, bare.Reason)
+	}
+	other := o.Match(Row{Grader: "PSA", Grade: 10, Number: "OP03-041",
+		Title: "2023 One Piece Pillars of Strength Alternate Art Nami #OP03-040"})
+	if other.Status != Ambiguous || other.Reason != ReasonNumberMismatch {
+		t.Errorf("disagreeing numbers: got %s %s, want ambiguous number_mismatch", other.Status, other.Reason)
+	}
+	dated := o.Match(Row{Grader: "PSA", Grade: 10, Year: 2026,
+		Title: "2023 One Piece Pillars of Strength Alternate Art Nami #OP03-040"})
+	if dated.Status != Ambiguous || dated.Reason != ReasonYear {
+		t.Errorf("stated year: got %s %s, want ambiguous year", dated.Status, dated.Reason)
+	}
+}
+
+func TestOnePieceYearsOfASpan(t *testing.T) {
+	for _, tt := range []struct {
+		stated int
+		title  string
+		want   yearSpan
+	}{
+		{0, "2022-23 One Piece Gift Collection", yearSpan{2022, 2023}},
+		{0, "2022-2024 One Piece", yearSpan{2022, 2024}},
+		{0, "2025 One Piece", yearSpan{2025, 2025}},
+		{0, "One Piece #1", yearSpan{}},
+		{2026, "2025 One Piece", yearSpan{2026, 2026}},
+	} {
+		if got := yearsOf(tt.stated, tt.title); got != tt.want {
+			t.Errorf("yearsOf(%d, %q) = %v, want %v", tt.stated, tt.title, got, tt.want)
+		}
+	}
+}
+
+func TestOnePieceGolden(t *testing.T) {
+	o := onePiece(t)
+	file, err := os.Open("testdata/onepiece_golden.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	scanner := bufio.NewScanner(file)
+	rows := 0
+	for scanner.Scan() {
+		line := scanner.Text()
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		fields := strings.Split(line, "\t")
+		if len(fields) != 9 {
+			t.Fatalf("golden row has %d fields, want 9: %q", len(fields), line)
+		}
+		rows++
+		title, status, printing, reason := fields[0], Status(fields[1]), fields[3], fields[4]
+		product, _ := strconv.ParseInt(fields[2], 10, 64)
+		golden := row(title)
+		golden.Grader, golden.Number = fields[5], fields[7]
+		golden.Grade, _ = strconv.ParseFloat(fields[6], 64)
+		golden.Year, _ = strconv.Atoi(fields[8])
+		t.Run(title, func(t *testing.T) {
+			got := o.Match(golden)
+			if got.Status != status || got.ProductID != product || got.Printing != printing || got.Reason != reason {
+				t.Errorf("got %s %d %q %q, want %s %d %q %q",
+					got.Status, got.ProductID, got.Printing, got.Reason, status, product, printing, reason)
+			}
+		})
+	}
+	if rows == 0 {
+		t.Fatal("the golden table is empty")
+	}
+}
