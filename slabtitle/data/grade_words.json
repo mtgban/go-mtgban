@@ -1,0 +1,127 @@
+{
+  "beside_grade": {
+    "pr": [
+      1
+    ],
+    "poor": [
+      1
+    ],
+    "fr": [
+      1.5
+    ],
+    "fair": [
+      1.5
+    ],
+    "gd": [
+      2,
+      2.5
+    ],
+    "good": [
+      2,
+      2.5
+    ],
+    "vg": [
+      3,
+      3.5
+    ],
+    "vg ex": [
+      4,
+      4.5
+    ],
+    "vgex": [
+      4,
+      4.5
+    ],
+    "ex": [
+      5,
+      5.5
+    ],
+    "excellent": [
+      5,
+      5.5
+    ],
+    "ex mt": [
+      6,
+      6.5
+    ],
+    "exmt": [
+      6,
+      6.5
+    ],
+    "nm": [
+      7,
+      7.5
+    ],
+    "nrmt": [
+      7,
+      7.5
+    ],
+    "nr mt": [
+      7,
+      7.5
+    ],
+    "near mint": [
+      7,
+      7.5
+    ],
+    "nm mt": [
+      8,
+      8.5
+    ],
+    "nm mint": [
+      8,
+      8.5
+    ],
+    "mint": [
+      9,
+      9.5
+    ],
+    "gem mint": [
+      9.5,
+      10
+    ],
+    "gem mt": [
+      9.5,
+      10
+    ],
+    "gem": [
+      9.5,
+      10
+    ],
+    "pristine": [
+      10
+    ],
+    "pri": [
+      10
+    ],
+    "prsitine": [
+      10
+    ],
+    "perfect": [
+      10
+    ],
+    "auth": [
+      0
+    ],
+    "authentic": [
+      0
+    ],
+    "bl": [
+      10
+    ]
+  },
+  "anywhere": [
+    "black label",
+    "gold label",
+    "true gem"
+  ],
+  "patterns": [
+    "\\bpop(?:ulation)?(?:\\.|[:-])?\\s*[0-9]+(?:\\s+of\\s+[0-9]+)?(?:\\s*,?\\s*(?:none|with\\s+[0-9]+)\\s+higher)?\\b",
+    "\\b(?:none|with\\s+[0-9]+)\\s+higher\\b",
+    "\\bmba\\s+(?:[0-9]+\\+?\\s+)?(?:pristine\\s+)?(?:gold|silver|bronze|black)\\s+diamond\\s+(?:pristine\\s+)?certified\\b",
+    "\\brank\\s+[0-9]+\\b"
+  ],
+  "not_the_card": [
+    "altered"
+  ]
+}
