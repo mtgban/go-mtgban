@@ -153,7 +153,8 @@ and vegassingles. The behavior flags are `MetadataOnly` (index
 prices only, no conditions or quantities), `NoQuantityInventory`,
 `SealedMode`, `GradedMode` (a singles seller of slabs only, every entry
 with its `Slab`; it is named for its store, so the flag and the shorthand
-are what tell it apart), `CreditMultiplier`
+are what tell it apart), `AuctionMode` (a live auction house: every price is a
+bid, not an ask, so it stays out of price comparisons; ADR-0007), `CreditMultiplier`
 (store-credit ratio), `Family` (price-coalescing group), plus
 `InventoryTimestamp`/`BuylistTimestamp` (`*time.Time`; **nil = never
 loaded** - used as the load-completion sentinel).

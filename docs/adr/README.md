@@ -13,6 +13,7 @@ new ADR that supersedes it rather than rewriting history.
 | [0004](0004-localized-matcher-and-scraper-registry.md) | No global state in mtgmatcher; scrapers build on the datastore they are handed | Accepted |
 | [0005](0005-matcher-package-name.md) | The matcher package is named `matcher` | Accepted |
 | [0006](0006-graded-slabs.md) | Graded slabs carry their label; graded stores are flagged singles | Accepted |
+| [0007](0007-auction-sellers.md) | An auction house is a graded seller flagged `AuctionMode` | Proposed; Accepted when merged upstream |
 
 ## Format
 

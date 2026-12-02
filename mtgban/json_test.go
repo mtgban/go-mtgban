@@ -109,6 +109,54 @@ func TestReadSellerFromJSONRoundTripsSlabs(t *testing.T) {
 	}
 }
 
+func TestSellerJSONAuctionMode(t *testing.T) {
+	write := func(info ScraperInfo) string {
+		var buf bytes.Buffer
+		err := WriteSellerToJSON(NewSellerFromInventory(InventoryRecord{}, info), &buf)
+		if err != nil {
+			t.Fatalf("write: %v", err)
+		}
+		return buf.String()
+	}
+
+	info := testScraperInfo()
+	info.AuctionMode = true
+	dump := write(info)
+	if !strings.Contains(dump, `"auction":true`) {
+		t.Errorf("auction key missing from %s", dump)
+	}
+	seller, err := ReadSellerFromJSON(strings.NewReader(dump))
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if !seller.Info().AuctionMode {
+		t.Errorf("AuctionMode did not round-trip: %+v", seller.Info())
+	}
+
+	dump = write(testScraperInfo())
+	if strings.Contains(dump, `"auction"`) {
+		t.Errorf("auction key written for a store: %s", dump)
+	}
+	seller, err = ReadSellerFromJSON(strings.NewReader(dump))
+	if err != nil {
+		t.Fatalf("read: %v", err)
+	}
+	if seller.Info().AuctionMode {
+		t.Errorf("a dump without the key read as an auction: %+v", seller.Info())
+	}
+
+	// A dump as an older writer produced it, by hand: no auction key at all.
+	old := `{"info":{"name":"Old Store","shorthand":"OS","graded":true,"game":"magic"},` +
+		`"inventory":{}}`
+	seller, err = ReadSellerFromJSON(strings.NewReader(old))
+	if err != nil {
+		t.Fatalf("read old dump: %v", err)
+	}
+	if seller.Info().AuctionMode || !seller.Info().GradedMode || seller.Info().Name != "Old Store" {
+		t.Errorf("old-format dump misread: %+v", seller.Info())
+	}
+}
+
 func TestReadVendorFromJSONRoundTrip(t *testing.T) {
 	want := testBuylist(t)
 	var buf bytes.Buffer
