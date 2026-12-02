@@ -167,6 +167,11 @@ type ScraperInfo struct {
 	// Scraper lists graded slabs only: singles, every entry with its Slab
 	GradedMode bool `json:"graded,omitempty"`
 
+	// Scraper is a live auction house: every entry's Price is a current or
+	// opening bid, not an ask. Consumers must leave such sellers out of price
+	// comparisons. See ADR-0007.
+	AuctionMode bool `json:"auction,omitempty"`
+
 	// Whether the prices can be coalesced in a single entity
 	Family string `json:"family,omitempty"`
 
