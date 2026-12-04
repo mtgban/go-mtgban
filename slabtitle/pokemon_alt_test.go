@@ -121,11 +121,13 @@ func TestPokemonReadsANameTheHouseWritesWithASlash(t *testing.T) {
 func TestPokemonDoesNotReadTagTeamAsAGrader(t *testing.T) {
 	// "Tag Team" (data: grader_words_in_names) is the card's kind.
 	p := pokemon(t)
-	got := Parse(joinGraderWords("2019 Pokemon Sun and Moon Hidden Fates Tag Team Articuno/Moltres/Zapdos Gx #66", p.graderWords))
+	title := "2019 Pokemon Sun and Moon Hidden Fates Tag Team Articuno/Moltres/Zapdos Gx #66"
+	got := p.grades.parse(joinGraderWords(title, p.graderWords))
 	if got.Grader != "" {
 		t.Errorf("Grader = %q, want none", got.Grader)
 	}
-	got = Parse(joinGraderWords("2019 Pokemon Sun & Moon Tag Team Pikachu & Zekrom GX #33 TAG 10 PRISTINE", p.graderWords))
+	title = "2019 Pokemon Sun & Moon Tag Team Pikachu & Zekrom GX #33 TAG 10 PRISTINE"
+	got = p.grades.parse(joinGraderWords(title, p.graderWords))
 	if got.Grader != "TAG" || got.Score != 10 {
 		t.Errorf("got %q %v, want TAG 10", got.Grader, got.Score)
 	}

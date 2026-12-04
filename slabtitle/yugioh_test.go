@@ -713,3 +713,24 @@ func TestYuGiOhAnswersANumberMismatchThroughDisagreement(t *testing.T) {
 		t.Errorf("got %s %s %v, want unmatched no_card", got.Status, got.Reason, got.Candidates)
 	}
 }
+
+// The twin sets twin_sets_shared finds are the ones a card fewer or a card
+// more finds too, so one datastore fix neither splits twins nor joins others.
+func TestYuGiOhTwinsHoldACardEitherWay(t *testing.T) {
+	y := yuGiOh(t)
+	var vocabulary yugiohWords
+	err := readData("data/yugioh_words.json", &vocabulary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	shared := vocabulary.TwinSetsShared
+	if len(y.twins) == 0 {
+		t.Fatal("no twin sets found")
+	}
+	for _, other := range []int{shared - 1, shared + 1} {
+		got := y.twinsSharing(other)
+		if !maps.EqualFunc(got, y.twins, slices.Equal) {
+			t.Errorf("twins sharing %d cards are not those sharing %d: %v, want %v", other, shared, got, y.twins)
+		}
+	}
+}

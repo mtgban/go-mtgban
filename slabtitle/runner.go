@@ -192,12 +192,6 @@ func joinGraderWords(title string, graderWords []*regexp.Regexp) string {
 	return title
 }
 
-// languageIn answers the language other than English a title spelled by
-// words names, trying the phrases longest first; "" for none.
-func languageIn(whole string, languages map[string]string) string {
-	return languageAmong(whole, longestKeys(languages), languages)
-}
-
 // spellsLanguage reports whether a text spelled by words names the language
 // by one of its phrases.
 func spellsLanguage(text string, languages map[string]string, language string) bool {
@@ -209,7 +203,8 @@ func spellsLanguage(text string, languages map[string]string, language string) b
 	return false
 }
 
-// languageAmong is languageIn trying the phrases in the order given.
+// languageAmong answers the language other than English a title spelled by
+// words names, trying the phrases in the order given; "" for none.
 func languageAmong(whole string, order []string, languages map[string]string) string {
 	for _, phrase := range order {
 		if languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
@@ -422,7 +417,7 @@ func run(rules titleRules, row Row) Verdict {
 	}
 	parsed := s.parsed
 	if parsed == nil {
-		own := Parse(joinGraderWords(s.title, d.graderWords))
+		own := d.grades.parse(joinGraderWords(s.title, d.graderWords))
 		parsed = &own
 	}
 	slab, reason := readSlab(row, *parsed)

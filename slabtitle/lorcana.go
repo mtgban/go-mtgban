@@ -285,8 +285,9 @@ type Lorcana struct {
 	// ("33p3", "33"), byDigits by the number's digits alone ("33").
 	byForm, byDigits map[string][]*lorcanaCard
 	// setPhrases are the ways a title names each set, by code, longest
-	// first; setYears the years the sets came out.
+	// first, setCodes its codes, sorted; setYears the years the sets came out.
 	setPhrases setWords
+	setCodes   []string
 	setYears   map[string]int
 	// totals are the numeric runs a card prints its number over ("204"): a
 	// fraction over one is a card number, never a serial. runs are the runs
@@ -316,6 +317,11 @@ type Lorcana struct {
 	// apply to.
 	rarities, languages, printings, chasePrintings map[string]string
 	chaseRarities                                  map[string]bool
+	// rarityPhrases and languagePhrases are their phrases, longest first
+	// (longestKeys); plainFinishes and chaseFinishes are the finish words a
+	// plain and a chase or promo card's title is read by.
+	rarityPhrases, languagePhrases []string
+	plainFinishes, chaseFinishes   finishWords
 	// prefixes map a grading label's language code to its language, and
 	// prefix finds one.
 	prefixes map[string]string
@@ -515,7 +521,20 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		pattern := `(?i)\b` + strings.Join(strings.Fields(phrase), `\W+`) + `\b`
 		l.graderWords = append(l.graderWords, regexp.MustCompile(pattern))
 	}
+	l.setCodes = slices.Sorted(maps.Keys(l.setPhrases))
+	l.rarityPhrases, l.languagePhrases = longestKeys(l.rarities), longestKeys(l.languages)
+	chase := maps.Clone(l.printings)
+	maps.Copy(chase, l.chasePrintings)
+	l.plainFinishes = finishWords{l.printings, longestKeys(l.printings)}
+	l.chaseFinishes = finishWords{chase, longestKeys(chase)}
 	return l, nil
+}
+
+// finishWords map a house's finish word, spelled, to the TCGplayer printing,
+// with the words longest first.
+type finishWords struct {
+	printings map[string]string
+	longest   []string
 }
 
 // spell spells s the way the matcher compares it: by words, the dropped
@@ -823,7 +842,7 @@ func (l *Lorcana) languageOf(whole string) string {
 			return label.language
 		}
 	}
-	return languageIn(whole, l.languages)
+	return languageAmong(whole, l.languagePhrases, l.languages)
 }
 
 // readsSerial reads a fraction over a run a set prints its numbers over
@@ -1421,14 +1440,14 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 		left.placed = left.placed || slices.Contains(label.not, l.participantTag)
 		left.participation = left.participation || slices.Contains(label.tags, l.participantTag)
 	}
-	finishes := maps.Clone(l.printings)
+	finishes := l.plainFinishes
 	if l.chaseRarities[candidate.card.Rarity] || candidate.promoSet {
-		maps.Copy(finishes, l.chasePrintings)
+		finishes = l.chaseFinishes
 	}
 	var named []string
-	for _, phrase := range longestKeys(finishes) {
+	for _, phrase := range finishes.longest {
 		for hasPhrase(rest, phrase) {
-			named = append(named, finishes[phrase])
+			named = append(named, finishes.printings[phrase])
 			rest = without(rest, phrase)
 		}
 	}
@@ -1450,8 +1469,8 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 	case len(named) > 1:
 		left.settled = false
 	}
-	rest = withoutWordsOf(rest, l.rarities, candidate.card.Rarity)
-	rest = withoutWordsOf(rest, l.languages, candidate.card.Language)
+	rest = withoutWordsOf(rest, l.rarityPhrases, l.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, l.languagePhrases, l.languages, candidate.card.Language)
 	if candidate.promoSet {
 		rest = l.unpromoted(candidate, rest, reading.years)
 	}
@@ -1470,7 +1489,7 @@ func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan
 	if candidate.runFrom == 0 {
 		return rest
 	}
-	for _, code := range slices.Sorted(maps.Keys(l.setPhrases)) {
+	for _, code := range l.setCodes {
 		year := l.setYears[code]
 		if year < candidate.runFrom || year > candidate.runTo || years.from != 0 && year > years.to {
 			continue

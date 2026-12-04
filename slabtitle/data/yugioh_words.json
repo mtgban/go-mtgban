@@ -101,7 +101,7 @@
     "and": "&"
   },
   "bare_number": "^[0-9]{3}$",
-  "twin_sets_shared": 5,
+  "twin_sets_shared": 3,
   "untrusted_release_dates": [
     "MRD-EN",
     "PSV-EN",

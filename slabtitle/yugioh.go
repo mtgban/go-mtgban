@@ -67,9 +67,9 @@ type yugiohWords struct {
 	// BareNumber is the regular expression a word of a title must match to be
 	// read as a collector number written with no "#" ("002").
 	BareNumber string `json:"bare_number"`
-	// TwinSetsShared is how many cards, by number and name, two sets must
-	// share to be twins: a print and its reprint ("Retro Pack" and its "2020
-	// Date Reprint"), which a title must tell apart.
+	// TwinSetsShared is how many cards, by number and name, two sets must share
+	// to be twins (a print and its reprint); in the 2026-12-04 catalog twins
+	// share 5 or more and other sets at most 1, so 3 is two cards from either.
 	TwinSetsShared int `json:"twin_sets_shared"`
 	// UntrustedReleaseDates are the sets whose catalog release date is not
 	// the print's (the worldwide reprints dated with the North American
@@ -220,6 +220,9 @@ type YuGiOh struct {
 	// to the catalog's finish and language, and a number's region letters to
 	// a language.
 	editions, languages, regions map[string]string
+	// rarityPhrases, editionPhrases and languagePhrases are the phrases of
+	// rarities, editions and languages, longest first (longestKeys).
+	rarityPhrases, editionPhrases, languagePhrases []string
 	// suffixRegions are SuffixRegions, lower case.
 	suffixRegions []string
 	// knownRegions are the region letters a number can carry: the catalog's
@@ -259,8 +262,10 @@ type YuGiOh struct {
 	// or oddity word ("Pair Cycroid", "Shipping Error"): the word is the
 	// name's there.
 	rejectNames []string
-	// tagPhrases are the words for each tag beyond its slug.
+	// tagPhrases are the words for each tag beyond its slug, and tags its
+	// tags, sorted.
 	tagPhrases map[string][]string
+	tags       []string
 	// plain are the rarities that are not foil.
 	plain map[string]bool
 	// harmless, northAmerican, foil and promo are the words that explain a
@@ -299,7 +304,6 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		spellings:     map[string][]string{},
 		plain:         map[string]bool{},
 		knownRegions:  map[string]bool{},
-		twins:         map[string][]string{},
 		setYears:      map[string]int{},
 		untrusted:     map[string]bool{},
 		floors:        map[string]int{},
@@ -387,13 +391,16 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		pattern := regexp.MustCompile(`(?i)\b` + strings.Join(spelled, `\W+`) + `\b`)
 		y.marked = append(y.marked, markedName{pattern, strings.Join(strings.Fields(name), "-")})
 	}
-	y.findTwins(vocabulary.TwinSetsShared)
+	y.twins = y.twinsSharing(vocabulary.TwinSetsShared)
+	y.rarityPhrases, y.editionPhrases = longestKeys(y.rarities), longestKeys(y.editions)
+	y.languagePhrases = longestKeys(y.languages)
+	y.tags = slices.Sorted(maps.Keys(y.tagPhrases))
 	return y, nil
 }
 
-// findTwins pairs the sets that share at least the cards given, by number
-// and name: a print and its reprint.
-func (y *YuGiOh) findTwins(shared int) {
+// twinsSharing pairs the sets that share at least the cards given, by number
+// and name: a print and its reprint. It answers each set's twins, sorted.
+func (y *YuGiOh) twinsSharing(shared int) map[string][]string {
 	cards := map[[2]string][]string{}
 	for _, products := range y.byNumber {
 		for _, product := range products {
@@ -413,12 +420,17 @@ func (y *YuGiOh) findTwins(shared int) {
 			}
 		}
 	}
+	twins := map[string][]string{}
 	for pair, count := range pairs {
 		if count >= shared {
-			y.twins[pair[0]] = append(y.twins[pair[0]], pair[1])
-			y.twins[pair[1]] = append(y.twins[pair[1]], pair[0])
+			twins[pair[0]] = append(twins[pair[0]], pair[1])
+			twins[pair[1]] = append(twins[pair[1]], pair[0])
 		}
 	}
+	for _, sets := range twins {
+		slices.Sort(sets)
+	}
+	return twins
 }
 
 // readVocabulary loads the word lists of data/yugioh_words.json, refusing a
@@ -691,8 +703,8 @@ func (y *YuGiOh) screen(row Row) screening {
 	title, named := y.cutSerialNames(title)
 	serial = serial || named
 	whole := words(title)
-	language := languageIn(whole, y.languages)
-	for _, number := range []string{Parse(title).Number, readNumber(row.Number)} {
+	language := languageAmong(whole, y.languagePhrases, y.languages)
+	for _, number := range []string{y.grades.parse(title).Number, readNumber(row.Number)} {
 		if language == "" {
 			language = y.regionLanguage(number)
 		}
@@ -1309,7 +1321,7 @@ func (y *YuGiOh) untagged(text, tag string) string {
 // carries: a European print, an alternate art the catalog does not sell
 // under the number.
 func (y *YuGiOh) uncarried(candidates []*yugiohCard, body string) bool {
-	for _, tag := range slices.Sorted(maps.Keys(y.tagPhrases)) {
+	for _, tag := range y.tags {
 		carried := slices.ContainsFunc(candidates, func(candidate *yugiohCard) bool {
 			return slices.Contains(candidate.tags, tag)
 		})
@@ -1437,7 +1449,7 @@ func (y *YuGiOh) ofEdition(candidates []*yugiohCard, body string) []*yugiohCard 
 // left and the edition named: "" for none, editionSeveral for two different.
 func (y *YuGiOh) editionIn(text string) (string, string) {
 	edition := ""
-	for _, phrase := range longestKeys(y.editions) {
+	for _, phrase := range y.editionPhrases {
 		for hasPhrase(text, phrase) {
 			text = without(text, phrase)
 			if edition != "" && edition != y.editions[phrase] {
@@ -1454,7 +1466,7 @@ func (y *YuGiOh) editionIn(text string) (string, string) {
 // taken out once read.
 func (y *YuGiOh) raritiesIn(text string) []string {
 	var out []string
-	for _, phrase := range longestFirst(slices.Collect(maps.Keys(y.rarities))) {
+	for _, phrase := range y.rarityPhrases {
 		for hasPhrase(text, phrase) {
 			text = without(text, phrase)
 			if !slices.Contains(out, phrase) {
@@ -1477,13 +1489,13 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 	for _, tag := range candidate.tags {
 		rest = y.untagged(rest, tag)
 	}
-	for _, phrase := range longestFirst(slices.Collect(maps.Keys(y.rarities))) {
+	for _, phrase := range y.rarityPhrases {
 		if slices.Contains(y.rarities[phrase], candidate.card.Rarity) {
 			rest = withoutAll(rest, phrase)
 		}
 	}
 	rest, edition := y.editionIn(rest)
-	rest = withoutWordsOf(rest, y.languages, candidate.language)
+	rest = withoutWordsOf(rest, y.languagePhrases, y.languages, candidate.language)
 	explaining := slices.Clone(y.harmless)
 	if candidate.promo {
 		explaining = append(explaining, y.promo...)

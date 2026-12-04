@@ -154,13 +154,6 @@ WHERE m.kind = 'lot'
 // rowKey orders rows the way the pending query pages them.
 type rowKey struct{ source, id string }
 
-func (k rowKey) after(other rowKey) bool {
-	if k.source != other.source {
-		return k.source > other.source
-	}
-	return k.id > other.id
-}
-
 // rowStore is what a run needs of the database.
 type rowStore interface {
 	// pending reads a page of the rows of one kind that need a verdict

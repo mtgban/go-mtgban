@@ -5,6 +5,16 @@ import (
 	"testing"
 )
 
+// parseTitle parses a title with Parse, failing the test where Parse fails.
+func parseTitle(t *testing.T, title string) Parsed {
+	t.Helper()
+	parsed, err := Parse(title)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return parsed
+}
+
 func TestParse(t *testing.T) {
 	tests := []struct {
 		title    string
@@ -13,7 +23,6 @@ func TestParse(t *testing.T) {
 		grader   string
 		score    float64
 		label    string
-		language string
 		finishes []string
 		body     string
 	}{
@@ -25,7 +34,7 @@ func TestParse(t *testing.T) {
 		},
 		{
 			title: "2020 Pokemon Japanese Sword & Shield Shiny Star V Holo Gengar #71 CGC AUTH",
-			year:  2020, number: "71", grader: "CGC", score: 0, label: "AUTH", language: "Japanese",
+			year:  2020, number: "71", grader: "CGC", score: 0, label: "AUTH",
 			finishes: []string{"holo"},
 			body:     "Japanese Sword & Shield Shiny Star V Holo Gengar #71",
 		},
@@ -54,12 +63,12 @@ func TestParse(t *testing.T) {
 		},
 		{
 			title: "2022 Pokemon Korean Playing Cards Paper Safari Zapdos #10 CGC 10 PRISTINE",
-			year:  2022, number: "10", grader: "CGC", score: 10, label: "PRISTINE", language: "Korean",
+			year:  2022, number: "10", grader: "CGC", score: 10, label: "PRISTINE",
 			body: "Korean Playing Cards Paper Safari Zapdos #10",
 		},
 		{
 			title: "2002 Pokemon Japanese Promo Trainers Magazine Vol. 14 Jolteon #3/T PSA 7 NRMT",
-			year:  2002, number: "3/T", grader: "PSA", score: 7, label: "NRMT", language: "Japanese",
+			year:  2002, number: "3/T", grader: "PSA", score: 7, label: "NRMT",
 			body: "Japanese Promo Trainers Magazine Vol. 14 Jolteon #3/T",
 		},
 		{
@@ -76,7 +85,7 @@ func TestParse(t *testing.T) {
 		},
 		{
 			title: "2016 Pokemon Japanese XY PokeKyun 1st Edition Full Art Gardevoir EX #19 BGS 10 PRISTINE",
-			year:  2016, number: "19", grader: "BGS", score: 10, label: "PRISTINE", language: "Japanese",
+			year:  2016, number: "19", grader: "BGS", score: 10, label: "PRISTINE",
 			finishes: []string{"1st edition"},
 			body:     "Japanese XY PokeKyun 1st Edition Full Art Gardevoir EX #19",
 		},
@@ -95,7 +104,7 @@ func TestParse(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.title, func(t *testing.T) {
-			got := Parse(tt.title)
+			got := parseTitle(t, tt.title)
 			if got.Year != tt.year {
 				t.Errorf("Year = %d, want %d", got.Year, tt.year)
 			}
@@ -111,11 +120,9 @@ func TestParse(t *testing.T) {
 			if got.Label != tt.label {
 				t.Errorf("Label = %q, want %q", got.Label, tt.label)
 			}
-			if got.Language != tt.language {
-				t.Errorf("Language = %q, want %q", got.Language, tt.language)
-			}
-			if !slices.Equal(got.Finishes, tt.finishes) {
-				t.Errorf("Finishes = %v, want %v", got.Finishes, tt.finishes)
+			finishes := parseFinishes(got.Body)
+			if !slices.Equal(finishes, tt.finishes) {
+				t.Errorf("parseFinishes(Body) = %v, want %v", finishes, tt.finishes)
 			}
 			if got.Body != tt.body {
 				t.Errorf("Body = %q, want %q", got.Body, tt.body)
@@ -125,9 +132,10 @@ func TestParse(t *testing.T) {
 }
 
 func TestParseHoloIsNotReadOutOfReverseHolo(t *testing.T) {
-	got := Parse("2003 Pokemon Aquapolis Reverse Holo Arcanine #2 CGC 6.5 EXMT+")
-	if slices.Contains(got.Finishes, "holo") {
-		t.Errorf("Finishes = %v: a reverse holo is not also a holo", got.Finishes)
+	got := parseTitle(t, "2003 Pokemon Aquapolis Reverse Holo Arcanine #2 CGC 6.5 EXMT+")
+	finishes := parseFinishes(got.Body)
+	if slices.Contains(finishes, "holo") {
+		t.Errorf("parseFinishes(Body) = %v: a reverse holo is not also a holo", finishes)
 	}
 	if got.Label != "EXMT+" {
 		t.Errorf("Label = %q, want EXMT+", got.Label)
@@ -166,9 +174,9 @@ func TestParseReadsAFinishWrittenAnyWay(t *testing.T) {
 		"1st-Edition Holo":    {FinishFirstEdition, FinishHolo},
 		"Holo Reverse 1st Ed": {FinishReverseHolo, FinishFirstEdition},
 	} {
-		got := Parse("2002 Pokemon Legendary Collection Charizard " + body + " #3 PSA 9")
-		if !slices.Equal(got.Finishes, want) {
-			t.Errorf("%q: Finishes = %v, want %v", body, got.Finishes, want)
+		got := parseFinishes(parseTitle(t, "2002 Pokemon Legendary Collection Charizard "+body+" #3 PSA 9").Body)
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: parseFinishes(Body) = %v, want %v", body, got, want)
 		}
 	}
 }
