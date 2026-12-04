@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -45,6 +47,7 @@ type matchCall struct {
 	m    slabtitle.Matcher
 }
 
+// datastoreDay is the meta.date the harness's datastore states.
 var datastoreDay = time.Date(2026, 11, 29, 0, 0, 0, 0, time.UTC)
 
 func harness(f *fake, dsn string) (*deps, *bytes.Buffer) {
@@ -350,5 +353,62 @@ func TestTheOpenedDatabaseIsTheOneRunUsesAndIsClosedAfterwards(t *testing.T) {
 	}
 	if err := f.opened[0].Ping(); err == nil || !strings.Contains(err.Error(), "closed") {
 		t.Errorf("the database is not closed after the run: ping gave %v", err)
+	}
+}
+
+// The datastore's date is its meta.date, whatever the file's own time: the
+// Gundam datastore is rewritten to state 2001-02-03 and stamped 2020-01-02.
+func TestTheDatastoreDateIsItsMetaDate(t *testing.T) {
+	source := os.Getenv("GUNDAM_PATH")
+	if source == "" {
+		t.Skip("Need GUNDAM_PATH set to run this test")
+	}
+	document, err := os.ReadFile(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var envelope struct {
+		Meta struct {
+			Date string `json:"date"`
+		} `json:"meta"`
+	}
+	err = json.Unmarshal(document, &envelope)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stated := []byte(`"date":"` + envelope.Meta.Date + `"`)
+	if !bytes.Contains(document, stated) {
+		t.Fatalf("the datastore does not spell its date as %s", stated)
+	}
+	path := filepath.Join(t.TempDir(), "gundam.json")
+	err = os.WriteFile(path, bytes.Replace(document, stated, []byte(`"date":"2001-02-03"`), 1), 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	stamp := time.Date(2020, 1, 2, 3, 4, 5, 0, time.UTC)
+	err = os.Chtimes(path, stamp, stamp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m, date, err := loadMatcher("gundam", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if m == nil || !date.Equal(time.Date(2001, 2, 3, 0, 0, 0, 0, time.UTC)) {
+		t.Errorf("matcher %v, date %v; want a matcher and 2001-02-03", m, date)
+	}
+}
+
+// A datastore stating no date is refused before any matcher is built, with
+// its path in the error.
+func TestADatastoreWithoutADateIsRefused(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "undated.json")
+	err := os.WriteFile(path, []byte(`{"meta": {"version": "1"}, "data": {"game": "gundam", "sets": {}, "cards": []}}`), 0o600)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, _, err = loadMatcher("gundam", path)
+	if err == nil || !strings.Contains(err.Error(), path) || !strings.Contains(err.Error(), "meta.date") {
+		t.Errorf("err %v, want one naming %s and its missing meta.date", err, path)
 	}
 }

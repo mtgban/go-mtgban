@@ -53,6 +53,41 @@ func TestAVersionNamesItsGame(t *testing.T) {
 	}
 }
 
+func TestSplitVersionSplitsAtTheLastDash(t *testing.T) {
+	for version, want := range map[string]struct {
+		family string
+		count  int64
+	}{
+		"pokemon-10": {"pokemon", 10}, "pokemon-9": {"pokemon", 9}, "pokemon-jp-1": {"pokemon-jp", 1},
+		"a-b-c-0": {"a-b-c", 0},
+	} {
+		family, count, err := SplitVersion(version)
+		if err != nil || family != want.family || count != want.count {
+			t.Errorf("SplitVersion(%q) = %q, %d, %v; want %q, %d", version, family, count, err, want.family, want.count)
+		}
+	}
+	for _, version := range []string{"", "pokemon", "pokemon-", "-1", "pokemon-1x", "pokemon-+1", "pokemon- 1"} {
+		_, _, err := SplitVersion(version)
+		if err == nil {
+			t.Errorf("SplitVersion(%q) took a version with no family or count", version)
+		}
+	}
+	families := map[matcher.Game]string{
+		matcher.GamePokemon: "pokemon", matcher.GameOnePiece: "onepiece", matcher.GameYuGiOh: "yugioh",
+		matcher.GameMagic: "magic", matcher.GameGundam: "gundam", matcher.GameRiftbound: "riftbound",
+		matcher.GameLorcana: "lorcana",
+	}
+	for _, game := range Games() {
+		_, _, err := SplitVersion(Version(game))
+		if err != nil {
+			t.Errorf("%s: version %q does not split: %v", game, Version(game), err)
+		}
+		if VersionFamily(game) != families[game] {
+			t.Errorf("%s: family %q, want %q", game, VersionFamily(game), families[game])
+		}
+	}
+}
+
 func TestNewRefusesAGameWithNoMatcher(t *testing.T) {
 	if _, err := New(gameWithoutMatcher, nil); err == nil {
 		t.Error("New built a matcher for a game that has none")
