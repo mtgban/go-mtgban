@@ -63,11 +63,8 @@ func TestGundamMatchesAProductAndItsPrinting(t *testing.T) {
 	}
 }
 
-// The catalog sells a card's alternate arts under its number by rarity
-// alone: an alternate art's rarity the title names, "+" and all, picks the
-// product, and an alternate-art word names the one alternate art of the
-// set, or none where the set sells two. A plain rarity names the plain card
-// only where the set sells no alternate art of the number.
+// An alternate art is sold under its number by rarity alone: its rarity, "+" and all, picks it, an alternate-art word
+// names the set's one alternate art (none of two), and a plain rarity names the plain card only where there is none.
 func TestGundamReadsTheRarityAnAlternateArtIsSoldBy(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2025 Gundam Card Game Newtype Rising Rare Gundam Aerial #GD01-070 CGC 10 PRISTINE", Matched, 643219, "Holofoil", "", ""},
@@ -126,10 +123,9 @@ func TestGundamReadsTheVariantWords(t *testing.T) {
 	})
 }
 
-// A promo is named by its label: every word of it but "Store", "Gundam" and
-// a year the title is dated to, in any order, with "Promo" or without. A
-// label names one pack and one place, and a promo with no label named is
-// none of them.
+// A promo is named by its label: every word of it but "Store", "Gundam" and a year the title is dated to, in any
+// order, with "Promo" or without. A label names one pack and one place, and a promo with no label named is none of
+// them.
 func TestGundamNamesAPromoByItsLabel(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2025 Gundam Promo Store Tournament Winner Pack 1 R+ Sayla Mass #GD01-087 BGS 9.5", Matched, 646544, "Holofoil", "", ""},
@@ -323,11 +319,9 @@ func TestGundamReadsPromoOnlyOfAPromo(t *testing.T) {
 	})
 }
 
-// A placement word ("Winner", "Top 8") must be the product's own label's,
-// but for a promotion's prize copy: "Winner", "Winner Prize" and "Prize"
-// name a Newtype Challenge product that is the only one of its number and
-// a Legend Rare. GD01-088's Newtype Challenge copy is an Uncommon (the "Top
-// 8 Prize" of the stored titles) and stays unnamed by "Winner".
+// A placement word ("Winner", "Top 8") must be the product's label's, but "Winner", "Winner Prize" and "Prize" name
+// a Newtype Challenge copy that is its number's only one and a Legend Rare; GD01-088's, an Uncommon (the stored
+// titles' "Top 8 Prize"), stays unnamed by "Winner".
 func TestGundamAPlacementWordMustBeTheLabels(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2026 Gundam Promo Newtype Challenge Mission 4 Winner Banagher Links #GD01-088 PSA 10", Ambiguous, 0, "", ReasonUnexplained, ""},
@@ -409,12 +403,9 @@ func TestGundamWinnerWordsNameOnlyASolePrizeCopy(t *testing.T) {
 	}
 }
 
-// A generic resource's subject is accepted only as one unit's or pilot's
-// whole name, weak words aside ("Deathscythe" of "Gundam Deathscythe"),
-// and never as colour, finish or form words alone, though "Red Gundam" and
-// "Gundam NT-1 Full Armor" are units: any other word refuses as on any card.
-// Where the stored titles show which subject a number's art depicts
-// (data/gundam_words.json, known_subjects), another subject refuses.
+// A generic resource's subject is only a unit's or pilot's whole name, weak words aside ("Deathscythe"), never colour,
+// finish or form words alone ("Red Gundam" is a unit); any other word refuses, and so does a subject other than the
+// one known_subjects (data/gundam_words.json) records for the number's art.
 func TestGundamASubjectIsAUnitOrPilotsName(t *testing.T) {
 	const base = "2026 Gundam Card Game Promo Premium Accessory Set W Resource %s#RP-0%d CGC 10"
 	resource := func(subject string, number int) string { return fmt.Sprintf(base, subject, number) }
@@ -460,9 +451,8 @@ func TestGundamASubjectIsAUnitOrPilotsName(t *testing.T) {
 	checkGundam(t, gundam(t), cases)
 }
 
-// A label the title spells only with the card's own name's words ("Pack"
-// of "Striker Pack" for "1st Anniversary Event Pack") cannot be told from a
-// shorter label, and a card whose products TCGplayer does not sell has no
+// A label the title spells only with the card's own name's words ("Pack" of "Striker Pack" for "1st Anniversary
+// Event Pack") cannot be told from a shorter label, and a card whose products TCGplayer does not sell has no
 // product to name.
 func TestGundamRefusesWhatOnlyAnUnsoldProductCouldBe(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
@@ -472,10 +462,9 @@ func TestGundamRefusesWhatOnlyAnUnsoldProductCouldBe(t *testing.T) {
 	})
 }
 
-// The houses' misspellings and word orders are read through the aliases,
-// a full number holding one card's name accepts part of that name, and a
-// generic resource or base names the subject of its art where its number
-// holds one product.
+// The houses' misspellings and word orders are read through the aliases, a full number holding one card's name
+// accepts part of that name, and a generic resource or base names the subject of its art where its number holds one
+// product.
 func TestGundamReadsTheHousesFormsOfANameOrLabel(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2026 Gudam Phantom Aria Rare + Suletta Mercury #GD04-085 PSA 10", Matched, 691939, "Holofoil", "", ""},
@@ -533,7 +522,8 @@ func TestGundamTheLongerNameWins(t *testing.T) {
 	if len(got) != 1 || got[0] != aerial {
 		t.Errorf("named %v, want Gundam Aerial alone", namesOfGundam(got))
 	}
-	if got, _ := g.named("ST1-001", "heroic beginnings gundam"); len(got) != 1 || got[0] != plain {
+	got, _ = g.named("ST1-001", "heroic beginnings gundam")
+	if len(got) != 1 || got[0] != plain {
 		t.Errorf("named %v, want Gundam alone", namesOfGundam(got))
 	}
 }
@@ -543,16 +533,19 @@ func TestGundamTheLongerNameWins(t *testing.T) {
 func TestGundamPartOfANameNeedsOneNameUnderTheNumber(t *testing.T) {
 	alone := &gundamCard{card: &matcher.Card{Name: "Duel Gundam (Assault Shroud)"}, name: "duel gundam assault shroud", key: "gd1-45"}
 	g := &Gundam{byKey: map[string][]*gundamCard{"gd1-45": {alone}}, prefixes: []string{"gd1"}, weakNames: map[string]bool{"gundam": true}}
-	if got, partly := g.named("GD1-045", "newtype rising lr plus duel gundam"); len(got) != 1 || !partly {
+	got, partly := g.named("GD1-045", "newtype rising lr plus duel gundam")
+	if len(got) != 1 || !partly {
 		t.Errorf("named %v (partly %v), want Duel Gundam (Assault Shroud) by part of its name", namesOfGundam(got), partly)
 	}
 	g.byDigits = map[string][]*gundamCard{"45": {alone}}
-	if got, _ := g.named("045", "newtype rising lr plus duel gundam"); len(got) != 0 {
+	got, _ = g.named("045", "newtype rising lr plus duel gundam")
+	if len(got) != 0 {
 		t.Errorf("named %v, want none: digits alone never name a card by part of its name", namesOfGundam(got))
 	}
 	other := &gundamCard{card: &matcher.Card{Name: "Duel Gundam (Other)"}, name: "duel gundam other", key: "gd1-45"}
 	g.byKey["gd1-45"] = append(g.byKey["gd1-45"], other)
-	if got, _ := g.named("GD1-045", "newtype rising lr plus duel gundam"); len(got) != 0 {
+	got, _ = g.named("GD1-045", "newtype rising lr plus duel gundam")
+	if len(got) != 0 {
 		t.Errorf("named %v, want none: the number holds two names", namesOfGundam(got))
 	}
 }

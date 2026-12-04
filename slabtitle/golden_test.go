@@ -232,11 +232,9 @@ type goldenRegen struct {
 	changes, refused, unused []string
 }
 
-// regenerateGolden matches every row of the table at path again and rewrites
-// the verdicts that changed and the version line, keeping every other byte.
-// A guarded move (see guardedMove) is refused unless the row's title is a
-// line of the allow file, which then covers every row with that title; with
-// any move refused nothing is written.
+// regenerateGolden matches every row of the table at path again and rewrites the verdicts that changed and the
+// version line, keeping every other byte. A guarded move (see guardedMove) is refused unless the row's title is a
+// line of the allow file, which then covers every row with that title; with any move refused nothing is written.
 func regenerateGolden(path, allow string, game matcher.Game, match func(Row) Verdict) (goldenRegen, error) {
 	var regen goldenRegen
 	data, err := os.ReadFile(path)

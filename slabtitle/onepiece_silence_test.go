@@ -6,8 +6,8 @@ import (
 )
 
 // A title that names no variant says nothing of which copy it is. Two stored
-// rows matched by onepiece-3 to the plain card were the parallel, by the
-// houses' own slab photos: Goldin's Nami, whose Beckett label reads
+// rows a plain-card match would take are the parallel, by the houses' own
+// slab photos: Goldin's Nami, whose Beckett label reads
 // "#OP01016 NAMI R PAR" (its page address kept the "r-par" the title
 // dropped), and Fanatics' Zoro, whose PSA label reads "RORONOA ZORO
 // ALTERNATE ART". Such a title is the plain card only where the set it
@@ -43,10 +43,9 @@ func TestOnePieceASilentTitleIsNotThePlainCopy(t *testing.T) {
 	})
 }
 
-// The copies counted include those TCGplayer does not sell: Starter Deck 3
-// holds Doflamingo's ST03-009 as the plain card and an Alpha pre-errata
-// printing with no product id, so a silent title cannot be told from that
-// printing; only the product with an id is listed.
+// The copies counted include those TCGplayer does not sell: Starter Deck 3 holds Doflamingo's ST03-009 as the plain
+// card and an Alpha pre-errata printing with no product id, so a silent title cannot be told from that printing;
+// only the product with an id is listed.
 func TestOnePieceCountsCopiesWithNoProductID(t *testing.T) {
 	got := onePiece(t).Match(row("2022 One Piece Starter Deck The Seven Warlords of the Sea Donquixote Doflamingo #ST03-009 PSA 10"))
 	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{288279}) {
@@ -54,13 +53,9 @@ func TestOnePieceCountsCopiesWithNoProductID(t *testing.T) {
 	}
 }
 
-// A title silent on a label word a sibling carries says nothing of which
-// copy it is either: the same set holds the copy with that label and the
-// one with more ("Finalist Ver.", "Winner", a pre-errata printing), and the
-// houses leave the extra words off as they leave a variant off. A variant
-// word more is such a word too: "Alternate Art" names no copy beside the
-// manga copy that is an alternate art as well, since the houses write it on
-// manga copies (onepiece-6).
+// A title silent on a label word a sibling carries ("Finalist Ver.", "Winner", a pre-errata printing) names no copy,
+// as houses drop extra words as they drop a variant; so is a variant word more: "Alternate Art" names no copy beside
+// a manga copy that is an alternate art too.
 func TestOnePieceASilentLabelWordIsNoCopyInParticular(t *testing.T) {
 	o := onePiece(t)
 	for title, want := range map[string][]int64{

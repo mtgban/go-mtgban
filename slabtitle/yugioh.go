@@ -68,13 +68,11 @@ type yugiohWords struct {
 	// read as a collector number written with no "#" ("002").
 	BareNumber string `json:"bare_number"`
 	// TwinSetsShared is how many cards, by number and name, two sets must share
-	// to be twins (a print and its reprint); in the 2026-12-04 catalog twins
-	// share 5 or more and other sets at most 1, so 3 is two cards from either.
+	// to be twins (a print and its reprint). Twins share 5 or more cards and
+	// other pairs at most 1; the test holds the gap.
 	TwinSetsShared int `json:"twin_sets_shared"`
-	// UntrustedReleaseDates are the sets whose catalog release date is not
-	// the print's (the worldwide reprints dated with the North American
-	// sets, the date reprints dated before or long after they came out): a
-	// year near their date settles nothing.
+	// UntrustedReleaseDates are the sets whose catalog date is not the print's
+	// (worldwide and date reprints): a year near it settles nothing.
 	UntrustedReleaseDates []string `json:"untrusted_release_dates"`
 	// ReprintFloors are the words of a reprint set's name that say the
 	// earliest year its print can be from, with that year: a "2020 Date
@@ -88,10 +86,9 @@ type yugiohWords struct {
 	// the catalog a print of that language although the catalog states none:
 	// WJMP-JP018 is the Japanese print.
 	ProductLanguageRegions []string `json:"product_language_regions"`
-	// DroppedRegions are the region letters a title may leave out of a
-	// number ("FOTB18" for FOTB-EN018): a number written without region
-	// letters reaches only a print of these, never a European or Japanese
-	// one ("MRL104" is not MRL-E104).
+	// DroppedRegions are the region letters a title may leave out ("FOTB18"
+	// for FOTB-EN018): such a number reaches only these prints ("MRL104" is
+	// not MRL-E104).
 	DroppedRegions []string `json:"dropped_regions"`
 	// SetWords are words a title names a set by that its name does not give,
 	// by set code.
@@ -129,16 +126,13 @@ type yugiohWords struct {
 	FoilWords []string `json:"foil_words"`
 	// PlainRarities are the rarities printed without foil: Common and Rare.
 	PlainRarities []string `json:"plain_rarities"`
-	// PromoWords say a card was handed out ("Promo"): they explain only a
-	// promotion product - of a set the catalog types as a promotion, of a
-	// PromoSets set, or with a tag spelling one of them ("samplepromo") - and
-	// a title saying one names such a product where its number has one.
+	// PromoWords say a card was handed out ("Promo"): they explain words only
+	// on a promotion product (promo set, PromoSets, a tag like "samplepromo"),
+	// and name it where its number has one.
 	PromoWords []string `json:"promo_words"`
-	// PromoSets are the sets whose cards are handed out by nature though the
-	// catalog types them as ordinary sets: the tournament packs, the cards
-	// that came with a video game, a guide book or a binder, the prize
-	// cards. Each names the set by its code and its catalog name, which must
-	// agree with the catalog's.
+	// PromoSets are the sets handed out by nature the catalog types as ordinary
+	// (tournament packs, video game, book and binder cards, prizes), each by
+	// code and catalog name, which must agree with the catalog.
 	PromoSets []struct {
 		Code string `json:"code"`
 		Name string `json:"name"`
@@ -170,10 +164,8 @@ type yugiohCard struct {
 	// number is the card's number spelled by letters and digits, its own
 	// digits without padding zeros ("fotben18" of "FOTB-EN018").
 	number string
-	// tags are the catalog's tags of the product (its promo types, its
-	// watermark and the variant TCGplayer names it by, "Arkana" of "Dark
-	// Magician (Arkana)"): the title must name each that tells it from
-	// another product of its number (telling).
+	// tags are the product's promo types, watermark and variant ("Arkana"): a
+	// title must name each that tells it from another of its number (telling).
 	tags []string
 	// region is the region letters of the number ("en" of "FOTB-EN018", ""
 	// of "LOB-120"), and language the language the print is in: the
@@ -200,10 +192,8 @@ type YuGiOh struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
-	// byNumber indexes the products by their number spelled by letters and
-	// digits ("fotben18"); byNoRegion by it without the region's letters
-	// ("fotb18"); byNoSet by the region's letters and digits alone ("en18",
-	// "0" of "MFC-000").
+	// byNumber indexes the products by number ("fotben18"), byNoRegion without
+	// its region ("fotb18"), byNoSet by region and digits ("en18", "0").
 	byNumber, byNoRegion, byNoSet map[string][]*yugiohCard
 	// setPhrases are the ways a title names each set, by code, longest first.
 	setPhrases setWords
@@ -268,9 +258,11 @@ type YuGiOh struct {
 	tags       []string
 	// plain are the rarities that are not foil.
 	plain map[string]bool
-	// harmless, northAmerican, foil and promo are the words that explain a
-	// product (HarmlessWords, NorthAmericanWords, FoilWords, PromoWords).
-	harmless, northAmerican, foil, promo []string
+	// promo are the words that explain a promo product (PromoWords).
+	promo []string
+	// explaining are the words that explain a product, longest first, by
+	// explainedBy's three flags (explainingWords).
+	explaining [8][]string
 	// marked are the card names that hold a grader's name or a "#", as
 	// patterns, with what each is read as.
 	marked []markedName
@@ -373,7 +365,8 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 			// Every spelling the name gate takes: "Dark Hex-Sealed Fusion" is
 			// "The Dark - Hex-Sealed Fusion" too.
 			for _, spelled := range y.nameSpellings(set.Cards[i].Name) {
-				if slices.ContainsFunc(slices.Concat(y.rejects, y.oddities), func(phrase string) bool { return hasPhrase(spelled, phrase) }) {
+				if slices.ContainsFunc(slices.Concat(y.rejects, y.oddities),
+					func(phrase string) bool { return hasPhrase(spelled, phrase) }) {
 					rejectNames[spelled] = true
 				}
 			}
@@ -441,7 +434,8 @@ func (y *YuGiOh) readVocabulary(vocabulary *yugiohWords) error {
 		for _, rarity := range rarities {
 			name := matcher.RarityName(rarity)
 			if !slices.Contains(y.backend.Rarities, name) {
-				return fmt.Errorf("data/yugioh_words.json: %q names the rarity %q, which the catalog does not have", phrase, rarity)
+				return fmt.Errorf("data/yugioh_words.json: %q names the rarity %q, which the catalog does not have",
+					phrase, rarity)
 			}
 			y.rarities[words(phrase)] = append(y.rarities[words(phrase)], name)
 		}
@@ -475,7 +469,8 @@ func (y *YuGiOh) readVocabulary(vocabulary *yugiohWords) error {
 		return fmt.Errorf("data/yugioh_words.json: bare_number %q: %v", vocabulary.BareNumber, err)
 	}
 	if vocabulary.TwinSetsShared < 2 {
-		return fmt.Errorf("data/yugioh_words.json: twin_sets_shared %d: two sets share at least two cards to be twins", vocabulary.TwinSetsShared)
+		return fmt.Errorf("data/yugioh_words.json: twin_sets_shared %d: two sets share at least two cards to be twins",
+			vocabulary.TwinSetsShared)
 	}
 	for _, code := range vocabulary.UntrustedReleaseDates {
 		y.untrusted[code] = true
@@ -484,7 +479,9 @@ func (y *YuGiOh) readVocabulary(vocabulary *yugiohWords) error {
 		y.reprintFloors[words(phrase)] = floor
 	}
 	if vocabulary.PlaceholderColours < 2 {
-		return fmt.Errorf("data/yugioh_words.json: placeholder_colours %d: a listing stands beside at least two colours", vocabulary.PlaceholderColours)
+		return fmt.Errorf(
+			"data/yugioh_words.json: placeholder_colours %d: a listing stands beside at least two colours",
+			vocabulary.PlaceholderColours)
 	}
 	y.placeholderColours = vocabulary.PlaceholderColours
 	for region := range y.regions {
@@ -511,25 +508,20 @@ func (y *YuGiOh) readVocabulary(vocabulary *yugiohWords) error {
 	for _, rarity := range vocabulary.PlainRarities {
 		y.plain[matcher.RarityName(rarity)] = true
 	}
-	y.harmless = phrases(vocabulary.HarmlessWords)
-	y.northAmerican = phrases(vocabulary.NorthAmericanWords)
-	y.foil = phrases(vocabulary.FoilWords)
 	y.promo = phrases(vocabulary.PromoWords)
+	y.explaining = explainingWords(vocabulary, y.promo)
 	y.oddities = phrases(vocabulary.NotThePlainCard)
 	return nil
 }
 
-// addSet lists the ways a title names a set: its name, without a trailing
-// code in parentheses ("Shonen Jump Magazine Promos (JMP)"), with and
-// without the year it opens with ("2022 Tin of the Pharaoh's Gods") and the
-// optional phrases (leftOut), and the set's words from the data. A set's
-// code is not among them: the catalog's codes are its own ("LCKC" is the
-// 2020 reprint of Legendary Collection Kaiba, "LC06" the first print), and a
-// title writes a number's set letters instead (setNamed).
+// addSet lists a set's names: without a trailing "(JMP)", with and without
+// its opening year and optional phrases, and its words; never the catalog's
+// own code ("LCKC"), as titles write a number's letters (setNamed).
 func (y *YuGiOh) addSet(set *matcher.Set, optional, setWords []string) {
 	name := words(reCodeInName.ReplaceAllString(set.Name, ""))
 	named := []string{name}
-	if dated := reSetYear.FindStringSubmatch(name); dated != nil {
+	dated := reSetYear.FindStringSubmatch(name)
+	if dated != nil {
 		named = append(named, dated[1])
 	}
 	for _, phrase := range optional {
@@ -604,7 +596,8 @@ func (y *YuGiOh) addCard(card *matcher.Card, code string, promoSet bool) {
 		indexed.tags = append(indexed.tags, variant)
 	}
 	indexed.promo = promoSet || slices.ContainsFunc(indexed.tags, func(tag string) bool {
-		return slices.ContainsFunc(y.promo, func(word string) bool { return strings.Contains(tag, matcher.PromoTypeSlug(word)) })
+		return slices.ContainsFunc(y.promo,
+			func(word string) bool { return strings.Contains(tag, matcher.PromoTypeSlug(word)) })
 	})
 	indexed.language = card.Language
 	if parts != nil {
@@ -635,16 +628,15 @@ func (y *YuGiOh) addCard(card *matcher.Card, code string, promoSet bool) {
 	}
 }
 
-// nameSpellings answers the ways a title spells a card's name, by words,
-// longest first: the name; with its opening word spelled another way
-// (NameOpenings: no "The", "No." for "Number"); and the spellings of
-// NameSpellings ("Red-Eyes Black Dragon" for "Red-Eyes B. Dragon", which the
-// card was renamed to).
+// nameSpellings answers a card name's spellings, longest first: the name,
+// its opening respelled (NameOpenings) and NameSpellings ("Red-Eyes Black
+// Dragon").
 func (y *YuGiOh) nameSpellings(name string) []string {
 	spelled := words(name)
 	out := []string{spelled}
 	for _, opening := range y.openings {
-		if rest, found := strings.CutPrefix(spelled, opening.From+" "); found {
+		rest, found := strings.CutPrefix(spelled, opening.From+" ")
+		if found {
 			out = append(out, strings.TrimSpace(opening.To+" "+rest))
 		}
 	}
@@ -664,10 +656,8 @@ func (c *yugiohCard) spelledIn(text string) string {
 	return ""
 }
 
-// yugiohNumberWords spells a card number by its letters and digits, lower
-// case, its last run of digits without padding zeros: "FOTB-EN018",
-// "FOTBEN18" and "fotb-en-018" are all "fotben18". "" for a number with no
-// letter or digit.
+// yugiohNumberWords spells a number by letters and digits, its last digits
+// unpadded ("FOTB-EN018" is "fotben18"); "" for none.
 func yugiohNumberWords(number string) string {
 	spelled := numberWords(number)
 	at := strings.LastIndexFunc(spelled, func(r rune) bool { return r < '0' || r > '9' })
@@ -682,22 +672,17 @@ func yugiohNumberWords(number string) string {
 	return spelled[:at+1] + trimmed
 }
 
-// Match finds the product and printing a row's title names. A title that
-// names another language than English, or a number in another language's
-// region the catalog does not hold, is refused for it whatever else refuses
-// it, unless it matches a product the catalog sells in that language. The
-// World Championship "JPP" numbers, which the catalog holds as English
-// prints, name no language (LanguageRegions), so a stated "JPP01" leaves the
-// row to its own reason.
+// Match finds the product and printing a row's title names. A title naming a
+// language other than English, or a number of another language's region the
+// catalog does not hold, is refused for it whatever else refuses it, unless
+// it matches a product sold in that language ("JPP" numbers are English).
 func (y *YuGiOh) Match(row Row) Verdict {
 	return run(y, row)
 }
 
-// screen reads the card names holding a grader's name or a "#" as written
-// (unmarked), its serial numbers and the words naming a serial copy out
-// (cutSerials, cutSerialNames), and the language the words or either number's
-// region letters name (regionLanguage). A reject word inside a card's name is
-// the name's.
+// screen keeps card names holding a grader or "#" as written (unmarked),
+// cuts the serials, and reads the language of the words or a number's region
+// (regionLanguage); a reject word inside a card's name is the name's.
 func (y *YuGiOh) screen(row Row) screening {
 	title, serial := y.cutSerials(y.unmarked(row.Title), nil)
 	title, named := y.cutSerialNames(title)
@@ -775,15 +760,15 @@ func (y *YuGiOh) unmarked(title string) string {
 	return title
 }
 
-// regionLanguage answers the language the region letters of a number name
-// ("JP" of "LOCH-JP001", "P" of "LDB-P001", regionOf), "" for English. A
-// number the catalog holds as written is in its products' language: there
-// "SP" and "SE" are no language, and WJMP-JP018 is Japanese.
+// regionLanguage answers the language a number's region names ("JP",
+// regionOf), "" for English; a number the catalog holds is its products'
+// language ("SP" is none).
 func (y *YuGiOh) regionLanguage(number string) string {
 	if number == "" {
 		return ""
 	}
-	if held := y.byNumber[yugiohNumberWords(number)]; len(held) > 0 {
+	held := y.byNumber[yugiohNumberWords(number)]
+	if len(held) > 0 {
 		if held[0].language != languageEnglish {
 			return held[0].language
 		}
@@ -796,19 +781,13 @@ func (y *YuGiOh) regionLanguage(number string) string {
 	return y.regions[region]
 }
 
-// regionOf answers the region letters a number carries, and whether it says
-// which: those after its dash ("G" of "LOB-G052", "" of "LOB-052"). With no
-// dash, the letters after the longest set code the catalog knows that opens
-// the number ("JP" of "DAMAJP100", "EN" of "SODEN08"), never letters inside
-// the code ("SP13001" is Star Pack 2013, "YSKR001" Kaiba Reloaded); with no
-// known code, letters that are a region alone ("EN" of "EN016", "P" of
-// "P001"), or a run of letters closing with a region a number may glue to an
-// unknown code (SuffixRegions: "JP" of "LOCHJP002"). A number of digits
-// alone, or a known code with no region letters after it ("DAMA100"), does
-// not say.
+// regionOf answers a number's region and whether it says one: after its dash, else after the longest known code
+// ("DAMAJP100"), never letters inside one ("SP13001"), else a region alone or SuffixRegions ("LOCHJP002");
+// digits or a bare known code say none.
 func (y *YuGiOh) regionOf(number string) (string, bool) {
 	number = strings.TrimSpace(number)
-	if at := strings.LastIndex(number, "-"); at >= 0 {
+	at := strings.LastIndex(number, "-")
+	if at >= 0 {
 		parts := reYugiohNumber.FindStringSubmatch(number[at+1:])
 		if parts == nil {
 			return "", false
@@ -845,11 +824,9 @@ func (y *YuGiOh) carriesRegion(number string) bool {
 	return (known && region != "") || y.regionLanguage(number) != ""
 }
 
-// sameYugiohNumber reports whether two numbers a row carries are one card's:
-// the same digits, the same region letters where both say which (regionOf:
-// "LOB-001" and "LOB-G001" are two prints), and set and region letters one of
-// which opens or ends the other ("LOB-007" and "007", "FOTB-EN016" and
-// "EN016", "GLAS-EN036" and "GLAS36").
+// sameYugiohNumber reports whether two numbers are one card's: same digits,
+// same region where both say one ("LOB-G001" is no "LOB-001"), and letters
+// one of which opens or ends the other ("EN016", "GLAS36").
 func (y *YuGiOh) sameYugiohNumber(a, b string) bool {
 	if yugiohNumberWords(a) == yugiohNumberWords(b) {
 		return true
@@ -868,11 +845,9 @@ func (y *YuGiOh) sameYugiohNumber(a, b string) bool {
 		strings.HasSuffix(lettersA, lettersB) || strings.HasSuffix(lettersB, lettersA)
 }
 
-// splitDigits splits a number as written into its letters and digits before
-// its card's own digits, spelled by numberWords, and those digits without
-// their padding zeros: "TP4-003" is "tp4" and "3". A number with no dash
-// opening with a set code the catalog knows keeps the code's digits with its
-// letters: "SP13001" is "sp13" and "1".
+// splitDigits splits a number into what precedes its card digits and those
+// digits unpadded ("TP4-003" is "tp4", "3"; "SP13001" keeps the known code:
+// "sp13", "1").
 func (y *YuGiOh) splitDigits(number string) (string, string) {
 	number = strings.TrimSpace(number)
 	if !strings.Contains(number, "-") {
@@ -906,13 +881,9 @@ func (y *YuGiOh) readBody(raw string) string {
 	return words(reNumber.ReplaceAllString(raw, " "))
 }
 
-// pool answers the products a number reaches: those with the number as
-// written; else, for a number written without its region's letters
-// ("FOTB18"), those of a DroppedRegions region whose number without them is
-// it; else, for one written
-// without its set's letters ("EN039", "000"), those whose region's letters
-// and digits are it. The last two name a card only where the set the title
-// names holds one with those digits and the name (resolve).
+// pool answers the products a number reaches: as written, else without its
+// region (DroppedRegions, "FOTB18"), else without its set ("EN039"); the last
+// two only where the named set holds the card (resolve).
 func (y *YuGiOh) pool(number string) []*yugiohCard {
 	key := yugiohNumberWords(number)
 	if key == "" {
@@ -927,17 +898,17 @@ func (y *YuGiOh) pool(number string) []*yugiohCard {
 	return y.byNoSet[key]
 }
 
-// resolve finds the product and printing a number and a title's body name:
-// the name, variant, set, number, tag, rarity, twin, leftover-words and
-// printing gates, then the site's own resolution. language is the row's (""
-// for English) and years the years it is dated to.
+// resolve finds the product and printing a number and body name through the
+// name, variant, set, number, tag, rarity, twin, leftover-words and printing
+// gates; language is "" for English.
 func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years yearSpan) Verdict {
 	pool := y.pool(number)
 	named := y.named(pool, body)
 	if len(named) == 0 {
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
-	if longer := shadowing(pool, named, body); len(longer) > 0 {
+	longer := shadowing(pool, named, body)
+	if len(longer) > 0 {
 		// The number holds a card whose name holds the one the title spells,
 		// and the title does not spell it: "Luster Dragon" of LOD-050, which
 		// is "Luster Dragon #2" as well.
@@ -948,7 +919,8 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSetRarity, 1
-	if numbers := numbersOfYugioh(inSet); len(numbers) > 1 {
+	numbers := numbersOfYugioh(inSet)
+	if len(numbers) > 1 {
 		// A number written without its set's or its region's letters names a
 		// card only where one card of the named set has those digits and the
 		// name.
@@ -965,12 +937,14 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 	}
 	if len(tagged) == 0 {
 		reason, candidates := ReasonVariant, productsOf(inSet)
-		if ofRarity, named := y.ofRarity(inSet, body); named && len(ofRarity) > 0 {
+		ofRarity, rarityNamed := y.ofRarity(inSet, body)
+		if rarityNamed && len(ofRarity) > 0 {
 			// The products of the rarity named: the untagged one and its tagged
 			// copies (MAMO-EN001's Ultra Rare and Extended Art Ultra Rare).
 			candidates = productsOf(ofRarity)
 		}
-		if variants, _ := y.ofRarity(y.ofEdition(inSet, body), body); len(variants) > 1 &&
+		variants, _ := y.ofRarity(y.ofEdition(inSet, body), body)
+		if len(variants) > 1 &&
 			!slices.ContainsFunc(variants, func(candidate *yugiohCard) bool { return !y.wearsTelling(candidate) }) {
 			// Every product the rarity and edition leave wears a variant, and
 			// the title names none of them: RA04-EN106's Arkana and 6th to 9th
@@ -987,7 +961,8 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 	switch {
 	case len(kept) == 0:
 		candidates := productsOf(tagged)
-		if ofRarity, _ := y.ofRarity(inSet, body); len(ofRarity) > 0 {
+		ofRarity, _ := y.ofRarity(inSet, body)
+		if len(ofRarity) > 0 {
 			// The products of the rarity named, which the tags left none of:
 			// the untagged one and its tagged copies.
 			candidates = productsOf(ofRarity)
@@ -1016,7 +991,8 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	prints := []*yugiohCard{chosen}
-	if twins := y.unsettledTwins(chosen, body, years); len(twins) > 0 {
+	twins := y.unsettledTwins(chosen, body, years)
+	if len(twins) > 0 {
 		// The title names a card its set shares with a twin set, and its words
 		// do not say which print: the year decides, whichever of the two set
 		// names the title spelled, as both name the one set.
@@ -1047,12 +1023,9 @@ func (y *YuGiOh) wearsTelling(candidate *yugiohCard) bool {
 	return slices.ContainsFunc(candidate.tags, func(tag string) bool { return y.telling(candidate, tag) })
 }
 
-// unsettledTwins answers the products of a twin set (a reprint, or the print
-// it reprints) the title may mean as much as the one chosen: the same
-// number, name, rarity and language, sold in the edition the title names.
-// The title settles a twin by words the chosen product's set or tags have
-// and the twin's do not ("25th Anniversary Edition", "2020 Date Reprint",
-// "Legendary Collection 1"), or by its year (yearSettles).
+// unsettledTwins answers the twin prints (a reprint and its original) of the
+// chosen one's number, name, rarity, language and edition that neither words
+// (wordsSettle) nor the year (yearSettles) tell apart.
 func (y *YuGiOh) unsettledTwins(chosen *yugiohCard, body string, years yearSpan) []*yugiohCard {
 	_, edition := y.editionIn(y.rest(chosen, body))
 	var out []*yugiohCard
@@ -1061,9 +1034,10 @@ func (y *YuGiOh) unsettledTwins(chosen *yugiohCard, body string, years yearSpan)
 			twin.language != chosen.language || twin.spelledIn(body) == "" {
 			continue
 		}
-		if edition != "" && edition != editionSeveral && !slices.ContainsFunc(printingsOf(twin.card), func(finish matcher.Finish) bool {
-			return finish.TCGplayer == edition
-		}) {
+		if edition != "" && edition != editionSeveral &&
+			!slices.ContainsFunc(printingsOf(twin.card), func(finish matcher.Finish) bool {
+				return finish.TCGplayer == edition
+			}) {
 			continue
 		}
 		if y.wordsSettle(chosen, twin, body) || y.yearSettles(chosen, twin, years) {
@@ -1111,7 +1085,8 @@ func (y *YuGiOh) allTwins(cards []*yugiohCard) bool {
 			if a == b {
 				continue
 			}
-			if a.number != b.number || a.name != b.name || a.card.Rarity != b.card.Rarity || !slices.Contains(y.twins[a.set], b.set) {
+			if a.number != b.number || a.name != b.name || a.card.Rarity != b.card.Rarity ||
+				!slices.Contains(y.twins[a.set], b.set) {
 				return false
 			}
 		}
@@ -1119,12 +1094,9 @@ func (y *YuGiOh) allTwins(cards []*yugiohCard) bool {
 	return true
 }
 
-// wordsSettle reports whether a title names a product apart from its twin:
-// by a phrase naming the product's set that holds a word, not a number, no
-// phrase naming the twin's set holds ("Worldwide English", "25th
-// Anniversary Edition", "2020 Date Reprint"; not the "1" of "Legendary
-// Collection 1" or "Retro Pack 1", which name the one set of both prints),
-// or by a tag of the product the twin lacks.
+// wordsSettle reports whether a title names a product apart from its twin by
+// a word (no number) of its set's phrase the twin's lacks ("2020 Date
+// Reprint", not the "1" of "Retro Pack 1"), or a tag the twin lacks.
 func (y *YuGiOh) wordsSettle(chosen, twin *yugiohCard, body string) bool {
 	theirs := strings.Fields(strings.Join(y.namingSet(twin), " "))
 	for _, phrase := range y.namingSet(chosen) {
@@ -1143,15 +1115,9 @@ func (y *YuGiOh) wordsSettle(chosen, twin *yugiohCard, body string) bool {
 	})
 }
 
-// yearSettles reports whether the years a row is dated to name a product's
-// print over its twin's: within a year of the product's set and not of the
-// twin's, both sets dated by their print; or, for the earlier of the two,
-// more than a year before the twin's print can be from (its trusted date,
-// or the year its name says it is from at the earliest, whichever is
-// earlier: a 2018 slab is no 2020 Date Reprint). The second holds even where
-// the earlier set's own date is wrong, as it rests only on the later print
-// not existing yet: a slab older than the later print can only be the
-// earlier one.
+// yearSettles reports whether a row's years name a print over its twin: near its trusted date and not the twin's,
+// or, for the earlier, more than a year before the twin's earliest date, its trusted date or its name's year,
+// whichever is earlier (a 2018 slab is no 2020 Date Reprint).
 func (y *YuGiOh) yearSettles(chosen, twin *yugiohCard, years yearSpan) bool {
 	if years.from == 0 {
 		return false
@@ -1160,7 +1126,8 @@ func (y *YuGiOh) yearSettles(chosen, twin *yugiohCard, years yearSpan) bool {
 	if mine == 0 || theirs == 0 {
 		return false
 	}
-	if !y.untrusted[chosen.set] && !y.untrusted[twin.set] && years.near(mine, twinYearsApart) && !years.near(theirs, twinYearsApart) {
+	if !y.untrusted[chosen.set] && !y.untrusted[twin.set] && years.near(mine, twinYearsApart) &&
+		!years.near(theirs, twinYearsApart) {
 		return true
 	}
 	if !y.earlier(chosen, twin) {
@@ -1204,7 +1171,8 @@ func shadowing(pool, named []*yugiohCard, body string) []*yugiohCard {
 	var out []*yugiohCard
 	for _, other := range pool {
 		shadows := slices.ContainsFunc(named, func(candidate *yugiohCard) bool {
-			return other.number == candidate.number && other.name != candidate.name && hasPhrase(other.name, candidate.spelledIn(body))
+			return other.number == candidate.number && other.name != candidate.name &&
+				hasPhrase(other.name, candidate.spelledIn(body))
 		})
 		if shadows && other.spelledIn(body) == "" {
 			out = append(out, other)
@@ -1225,11 +1193,9 @@ func (y *YuGiOh) setNamed(body string, candidate *yugiohCard) string {
 	return ""
 }
 
-// namingSet answers the phrases that name a product's set, longest first:
-// the set's (addSet), its number's set letters ("TDGS") and the words for
-// them (CodeWords). The letters name every set that holds the number:
-// "LCKC" names both Legendary Collection Kaiba and its 2020 reprint, which
-// the edition, the rarity and the tags must then tell apart.
+// namingSet answers the phrases naming a product's set, longest first: the
+// set's, its number's letters ("TDGS") and CodeWords, letters naming every
+// set holding the number.
 func (y *YuGiOh) namingSet(candidate *yugiohCard) []string {
 	if candidate.code == "" || digitsOnly(candidate.code) {
 		// A code of digits alone ("2018" of "2018-JPP01") reads as a year in a
@@ -1247,7 +1213,8 @@ func (y *YuGiOh) namingSet(candidate *yugiohCard) []string {
 func (y *YuGiOh) inNamedSet(named []*yugiohCard, body string) []*yugiohCard {
 	spelled := map[*yugiohCard]string{}
 	for _, candidate := range named {
-		if phrase := y.setNamed(body, candidate); phrase != "" {
+		phrase := y.setNamed(body, candidate)
+		if phrase != "" {
 			spelled[candidate] = phrase
 		}
 	}
@@ -1316,10 +1283,8 @@ func (y *YuGiOh) untagged(text, tag string) string {
 	return unlabelled(text, []string{tag})
 }
 
-// uncarried reports whether the title, without the products' names and
-// sets, names a tag (by its TagPhrases) that none of the products given
-// carries: a European print, an alternate art the catalog does not sell
-// under the number.
+// uncarried reports whether the title outside names and sets names a tag
+// (TagPhrases) none of the products carries, as an unsold European print.
 func (y *YuGiOh) uncarried(candidates []*yugiohCard, body string) bool {
 	for _, tag := range y.tags {
 		carried := slices.ContainsFunc(candidates, func(candidate *yugiohCard) bool {
@@ -1337,38 +1302,26 @@ func (y *YuGiOh) uncarried(candidates []*yugiohCard, body string) bool {
 	return false
 }
 
-// titled reports whether the title names a product's tags exactly: every
-// tag of the product that tells it from another product of its number is
-// named somewhere in the title outside the card's name (a set's name may
-// say it: "25th Anniversary Edition"), and every tag of another product of
-// the same number that the title names outside the set's name and the
-// card's is the product's own. A colourless listing beside coloured prints,
-// and a pack card where the title says "Promo" and the number has a
-// promotion copy, are not named. The row's language is resolve's last gate.
+// titled reports whether the title names a product's tags exactly: each that
+// tells it apart named outside the card's name, and each sibling tag named its
+// own; a colourless listing or a pack card under "Promo" is not named.
 func (y *YuGiOh) titled(candidate *yugiohCard, siblings []*yugiohCard, body string) bool {
 	coloured := slices.DeleteFunc(slices.Clone(y.byNumber[candidate.number]), func(other *yugiohCard) bool {
 		return other.card.Watermark == "" || !carriesAll(other, candidate.tags)
 	})
 	if candidate.card.Watermark == "" && len(coloured) >= y.placeholderColours {
-		// A colourless product beside two or more coloured ones of its number
-		// carrying all its tags is the catalog's listing of the card before
-		// its colours: the Legendary Duelists and Dragons of Legend cards are
-		// printed in colours alone (LDS3-EN087 Blue and Red, DLCS-EN006's
-		// Alternate Art Blue, Green and Purple). One colour beside a plain
-		// product (BLC1's Silver), or colours not carrying the product's tag
-		// (MGED-EN141's Teal Original Art), are prints named by their words.
+		// A colourless product beside two or more coloured ones carrying its tags
+		// is a placeholder listing (LDS3-EN087's Blue and Red); one colour beside
+		// a plain product (BLC1's Silver) is a print named by its words.
 		return false
 	}
 	if slices.ContainsFunc(y.byNumber[candidate.number], func(other *yugiohCard) bool {
 		return other != candidate && other.set == candidate.set && other.card.Rarity == candidate.card.Rarity &&
 			carriesAll(other, candidate.tags) && !carriesAll(candidate, other.tags)
 	}) {
-		// The houses leave the variant out of their titles: a title naming
-		// none is no more this product than another of its set, number and
-		// rarity carrying its tags and one more (MAGO-EN010's plain and
-		// Alternate Art Premium Gold Rares, BLC1-EN021's Alternate Art and
-		// Alternate Art Silver), those TCGplayer does not sell counted. A
-		// title naming the extra tag is that product's, by the siblings below.
+		// Houses leave the variant out: a title naming none is no more this
+		// product than a sibling with its tags and one more (MAGO-EN010's plain
+		// and Alternate Art), unsold ones counted; naming the extra tag picks it.
 		return false
 	}
 	rest := y.rest(candidate, body)
@@ -1410,18 +1363,16 @@ func (y *YuGiOh) ofRarity(candidates []*yugiohCard, body string) ([]*yugiohCard,
 		if len(wordings) > 0 {
 			named = true
 		}
-		if !slices.ContainsFunc(wordings, func(phrase string) bool { return !slices.Contains(y.rarities[phrase], candidate.card.Rarity) }) {
+		if !slices.ContainsFunc(wordings,
+			func(phrase string) bool { return !slices.Contains(y.rarities[phrase], candidate.card.Rarity) }) {
 			kept = append(kept, candidate)
 		}
 	}
 	return kept, named
 }
 
-// telling reports whether a product's tag tells it from another product of
-// its number, which lacks the tag: only then must a title name it. A tag
-// every product of the number carries ("european" of "MRL-E104", the
-// "duelterminal" of a number only Duel Terminal printed) the number itself
-// says.
+// telling reports whether a product's tag tells it from another of its
+// number, so a title must name it; one every product carries the number says.
 func (y *YuGiOh) telling(candidate *yugiohCard, tag string) bool {
 	return slices.ContainsFunc(y.byNumber[candidate.number], func(other *yugiohCard) bool {
 		return !slices.Contains(other.tags, tag)
@@ -1429,16 +1380,15 @@ func (y *YuGiOh) telling(candidate *yugiohCard, tag string) bool {
 }
 
 // ofEdition keeps the products sold in the edition the title names outside
-// the set's name and the card's: a slab of a 1st Edition copy is no product
-// TCGplayer sells only as Unlimited. A title naming no edition, or two,
-// keeps them all.
+// the set's and card's names; no edition, or two, keeps them all.
 func (y *YuGiOh) ofEdition(candidates []*yugiohCard, body string) []*yugiohCard {
 	var kept []*yugiohCard
 	for _, candidate := range candidates {
 		_, edition := y.editionIn(y.rest(candidate, body))
-		if edition == "" || edition == editionSeveral || slices.ContainsFunc(printingsOf(candidate.card), func(finish matcher.Finish) bool {
-			return finish.TCGplayer == edition
-		}) {
+		if edition == "" || edition == editionSeveral ||
+			slices.ContainsFunc(printingsOf(candidate.card), func(finish matcher.Finish) bool {
+				return finish.TCGplayer == edition
+			}) {
 			kept = append(kept, candidate)
 		}
 	}
@@ -1477,11 +1427,44 @@ func (y *YuGiOh) raritiesIn(text string) []string {
 	return out
 }
 
-// unexplained answers the words of a title's body, without the product's
-// set and name, that the product does not account for: its variant's words,
-// its tags, its rarity, an edition, its language, and the harmless
-// descriptions. It also
-// answers the edition named, "" for none, or "several" for two different.
+// explainedBy indexes YuGiOh.explaining: whether the product is a promo
+// (PromoWords), is not European (NorthAmericanWords) and is foil (FoilWords).
+func explainedBy(promo, northAmerican, foil bool) int {
+	index := 0
+	if promo {
+		index |= 1
+	}
+	if northAmerican {
+		index |= 2
+	}
+	if foil {
+		index |= 4
+	}
+	return index
+}
+
+// explainingWords answers, for each explainedBy index, the harmless words and
+// the promo (bit 0), North American (1) and foil (2) words, longest first.
+func explainingWords(vocabulary *yugiohWords, promo []string) [8][]string {
+	harmless := phrases(vocabulary.HarmlessWords)
+	added := [3][]string{promo, phrases(vocabulary.NorthAmericanWords), phrases(vocabulary.FoilWords)}
+	var out [8][]string
+	for index := range out {
+		list := slices.Clone(harmless)
+		for bit, extra := range added {
+			if index&(1<<bit) != 0 {
+				list = append(list, extra...)
+			}
+		}
+		slices.SortStableFunc(list, func(a, b string) int { return len(b) - len(a) })
+		out[index] = list
+	}
+	return out
+}
+
+// unexplained answers the words of rest the product leaves (not its variant,
+// tags, rarity, an edition, language or harmless words) and the edition named:
+// "" for none, "several" for two.
 func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, string) {
 	if candidate.variant != "" {
 		rest = without(rest, candidate.variant)
@@ -1496,17 +1479,8 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 	}
 	rest, edition := y.editionIn(rest)
 	rest = withoutWordsOf(rest, y.languagePhrases, y.languages, candidate.language)
-	explaining := slices.Clone(y.harmless)
-	if candidate.promo {
-		explaining = append(explaining, y.promo...)
-	}
-	if !slices.Contains(candidate.tags, tagEuropean) {
-		explaining = append(explaining, y.northAmerican...)
-	}
-	if !y.plain[candidate.card.Rarity] {
-		explaining = append(explaining, y.foil...)
-	}
-	slices.SortStableFunc(explaining, func(a, b string) int { return len(b) - len(a) })
+	explaining := y.explaining[explainedBy(candidate.promo, !slices.Contains(candidate.tags, tagEuropean),
+		!y.plain[candidate.card.Rarity])]
 	rest = withoutEach(rest, explaining)
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), edition
 }

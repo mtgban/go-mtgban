@@ -37,12 +37,9 @@ func TestOnePieceAltArtIsNoCopyBesideAnAltArtWithATagMore(t *testing.T) {
 	})
 }
 
-// A label named in part matches a copy only where no other copy of the
-// number carries every tag the title named: the excusable data says a CS
-// Top Player Pack is the one of its number, and the code holds it to that
-// should the catalog add another season's. Every Top Player Pack the
-// catalog lists sits beside a card set or a placing copy, so the number here
-// is made up (ST99-001).
+// A label named in part matches a copy only where no other copy of the number carries every tag named, should the
+// catalog add another season's CS Top Player Pack; every real one sits beside a card set or placing copy, so the
+// number is made up (ST99-001).
 func TestOnePieceAnExcusedTagNamesTheOnlyCopyThatFits(t *testing.T) {
 	const title = "2025 One Piece Promo Top Player Pack Buggy #ST99-001 PSA 10"
 	add := func(o *OnePiece, product string, tags ...string) {
@@ -168,7 +165,8 @@ func TestOnePieceMoreBySpecial(t *testing.T) {
 		{[]string{"cs", "eventpack"}, []string{"cs", "topplayerpack"}, false},
 		{[]string{"releaseevent"}, []string{"releaseevent", "alternateart"}, false},
 	} {
-		if got := o.moreBySpecial(tt.label, tt.more); got != tt.want {
+		got := o.moreBySpecial(tt.label, tt.more)
+		if got != tt.want {
 			t.Errorf("moreBySpecial(%v, %v) = %v, want %v", tt.label, tt.more, got, tt.want)
 		}
 	}

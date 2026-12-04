@@ -157,7 +157,8 @@ func metaDate(r io.Reader) (time.Time, io.Reader, error) {
 		return time.Time{}, nil, fmt.Errorf("the envelope opens with %q: the key must be meta, in lower case", name)
 	}
 	if !isName || name != "meta" {
-		return time.Time{}, nil, fmt.Errorf("the envelope opens with %v, not meta: its date must come before its data", key)
+		return time.Time{}, nil,
+			fmt.Errorf("the envelope opens with %v, not meta: its date must come before its data", key)
 	}
 	var raw json.RawMessage
 	err = decoder.Decode(&raw)
@@ -184,7 +185,8 @@ func dateOf(raw json.RawMessage) (time.Time, error) {
 	if !ok {
 		for key := range meta {
 			if strings.EqualFold(key, "date") {
-				return time.Time{}, fmt.Errorf("no meta.date: meta has %q, and the key must be date, in lower case", key)
+				return time.Time{},
+					fmt.Errorf("no meta.date: meta has %q, and the key must be date, in lower case", key)
 			}
 		}
 		return time.Time{}, errors.New("no meta.date")

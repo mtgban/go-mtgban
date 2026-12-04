@@ -253,21 +253,6 @@
     "alt art",
     "alternate art"
   ],
-  "set_words_titles": {
-    "ST-01": [
-      "2022 One Piece Straw Hat Crew SR Monkey D. Luffy #ST01-012 CGC 10 GEM MINT",
-      "2022 One Piece Straw Hat Crew SR Roronoa Zoro #ST01-013 CGC 8.5 NM-MT+"
-    ],
-    "ST-01-PRE": [
-      "2022 One Piece Straw Hat Crew Super Pre-Release Leader Monkey D. Luffy #ST01-001 PSA 10 GEM"
-    ],
-    "ST-02-PRE": [
-      "2022 One Piece Worst Generation Super Pre Release Eustass Captain Kid #ST02-001"
-    ],
-    "ST-04-PRE": [
-      "2022 One Piece Animal Kingdom Pirates Super Pre-Release SR King #ST04-004 PSA 10 GEM MINT"
-    ]
-  },
   "part_label": {
     "special_patterns": [
       "^(store)?champion",

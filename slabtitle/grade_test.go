@@ -103,11 +103,13 @@ func TestPopSeriesAndPopplioAreNotPopulationWordings(t *testing.T) {
 		t.Fatal(err)
 	}
 	// In a tail, only a count after the word is a population.
-	if got := words.tailWords("9 Pop Series Popplio", 9); got != "pop series popplio" {
-		t.Errorf("tailWords kept %q, want the words that are no count", got)
+	kept := words.tailWords("9 Pop Series Popplio", 9)
+	if kept != "pop series popplio" {
+		t.Errorf("tailWords kept %q, want the words that are no count", kept)
 	}
-	if got := words.tailWords("9 Population 3", 9); got != "" {
-		t.Errorf("tailWords kept %q of a population count", got)
+	kept = words.tailWords("9 Population 3", 9)
+	if kept != "" {
+		t.Errorf("tailWords kept %q of a population count", kept)
 	}
 	r := row("2006 Pokemon POP Series 3 Holo Ho-Oh Ex #17 PSA 9")
 	r.Grader, r.Grade = "PSA", 9

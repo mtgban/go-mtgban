@@ -7,14 +7,13 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-// The titles below are real Fanatics Collect titles that pokemon-6 matched
-// to a promo, because a promo's title skipped the unexplained-word gate.
+// The titles below are real Fanatics Collect titles of a promo with a word
+// the unexplained-word gate reads.
 
 func TestPokemonLeavesAPromoWithWordsItCannotExplain(t *testing.T) {
-	// Each carries a word that names another copy, or a copy the catalog
-	// does not say this card is: a Pokemon Center copy, an unstamped or an
-	// error copy, a world championships copy, and an expansion's name with no
-	// box after it beside a number that names no promo set on its own.
+	// Each carries a word that names another copy, or a copy the catalog does not say this card is: a Pokemon
+	// Center copy, an unstamped or an error copy, a world championships copy, and an expansion's name with no box
+	// after it beside a number that names no promo set on its own.
 	p := pokemon(t)
 	for _, title := range []string{
 		"2020 Pokemon Sword & Shield Promo Center Canada Holo Special Delivery Pikachu #74 PSA 10 GEM",
@@ -31,9 +30,8 @@ func TestPokemonLeavesAPromoWithWordsItCannotExplain(t *testing.T) {
 }
 
 func TestPokemonExplainsAPromosPackageAndWordings(t *testing.T) {
-	// A promo's title may name the package it came in (PromoPackaging), the
-	// name that package is sold under or the set it was sold for, right
-	// before it (PromoBoxNames), and the words its own promo set is known by
+	// A promo's title may name the package it came in (PromoPackaging), the name that package is sold under or the
+	// set it was sold for, right before it (PromoBoxNames), and the words its own promo set is known by
 	// (PromoSetWordings).
 	expectMatches(t, pokemon(t), []matchedAs{
 		{"2026 Pokemon Mega Promo First Partner Illustration S3 Full Art Fuecoco #62 CGC 9 MINT", 709976, finishHolofoil},
@@ -62,9 +60,7 @@ func TestPokemonExplainsPromoWordsOnlyInAPromosTitle(t *testing.T) {
 func TestPokemonKeepsAPromoFromWordsThatNameACopySoldApart(t *testing.T) {
 	// Each promo number is sold again as another product the words name: a
 	// Battle Academy deck's stamped copy, a General Mills box's copy, a
-	// Prize Pack Series copy, a World Championship Deck's copy. The first
-	// two General Mills titles and the Battle Academy Eevees matched the
-	// plain promo in pokemon-7.
+	// Prize Pack Series copy, a World Championship Deck's copy.
 	p := pokemon(t)
 	for title, wrong := range map[string]int64{
 		"2022 Pokemon Sword & Shield Black Star Promo Battle Academy Eevee V #SWSH065 PSA 8 NM-MT":              220317,
@@ -91,10 +87,9 @@ func TestPokemonKeepsAPromoFromWordsThatNameACopySoldApart(t *testing.T) {
 }
 
 func TestPokemonDoesNotLetAFinishChooseACopy(t *testing.T) {
-	// The plain Wizards Eevee #11 (85074) is sold Holofoil only and its JR
-	// East Stamp Rally copy (618732) Normal only. A title naming neither the
-	// stamp rally nor "Holo" leaves both copies undecided; one that says "Holo"
-	// is the plain card, as the stamped copy is printed no such way.
+	// The plain Wizards Eevee #11 (85074) is sold Holofoil only and its JR East Stamp Rally copy (618732) Normal
+	// only. A title naming neither the stamp rally nor "Holo" leaves both copies undecided; one that says "Holo" is
+	// the plain card, as the stamped copy is printed no such way.
 	p := pokemon(t)
 	got := p.Match(row("2000 Pokemon Black Star Promo Pokemon League Eevee #11 BGS 9"))
 	both := []int64{85074, 618732}
@@ -167,10 +162,9 @@ func TestPokemonReadsATinselHoloOnlyWhereTheTitleSaysTinsel(t *testing.T) {
 }
 
 func TestPokemonReadsTheNewYorkPokemonCenterCopy(t *testing.T) {
-	// Wizards' Rapidash #51 is sold plain (88575) and as the Pokemon Center
-	// NY copy (244347): the New York words name the copy, and a title
-	// without them is the plain card. Lucky Stadium #41, the opening's own
-	// promo, is sold once, and the same words describe it.
+	// Wizards' Rapidash #51 is sold plain (88575) and as the Pokemon Center NY copy (244347): the New York words
+	// name the copy, and a title without them is the plain card. Lucky Stadium #41, the opening's own promo, is
+	// sold once, and the same words describe it.
 	expectMatches(t, pokemon(t), []matchedAs{
 		{"2001 Pokemon Black Star Promo Pokemon Center NY Rapidash #51 PSA 9 MINT", 244347, finishNormal},
 		{"2001 Pokemon Black Star Promo New York Center Rapidash #51 PSA 9 MINT", 244347, finishNormal},
@@ -203,10 +197,9 @@ func TestPokemonLetsNoPrintingChooseATypeTheTitleDoesNotName(t *testing.T) {
 }
 
 func TestPokemonReadsTheNewYorkWordsOfTheOpeningsOwnPromos(t *testing.T) {
-	// Lucky Stadium #41 and Pokemon Center #40 were handed out at the New
-	// York Pokemon Center's opening and are sold once: every New York
-	// wording describes them. On Rapidash #51 and Ho-Oh #52, sold plain and
-	// as the Pokemon Center NY copy, the same words name only the copy.
+	// Lucky Stadium #41 and Pokemon Center #40 were handed out at the New York Pokemon Center's opening and are
+	// sold once: every New York wording describes them. On Rapidash #51 and Ho-Oh #52, sold plain and as the
+	// Pokemon Center NY copy, the same words name only the copy.
 	p := pokemon(t)
 	expectMatches(t, p, []matchedAs{
 		{"2001 Pokemon Black Star Promo Ny Pokemon Center Opening Lucky Stadium #41 PSA 10", 86894, finishNormal},

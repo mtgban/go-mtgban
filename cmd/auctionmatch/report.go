@@ -41,7 +41,8 @@ SELECT kind, title, count(*) FROM (
   SELECT 'sale' AS kind, s.title
   FROM auctionsalemodel s
   JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
-  WHERE $2 AND s.game = $1 AND s.removed_at IS NULL AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')
+  WHERE $2 AND s.game = $1 AND s.removed_at IS NULL
+    AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')
   UNION ALL
   SELECT 'lot' AS kind, l.title
   FROM auctionlotmodel l

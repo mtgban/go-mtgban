@@ -58,7 +58,8 @@ INSERT INTO auctionmatchmodel AS m (
   kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
   method, reason, score, candidates, matcher_version, datastore_date, matched_at
 )
-SELECT v.kind, v.source, v.item_id, v.status, v.tcgplayer_product_id, v.printing, v.card_id, v.grader, v.grade, v.grade_label,
+SELECT v.kind, v.source, v.item_id, v.status, v.tcgplayer_product_id, v.printing, v.card_id,
+       v.grader, v.grade, v.grade_label,
        v.method, v.reason, v.score, v.candidates, $15::text, $16::date, $17::timestamptz
 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::bigint[], $6::text[], $7::text[], $8::text[],
             $9::numeric[], $10::text[], $11::text[], $12::text[], $13::float8[], $14::jsonb[])
@@ -199,7 +200,8 @@ func TestEachKindReadsItsOwnQuery(t *testing.T) {
 			t.Errorf("pendingQuery(%q) = another query or %v", kind, err)
 		}
 	}
-	if _, err := pendingQuery("both"); err == nil {
+	_, err := pendingQuery("both")
+	if err == nil {
 		t.Error("pendingQuery accepted a kind that is no table")
 	}
 }

@@ -105,7 +105,8 @@ func TestMatchHandsThePackageTheGameTheDatastoreDateAndTheFlags(t *testing.T) {
 		f := &fake{}
 		d, out := harness(f, "postgres://x")
 		args := append([]string{"match", "-game", "onepiece", "-datastore", "p.json"}, tt.args...)
-		if code := run(context.Background(), args, d); code != 0 {
+		code := run(context.Background(), args, d)
+		if code != 0 {
 			t.Fatalf("%v: exit %d: %s", tt.args, code, out)
 		}
 		if len(f.matchCalls) != 1 {
@@ -130,7 +131,8 @@ func TestTheRunsLogIsPrintedWithThePrefixAndTheCountsIndented(t *testing.T) {
 		opts.Log("  %-28s %d", "unmatched", 5)
 	}
 	d, out := harness(f, "postgres://x")
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d); code != 0 {
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	want := "[AUCTIONMATCH] Pokemon: 5 sales matched with pokemon-9 (saved)\n  unmatched                    5\n"
@@ -142,7 +144,8 @@ func TestTheRunsLogIsPrintedWithThePrefixAndTheCountsIndented(t *testing.T) {
 func TestAFailedRunExitsOneAndPrintsTheError(t *testing.T) {
 	f := &fake{matchErr: errors.New("interrupted after 2 sales matched (all saved): context canceled")}
 	d, out := harness(f, "postgres://x")
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d); code != 1 {
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 1 {
 		t.Errorf("exit %d, want 1", code)
 	}
 	if !strings.Contains(out.String(), "[AUCTIONMATCH] interrupted after 2 sales matched") {
@@ -156,12 +159,14 @@ func TestADatastoreOrDatabaseErrorExitsOne(t *testing.T) {
 	d.load = func(string, string) (slabtitle.Matcher, time.Time, error) {
 		return nil, time.Time{}, errors.New("no such file")
 	}
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d); code != 1 || len(f.matchCalls) != 0 {
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 1 || len(f.matchCalls) != 0 {
 		t.Errorf("exit %d, %d runs; want 1 and none", code, len(f.matchCalls))
 	}
 	d, out := harness(f, "postgres://x")
 	d.open = func(string) (*sql.DB, error) { return nil, errors.New("connection refused") }
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d); code != 1 {
+	code = run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 1 {
 		t.Errorf("exit %d, want 1", code)
 	}
 	if !strings.Contains(out.String(), "connection refused") {
@@ -169,7 +174,8 @@ func TestADatastoreOrDatabaseErrorExitsOne(t *testing.T) {
 	}
 	f = &fake{reportErr: errors.New("permission denied")}
 	d, _ = harness(f, "postgres://x")
-	if code := run(context.Background(), []string{"report", "-game", "pokemon"}, d); code != 1 {
+	code = run(context.Background(), []string{"report", "-game", "pokemon"}, d)
+	if code != 1 {
 		t.Errorf("report: exit %d, want 1", code)
 	}
 }
@@ -224,21 +230,24 @@ func TestReportPrintsCountsAndTheCommonestTitles(t *testing.T) {
 func TestAnEmptyReportAndHelpAreNotFailures(t *testing.T) {
 	store := &fake{empty: true}
 	d, out := harness(store, "postgres://x")
-	if code := run(context.Background(), []string{"report", "-game", "pokemon"}, d); code != 0 {
+	code := run(context.Background(), []string{"report", "-game", "pokemon"}, d)
+	if code != 0 {
 		t.Errorf("empty report: exit %d, want 0", code)
 	}
 	if !strings.Contains(out.String(), "nothing stored") {
 		t.Errorf("an empty report does not say so: %s", out)
 	}
 	d, _ = harness(&fake{}, "postgres://x")
-	if code := run(context.Background(), []string{"match", "-h"}, d); code != 0 {
+	code = run(context.Background(), []string{"match", "-h"}, d)
+	if code != 0 {
 		t.Errorf("-h: exit %d, want 0", code)
 	}
 }
 
 func TestAnUnknownCommandIsNamedBeforeAnythingElse(t *testing.T) {
 	d, out := harness(&fake{}, "postgres://x")
-	if code := run(context.Background(), []string{"polish"}, d); code != 1 {
+	code := run(context.Background(), []string{"polish"}, d)
+	if code != 1 {
 		t.Errorf("exit %d, want 1", code)
 	}
 	if !strings.Contains(out.String(), "unknown command") {
@@ -249,7 +258,8 @@ func TestAnUnknownCommandIsNamedBeforeAnythingElse(t *testing.T) {
 func TestAnUnknownKindIsAUsageError(t *testing.T) {
 	store := &fake{}
 	d, out := harness(store, "postgres://x")
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json", "-kind", "sales"}, d); code != 1 {
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json", "-kind", "sales"}, d)
+	if code != 1 {
 		t.Errorf("exit %d, want 1", code)
 	}
 	if len(store.matchCalls) != 0 {
@@ -272,7 +282,8 @@ func TestKindFiltersTheReport(t *testing.T) {
 	} {
 		store := &fake{}
 		d, out := harness(store, "postgres://x")
-		if code := run(context.Background(), append([]string{"report", "-game", "pokemon"}, tt.args...), d); code != 0 {
+		code := run(context.Background(), append([]string{"report", "-game", "pokemon"}, tt.args...), d)
+		if code != 0 {
 			t.Fatalf("%v: exit %d: %s", tt.args, code, out)
 		}
 		if len(store.reportKinds) != 1 || !slices.Equal(store.reportKinds[0], tt.kinds) {
@@ -330,7 +341,8 @@ func TestEachGameIsLoadedAndRunUnderItsOwnName(t *testing.T) {
 	} {
 		f := &fake{}
 		d, out := harness(f, "postgres://x")
-		if code := run(context.Background(), []string{"match", "-game", tt.game, "-datastore", tt.path}, d); code != 0 {
+		code := run(context.Background(), []string{"match", "-game", tt.game, "-datastore", tt.path}, d)
+		if code != 0 {
 			t.Fatalf("%s: exit %d: %s", tt.game, code, out)
 		}
 		if !slices.Equal(f.loaded, []loadCall{{tt.game, tt.path}}) {
@@ -345,13 +357,15 @@ func TestEachGameIsLoadedAndRunUnderItsOwnName(t *testing.T) {
 func TestTheOpenedDatabaseIsTheOneRunUsesAndIsClosedAfterwards(t *testing.T) {
 	f := &fake{}
 	d, out := harness(f, "postgres://x")
-	if code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d); code != 0 {
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 {
 		t.Fatalf("exit %d: %s", code, out)
 	}
 	if len(f.opened) != 1 || len(f.matchCalls) != 1 || f.matchCalls[0].db != f.opened[0] {
 		t.Fatalf("opened %d databases; the run got another one than the opened one", len(f.opened))
 	}
-	if err := f.opened[0].Ping(); err == nil || !strings.Contains(err.Error(), "closed") {
+	err := f.opened[0].Ping()
+	if err == nil || !strings.Contains(err.Error(), "closed") {
 		t.Errorf("the database is not closed after the run: ping gave %v", err)
 	}
 }

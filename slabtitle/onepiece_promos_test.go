@@ -7,10 +7,9 @@ import (
 	"testing"
 )
 
-// A promo, event or product phrase picks the copy whose label says the
-// same, where exactly one copy of the set the title names fits everything
-// the title says and no word is left over. The houses' spellings are read
-// through the aliases (data/onepiece_aliases.json).
+// A promo, event or product phrase picks the copy whose label says the same, where exactly one copy of the set the
+// title names fits everything the title says and no word is left over. The houses' spellings are read through the
+// aliases (data/onepiece_aliases.json).
 func TestOnePieceAPromoPhrasePicksItsCopy(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		// "Round 1 Promotion Pack" is the catalog's "Round 1 Promo".
@@ -52,7 +51,8 @@ func TestOnePieceAPromoPhraseSettlesNoMoreThanItSays(t *testing.T) {
 		// "Promo" alone names none of the promotion set's copies of P-001.
 		"2023 One Piece Promo Monkey D. Luffy #P-001 PSA 10",
 	} {
-		if got := o.Match(row(title)); got.Status == Matched {
+		got := o.Match(row(title))
+		if got.Status == Matched {
 			t.Errorf("%q: matched %d, want a refusal", title, got.ProductID)
 		}
 	}
@@ -72,10 +72,8 @@ func TestOnePieceReadsTheHousesLabelWordings(t *testing.T) {
 	})
 }
 
-// "Errata" alone is not read: a stored title writes it for a copy the
-// catalog calls "Pre-Errata Demo Deck", so its meaning is not settled.
-// "Post-Errata", which a stored title spells, says the copy is not the
-// pre-errata printing.
+// "Errata" alone is not read: a stored title writes it for a copy the catalog calls "Pre-Errata Demo Deck", so its
+// meaning is not settled. "Post-Errata", which a stored title spells, says the copy is not the pre-errata printing.
 func TestOnePieceErrataIsNotRead(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2022 One Piece Romance Dawn Alternate Art Errata Kaido #OP01-061 PSA 10", Ambiguous, 0, "", ReasonUnexplained},
@@ -122,9 +120,8 @@ func TestOnePieceReadsDeckNamesAndHouseSpellings(t *testing.T) {
 	})
 }
 
-// A label named in part settles nothing it leaves unsaid of who got the card
-// or what makes the copy special: a winner's, finalist's or participant's
-// copy, a trophy, a stamp or signature, a placing. Nor does a generic word
+// A label named in part settles nothing it leaves unsaid of who got the card or what makes the copy special: a
+// winner's, finalist's or participant's copy, a trophy, a stamp or signature, a placing. Nor does a generic word
 // ("Vol. 1", "Anniversary", "CS 25-26", "Textured Foil") name a label.
 func TestOnePieceAPartLabelSettlesNoSpecialCopy(t *testing.T) {
 	o := onePiece(t)
@@ -146,18 +143,16 @@ func TestOnePieceAPartLabelSettlesNoSpecialCopy(t *testing.T) {
 		// winner's copy the catalog sells beside it.
 		"2026 One Piece Tournament Promo Heroines Battle Pack Jewelry Bonney #P-113 CGC 10 PRISTINE",
 	} {
-		if got := o.Match(row(title)); got.Status == Matched {
+		got := o.Match(row(title))
+		if got.Status == Matched {
 			t.Errorf("%q: matched %d, want a refusal", title, got.ProductID)
 		}
 	}
 }
 
-// For every label tag of every promotion card, a title naming that tag
-// alone matches no special copy the title does not name: no copy carrying a
-// tag that says who got it or what makes it special (unless the title named
-// that very tag), and no copy beside such a copy of it in its set (a
-// placing copy carrying its label and more, or one the catalog slices
-// otherwise: a Winner Pack, a Top Player Pack's card sets).
+// For every label tag of every promotion card, a title naming that tag alone matches no special copy it does not
+// name, nor a copy beside one in its set (a placing copy carrying its label and more, a Winner Pack, a Top Player
+// Pack's card sets).
 func TestOnePieceOneLabelTagNamesNoSpecialCopy(t *testing.T) {
 	o := onePiece(t)
 	byProduct := map[int64]*onePieceCard{}
@@ -204,7 +199,8 @@ func TestOnePieceOneLabelTagNamesNoSpecialCopy(t *testing.T) {
 						t.Errorf("%q: matched %d, which carries %q the title does not name", title, got.ProductID, other)
 					}
 				}
-				if beside := specialBeside(matched); beside != nil {
+				beside := specialBeside(matched)
+				if beside != nil {
 					t.Errorf("%q: matched %d beside its special copy %d %v", title, got.ProductID, beside.product, beside.card.PromoTypes)
 				}
 			}
@@ -270,7 +266,8 @@ func TestOnePieceAliasesRewriteOnlyTheirPhrasing(t *testing.T) {
 		"Round 1 Promotion Pack":         "round 1 promo",
 		"Promo Round 1":                  "round 1 promo",
 	} {
-		if got := o.readBody(raw); got != want {
+		got := o.readBody(raw)
+		if got != want {
 			t.Errorf("readBody(%q) = %q, want %q", raw, got, want)
 		}
 	}
@@ -297,7 +294,8 @@ func TestOnePieceExcusedTags(t *testing.T) {
 		{"winnerpack", []string{"heroinesbattle"}, false},
 		{"campaignpack", []string{"anniversarytreasure"}, false},
 	} {
-		if got := o.excused(tt.tag, tt.sibling); got != tt.want {
+		got := o.excused(tt.tag, tt.sibling)
+		if got != tt.want {
 			t.Errorf("excused(%q, %v) = %v, want %v", tt.tag, tt.sibling, got, tt.want)
 		}
 	}

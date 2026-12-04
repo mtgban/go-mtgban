@@ -2,10 +2,9 @@ package slabtitle
 
 import "testing"
 
-// The titles below are real Alt titles, sold or listed in November 2026,
-// that pokemon-3 missed. Alt writes a title in the grading label's words
-// ("1999 Pokemon Game Holo Charizard #4") and states the grader, grade, card
-// number and year beside it; a sale's title carries no grader of its own.
+// The titles below are real Alt titles, sold or listed in November 2026. Alt writes a title in the grading label's
+// words ("1999 Pokemon Game Holo Charizard #4") and states the grader, grade, card number and year beside it; a
+// sale's title carries no grader of its own.
 
 // altCase is one Alt row: its title and stated fields, and the card and
 // printing it names (product 0 when the row must stay unmatched).
@@ -157,13 +156,12 @@ func TestPokemonReadsAPromoByTheBoxItCameIn(t *testing.T) {
 	})
 }
 
-// TestPokemonLeavesABoxWordOnASetCardUnexplained is a guard: it passes on
-// pokemon-3 too, and pins that the box rules of pokemon-4 did not loosen it.
+// TestPokemonLeavesABoxWordOnASetCardUnexplained pins that the box rules
+// do not reach an expansion's own card.
 func TestPokemonLeavesABoxWordOnASetCardUnexplained(t *testing.T) {
-	// A box named beside an expansion's own card may mean a copy priced
-	// apart: the 151 box holds a metal Mew ex #205, Destined Rivals' a
-	// stamped Moltres ex, Prismatic Evolutions' surprise box a stamped
-	// Umbreon ex. A sealed box is no card at all.
+	// A box named beside an expansion's own card may mean a copy priced apart: the 151 box holds a metal Mew ex
+	// #205, Destined Rivals' a stamped Moltres ex, Prismatic Evolutions' surprise box a stamped Umbreon ex. A
+	// sealed box is no card at all.
 	expectAltRefusals(t, pokemon(t), []altCase{
 		{"2023 Pokemon Scarlet and Violet 151 Ultra Premium Collection Mew Ex #205", "205", 2023, "PSA", 10, 0, ""},
 		{"2025 Pokemon Scarlet and Violet Destined Rivals Ultra Premium Collection Team Rocket's Moltres Ex #208", "208", 2025, "PSA", 10, 0, ""},
@@ -231,8 +229,8 @@ func TestPokemonRejectsWhatIsNoCardOfTheCatalog(t *testing.T) {
 	}
 }
 
-// TestPokemonKeepsRefusingAltsPricedApartCopies is a guard: these titles
-// were refused by pokemon-3 too, and must stay refused under pokemon-4.
+// TestPokemonKeepsRefusingAltsPricedApartCopies pins Alt's titles of copies
+// priced apart as refused.
 func TestPokemonKeepsRefusingAltsPricedApartCopies(t *testing.T) {
 	expectAltRefusals(t, pokemon(t), []altCase{
 		// The prerelease and staff copies, the mini tin's cosmos Umbreon, the
@@ -245,7 +243,7 @@ func TestPokemonKeepsRefusingAltsPricedApartCopies(t *testing.T) {
 		// "Holo Cosmos" is not the catalog's words for the blister's copy.
 		{"2020 Pokemon Sword and Shield Promo Holo Cosmos Enhanced 2 Pack Blisters Snorlax #140 PSA 10", "140", 2020, "PSA", 10, 0, ""},
 		// "Pokemon Center Elite Trainer Box" only hints at the Pokemon Center
-		// copy, as the review of pokemon-3 settled: both copies stay.
+		// copy: both copies stay.
 		{"2023 Pokemon Scarlet and Violet Black Star Promo Pokemon Center Elite Trainer Box Miraidon #013", "013", 2023, "PSA", 10, 0, ""},
 		{"2025 Pokemon Scarlet and Violet Destined Rivals Pokemon Center Elite Trainer Box Team Rocket's Wobbuffet #203", "203", 2025, "PSA", 9, 0, ""},
 		// "Mega Charizard X Ex" before "Black Star Promo" is no box the data knows.

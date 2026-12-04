@@ -167,10 +167,9 @@ type riftboundCard struct {
 	product int64
 	// key is the number as riftboundKey spells it ("66a", "299*", "t1a1").
 	key string
-	// name is the card's name as words; champions are the champion names a
-	// title may name it by, and epithets the epithets it may add: its
-	// name's own, a legend's name, the gallery subtitle (addSubtitles), and
-	// each spelled without its articles.
+	// name is the card's name as words; champions the champion names a title
+	// may name it by, and epithets those it may add (its name's, a legend's,
+	// the subtitle: addSubtitles), with and without articles.
 	name                string
 	champions, epithets []string
 	// tags are the product's tags: the catalog's, those its set implies,
@@ -182,11 +181,9 @@ type riftboundCard struct {
 	// pastRun is whether the number is past the set's run; unique whether
 	// no other product of the set has the same number and name.
 	pastRun, unique bool
-	// overnumberedCopy is whether the catalog tags the product an
-	// overnumbered copy, by the overnumbered tag or one a variant phrase
-	// covers it with: the copies a house signs. A number past the run the
-	// catalog tags otherwise (an Ultimate rare, an oversized starter
-	// battlefield) is not one.
+	// overnumberedCopy is whether the catalog tags the product overnumbered,
+	// by that tag or one a variant phrase covers (the copies a house signs),
+	// not a number past the run tagged otherwise (an Ultimate rare).
 	overnumberedCopy bool
 }
 
@@ -209,10 +206,9 @@ type Riftbound struct {
 	// those numbered with letters before their digits ("T1A001") by the
 	// digits they end with, which is all a title may write of them.
 	byKey, byTrailing map[string][]*riftboundCard
-	// setPhrases are the ways a title names each set, by code, longest
-	// first, and setExplains those of them that are no program word;
-	// seasonPhrases are those of the sets that are not promotional, which a
-	// promo's title may name as the season it came out in.
+	// setPhrases are the ways a title names each set, by code, longest first;
+	// setExplains those that are no program word, and seasonPhrases the
+	// non-promotional sets' a promo's title may name as its season.
 	setPhrases, setExplains setWords
 	seasonPhrases           []string
 	// promoSets are the codes of the promotional sets; promoWords name them
@@ -390,17 +386,14 @@ func (r *Riftbound) loadWords(vocabulary riftboundWords) {
 		r.independent[house.Source] = true
 	}
 	for _, entry := range vocabulary.NumberedWords {
-		r.numberedWords = append(r.numberedWords, riftboundNumberedWords{entry.Set, entry.Letters, phrases(entry.Phrases)})
+		r.numberedWords = append(r.numberedWords,
+			riftboundNumberedWords{entry.Set, entry.Letters, phrases(entry.Phrases)})
 	}
 }
 
-// addSubtitles adds each card's gallery subtitle (its Variant) to the
-// epithets it may be named with, and every epithet's spelling without the
-// articles: the subtitle is the card's own epithet ("Prodigy" of
-// Spiritforged's Ezreal #149), which the catalog does not put in its name. A
-// signed copy the gallery gives no subtitle takes its unsigned twin's
-// (Radiance #182* is #182's Kayn). A card with no subtitle has no such
-// epithet, so a title naming one is left with words it does not explain.
+// addSubtitles adds each card's gallery subtitle (its Variant: "Prodigy" of
+// Ezreal #149) to its epithets, every epithet also without articles; a signed
+// copy with none takes its unsigned twin's (Kayn #182*).
 func (r *Riftbound) addSubtitles() {
 	for _, cards := range r.byKey {
 		for _, indexed := range cards {
@@ -440,9 +433,11 @@ func (r *Riftbound) championNames(b *matcher.Backend) map[string]bool {
 			continue
 		}
 		for _, card := range set.Cards {
-			if champion, _, cut := strings.Cut(card.Name, epithetSeparator); cut {
+			champion, _, cut := strings.Cut(card.Name, epithetSeparator)
+			if cut {
 				out[words(champion)] = true
-			} else if slices.ContainsFunc(card.Subtypes, func(tag string) bool { return words(tag) == words(card.Name) }) {
+			} else if slices.ContainsFunc(card.Subtypes,
+				func(tag string) bool { return words(tag) == words(card.Name) }) {
 				out[words(card.Name)] = true
 			}
 		}
@@ -499,7 +494,8 @@ func (r *Riftbound) addSet(set *matcher.Set, setWords []string) {
 
 // addCard indexes one product under its number, and a number with letters
 // before its digits also under the digits it ends with.
-func (r *Riftbound) addCard(card *matcher.Card, set *matcher.Set, setYear int, implied []string, championNames map[string]bool) {
+func (r *Riftbound) addCard(card *matcher.Card, set *matcher.Set, setYear int, implied []string,
+	championNames map[string]bool) {
 	key := riftboundKey(card.Number)
 	if key == "" {
 		return
@@ -543,8 +539,10 @@ func (r *Riftbound) addCard(card *matcher.Card, set *matcher.Set, setYear int, i
 	if product != 0 {
 		r.setOf[product] = set.Code
 	}
-	if parts := reRiftboundKey.FindStringSubmatch(key); parts != nil && parts[1] != "" {
-		if trailing := reTrailingDigits.FindStringSubmatch(key); trailing != nil {
+	parts := reRiftboundKey.FindStringSubmatch(key)
+	if parts != nil && parts[1] != "" {
+		trailing := reTrailingDigits.FindStringSubmatch(key)
+		if trailing != nil {
 			digits := strings.TrimLeft(trailing[1], "0")
 			r.byTrailing[digits+trailing[2]] = append(r.byTrailing[digits+trailing[2]], indexed)
 		}
@@ -687,13 +685,9 @@ func codesOf(reading *titleReading) riftboundCodes {
 	return codes
 }
 
-// pickNumber leaves a row ambiguous for its variant where a star is left
-// outside the number read (strayStar) or a symbol that is no star stands
-// beside it (symbolBeside): the copy may be the signed one. Two codes naming
-// two sets are a mismatch. The house's number is read where the title's
-// names no card, unless that drops the title's star, and where it carries
-// the star the title's left off; numbers agree by sameNumber, the house's
-// star its own where the house states its own number (independent).
+// pickNumber leaves a stray star or a symbol beside the number ambiguous (it
+// may be the signed copy) and two sets' codes a mismatch; the house's number
+// is read where the title's names no card or lacks its star (sameNumber).
 func (r *Riftbound) pickNumber(reading *titleReading) numberPick {
 	title, written := reading.title, reading.row.Number
 	titled, stated := reading.titled, reading.stated
@@ -781,19 +775,21 @@ func (r *Riftbound) joinStars(title string) string {
 	return reApartStar.ReplaceAllString(title, "${1}"+riftboundStar)
 }
 
-// readStated reads a collector number a house states as readNumber does,
-// keeping the star however it is written ("227*", "227 *", "*227",
-// "227★"), and the publisher's code with it ("SFD-227*/221" is "SFD-227*",
-// which splitCode reads).
+// readStated reads a stated number as readNumber does, keeping the star
+// however written ("*227", "227★") and the code ("SFD-227*/221" is
+// "SFD-227*", for splitCode).
 func (r *Riftbound) readStated(stated string) string {
 	stated = strings.TrimSpace(stated)
 	for _, glyph := range r.starGlyphs {
 		stated = strings.ReplaceAll(stated, glyph, riftboundStar)
 	}
 	stated, _, _ = strings.Cut(stated, "/")
-	if apart := reStatedStarAfter.FindStringSubmatch(stated); apart != nil {
+	apart := reStatedStarAfter.FindStringSubmatch(stated)
+	before := reStatedStarBefore.FindStringSubmatch(stated)
+	switch {
+	case apart != nil:
 		stated = apart[1] + riftboundStar
-	} else if before := reStatedStarBefore.FindStringSubmatch(stated); before != nil {
+	case before != nil:
 		stated = before[1] + riftboundStar
 	}
 	return readStatedNumber(stated)
@@ -838,10 +834,9 @@ func readStatedNumber(stated string) string {
 	return cleanNumber(number)
 }
 
-// sameNumber reports whether a title's number and the stated one are one:
-// the same spelled by riftboundKey, or the same but for a star one of them
-// left off where the title says the copy is signed, or where the star is
-// the stated number's and the house's stated number is its own.
+// sameNumber reports whether the title's and the stated number are one by
+// riftboundKey, or but for a star where the title says signed or the star is
+// an independent stated number's.
 func (r *Riftbound) sameNumber(titled, stated, body string, independent bool) bool {
 	a, b := riftboundKey(titled), riftboundKey(stated)
 	if a == b {
@@ -861,18 +856,17 @@ func (r *Riftbound) namesSignature(body string) bool {
 	})
 }
 
-// overOtherTotal reports whether the title's "#" number, written from its
-// digits, carries a total that is no named set's run ("#197/24" in an
-// Origins title): a serial's run, as the serial patterns read a fraction
-// whose number is no larger than its run. A lettered number's count
-// ("#SP3/006") is not read.
+// overOtherTotal reports whether the title's digit "#" number carries a total
+// no named set runs to ("#197/24" in an Origins title), a serial's; a
+// lettered count ("#SP3/006") is not read.
 func (r *Riftbound) overOtherTotal(title, whole string) bool {
 	for _, found := range reRiftboundNumber.FindAllStringSubmatch(title, -1) {
 		before, total, cut := strings.Cut(strings.TrimSpace(strings.TrimPrefix(found[0], "#")), "/")
 		if !cut || plainDigits(before) == "" {
 			continue
 		}
-		if _, err := strconv.Atoi(total); err == nil && !r.isRunTotal(found[0], total, whole) {
+		_, err := strconv.Atoi(total)
+		if err == nil && !r.isRunTotal(found[0], total, whole) {
 			return true
 		}
 	}
@@ -901,10 +895,9 @@ func (r *Riftbound) readBody(raw string) string {
 	return words(reRiftboundNumber.ReplaceAllString(raw, " "))
 }
 
-// pool answers the products a number may name, whatever their name: those
-// with the number; with it and a star, which only a title calling the copy
-// signed names; and for a number of digits alone, those numbered with
-// letters before the digits it ends with ("#001" of "T1A001").
+// pool answers the products a number may name: with it, with it and a star
+// (for a title saying signed), and for digits alone those with letters
+// before ("#001" of "T1A001").
 func (r *Riftbound) pool(number string) []*riftboundCard {
 	key := riftboundKey(number)
 	if key == "" {
@@ -943,10 +936,9 @@ func (r *Riftbound) named(number, body string) []*riftboundCard {
 	return out
 }
 
-// inNamedSet keeps the products whose set the title names: by a phrase of
-// the set, a set named inside another's name losing to it ("Origins" to
-// "Origins Proving Grounds"); by the promo words, for a promotional set;
-// or, for a promotional set's product, by spelling every tag it carries.
+// inNamedSet keeps the products whose set the title names by a phrase (a set
+// inside another's name losing), and a promotional set's by the promo words
+// or every tag it carries.
 func (r *Riftbound) inNamedSet(named []*riftboundCard, body string) []*riftboundCard {
 	spelled := map[*riftboundCard]string{}
 	for _, candidate := range named {
@@ -1002,10 +994,9 @@ func (r *Riftbound) namedTags(body string) map[string]bool {
 	return out
 }
 
-// uncarried reports whether the title names a variant that no product with
-// its number and name carries: a copy the catalog does not sell as a
-// product of its own. The names and the set phrases are read first: the
-// "Champion" of "T1 Worlds Champion" is the set's.
+// uncarried reports whether the title names a variant no product of its
+// number and name carries, names and set phrases read first ("Champion" of
+// "T1 Worlds Champion" is the set's).
 func (r *Riftbound) uncarried(named []*riftboundCard, body, key string) bool {
 	rest := body
 	for _, candidate := range named {
@@ -1022,7 +1013,8 @@ func (r *Riftbound) uncarried(named []*riftboundCard, body, key string) bool {
 		}
 		rest = without(rest, variant.phrase)
 		carried := slices.ContainsFunc(named, func(candidate *riftboundCard) bool {
-			return slices.ContainsFunc(variant.tags, func(tag string) bool { return slices.Contains(candidate.tags, tag) })
+			return slices.ContainsFunc(variant.tags,
+				func(tag string) bool { return slices.Contains(candidate.tags, tag) })
 		})
 		if !carried {
 			return true
@@ -1031,12 +1023,11 @@ func (r *Riftbound) uncarried(named []*riftboundCard, body, key string) bool {
 	return false
 }
 
-// resolve finds the product and printing a number and a title's body name:
-// the name, variant, set, digits, year, tag and leftover-words gates, then
-// the site's own resolution. stated is the house's number as read, "" for
-// none, and independent whether the house's stated number is its own;
-// language is the one the title names, "" for none.
-func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent bool, body string, years yearSpan, language string) Verdict {
+// resolve finds the product and printing a number and body name through the
+// name, variant, set, digits, year, tag and leftover-words gates; stated and
+// language are "" for none, independent as sameNumber reads it.
+func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent bool, body string, years yearSpan,
+	language string) Verdict {
 	named := r.named(number, body)
 	if number == "" || len(named) == 0 {
 		return answer(verdict, Unmatched, ReasonNoCard)
@@ -1080,7 +1071,8 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 			continue
 		}
 		tagged = append(tagged, candidate)
-		if left, _ := r.unexplained(candidate, rest); len(left) == 0 {
+		left, _ := r.unexplained(candidate, rest)
+		if len(left) == 0 {
 			kept = append(kept, candidate)
 		}
 	}
@@ -1103,16 +1095,11 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		// serial of the run, and a low serial is priced apart.
 		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
 	}
-	if chosen.overnumberedCopy && !strings.HasSuffix(chosen.key, riftboundStar) && !r.statesUnsigned(chosen, stated, independent) {
-		// Fanatics' "Overnumbered Ahri #303", with no star stated, and Alt's
-		// "Overnumber Yone #233", stated "233", were photographed as the
-		// signed copies: a title that does not call the copy signed does not
-		// say it is not. Only a stated number without the star does, from a
-		// house whose stated number is its own. That holds of every
-		// overnumbered copy, whether or not the title says "Overnumbered"
-		// and whether or not the catalog lists a signed twin: a catalog that
-		// lists none (Radiance's Ekko #177), or lists it under another
-		// number (Jarvan IV's at #179*), is no evidence the slab is unsigned.
+	if chosen.overnumberedCopy && !strings.HasSuffix(chosen.key, riftboundStar) &&
+		!r.statesUnsigned(chosen, stated, independent) {
+		// An overnumbered copy is unsigned only by an independent stated number
+		// without the star: Fanatics' "Ahri #303" and Alt's "Yone #233" were the
+		// signed ones, and a missing or renumbered signed twin proves nothing.
 		return ambiguous(verdict, ReasonVariant, productsOf(append(r.signedTwins(chosen), chosen)))
 	}
 	_, printing := r.unexplained(chosen, r.rest(chosen, body, key))
@@ -1156,7 +1143,8 @@ func (r *Riftbound) bySet(cards []*riftboundCard) [][]*riftboundCard {
 func keysOf(cards []*riftboundCard) []string {
 	var out []string
 	for _, candidate := range cards {
-		if key := strings.TrimSuffix(candidate.key, riftboundStar); !slices.Contains(out, key) {
+		key := strings.TrimSuffix(candidate.key, riftboundStar)
+		if !slices.Contains(out, key) {
 			out = append(out, key)
 		}
 	}
@@ -1186,10 +1174,9 @@ func (r *Riftbound) numbered(candidate *riftboundCard, text, key string) string 
 	return text
 }
 
-// rest answers a title's body without the product's name, the words its
-// number explains and every phrase that names its set but a program word;
-// for a promo, also without the promo words and the phrases of the sets
-// that are not promotional, the season it came out in.
+// rest answers a body without the product's name, its number's words and
+// its set's phrases but a program word; for a promo, also without promo words
+// and a season's set.
 func (r *Riftbound) rest(candidate *riftboundCard, body, key string) string {
 	rest := r.numbered(candidate, r.unnamed(candidate, body), key)
 	rest = withoutEach(rest, r.setExplains[candidate.set])
@@ -1199,10 +1186,9 @@ func (r *Riftbound) rest(candidate *riftboundCard, body, key string) string {
 	return withoutEach(rest, slices.Concat(r.promoWords, r.seasonPhrases))
 }
 
-// titled reports whether the title names a product exactly: every variant
-// phrase it carries names one of the product's tags, every tag of the
-// product is one the title names or covers or its number implies, and the
-// product is of the language the title names. key is the number read.
+// titled reports whether the title names a product exactly: its variant
+// phrases the product's tags, every tag named, covered or implied (key: the
+// number read), and the product of the title's language.
 func (r *Riftbound) titled(candidate *riftboundCard, rest, key, language string) bool {
 	if language == "" {
 		language = languageEnglish
@@ -1233,12 +1219,9 @@ func (r *Riftbound) titled(candidate *riftboundCard, rest, key, language string)
 	return true
 }
 
-// plainAmongLabelled reports whether a promo carrying no tag shares its set,
-// number and name with promos that carry one, and the title names its set
-// only by the promo words: the organized-play set holds Ahri #255 as the
-// Release Event copy and as the Metal Best Of and Prize Wall ones, and the
-// houses name every one by its program. "Promo Ahri #255" names none of
-// them.
+// plainAmongLabelled reports whether an untagged promo shares set, number and
+// name with tagged ones and the title names its set only by promo words
+// ("Promo Ahri #255" names no copy of the program's Ahri).
 func (r *Riftbound) plainAmongLabelled(candidate *riftboundCard, body string) bool {
 	if !slices.Contains(r.promoSets, candidate.set) || len(candidate.card.PromoTypes) > 0 ||
 		r.setPhrases.named(body, candidate.set) != "" {
@@ -1249,12 +1232,9 @@ func (r *Riftbound) plainAmongLabelled(candidate *riftboundCard, body string) bo
 	})
 }
 
-// implied reports whether a product's tag needs no word of the title: a tag
-// its set implies; the overnumbered tag of a number past the set's run; and
-// any tag of a product whose number, letters or star and all, is the one
-// read and is shared by no other product of its set and name (the star of
-// a signed copy, the "b" of the GG EZ Teemo). A serial-numbered product is
-// refused whatever names it (resolve).
+// implied reports whether a tag needs no word: set-implied, overnumbered past
+// the run, or any tag of a product whose whole number (star, letter) is read
+// and its own in set and name; a serial is refused anyway (resolve).
 func (r *Riftbound) implied(candidate *riftboundCard, tag, key string) bool {
 	switch {
 	case slices.Contains(candidate.impliedTags, tag):
@@ -1265,10 +1245,8 @@ func (r *Riftbound) implied(candidate *riftboundCard, tag, key string) bool {
 	return key == candidate.key && candidate.unique && !digitsOnly(key)
 }
 
-// unexplained answers the words of a title's body, without the product's
-// name and set, that the product does not account for: its variant
-// phrases, its rarity, its language, a printing word, the words harmless on
-// its tags and set, and the harmless descriptions. It also answers the
+// unexplained answers the words of rest the product leaves (not its variant
+// phrases, rarity, language, a printing word or harmless words) and the
 // printing a word names, "" for none.
 func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string, string) {
 	for _, variant := range r.variants {

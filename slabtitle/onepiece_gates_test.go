@@ -8,14 +8,9 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-// The titles below are the first review of onepiece-1: stored titles it
-// matched wrongly and titles built to reach a wrong match.
-
-// A finish word never chooses between products. Goldin's "Foil" is written
-// on alternate arts and SP copies as much as on plain cards: where the set
-// the title names holds more than one product under the number, a title
-// whose only distinguishing word is a finish word is refused with them
-// all; where it holds one, that one is the match.
+// A finish word never chooses between products. Goldin's "Foil" is written on alternate arts and SP copies as much
+// as on plain cards: where the set the title names holds more than one product under the number, a title whose only
+// distinguishing word is a finish word is refused with them all; where it holds one, that one is the match.
 func TestOnePieceAFinishWordChoosesNoProduct(t *testing.T) {
 	o := onePiece(t)
 	for title, want := range map[string][]int64{
@@ -117,7 +112,8 @@ func TestOnePieceTheLongerNameWins(t *testing.T) {
 	if len(got) != 1 || got[0] != oNami {
 		t.Errorf("named %v, want O-Nami alone", namesOf(got))
 	}
-	if got := o.named("OP06-101", "nami"); len(got) != 1 || got[0] != nami {
+	got = o.named("OP06-101", "nami")
+	if len(got) != 1 || got[0] != nami {
 		t.Errorf("named %v, want Nami alone", namesOf(got))
 	}
 }
@@ -154,11 +150,9 @@ func TestOnePieceATitleNumberNamingAnotherCardDisagrees(t *testing.T) {
 	}
 }
 
-// A serial number is a print run over a slash, of any length and before or
-// after the grade: a whole number no larger than the run, or the run alone.
-// A grade ("9.5/10") is no whole number over a run, and a season ("23/24":
-// two years one apart) is no serial where a season stands, before the
-// grader.
+// A serial number is a print run over a slash, of any length and before or after the grade: a whole number no
+// larger than the run, or the run alone. A grade ("9.5/10") is no whole number over a run, and a season ("23/24":
+// two years one apart) is no serial where a season stands, before the grader.
 func TestOnePieceReadsASerialNumberOnly(t *testing.T) {
 	o := onePiece(t)
 	for title, serial := range map[string]bool{
@@ -212,8 +206,8 @@ func TestOnePieceAPromoIsNoOlderThanItsCard(t *testing.T) {
 	})
 }
 
-// The second review: what the tail may excuse, and the promo year of a card
-// numbered under a two-part set code.
+// What the tail may excuse, and the promo year of a card numbered under a
+// two-part set code.
 func TestOnePieceReadsTheGradeWordingInItsPlace(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 (2)", Rejected, 0, "", ReasonNonSetProduct},

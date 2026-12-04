@@ -72,10 +72,8 @@ func TestPokemonReadsTheHousesStatedNumberAndYear(t *testing.T) {
 		// A number in a set's name is not a card number the title carries.
 		{"supplied beside a set named by a number", stated(
 			"2023 Pokemon Scarlet & Violet 151 Gold Rare Mew EX PSA 10 GEM MINT", "205", 0), Matched, 517051, "", nil},
-		// The bare number is a word the card does not explain, whichever number
-		// is read, a promo's as a set card's: the numbers are not what stands
-		// between the row and a match, so the leftover words are the reason
-		// given.
+		// The bare number is a word the card does not explain, whichever number is read, a promo's as a set card's:
+		// the numbers are not what stands between the row and a match, so the leftover words are the reason given.
 		{"bare promo number disagrees", stated(pikachuBare, "XY84", 0),
 			Ambiguous, 0, ReasonUnexplained, []int64{108614, 123454}},
 		{"bare promo number agrees", stated(pikachuBare, "XY174", 0), Ambiguous, 0, ReasonUnexplained, []int64{123454}},

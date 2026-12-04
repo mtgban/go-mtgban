@@ -19,11 +19,9 @@ import (
 // why no title is matched to the wrong product through it. A run is allowed
 // only for the cards listed: a new copy elsewhere fails the test.
 var copyWordsAllowed = map[string]map[string]string{
-	// Nintendo's #16-19 are each sold as an EX Deck Tin holo and a Target
-	// non-holo, and as no plain card. "tin" is packaging, and the Target
-	// copy's title may carry it; but both products are variants the data
-	// has words for, a title saying only "Tin" names neither, and
-	// finishChoseCopy refuses whichever the printing would choose.
+	// Nintendo's #16-19 are each sold as an EX Deck Tin holo and a Target non-holo, and as no plain card. "tin" is
+	// packaging, and the Target copy's title may carry it; but both products are variants the data has words for, a
+	// title saying only "Tin" names neither, and finishChoseCopy refuses whichever the printing would choose.
 	"tin": {
 		"nintendo promos #16": "Treecko: EX Deck Tin and Target, no plain card",
 		"nintendo promos #17": "Torchic: EX Deck Tin and Target, no plain card",
@@ -128,8 +126,8 @@ func wordRuns(text string) []string {
 }
 
 // catalogCopyTexts reads the datastore's variant text and watermark of each
-// product, what tells a copy from its siblings: the backend keeps no variant
-// text, so the file is read again, wherever its path points.
+// product, what tells a copy from its siblings. The file is read again for
+// DatastoreCard.Variant: the Pokemon loader leaves matcher.Card.Variant unset.
 func catalogCopyTexts(t *testing.T) map[int64][]string {
 	t.Helper()
 	file, err := datastore.Open(vocabulary.PathOf(matcher.GamePokemon))

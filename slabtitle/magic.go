@@ -16,20 +16,10 @@ import (
 	magicrules "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-// The Magic catalog (MTGJSON's AllPrintings) holds one entry per printing,
-// and old sets print no collector number: a title names its card by name
-// and set, the number agreeing where one is given. One name sits in sets
-// that look alike (Alpha, Beta, Unlimited, the Collectors' Editions) and,
-// in a modern set, in many printings told apart by their treatment
-// (borderless, showcase, surge foil, serialized). TCGplayer sells a
-// printing's foil and nonfoil under one product, and its etched or
-// alternative foil under a product of its own. So the set the title names
-// and its treatment words pick the product, the foil word the printing, and
-// every word of the title must be the product's, its set's, its
-// treatment's, its finish's or a harmless description. A title's silence is
-// no word for the plain copy: where another printing of the name in the set
-// is sold in the title's printing, only a word or a number that names one
-// printing apart settles which it is.
+// A Magic title names its card by name and set (old sets print no number),
+// the number agreeing where one is given. TCGplayer sells a printing's foil
+// and nonfoil as one product and its etched or other foil apart, so the set
+// and treatment words pick the product and the foil word its printing.
 
 const (
 	// A set a title names came out within this many years of the title's.
@@ -101,10 +91,8 @@ type magicWords struct {
 	LanguageVariantTag string `json:"language_variant_tag"`
 	// Rarities map a rarity word to the catalog's rarities it fits.
 	Rarities map[string][]string `json:"rarities"`
-	// LabelRarities and LabelColors are the letters a grading label prints
-	// right after an old card's name ("Frozen Shade C K": common, black),
-	// mapped to the rarities and the colour or colourless type they stand
-	// for.
+	// LabelRarities and LabelColors map the letters a label prints after an
+	// old card's name ("Frozen Shade C K": common, black) to rarities, colours.
 	LabelRarities map[string][]string   `json:"label_rarities"`
 	LabelColors   map[string]labelColor `json:"label_colors"`
 	// TypeWords map a description to the card type it fits ("Dual Land").
@@ -161,10 +149,9 @@ type magicProduct struct {
 	// the uuid each finish of each resolves to, as the backend stores it.
 	cards       []*matcher.Card
 	finishUUIDs []map[string]string
-	// set is the set's code, setYear the year it came out; openEnded is
-	// whether its cards come out over years, promoSet whether it is a set
-	// of promotional cards, and unprinted whether its cards print no
-	// collector number.
+	// set is the set's code and setYear its year; openEnded, promoSet and
+	// unprinted say its cards come out over years, are promotional, or print
+	// no collector number.
 	set       string
 	setYear   int
 	openEnded bool
@@ -192,7 +179,8 @@ type magicProduct struct {
 	// than English (no entry in another language shares it).
 	language    string
 	ownLanguage bool
-	// siblings are the products of its set and name, itself among them.
+	// siblings are the products of its set and name, itself among them, one
+	// slice shared by the group; a product with no names has none.
 	siblings []*magicProduct
 }
 
@@ -247,11 +235,9 @@ type Magic struct {
 	borderTags               map[string]string
 	oversizedTag, variantTag string
 	basic                    string
-	// rarities, labelRarities and labelColors map a word or a label's letter
-	// to what it fits; typeWords map a description to a card type;
-	// languages and printings map a word to a language and a printing, and
-	// languageWords are the language words, sorted; the other phrase lists
-	// are their maps' phrases, longest first (longestKeys).
+	// The word maps read a word (or a label's letter) as a rarity, colour,
+	// card type, language or printing; languageWords are sorted, and the
+	// phrase lists are their maps' keys, longest first.
 	rarities, labelRarities          map[string][]string
 	labelColors                      map[string]labelColor
 	typeWords                        map[string]string
@@ -397,9 +383,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	}
 	for code, inSet := range m.bySet {
 		m.setWide[code] = setWideTags(inSet)
-		for _, unit := range inSet {
-			unit.siblings = siblingsOf(unit, inSet)
-		}
+		shareSiblings(inSet)
 	}
 	m.graderWords = graderPatterns(graderWords)
 	return m, nil
@@ -507,10 +491,9 @@ func graderPatterns(names map[string]bool) []*regexp.Regexp {
 	return out
 }
 
-// productKeys answers the products a catalog entry is sold under: its
-// card's product for a nonfoil or foil printing, and its etched product for
-// an etched one. An entry sold only etched under its card's product id has
-// that product as its etched one.
+// productKeys answers the products an entry is sold under: its card's for a
+// nonfoil or foil printing, its etched product for an etched one (the card's
+// own where it is sold only etched).
 func productKeys(card *matcher.Card) []unitKey {
 	plain := card.HasFinish(matcher.FinishNonfoil) || card.HasFinish(matcher.FinishFoil)
 	product := card.Identifiers[idTCGplayerProduct]
@@ -546,11 +529,13 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 				unit.names = append(unit.names, name)
 			}
 		}
-		if spelled := numberOf(card.Number); spelled != "" && !slices.Contains(unit.numbers, spelled) {
-			unit.numbers = append(unit.numbers, spelled)
+		number := numberOf(card.Number)
+		if number != "" && !slices.Contains(unit.numbers, number) {
+			unit.numbers = append(unit.numbers, number)
 		}
-		if spelled := numberOf(card.PlainNumber); spelled != "" && !slices.Contains(unit.plainNumbers, spelled) {
-			unit.plainNumbers = append(unit.plainNumbers, spelled)
+		plainNumber := numberOf(card.PlainNumber)
+		if plainNumber != "" && !slices.Contains(unit.plainNumbers, plainNumber) {
+			unit.plainNumbers = append(unit.plainNumbers, plainNumber)
 		}
 		for _, tag := range slices.Concat(card.FrameEffects, card.PromoTypes) {
 			tags[tag] = true
@@ -596,7 +581,8 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 func setWideTags(inSet []*magicProduct) map[string]bool {
 	out := map[string]bool{}
 	for _, tag := range inSet[0].tags {
-		out[tag] = !slices.ContainsFunc(inSet, func(unit *magicProduct) bool { return !slices.Contains(unit.tags, tag) })
+		out[tag] = !slices.ContainsFunc(inSet,
+			func(unit *magicProduct) bool { return !slices.Contains(unit.tags, tag) })
 	}
 	maps.DeleteFunc(out, func(_ string, wide bool) bool { return !wide })
 	return out
@@ -609,7 +595,8 @@ func nameWordsOf(card *matcher.Card) []string {
 	var out []string
 	names := append(strings.Split(card.Name, " // "), card.Name, card.FaceName, card.FlavorName, card.FaceFlavorName)
 	for _, name := range names {
-		if spelled := magicWordsOf(name); spelled != "" && !slices.Contains(out, spelled) {
+		spelled := magicWordsOf(name)
+		if spelled != "" && !slices.Contains(out, spelled) {
 			out = append(out, spelled)
 		}
 	}
@@ -656,7 +643,8 @@ func (m *Magic) addSet(set *matcher.Set, setWords []string) {
 	name := magicWordsOf(set.Name)
 	named := []string{name}
 	for _, word := range m.leading {
-		if short, cut := strings.CutPrefix(name, word+" "); cut {
+		short, cut := strings.CutPrefix(name, word+" ")
+		if cut {
 			named = append(named, short)
 		}
 	}
@@ -676,10 +664,9 @@ type magicNumber struct {
 	stated bool
 }
 
-// Match finds the product and printing a row's title names. A title that
-// names another language than English is refused for it, unless the
-// catalog sells the card in that language as a product of its own; then the
-// row keeps the reason that stopped it.
+// Match finds the product and printing a row's title names. A title naming a
+// language other than English is refused for it, unless the catalog sells
+// the card in it as a product of its own; then the row keeps its reason.
 func (m *Magic) Match(row Row) Verdict {
 	return run(m, row)
 }
@@ -807,7 +794,8 @@ func (m *Magic) readBody(raw string) string {
 	for trimmed := true; trimmed; {
 		trimmed = false
 		for _, phrase := range m.gamePhrases {
-			if rest, cut := strings.CutPrefix(body+" ", phrase+" "); cut {
+			rest, cut := strings.CutPrefix(body+" ", phrase+" ")
+			if cut {
 				body, trimmed = strings.TrimSpace(rest), true
 			}
 		}
@@ -856,10 +844,9 @@ func (unit *magicProduct) hasNumber(number string) bool {
 	return slices.Contains(unit.numbers, spelled) || slices.Contains(unit.plainNumbers, spelled)
 }
 
-// namedByNumber reports whether a collector number names the product: as
-// printed, or, for a product in English, without its marks ("205" names the
-// English surge foil "205★"). A product of its own in another language is
-// named only by its number as printed: "97" is not the Japanese "97★".
+// namedByNumber reports whether a number names the product: as printed, or
+// for an English one without its marks ("205" names "205★"); "97" is not the
+// Japanese "97★".
 func (unit *magicProduct) namedByNumber(number string) bool {
 	spelled := numberOf(number)
 	return slices.Contains(unit.numbers, spelled) ||
@@ -870,17 +857,17 @@ func (unit *magicProduct) namedByNumber(number string) bool {
 // every phrase that names its set taken out.
 func (m *Magic) rest(unit *magicProduct, body string) string {
 	rest := body
-	if name := unit.nameIn(body); name != "" {
+	name := unit.nameIn(body)
+	if name != "" {
 		rest = strings.TrimSpace(strings.Replace(" "+body+" ", " "+name+" ", " "+nameMark+" ", 1))
 	}
 	rest = withoutEach(rest, m.setPhrases[unit.set])
 	return rest
 }
 
-// inNamedSet keeps the products whose set the title names, the card's
-// name aside, a set named inside another's name losing to it ("Final
-// Fantasy" to "Final Fantasy Commander"), and a product whose name is
-// inside another the body spells ("Island" in "Volcanic Island") losing to it.
+// inNamedSet keeps the products whose set the title names beside the name; a
+// set inside another's name ("Final Fantasy") and a name inside another the
+// body spells ("Island" in "Volcanic Island") lose to the longer.
 func (m *Magic) inNamedSet(named []*magicProduct, body string) []*magicProduct {
 	spelled := map[*magicProduct]string{}
 	for _, unit := range named {
@@ -900,7 +887,8 @@ func (m *Magic) inNamedSet(named []*magicProduct, body string) []*magicProduct {
 		// or not the title names the longer one's set: "Darksteel Juggernaut"
 		// is no Juggernaut of the set Darksteel.
 		for _, other := range named {
-			if name, otherName := unit.nameIn(body), other.nameIn(body); name != otherName && hasPhrase(otherName, name) {
+			name, otherName := unit.nameIn(body), other.nameIn(body)
+			if name != otherName && hasPhrase(otherName, name) {
 				lost = true
 			}
 		}
@@ -956,10 +944,9 @@ type reading struct {
 	names    bool
 }
 
-// resolve finds the product and printing a number and a title's body name:
-// the name, number, set, year, language and treatment, tag, leftover-words
-// and printing gates, then the site's own resolution. language is the one
-// the title names, "" for none.
+// resolve finds the product and printing a number and body name through the
+// name, number, set, year, language, tag, leftover-words and printing gates;
+// language is the title's, "" for none.
 func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years yearSpan, language string) Verdict {
 	named := m.named(body)
 	if number.value != "" {
@@ -988,7 +975,8 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 		if len(bare) > 0 {
 			inSet, byNumber = bare, true
 			numbered = func(unit *magicProduct) bool {
-				return slices.Contains(bare, unit) && slices.ContainsFunc(bareNumbers(m.rest(unit, body)), unit.namedByNumber)
+				return slices.Contains(bare, unit) &&
+					slices.ContainsFunc(bareNumbers(m.rest(unit, body)), unit.namedByNumber)
 			}
 		}
 	}
@@ -1000,12 +988,14 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 	var fit []*magicProduct
 	for _, unit := range ofYear {
 		named := language
-		if language == "" && unit.ownLanguage && m.starredNumber(number.value) != "" && slices.Contains(unit.numbers, numberOf(number.value)) {
+		if language == "" && unit.ownLanguage && m.starredNumber(number.value) != "" &&
+			slices.Contains(unit.numbers, numberOf(number.value)) {
 			// A starred number is the language variant's own: it names it
 			// without the language.
 			named = unit.language
 		}
-		if read, ok := m.phrased(unit, m.rest(unit, body), named); ok {
+		read, ok := m.phrased(unit, m.rest(unit, body), named)
+		if ok {
 			fit, readings[unit] = append(fit, unit), read
 		}
 	}
@@ -1073,12 +1063,9 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 	return m.printed(verdict, chosen, readings[chosen].printing)
 }
 
-// phrased reads a title's words against a product: the product must be in
-// the title's language, every treatment phrase the title carries must be one
-// of its tags, and the printing words must agree. It answers what the words
-// say of the product (reading), and false where they do not fit it. The
-// text is the title's body with the card's name marked and its set taken
-// out.
+// phrased reads rest (the body, name marked, set out) against a product and
+// answers what it says, false unless the language, every treatment phrase
+// and the printing words fit it.
 func (m *Magic) phrased(unit *magicProduct, rest, language string) (reading, bool) {
 	read := reading{covered: map[string]bool{}}
 	if !unit.inLanguage(language) {
@@ -1111,10 +1098,9 @@ func (m *Magic) phrased(unit *magicProduct, rest, language string) (reading, boo
 		}
 	}
 	if slices.ContainsFunc(unit.tags, func(tag string) bool { return read.covered[tag] && m.variantOwn(unit, tag) }) {
-		// The variant's own words name it ("Silver Scroll" of the Japanese
-		// Mystical Archive, "Godzilla" of the Japanese Mysterious Egg), as
-		// "Alternate Art" does; a word its siblings in the set share
-		// ("Etched" of Time Warp) does not.
+		// The variant's own words name it ("Silver Scroll", "Godzilla"), as
+		// "Alternate Art" does; a word its siblings in the set share ("Etched"
+		// of Time Warp) does not.
 		read.covered[m.variantTag] = true
 	}
 	if read.covered[m.variantTag] && !m.setWide[unit.set][m.variantTag] {
@@ -1138,17 +1124,9 @@ func (m *Magic) phrased(unit *magicProduct, rest, language string) (reading, boo
 	return read, true
 }
 
-// tagsNamed reports whether a product's tags are all accounted for, those
-// never implied always by the words. Where no number is read (byNumber: a
-// "#", stated or bare one), a tag the words leave unsaid, but for a language
-// variant's, rules no product out: the houses leave "Borderless" and its
-// like out of titles, so a printing the words fit stands beside the one
-// that carries only the tags they name. Where a number
-// is read, a tag is accounted for by the words, by the set carrying it
-// whole, by the number naming the product (pinned), by the words naming a
-// tag no other printing of its name in the set carries (uniquelyNamed), or by
-// the product being the set's only printing of the name. A product of its own
-// in another language must also be named by a word or the number.
+// tagsNamed reports whether a product's tags are accounted for, NeverImplied
+// always by words. With no number (byNumber) an unsaid tag rules nothing out;
+// with one, words, the set, pinned, uniquelyNamed or a lone printing account.
 func (m *Magic) tagsNamed(unit *magicProduct, read reading, pinned, byNumber bool) bool {
 	for _, tag := range unit.tags {
 		switch {
@@ -1168,18 +1146,17 @@ func (m *Magic) tagsNamed(unit *magicProduct, read reading, pinned, byNumber boo
 	return true
 }
 
-// printingsFor answers the printings of a product the printing a title's
-// words name allows ("" for none), each with the uuid it resolves to: its
-// etched foil for an etched product, else its nonfoil as Normal and its
-// foil as Foil. A printing two entries of the product hold apart is left
-// out: the title cannot tell which.
+// printingsFor answers the printings the words allow ("" for any), each with
+// its uuid (etched, or Normal and Foil); one two entries hold apart is left
+// out, as the title cannot tell which.
 func (unit *magicProduct) printingsFor(printing string) map[string]string {
 	out := map[string]string{}
 	add := func(name, uuid string) {
 		if printing != "" && printing != name {
 			return
 		}
-		if known, seen := out[name]; seen && known != uuid {
+		known, seen := out[name]
+		if seen && known != uuid {
 			out[name] = ""
 			return
 		}
@@ -1205,12 +1182,9 @@ func (unit *magicProduct) printingsFor(printing string) map[string]string {
 	return out
 }
 
-// unexplained answers the words of a title's body, without the card's name
-// and set, that the product does not account for: its treatment phrases
-// and the tags it spells, a printing word, its number written without a
-// "#" (where the row carries no other), its rarity, its label's letters
-// right after its name, its type, a basic land's art, its language, a
-// promotional set's promo word and the harmless descriptions.
+// unexplained answers the words of rest the product leaves: not its tags, a
+// printing word, its bare number (numbered aside), rarity, label letters,
+// type, a basic's art, language, promo word or the harmless words.
 func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []string {
 	for _, treatment := range m.treatments {
 		rest = withoutAll(rest, treatment.phrase)
@@ -1265,8 +1239,8 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 // the product: its rarity's or its colour's ("C K" of a black common; "A"
 // of a colourless artifact).
 func (m *Magic) labelLetter(unit *magicProduct, word string) bool {
-	if rarities, known := m.labelRarities[word]; known &&
-		unit.all(func(card *matcher.Card) bool { return slices.Contains(rarities, card.Rarity) }) {
+	rarities, known := m.labelRarities[word]
+	if known && unit.all(func(card *matcher.Card) bool { return slices.Contains(rarities, card.Rarity) }) {
 		return true
 	}
 	color, known := m.labelColors[word]
@@ -1286,12 +1260,9 @@ func (unit *magicProduct) all(holds func(*matcher.Card) bool) bool {
 	return !slices.ContainsFunc(unit.cards, func(card *matcher.Card) bool { return !holds(card) })
 }
 
-// printed answers the verdict for the product chosen: its one printing, or
-// the one the title's words name, resolved through the site's own call. A
-// title naming no printing of a product sold both foil and nonfoil, or of
-// one whose foil is sold as a product of its own, is refused: the houses
-// leave "Foil" out of some foils' titles (a Japanese 30th Anniversary promo,
-// a bundle promo), so the word's absence says nothing.
+// printed answers the chosen product in its one printing or the one the words
+// name; silence on a product sold foil and nonfoil is refused, as the houses
+// leave "Foil" out of some foils' titles.
 func (m *Magic) printed(verdict Verdict, chosen *magicProduct, printing string) Verdict {
 	options := chosen.printingsFor(printing)
 	if len(options) != 1 || (printing == "" && chosen.splitFoil) {
@@ -1325,7 +1296,8 @@ func (m *Magic) unsaid(unit *magicProduct, read reading) bool {
 // such a variant carries it.
 func (m *Magic) variantOwn(unit *magicProduct, tag string) bool {
 	return tag != m.variantTag && !slices.ContainsFunc(m.bySet[unit.set], func(other *magicProduct) bool {
-		return len(other.names) > 0 && other.names[0] == unit.names[0] && !slices.Contains(other.tags, m.variantTag) && slices.Contains(other.tags, tag)
+		return len(other.names) > 0 && other.names[0] == unit.names[0] && !slices.Contains(other.tags, m.variantTag) &&
+			slices.Contains(other.tags, tag)
 	})
 }
 
@@ -1339,14 +1311,20 @@ func (m *Magic) starredNumber(text string) string {
 	return found[1] + found[2]
 }
 
-// siblingsOf answers the products of a product's set (inSet) and name.
-func siblingsOf(unit *magicProduct, inSet []*magicProduct) []*magicProduct {
-	if len(unit.names) == 0 {
-		return nil
+// shareSiblings gives the products of one set (inSet) that share a name one
+// siblings slice, in the set's order.
+func shareSiblings(inSet []*magicProduct) {
+	byName := map[string][]*magicProduct{}
+	for _, unit := range inSet {
+		if len(unit.names) > 0 {
+			byName[unit.names[0]] = append(byName[unit.names[0]], unit)
+		}
 	}
-	return slices.DeleteFunc(slices.Clone(inSet), func(other *magicProduct) bool {
-		return len(other.names) == 0 || other.names[0] != unit.names[0]
-	})
+	for _, unit := range inSet {
+		if len(unit.names) > 0 {
+			unit.siblings = byName[unit.names[0]]
+		}
+	}
 }
 
 // uniquelyNamed reports whether the words name a tag of the product that no
@@ -1360,15 +1338,9 @@ func (m *Magic) uniquelyNamed(unit *magicProduct, read reading) bool {
 	})
 }
 
-// silentChoice narrows the products a title that names no treatment and no
-// number keeps to those that are the only printing of their name and set,
-// in any language, sold in the printing the title's words name, a printing
-// with a tag never implied (an etched or serial-numbered copy) aside. Silence
-// is no word for the plain copy: the houses leave "Borderless" out of a
-// borderless copy's title, so a base printing beside another is no choice.
-// They do name the etched and serial-numbered copies (every stored slab
-// title of one does), so silence takes the plain foil beside such a copy in
-// every set type, Secret Lair included.
+// silentChoice keeps, for a title naming no treatment or number, the lone
+// printing of its name and set in the printing named, etched and serial copies
+// aside: houses leave "Borderless" out but always name those two.
 func (m *Magic) silentChoice(kept []*magicProduct, printing string) []*magicProduct {
 	return slices.DeleteFunc(slices.Clone(kept), func(unit *magicProduct) bool {
 		return slices.ContainsFunc(unit.siblings, func(other *magicProduct) bool {

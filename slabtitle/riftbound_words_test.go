@@ -7,10 +7,9 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-// Where a number has a signed twin, the unsigned copy is matched only when
-// the house states the number without the star: Fanatics titled the signed
-// #303* "Overnumbered Ahri #303" and stated no number (WEEKLY6718745, the
-// slab labelled "SIGNATURE" in the house's photo).
+// Where a number has a signed twin, the unsigned copy is matched only when the house states the number without the
+// star: Fanatics titled the signed #303* "Overnumbered Ahri #303" and stated no number (WEEKLY6718745, the slab
+// labelled "SIGNATURE" in the house's photo).
 func TestRiftboundNeedsTheStatedNumberBesideASignedTwin(t *testing.T) {
 	r := riftbound(t)
 	const fanatics = "2025 Riftbound League Of Legends LoL Origins Overnumbered Ahri #303 BGS 9.5 GEM MINT"
@@ -36,10 +35,9 @@ func TestRiftboundNeedsTheStatedNumberBesideASignedTwin(t *testing.T) {
 	}
 }
 
-// A star is read however a house writes it, in the title or the stated
-// number, and the publisher's own code is a number. A star left outside the
-// number read refuses, and a stated number without the star never replaces
-// a title's starred one.
+// A star is read however a house writes it, in the title or the stated number, and the publisher's own code is a
+// number. A star left outside the number read refuses, and a stated number without the star never replaces a
+// title's starred one.
 func TestRiftboundReadsEveryStar(t *testing.T) {
 	signed := func(number string) string {
 		return "2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri " + number + " PSA 10"
@@ -152,10 +150,8 @@ func TestRiftboundReadsTheSecretGarden(t *testing.T) {
 	})
 }
 
-// The houses number the Arcane Box Set's Jinx #202b with the box's other
-// lettered cards (036a, 068a, 111a, 159a, 246b); the catalog files it as
-// PR #202, and no other product is numbered 202b. The alias reaches PR
-// alone.
+// The houses number the Arcane Box Set's Jinx #202b with the box's other lettered cards (036a, 068a, 111a, 159a,
+// 246b); the catalog files it as PR #202, and no other product is numbered 202b. The alias reaches PR alone.
 func TestRiftboundReadsANumberAlias(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
 		{"2025 Riftbound League Of Legends LoL Promo Arcane Box Set Jinx #202b CGC 10 PRISTINE", "202b", Matched, 678052, "Foil", ""},

@@ -60,10 +60,8 @@ type gundamWords struct {
 	// out ("Store" of "Store Tournament Winner Pack 01").
 	OptionalVariantWords []string `json:"optional_variant_words"`
 	// WinnerWords are the houses' words for a promotion's prize copy, by the
-	// catalog's promo type ("Winner Prize" of a Newtype Challenge card). They
-	// explain a title's word only on a product of that promo type that is the
-	// only one of it under its number and is of WinnerRarity.
-	// promo type: they explain a title's word only on a product of it.
+	// catalog's promo type ("Winner Prize" of a Newtype Challenge card); they
+	// explain a word only on the product soleWinner reads.
 	WinnerWords  map[string][]string `json:"winner_words"`
 	WinnerRarity string              `json:"winner_rarity"`
 	// GamePhrases name the game wherever they stand in a title ("Gundam
@@ -106,18 +104,17 @@ type gundamWords struct {
 	// subject its art depicts ("Resource Duo Maxwell"), read only where its
 	// number holds one product.
 	GenericNames []string `json:"generic_names"`
-	// SubjectVariantWords are colour, finish and form words that are never
-	// a generic card's subject alone, though a unit's whole name may be
-	// made of them, weak words aside ("Red Gundam", "Gundam NT-1 Full
-	// Armor").
+	// SubjectVariantWords are colour, finish and form words never a generic
+	// card's subject alone, though a unit's name may be made of them ("Red
+	// Gundam", "Gundam NT-1 Full Armor").
 	SubjectVariantWords []string `json:"subject_variant_words"`
 	// KnownSubjects are, by card number, the units and pilots a generic
 	// card's art depicts where the catalog does not say and the houses'
-	// titles agree on it, with the evidence: another subject refuses.
+	// titles agree on it: another subject refuses. Each entry's "evidence"
+	// in the file says where the fact came from; nothing reads it.
 	KnownSubjects []struct {
 		Number   string   `json:"number"`
 		Subjects []string `json:"subjects"`
-		Evidence string   `json:"evidence"`
 	} `json:"known_subjects"`
 	// PlacementWords say which copy of a promotion a card is ("Winner",
 	// "Participant"); a title's word of them is never its art's subject.
@@ -354,9 +351,11 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		for i := range set.Cards {
 			g.addCard(&set.Cards[i], code, set)
 			names[g.spell(set.Cards[i].Name)] = true
-			if slices.ContainsFunc(set.Cards[i].Types, func(kind string) bool { return slices.Contains(vocabulary.SubjectTypes, kind) }) {
+			if slices.ContainsFunc(set.Cards[i].Types,
+				func(kind string) bool { return slices.Contains(vocabulary.SubjectTypes, kind) }) {
 				g.subjects = append(g.subjects, g.spell(set.Cards[i].Name))
-				if owned := reGundamOwner.ReplaceAllString(set.Cards[i].Name, ""); owned != set.Cards[i].Name {
+				owned := reGundamOwner.ReplaceAllString(set.Cards[i].Name, "")
+				if owned != set.Cards[i].Name {
 					// A pilot's unit is named without its pilot too:
 					// "Schwalbe Graze" of "McGillis' Schwalbe Graze".
 					g.subjects = append(g.subjects, g.spell(owned))
@@ -382,11 +381,9 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	return g, nil
 }
 
-// addWeakWords adds to the weak name words (WeakNameWords) every word that
-// says something other than the card: a placement, a set's, a rarity's,
-// an alternate art's, a promo's or the game's word. (A label's word weakens
-// nothing: one that is no card's name word never stands in a name, and one
-// that is, "Wing" of "Wing Gundam", names that card too.)
+// addWeakWords adds to WeakNameWords every placement, set, rarity, alternate
+// art, promo and game word; a label's word weakens nothing, as one that is a
+// name word ("Wing" of "Wing Gundam") names that card too.
 func (g *Gundam) addWeakWords() {
 	var lists [][]string
 	for _, list := range g.setPhrases {
@@ -447,13 +444,12 @@ func (g *Gundam) spellAll(list []string) []string {
 	return out
 }
 
-// addSet lists the ways a title names a set: its name, each side of a
-// colon in it ("Starter Deck 01" and "Heroic Beginnings"), its code where
-// the code is a word ("GD01"), and the set's words from the data
-// (SetWords). It records the year the set came out under its code.
+// addSet lists the ways a title names a set (its name, each side of a colon,
+// its code where that is a word, SetWords) and records its year by code.
 func (g *Gundam) addSet(set *matcher.Set, setWords []string) {
 	named := []string{g.spell(set.Name)}
-	if before, after, found := strings.Cut(set.Name, ":"); found {
+	before, after, found := strings.Cut(set.Name, ":")
+	if found {
 		named = append(named, g.spell(before), g.spell(after))
 	}
 	if reGundamSetCode.MatchString(set.Code) {
@@ -494,7 +490,8 @@ func (g *Gundam) addCard(card *matcher.Card, code string, set *matcher.Set) {
 	}
 	indexed.variant = slices.DeleteFunc(strings.Fields(label), func(word string) bool { return word == gap })
 	key, digits := "", ""
-	if parts := reGundamNumber.FindStringSubmatch(card.Number); parts != nil {
+	parts := reGundamNumber.FindStringSubmatch(card.Number)
+	if parts != nil {
 		indexed.prefix = strings.ToLower(parts[1])
 		digits = strings.TrimLeft(parts[2], "0")
 		key = indexed.prefix + "-" + digits
@@ -524,12 +521,9 @@ func setYearOf(set *matcher.Set) int {
 	return year
 }
 
-// numberKey reads a written number into the key the cards are indexed by:
-// the set code the catalog's numbers open with and the card's digits
-// without their padding ("GD01-024", "GD01024" and "gd01-24" are all
-// "gd01-24"); a number of digits alone answers its digits and true. A
-// number whose letters open no catalog number answers itself spelled by
-// letters and digits, which names no card.
+// numberKey reads a written number into the index key ("GD01024" is
+// "gd01-24"); digits alone answer their digits and true, and letters that
+// open no catalog number answer a key that names no card.
 func (g *Gundam) numberKey(written string) (string, bool) {
 	spelled := numberWords(written)
 	if digitsOnly(spelled) {
@@ -634,7 +628,8 @@ func (g *Gundam) carriesDigits(number string) bool {
 func (g *Gundam) sameDigits(a, b string) bool {
 	digits := func(number string) string {
 		key, bare := g.numberKey(number)
-		if _, own, found := strings.Cut(key, "-"); found && !bare {
+		_, own, found := strings.Cut(key, "-")
+		if found && !bare {
 			return own
 		}
 		return strings.TrimLeft(trailingDigits(numberWords(number)), "0")
@@ -642,23 +637,23 @@ func (g *Gundam) sameDigits(a, b string) bool {
 	return digits(a) != "" && digits(a) == digits(b)
 }
 
-// readBody spells a title's body the way the gates read it: its "#number"
-// taken out, spelled (spell), the game's phrases taken out wherever they
-// stand (GamePhrases), and the game's name taken off its start as often as
-// it is written there, with the harmless words before it ("Bandai Gundam
-// Card Game"): a doubled game name names no card.
+// readBody spells a title's body for the gates: without its "#number", the
+// game's phrases (GamePhrases) and every game name at its start, with the
+// harmless words before it ("Bandai Gundam Card Game").
 func (g *Gundam) readBody(raw string) string {
 	body := g.spell(reNumber.ReplaceAllString(raw, " "))
 	for _, phrase := range g.gamePhrases {
 		for hasPhrase(body, phrase) {
-			body = strings.Join(slices.DeleteFunc(strings.Fields(without(body, phrase)), func(word string) bool { return word == gap }), " ")
+			body = strings.Join(slices.DeleteFunc(strings.Fields(without(body, phrase)),
+				func(word string) bool { return word == gap }), " ")
 		}
 	}
 	body += " "
 	for stripped := true; stripped; {
 		stripped = false
 		for _, phrase := range slices.Concat(g.harmless, g.openings) {
-			if rest, found := strings.CutPrefix(body, phrase+" "); found {
+			rest, found := strings.CutPrefix(body, phrase+" ")
+			if found {
 				body, stripped = rest, true
 			}
 		}
@@ -666,10 +661,9 @@ func (g *Gundam) readBody(raw string) string {
 	return strings.TrimSpace(body)
 }
 
-// readTail spells the words of a title's tail that are not the grade's
-// (gradeWords.tailWords), its "+" kept as "plus" so an "LR++" there is read
-// as before the grader. A "plus" the tail opens with is the grade words'
-// own ("NM-MT+", "MINT+"), which tailWords leaves where it stops.
+// readTail spells the tail's words that are not the grade's, a "+" kept as
+// "plus" so "LR++" reads as before the grader; a "plus" it opens with is the
+// grade words' own ("NM-MT+").
 func (g *Gundam) readTail(parsed Parsed, grade float64) string {
 	tail := g.grades.tailWords(strings.ReplaceAll(parsed.Tail, "+", " "+gundamPlus+" "), parsed.Score, grade)
 	tail = strings.TrimSpace(strings.TrimPrefix(tail+" ", gundamPlus+" "))
@@ -711,13 +705,9 @@ func (g *Gundam) languageOf(title, whole string) string {
 	return ""
 }
 
-// named answers the products a number and a title's body name: those with
-// the number whose name the body spells, a longer name winning over one
-// inside it ("Gundam Aerial" over "Gundam"). Where the body spells no name
-// whole, a full number (set letters and digits) holding one card's name
-// names it by part of its name ("Duel Gundam" of "Duel Gundam (Assault
-// Shroud)"): a word of it other than the game's name must be in the body,
-// and partly reports that the name is read so (rest takes out its words).
+// named answers the products of the number whose name the body spells, the
+// longer name first; failing that, a full number holding one name is named by
+// a distinctive part of it, reported as partly ("Duel Gundam (Assault Shroud)").
 func (g *Gundam) named(number, body string) (named []*gundamCard, partly bool) {
 	pool := g.pool(number)
 	for _, candidate := range pool {
@@ -726,7 +716,8 @@ func (g *Gundam) named(number, body string) (named []*gundamCard, partly bool) {
 		}
 	}
 	named = outnamed(named, func(candidate *gundamCard) string { return candidate.name })
-	if _, bare := g.numberKey(number); len(named) > 0 || bare || len(pool) == 0 {
+	_, bare := g.numberKey(number)
+	if len(named) > 0 || bare || len(pool) == 0 {
 		return named, false
 	}
 	name := pool[0].name
@@ -742,14 +733,9 @@ func (g *Gundam) named(number, body string) (named []*gundamCard, partly bool) {
 	return nil, false
 }
 
-// siblings answers the products of other cards whose whole name the title
-// spells ("Unicorn Gundam (Destroy Mode)" in a title naming "Unicorn
-// Gundam 02 Banshee (Destroy Mode)" by part of its name) and that fit the
-// title as wholly: its set, year, label, rarity, finish and every word,
-// silence taken as fitting (the title fits a plain card beside an
-// alternate art as well as its own). A name whose words are not all the
-// card's leaves a word the card does not explain, so such a title never
-// reaches here. nil for none.
+// siblings answers the other cards whose whole name the title spells and that
+// fit it as wholly (set, year, label, rarity, finish, every word, silence
+// fitting), as "Unicorn Gundam (Destroy Mode)" inside Banshee's; nil for none.
 func (g *Gundam) siblings(chosen *gundamCard, body string, years yearSpan) []*gundamCard {
 	var out []*gundamCard
 	for _, name := range g.names {
@@ -771,12 +757,9 @@ func (g *Gundam) siblings(chosen *gundamCard, body string, years yearSpan) []*gu
 	return out
 }
 
-// inNamedSet keeps the products whose set the title names by one of its
-// phrases. A promotional product is also named by a promo word
-// (PromoWords) or by its own label spelled whole (labelled). A set named
-// only inside another's name ("Freedom Ascension" of "Deck Build Box
-// Freedom Ascension") is kept: the label and leftover-words gates read
-// both.
+// inNamedSet keeps the products whose set the title names, a promotional
+// one also by a promo word or its label spelled whole; a set named inside
+// another's name is kept for the label and leftover-words gates to read.
 func (g *Gundam) inNamedSet(named []*gundamCard, body string, years yearSpan) []*gundamCard {
 	promo := slices.ContainsFunc(g.promoWords, func(phrase string) bool { return hasPhrase(body, phrase) })
 	var out []*gundamCard
@@ -796,11 +779,9 @@ func (g *Gundam) labelled(candidate *gundamCard, body string, years yearSpan) bo
 	return whole && spelled > 0
 }
 
-// spellsLabel takes the words of a product's label out of a title's words,
-// leaving a gap for each, and answers what is left, how many it took out,
-// and whether the title spells the label whole: every word of it but those
-// a title may leave out (OptionalVariantWords) and a year the row is dated
-// to.
+// spellsLabel takes a product's label words out of a title's, a gap for each,
+// and answers what is left, how many went, and whether the label is spelled
+// whole but for OptionalVariantWords and the row's year.
 func (g *Gundam) spellsLabel(candidate *gundamCard, fields []string, years yearSpan) ([]string, int, bool) {
 	spelled := 0
 	for _, word := range candidate.variant {
@@ -853,7 +834,8 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
-	if _, bare := g.numberKey(number); bare {
+	_, bare := g.numberKey(number)
+	if bare {
 		// Digits alone name a card only where one card number of the set
 		// has them and the name.
 		for _, inOneSet := range gundamBySet(inSet) {
@@ -898,30 +880,26 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 		// product to file it under, and its siblings are other products.
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
-	if unsettled := g.unsettled(chosen, named); unsettled != nil {
+	unsettled := g.unsettled(chosen, named)
+	if unsettled != nil {
 		return ambiguousAmong(verdict, ReasonVariant, productsOf(unsettled))
 	}
 	if partly {
-		if fitting := g.siblings(chosen, body, years); fitting != nil {
+		fitting := g.siblings(chosen, body, years)
+		if fitting != nil {
 			return ambiguousAmong(verdict, ReasonSeveralCards, productsOf(append(fitting, chosen)))
 		}
 	}
-	if rival := g.rivals(chosen, ofYear, body, years); rival != nil {
+	rival := g.rivals(chosen, ofYear, body, years)
+	if rival != nil {
 		return ambiguous(verdict, ReasonVariant, productsOf(append(rival, chosen)))
 	}
 	return printedAs(g.backend, verdict, chosen.product, chosen.card, printings[chosen])
 }
 
-// depicts reports whether a title's leftover words may be the subject a
-// product's art depicts: a card of a generic name (GenericNames: "Resource",
-// "EX Base") whose number holds that one product, so the words choose
-// nothing, and the words together one unit's or pilot's whole name, weak
-// words aside (names: "Duo Maxwell", "Deathscythe" of "Gundam
-// Deathscythe"), that is not made of colour, finish or form words alone
-// (SubjectVariantWords: "Red" of "Red Gundam"). Where the houses' titles
-// settle the subject of the number's art (KnownSubjects), the words must
-// name it. Anything else ("Duo Maxwell Gold", "Duo", "Gold", "Proxy")
-// refuses as it would on any card.
+// depicts reports whether leftover words are the art's subject on the lone
+// product of a generic name (GenericNames): one unit's or pilot's whole name,
+// not SubjectVariantWords alone, and KnownSubjects' where the houses settle it.
 func (g *Gundam) depicts(candidate *gundamCard, number string, left []string) bool {
 	key, bare := g.numberKey(number)
 	if bare || !g.generic[candidate.name] || len(g.byKey[key]) != 1 {
@@ -952,32 +930,28 @@ func (g *Gundam) strongWords(text string) string {
 }
 
 // rivals answers the labelled products of the chosen one's set, number and
-// name that the title would name too if the card's name lent them its
-// words: "1st Anniversary Event Striker Pack" spells the "1st Anniversary
-// Event Pack" label with the card's own "Pack", so it cannot tell that
-// product from the "1st Anniversary Event" one. nil for none.
+// name the title names too once the card's name lends its words ("Striker
+// Pack" and the "1st Anniversary Event Pack" label); nil for none.
 func (g *Gundam) rivals(chosen *gundamCard, ofYear []*gundamCard, body string, years yearSpan) []*gundamCard {
 	var out []*gundamCard
 	for _, other := range ofYear {
 		if other == chosen || other.set != chosen.set || !other.tagged {
 			continue
 		}
-		if _, _, fits := g.read(other, g.restOfSets(other, body), years); fits {
+		_, _, fits := g.read(other, g.restOfSets(other, body), years)
+		if fits {
 			out = append(out, other)
 		}
 	}
 	return out
 }
 
-// unsettled answers the products a match the title does not settle is
-// refused with, nil for a settled one:
-//   - a serial-numbered product: the catalog states no print run, so the
-//     title's cannot be told from another run's;
-//   - a promotional product with no label beside labelled products of its
-//     set, number and name: a promo with no label may be a label the
-//     catalog lost.
+// unsettled answers the products an unsettled match is refused with, nil when
+// settled: a serial-numbered product (no print run stated), and an unlabelled
+// promo beside labelled ones of its set, number and name (a lost label).
 func (g *Gundam) unsettled(chosen *gundamCard, named []*gundamCard) []*gundamCard {
-	if slices.ContainsFunc(chosen.card.PromoTypes, func(tag string) bool { return slices.Contains(g.serialTags, tag) }) {
+	if slices.ContainsFunc(chosen.card.PromoTypes,
+		func(tag string) bool { return slices.Contains(g.serialTags, tag) }) {
 		return []*gundamCard{chosen}
 	}
 	if chosen.tagged || !chosen.promoSet {
@@ -990,17 +964,16 @@ func (g *Gundam) unsettled(chosen *gundamCard, named []*gundamCard) []*gundamCar
 	return ofSet
 }
 
-// rest answers a title's body without the card's name, or the words of it
-// the body spells where it names the card by part of its name (partly),
-// and without every phrase that names its set or a set its label names
-// (restOfSets).
+// rest answers a title's body without the card's name (or the part of it
+// spelled, partly) and the phrases naming its set or its label's (restOfSets).
 func (g *Gundam) rest(candidate *gundamCard, body string, partly bool) string {
 	if !partly {
 		return g.restOfSets(candidate, without(body, candidate.name))
 	}
 	fields := strings.Fields(body)
 	for _, word := range strings.Fields(candidate.name) {
-		if at := slices.Index(fields, word); at >= 0 {
+		at := slices.Index(fields, word)
+		if at >= 0 {
 			fields[at] = gap
 		}
 	}
@@ -1020,15 +993,9 @@ func (g *Gundam) restOfSets(candidate *gundamCard, rest string) string {
 	return rest
 }
 
-// read reads what is left of a title's body for a product (rest): it fits
-// when the title spells the product's label (labelled), every rarity word
-// it carries is the product's rarity, an alternate-art word is said only of
-// an alternate art's rarity, and a product of an alternate art's rarity
-// with no label is named by a rarity or alternate-art word (silence names
-// only the plain card). It answers the words the product, its label, its
-// prize copy's words (WinnerWords), a printing word, its language and the
-// harmless descriptions do not account for (and for a promotional product
-// the promo words), and the printing a word names, "" for none.
+// read answers the words of rest the product leaves unexplained, the printing
+// a word names, and whether it fits: its label spelled, its rarity and
+// alternate-art words its own, and silence naming only the plain card.
 func (g *Gundam) read(candidate *gundamCard, rest string, years yearSpan) ([]string, string, bool) {
 	return g.readAs(candidate, rest, years, true)
 }
@@ -1078,14 +1045,9 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 		return nil, "", false
 	}
 	if silent && !candidate.tagged && !rarityNamed && !altArt && (plus || g.hasAltArt(candidate)) {
-		// A title that names no alternate art's rarity and no alternate art
-		// names neither the alternate art nor, beside one, the plain card.
-		// The houses leave the alternate art's "+" out often enough (a
-		// "Steel Requiem Zaku II FZ" sold at the R+ copy's price), and write
-		// the plain rarity of an alternate art: Alt describes its "Legend
-		// Rare Gundam #GD01-001" as the LR++ parallel, and a Fanatics "LR
-		// Gundam #GD01-001" slab reads "Legendary Rare+". So "LR", "Rare" or
-		// "Common" says no more than silence does.
+		// A title naming no alternate art names neither it nor, beside one, the
+		// plain card: houses drop the "+" (Alt's "Legend Rare Gundam #GD01-001"
+		// is the LR++), so "LR", "Rare" or "Common" says no more than silence.
 		return nil, "", false
 	}
 	printing := ""
@@ -1100,14 +1062,9 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 	return slices.DeleteFunc(strings.Fields(text), func(word string) bool { return word == gap }), printing, true
 }
 
-// soleWinner reports whether a product is the prize copy a promotion's
-// winner words name (WinnerWords): of that promo type, the only one of it
-// under its number, and of WinnerRarity. This rests on the catalog holding
-// one Newtype Challenge product per number, that mission's Legend Rare, and
-// on the stored prices: the "Winner Prize" titles sold for $979-7,500
-// against $8-344 for the set's copies. GD01-088's Newtype Challenge copy
-// is an Uncommon the stored titles call the "Top 8 Prize", and stays
-// unnamed by "Winner".
+// soleWinner reports whether a product is the prize copy WinnerWords name: the lone one of its promo type under its
+// number, of WinnerRarity. It rests on the catalog holding one Newtype Challenge product per number ("Winner Prize"
+// sold for $979-7,500 against $8-344; GD01-088's Uncommon is no winner).
 func (g *Gundam) soleWinner(candidate *gundamCard, tag string) bool {
 	if len(g.winnerWords[tag]) == 0 || candidate.card.Rarity != g.winnerRarity {
 		return false
@@ -1147,7 +1104,8 @@ func gundamBySet(cards []*gundamCard) [][]*gundamCard {
 func gundamNumbersOf(cards []*gundamCard) []string {
 	var out []string
 	for _, candidate := range cards {
-		if number := numberWords(candidate.card.Number); !slices.Contains(out, number) {
+		number := numberWords(candidate.card.Number)
+		if !slices.Contains(out, number) {
 			out = append(out, number)
 		}
 	}

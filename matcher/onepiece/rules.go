@@ -413,13 +413,14 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 	return edition
 }
 
-// preReleaseCardsRe reads TCGplayer's former name for a set's pre-release
-// printings, which storefronts still write, as the name it files them under.
+// preReleaseCardsRe reads "Pre-Release Cards", a name storefronts write for
+// a set's pre-release printings, which TCGplayer files as "Release Event
+// Cards".
 var preReleaseCardsRe = regexp.MustCompile(`(?i)\bpre-?release\s+cards\b`)
 
-// ReleaseEventName spells a set name's "Pre-Release Cards", TCGplayer's
-// former name for a set's pre-release printings, as the "Release Event
-// Cards" it files them under.
+// ReleaseEventName spells a set name's "Pre-Release Cards", a name for a
+// set's pre-release printings, as the "Release Event Cards" TCGplayer files
+// them under.
 func ReleaseEventName(name string) string {
 	return preReleaseCardsRe.ReplaceAllString(name, "Release Event Cards")
 }

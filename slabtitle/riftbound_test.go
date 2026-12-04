@@ -99,10 +99,9 @@ func TestRiftboundReadsChampionsAndEpithets(t *testing.T) {
 	})
 }
 
-// The star is part of the number: #309 is the overnumbered copy and #309*
-// its signed one. A title calling the copy signed names the starred number
-// whether or not it writes the star, and a house that states the star the
-// title left off agrees with it only then.
+// The star is part of the number: #309 is the overnumbered copy and #309* its signed one. A title calling the copy
+// signed names the starred number whether or not it writes the star, and a house that states the star the title
+// left off agrees with it only then.
 func TestRiftboundReadsTheStar(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
 		{"2025 Riftbound League of Legends Origins Overnumber Miss Fortune #309 PSA 10", "309", Matched, 653113, "Foil", ""},
@@ -280,7 +279,7 @@ func TestRiftboundReadsTheYear(t *testing.T) {
 }
 
 // A reject or oddity word inside a card's own name does not refuse the
-// title. No Riftbound name holds one today, so a word is made one here.
+// title. A word is made one here, so the case needs no such Riftbound name.
 func TestRiftboundReadsNoRejectOutOfACardName(t *testing.T) {
 	r := ownMatcher(t, matcher.GameRiftbound, NewRiftbound)
 	r.oddities = append(slices.Clone(r.oddities), "ultrasoft")

@@ -19,9 +19,8 @@ import (
 // stated number and year, and the printings a catalog card is sold in.
 
 // The data a house's wording is read through, one set of files per game
-// (data/<game>_*.json). They come from the titles that failed to match or
-// matched wrongly: add a line, bump the game's matcher version, and run the
-// match again over the stored rows.
+// (data/<game>_*.json). A line changed is a matcher version bumped and the
+// match re-run over the stored rows.
 //
 //go:embed data/*.json
 var dataFiles embed.FS
@@ -125,6 +124,19 @@ func readData(name string, into any) error {
 		return fmt.Errorf("%s: %w", name, err)
 	}
 	return nil
+}
+
+// compileAll compiles a data file's patterns, read without regard to case.
+func compileAll(file string, patterns []string) ([]*regexp.Regexp, error) {
+	var out []*regexp.Regexp
+	for _, pattern := range patterns {
+		compiled, err := regexp.Compile("(?i)" + pattern)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", file, err)
+		}
+		out = append(out, compiled)
+	}
+	return out, nil
 }
 
 // phrases spells a data list by words, longest first, so a phrase is taken
@@ -235,25 +247,16 @@ type gradeDisagreement struct {
 	house, title float64
 }
 
-// resolvedDisagreements are the only disagreements between a house's grade
-// field and its title that readSlab settles. The evidence (owner, 2026-12-01):
-// Fanatics lists old-scale CGC "9.5 GEM MINT" slabs as 10 in its grade field,
-// three slab photos showed 9.5 on the label, and all 25 disagreements in the
-// stored rows are this one. The rescale is CGC's, not the house's, so the
-// house is not part of the key. Any other disagreement is not evidenced: the
-// row is refused with ReasonGradeMismatch, as a title of another grader is.
+// resolvedDisagreements are the only grade disagreements readSlab settles:
+// old-scale CGC "9.5 GEM MINT" slabs Fanatics lists as 10, the label's 9.5
+// in all 25 stored cases (owner, 2026-12-01); CGC's rescale, so no house key.
 var resolvedDisagreements = []gradeDisagreement{
 	{grader: "CGC", house: 10, title: 9.5},
 }
 
-// readSlab reads the grader, grade and label: the house's own grader and
-// grade where it states them, the title's otherwise. Where both state a grade
-// and the two differ, the title's is taken only for a resolvedDisagreements
-// case (the verdict then carries ReasonGradeMismatch beside its matched
-// status); any other is refused with ReasonGradeMismatch and an empty
-// verdict (no grader, grade or label). A grader that differs is refused with
-// the same reason and hands back the house's grader alone. It answers the reason a row cannot be filed as
-// a graded card, "" when it can.
+// readSlab reads the slab, the house's fields over the title's, and answers
+// why the row cannot be filed as a graded card ("" when it can): a grade or
+// grader that differs is ReasonGradeMismatch unless resolvedDisagreements has it.
 func readSlab(row Row, parsed Parsed) (Verdict, string) {
 	var out Verdict
 	house := strings.ToUpper(strings.TrimSpace(row.Grader))
@@ -269,10 +272,9 @@ func readSlab(row Row, parsed Parsed) (Verdict, string) {
 		return out, ReasonNotGraded
 	}
 	if house != "" && parsed.Grader != "" && house != parsed.Grader {
-		// The title's score belongs to the title's grader, not the house's.
-		// This refusal hands back the grader (the house's) and nothing else;
-		// it has always done so, and stored verdicts of a game that keeps it
-		// (Gundam) carry it, so it stays.
+		// The title's score belongs to the title's grader, not the house's:
+		// the refusal hands back the house's grader and nothing else, as the
+		// stored verdicts of a game that keeps the slab (Gundam) carry it.
 		return out, ReasonGradeMismatch
 	}
 	if reQualifier.MatchString(row.Title) {
@@ -335,25 +337,15 @@ func printingsOf(card *matcher.Card) []matcher.Finish {
 	return out
 }
 
-// disagreement is the verdict for a row whose stated number disagrees with a
-// number its title carries (other is what that number reads to, titled the
-// same when it was the title's "#number"): number_mismatch, unless both
-// numbers end the same unmatched way for another reason. Then the numbers
-// are not what stands between the row and a match, and that reason is kept,
-// with both numbers' candidates.
+// disagreement answers a stated number that disagrees with the title's (other,
+// titled when it was its "#number"): number_mismatch, unless both end the same
+// unmatched way for another reason, which is kept with both candidate lists.
 func disagreement(base, other Verdict, titled *Verdict, stated Verdict) Verdict {
 	if stated.Status != Matched && other.Status == stated.Status && other.Reason == stated.Reason {
 		out := stated
 		out.Candidates = candidatesOf(&other, &stated)
 		return out
 	}
-	return numberMismatch(base, titled, stated)
-}
-
-// numberMismatch is the verdict for a stated number that disagrees with the
-// title's: Ambiguous, listing what the title's number matched (when it
-// was read) and what the stated one would have.
-func numberMismatch(base Verdict, titled *Verdict, stated Verdict) Verdict {
 	return ambiguous(base, ReasonNumberMismatch, candidatesOf(titled, &stated))
 }
 
@@ -374,11 +366,9 @@ func candidatesOf(verdicts ...*Verdict) []int64 {
 	return slices.Compact(candidates)
 }
 
-// readNumber reads a collector number a house states as the parser reads a
-// title's: a "#" before it and a trailing mark are dropped, and what is left
-// must have the shape of a title's number and a digit. It answers "" for one
-// that cannot be read ("N/A", "No. 93"), which is then ignored, never a
-// reason to refuse the row.
+// readNumber reads a stated collector number as a title's is read, without
+// its "#" and trailing mark; one without a title number's shape and a digit
+// ("N/A", "No. 93") is "", ignored rather than refused.
 func readNumber(stated string) string {
 	number := strings.TrimRight(strings.TrimPrefix(strings.TrimSpace(stated), "#"), ".-_/")
 	if !reStatedNumber.MatchString(number) || !strings.ContainsAny(number, "0123456789") {
@@ -453,15 +443,9 @@ func readGradeWords() (gradeWords, error) {
 	return out, nil
 }
 
-// tailWords spells the words of a title's tail (Parsed.Tail) that are not
-// the grade's (the title's own and the house's, which may differ), so a matcher reads them as it reads the body's: "PSA 10
-// Japanese" or "PSA 10 - Manga Alternate Art" says what the same words
-// before the grader would. Taken out are the population wordings and the
-// grader's phrases that may stand anywhere, then, from the tail's start,
-// the grade itself and the grade words that fit it ("PSA GEM MT 10", "PSA
-// 10 GEM MINT", "PSA 1 PR"). A grade word out of that place or beside
-// another grade ("PSA 10 PR"), a parenthesised count and any other number
-// stay.
+// tailWords spells a title's tail without the population wordings, the
+// grader's phrases and, from its start, the grades given with the words that
+// fit them ("10 GEM MINT", "1 PR"); a grade word elsewhere and a number stay.
 func (g gradeWords) tailWords(tail string, grades ...float64) string {
 	for _, pattern := range g.population {
 		tail = pattern.ReplaceAllString(tail, " ")

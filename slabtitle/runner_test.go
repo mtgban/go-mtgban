@@ -5,9 +5,9 @@ import (
 	"testing"
 )
 
-// runCase is a row and the verdict the game's matcher answered for it before
-// the game was moved onto run (verdictLine), so a gate run moved out of
-// order shows here even where no golden row reaches it.
+// runCase is a row and the verdict its game's matcher answers (verdictLine),
+// so a gate the run reads out of order shows here even where no golden row
+// reaches it.
 type runCase struct {
 	source, title, grader string
 	grade                 float64
