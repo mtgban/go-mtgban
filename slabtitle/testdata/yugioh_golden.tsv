@@ -1,7 +1,8 @@
+# matcher version: yugioh-6
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Yu-Gi-Oh! title Alt, Fanatics Collect and Goldin
-# sold or listed by 2026-11-30, as yugioh-4 reads it: the matched rows each checked against the catalog entry
+# sold or listed by 2026-11-30, as that version reads it: the matched rows each checked against the catalog entry
 # (name, set, number, rarity, finish), and the refusals.
 # Alt
 2002 Yu Gi Oh Dark Duel Stories Promo Blue Eyes White Dragon #DDS001	matched	22940	Unlimited		PSA	10	DDS001	0

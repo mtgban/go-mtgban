@@ -31,3 +31,6 @@ gha-creds-*.json
 
 # Local credentials for bantool (godotenv autoload)
 .env
+
+# A slabtitle golden regeneration's allowed flips, for one run
+slabtitle/testdata/*_flips.txt

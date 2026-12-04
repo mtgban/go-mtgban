@@ -264,6 +264,35 @@ must therefore leave `magic/testdata/magic_test_data.json` byte-identical.
 If a change forces a regeneration, Magic matching has drifted: stop and find
 the cause. Do not accept the diff as a new baseline.
 
+`slabtitle` pins a verdict per auction title in
+`slabtitle/testdata/<game>_golden.tsv`, one table for each of its seven
+games, all read by one runner, `runGolden`. Each table opens with a
+`# matcher version:` line, and the test fails when that line is not the
+game's current `Version`, so a version bump needs a regeneration:
+
+```sh
+go test ./slabtitle/ -run TestGundamGolden    -update-gundam
+go test ./slabtitle/ -run TestLorcanaGolden   -update-lorcana
+go test ./slabtitle/ -run TestMagicGolden     -update-magic
+go test ./slabtitle/ -run TestOnePieceGolden  -update-onepiece
+go test ./slabtitle/ -run TestPokemonGolden   -update-pokemon
+go test ./slabtitle/ -run TestRiftboundGolden -update-riftbound
+go test ./slabtitle/ -run TestYuGiOhGolden    -update-yugioh
+```
+
+The regeneration matches every row again, logs each changed row, and
+rewrites only the verdict columns of those rows and the version line; row
+order, the inputs and the comments stay as they are. A row that moves
+between `matched` and any other status, or stays `matched` on another
+product or printing, fails the test and leaves the table untouched, unless
+its title is a line of `slabtitle/testdata/<game>_flips.txt`, the allow
+file for that run; a title there covers every row with that title. A
+refused run logs every change, refused or not, so the whole plan is in
+view. Any other change (`ambiguous` to `rejected`, a new reason) is logged
+and written without one. A title in the allow file that allowed no move
+fails the run once the table is written. Git ignores the allow file;
+delete it once the table is written.
+
 ## Conventions
 
 - **gofmt always.** CI enforces it; `gofmt -s -l .` must print nothing.

@@ -1,8 +1,9 @@
+# matcher version: magic-6
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Magic title Fanatics Collect and Goldin sold or
-# listed by 2026-11-30, as magic-3 reads it: the matched rows each checked against the catalog entry (name, set,
-# number, border, frame effects, promo types, finishes), and the refusals.
+# listed by 2026-11-30, as that version reads it: the matched rows each checked against the catalog entry (name,
+# set, number, border, frame effects, promo types, finishes), and the refusals.
 # Fanatics Collect
 11993 Magic The Gathering MTG Limited Edition Alpha Sedge Troll CGC 8 NM-MT	ambiguous	0		unexplained_words	CGC	8		1993
 1993 Magic The Gathering MTG Alpha Ancestral Recall BGS 7.5 NRMT+	matched	1026	Normal		BGS	7.5		1993

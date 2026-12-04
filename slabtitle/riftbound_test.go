@@ -1,11 +1,8 @@
 package slabtitle
 
 import (
-	"bufio"
 	"maps"
-	"os"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 
@@ -330,42 +327,7 @@ func TestRiftboundNamesEveryCatalogTag(t *testing.T) {
 }
 
 func TestRiftboundGolden(t *testing.T) {
-	r := riftbound(t)
-	file, err := os.Open("testdata/riftbound_golden.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
-	rows := 0
-	for scanner.Scan() {
-		line := scanner.Text()
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		fields := strings.Split(line, "\t")
-		if len(fields) != 10 {
-			t.Fatalf("golden row has %d fields, want 10: %q", len(fields), line)
-		}
-		rows++
-		title, status, printing, reason := fields[0], Status(fields[1]), fields[3], fields[4]
-		product, _ := strconv.ParseInt(fields[2], 10, 64)
-		golden := row(title)
-		golden.Source = fields[9]
-		golden.Grader, golden.Number = fields[5], fields[7]
-		golden.Grade, _ = strconv.ParseFloat(fields[6], 64)
-		golden.Year, _ = strconv.Atoi(fields[8])
-		t.Run(title, func(t *testing.T) {
-			got := r.Match(golden)
-			if got.Status != status || got.ProductID != product || got.Printing != printing || got.Reason != reason {
-				t.Errorf("got %s %d %q %q, want %s %d %q %q",
-					got.Status, got.ProductID, got.Printing, got.Reason, status, product, printing, reason)
-			}
-		})
-	}
-	if rows == 0 {
-		t.Fatal("the golden table is empty")
-	}
+	runGolden(t, matcher.GameRiftbound, riftbound(t).Match)
 }
 
 // A set named inside another's name loses to it: "Origins" opens "Origins

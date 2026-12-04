@@ -1,8 +1,9 @@
+# matcher version: onepiece-9
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct One Piece title Alt, Fanatics Collect and Goldin
 # sold or listed by 2026-11-30 (the earlier golden rows and the nightly sales and live lots stored that day),
-# as onepiece-6 reads it: the matched rows each checked against the catalog entry (name, set, number,
+# as that version reads it: the matched rows each checked against the catalog entry (name, set, number,
 # variant, finish), and the refusals.
 # Alt
 2000 Bandai Carddass One Piece Visual Adventure Part 1 Japanese Luffy/Nami/Zoro #13 PSA 10	rejected	0		language	PSA	10	13	2000
