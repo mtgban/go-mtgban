@@ -2827,6 +2827,22 @@
         }
     },
     {
+        "uuid": "b1781259-65cf-5045-84a8-d30e5356dca9",
+        "description": "coreset_lowercase_m14",
+        "input": {
+            "name": "Chandra, Pyromaster",
+            "edition": "2014 Core set"
+        }
+    },
+    {
+        "uuid": "5b9af6c1-4171-5068-9d30-50f0e0a56327",
+        "description": "coreset_lowercase_m15",
+        "input": {
+            "name": "Chandra, Pyromaster",
+            "edition": "2015 Core set"
+        }
+    },
+    {
         "uuid": "d36e37ff-9b07-50a4-9cb1-451caa554159",
         "description": "wcd_pick_the_first_one_if_not_enough_info",
         "input": {
