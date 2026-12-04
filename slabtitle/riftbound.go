@@ -193,8 +193,13 @@ type riftboundCard struct {
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *riftboundCard) productID() int64 { return c.product }
 
-// Riftbound matches graded-card titles to the Riftbound catalog.
+// Riftbound matches graded-card titles to the Riftbound catalog. No
+// Riftbound name holds a grader's word ("Ace", "Tag"), so a title is split
+// at its grader as it stands.
 type Riftbound struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// byKey indexes the products by number (riftboundKey); byTrailing indexes
@@ -223,20 +228,11 @@ type Riftbound struct {
 	// rarities, languages and printings map a house's word, spelled by
 	// words, to the catalog's rarity, language and TCGplayer printing.
 	rarities, languages, printings map[string]string
-	// harmless are words that describe any card; oddities name a copy the
-	// catalog never sells; rejects name no single card.
-	harmless, oddities, rejects []string
+	// harmless are words that describe any card.
+	harmless []string
 	// namesWithRejects are the card names, spelled by words, that hold a
 	// reject or oddity word: taken out of a title before those are read.
 	namesWithRejects []string
-	// lots are the reject patterns, serials the serial number patterns,
-	// and serialWord the word a serial number is read as.
-	lots, serials []*regexp.Regexp
-	serialWord    string
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 	// starGlyphs are read as the star; articles are dropped from an
 	// epithet's second spelling.
 	starGlyphs, articles []string
@@ -280,6 +276,8 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 		independent: map[string]bool{},
 		setOf:       map[int64]string{},
 	}
+	r.numberPattern = reRiftboundNumber
+	r.cardKey = r.listKey
 	var rejects rejectsFile
 	err := readData("data/riftbound_rejects.json", &rejects)
 	if err != nil {
@@ -591,79 +589,129 @@ func (r *Riftbound) rejectNames() []string {
 // names another language than English is refused for it whatever else
 // refuses it: the catalog sells no card in another language.
 func (r *Riftbound) Match(row Row) Verdict {
-	title, serial := r.unserialed(r.joinStars(row.Title))
-	independent := r.independent[row.Source]
-	whole := words(title)
-	language := languageIn(whole, r.languages)
-	refuse := func(reason string) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return Verdict{Status: Rejected, Reason: reason}
+	return run(r, row)
+}
+
+// screen spells every star of a title as "*" (joinStars), reads its serial
+// numbers out (cutSerials, readsSerial and overOtherTotal), and screens out
+// the card names holding a reject or oddity word (namesWithRejects).
+func (r *Riftbound) screen(row Row) screening {
+	title := r.joinStars(row.Title)
+	starred := words(title)
+	title, serial := r.cutSerials(title, r.readsSerial(starred))
+	if r.overOtherTotal(title, starred) {
+		serial = true
 	}
+	whole := words(title)
 	unnamed := whole
 	for _, name := range r.namesWithRejects {
 		unnamed = without(unnamed, name)
 	}
-	if r.notACard(title, unnamed) {
-		return refuse(ReasonNonSetProduct)
-	}
-	for _, phrase := range r.oddities {
-		if hasPhrase(unnamed, phrase) {
-			return refuse(ReasonVariant)
-		}
-	}
-	// No Riftbound name holds a grader's word ("Ace", "Tag"), so the title
-	// is split at its grader as it stands.
-	parsed := Parse(title)
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return refuse(reason)
-	}
-	if r.grades.alters(whole) {
-		// An altered card is not the card, whatever its grade.
-		return refuse(ReasonVariant)
-	}
+	language := languageIn(whole, r.languages)
+	return screening{title: title, serial: serial, whole: whole, screened: unnamed, language: language}
+}
 
-	// The words after the grade are the title's as much as those before.
-	body := r.readBody(parsed.Body + " " + r.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade))
-	if serial {
-		body += " " + r.serialWord
+// readsSerial reads the fractions of a title whose words are whole: one
+// over the run of a set the title names is the card's number and its total
+// (isRunTotal), and a serial after the title's "#number" leaves the number.
+func (r *Riftbound) readsSerial(whole string) serialVeto {
+	return func(fraction, _, run string, serial bool) serialRead {
+		switch {
+		case !serial || r.isRunTotal(fraction, run, whole):
+			return fractionStays
+		case strings.Contains(fraction, "#"):
+			// The title's own number over a total that is no named set's
+			// run: the number stays, the total is a serial's.
+			return serialAfterNumber
+		}
+		return serialCut
 	}
-	years := yearsOf(row.Year, title)
-	titledSet, titled := r.splitCode(riftboundNumber(parsed.Body))
-	statedSet, stated := r.splitCode(r.readStated(row.Number))
-	if r.strayStar(title, row.Number, stated) || r.symbolBeside(title, row.Number) {
-		// A star the number read does not carry, or a symbol beside the
-		// number that is no known star: the copy may be the signed one, and
-		// nothing says which number it is.
-		return inLanguage(answer(verdict, Ambiguous, ReasonVariant), language)
+}
+
+// listKey counts a "#" number with a digit by riftboundKey, the set's count
+// after a slash dropped (cleanNumber).
+func (r *Riftbound) listKey(found string) (string, bool) {
+	number := cleanNumber(found)
+	if !strings.ContainsAny(number, "0123456789") {
+		return "", false
 	}
-	number := titled
+	return riftboundKey(number), true
+}
+
+// riftboundCodes are the sets the publisher's codes of a title's number and
+// the house's name ("" for none, splitCode).
+type riftboundCodes struct {
+	titled, stated string
+}
+
+// readTitle spells the body and the words after the grade (readBody), a
+// serial number as the serial word, and reads the title's number and the
+// house's, star kept, without their codes, which it carries in the reading.
+func (r *Riftbound) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	reading.body = r.readBody(parsed.Body + " " + r.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
+	if reading.serial {
+		reading.body += " " + r.serialWord
+	}
+	var codes riftboundCodes
+	codes.titled, reading.titled = r.splitCode(riftboundNumber(parsed.Body))
+	codes.stated, reading.stated = r.splitCode(r.readStated(reading.row.Number))
+	reading.extra = codes
+}
+
+// codesOf answers the codes readTitle carried.
+func codesOf(reading *titleReading) riftboundCodes {
+	codes, ok := reading.extra.(riftboundCodes)
+	if !ok {
+		return riftboundCodes{}
+	}
+	return codes
+}
+
+// pickNumber leaves a row ambiguous for its variant where a star is left
+// outside the number read (strayStar) or a symbol that is no star stands
+// beside it (symbolBeside): the copy may be the signed one. Two codes naming
+// two sets are a mismatch. The house's number is read where the title's
+// names no card, unless that drops the title's star, and where it carries
+// the star the title's left off; numbers agree by sameNumber, the house's
+// star its own where the house states its own number (independent).
+func (r *Riftbound) pickNumber(reading *titleReading) numberPick {
+	title, written := reading.title, reading.row.Number
+	titled, stated := reading.titled, reading.stated
+	if r.strayStar(title, written, stated) || r.symbolBeside(title, written) {
+		return settledAs(answer(reading.slab, Ambiguous, ReasonVariant))
+	}
+	codes := codesOf(reading)
+	if codes.titled != "" && codes.stated != "" && codes.titled != codes.stated {
+		return settledAs(answer(reading.slab, Ambiguous, ReasonNumberMismatch))
+	}
 	starLost := strings.HasSuffix(titled, riftboundStar) && !strings.HasSuffix(stated, riftboundStar)
 	switch {
-	case titledSet != "" && statedSet != "" && titledSet != statedSet:
-		return inLanguage(answer(verdict, Ambiguous, ReasonNumberMismatch), language)
 	case titled == "" || (stated != "" && len(r.pool(titled)) == 0 && !starLost):
-		// The title carries no number, or one that names no card at all:
-		// the house's stated number is the one read, unless it would drop
-		// the title's star.
-		number = stated
-	case stated != "" && !r.sameNumber(titled, stated, body, independent):
-		titledVerdict := r.resolve(verdict, titled, stated, independent, body, years, language)
-		statedVerdict := r.resolve(verdict, stated, stated, independent, body, years, language)
-		return inLanguage(disagreement(verdict, titledVerdict, &titledVerdict, statedVerdict), language)
+		return pickStated(reading)
+	case stated != "" && !r.sameNumber(titled, stated, reading.body, r.independent[reading.row.Source]):
+		return disagreeing(titled, true)
 	case strings.HasSuffix(stated, riftboundStar):
-		// The same number, the house's with the star the title left off:
-		// the fuller one is read.
-		number = stated
+		return pickStated(reading)
 	}
-	resolved := r.resolve(verdict, number, stated, independent, body, years, language)
-	if codeSet := cmp.Or(titledSet, statedSet); codeSet != "" && resolved.Status == Matched && r.setOf[resolved.ProductID] != codeSet {
-		// The publisher's code names another set than the product's.
-		return inLanguage(ambiguous(verdict, ReasonNumberMismatch, []int64{resolved.ProductID}), language)
+	return pickTitled(reading)
+}
+
+func (r *Riftbound) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	independent := r.independent[reading.row.Source]
+	return r.resolve(reading.slab, number, reading.stated, independent, reading.body, reading.years, reading.language)
+}
+
+// final leaves a match ambiguous where the publisher's code names another
+// set than the product's, then answers for the title's language
+// (inLanguage).
+func (r *Riftbound) final(verdict Verdict, reading *titleReading) Verdict {
+	codes := codesOf(reading)
+	codeSet := cmp.Or(codes.titled, codes.stated)
+	if codeSet != "" && verdict.Status == Matched && r.setOf[verdict.ProductID] != codeSet {
+		verdict = ambiguous(reading.slab, ReasonNumberMismatch, []int64{verdict.ProductID})
 	}
-	return inLanguage(resolved, language)
+	return inLanguage(verdict, reading.language)
 }
 
 // splitCode reads a number written as the publisher's code ("SFD-227*")
@@ -744,42 +792,6 @@ func (r *Riftbound) strayStar(title, rawStated, stated string) bool {
 	return strings.Contains(rawStated, riftboundStar) && !strings.HasSuffix(stated, riftboundStar)
 }
 
-// notACard reports whether a title, as written and spelled by words, is for
-// something other than one card: sealed product, a lot, another game.
-func (r *Riftbound) notACard(title, whole string) bool {
-	for _, phrase := range r.rejects {
-		if hasPhrase(whole, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range r.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	return r.listsCards(title)
-}
-
-// listsCards reports whether a title carries two or more different numbers
-// marked with "#": a lot of several cards. A number after a word in
-// NotCardNumbersAfter is no card's.
-func (r *Riftbound) listsCards(title string) bool {
-	numbers := map[string]bool{}
-	for _, found := range reRiftboundNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := cleanNumber(title[found[2]:found[3]])
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(r.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		numbers[riftboundKey(number)] = true
-	}
-	return len(numbers) > 1
-}
-
 // riftboundNumber answers the card number a title's body carries after its
 // last "#", star kept, "" for none.
 func riftboundNumber(body string) string {
@@ -828,39 +840,6 @@ func (r *Riftbound) namesSignature(body string) bool {
 	return slices.ContainsFunc(r.variants, func(variant riftboundVariant) bool {
 		return slices.Contains(variant.tags, r.signature) && hasPhrase(body, variant.phrase)
 	})
-}
-
-// unserialed takes a serial number out of a title ("943/2025", "/2025") and
-// reports whether it carried one.
-func (r *Riftbound) unserialed(title string) (string, bool) {
-	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(title, -1); len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	serial, whole := false, words(title)
-	for _, pattern := range r.serials {
-		for _, found := range slices.Backward(pattern.FindAllStringSubmatchIndex(title, -1)) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			if !isSerial(number, run, found[0] >= graded) || r.isRunTotal(title[found[0]:found[1]], run, whole) {
-				continue
-			}
-			serial = true
-			if strings.Contains(title[found[0]:found[1]], "#") {
-				// The title's own number over a total that is no named
-				// set's run: the number stays, the total is a serial's.
-				title = title[:found[0]] + " #" + number + " " + title[found[1]:]
-				continue
-			}
-			title = title[:found[0]] + " " + title[found[1]:]
-		}
-	}
-	if r.overOtherTotal(title, whole) {
-		serial = true
-	}
-	return title, serial
 }
 
 // overOtherTotal reports whether the title's "#" number, written from its
