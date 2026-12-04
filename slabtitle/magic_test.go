@@ -2,50 +2,19 @@ package slabtitle
 
 import (
 	"maps"
-	"os"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-// magicPathVariable names the Magic datastore (MTGJSON's AllPrintings), as
-// every Magic suite of the repository reads it; internal/gametest knows
-// only the games the datastore generator builds.
-const magicPathVariable = "ALLPRINTINGS5_PATH"
-
-// magicOnce reads the Magic datastore and builds the matcher once per test
-// binary: the file is large and slow to read. magicBuilt and magicErr are
-// what it built.
-var (
-	magicOnce  sync.Once
-	magicBuilt *Magic
-	magicErr   error
-)
-
-// magic builds the matcher from the Magic datastore, skipping the test
-// where the run carries none.
+// magic answers the Magic matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func magic(t *testing.T) *Magic {
 	t.Helper()
-	path := os.Getenv(magicPathVariable)
-	if path == "" {
-		t.Skipf("Need %s set to run this test", magicPathVariable)
-	}
-	magicOnce.Do(func() {
-		var b *matcher.Backend
-		b, magicErr = datastore.Read(matcher.GameMagic, path)
-		if magicErr == nil {
-			magicBuilt, magicErr = NewMagic(b)
-		}
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	return magicBuilt
+	return sharedMatcher(t, matcher.GameMagic, NewMagic)
 }
 
 // magicCase is a row and the verdict it must end with: the product and

@@ -5,20 +5,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/onepiece"
 )
 
-// onePiece builds the matcher from the One Piece datastore, skipping the
-// test where the run carries none.
+// onePiece answers the One Piece matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func onePiece(t *testing.T) *OnePiece {
 	t.Helper()
-	o, err := NewOnePiece(gametest.Backend(t, matcher.GameOnePiece))
-	if err != nil {
-		t.Fatalf("NewOnePiece: %v", err)
-	}
-	return o
+	return sharedMatcher(t, matcher.GameOnePiece, NewOnePiece)
 }
 
 // onePieceCase is a title and the verdict it must end with: the product and

@@ -6,20 +6,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
 )
 
-// gundam builds the matcher from the Gundam datastore, skipping the test
-// where the run carries none.
+// gundam answers the Gundam matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func gundam(t *testing.T) *Gundam {
 	t.Helper()
-	g, err := NewGundam(gametest.Backend(t, matcher.GameGundam))
-	if err != nil {
-		t.Fatalf("NewGundam: %v", err)
-	}
-	return g
+	return sharedMatcher(t, matcher.GameGundam, NewGundam)
 }
 
 // gundamCase is a row and the verdict it must end with: the product and

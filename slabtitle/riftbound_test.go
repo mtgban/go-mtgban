@@ -6,20 +6,15 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/riftbound"
 )
 
-// riftbound builds the matcher from the Riftbound datastore, skipping the
-// test where the run carries none.
+// riftbound answers the Riftbound matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func riftbound(t *testing.T) *Riftbound {
 	t.Helper()
-	r, err := NewRiftbound(gametest.Backend(t, matcher.GameRiftbound))
-	if err != nil {
-		t.Fatalf("NewRiftbound: %v", err)
-	}
-	return r
+	return sharedMatcher(t, matcher.GameRiftbound, NewRiftbound)
 }
 
 // riftboundCase is a row and the verdict it must end with: the product and
@@ -285,7 +280,7 @@ func TestRiftboundReadsTheYear(t *testing.T) {
 // A reject or oddity word inside a card's own name does not refuse the
 // title. No Riftbound name holds one today, so a word is made one here.
 func TestRiftboundReadsNoRejectOutOfACardName(t *testing.T) {
-	r := riftbound(t)
+	r := ownMatcher(t, matcher.GameRiftbound, NewRiftbound)
 	r.oddities = append(slices.Clone(r.oddities), "ultrasoft")
 	r.namesWithRejects = r.rejectNames()
 	checkRiftbound(t, r, []riftboundCase{
