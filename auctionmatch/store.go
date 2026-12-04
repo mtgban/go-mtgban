@@ -38,7 +38,8 @@ const (
 // 0, not stated. The last column is the database's clock for the read
 // (statement_timestamp(), see readAt).
 const pendingSalesQuery = `
-SELECT s.source, s.sale_id, s.title, coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.card_number, ''), 0, statement_timestamp()
+SELECT s.source, s.sale_id, s.title,
+  coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.card_number, ''), 0, statement_timestamp()
 FROM auctionsalemodel s
 LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
 WHERE s.game = $1
@@ -57,7 +58,8 @@ LIMIT $6`
 // read: an ended lot is the sale's business. $4 reads every live lot; $2 and
 // $3 are the key of the last row already read.
 const pendingLotsQuery = `
-SELECT l.source, l.lot_id, l.title, coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
+SELECT l.source, l.lot_id, l.title,
+  coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
 FROM auctionlotmodel l
 LEFT JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.item_id = l.lot_id
 WHERE l.game = $1
@@ -82,30 +84,19 @@ func pendingQuery(kind string) (string, error) {
 	return "", fmt.Errorf("no table holds rows of kind %q", kind)
 }
 
-// saveQuery writes a batch of verdicts in one statement, one array per
-// column ($1 to $14, one element per row, NULL where a verdict does not say),
-// and the values every row of the batch shares: the matcher version ($15),
-// the datastore's date ($16) and matched_at ($17). A stored verdict is
-// replaced unless it comes from a higher count of the same family of
-// versions ($18, $19: "pokemon" and 10 of "pokemon-10"); a verdict from
-// another family is replaced. A replaced verdict always takes the new
-// datastore date and matched_at, so a re-match that finds the same answer
-// is still no longer pending.
-//
-// matched_at is the database's clock at the read of the batch's page (the
-// pending query's last column), not the save's: the pending query and the
-// site compare it with updated_at, which the crawl stamps with the same
-// database's clock, so two hosts' clocks cannot disagree. A save that stamped
-// its own now() would date a verdict of the old title later than a rewrite
-// that landed between the read and the save, and the row would never be read
-// again. Stamped with the read, that rewrite's updated_at is later than
-// matched_at and the row is pending on the next run.
+// saveQuery upserts a batch in one statement: one array per column ($1 to
+// $14, NULL where a verdict does not say), and the version ($15), datastore
+// date ($16) and matched_at ($17, the clock at the page's read) all share. A
+// stored verdict of a higher count of the same family ($18, $19: "pokemon"
+// and 10 of "pokemon-10") is kept; any other is replaced with the new date
+// and matched_at, so a re-match finding the same answer is no longer pending.
 const saveQuery = `
 INSERT INTO auctionmatchmodel AS m (
   kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
   method, reason, score, candidates, matcher_version, datastore_date, matched_at
 )
-SELECT v.kind, v.source, v.item_id, v.status, v.tcgplayer_product_id, v.printing, v.card_id, v.grader, v.grade, v.grade_label,
+SELECT v.kind, v.source, v.item_id, v.status, v.tcgplayer_product_id, v.printing, v.card_id,
+       v.grader, v.grade, v.grade_label,
        v.method, v.reason, v.score, v.candidates, $15::text, $16::date, $17::timestamptz
 FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::bigint[], $6::text[], $7::text[], $8::text[],
             $9::numeric[], $10::text[], $11::text[], $12::text[], $13::float8[], $14::jsonb[])
@@ -161,11 +152,13 @@ type rowStore interface {
 	// the rows it answers readAt, the database's clock at the read, which
 	// save stamps the verdicts of those rows with; a page with no rows
 	// answers the zero time and is not saved.
-	pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int, datastoreDate time.Time) (rows []slabtitle.Row, readAt time.Time, err error)
+	pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int,
+		datastoreDate time.Time) (rows []slabtitle.Row, readAt time.Time, err error)
 	// save writes a batch of verdicts under the game's matcher version,
 	// each matched_at readAt: the time pending answered for the page. It
 	// answers how many it left alone because a higher version holds them.
-	save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string, datastoreDate, readAt time.Time) (skipped int, err error)
+	save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
+		datastoreDate, readAt time.Time) (skipped int, err error)
 	// prune removes the game's verdicts of the lots no longer live, the
 	// game known by its stored name and its version family (see
 	// pruneLotsQuery), and answers how many it removed.
@@ -189,7 +182,8 @@ func newStore(db *sql.DB) rowStore { return &pgStore{db: db} }
 // server's clock, so clock skew cannot arise. A crawl transaction that began
 // before the read and commits after it keeps an updated_at earlier than the
 // read and is not caught; that window is one upsert batch's duration.
-func (s *pgStore) pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int, datastoreDate time.Time) ([]slabtitle.Row, time.Time, error) {
+func (s *pgStore) pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int,
+	datastoreDate time.Time) ([]slabtitle.Row, time.Time, error) {
 	query, err := pendingQuery(kind)
 	if err != nil {
 		return nil, time.Time{}, err
@@ -221,7 +215,8 @@ func (s *pgStore) pending(ctx context.Context, kind, game, version string, all b
 // verdict's matched_at is readAt, the time of the page's read, not the
 // statement's. The rows the statement did not write are the stored verdicts
 // of a higher version.
-func (s *pgStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string, datastoreDate, readAt time.Time) (int, error) {
+func (s *pgStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
+	datastoreDate, readAt time.Time) (int, error) {
 	args, err := saveArgs(rows, verdicts, version, datastoreDate, readAt)
 	if err != nil {
 		return 0, err
@@ -241,7 +236,8 @@ func (s *pgStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []sla
 // given, as saveQuery's arguments: one array per column, then the version,
 // the datastore's date, matched_at, and the version's family and count. What
 // a verdict does not say is an array's NULL, never zero or an empty string.
-func saveArgs(rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string, datastoreDate, readAt time.Time) ([]any, error) {
+func saveArgs(rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
+	datastoreDate, readAt time.Time) ([]any, error) {
 	family, count, err := slabtitle.SplitVersion(version)
 	if err != nil {
 		return nil, err

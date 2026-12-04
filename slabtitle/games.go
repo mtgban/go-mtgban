@@ -11,46 +11,30 @@ import (
 )
 
 // A game's matcher version changes whenever a rule or data file changes what
-// a title matches to; stored verdicts of another version are matched again.
-// Each game has its own, so a change to one game's matcher leaves the
-// other's verdicts standing. A version is the game's family name, a dash and
-// a count: the command removes a game's stale lot verdicts by the family.
+// a title matches to, and stored verdicts of another version are matched
+// again. A version is the game's family, a dash and a count (SplitVersion).
 const (
-	// PokemonVersion: pokemon-11 leaves a title that names no finish ambiguous
-	// where the product sells several, and a serial-numbered copy, by number or
-	// by word, ambiguous for its variant.
+	// PokemonVersion: pokemon-11 leaves a silent title ambiguous where the
+	// product sells several finishes, and a serial copy ambiguous for its variant;
+	// a product's own print run (PrintRuns) names that product.
 	PokemonVersion = "pokemon-11"
 	// OnePieceVersion: onepiece-10 answers two numbers that disagree through
 	// disagreement, and a serial on a product sold with none ambiguous.
 	OnePieceVersion = "onepiece-10"
-	// YuGiOhVersion: yugioh-8 leaves a serial-numbered copy, by number or by
-	// word, ambiguous for its variant, and answers two numbers that disagree
-	// through disagreement.
+	// YuGiOhVersion: yugioh-8 leaves a serial-numbered copy ambiguous for its
+	// variant, and answers two numbers that disagree through disagreement.
 	YuGiOhVersion = "yugioh-8"
 	// MagicVersion: magic-7 matches no serial-numbered copy, named or carrying
 	// a serial: it ends ambiguous for its variant.
 	MagicVersion = "magic-7"
-	// GundamVersion: gundam-1 is the first Gundam Card Game matcher;
-	// gundam-2 reads a plain rarity word as saying no more than silence,
-	// placement words only of the product's label, a language in any
-	// script, part of a card's name on a full number, and the subject of a
-	// generic resource's art; gundam-3 defers part of a name to a card whose
-	// whole name the title spells, wants a distinctive word of it, reads a
-	// subject only as a unit's or pilot's name, the game's phrase anywhere,
-	// and "Winner" of a number's sole Newtype Challenge Legend Rare;
-	// gundam-4 reads a subject only as a whole unit's or pilot's name that
-	// is not colour, finish or form words alone, and as the number's own
-	// where the houses' titles settle it; gundam-5 takes the title's grade
-	// over a house grade that differs; gundam-6 reads no population count as the
-	// grade and takes the title's grade over the house's only for a CGC 10 the
-	// title calls 9.5, refusing any other disagreement.
+	// GundamVersion: gundam-6 reads no population count as the grade, and takes
+	// the title's grade over the house's only for a CGC 10 the title calls 9.5.
 	GundamVersion = "gundam-6"
 	// RiftboundVersion: riftbound-7 leaves an organized-play program's words
 	// unexplained, and a serial on a product sold with none ambiguous.
 	RiftboundVersion = "riftbound-7"
-	// LorcanaVersion: lorcana-8 leaves a title that names no finish ambiguous
-	// under every grader, and a serial copy ambiguous for its variant, and
-	// answers two numbers that disagree through disagreement.
+	// LorcanaVersion: lorcana-8 leaves a silent title and a serial copy
+	// ambiguous, and answers two numbers that disagree through disagreement.
 	LorcanaVersion = "lorcana-8"
 )
 
@@ -106,10 +90,8 @@ func VersionFamily(game matcher.Game) string {
 	return family
 }
 
-// SplitVersion splits a matcher version at its last dash into its family
-// and its count: "pokemon-10" is "pokemon" and 10, "pokemon-jp-1" is
-// "pokemon-jp" and 1. A version that is not a family, a dash and a count is
-// an error.
+// SplitVersion splits a matcher version at its last dash into its family and
+// count ("pokemon-jp-1" is "pokemon-jp" and 1); anything else is an error.
 func SplitVersion(version string) (family string, count int64, err error) {
 	at := strings.LastIndex(version, "-")
 	if at <= 0 || at == len(version)-1 || strings.Trim(version[at+1:], "0123456789") != "" {

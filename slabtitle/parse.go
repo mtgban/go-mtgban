@@ -24,24 +24,20 @@ type Parsed struct {
 	// Body is the title between the year and the grader: set, finish, name
 	// and number.
 	Body string
-	// Tail is the title after the grader, as written: the grade, its words
-	// and whatever a house writes after them ("10 GEM MINT - Pop 4", "10
-	// Japanese"). A matcher reads its words (gradeWords.tailWords) through
-	// the same gates as the body's.
+	// Tail is the title after the grader as written ("10 GEM MINT - Pop 4",
+	// "10 Japanese"), its words read as the body's (gradeWords.tailWords).
 	Tail string
 }
 
-// Finish words a title can carry. The Pokemon matcher chooses a printing by
-// the reverse holo, 1st edition, non-holo and holo words; it reads shadowless
-// through the set's name ("Base Set (Shadowless)") and takes a title with no
-// 1st edition word as unlimited.
+// Finish words a title can carry. Pokemon reads shadowless through the set's
+// name ("Base Set (Shadowless)") and the rest as the printing's words.
 const (
-	FinishReverseHolo  = "reverse holo"
-	FinishFirstEdition = "1st edition"
-	FinishShadowless   = "shadowless"
-	FinishUnlimited    = "unlimited"
-	FinishNonHolo      = "non holo"
-	FinishHolo         = "holo"
+	finishReverseHolo  = "reverse holo"
+	finishFirstEdition = "1st edition"
+	finishShadowless   = "shadowless"
+	finishUnlimited    = "unlimited"
+	finishNonHolo      = "non holo"
+	finishHolo         = "holo"
 )
 
 var (
@@ -52,8 +48,9 @@ var (
 	reGrader   = regexp.MustCompile(`(?i)(?:^|\s)(` + graderNames + `)(?:\s|$)`)
 	reNumber   = regexp.MustCompile(`#([0-9A-Za-z][0-9A-Za-z/_.-]*)`)
 	reScore    = regexp.MustCompile(`^(?:10|[1-9](?:\.5)?)$`)
-	reLanguage = regexp.MustCompile(`(?i)\b(japanese|korean|chinese|german|french|italian|spanish|portuguese|dutch|polish|russian|thai|indonesian)\b`)
-	reSpaces   = regexp.MustCompile(`\s+`)
+	reLanguage = regexp.MustCompile(`(?i)\b(japanese|korean|chinese|german|french|italian|spanish|` +
+		`portuguese|dutch|polish|russian|thai|indonesian)\b`)
+	reSpaces = regexp.MustCompile(`\s+`)
 
 	// The finish wordings, with a space, a hyphen or nothing between their
 	// words: "Reverse-Holo", "Rev. Foil", "Holo Reverse", "Holo Reverse Foil",
@@ -126,10 +123,9 @@ func (g gradeWords) parse(title string) Parsed {
 	return out
 }
 
-// parseGrade reads what follows the grader: a score and the words beside it,
-// in either order ("9.5 GEM MINT", "GEM MT 10"), up to a dash ("- Pop 4"). The
-// population wordings (gradeWords.population) are taken out first, so the
-// count in "PSA Pop 3" is not read as a grade of 3.
+// parseGrade reads the score after the grader and the words beside it, in
+// either order, up to a dash; population wordings go first, so "PSA Pop 3"
+// is no grade of 3.
 func (g gradeWords) parseGrade(tail string) (float64, string) {
 	for _, pattern := range g.population {
 		tail = pattern.ReplaceAllString(tail, " ")
@@ -155,32 +151,30 @@ func (g gradeWords) parseGrade(tail string) (float64, string) {
 func parseFinishes(text string) []string {
 	var out []string
 	if reReverseHolo.MatchString(text) {
-		out = append(out, FinishReverseHolo)
+		out = append(out, finishReverseHolo)
 	}
 	if reFirstEdition.MatchString(text) {
-		out = append(out, FinishFirstEdition)
+		out = append(out, finishFirstEdition)
 	}
 	if reShadowless.MatchString(text) {
-		out = append(out, FinishShadowless)
+		out = append(out, finishShadowless)
 	}
 	if reUnlimited.MatchString(text) {
-		out = append(out, FinishUnlimited)
+		out = append(out, finishUnlimited)
 	}
 	text = reReverseHolo.ReplaceAllString(text, " ")
 	if reNonHolo.MatchString(text) {
-		out = append(out, FinishNonHolo)
+		out = append(out, finishNonHolo)
 	}
 	if reHolo.MatchString(reNonHolo.ReplaceAllString(text, " ")) {
-		out = append(out, FinishHolo)
+		out = append(out, finishHolo)
 	}
 	return out
 }
 
-// withoutFinishes takes out of a text spelled by words the wordings of the
-// finishes given (read by parseFinishes from the text it is part of), each
-// leaving a gap: reverse holo, 1st edition, non-holo and holo, unlimited
-// where no 1st edition is given, and shadowless where the card's set is the
-// shadowless one (shadowless). A wording of a finish not given stays.
+// withoutFinishes cuts the wordings of the finishes given (parseFinishes)
+// out of a text, each leaving a gap, unlimited where no 1st edition is given
+// and shadowless where the set is; a finish not given stays.
 func withoutFinishes(text string, finishes []string, shadowless bool) string {
 	given := func(finish string) bool { return slices.Contains(finishes, finish) }
 	gapped := " " + gap + " "
@@ -188,12 +182,12 @@ func withoutFinishes(text string, finishes []string, shadowless bool) string {
 		pattern *regexp.Regexp
 		read    bool
 	}{
-		{reReverseHolo, given(FinishReverseHolo)},
-		{reFirstEdition, given(FinishFirstEdition)},
-		{reUnlimited, given(FinishUnlimited) && !given(FinishFirstEdition)},
-		{reShadowless, given(FinishShadowless) && shadowless},
-		{reNonHolo, given(FinishNonHolo)},
-		{reHolo, given(FinishHolo)},
+		{reReverseHolo, given(finishReverseHolo)},
+		{reFirstEdition, given(finishFirstEdition)},
+		{reUnlimited, given(finishUnlimited) && !given(finishFirstEdition)},
+		{reShadowless, given(finishShadowless) && shadowless},
+		{reNonHolo, given(finishNonHolo)},
+		{reHolo, given(finishHolo)},
 	} {
 		if wording.read {
 			text = wording.pattern.ReplaceAllString(text, gapped)

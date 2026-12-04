@@ -55,7 +55,7 @@ type Options struct {
 // Result counts one run.
 type Result struct {
 	Read, Matched, Ambiguous, Rejected, Unmatched int   // across the kinds run
-	Skipped                                       int   // of those, verdicts not saved: a higher matcher version holds the row
+	Skipped                                       int   // of those, not saved: a higher matcher version holds the row
 	Pruned                                        int64 // verdicts of lots no longer live that were removed
 }
 
@@ -67,28 +67,15 @@ func StoredName(game matcher.Game) (string, bool) {
 }
 
 // Run matches one game's rows in db with m and saves their verdicts under
-// slabtitle.Version(game). It opens nothing and closes nothing. datastoreDate
-// is stored on each verdict.
-//
-// Sales are read first, then lots; after the lot pass, unless DryRun, the
-// game's verdicts of lots no longer live are removed. Each batch is saved
-// whole before the next is read. When ctx is cancelled Run stops between
-// batches and returns an error wrapping ctx's, with the counts so far: what
-// was saved stays saved, and the rest is pending for the next run. A save or
-// removal already begun finishes, within saveTimeout (2 minutes) per batch
-// and pruneTimeout (5 minutes) for the removal.
-//
-// Run holds at most one pooled connection at a time, and none while it is
-// matching. It checks only that m is not a nil interface (a plain m == nil);
-// a typed nil pointer inside m is the caller's to avoid.
-//
-// A save can, rarely, conflict with another run's removal of the same
-// just-ended lot's verdict: PostgreSQL aborts one of the two with a deadlock
-// error, Run returns it, and the next run recovers. A verdict from a higher
-// matcher version of the game is never overwritten nor read again; one that
-// reaches a save anyway (with All, or saved meanwhile by another run) is
-// counted in Result.Skipped and logged.
-func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time, opts Options) (Result, error) {
+// slabtitle.Version(game); it opens and closes nothing. datastoreDate is the
+// datastore's own meta.date (datastore.ReadDated): it is stored on each
+// verdict, and a row whose verdict carries an older one is pending again.
+// Sales are read first, then lots, each batch saved whole before the next is
+// read; a cancelled ctx stops Run between batches with the counts so far.
+// After the lot pass, unless DryRun, the verdicts of lots no longer live are
+// removed. SPECIFICATIONS.md §2.8 has the timeouts, locking and limits.
+func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time,
+	opts Options) (Result, error) {
 	if db == nil {
 		return Result{}, errors.New("auctionmatch: no database")
 	}
@@ -212,7 +199,8 @@ func (r *runner) matchKind(ctx context.Context, kind string) error {
 		if ctx.Err() != nil {
 			return interrupted()
 		}
-		rows, readAt, err := r.store.pending(ctx, kind, r.stored, r.version, r.opts.All, after, r.batch, r.datastoreDate)
+		rows, readAt, err := r.store.pending(ctx, kind, r.stored, r.version, r.opts.All, after, r.batch,
+			r.datastoreDate)
 		if err != nil && ctx.Err() != nil {
 			// The read was cut short by the stop, not failed by the database.
 			return interrupted()
@@ -254,7 +242,8 @@ func (r *runner) matchKind(ctx context.Context, kind string) error {
 	case r.opts.DryRun:
 		saved = "dry run, nothing saved"
 	case kindSkipped > 0:
-		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version holds them", total-kindSkipped, kindSkipped)
+		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version holds them",
+			total-kindSkipped, kindSkipped)
 	}
 	r.logf("%s: %d %s matched with %s (%s)", r.stored, total, plural[kind], r.version, saved)
 	outcomes := make([]string, 0, len(counts))

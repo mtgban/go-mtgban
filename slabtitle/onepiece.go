@@ -76,23 +76,18 @@ type onePieceWords struct {
 		// "Manga" there and nowhere else.
 		SetTags map[string][]string `json:"set_tags"`
 	} `json:"variants"`
-	// PromoArtPhrases are variant phrases a house writes on a promo whose
-	// label it names, of the promo's own art ("Illustration Box Vol. 1 Alt
-	// Art"): they name no copy where no copy of the promotion set carries
-	// their tags.
+	// PromoArtPhrases are variant phrases a house writes of a labelled promo's
+	// own art ("Illustration Box Vol. 1 Alt Art"): no copy where none of the
+	// promotion set carries their tags.
 	PromoArtPhrases []string `json:"promo_art_phrases"`
 	// PartLabel is what a label named in part may leave unsaid.
 	PartLabel struct {
-		// SpecialPatterns are regular expressions for a tag that says who got
-		// the card or what makes the copy special (a winner, a placing, a
-		// stamp, gold), matched against the whole tag: such a tag is never
-		// left unsaid, and a sibling whose label is another's with such tags
-		// more is a copy the title is silent on.
+		// SpecialPatterns match a whole tag saying who got the card or what makes
+		// it special (a winner, a stamp, gold): never left unsaid, and a sibling
+		// with such tags more is a copy the title is silent on.
 		SpecialPatterns []string `json:"special_patterns"`
-		// SpecialCopies are a promotion's special copies the catalog slices
-		// otherwise than with a special tag more: the copy carrying Copy
-		// beside the one carrying Of, the rest of their labels alike unless
-		// AnyRest.
+		// SpecialCopies are special copies sliced without a special tag: the one
+		// carrying Copy beside the one carrying Of, other labels alike unless AnyRest.
 		SpecialCopies []struct {
 			Of   []string `json:"of"`
 			Copy []string `json:"copy"`
@@ -292,7 +287,8 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	o.deckNumber = regexp.MustCompile(`^((?:` + strings.Join(decks, "|") + `)) [0-9]+ `)
 	for _, variant := range vocabulary.Variants {
 		for _, phrase := range variant.Phrases {
-			o.variants = append(o.variants, onePieceVariant{words(phrase), variant.Tags, variant.Covers, variant.SetTags})
+			o.variants = append(o.variants,
+				onePieceVariant{words(phrase), variant.Tags, variant.Covers, variant.SetTags})
 			if slices.Contains(variant.Phrases, vocabulary.SerialWord) {
 				o.serialPhrases = append(o.serialPhrases, words(phrase))
 			}
@@ -392,24 +388,9 @@ func holdsGrader(name string) bool {
 	return slices.ContainsFunc(strings.Fields(name), reIsGrader.MatchString)
 }
 
-// compileAll compiles a data file's patterns, read without regard to case.
-func compileAll(file string, patterns []string) ([]*regexp.Regexp, error) {
-	var out []*regexp.Regexp
-	for _, pattern := range patterns {
-		compiled, err := regexp.Compile("(?i)" + pattern)
-		if err != nil {
-			return nil, fmt.Errorf("%s: %w", file, err)
-		}
-		out = append(out, compiled)
-	}
-	return out, nil
-}
-
-// addSet lists the ways a title names a set: each of its names (setNames),
-// with and without the optional phrases (left out one at a time) and a
-// deck's number (DeckWords), the code as the houses write it ("OP01",
-// "OP-01", "OP14" of "OP14-EB04"), and the set's words from the data
-// (SetWords).
+// addSet lists the ways a title names a set: its names (setNames) with and
+// without each optional phrase and a deck's number, its code as the houses
+// write it ("OP-01", "OP14" of "OP14-EB04"), and SetWords.
 func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 	var named []string
 	for _, name := range setNames(set.Name) {
@@ -418,7 +399,8 @@ func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 		// every name on the way is one a title may spell.
 		short := name
 		for _, phrase := range optional {
-			short = strings.Join(slices.DeleteFunc(strings.Fields(without(short, phrase)), func(w string) bool { return w == gap }), " ")
+			short = strings.Join(slices.DeleteFunc(strings.Fields(without(short, phrase)),
+				func(w string) bool { return w == gap }), " ")
 			if short != "" {
 				named = append(named, short)
 			}
@@ -429,7 +411,8 @@ func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 			named = append(named, o.deckNumber.ReplaceAllString(spelled, "$1 "))
 		}
 	}
-	if code := reOnePieceCode.FindStringSubmatch(set.Code); code != nil {
+	code := reOnePieceCode.FindStringSubmatch(set.Code)
+	if code != nil {
 		letters, digits := strings.ToLower(code[1]), code[2]
 		written := []string{letters + digits, letters + " " + digits}
 		if code[3] != "" {
@@ -443,12 +426,9 @@ func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 	o.setPhrases.add(set.Code, named)
 }
 
-// setNames answers a set's names by words, without the leading code: the
-// catalog's, with "X Pre-Release Cards" and "X: Y Cards" read as "X Release
-// Event Cards" and "X Release Event Cards (Y)" (matcher/onepiece's
-// ReleaseEventName, reAnniversaryCards), and for a release event's set the
-// names the houses write, "X Pre-Release Cards" for "X Release Event Cards",
-// and "X Y Cards" and "Y" for "X Release Event Cards (Y)".
+// setNames answers a set's names without its code, in the catalog's both
+// spellings (ReleaseEventName) and, for "X Release Event Cards (Y)", the
+// houses' "X Pre-Release Cards", "X Y Cards" and "Y".
 func setNames(catalog string) []string {
 	name := onepiece.ReleaseEventName(reOnePieceSetCode.ReplaceAllString(catalog, ""))
 	name = reAnniversaryCards.ReplaceAllString(name, "$1 Release Event Cards ($2)")
@@ -468,17 +448,18 @@ func setNames(catalog string) []string {
 	return names
 }
 
-// addSetYear records the year a set came out under its code spelled by
-// letters and digits, and for a two-part code ("OP14-EB04") under each part
-// too, as the card numbers open with one of them ("OP14-119", "EB04-061");
-// a part two sets share keeps the earlier year.
+// addSetYear records a set's year under its code and each part of a two-part
+// one ("OP14-EB04"), as numbers open with either; a shared part keeps the
+// earlier year.
 func (o *OnePiece) addSetYear(code string, year int) {
 	keys := []string{numberWords(code)}
-	if parts := reOnePieceCode.FindStringSubmatch(code); parts != nil && parts[3] != "" {
+	parts := reOnePieceCode.FindStringSubmatch(code)
+	if parts != nil && parts[3] != "" {
 		keys = append(keys, numberWords(parts[1]+parts[2]), numberWords(parts[3]+parts[4]))
 	}
 	for _, key := range keys {
-		if known, seen := o.setYears[key]; !seen || (year != 0 && (known == 0 || year < known)) {
+		known, seen := o.setYears[key]
+		if !seen || (year != 0 && (known == 0 || year < known)) {
 			o.setYears[key] = year
 		}
 	}
@@ -499,7 +480,8 @@ func (o *OnePiece) addCard(card *matcher.Card, code string, setYear int, promoSe
 		promoSet: promoSet,
 		product:  product,
 	}
-	if digits := reCardDigits.FindStringSubmatch(card.Number); digits != nil {
+	digits := reCardDigits.FindStringSubmatch(card.Number)
+	if digits != nil {
 		indexed.digits = strings.TrimLeft(digits[1], "0")
 	}
 	indexed.dateTag, indexed.dateYear = dateTagOf(card.OriginalReleaseDate)
@@ -529,10 +511,9 @@ func numberWords(number string) string {
 	return matcher.PromoTypeSlug(number)
 }
 
-// Match finds the product and printing a row's title names. A title that
-// names another language than English is refused for it whatever else
-// refuses it, unless the catalog sells the product it names in that
-// language (inLanguage).
+// Match finds the product and printing a row's title names. A title naming a
+// language other than English is refused for it, whatever else refuses it,
+// unless the catalog sells the product in that language (inLanguage).
 func (o *OnePiece) Match(row Row) Verdict {
 	return run(o, row)
 }
@@ -610,10 +591,9 @@ func (span yearSpan) near(year, apart int) bool {
 	return span.from == 0 || (year >= span.from-apart && year <= span.to+apart)
 }
 
-// sameCardNumber reports whether two numbers a row carries are one: equal
-// spelled by letters and digits, the same digits however padded ("5" and
-// "005"), or one of them only the other's own digits ("016" of
-// "OP01-016").
+// sameCardNumber reports whether two numbers are one: equal by letters and
+// digits, the same digits padded ("5", "005"), or one the other's own digits
+// ("016" of "OP01-016").
 func sameCardNumber(a, b string) bool {
 	a, b = numberWords(a), numberWords(b)
 	if a == b {
@@ -642,10 +622,9 @@ func trailingDigits(number string) string {
 	return run
 }
 
-// isSerial reports whether a fraction a serial pattern found is a serial
-// number: a run alone ("/2700"), or a whole number no larger than its run
-// ("23/50", "1/1"). Before the grader a season stands there, two two-digit
-// years one apart ("23/24"), and is no serial; after it, it is one.
+// isSerial reports whether a fraction is a serial: a run alone ("/2700") or a
+// number no larger than its run ("23/50"), but not a season before the grader
+// (two two-digit years one apart, "23/24").
 func isSerial(number, run string, afterGrader bool) bool {
 	if number == "" {
 		return true
@@ -671,10 +650,9 @@ func (o *OnePiece) readBody(raw string) string {
 	return aliased(words(reNumber.ReplaceAllString(raw, " ")), o.aliases)
 }
 
-// named answers the products a number and a title's body name: those with
-// the number whose name the body spells, a longer name winning over one
-// inside it ("O-Nami" over "Nami"). A number of digits alone ("#016") is
-// the card's own digits under any set's letters.
+// named answers the products of the number whose name the body spells, the
+// longer name first ("O-Nami" over "Nami"); digits alone ("#016") are a
+// card's under any set's letters.
 func (o *OnePiece) named(number, body string) []*onePieceCard {
 	var named []*onePieceCard
 	for _, candidate := range o.pool(number) {
@@ -701,12 +679,9 @@ func digitsOnly(number string) bool {
 	return number != "" && strings.Trim(number, "0123456789") == ""
 }
 
-// inNamedSet keeps the products whose set the title names, a set named
-// inside another's name losing to it ("Premium Booster The Best" to its
-// "Vol. 2"). A promotion card is also named by its own label: a title that
-// spells every tag of it the variant phrases do not speak for (sibling),
-// and has one to spell, names "Gift Collection 2023" without saying
-// "Promo". It answers the phrase naming each, "" for a label.
+// inNamedSet answers the products whose set the title names, with the phrase
+// ("" for a label): a promotion also by its label spelled whole ("Gift
+// Collection 2023"); a set inside another's name loses to it.
 func (o *OnePiece) inNamedSet(named []*onePieceCard, body string, sibling []string) map[*onePieceCard]string {
 	spelled := map[*onePieceCard]string{}
 	for _, candidate := range named {
@@ -805,45 +780,21 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 	if inPart {
 		// The tags the title named: its label words and the variant tags the
 		// chosen copy carries, which titled held the title to name.
-		said = slices.Concat(sibling, slices.DeleteFunc(o.labelOf(chosen), func(tag string) bool { return !o.governed[tag] }))
+		said = slices.Concat(sibling,
+			slices.DeleteFunc(o.labelOf(chosen), func(tag string) bool { return !o.governed[tag] }))
 	}
-	if refused := o.unsettled(chosen, named, o.saysPostErrata(body), said); refused != nil {
+	refused := o.unsettled(chosen, named, o.saysPostErrata(body), said)
+	if refused != nil {
 		return ambiguous(verdict, ReasonVariant, productsOf(refused))
 	}
 	return printedAs(o.backend, verdict, chosen.product, chosen.card, printing)
 }
 
-// unsettled answers the products a match the title does not settle is
-// refused with, nil for a settled one:
-//   - a serial-numbered product: the catalog states no print run, so the
-//     title's cannot be told from another run's;
-//   - a product with no label chosen beside other copies of its number in
-//     its set (a parallel, a manga or SP copy, a pre-errata printing, those
-//     TCGplayer does not sell included). A title that names no variant says
-//     nothing of which copy it is: slab photos show such titles on the
-//     parallel ("Romance Dawn #OP01-016 Nami" on a label reading "NAMI R
-//     PAR"), and no rarity word, finish word ("Foil") or promo word tells
-//     the copies apart. It is the plain card only where its set holds no
-//     other copy of the number;
-//   - a labelled product beside a copy of its number in its set that carries
-//     its label and a tag more ("Finalist Ver.", "Winner", a pre-errata
-//     printing, the manga copy beside an "Alternate Art"), which the title is
-//     silent on: the houses leave those words off as they leave a variant
-//     off;
-//   - a label named in part (said holds the tags the title named) beside
-//     another copy carrying every tag it named: the excused tags left unsaid
-//     tell the two apart no more than the title does.
-//
-// A title that says the copy is not the pre-errata printing ("Errata")
-// settles a sibling whose label word more is that printing's.
-//
-// A sibling counts as that copy also where the catalog slices its label
-// otherwise: "Heroines Battle Winner Pack" is "Heroines Battle Pack" with a
-// special tag more (moreBySpecial). And a promotion card's alternate art and
-// its plain copy name neither, whatever the title says of the art: the
-// houses write "Alt Art" on promos of their own art, so neither the words
-// nor their absence is evidence (artCopyOf).
-func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postErrata bool, said []string) []*onePieceCard {
+// unsettled answers the products an unsettled match is refused with (nil: settled):
+// a serial copy; a silent title beside other copies of its number in its set; a
+// label beside a copy with a tag more (moreBySpecial, Errata, artCopyOf) or said in part.
+func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postErrata bool,
+	said []string) []*onePieceCard {
 	if slices.Contains(chosen.card.PromoTypes, o.serialTag()) {
 		return []*onePieceCard{chosen}
 	}
@@ -862,7 +813,8 @@ func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postEr
 			continue
 		}
 		superset := carriesTags(more, label) && !carriesTags(label, more)
-		if superset || o.moreBySpecial(label, more) || (chosen.promoSet && o.artCopyOf(label, more)) || (len(said) > 0 && carriesTags(more, said)) {
+		if superset || o.moreBySpecial(label, more) || (chosen.promoSet && o.artCopyOf(label, more)) ||
+			(len(said) > 0 && carriesTags(more, said)) {
 			refused = append(refused, other)
 		}
 	}
@@ -872,10 +824,9 @@ func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postEr
 	return refused
 }
 
-// moreBySpecial reports whether another label is a special copy of a label
-// the catalog slices otherwise (SpecialCopies: "tournamentpack vol5" and
-// "winnerpack vol5"), tags compared in any order. A label with tags more
-// ("cs eventpack finalist") is unsettled's superset.
+// moreBySpecial reports whether a label is a special copy of another the
+// catalog slices otherwise (SpecialCopies: "winnerpack vol5" of
+// "tournamentpack vol5"), tags in any order.
 func (o *OnePiece) moreBySpecial(label, more []string) bool {
 	if sameTags(label, more) {
 		return false
@@ -938,7 +889,8 @@ func (o *OnePiece) saysPostErrata(body string) bool {
 
 // labelOf answers a product's tags other than the date its promotion ran.
 func (o *OnePiece) labelOf(candidate *onePieceCard) []string {
-	return slices.DeleteFunc(slices.Clone(candidate.card.PromoTypes), func(tag string) bool { return tag == candidate.dateTag })
+	return slices.DeleteFunc(slices.Clone(candidate.card.PromoTypes),
+		func(tag string) bool { return tag == candidate.dateTag })
 }
 
 // serialTag answers the tag the serial word names (Variants).
@@ -951,11 +903,9 @@ func (o *OnePiece) serialTag() string {
 	return ""
 }
 
-// ofYear reports whether a product's set fits the years a row is dated to:
-// an expansion within onePieceYearsApart of them; a promo not before the
-// set its card number opens with came out (a promo is no older than its
-// card). The date a promotion itself ran is read only where the catalog
-// dates its label (titled).
+// ofYear reports whether a product's set fits a row's years: an expansion
+// within onePieceYearsApart, a promo no older than the set its number opens
+// with; a promotion's own date only where its label is dated (titled).
 func (o *OnePiece) ofYear(candidate *onePieceCard, years yearSpan) bool {
 	if !candidate.promoSet {
 		return candidate.setYear == 0 || years.near(candidate.setYear, onePieceYearsApart)
@@ -982,17 +932,17 @@ func bySet(cards []*onePieceCard) [][]*onePieceCard {
 func numbersOf(cards []*onePieceCard) []string {
 	var out []string
 	for _, candidate := range cards {
-		if number := numberWords(candidate.card.Number); !slices.Contains(out, number) {
+		number := numberWords(candidate.card.Number)
+		if !slices.Contains(out, number) {
 			out = append(out, number)
 		}
 	}
 	return out
 }
 
-// rest answers a title's body without the card's name, the words that
-// spell the sibling tags and every phrase that names its set ("OP05
-// Awakening of the New Era" names it twice). The label goes before the set:
-// "Promo Round 1 Promo" holds the promotion set's word inside the label's.
+// rest answers a body without the card's name, the sibling tags' words and
+// every phrase naming its set, the label first ("Promo Round 1 Promo" holds
+// the set's word inside the label's).
 func (o *OnePiece) rest(candidate *onePieceCard, body string, sibling []string) string {
 	rest := unlabelled(without(body, candidate.name), sibling)
 	rest = withoutEach(rest, o.setPhrases[candidate.set])
@@ -1025,14 +975,9 @@ func (o *OnePiece) labelled(candidate *onePieceCard, sibling []string) bool {
 	return own > 0
 }
 
-// uncarried reports whether the title names a variant (Variants) that no
-// product with its number and name carries: a copy the catalog does not
-// sell as a product of its own, a serial-numbered prize or a gold stamp.
-// The words that spell a sibling tag are not read for one: the "Gold" of
-// "Gold-Stamped Signature" is that label's.
-//
-// With promoArt, a promo-art phrase on a promo whose label the title names
-// is no variant (artOfPromo).
+// uncarried reports whether the title names a variant no product of its
+// number and name carries (unsold copy, serial prize, gold stamp), a sibling
+// tag's words and, with promoArt, a promo's own art (artOfPromo) aside.
 func (o *OnePiece) uncarried(named []*onePieceCard, body string, sibling []string, promoArt bool) bool {
 	rest := body
 	for _, name := range namesOf(named) {
@@ -1045,7 +990,8 @@ func (o *OnePiece) uncarried(named []*onePieceCard, body string, sibling []strin
 		}
 		rest = without(rest, variant.phrase)
 		carried := slices.ContainsFunc(named, func(candidate *onePieceCard) bool {
-			return slices.ContainsFunc(variant.tagsFor(candidate.set), func(tag string) bool { return slices.Contains(candidate.card.PromoTypes, tag) })
+			return slices.ContainsFunc(variant.tagsFor(candidate.set),
+				func(tag string) bool { return slices.Contains(candidate.card.PromoTypes, tag) })
 		})
 		if !carried && !(promoArt && slices.Contains(o.promoArt, variant.phrase)) {
 			return true
@@ -1054,11 +1000,11 @@ func (o *OnePiece) uncarried(named []*onePieceCard, body string, sibling []strin
 	return false
 }
 
-// artOfPromo reports whether a promo-art phrase in the title is of a named
-// promo's own art: a promotion card carries a label tag the title spells,
-// and no promotion card with the title's number and name carries the
-// phrases' tags (an "Alternate Art" promo of its own).
+// artOfPromo reports whether a promo-art phrase is a named promo's own art:
+// a promotion card carries a label tag the title spells, and none of its
+// number and name carries the phrases' tags.
 func (o *OnePiece) artOfPromo(named []*onePieceCard, sibling []string) bool {
+	siblingTag := func(tag string) bool { return slices.Contains(sibling, tag) }
 	labelled := false
 	for _, candidate := range named {
 		if !candidate.promoSet {
@@ -1066,20 +1012,19 @@ func (o *OnePiece) artOfPromo(named []*onePieceCard, sibling []string) bool {
 		}
 		for _, variant := range o.variants {
 			if slices.Contains(o.promoArt, variant.phrase) &&
-				slices.ContainsFunc(variant.tagsFor(candidate.set), func(tag string) bool { return slices.Contains(candidate.card.PromoTypes, tag) }) {
+				slices.ContainsFunc(variant.tagsFor(candidate.set),
+					func(tag string) bool { return slices.Contains(candidate.card.PromoTypes, tag) }) {
 				return false
 			}
 		}
-		labelled = labelled || slices.ContainsFunc(candidate.card.PromoTypes, func(tag string) bool { return slices.Contains(sibling, tag) })
+		labelled = labelled || slices.ContainsFunc(candidate.card.PromoTypes, siblingTag)
 	}
 	return labelled
 }
 
-// siblingTags answers the tags of the products with the title's number and
-// name that the title spells by their own words (a "Winner", a "Gift
-// Collection"), the tags the variant phrases speak for and the dates aside:
-// a product must carry every one of them. They are read before the variant
-// phrases, the longest first, so a label's words are its own.
+// siblingTags answers the tags of the number and name's products the title
+// spells by their own words ("Winner"), read longest first before the variant
+// phrases; a product must carry every one.
 func (o *OnePiece) siblingTags(named []*onePieceCard, body string) []string {
 	rest := body
 	for _, name := range namesOf(named) {
@@ -1118,20 +1063,11 @@ func namesOf(cards []*onePieceCard) []string {
 	return out
 }
 
-// titled reports whether the title names a product exactly: every variant
-// phrase it carries is one of the product's tags, every tag of a sibling it
-// spells is the product's, every tag of the product is one the title names,
-// covers, spells or (for the date a promotion ran) dates by its year, or,
-// read inPart, a label tag of a label the title names in part, and a
-// product in another language than English is one the title names the
-// language of. A title naming no variant keeps only the products that carry
-// none, and unsettled refuses those beside another copy of the number. The
-// text is the title's body without the card's name, its set and the sibling
-// tags' words.
-//
-// With promoArt, a promo-art phrase on a promotion card that carries a label
-// tag the title spells is of its own art and names no tag (artOfPromo).
-func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string, years yearSpan, language string, inPart, promoArt bool) bool {
+// titled reports whether rest names a product exactly: its variant phrases and
+// sibling tags the product's, every tag of it named, covered, spelled or dated
+// (inPart: a label named in part), and its language named; promoArt as uncarried.
+func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string, years yearSpan, language string,
+	inPart, promoArt bool) bool {
 	tags := candidate.card.PromoTypes
 	if candidate.card.Language != languageEnglish && !spellsLanguage(rest, o.languages, candidate.card.Language) {
 		// A product the catalog sells in another language is named only by a
@@ -1167,11 +1103,9 @@ func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string
 			return false
 		}
 	}
-	// A label named in part ("Illustration Box Vol. 1" of the catalog's
-	// "Illustration Box Vol. 1 Textured Foil") may leave unsaid only the
-	// descriptive tags the data allows beside the tags it names (excused); a
-	// sibling it would fit as well leaves two products (resolve) or is
-	// refused beside it (unsettled).
+	// A label named in part ("Illustration Box Vol. 1" of its "Textured Foil"
+	// one) leaves unsaid only excused tags; a sibling it fits as well leaves
+	// two products (resolve) or is refused beside it (unsettled).
 	for _, tag := range tags {
 		switch {
 		case covered[tag] || slices.Contains(sibling, tag):
@@ -1235,11 +1169,9 @@ func slugRun(text, slug string) (string, bool) {
 	return text, false
 }
 
-// unexplained answers the words of a title's body, without the card's name
-// and set, that the product does not account for: its variant phrases, its
-// tags spelled out, its date, its rarity, its language, a printing word
-// and the harmless descriptions. It also answers the printing a word names,
-// "" for none.
+// unexplained answers the words of rest the product leaves (not its variant
+// phrases, tags, date, rarity, language, a printing word or harmless words)
+// and the printing a word names, "" for none.
 func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, string) {
 	for _, variant := range o.variants {
 		rest = withoutAll(rest, variant.phrase)

@@ -43,13 +43,9 @@ const (
 	ReasonNoCard       = "no_card"
 	ReasonSeveralCards = "several_cards"
 	ReasonPrinting     = "printing"
-	// ReasonGradeMismatch: Rejected, the title's grader is not the house's,
-	// or the house's grade field and the grade the title writes differ in a
-	// way the data does not resolve (no grader, grade or label is
-	// published); or on a Matched
-	// verdict, they differ in the one way it does (resolvedDisagreements: a
-	// CGC slab the house lists as 10 and the title calls 9.5) and the
-	// title's grade was taken.
+	// ReasonGradeMismatch: Rejected where the title's grader or grade is not
+	// the house's; on a Matched verdict, the one disagreement readSlab
+	// resolves (resolvedDisagreements) was settled by the title's grade.
 	ReasonGradeMismatch = "grade_mismatch"
 	// ReasonUnexplained: the title has words the card, its set and the
 	// harmless descriptions do not account for.
@@ -60,12 +56,9 @@ const (
 	ReasonNoGrade = "no_grade"
 	// ReasonQualifiedGrade: the grade carries a qualifier such as (OC).
 	ReasonQualifiedGrade = "qualified_grade"
-	// ReasonNumberMismatch: the collector number the house states is not the
-	// one its title carries, and the title's names a card (or the title
-	// carries another number without a "#"), and the numbers are what stand
-	// between the row and a match: where both end the same unmatched way for
-	// another reason, that reason is given instead. Candidates lists what
-	// each number would have matched.
+	// ReasonNumberMismatch: the house's stated number and the title's disagree
+	// and stand between the row and a match (disagreement); Candidates lists
+	// what each number would have matched.
 	ReasonNumberMismatch = "number_mismatch"
 )
 
@@ -78,21 +71,12 @@ type Row struct {
 	// Title is the house's title for the lot.
 	Title string
 	// Grader and Grade are the house's own fields, "" and 0 where it states
-	// none and the title is the only source. A title grade that differs from
-	// the house's is taken only in the one case the stored data shows (CGC
-	// 10 in the house's field, 9.5 in the title: Matched with
-	// ReasonGradeMismatch); in any other the row is Rejected with
-	// ReasonGradeMismatch.
+	// none; a title grade that differs is taken only as readSlab resolves it,
+	// and any other disagreement is Rejected with ReasonGradeMismatch.
 	Grader string
 	Grade  float64
-	// Number and Year are the collector number and print year the house
-	// states beside its title, "" and 0 where it states none, and either is
-	// ignored where it cannot be read. A stated year replaces the title's
-	// for the near-year rule. A stated number supplies one the title lacks,
-	// or replaces the title's where that names no card; where it disagrees
-	// with a title number that names a card, or with a number the title
-	// carries without a "#", the row is Ambiguous with ReasonNumberMismatch
-	// (or keeps the reason both numbers end with, when they share one). The
+	// Number and Year are what the house states beside its title, "" and 0
+	// for none or unreadable; the package doc says how each is read, and the
 	// name, set, variant and leftover-words gates read the title either way.
 	Number string
 	Year   int
@@ -107,20 +91,17 @@ type Verdict struct {
 	// CardID is the catalog's id for the printing at match time, kept for
 	// inspection only.
 	CardID string
-	// Grader, Grade and GradeLabel are the slab as read: the house's fields
-	// where it states them, the title's otherwise, and the title's grade
-	// where it differs from the house's in a resolved case. They are empty on
-	// a row refused for a grade that differs in any other. A row refused for
-	// a grader that differs keeps the house's grader and no grade.
+	// Grader, Grade and GradeLabel are the slab as readSlab reads it, empty
+	// on a row refused for a grade that differs; a row refused for a grader
+	// that differs keeps the house's grader and no grade.
 	Grader     string
 	Grade      float64
 	GradeLabel string
 	// Method names the rule that decided; Reason says why a row was not
 	// matched, or what was odd about one that was.
 	Method, Reason string
-	// Score is how well the set fit: constant today, 1 for every verdict
-	// that reached a set (spelt in full) and 0 otherwise, and stored, as
-	// auctionmatch writes it to the newspaper's verdict column.
+	// Score is 1 for a verdict that reached a set, 0 otherwise; stored by
+	// auctionmatch.
 	Score float64
 	// Candidates are the products left when Status is Ambiguous.
 	Candidates []int64

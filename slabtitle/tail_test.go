@@ -14,7 +14,7 @@ func TestParseKeepsTheWordsAfterTheGrader(t *testing.T) {
 	}{
 		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 Japanese", "10 Japanese", nil},
 		{"2002 Pokemon Legendary Collection Slowpoke #93 CGC 9.5 GEM MINT - Reverse Holo", "9.5 GEM MINT - Reverse Holo",
-			[]string{FinishReverseHolo}},
+			[]string{finishReverseHolo}},
 		{"2002 Pokemon Legendary Collection Slowpoke #93", "", nil},
 	} {
 		got := parseTitle(t, tt.title)
@@ -25,10 +25,9 @@ func TestParseKeepsTheWordsAfterTheGrader(t *testing.T) {
 	}
 }
 
-// A tail read for its words keeps none of the grade's: the grade itself,
-// the grade words beside it that fit it ("GEM MINT" a 10, "PR" a 1), the
-// population and the grader's add-ons. A grade word out of its place or
-// beside another grade, a parenthesised count and any other number stay.
+// A tail read for its words keeps none of the grade's: the grade itself, the grade words beside it that fit it
+// ("GEM MINT" a 10, "PR" a 1), the population and the grader's add-ons. A grade word out of its place or beside
+// another grade, a parenthesised count and any other number stay.
 func TestTheTailKeepsOnlyTheWordsThatAreNotTheGrades(t *testing.T) {
 	houseGrades := map[string]float64{"PRI": 10, "BL": 10, "GEM MT 10, MBA Gold Diamond Pristine Certified": 10}
 	grades, err := readGradeWords()
@@ -79,7 +78,8 @@ func TestTheTailKeepsOnlyTheWordsThatAreNotTheGrades(t *testing.T) {
 			// "BGS BL", "GEM MT 10, MBA ..." whose "10," is no score).
 			grade = houseGrades[tail]
 		}
-		if got := grades.tailWords(parsed.Tail, grade); got != want {
+		got := grades.tailWords(parsed.Tail, grade)
+		if got != want {
 			t.Errorf("tailWords(%q) = %q, want %q", tail, got, want)
 		}
 	}
@@ -93,7 +93,8 @@ func TestPokemonRefusesACountAndAnAlteredCardAfterTheGrade(t *testing.T) {
 		"2004 Pokemon EX Hidden Legends Reverse Holo #67 Minun - PSA MINT 9 (2)",
 		"2004 Pokemon EX Hidden Legends Reverse Holo #67 Minun (2) - PSA MINT 9",
 	} {
-		if got := p.Match(row(title)); got.Status != Rejected || got.Reason != ReasonNonSetProduct {
+		got := p.Match(row(title))
+		if got.Status != Rejected || got.Reason != ReasonNonSetProduct {
 			t.Errorf("%q: got %s %s %d, want rejected non_set_product", title, got.Status, got.Reason, got.ProductID)
 		}
 	}
@@ -113,7 +114,8 @@ func TestPokemonRefusesACountAndAnAlteredCardAfterTheGrade(t *testing.T) {
 		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 BGS 9.5 Gold Label",
 		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 1 PR",
 	} {
-		if got := p.Match(row(title)); got.Status != Matched || got.ProductID != 89324 {
+		got := p.Match(row(title))
+		if got.Status != Matched || got.ProductID != 89324 {
 			t.Errorf("%q: got %s %s %d, want matched 89324", title, got.Status, got.Reason, got.ProductID)
 		}
 	}

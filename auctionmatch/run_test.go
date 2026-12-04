@@ -175,14 +175,16 @@ func TestStoredNameIsTheNewspapersNameForEachGame(t *testing.T) {
 			t.Errorf("StoredName(%s) = %q, %v; want %q, true", game, got, found, want)
 		}
 	}
-	if name, found := StoredName(matcher.GameFleshAndBlood); found {
+	name, found := StoredName(matcher.GameFleshAndBlood)
+	if found {
 		t.Errorf("StoredName(%s) = %q, true; want no name for a game without a title matcher", matcher.GameFleshAndBlood, name)
 	}
 }
 
 func TestEveryGameWithAMatcherHasANewspaperName(t *testing.T) {
 	for _, game := range slabtitle.Games() {
-		if _, found := StoredName(game); !found {
+		_, found := StoredName(game)
+		if !found {
 			t.Errorf("%s has a title matcher and no newspaper name", game)
 		}
 	}
@@ -249,7 +251,8 @@ func TestRunKeepsWhatItSavedWhenASaveFails(t *testing.T) {
 
 func TestAllAsksForEveryRow(t *testing.T) {
 	store := &fakeStore{rows: rows(1)}
-	if _, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{All: true}); err != nil {
+	_, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{All: true})
+	if err != nil {
 		t.Fatal(err)
 	}
 	if !store.allAsked[0] {
@@ -307,7 +310,8 @@ func TestKindsChooseWhichRowsAreRead(t *testing.T) {
 		{[]string{"sale", "lot", "sale"}, []string{"sale", "sale", "lot", "lot"}, []string{"sale", "sale", "lot", "lot", "lot"}},
 	} {
 		store := &fakeStore{rows: append(rowsOf("sale", 2), rowsOf("lot", 3)...)}
-		if _, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{Kinds: tt.kinds, Batch: 5}); err != nil {
+		_, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{Kinds: tt.kinds, Batch: 5})
+		if err != nil {
 			t.Fatalf("%v: %v", tt.kinds, err)
 		}
 		if !slices.Equal(store.kindAsked, tt.asked) {
@@ -333,7 +337,8 @@ func TestRunRefusesWhatItCannotRun(t *testing.T) {
 		"a negative batch":         {matcher.GamePokemon, Options{Batch: -1}},
 	} {
 		store := &fakeStore{rows: rows(1)}
-		if _, _, err := do(context.Background(), store, tt.game, unmatched, tt.opts); err == nil {
+		_, _, err := do(context.Background(), store, tt.game, unmatched, tt.opts)
+		if err == nil {
 			t.Errorf("%s: no error", name)
 		}
 		if len(store.calls) != 0 {
@@ -343,14 +348,16 @@ func TestRunRefusesWhatItCannotRun(t *testing.T) {
 }
 
 func TestRunWithoutADatabaseOrMatcherIsAnError(t *testing.T) {
-	if _, err := Run(context.Background(), nil, matcher.GamePokemon, nil, day, Options{}); err == nil {
+	_, err := Run(context.Background(), nil, matcher.GamePokemon, nil, day, Options{})
+	if err == nil {
 		t.Error("a nil database was accepted")
 	}
 }
 
 func TestDryRunAllAndBatchApplyToBothKinds(t *testing.T) {
 	store := &fakeStore{rows: append(rowsOf("sale", 3), rowsOf("lot", 3)...)}
-	if _, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{All: true, DryRun: true, Batch: 2}); err != nil {
+	_, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{All: true, DryRun: true, Batch: 2})
+	if err != nil {
 		t.Fatal(err)
 	}
 	if len(store.saved) != 0 {
@@ -520,7 +527,8 @@ func TestADatabaseErrorIsReported(t *testing.T) {
 
 func TestANilLogIsSilent(t *testing.T) {
 	store := &fakeStore{rows: rows(2)}
-	if _, err := run(context.Background(), store, matcher.GamePokemon, unmatched, day, Options{}); err != nil {
+	_, err := run(context.Background(), store, matcher.GamePokemon, unmatched, day, Options{})
+	if err != nil {
 		t.Fatal(err)
 	}
 }
@@ -585,7 +593,8 @@ func TestAPruneRunsUnderADeadlineTheCallersCancelDoesNotReach(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	store := &fakeStore{rows: rowsOf("lot", 1), beforePrune: cancel}
-	if _, _, err := do(ctx, store, matcher.GamePokemon, unmatched, Options{Kinds: []string{"lot"}}); err != nil {
+	_, _, err := do(ctx, store, matcher.GamePokemon, unmatched, Options{Kinds: []string{"lot"}})
+	if err != nil {
 		t.Fatal(err)
 	}
 	if want := []ctxState{{deadline: true}}; !slices.Equal(store.pruneCtx, want) {

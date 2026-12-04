@@ -18,9 +18,8 @@ func lorcana(t *testing.T) *Lorcana {
 	return sharedMatcher(t, matcher.GameLorcana, NewLorcana)
 }
 
-// lorcanaCase is a row and the verdict it must end with: the product and
-// printing when matched, the reason otherwise. number and year are the
-// house's stated card number and year, "" and 0 for none. A title naming no
+// lorcanaCase is a row and the verdict it must end with: the product and printing when matched, the reason
+// otherwise. number and year are the house's stated card number and year, "" and 0 for none. A title naming no
 // grader is read as Alt's, whose slab is a PSA 10 in its own columns.
 type lorcanaCase struct {
 	title    string
@@ -61,7 +60,8 @@ func checkLorcana(t *testing.T, l *Lorcana, cases []lorcanaCase) {
 // candidates are not those given.
 func checkLorcanaCandidates(t *testing.T, l *Lorcana, title string, want []int64) {
 	t.Helper()
-	if got := l.Match(row(title)); !slices.Equal(got.Candidates, want) {
+	got := l.Match(row(title))
+	if !slices.Equal(got.Candidates, want) {
 		t.Errorf("%q: candidates %v, want %v (%s %s)", title, got.Candidates, want, got.Status, got.Reason)
 	}
 }
@@ -82,10 +82,9 @@ func TestLorcanaMatchesAProductAndItsPrinting(t *testing.T) {
 	}
 }
 
-// The houses write a card's character and version in either order, with or
-// without the dash, or the character alone where the number and set leave
-// one card; a version written in part ("High Sultan" of "High Sultan of
-// Lorcana") is the version only by its opening words.
+// The houses write a card's character and version in either order, with or without the dash, or the character alone
+// where the number and set leave one card; a version written in part ("High Sultan" of "High Sultan of Lorcana") is
+// the version only by its opening words.
 func TestLorcanaReadsANameInEitherOrder(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2023 Disney Lorcana the First Chapter Carefree Surfer Enchanted Stitch #206", "206", 0, Matched, 510152, "Holofoil", ""},
@@ -107,10 +106,9 @@ func TestLorcanaReadsANameInEitherOrder(t *testing.T) {
 	})
 }
 
-// An expansion's card sold plain and in foil, under a title naming no
-// finish, is either, whatever the grader. "Foil" names the card's one foil
-// printing, and a finish the card is not sold in refuses. The chase finish words ("Rainbow", "Holo", "Glimmer") are a
-// chase print's or a promotion's only.
+// An expansion's card sold plain and in foil, under a title naming no finish, is either, whatever the grader.
+// "Foil" names the card's one foil printing, and a finish the card is not sold in refuses. The chase finish words
+// ("Rainbow", "Holo", "Glimmer") are a chase print's or a promotion's only.
 func TestLorcanaReadsTheFinishOfAnExpansionsCard(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Ambiguous, 507512, "",
@@ -144,10 +142,9 @@ func TestLorcanaReadsTheFinishOfAnExpansionsCard(t *testing.T) {
 	})
 }
 
-// A promotion sold plain and in foil ("Cinderella - Stouthearted", 3/C1) is
-// a participation copy or a prize, and the titles do not show which a
-// silent one is: only a finish word, a placing (the prize) or
-// "Participation" settles it.
+// A promotion sold plain and in foil ("Cinderella - Stouthearted", 3/C1) is a participation copy or a prize, and
+// the titles do not show which a silent one is: only a finish word, a placing (the prize) or "Participation"
+// settles it.
 func TestLorcanaLeavesAPromotionsPrintingToItsWords(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2024 Disney Lorcana Promo Challenge Cinderella Stouthearted #3 PSA 10", "", 0, Ambiguous, 0, "", ReasonPrinting},
@@ -240,10 +237,9 @@ func TestLorcanaRefusesAVariantNoProductCarries(t *testing.T) {
 	})
 }
 
-// A product carrying a tag a title must name (serial-numbered, oversized,
-// errata, extended art) is never the card a title names by its name, unless
-// every product of its set carries it; and a label the title names must not
-// be one the product never carries.
+// A product carrying a tag a title must name (serial-numbered, oversized, errata, extended art) is never the card a
+// title names by its name, unless every product of its set carries it; and a label the title names must not be one
+// the product never carries.
 func TestLorcanaNeverTakesATaggedCopyTheTitleDoesNotName(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2024 Disney Lorcana Promo Mickey Mouse Brave Little Tailor #5 PSA 10", "", 0, Ambiguous, 0, "", ReasonVariant},
@@ -265,10 +261,8 @@ func TestLorcanaNeverTakesATaggedCopyTheTitleDoesNotName(t *testing.T) {
 	})
 }
 
-// Of products the title's number, set and name leave together, a tag some
-// carry and others do not must be named or ruled out: silence chooses none
-// of them. The catalog holds no such pair today, so the matcher is built by
-// hand.
+// Of products the title's number, set and name leave together, a tag some carry and others do not must be named or
+// ruled out: silence chooses none of them. The matcher is built by hand, so the case needs no such pair in a catalog.
 func TestLorcanaSilenceCannotChooseBetweenCopies(t *testing.T) {
 	plain := &lorcanaCard{card: &matcher.Card{Language: languageEnglish}, set: "DLPC", tags: []string{"organizedplay"}}
 	prize := &lorcanaCard{card: &matcher.Card{Language: languageEnglish}, set: "DLPC", tags: []string{"organizedplay", "top8"}}
@@ -300,11 +294,8 @@ func TestLorcanaSilenceCannotChooseBetweenCopies(t *testing.T) {
 	}
 }
 
-// Where each copy under a number carries a tag of its own, a title naming
-// one copy's own tag and none of another's names that copy; "Challenge"
-// inside a longer label is that label's word, and "Challenge" alone, which
-// both prizes are, names neither. A serial-numbered prize still needs its
-// serial named, and is then left ambiguous for its serial.
+// Where each copy of a number carries its own tag, naming one's tag and none of another's names it; "Challenge" alone,
+// both prizes' word, names neither, and a serial-numbered prize still needs its serial named and stays ambiguous.
 func TestLorcanaNamesTheCopyWhoseOwnTagTheTitleNames(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2025 Disney Lorcana Promo Serialized Challenge Top 8 Hades Dark Usurper #28 PSA 10", "", 0, Ambiguous, 729853,
@@ -318,10 +309,9 @@ func TestLorcanaNamesTheCopyWhoseOwnTagTheTitleNames(t *testing.T) {
 	})
 }
 
-// A placing ("Top 32", "Top Prize", "Winner") is never the participation
-// copy of its promotion, whether the catalog tags that copy so or it is the
-// plain copy of a number whose prize is another product; "Participation"
-// names that plain copy.
+// A placing ("Top 32", "Top Prize", "Winner") is never the participation copy of its promotion, whether the catalog
+// tags that copy so or it is the plain copy of a number whose prize is another product; "Participation" names that
+// plain copy.
 func TestLorcanaNeverTakesAParticipationCopyForAPlacing(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2025 Disney Lorcana Promo Challenge Top 32 Elsa Ice Maker #6 CGC 10", "", 0, Ambiguous, 0, "", ReasonVariant},
@@ -345,11 +335,9 @@ func TestLorcanaNeverTakesAParticipationCopyForAPlacing(t *testing.T) {
 	})
 }
 
-// A number written by its digits alone is completed from the set the title
-// names, and names a card only where the set, the digits and the name leave
-// one card: D23 holds Mickey Mouse as 1/P1 and as 1/D23, Disney Lorcana
-// Promo Cards Hiro Hamada as 24A/P2 and 24B/P2. A number written with its
-// run, or over its set's size, is the card's.
+// A number written by its digits alone is completed from the set the title names, and names a card only where the
+// set, the digits and the name leave one card: D23 holds Mickey Mouse as 1/P1 and as 1/D23, Disney Lorcana Promo
+// Cards Hiro Hamada as 24A/P2 and 24B/P2. A number written with its run, or over its set's size, is the card's.
 func TestLorcanaReadsANumberWithoutItsRun(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"Disney Lorcana D23 Mickey Mouse #1 PSA 10", "", 0, Ambiguous, 0, "", ReasonSeveralCards},
@@ -418,14 +406,15 @@ func TestLorcanaStoresOnlyWhatTheSiteResolves(t *testing.T) {
 		t.Fatal("Tiana - Celebrating Princess is not indexed")
 	}
 	chosen := *l.byDigits["196"][at]
-	if got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true}); got.Status != Matched {
+	got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true})
+	if got.Status != Matched {
 		t.Fatalf("the plain product did not match: %s %s", got.Status, got.Reason)
 	}
 	card := *chosen.card
 	card.FoilUUIDs = maps.Clone(card.FoilUUIDs)
 	card.FoilUUIDs["coldfoil"] = "another printing"
 	chosen.card = &card
-	got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true})
+	got = l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true})
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %s %d, want ambiguous printing", got.Status, got.Reason, got.ProductID)
 	}
@@ -467,7 +456,8 @@ func TestLorcanaRefusesWhatIsNotThePlainCard(t *testing.T) {
 // grader are not a graded card.
 func TestLorcanaRefusesWhatIsNotOneCard(t *testing.T) {
 	l := lorcana(t)
-	if got := l.Match(row("2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42")); got.Status != Rejected ||
+	got := l.Match(row("2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42"))
+	if got.Status != Rejected ||
 		got.Reason != ReasonNotGraded {
 		t.Errorf("a card with no grader: got %s %s, want rejected not_graded", got.Status, got.Reason)
 	}
@@ -513,10 +503,9 @@ func TestLorcanaNeedsTheSetNamed(t *testing.T) {
 	})
 }
 
-// A promotion is named by its set, by a label it carries ("Store
-// Championship") or by how it was handed out ("Box Topper"); the name of an
-// expansion is a promotion's only where the expansion came out while its run
-// was handed out.
+// A promotion is named by its set, by a label it carries ("Store Championship") or by how it was handed out ("Box
+// Topper"); the name of an expansion is a promotion's only where the expansion came out while its run was handed
+// out.
 func TestLorcanaNamesAPromotionByItsLabels(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon CGC 10", "5", 0, Matched, 650187, "Holofoil", ""},
@@ -556,16 +545,18 @@ func TestLorcanaTheVersionSpelledWins(t *testing.T) {
 	dragon := &lorcanaCard{card: &matcher.Card{}, character: "maleficent", version: "monstrous dragon"}
 	uninvited := &lorcanaCard{card: &matcher.Card{}, character: "maleficent", version: "uninvited"}
 	l := &Lorcana{byDigits: map[string][]*lorcanaCard{"5": {dragon, uninvited}}}
-	if got := l.named("5", "promo maleficent monstrous dragon"); len(got) != 1 || got[0] != dragon {
+	got := l.named("5", "promo maleficent monstrous dragon")
+	if len(got) != 1 || got[0] != dragon {
 		t.Errorf("named %v, want Monstrous Dragon alone", got)
 	}
-	if got := l.named("5", "promo maleficent"); len(got) != 2 {
+	got = l.named("5", "promo maleficent")
+	if len(got) != 2 {
 		t.Errorf("named %v, want both versions of a character written alone", got)
 	}
 }
 
-// A set named inside another set's name loses to it. No two sets of the
-// catalog nest so today, so the matcher is built by hand.
+// A set named inside another set's name loses to it. The matcher is built
+// by hand, so the case needs no nested sets in a catalog.
 func TestLorcanaASetNamedInsideAnotherLoses(t *testing.T) {
 	short := &lorcanaCard{card: &matcher.Card{}, character: "elsa", set: "A"}
 	long := &lorcanaCard{card: &matcher.Card{}, character: "elsa", set: "B"}
@@ -606,10 +597,9 @@ func TestLorcanaReadsTheProductsOwnLanguageWord(t *testing.T) {
 	})
 }
 
-// An "Exclusive" promotion is named by its own label, in its product's
-// language; a grading label's language prefix ("De 1-", "Fr P3-Promo") and
-// the words "JPN" and "Deutsch" name a language, as prefixes only: the "De"
-// of "Cruella De Vil" and the "It" of "Let It Go" are no language.
+// An "Exclusive" promotion is named by its own label, in its product's language; a grading label's language prefix
+// ("De 1-", "Fr P3-Promo") and the words "JPN" and "Deutsch" name a language, as prefixes only: the "De" of
+// "Cruella De Vil" and the "It" of "Let It Go" are no language.
 func TestLorcanaReadsALanguageByItsLabelAndPrefix(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2024 Disney Lorcana Promo CS Exclusive Mickey Mouse True Friend #25 PSA 10", "", 0, Matched, 588123, "Cold Foil", ""},
@@ -630,10 +620,9 @@ func TestLorcanaReadsALanguageByItsLabelAndPrefix(t *testing.T) {
 	})
 }
 
-// A product of another language is named only by a title naming that
-// language, and a title naming a language names only a product of it. The
-// catalog's language products all carry a tag naming their language too, so
-// the cards are built by hand.
+// A product of another language is named only by a title naming that language, and a title naming a language names
+// only a product of it. The catalog's language products all carry a tag naming their language too, so the cards are
+// built by hand.
 func TestLorcanaTitledReadsTheLanguage(t *testing.T) {
 	l := &Lorcana{
 		languages:       map[string]string{"japanese": "Japanese"},
@@ -653,18 +642,19 @@ func TestLorcanaTitledReadsTheLanguage(t *testing.T) {
 	if l.titled(english, "promo", []*lorcanaCard{english}, lorcanaReading{language: "Japanese"}, "") {
 		t.Error("an English product was named by a title naming Japanese")
 	}
-	if left := l.unexplained(english, "promo japanese", lorcanaReading{}); !slices.Contains(left.words, "japanese") {
+	left := l.unexplained(english, "promo japanese", lorcanaReading{})
+	if !slices.Contains(left.words, "japanese") {
 		t.Errorf("an English product explained \"Japanese\": left %v", left.words)
 	}
-	if left := l.unexplained(japanese, "promo japanese", lorcanaReading{}); slices.Contains(left.words, "japanese") {
+	left = l.unexplained(japanese, "promo japanese", lorcanaReading{})
+	if slices.Contains(left.words, "japanese") {
 		t.Errorf("a Japanese product left \"Japanese\" unexplained: left %v", left.words)
 	}
 }
 
-// A tag a number written with its run names (ImpliedByRun) is named only by
-// that very number with its run, never by its digits nor by another
-// number. The catalog's one such product is reached by its run alone, so
-// the card is built by hand.
+// A tag a number written with its run names (ImpliedByRun) is named only by that very number with its run, never by
+// its digits nor by another number. The catalog's one such product is reached by its run alone, so the card is
+// built by hand.
 func TestLorcanaANumbersRunNamesItsTag(t *testing.T) {
 	l := &Lorcana{
 		impliedByRun: map[string]bool{"extendedart": true},
@@ -742,9 +732,8 @@ func TestLorcanaRecoversTheD23Titles(t *testing.T) {
 	})
 }
 
-// catalogProduct answers the product of the card the catalog holds in a set
-// (and run, "" for any), by character, version and the digits of its number.
-// A card both the 2026-11-28 datastore and the refreshed one hold is a
+// catalogProduct answers the product of the card the catalog holds in a set (and run, "" for any), by character,
+// version and the digits of its number. A card both the 2026-11-28 datastore and the refreshed one hold is a
 // failure to find; one only the refreshed one holds (freshOnly) skips.
 func catalogProduct(t *testing.T, l *Lorcana, freshOnly bool, set, run, character, version, digits string) int64 {
 	t.Helper()
@@ -767,19 +756,17 @@ func catalogProduct(t *testing.T, l *Lorcana, freshOnly bool, set, run, characte
 func versionsOf(l *Lorcana, products []int64) []string {
 	var versions []string
 	for _, product := range products {
-		if at := slices.IndexFunc(l.cards, func(c *lorcanaCard) bool { return c.product == product }); at >= 0 {
+		at := slices.IndexFunc(l.cards, func(c *lorcanaCard) bool { return c.product == product })
+		if at >= 0 {
 			versions = append(versions, l.cards[at].version)
 		}
 	}
 	return versions
 }
 
-// "Promo" names the promotion set of the catalog, and also any promotion.
-// A title that names a set of its own beside it is of that set: a promotion
-// of the catalog's own, added to the catalog with a number and a character
-// the D23 cards share, is no candidate for it, and the title stays as
-// undecided as it was (the extended-art copy of 2024 and the plain copy of
-// 2022 are both "#1").
+// "Promo" names the catalog's promotion set and any promotion, but a title naming its own set beside it is that set's:
+// a promotion sharing a number and character with the D23 cards is no candidate, and the title stays as undecided as
+// it was (2024's extended art and 2022's plain copy are both "#1").
 func TestLorcanaNamesAPromotionSetBeyondThePromoWord(t *testing.T) {
 	l := lorcana(t)
 	for _, title := range []string{
@@ -815,9 +802,8 @@ func TestLorcanaNamesAPromotionSetBeyondThePromoWord(t *testing.T) {
 	})
 }
 
-// A promotion of the catalog's own promotion set is named by "Promo" and its
-// own character and version, where no other set is named. The cases that
-// need the refreshed catalog's Mickey Mouse - Brave Little Prince skip, each
+// A promotion of the catalog's own promotion set is named by "Promo" and its own character and version, where no
+// other set is named. The cases that need the refreshed catalog's Mickey Mouse - Brave Little Prince skip, each
 // alone.
 func TestLorcanaMatchesAPromotionByItsVersion(t *testing.T) {
 	l := lorcana(t)
@@ -835,11 +821,8 @@ func TestLorcanaMatchesAPromotionByItsVersion(t *testing.T) {
 	})
 }
 
-// A title that names no version of a card matches a product only where no
-// other version of the name fits its number and year among the promotions:
-// silence does not settle which copy it is. A title that names the version
-// still matches. The cases that need the refreshed catalog's Mickey Mouse -
-// Brave Little Prince skip, each alone; the rest always run.
+// A title naming no version matches only where no other promotion of the name fits its number and year; one naming
+// the version still matches. Cases needing the refreshed catalog's Mickey Mouse - Brave Little Prince skip alone.
 func TestLorcanaSilenceDoesNotChooseAVersion(t *testing.T) {
 	l := lorcana(t)
 	t.Run("silent titles are ambiguous", func(t *testing.T) {
@@ -896,12 +879,9 @@ func TestLorcanaSilenceDoesNotChooseAVersion(t *testing.T) {
 	})
 }
 
-// versionRivals reads a card's other versions of one name. The catalog holds
-// no promotions of one name and one number's run in two versions but the
-// Mickey Mouse #1 ones, nor a version opening only one of several has, so the
-// branches those would reach (the title's language, the set it names, the
-// label it spells, a version named by an opening) are read from products
-// made up here.
+// versionRivals reads a card's other versions of one name. The catalog holds no such promotions but Mickey Mouse #1's,
+// so the branches for the title's language, set, label and a version named by an opening are read from made-up
+// products.
 func TestLorcanaVersionRivalsOfMadeUpProducts(t *testing.T) {
 	l := &Lorcana{
 		fillers:    map[string]bool{"of": true},
@@ -1020,9 +1000,8 @@ func TestLorcanaTwinsWithAnotherVersionAreRefused(t *testing.T) {
 	}
 }
 
-// A plain promotion is a participation copy where a foil prize of its name
-// sits in its run; a foil the publisher states was every participant's is
-// no prize to make it one. The catalog holds no such pair in one run, so the
+// A plain promotion is a participation copy where a foil prize of its name sits in its run; a foil the publisher
+// states was every participant's is no prize to make it one. The catalog holds no such pair in one run, so the
 // cards are built by hand.
 func TestLorcanaDerivesParticipationOnlyFromAPrize(t *testing.T) {
 	newCard := func(product int64, finish string) *lorcanaCard {
@@ -1033,10 +1012,12 @@ func TestLorcanaDerivesParticipationOnlyFromAPrize(t *testing.T) {
 		prize, plain := newCard(1, "holofoil"), newCard(2, "nonfoil")
 		l := &Lorcana{participantTag: "participant", participation: map[int64]bool{1: listed}, cards: []*lorcanaCard{prize, plain}}
 		l.addParticipation()
-		if got := slices.Contains(plain.tags, "participant"); got == listed {
+		got := slices.Contains(plain.tags, "participant")
+		if got == listed {
 			t.Errorf("foil listed as a participation copy %v: the plain copy is a participation copy %v", listed, got)
 		}
-		if got := slices.Contains(prize.tags, "participant"); got != listed {
+		got = slices.Contains(prize.tags, "participant")
+		if got != listed {
 			t.Errorf("foil listed %v: the foil is a participation copy %v", listed, got)
 		}
 	}
@@ -1080,10 +1061,9 @@ func TestLorcanaGolden(t *testing.T) {
 	runGolden(t, matcher.GameLorcana, lorcana(t).Match)
 }
 
-// "Prize" without "Participation" never names a participation copy or a
-// promotion sold in no foil, which is no placing's prize. Fanatics' "Set Championship Prize" names the foil top-8 copy; a
-// title saying both "Participation" and "Prize" names the participation
-// copy.
+// "Prize" without "Participation" never names a participation copy or a promotion sold in no foil, which is no
+// placing's prize. Fanatics' "Set Championship Prize" names the foil top-8 copy; a title saying both
+// "Participation" and "Prize" names the participation copy.
 func TestLorcanaReadsPrizeAsAPlacing(t *testing.T) {
 	l := lorcana(t)
 	for _, tt := range []struct {

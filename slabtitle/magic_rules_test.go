@@ -5,8 +5,6 @@ import (
 	"testing"
 )
 
-// The rules the first review of the Magic matcher settled (magic-2).
-
 // A title's silence chooses only the set's base printing: Enchanting Tales'
 // anime Doubling Season (#81, outside the base set) carries only the set's
 // own borderless frame, and is named only by its number.
@@ -55,7 +53,7 @@ func TestMagicNeverImpliesASerialNumberedCopy(t *testing.T) {
 	checkMagic(t, m, []magicCase{
 		{titled("2023 Magic: The Gathering Tales Of Middle-Earth Poster Borderless Foil Sauron, The Dark Lord - PSA GEM MT 10"), Matched, 518155, "Foil", ""},
 		// "Poster" is not the plain card's word: it names the borderless poster,
-		// its serial-numbered twin never implied (magic-4).
+		// its serial-numbered twin never implied.
 		{titled("2023 Magic: The Gathering Tales Of Middle-Earth Poster Foil Sauron, The Dark Lord - PSA GEM MT 10"), Matched, 518155, "Foil", ""},
 		{titled("2023 Magic: The Gathering Tales Of Middle-Earth Foil Sauron, The Dark Lord - PSA GEM MT 10"), Ambiguous, 0, "", ReasonSeveralCards},
 	})
@@ -80,7 +78,7 @@ func TestMagicReadsSetCodesTreatmentsAndFinishWordsInTheirPlace(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
 		{titled("2022 Magic The Gathering 2X2 Textured Foil #574 Wrenn and Six - PSA GEM MT 10"), Matched, 276310, "Foil", ""},
 		{titled("2024 Magic The Gathering MTG Foundations Japan Showcase Foil Doubling Season #428 BGS 9.5"), Matched, 590857, "Foil", ""},
-		// The fracture foil #438 is a Japan showcase too (magic-4).
+		// The fracture foil #438 is a Japan showcase too.
 		{titled("2024 Magic The Gathering MTG Foundations Japan Showcase Foil Doubling Season BGS 9.5"), Ambiguous, 0, "", ReasonSeveralCards},
 		{titled("2024 Magic The Gathering MTG Foundations Showcase Doubling Season BGS 9.5 GEM"), Ambiguous, 0, "", ReasonSeveralCards},
 		{titled("2019 Magic The Gathering Ultimate Masters Foil Snapcaster Mage PSA 10"), Matched, 179455, "Foil", ""},
@@ -107,6 +105,26 @@ func TestMagicReadsTheMinorWordings(t *testing.T) {
 		{titled("2023 MTG Commander Masters Foil Borderless Arcane Signet #653/1067 CGC 10"), Matched, 503407, "Foil", ""},
 		{Row{Title: "2023 MTG Commander Masters Foil Borderless Arcane Signet CGC 10", Number: "653/1067"}, Matched, 503407, "Foil", ""},
 		{Row{Title: "2025 Magic The Gathering MTG Commander Final Fantasy Cloud's Limit Break CGC 9 MINT", Number: "0014"}, Ambiguous, 0, "", ReasonPrinting},
+	})
+}
+
+// A number over a total the catalog does not record for the named set (its
+// base set size or card count) is a serial: a serialized twin may be
+// numbered within the run (Multiverse Legends /500). Commander Legends
+// records 511 and 718, so its printed /361 is read as a serial too.
+func TestMagicReadsANumberOverATotalAsASerial(t *testing.T) {
+	checkMagic(t, magic(t), []magicCase{
+		{titled("2023 Magic The Gathering Multiverse Legends Sheoldred Whispering One #146/500 PSA 10"), Ambiguous,
+			491982, "", ReasonVariant},
+		{titled("2023 Magic The Gathering Multiverse Legends Sheoldred Whispering One #146/281 PSA 10"), Ambiguous,
+			491982, "", ReasonVariant},
+		{titled("2023 Magic The Gathering Multiverse Legends Baral, Chief of Compliance #138/500 PSA 10"), Ambiguous,
+			491974, "", ReasonVariant},
+		{titled("2023 Magic The Gathering Multiverse Legends Kaheera, the Orphanguard #177/500 PSA 10"), Ambiguous,
+			492013, "", ReasonVariant},
+		{titled("2023 Magic The Gathering LTC Cabal Coffers #390/500 PSA 10"), Ambiguous, 518198, "", ReasonVariant},
+		{titled("2020 Magic The Gathering Commander Legends Jeweled Lotus 319/361 PSA 10"), Ambiguous, 0, "",
+			ReasonVariant},
 	})
 }
 
@@ -144,8 +162,6 @@ func TestMagicNamesOnlyAProductOfItsOwnLanguage(t *testing.T) {
 	}
 }
 
-// The rules the second review settled (magic-3).
-
 // A title that names no treatment and no number chooses only a base set's
 // one printing that every other printing of the name differs from by a
 // word: never in The List or Secret Lair, never among art variants.
@@ -167,7 +183,7 @@ func TestMagicSilenceChoosesOnlyAPrintingAWordSetsApart(t *testing.T) {
 		{titled("2016 Magic The Gathering Conspiracy: Take the Crown Foil Kaya, Ghost Assassin PSA 10"), Matched, 121934, "Foil", ""},
 		{titled("2018 Magic The Gathering Battlebond Foil Will Kenrith PSA 10"), Matched, 168438, "Foil", ""},
 		// A base printing beside another sold foil is no choice either: the
-		// houses leave "Borderless" and "Extended Art" out (magic-4).
+		// houses leave "Borderless" and "Extended Art" out.
 		{titled("2021 Magic The Gathering Modern Horizons 2 Foil Cabal Coffers PSA 9"), Ambiguous, 0, "", ReasonSeveralCards},
 		{titled("2020 Magic The Gathering Commander Legends Foil Jeweled Lotus PSA 10"), Ambiguous, 0, "", ReasonSeveralCards},
 	})
@@ -183,10 +199,9 @@ func TestMagicReadsAStarredNumber(t *testing.T) {
 	})
 }
 
-// A tag the title names that no other printing of the name in the set
-// carries names the product, with its other tags; serialized and etched
-// must still be said, and a serial-numbered product so named is left
-// ambiguous for its serial. The set's only printing of a name is named by it.
+// A tag the title names that no other printing of the name in the set carries names the product, with its other
+// tags; serialized and etched must still be said, and a serial-numbered product so named is left ambiguous for its
+// serial. The set's only printing of a name is named by it.
 func TestMagicReadsATagOnlyOnePrintingCarries(t *testing.T) {
 	m := magic(t)
 	checkMagic(t, m, []magicCase{
@@ -204,10 +219,9 @@ func TestMagicReadsATagOnlyOnePrintingCarries(t *testing.T) {
 	}
 }
 
-// Silence chooses nothing in a set of drops (Secret Lair), outside a base
-// set (Midnight Hunt's #380-383 lands), beside a printing that differs by a
-// tag the houses have no word for (Dominaria United's promo-pack Cut Down),
-// or beside one the catalog marks an alternative printing (Unfinity).
+// Silence chooses nothing in a set of drops (Secret Lair), outside a base set (Midnight Hunt's #380-383 lands),
+// beside a printing that differs by a tag the houses have no word for (Dominaria United's promo-pack Cut Down), or
+// beside one the catalog marks an alternative printing (Unfinity).
 func TestMagicSilenceKeepsItsLimits(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
 		{titled("2019 Magic The Gathering Secret Lair Drop Bitterblossom PSA 10"), Ambiguous, 0, "", ReasonSeveralCards},
@@ -219,8 +233,6 @@ func TestMagicSilenceKeepsItsLimits(t *testing.T) {
 		{titled("2022 Magic The Gathering Warhammer 40,000 Commander Imotekh the Stormlord PSA 10"), Ambiguous, 0, "", ReasonSeveralCards},
 	})
 }
-
-// The rules the third review settled (magic-4).
 
 // A title silent on the treatment names no printing where another of the
 // name in the set is sold in its printing: the house left "Borderless" out of
@@ -235,9 +247,8 @@ func TestMagicSilenceNamesNoPrintingBesideAnother(t *testing.T) {
 	})
 }
 
-// A treatment word two printings carry names neither where they differ only
-// by a tag the houses leave out: FIC's surge foil Terra is #212 borderless
-// and #223 not (fanatics WEEKLY6201510, stated #0212). Where one printing
+// A treatment word two printings carry names neither where they differ only by a tag the houses leave out: FIC's
+// surge foil Terra is #212 borderless and #223 not (fanatics WEEKLY6201510, stated #0212). Where one printing
 // carries the word, it names it.
 func TestMagicTreatmentWordNamesNoPrintingBesideAnUnsaidTag(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
@@ -261,10 +272,9 @@ func TestMagicSilenceLeavesAsideACopyATitleMustName(t *testing.T) {
 	})
 }
 
-// A word only one of the printings left standing fits names it: of LTR's
-// borderless One Rings only the bundle #451 is a promo, only the poster #748
-// a poster (its serial-numbered twin never implied), and "Borderless" alone
-// names neither.
+// A word only one of the printings left standing fits names it: of LTR's borderless One Rings only the bundle #451
+// is a promo, only the poster #748 a poster (its serial-numbered twin never implied), and "Borderless" alone names
+// neither.
 func TestMagicNamesThePrintingEveryWordFits(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
 		{titled("2023 Magic The Gathering MTG Promo Tales Of Middle-Earth Borderless Foil The One Ring CGC 10"), Matched, 488270, "Foil", ""},

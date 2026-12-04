@@ -1208,7 +1208,8 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 // suffix narrows through the suffix map. No signal keeps every candidate.
 // Only the variation speaks: set names carry rarity words themselves
 // ("McDonald's Promo").
-func tierByRarity(b *matcher.Backend, inCard *matcher.InputCard, candidates []matcher.Card, number string) []matcher.Card {
+func tierByRarity(b *matcher.Backend, inCard *matcher.InputCard, candidates []matcher.Card,
+	number string) []matcher.Card {
 	words := strings.Fields(strings.ToLower(inCard.Variation))
 
 	described := map[string]bool{}
@@ -1449,7 +1450,8 @@ func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number 
 	// Magician (Arkana)" is the Arkana artwork among five arts of
 	// RA04-EN106, and "Blue" is the blue ink of DLCS-EN006 rather than the
 	// alternate art in the same ink.
-	if named := qualifierNamed(strings.Fields(strings.ToLower(inCard.Variation)), candidates); len(named) > 0 {
+	named := qualifierNamed(strings.Fields(strings.ToLower(inCard.Variation)), candidates)
+	if len(named) > 0 {
 		return named
 	}
 	// A printing is plain when it carries no label and the catalog sells it

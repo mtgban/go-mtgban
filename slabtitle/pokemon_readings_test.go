@@ -2,9 +2,8 @@ package slabtitle
 
 import "testing"
 
-// The titles below are the review of pokemon-4's probes: constructed in the
-// houses' wording, each one a wrong match or a lost match of the first
-// pokemon-4 rules.
+// The titles below are constructed in the houses' wording, each a wrong
+// match or a lost match the box and promo rules must not make.
 
 // notMatchedAs is a title, the product it must not match, and the one it
 // may match instead (0 where only a refusal is right).
@@ -40,7 +39,7 @@ func TestPokemonPairsACopyOnlyByAnEqualTotalAndAYearNearTheTitle(t *testing.T) {
 		{row("2006 Pokemon EX Crystal Guardians Cosmos Holo Bulbasaur #46 PSA 9 MINT"), 517271, 0},
 		{row("2026 Pokemon Mega Evolution 30th Celebration Pokemon Center Exclusive Pikachu #27 PSA 10 GEM MINT"), 500264, 0},
 	})
-	// The pokemon-3 matches come back.
+	// The promo set's own cosmos copies match.
 	expectMatches(t, pokemon(t), []matchedAs{
 		{"2023 Pokemon Scarlet & Violet Promo Cosmos Holo Pikachu #27 PSA 10 GEM MINT", 500263, "Holofoil"},
 		{"2026 Pokemon Mega Promo Cosmos Holo Sobble #54 CGC 10 PRISTINE", 699878, "Holofoil"},
@@ -81,7 +80,7 @@ func TestPokemonLeavesAnExOfItsEraUndecidedWithoutAFinish(t *testing.T) {
 	})
 }
 
-func TestPokemonTriesTheNewReadingsOnlyWhereTheOldFindsNoMatch(t *testing.T) {
+func TestPokemonTriesTheWidenedReadingOnlyWhereThePlainFindsNoMatch(t *testing.T) {
 	// The label's opening word, the slash and a name read outside its set's
 	// name are readings tried after the plain one, never in its place.
 	p := pokemon(t)
@@ -136,13 +135,67 @@ func TestPokemonReadsEitherHalfOfATrainerKit(t *testing.T) {
 }
 
 func TestPokemonReadsANumberWithALetteredTotalWithoutItsHash(t *testing.T) {
-	// The stated RC7 is the title's "RC7/RC25" written without "#": the two
-	// numbers agree (the total is read off as "#RC7/RC25" reads it), so no
-	// number_mismatch. The number left in the body is no word the card
-	// explains, as for any number written without "#".
+	// The stated RC7 is the title's "RC7/RC25" written without "#": the two numbers agree (the total is read off as
+	// "#RC7/RC25" reads it), so no number_mismatch. The number left in the body is no word the card explains, as
+	// for any number written without "#".
 	got := pokemon(t).Match(altRow(altCase{title: "2013 Pokemon Black and White Legendary Treasures Radiant Collection Pikachu RC7/RC25 PSA 10",
 		number: "RC7", year: 2013, grader: "PSA", grade: 10}))
 	if got.Reason == ReasonNumberMismatch {
 		t.Errorf("got %s %s %v, want the numbers to agree", got.Status, got.Reason, got.Candidates)
 	}
+}
+
+func TestPokemonExcusesAnExpansionOnlyBesideItsBox(t *testing.T) {
+	// A set's name in a promo's title says where the promo came from only beside a box sold for that expansion
+	// ("Paldean Fates Elite Trainer Box"), and only for an expansion of the promo's era: a McDonald's, deck, league
+	// or exclusives set names a copy sold apart.
+	p := pokemon(t)
+	for _, title := range []string{
+		"2023 Pokemon Scarlet & Violet McDonald's Collection 2023 Promo Sprigatito #1 PSA 10",
+		"2023 Pokemon Scarlet & Violet McDonald's Collection 2022 Promo Sprigatito #1 PSA 10",
+		"2023 Pokemon Scarlet & Violet McDonald's Collection 2024 Promo Fuecoco #2 PSA 10",
+		"2023 Pokemon Scarlet & Violet 2023 World Championship Decks Promo Pikachu #027 PSA 10",
+		"2023 Pokemon Scarlet & Violet Battle Academy 2024 Promo Pikachu #027 PSA 10",
+		"2024 Pokemon Scarlet & Violet Deck Exclusives Promo Pikachu #027 PSA 10",
+		"2023 Pokemon Scarlet & Violet Trick or Trade Booster Bundle Promo Pikachu #027 PSA 10",
+		"2023 Pokemon Scarlet & Violet Southeast Asia Exclusives Promo Pikachu #027 PSA 10",
+		"2024 Pokemon Scarlet & Violet League and Championship Cards Promo Iron Treads ex #073 PSA 10",
+		"2023 Pokemon Scarlet & Violet Paldea Evolved Promo Lucario ex #017 PSA 10",
+	} {
+		got := p.Match(row(title))
+		if got.Status == Matched {
+			t.Errorf("%q: matched %d %q, want no match", title, got.ProductID, got.Printing)
+		}
+	}
+}
+
+func TestPokemonRejectsTwoCardNumbersWhateverSeparatesThem(t *testing.T) {
+	p := pokemon(t)
+	for _, title := range []string{
+		"2022 Pokemon Sword & Shield Ultra Premium Collection Charizard V #SWSH260 Charizard VMAX #SWSH261 PSA 10",
+		"2022 Pokemon Sword & Shield Black Star Promo Charizard VMAX #SWSH261 / Charizard VSTAR #SWSH262 PSA 10",
+		"2022 Pokemon Sword & Shield Black Star Promo Charizard VMAX #SWSH261 - Charizard VSTAR #SWSH262 PSA 10",
+	} {
+		got := p.Match(row(title))
+		if got.Status != Rejected || got.Reason != ReasonNonSetProduct {
+			t.Errorf("%q: got %s %s %d, want rejected non_set_product", title, got.Status, got.Reason, got.ProductID)
+		}
+	}
+	// A "Pop N" count is no card number, and a deck's number before a
+	// card's stays what it was.
+	got := p.Match(row("2000 Pokemon Team Rocket 1st Edition Holo Dark Charizard #4, Pop 1 #3 PSA 10"))
+	if got.Reason == ReasonNonSetProduct {
+		t.Errorf("Pop count: got %s %s, want no lot", got.Status, got.Reason)
+	}
+	got = p.Match(row("2020 Pokemon Sun & Moon Battle Academy Deck #30 Pikachu #19 CGC 10 GEM MINT"))
+	if got.Status != Ambiguous || got.Reason != ReasonSeveralCards {
+		t.Errorf("deck number: got %s %s, want ambiguous several_cards", got.Status, got.Reason)
+	}
+}
+
+func TestPokemonReadsAReprintWhoseNameHoldsItsOriginalsSet(t *testing.T) {
+	// "Here Comes Team Rocket!" holds the name of the set it reprints.
+	expectMatches(t, pokemon(t), []matchedAs{
+		{"2021 Pokemon Celebrations Classic Collection Here Comes Team Rocket! #15 PSA 10", 250323, "Holofoil"},
+	})
 }

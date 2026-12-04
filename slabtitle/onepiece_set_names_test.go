@@ -5,10 +5,8 @@ import (
 	"testing"
 )
 
-// A release event's set is named by the catalog's spelling and by the
-// houses', whichever of the two the catalog writes: "X Release Event Cards
-// (Y)" or the former "X: Y Cards", and "X Release Event Cards" or the
-// former "X Pre-Release Cards".
+// A release event's set is named by the catalog's spelling and by the houses', whichever of the two the catalog
+// writes: "X Release Event Cards (Y)" or "X: Y Cards", and "X Release Event Cards" or "X Pre-Release Cards".
 func TestOnePieceSetNamesReadBothSpellingsOfAReleaseEvent(t *testing.T) {
 	for _, tt := range []struct {
 		catalog string

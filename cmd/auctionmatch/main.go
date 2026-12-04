@@ -23,14 +23,14 @@
 // them against that game's version.
 //
 // match reads the rows that need a verdict: those with none, with one from
-// a lower matcher version (never one from a higher version, which stands),
-// with one older than the row's last change, and with one made against an
-// older datastore than the one given, whose date is its own meta.date: when
-// that date moves, every verdict of the game is matched again. Of sales it
-// reads only those not removed, of lots only those still live. -kind picks
-// sales, lots or both (the default: sales first, then lots); -all reads every
-// row of the kinds picked; -dry-run matches and prints the counts without
-// saving or deleting.
+// another family of matcher versions or a lower version of the game's own
+// (never one from a higher version, which stands), with one older than the
+// row's last change, and with one made against an older datastore than the
+// one given, whose date is its own meta.date: when that date moves, every
+// verdict of the game is matched again. Of sales it reads only those not
+// removed, of lots only those still live. -kind picks sales, lots or both
+// (the default: sales first, then lots); -all reads every row of the kinds
+// picked; -dry-run matches and prints the counts without saving or deleting.
 // An interrupt or SIGTERM stops a pass between batches: a batch already
 // matched is saved whole, a removal already begun finishes, and the command
 // exits 1 saying how far it got. report prints the counts of the kinds
@@ -43,10 +43,10 @@
 // The database role needs SELECT on auctionsalemodel and auctionlotmodel,
 // and SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel.
 //
-// The newspaper's phase 5a jobs must have run on the database first: its
-// sales job adds auctionsalemodel.card_number, which the sale pass reads,
-// and its lots job creates auctionlotmodel, which the lot pass and the
-// default -kind both read. -kind sale needs only the first.
+// The newspaper's auction sales and lots jobs must have run on the database
+// first: its sales job adds auctionsalemodel.card_number, which the sale
+// pass reads, and its lots job creates auctionlotmodel, which the lot pass
+// and the default -kind both read. -kind sale needs only the first.
 package main
 
 import (
@@ -102,8 +102,9 @@ type deps struct {
 	open   func(dsn string) (*sql.DB, error)
 	// load builds the game's matcher from its datastore and answers the
 	// date of that datastore.
-	load   func(game, path string) (slabtitle.Matcher, time.Time, error)
-	match  func(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time, opts auctionmatch.Options) (auctionmatch.Result, error)
+	load  func(game, path string) (slabtitle.Matcher, time.Time, error)
+	match func(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time,
+		opts auctionmatch.Options) (auctionmatch.Result, error)
 	report func(ctx context.Context, db *sql.DB, game string, kinds []string) ([]reportLine, []titleCount, error)
 	out    io.Writer
 }
@@ -111,7 +112,8 @@ type deps struct {
 func main() {
 	ctx, stop := notifyContext(context.Background(), signal.NotifyContext)
 	code := run(ctx, os.Args[1:], &deps{
-		getenv: os.Getenv, open: openDB, load: loadMatcher, match: auctionmatch.Run, report: queryReport, out: os.Stdout,
+		getenv: os.Getenv, open: openDB, load: loadMatcher,
+		match: auctionmatch.Run, report: queryReport, out: os.Stdout,
 	})
 	stop()
 	os.Exit(code)
@@ -165,15 +167,18 @@ func openDB(dsn string) (*sql.DB, error) {
 // (main cancels it on an interrupt or SIGTERM).
 func run(ctx context.Context, args []string, d *deps) int {
 	if len(args) == 0 {
-		fmt.Fprintln(d.out, "usage: auctionmatch match|report -game GAME [-datastore PATH] [-kind sale|lot|both] [-all] [-dry-run] [-batch N]")
+		fmt.Fprintln(d.out, "usage: auctionmatch match|report -game GAME [-datastore PATH]"+
+			" [-kind sale|lot|both] [-all] [-dry-run] [-batch N]")
 		return 1
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(d.out)
 	game := flags.String("game", "", fmt.Sprintf("game to match: one of %v", gamesWithMatcher()))
-	path := flags.String("datastore", "", "the game's datastore: a file, a b2:// object or an http(s):// URL, .xz or not (match only)")
+	path := flags.String("datastore", "",
+		"the game's datastore: a file, a b2:// object or an http(s):// URL, .xz or not (match only)")
 	kind := flags.String("kind", kindBoth, "rows to match or report: sale, lot or both; match reads sales first")
-	all := flags.Bool("all", false, "match every row of the kinds picked again, not only those without a current verdict")
+	all := flags.Bool("all", false,
+		"match every row of the kinds picked again, not only those without a current verdict")
 	dryRun := flags.Bool("dry-run", false, "match and print the counts without saving verdicts or deleting stale ones")
 	batch := flags.Int("batch", auctionmatch.DefaultBatch, "rows matched and saved at a time")
 	if args[0] != cmdMatch && args[0] != cmdReport {
@@ -210,7 +215,8 @@ func run(ctx context.Context, args []string, d *deps) int {
 			fmt.Fprintln(d.out, "match needs -datastore and a -batch of at least 1")
 			return 1
 		}
-		err = match(ctx, d, dsn, matcher.Game(*game), *path, auctionmatch.Options{Kinds: kinds, All: *all, DryRun: *dryRun, Batch: *batch})
+		err = match(ctx, d, dsn, matcher.Game(*game), *path,
+			auctionmatch.Options{Kinds: kinds, All: *all, DryRun: *dryRun, Batch: *batch})
 	}
 	if err != nil {
 		fmt.Fprintf(d.out, "[AUCTIONMATCH] %v\n", err)
@@ -222,7 +228,8 @@ func run(ctx context.Context, args []string, d *deps) int {
 func gamesWithMatcher() []string {
 	var out []string
 	for _, game := range slabtitle.Games() {
-		if _, known := auctionmatch.StoredName(game); known {
+		_, known := auctionmatch.StoredName(game)
+		if known {
 			out = append(out, string(game))
 		}
 	}
@@ -265,12 +272,14 @@ func report(ctx context.Context, d *deps, dsn, stored string, kinds []string) er
 		return err
 	}
 	if len(lines) == 0 {
-		fmt.Fprintf(d.out, "[AUCTIONMATCH] nothing stored for %s: no sales and no live lots of the kinds asked for\n", stored)
+		fmt.Fprintf(d.out,
+			"[AUCTIONMATCH] nothing stored for %s: no sales and no live lots of the kinds asked for\n", stored)
 		return nil
 	}
 	fmt.Fprintf(d.out, "[AUCTIONMATCH] %s rows by kind, source and outcome (lots: the live ones)\n", stored)
 	for _, line := range lines {
-		fmt.Fprintf(d.out, "  %-4s %-10s %-16s %-16s %d\n", line.kind, line.source, line.status, line.reason, line.count)
+		fmt.Fprintf(d.out, "  %-4s %-10s %-16s %-16s %d\n", line.kind, line.source, line.status,
+			line.reason, line.count)
 	}
 	fmt.Fprintln(d.out, "[AUCTIONMATCH] titles that most often end without a card")
 	for _, title := range titles {

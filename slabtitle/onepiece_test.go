@@ -59,13 +59,12 @@ func TestOnePieceMatchesAProductAndItsPrinting(t *testing.T) {
 // "Alternate Art", and its manga copies "Manga": the set the title names
 // says which the catalog means. "Alternate Art" names no copy beside a
 // manga copy that is an alternate art too: the houses write it on manga
-// copies (Fanatics' "SR Alt Art" Ace #OP02-013 at $990 and $1,170 BGS 9.5,
-// onepiece-6).
+// copies (Fanatics' "SR Alt Art" Ace #OP02-013 at $990 and $1,170 BGS 9.5).
 func TestOnePieceReadsTheHousesVariantWords(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2022 One Piece Romance Dawn Alternate Art Shanks #OP01-120 PSA 10", Ambiguous, 0, "", ReasonVariant},
 		{"2022 One Piece Romance Dawn Manga Alternate Art Shanks #OP01-120 PSA 10", Matched, 454666, "Foil", ""},
-		// A title naming no variant is no copy in particular (onepiece-4).
+		// A title naming no variant is no copy in particular.
 		{"2022 One Piece Romance Dawn SCR #OP01120 Shanks - BGS PRISTINE/Black Label 10", Ambiguous, 0, "", ReasonVariant},
 		{"2023 One Piece Awakening of the New Era Manga Alternate Art Monkey D. Luffy #OP05119 PSA 10", Matched, 527026, "Foil", ""},
 		{"2023 One Piece Awakening Of The New Era Alternate Art #OP05-119 Monkey D. Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonVariant},
@@ -127,7 +126,7 @@ func TestOnePieceNamesAPromoByItsLabel(t *testing.T) {
 // an expansion's name is no word of a promo's.
 func TestOnePieceTellsAPromoFromItsWinnersCopy(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
-		// A title silent on "Winner" is either copy (onepiece-4).
+		// A title silent on "Winner" is either copy.
 		{"2023 One Piece Promo Pre Release Smoker #P-025 PSA 10", Ambiguous, 0, "", ReasonVariant},
 		{"2023 One Piece Promo Pre Release Winner Smoker #P-025 PSA 10", Matched, 482216, "Foil", ""},
 		{"2023 One Piece Paramount War Promo Pre Release Winner Smoker #P-025 BGS 10", Ambiguous, 0, "", ReasonUnexplained},
@@ -157,7 +156,7 @@ func TestOnePieceDoesNotFileAPrintingTCGplayerDoesNotSell(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2022 One Piece OP01 English Alternate Art Pre-Errata #OP01-003 Monkey.D.Luffy - PSA GEM MT 10", Unmatched, 0, "", ReasonNoCard},
 		// Silent on the pre-errata, the parallel is either printing, and the
-		// pre-errata one has no product: refused (onepiece-4).
+		// pre-errata one has no product: refused.
 		{"2022 One Piece OP01 Alternate Art #OP01-003 Monkey.D.Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonVariant},
 	})
 }
@@ -263,7 +262,8 @@ func TestOnePieceYearsOfASpan(t *testing.T) {
 		{0, "One Piece #1", yearSpan{}},
 		{2026, "2025 One Piece", yearSpan{2026, 2026}},
 	} {
-		if got := yearsOf(tt.stated, tt.title); got != tt.want {
+		got := yearsOf(tt.stated, tt.title)
+		if got != tt.want {
 			t.Errorf("yearsOf(%d, %q) = %v, want %v", tt.stated, tt.title, got, tt.want)
 		}
 	}

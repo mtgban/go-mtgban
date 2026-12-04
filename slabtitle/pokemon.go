@@ -85,10 +85,9 @@ type pokemonWords struct {
 	// "winner"): known, so on their own they leave no card undecided
 	// (namedVariant), and never named.
 	UnwordedVariants []string `json:"unworded_variants"`
-	// VariantHints maps a variant promo type to words that hint at it
-	// without naming it ("center" of a Pokemon Center copy, "cosmos" of a
-	// cosmos holo): a title with a hint and not the variant's full words has
-	// not said which copy it is.
+	// VariantHints maps a variant promo type to words hinting at it ("center",
+	// "cosmos"): a title with a hint and not the variant's words has not said
+	// which copy it is.
 	VariantHints map[string][]string `json:"variant_hints"`
 	// Patterns are the variant promo types that are a pattern on the card
 	// (Poke Ball, Master Ball): the houses call those reverse holos and the
@@ -120,67 +119,39 @@ type pokemonWords struct {
 		// Run is the print run written after the slash.
 		Run string `json:"run"`
 	} `json:"print_runs"`
-	// EraPromoSets maps the promo sets whose numbers carry no letters to the
-	// era phrases that name them ("scarlet and violet" for Scarlet &
-	// Violet's): a title with the era and a promo word or a promo box names
-	// its promo set by the card's number and name (promoSetOf).
+	// EraPromoSets maps the promo sets numbered without letters to their era
+	// phrases ("scarlet and violet"): the era and a promo word or box name the
+	// set by the card's number and name (promoSetOf).
 	EraPromoSets map[string][]string `json:"era_promo_sets"`
-	// EraPromoExpansionCodes maps a promo set in EraPromoSets to the letters
-	// of the set codes the catalog opens its era's expansions' names with
-	// ("SV" of "SV10: Destined Rivals"). Such a set is an ordinary expansion
-	// of the era unless it is a promo set or holds a reprint (a Classic
-	// Collection); a catch-all, deck, league, McDonald's or exclusives set
-	// carries no such code. Only an expansion's name, beside a promo box,
-	// is excused in a promo's title (unboxedWords).
+	// EraPromoExpansionCodes maps a promo set to the code letters its era's
+	// expansions' names open with ("SV" of "SV10: Destined Rivals"); only such
+	// an expansion's name, beside a box, is excused in a promo (unboxedWords).
 	EraPromoExpansionCodes map[string][]string `json:"era_promo_expansion_codes"`
-	// PromoBoxes are the boxes a promo is sold in ("elite trainer box",
-	// "ultra premium collection"). A title naming one calls the card a promo
-	// of its era's promo set (eraPromos). In a title that carries what a
-	// single graded card does, a collector number and a grader, the reject
-	// phrases are read with the boxes taken out: the box is where the card
-	// came from, and the Black Bolt Tech Sticker Collection holds a promo,
-	// not a sticker. A box explains no word of a set card's title, where it
-	// may mean a copy sold apart.
+	// PromoBoxes are the boxes a promo is sold in ("elite trainer box"): one
+	// calls the card its era's promo (eraPromos) and hides a reject phrase in a
+	// single card's title, but explains no word of a set card's.
 	PromoBoxes []string `json:"promo_boxes"`
-	// PromoPackaging are the words a house writes for what a promo was
-	// packed in ("tin", "3 pack blister", "battle deck", "ultra premium"),
-	// and PromoBoxNames the names such a package is sold under ("battle
-	// heart", "red and blue", "first partner illustration"). They explain a
-	// word only in a promo card's title, never a set card's. A packaging word
-	// is explained anywhere in the title of a card of any promo set, so none
-	// may be a word that tells a copy sold apart from the promo (a Battle
-	// Academy deck's, a General Mills box's, a Prize Pack Series', a World
-	// Championship Deck's): TestPokemonPromoWordsNameNoCopySoldApart checks
-	// them against every promo card the catalog sells a copy of. A box's name is explained only
-	// right before its packaging (packagingOut). Unlike PromoBoxes they
-	// neither hide a reject phrase nor choose a promo set.
+	// PromoPackaging ("tin", "battle deck") and PromoBoxNames ("battle heart")
+	// explain words only in a promo's title, a name only before its packaging;
+	// none may name a copy sold apart (TestPokemonPromoWordsNameNoCopySoldApart).
 	PromoPackaging []string `json:"promo_packaging"`
 	PromoBoxNames  []string `json:"promo_box_names"`
-	// PromoSetWordings maps a promo set, named as a title spells the
-	// catalog's name, to the words the houses describe its cards by, how they
-	// were handed out ("mewtwo strikes back" of a Wizards movie promo, "van
-	// gogh" of the Van Gogh Museum's Pikachu). They explain a word only in
-	// the title of a card of that set. A key that names no promo set of the
-	// catalog is an error (checkSetWordings).
+	// PromoSetWordings maps a promo set to the words the houses describe its
+	// cards by ("mewtwo strikes back", "van gogh"), explaining them only there;
+	// a key naming no promo set is an error (checkSetWordings).
 	PromoSetWordings map[string][]string `json:"promo_set_wordings"`
-	// PromoDescriptions are words that describe how any promo is printed
-	// or named ("cosmos holo", the "game" of PSA's "Pokemon Game"): they
-	// explain a word only in a promo card's title, and not where another
-	// product under the card's number and name is a copy the phrase names
-	// (copyWords).
+	// PromoDescriptions describe how any promo is printed or named ("cosmos
+	// holo", PSA's "Pokemon Game"), explaining words only in a promo's title
+	// and not where they name a copy (copyWords).
 	PromoDescriptions []string `json:"promo_descriptions"`
-	// NameSuffixes are the kinds of card that end a card's name ("ex", "gx",
-	// "vmax"). Right after the name of the card a title is read for, such a
-	// word is no box's name: "Tapu Koko GX Box" may name the card Tapu Koko
-	// GX, not the Tapu Koko of a GX box.
+	// NameSuffixes are the kinds of card that end a name ("ex", "gx"): right
+	// after the card's name one is no box's name ("Tapu Koko GX Box").
 	NameSuffixes []string `json:"name_suffixes"`
 	// GraderWordsInNames are words of a card's kind that hold a grader's
 	// name: the "Tag" of "Tag Team" is no TAG slab.
 	GraderWordsInNames []string `json:"grader_words_in_names"`
-	// KitHalfDeck is how a title names one half of a trainer kit ("XY
-	// Trainer Kit Half Deck Suicune"), and KitName the words a kit's set
-	// name holds before its two halves' names ("XY Trainer Kit: Pikachu
-	// Libre & Suicune").
+	// KitHalfDeck is how a title names half a trainer kit ("Half Deck
+	// Suicune"), and KitName the words before the halves' names in a kit's set.
 	KitHalfDeck string `json:"kit_half_deck"`
 	KitName     string `json:"kit_name"`
 	// ExEra is the span of set years whose ex cards the catalog may sell
@@ -269,10 +240,8 @@ type Pokemon struct {
 	// (packagingOut).
 	packaging []string
 	boxNames  []string
-	// expansionNames are the names, as a title spells them, of the sets
-	// that are an expansion: no promo set, a base run the catalog knows
-	// (BaseSetSize) and no reprint. A World Championship Deck, a Prize Pack
-	// or a McDonald's Collection is none. Longest first.
+	// expansionNames are the names of the sets that are an expansion (no promo
+	// set or reprint, a known base run; no Prize Pack), longest first.
 	expansionNames []string
 	// descriptions is PromoDescriptions spelled by words, longest first.
 	descriptions []string
@@ -280,15 +249,11 @@ type Pokemon struct {
 	nameSuffixes []string
 	// setWordings is PromoSetWordings spelled by words, longest first.
 	setWordings map[string][]string
-	// numbered are the set and card names, aliases and listed phrases that
-	// hold a digit ("scarlet and violet 151", "base set 2", "porygon2"),
-	// spelled by words, longest first: a title spelling one in full has not
-	// written a collector number there.
+	// numbered are the names and phrases holding a digit ("base set 2",
+	// "porygon2"), longest first: spelled in full, none is a collector number.
 	numbered []string
-	// promoPrefixes are the letters promo cards' numbers open with ("swsh",
-	// "xy"), from the catalog, sorted; prefixOwner is the promo set that
-	// numbers most of its cards with each ("sm" is SM Promos', though First
-	// Partner Pack numbers a Rowlet SM01 too).
+	// promoPrefixes are the letters promo numbers open with ("swsh"), sorted;
+	// prefixOwner the promo set numbering most of its cards with each.
 	promoPrefixes []string
 	prefixOwner   map[string]string
 	// lastPrintYear is the latest year a word in a title can be a print
@@ -452,8 +417,9 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		addNumbered(words(set.Name), setName)
 		p.addKit(setName, kitName, halfDeck)
 		expansionCode := ""
-		if code := reSetCodeLetters.FindStringSubmatch(set.Name); code != nil && set.Type != setTypePromo {
-			expansionCode = code[1]
+		letters := reSetCodeLetters.FindStringSubmatch(set.Name)
+		if letters != nil && set.Type != setTypePromo {
+			expansionCode = letters[1]
 		}
 		setYear := 0
 		if len(set.ReleaseDate) >= 4 {
@@ -581,11 +547,9 @@ func (p *Pokemon) isExpansion(set *matcher.Set) bool {
 	})
 }
 
-// addKit reads a trainer kit's set name, "<kit name words> <A> and <B>"
-// ("xy trainer kit pikachu libre and suicune"): each half deck is numbered
-// from 1, so a title names a card of the kit by its half ("xy trainer kit
-// half deck suicune") and the card's name, while the kit's name spells
-// both halves' names.
+// addKit reads a trainer kit's set name, "<kit name words> <A> and <B>":
+// each half is numbered from 1, so a title names a card by its half ("half
+// deck suicune") and its name.
 func (p *Pokemon) addKit(setName, kitName, halfDeck string) {
 	if kitName == "" || halfDeck == "" {
 		return
@@ -601,7 +565,8 @@ func (p *Pokemon) addKit(setName, kitName, halfDeck string) {
 	}
 	// A kit numbered in its name ("ex trainer kit 1 latias and latios")
 	// keeps the number with the kit, not with the first half.
-	if number, rest, cut := strings.Cut(first, " "); cut && strings.Trim(number, "0123456789") == "" {
+	number, rest, cut := strings.Cut(first, " ")
+	if cut && strings.Trim(number, "0123456789") == "" {
 		head, first = head+" "+number, rest
 	}
 	p.kitHalves[setName] = []string{first, second}
@@ -653,15 +618,10 @@ func resolvePokemonAliases(file pokemonAliases) ([]alias, error) {
 }
 
 // Match finds the card and printing a row's title names. It reads the title
-// the plain way first and, whenever that verdict is not Matched (ambiguous,
-// rejected or unmatched alike), reads it again widened (readBody, named) and
-// answers that second verdict: a label's opening word, a slash between
-// names and a name read outside its own set's name are readings tried
-// after the plain one, never in its place, so a card the plain reading
-// matches is the verdict whatever the widened one would say, while a
-// plain ambiguous verdict may be rescued by the widened reading. A plain
-// verdict that found the card and left only its printing open stands unless
-// the widened reading matches.
+// plainly and, unless that matched, widened (a label's opening word, a slash
+// between names, a name outside its set's name: readBody, named), answering
+// the widened verdict, except that a plain verdict open only on its printing
+// stands unless the widened one matches.
 func (p *Pokemon) Match(row Row) Verdict {
 	verdict := run(pokemonPass{p, false}, row)
 	if verdict.Status == Matched {
@@ -807,11 +767,9 @@ func (p pokemonPass) resolveNumber(number string, _ bool, reading *titleReading)
 	return p.resolve(reading.slab, number, reading.body, body.seamed, body.year, p.widened)
 }
 
-// listsCards reports whether a title carries two or more different
-// collector numbers marked with "#", whatever stands between them ("#SWSH260
-// Charizard VMAX #SWSH261", "#261 / #262"): a lot of several cards. A
-// number with its total is one number ("#RC7/RC25"), and a number after a
-// word in NotCardNumbersAfter is no collector number.
+// listsCards reports whether a title marks two different numbers with "#"
+// ("#261 / #262"), a lot; "#RC7/RC25" is one number, and one after a word in
+// NotCardNumbersAfter none.
 func (p *Pokemon) listsCards(title string) bool {
 	numbers := map[string]bool{}
 	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
@@ -831,11 +789,9 @@ func (p *Pokemon) listsCards(title string) bool {
 	return len(numbers) > 1
 }
 
-// marksACopy reports whether a title, spelled by words, carries an oddity
-// phrase outside the name of a card its numbers (the title's and the
-// house's) name, where that name holds a word of the phrase: "Faded Town
-// #73" is the card, while "League Staff" in a title numbered for a Pikachu
-// marks a staff copy.
+// marksACopy reports whether an oddity phrase stands outside the name of a
+// card the numbers name ("Faded Town #73" is the card; "League Staff" on a
+// Pikachu marks a staff copy).
 func (p *Pokemon) marksACopy(whole, phrase string, numbers ...string) bool {
 	shares := func(name string) bool {
 		return slices.ContainsFunc(strings.Fields(phrase), func(word string) bool { return hasPhrase(name, word) })
@@ -853,23 +809,9 @@ func (p *Pokemon) marksACopy(whole, phrase string, numbers ...string) bool {
 	return hasPhrase(whole, phrase)
 }
 
-// readBody spells a title's body and the words after its grade (tail) the
-// way the gates read them: by words, its "#number" taken out, a trainer
-// kit's half deck read as the kit (addKit) and the aliases applied, in their
-// order; read widened, also a slash between names read as "&" and the set a
-// label's opening word names (LabelOpenings) written for it. An alias that
-// writes more than it reads is not applied to a body that already spells
-// what it writes: "Rocket" is Team Rocket, and "Team Rocket" is left as it
-// is; one that writes less ("Expedition Base Set" to "Expedition") always
-// is. The collector number is matched on its own: left in, the "2" of "#2"
-// would spell "Base Set 2" out of a Base Set card.
-//
-// It answers two spellings. The plain one, which the name, set and variant
-// gates read, runs the words on. The seamed one, which the finishes and the
-// leftover words are read from, holds a seam where the number was, between
-// body and tail and for a "+": a phrase reads across a seam, a finish
-// wording does not ("Holo #3 Reverse" and "Holo + Reverse" are no reverse
-// holo).
+// readBody spells body and tail without the "#number", a kit's half read as the
+// kit and aliases applied (widened, also "/" as "&" and LabelOpenings), plain for
+// the name gates and seamed for finishes, a seam stopping a finish ("Holo + Reverse").
 func (p *Pokemon) readBody(raw, tail string, widened bool) (plain, seamed string) {
 	var pieces []string
 	for _, number := range append(reNumber.Split(raw, -1), tail) {
@@ -890,7 +832,8 @@ func (p *Pokemon) readBody(raw, tail string, widened bool) (plain, seamed string
 // the set of a label's opening word, read widened, the kits and the aliases.
 func (p *Pokemon) respell(body string, widened bool) string {
 	opening, rest, _ := strings.Cut(body, " ")
-	if set, labelled := p.openings[opening]; labelled && widened {
+	set, labelled := p.openings[opening]
+	if labelled && widened {
 		body = strings.TrimSpace(set + " " + rest)
 	}
 	for _, halfDeck := range p.halfDeckNames {
@@ -901,10 +844,8 @@ func (p *Pokemon) respell(body string, widened bool) string {
 	return aliased(body, p.aliases)
 }
 
-// resolve finds the card and printing a collector number and a title's body
-// name, from the slab already read: the name, set, year, variant, printing
-// (the finishes the seamed body reads) and leftover-words gates, then the
-// site's own resolution.
+// resolve finds the card and printing a number and body name through the
+// name, set, year, variant, printing (from seamed) and leftover-words gates.
 func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int, widened bool) Verdict {
 	finishes := parseFinishes(seamed)
 	named := p.named(number, body, widened)
@@ -963,15 +904,13 @@ func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.card.product})
 	}
 
-	return settle(p.backend, verdict, chosen.card.product, chosen.finish.TCGplayer, chosen.card.card.FoilUUIDs[chosen.finish.Slug])
+	return settle(p.backend, verdict, chosen.card.product, chosen.finish.TCGplayer,
+		chosen.card.card.FoilUUIDs[chosen.finish.Slug])
 }
 
-// named answers the cards with the title's number whose name the title
-// spells, the longer name winning over a name inside it ("Dark Charizard"
-// over "Charizard"). Read widened, a name the card's own set spells is read
-// outside it: "XY Trainer Kit: Pikachu Libre & Suicune" numbers both a
-// Pikachu Libre and a Suicune 14, and its name names neither. The plain
-// reading keeps "Detective Pikachu #10", named only by its set's name.
+// named answers the cards of the number whose name the title spells, the
+// longer first ("Dark Charizard"); only widened is a name read inside its own
+// set's name (a kit's halves), so "Detective Pikachu #10" stays plain.
 func (p *Pokemon) named(number, body string, widened bool) []*pokemonCard {
 	var named []*pokemonCard
 	for _, candidate := range p.byNumber[numberKey(number)] {
@@ -1005,13 +944,9 @@ func goldStarOf(name string) (string, bool) {
 	return strings.TrimSuffix(name, starSuffix), true
 }
 
-// inNamedSet keeps the cards whose set the title spells out, word for word
-// and side by side, or names by its era alone (eraSets). A set named inside
-// another's name loses to it ("Base Set" to "Base Set 2"), a card a Classic
-// Collection reprints loses to the reprint ("Celebrations Classic
-// Collection Next Destinies Mewtwo EX" is the reprint), and a set that is
-// only the era's name loses to a set named beside it ("Diamond and Pearl"
-// to "Majestic Dawn").
+// inNamedSet keeps the cards whose set the title spells or names by era
+// (eraSets); a set inside another's name, a card a Classic Collection
+// reprints, and an era-named set beside another lose to the other.
 func (p *Pokemon) inNamedSet(named []*pokemonCard, body string) []*pokemonCard {
 	var spelled []*pokemonCard
 	for _, candidate := range named {
@@ -1035,11 +970,9 @@ func (p *Pokemon) inNamedSet(named []*pokemonCard, body string) []*pokemonCard {
 	return out
 }
 
-// namedWithoutPrefix answers the promo cards a title names whose number is
-// the title's with a promo set's letters before it: "#092" of a card the
-// catalog numbers SWSH092. A number that has letters of its own answers
-// none. These cards still need their set spelled out (inNamedSet), which is
-// what tells SWSH092 from SM92.
+// namedWithoutPrefix answers the promo cards numbered as the title's digits
+// with a promo set's letters ("#092" of SWSH092); their set must still be
+// spelled (inNamedSet).
 func (p *Pokemon) namedWithoutPrefix(number, body string, widened bool) []*pokemonCard {
 	key := numberKey(number)
 	if key == "" || reNumberPrefix.MatchString(key) {
@@ -1056,29 +989,9 @@ func (p *Pokemon) namedWithoutPrefix(number, body string, widened bool) []*pokem
 	return out
 }
 
-// promoSetOf keeps the promo cards whose set a title names by the card's
-// number and name alone, for a title that spells no set the cards are in:
-//   - a number with a promo prefix ("SM60", "BW73") names the promo set that
-//     owns the prefix (prefixOwner), whatever box the title names between
-//     ("Sun & Moon Charizard GX Premium Collection Black Star Promo #SM60"),
-//     where that set is the only promo set holding the card: SM01 Rowlet is
-//     SM Promos' and First Partner Pack's, DP16 Pikachu Diamond and Pearl
-//     Promos' and Countdown Calendar Promos', and a title that spells
-//     neither set leaves both (several cards). The title must call the card
-//     a promo (promoWords), unless every card under the number and name is
-//     the owner's ("HGSS02" Lugia);
-//   - a number with a letter after its digits ("55a"), under a promo word,
-//     names the one promo set holding it, as the letter is how the catalog
-//     keeps an alternate art promo apart from the set card it shares the
-//     digits with; two sets holding it are several cards;
-//   - a number without letters names the promo set of the era the title
-//     names (eraPromos), where it calls the card a promo or names the box
-//     it came in;
-//   - failing that, a number without letters under "Black Star" ("Black
-//     Star Promo #13") names one of the sets in BlackStarPromoSets
-//     (Wizards' and Nintendo's) begun by the title's year, where the title
-//     carries no era phrase but those the set allows ("EX" for Nintendo's).
-//     Several sets left are several cards, never a guess.
+// promoSetOf keeps the promo cards a title spelling no set names by number: a prefix's owner alone holding the card
+// (with a promo word unless every card is the owner's, "HGSS02"), a lettered number's one set, the era's set
+// (eraPromos), else BlackStarPromoSets begun by the year, with no era phrase they bar; several, no guess.
 func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body, seamed string, year int) []*pokemonCard {
 	called := slices.ContainsFunc(promoWords, func(phrase string) bool { return hasPhrase(body, phrase) })
 	key := numberKey(number)
@@ -1120,15 +1033,9 @@ func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body, seamed string, 
 	})
 }
 
-// eraPromos keeps the promo cards of a set in EraPromoSets whose era the
-// title names outside the card's name ("Mega" of "Mega Lucario ex" is the
-// card's), begun by the title's year where it has one: "Scarlet and Violet
-// Paldean Fates Elite Trainer Box Mimikyu #075" is the Scarlet & Violet
-// promo, as Paldean Fates holds no Mimikyu 75. Every other word of the
-// title must be one unboxedWords explains: "Prize Pack Series 3",
-// "Professor Program", "McDonald's Collection 2023" or a set's name with no
-// box beside it names a copy sold apart, and keeps the title from the plain
-// promo. It reads the seamed body.
+// eraPromos keeps the promos of an EraPromoSets set whose era the seamed body
+// names outside the card's name, begun by the title's year, where unboxedWords
+// leaves no word ("Paldean Fates Elite Trainer Box Mimikyu #075").
 func (p *Pokemon) eraPromos(promos []*pokemonCard, seamed string, year int) []*pokemonCard {
 	finishes := parseFinishes(seamed)
 	return slices.DeleteFunc(slices.Clone(promos), func(candidate *pokemonCard) bool {
@@ -1144,15 +1051,9 @@ func (p *Pokemon) eraPromos(promos []*pokemonCard, seamed string, year int) []*p
 	})
 }
 
-// unboxedWords answers the words of a promo's title, its name taken out,
-// that say nothing of where the promo came from: words that are not a
-// promo box (PromoBoxes), a word calling the card a promo, the wording of a
-// finish the title reads (finishes, withoutFinishes), an era or a harmless
-// description, nor the name of one of the era's expansions (given)
-// standing right before a box, promo words between allowed ("Paldean Fates
-// Elite Trainer Box", "Ascended Heroes Black Star Promo Premium Poster
-// Collection"): the expansion the box was sold for. An expansion's name
-// with no box after it is no such word.
+// unboxedWords answers a promo title's words that are no box, promo word,
+// finish read, era or harmless word, nor an era expansion's name right before
+// a box ("Paldean Fates Elite Trainer Box"); a name with no box stays.
 func (p *Pokemon) unboxedWords(rest string, expansions, finishes []string) []string {
 	rest = withoutFinishes(p.withoutBox(rest, expansions), finishes, false)
 	rest = withoutEach(rest, slices.Concat(p.harmless, p.eras))
@@ -1172,16 +1073,9 @@ func (p *Pokemon) withoutBox(rest string, expansions []string) string {
 	return rest
 }
 
-// packagingOut takes out of a promo's title the package it came in: the
-// packaging words (PromoPackaging, PromoBoxes) and, right before them, the
-// name the package is sold under (PromoBoxNames, or a set's name: "Shining
-// Fates Elite Trainer Box", "Battle Heart Tin", "Hidden Fates Pin
-// Collection"), or before one of the card's own variant phrases given
-// ("Obsidian Flames Center ETB"), which the card explains either way. The
-// names given (an era promo set's expansions, which its boxes were sold for)
-// count as PromoBoxNames do, and no phrase refused is read. A box's name
-// with no packaging after it is left, as a set's name alone may name a copy
-// sold apart.
+// packagingOut takes a promo's package out: its packaging words and the name
+// right before them or a variant phrase ("Battle Heart Tin", "Obsidian Flames
+// Center ETB"), names and boxes as given, no refused phrase; a bare name stays.
 func (p *Pokemon) packagingOut(rest string, variants, names []string, refused func(string) bool) string {
 	packages := slices.DeleteFunc(longestFirst(slices.Concat(p.packaging, variants)), refused)
 	for _, name := range longestFirst(slices.Concat(p.boxNames, names)) {
@@ -1255,13 +1149,9 @@ func nearYear(cards []*pokemonCard, year int) []*pokemonCard {
 	return within(maxYearsApart)
 }
 
-// namedVariant tells a card from the variants sold beside it under the same
-// name and number: a Poke Ball or Master Ball pattern, a metal card. A
-// variant is kept only when the title names it; when the title names none,
-// the plain cards are kept. Cards whose variant the data has no words for,
-// or whose variant the title only hints at ("Center" for a Pokemon Center
-// copy, "Cosmos" for a cosmos holo), are left in, so the verdict stays
-// ambiguous and nothing is guessed.
+// namedVariant keeps the variant (a ball pattern, a metal card) the title
+// names, else the plain cards; a variant with no words, or one only hinted
+// at ("Cosmos"), stays in, so nothing is guessed.
 func (p *Pokemon) namedVariant(cards []*pokemonCard, body string) []*pokemonCard {
 	if len(cards) < 2 {
 		return cards
@@ -1298,15 +1188,9 @@ func (p *Pokemon) namedVariant(cards []*pokemonCard, body string) []*pokemonCard
 	return cards
 }
 
-// titledCopies answers, for the cards a title's set and year leave, the
-// copies sold apart that the title names: cards filed elsewhere (under
-// Miscellaneous Cards & Products, Prize Pack Series Cards) that print one
-// of them again (reprints) and carry a variant the title spells ("Pokemon
-// Day", "Cosmos Holo", "Toys R Us"), dated near the title's year
-// (copyYear). "Temporal Forces Pokemon Day Collection Pikachu #051" is the
-// Pokemon Day copy of Temporal Forces' 051/162, and no card of Temporal
-// Forces. The cards are answered as they are where one of them carries a
-// variant the title spells, or the title names no copy.
+// titledCopies answers the reprints filed elsewhere carrying a variant the
+// title spells near its year ("Temporal Forces Pokemon Day Collection Pikachu
+// #051"), the cards as given where one carries it or no copy is named.
 func (p *Pokemon) titledCopies(cards []*pokemonCard, body string, year int) []*pokemonCard {
 	spelled := func(candidate *pokemonCard) bool { return p.spellsVariantOf(candidate, body) }
 	if slices.ContainsFunc(cards, spelled) {
@@ -1349,10 +1233,8 @@ func (p *Pokemon) hintsVariant(body, promoType string) bool {
 	return hinted && !p.spellsVariant(body, promoType)
 }
 
-// unnamedVariant reports whether a card is a variant copy the title does not
-// name: it carries a promo type the data has words for, and the title has
-// none of them. A sole such card (the Winner Rocket's Mewtwo, the cosmos
-// holo Eevee SM184) is no match for a title that does not say so: the
+// unnamedVariant reports whether a card carries a promo type with words the
+// title lacks: even a sole one (Winner Rocket's Mewtwo) is no match, as the
 // houses write the variant when they mean it.
 func (p *Pokemon) unnamedVariant(candidate *pokemonCard, body string) bool {
 	return slices.ContainsFunc(candidate.card.PromoTypes, func(promoType string) bool {
@@ -1360,16 +1242,9 @@ func (p *Pokemon) unnamedVariant(candidate *pokemonCard, body string) bool {
 	})
 }
 
-// finishChoseCopy reports whether the printing alone chose a variant copy
-// of a card over another product of it: another product left lacks some of
-// the chosen card's promo types, and the title names none of those types'
-// variant or trait words. The plain Wizards Eevee #11 is sold Holofoil only
-// and its JR East Stamp Rally copy Normal only: a title without "Holo"
-// names neither, and the missing word must not pick the stamped copy. A
-// word for a type both products carry tells nothing between them. The
-// plain card is still chosen by its printing ("Holo Eevee #11"), as the
-// houses write a variant when they mean it (unnamedVariant), and so are
-// products that differ only by printing.
+// finishChoseCopy reports whether the printing alone chose a variant copy over
+// a product lacking its unnamed promo types: Eevee #11's Normal JR East copy is
+// not taken for want of "Holo", though "Holo Eevee #11" takes the plain card.
 func (p *Pokemon) finishChoseCopy(cards []*pokemonCard, chosen *pokemonCard, body string) bool {
 	named := func(promoType string) bool {
 		words := slices.Concat(p.variants[promoType], p.traits[promoType])
@@ -1386,11 +1261,9 @@ func (p *Pokemon) finishChoseCopy(cards []*pokemonCard, chosen *pokemonCard, bod
 	})
 }
 
-// copyYear answers the year a copy sold apart is dated: the release date
-// the catalog gives the card itself, else its set's year where that is not
-// before the card it copies came out, else 0. A copy is never older than
-// what it prints, so an earlier set year (Miscellaneous Cards & Products
-// is dated 1999) is a set's placeholder, not the copy's date.
+// copyYear answers a copy's year: the card's own release date, else its set's
+// year unless before the original's (a placeholder, as Miscellaneous Cards &
+// Products' 1999), else 0.
 func copyYear(copied, original *pokemonCard) int {
 	if len(copied.card.OriginalReleaseDate) >= 4 {
 		dated, err := strconv.Atoi(copied.card.OriginalReleaseDate[:4])
@@ -1410,10 +1283,8 @@ func (p *Pokemon) isReprint(candidate *pokemonCard) bool {
 	return slices.Contains(p.reprintRarities, candidate.card.Rarity)
 }
 
-// reprints answers the cards of other sets a card prints again: the same
-// name under the same number and the same printed total (SetTotal), which
-// both must print. A promo prints no total, so no card filed elsewhere is
-// a copy of a promo, nor a promo a copy of one.
+// reprints answers the cards of other sets of the same name, number and
+// printed total, which both must print, so a promo has none.
 func (p *Pokemon) reprints(candidate *pokemonCard) []*pokemonCard {
 	total := strings.TrimLeft(candidate.card.SetTotal, "0")
 	if total == "" {
@@ -1421,20 +1292,17 @@ func (p *Pokemon) reprints(candidate *pokemonCard) []*pokemonCard {
 	}
 	var out []*pokemonCard
 	for _, other := range p.byNumber[candidate.number] {
-		if other.set != candidate.set && other.name == candidate.name && strings.TrimLeft(other.card.SetTotal, "0") == total {
+		if other.set != candidate.set && other.name == candidate.name &&
+			strings.TrimLeft(other.card.SetTotal, "0") == total {
 			out = append(out, other)
 		}
 	}
 	return out
 }
 
-// originals answers the cards a Classic Collection reprint prints again:
-// those reprints finds, and also a card of the same name and number in a
-// set that is no promo set and prints no total in the catalog (Supreme
-// Victors' Garchomp C LV.X). A missing total is safe here and nowhere
-// else: originals only lets a reprint the title names beat a card whose
-// set the title also spells, and explain that set's name, so it decides
-// nothing for a title that does not name the Classic Collection.
+// originals answers what a Classic Collection reprint prints again: reprints,
+// and a same-named card of a non-promo set with no total (Garchomp C LV.X),
+// safe as it decides only for a title naming the Classic Collection.
 func (p *Pokemon) originals(reprint *pokemonCard) []*pokemonCard {
 	if !p.isReprint(reprint) {
 		return nil
@@ -1449,15 +1317,12 @@ func (p *Pokemon) originals(reprint *pokemonCard) []*pokemonCard {
 	return out
 }
 
-// exUndecided reports whether the cards left are ex cards of the EX era
-// (ExEra) that the catalog sells both as Normal and as Holofoil, as one
-// product or two ("Deoxys ex" of POP Series 4, the Non-Holo and Holo
-// "Ho-Oh ex" of POP Series 3), and the title names no finish. Nothing in
-// such a title says which printing the slab holds, so none is taken; a
-// title that says "Holo" takes Holofoil, and one that says "Non-Holo" Normal.
+// exUndecided reports whether the cards left are EX-era ex cards sold Normal
+// and Holofoil, in one product or two ("Ho-Oh ex" of POP Series 3), and the
+// title names no finish.
 func (p *Pokemon) exUndecided(cards []*pokemonCard, finishWords []string) bool {
 	said := func(finish string) bool { return slices.Contains(finishWords, finish) }
-	if len(cards) == 0 || said(FinishHolo) || said(FinishReverseHolo) || said(FinishNonHolo) {
+	if len(cards) == 0 || said(finishHolo) || said(finishReverseHolo) || said(finishNonHolo) {
 		return false
 	}
 	printed := map[string]bool{}
@@ -1492,15 +1357,9 @@ func setsOf(cards []*pokemonCard) []string {
 	return out
 }
 
-// options lists the printings of the cards the title's finish words leave.
-// One option is a match; none or several is not.
-//
-// The run is strict both ways: a title that says "1st Edition" never matches
-// an unlimited printing, and one that does not never matches a 1st Edition.
-// "Reverse Holo" is strict, except for a pattern variant. "Holo" takes a foil
-// printing other than a reverse holo. "Non-Holo" is strict: only a printing
-// that is not foil, and none for a title that also says "Holo" or "Reverse
-// Holo". A title that names no finish keeps every printing.
+// options lists the printings the finish words leave, strict both ways on
+// 1st Edition, "Reverse Holo" (but for a pattern), "Holo" (foil, no reverse)
+// and "Non-Holo"; silence on the finish keeps every printing.
 func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 	var all []option
 	for _, candidate := range cards {
@@ -1518,39 +1377,34 @@ func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 		}
 	}
 
-	firstEdition := wants(FinishFirstEdition)
+	// A title that names no edition is the Unlimited printing where the
+	// product also sells a 1st Edition one: only "1st Edition" names that.
+	firstEdition := wants(finishFirstEdition)
 	only(func(o option) bool { return (o.finish.Run == matcher.Run1stEdition) == firstEdition })
 
-	if wants(FinishNonHolo) {
-		if wants(FinishHolo) || wants(FinishReverseHolo) {
+	if wants(finishNonHolo) {
+		if wants(finishHolo) || wants(finishReverseHolo) {
 			return nil
 		}
 		only(func(o option) bool { return !o.finish.Foil })
 		return all
 	}
 	reverse := func(o option) bool { return o.finish.Treatment == slugReverseHolofoil }
-	if wants(FinishReverseHolo) {
+	if wants(finishReverseHolo) {
 		only(func(o option) bool { return reverse(o) || p.isPattern(o.card) })
 		prefer(reverse)
 		return all
 	}
-	if wants(FinishHolo) {
+	if wants(finishHolo) {
 		prefer(func(o option) bool { return !reverse(o) })
 		only(func(o option) bool { return o.finish.Foil })
 	}
 	return all
 }
 
-// unexplained answers the words of a title that neither the card, its set
-// (and for a reprint or a copy the title names, the set of the card it
-// prints again; for a trainer kit's card, its halves' names), its variant
-// or trait, the wordings of the finishes the body reads, which the printing
-// is chosen by (withoutFinishes), the era nor a harmless description
-// accounts for, nor for a promo what describes a promo (promoWordsOut). A
-// word left over is how a stamped, league or store copy differs from the
-// card it shares a name and number with, so a title with any is not
-// matched, a promo's as a set card's. The words are read from the seamed
-// body, the variants the title spells from the plain one (readBody).
+// unexplained answers the seamed body's words the card, its (or its original's)
+// set, variant, finishes, era, harmless words and promo words leave: any word
+// left is how a stamped, league or store copy differs, so it is never matched.
 func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
 	rest := without(seamed, card.set)
 	pokemon, star := goldStarOf(card.name)
@@ -1584,14 +1438,13 @@ func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
 			rest = without(rest, phrase)
 		}
 	}
-	// The finish words the printing was chosen by are the printing's, and
-	// shadowless a shadowless set's: there "Base Set" and "Shadowless" written
-	// apart name the set as well. The harmless descriptions go before the
-	// eras: "mega attack rare" holds the era "mega".
+	// The printing's finish words and a shadowless set's "Shadowless" (also
+	// apart from "Base Set") are explained; harmless descriptions go before the
+	// eras, as "mega attack rare" holds the era "mega".
 	finishes := parseFinishes(seamed)
-	shadowless := hasPhrase(card.set, FinishShadowless)
-	if shadowless && slices.Contains(finishes, FinishShadowless) {
-		base := slices.DeleteFunc(strings.Fields(card.set), func(word string) bool { return word == FinishShadowless })
+	shadowless := hasPhrase(card.set, finishShadowless)
+	if shadowless && slices.Contains(finishes, finishShadowless) {
+		base := slices.DeleteFunc(strings.Fields(card.set), func(word string) bool { return word == finishShadowless })
 		rest = without(rest, strings.Join(base, " "))
 	}
 	rest = withoutFinishes(rest, finishes, shadowless)
@@ -1599,26 +1452,9 @@ func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap || word == seam })
 }
 
-// promoWordsOut takes out of a promo's title (body), its set and name
-// already taken out of rest, what describes a promo:
-//   - the card's name again, as a box is often named after it ("Charizard
-//     GX Premium Collection ... Charizard GX");
-//   - its set's wordings (PromoSetWordings);
-//   - for a card the catalog sells as one product under its number and name
-//     (hasSibling), an expansion's name where the number carries its promo
-//     set's letters (SWSH133: no expansion card is numbered so, and there is
-//     no copy sold apart for the name to tell);
-//   - PromoDescriptions;
-//   - the package it came in (packagingOut), though not a kind
-//     of card right after the card's name ("Tapu Koko GX Box").
-//
-// No phrase that tells a copy sold apart (copyOf) is taken out: one the
-// copy's set name holds ("Battle Academy" of Battle Academy 2022's stamped
-// Eevee V #SWSH065), or one that holds a word, hint or trait of a variant
-// the copy is and the card is not ("cosmos holo" beside the cosmos
-// holo Rowlet #SWSH220 sold under Miscellaneous Cards & Products, "new york
-// center" beside the Pokemon Center NY Rapidash #51). The card's own set is
-// no copy's set: its name is the card's.
+// promoWordsOut takes from rest what describes a promo: its name again, set
+// wordings, an expansion's name on a lone prefixed promo, PromoDescriptions and
+// its package; never a phrase naming a copy sold apart (copyWords).
 func (p *Pokemon) promoWordsOut(rest, body string, card *pokemonCard) string {
 	alone := !p.hasSibling(card)
 	copySets, copyWords := p.copyWords(card)
@@ -1635,7 +1471,8 @@ func (p *Pokemon) promoWordsOut(rest, body string, card *pokemonCard) string {
 	for _, promoType := range card.card.PromoTypes {
 		traits = append(traits, p.traits[promoType]...)
 	}
-	lists := [][]string{{card.name}, longestFirst(traits), slices.DeleteFunc(slices.Clone(p.setWordings[card.set]), refused)}
+	lists := [][]string{{card.name}, longestFirst(traits),
+		slices.DeleteFunc(slices.Clone(p.setWordings[card.set]), refused)}
 	if alone && reNumberPrefix.MatchString(card.number) {
 		lists = append(lists, p.expansionNames)
 	}
@@ -1660,11 +1497,9 @@ func (p *Pokemon) promoWordsOut(rest, body string, card *pokemonCard) string {
 	return rest
 }
 
-// copyWords answers, for the copies of a card sold apart (copyOf), the
-// names of the sets other than the card's own that hold them, and the words,
-// hints and traits (Variants, VariantHints, Traits) of the promo types a copy
-// carries and the card does not: what a title names such a copy by
-// (promoWordsOut).
+// copyWords answers what a title names a copy sold apart (copyOf) by: its
+// sets other than the card's, and the words, hints and traits of the promo
+// types it carries and the card does not.
 func (p *Pokemon) copyWords(card *pokemonCard) ([]string, []string) {
 	var sets, words []string
 	for _, other := range p.byNumber[card.number] {
@@ -1690,34 +1525,19 @@ func (p *Pokemon) hasSibling(card *pokemonCard) bool {
 	return slices.ContainsFunc(p.byNumber[card.number], func(other *pokemonCard) bool { return copyOf(other, card) })
 }
 
-// copyOf reports whether a card is another product of the same card: the
-// same name, the same number with the letters after its digits (the
-// alternate art Zygarde EX #54a is no copy of Fates Collide's #54), and the
-// same printed total. A promo prints no total, so a card that prints one is
-// no copy of it: the cosmos holo Pikachu #27/111 under Miscellaneous Cards &
-// Products copies a set card, not the Scarlet & Violet promo #27. An
-// oversized card is no copy either, as a title naming one is rejected
-// before the gates.
+// copyOf reports whether a card is another product of the same card: same
+// name, number with its letters (#54a is no #54) and printed total, so none of
+// a promo; an oversized card is no copy.
 func copyOf(other, card *pokemonCard) bool {
 	sameTotal := strings.TrimLeft(other.card.SetTotal, "0") == strings.TrimLeft(card.card.SetTotal, "0")
 	sameDigits := numberKey(other.card.Number) == numberKey(card.card.Number)
-	return other.product != card.product && other.name == card.name && sameDigits && sameTotal && !other.card.IsOversized
+	return other.product != card.product && other.name == card.name && sameDigits && sameTotal &&
+		!other.card.IsOversized
 }
 
-// strayNumber answers the first word of a title's body, as parsed, that
-// carries without a "#" a number that is not the stated one, or "" when
-// there is none. A "/total" is read off first. These are not numbers:
-//   - a set or card name spelled in full ("Scarlet & Violet 151", "Base Set
-//     2", "Porygon2"), and an ordinal ("1st Edition"); a bare "151" is a
-//     number;
-//   - a plausible print year (firstPrintYear to lastPrintYear), where the
-//     title opened with no year or the word is the house's stated year;
-//   - a store's wording, a digit with letters after it ("2-Pack"), that is
-//     no catalog number.
-//
-// A promo number the title writes apart ("SWSH 050") agrees with the stated
-// "SWSH050": the other way round from sameNumber, allowed only when the
-// stated letters are a promo prefix, as TG of TG12 is not.
+// strayNumber answers the body's first bare number other than the stated one
+// ("" for none), not a name in full, an ordinal, a print year or "2-Pack"
+// (package doc); "SWSH 050" agrees with a stated promo "SWSH050".
 func (p *Pokemon) strayNumber(raw, stated string, titleYear, givenYear int) string {
 	var kept []string
 	for _, token := range strings.Fields(reTotalWithin.ReplaceAllString(raw, "$1")) {
@@ -1746,11 +1566,9 @@ func (p *Pokemon) strayNumber(raw, stated string, titleYear, givenYear int) stri
 	return ""
 }
 
-// sameNumber reports whether a stated collector number is the title's: equal
-// once both are spelled by numberKey, or the title's with only the letters
-// it opens with left off ("174" for "XY174"), the same number spelled
-// shorter. The other way round is not the same number: a stated "TG12" is
-// not a title's "12", which is another card of the set.
+// sameNumber reports whether a stated number is the title's: equal by
+// numberKey, or the title's without its opening letters ("174" for "XY174"),
+// never the other way ("TG12" is not "12").
 func sameNumber(stated, titled string) bool {
 	if stated == "" || titled == "" {
 		return false

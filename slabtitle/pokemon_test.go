@@ -65,6 +65,17 @@ func TestPokemonLeavesASilentTitleAmbiguous(t *testing.T) {
 	}
 }
 
+// A title that names no edition is the Unlimited printing beside a 1st
+// Edition one; "1st Edition" or "Unlimited" names its own.
+func TestPokemonReadsNoStatedEditionAsUnlimited(t *testing.T) {
+	snorlax := "1999 Pokemon Jungle %sSnorlax #11 PSA 9"
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		{fmt.Sprintf(snorlax, ""), Matched, "", 45122, "Unlimited Holofoil", nil},
+		{fmt.Sprintf(snorlax, "1st Edition "), Matched, "", 45122, "1st Edition Holofoil", nil},
+		{fmt.Sprintf(snorlax, "Unlimited "), Matched, "", 45122, "Unlimited Holofoil", nil},
+	})
+}
+
 // A serial number with no card number before it ("/500") is a numbered
 // copy, never matched; a run that is the set's base run is no serial.
 func TestPokemonDoesNotMatchASerialNumberedCopy(t *testing.T) {
@@ -238,11 +249,9 @@ func TestGradeLabel(t *testing.T) {
 	}
 }
 
-// TestPokemonGolden runs every row of testdata/pokemon_golden.tsv:
-// title, status, product id, printing, reason, and for a row whose house
-// states them, its grader, grade, collector number and year (0 for a sale,
-// whose year is never stored). The file's header says how each expectation
-// was checked.
+// TestPokemonGolden runs every row of testdata/pokemon_golden.tsv: title, status, product id, printing, reason, and
+// for a row whose house states them, its grader, grade, collector number and year (0 for a sale, whose year is
+// never stored). The file's header says how each expectation was checked.
 func TestPokemonGolden(t *testing.T) {
 	runGolden(t, matcher.GamePokemon, pokemon(t).Match)
 }

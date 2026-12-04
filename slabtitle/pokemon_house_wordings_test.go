@@ -22,7 +22,7 @@ func expectMatches(t *testing.T, p *Pokemon, cases []matchedAs) {
 }
 
 // The titles below are real Goldin and Fanatics Collect titles, sold or
-// listed in late November 2026, that the matcher missed.
+// listed in late November 2026.
 
 func TestPokemonReadsALetteredNumberWithoutItsZeros(t *testing.T) {
 	// The catalog numbers the Aquapolis and Skyridge holos H01 to H32; the

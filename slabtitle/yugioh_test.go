@@ -107,9 +107,8 @@ func TestYuGiOhReadsNoRarityOutOfANameOrASet(t *testing.T) {
 	})
 }
 
-// A title naming no variant is not the untagged product where the set holds
-// the number in the same rarity as a tagged one too: the houses leave the
-// variant out of titles. MAGO-EN010 is a plain Premium Gold Rare and an
+// A title naming no variant is not the untagged product where the set holds the number in the same rarity as a
+// tagged one too: the houses leave the variant out of titles. MAGO-EN010 is a plain Premium Gold Rare and an
 // Alternate Art one.
 func TestYuGiOhTakesNoUntaggedCopyBesideATaggedOne(t *testing.T) {
 	y := yuGiOh(t)
@@ -119,7 +118,8 @@ func TestYuGiOhTakesNoUntaggedCopyBesideATaggedOne(t *testing.T) {
 		"2020 Yu-Gi-Oh! Maximum Gold 1st Edition #EN010 Ghost Reaper & Winter Cherries":               {227425, 227426},
 		"2026 Yu-Gi-Oh! MAMO 1st Ed Ultra Rare Dark Magician The Pharaoh's Servant #MAMO-EN001 CGC 9": {714701, 714702},
 	} {
-		if got := y.Match(yuGiOhRow(title)); !slices.Equal(got.Candidates, want) {
+		got := y.Match(yuGiOhRow(title))
+		if !slices.Equal(got.Candidates, want) {
 			t.Errorf("%q: candidates %v, want %v", title, got.Candidates, want)
 		}
 	}
@@ -165,9 +165,8 @@ func TestYuGiOhTellsProductsApartByTheEdition(t *testing.T) {
 	})
 }
 
-// A slab of another language or region is refused unless the catalog holds
-// that very print: the words, and the region letters of the number, say so.
-// The North American LOB-120 and the worldwide LOB-EN120 are different
+// A slab of another language or region is refused unless the catalog holds that very print: the words, and the
+// region letters of the number, say so. The North American LOB-120 and the worldwide LOB-EN120 are different
 // products.
 func TestYuGiOhRefusesAnotherLanguageOrRegion(t *testing.T) {
 	checkYuGiOh(t, yuGiOh(t), []yuGiOhCase{
@@ -323,9 +322,8 @@ func TestYuGiOhTakesNoColourlessCardBesideColouredOnes(t *testing.T) {
 	})
 }
 
-// A title silent on a tag is not the product without it where another of the
-// set, number and rarity carries the first one's tags and that tag too, even
-// where the first one is tagged: BLC1-EN021 is an Alternate Art and an
+// A title silent on a tag is not the product without it where another of the set, number and rarity carries the
+// first one's tags and that tag too, even where the first one is tagged: BLC1-EN021 is an Alternate Art and an
 // Alternate Art Silver, DLCS-EN006 a Blue and an Alternate Art Blue.
 func TestYuGiOhTakesNoTaggedCopyBesideOneTaggedMore(t *testing.T) {
 	checkYuGiOh(t, yuGiOh(t), []yuGiOhCase{
@@ -346,10 +344,9 @@ func TestYuGiOhRefusesOverframe(t *testing.T) {
 	})
 }
 
-// A print and its reprint share number, name and rarity (Legendary
-// Collection 1 and its 25th Anniversary Edition, Retro Pack and its 2020
-// Date Reprint): the title tells them apart by the reprint's words, or by a
-// year near one set's release and not the other's.
+// A print and its reprint share number, name and rarity (Legendary Collection 1 and its 25th Anniversary Edition,
+// Retro Pack and its 2020 Date Reprint): the title tells them apart by the reprint's words, or by a year near one
+// set's release and not the other's.
 func TestYuGiOhTellsAPrintFromItsReprint(t *testing.T) {
 	checkYuGiOh(t, yuGiOh(t), []yuGiOhCase{
 		// A year near the reprint's names it, whichever set the words name.
@@ -649,7 +646,8 @@ func TestYuGiOhNumberWords(t *testing.T) {
 	for number, want := range map[string]string{
 		"FOTB-EN018": "fotben18", "FOTBEN18": "fotben18", "LOB-000": "lob0", "#000": "0", "YGLD-ENTKN": "ygldentkn", "": "",
 	} {
-		if got := yugiohNumberWords(number); got != want {
+		got := yugiohNumberWords(number)
+		if got != want {
 			t.Errorf("yugiohNumberWords(%q) = %q, want %q", number, got, want)
 		}
 	}
@@ -663,7 +661,8 @@ func TestYuGiOhNumberWords(t *testing.T) {
 		{"LOB-001", "LOB-G001", false}, {"LOB-001", "LOB-JP001", false}, {"LOB-001", "LOB-E001", false},
 		{"LOB-001", "LOB-EN001", false}, {"DAMA-JP100", "DAMA-EN100", false}, {"EN016", "FOTB-EN016", true},
 	} {
-		if got := y.sameYugiohNumber(tt.a, tt.b); got != tt.same {
+		got := y.sameYugiohNumber(tt.a, tt.b)
+		if got != tt.same {
 			t.Errorf("sameYugiohNumber(%q, %q) = %v, want %v", tt.a, tt.b, got, tt.same)
 		}
 	}
@@ -724,7 +723,7 @@ func TestYuGiOhTwinsHoldACardEitherWay(t *testing.T) {
 	if len(y.twins) == 0 {
 		t.Fatal("no twin sets found")
 	}
-	for _, other := range []int{shared - 1, shared + 1} {
+	for other := shared - 1; other <= shared+2; other++ {
 		got := y.twinsSharing(other)
 		if !maps.EqualFunc(got, y.twins, slices.Equal) {
 			t.Errorf("twins sharing %d cards are not those sharing %d: %v, want %v", other, shared, got, y.twins)

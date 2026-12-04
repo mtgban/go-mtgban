@@ -54,7 +54,8 @@ func ambiguousAmong(verdict Verdict, reason string, candidates []int64) Verdict 
 // refusal answers a fresh Rejected verdict for the reason, keeping only the
 // slab read into the verdict given.
 func refusal(slab Verdict, reason string) Verdict {
-	return Verdict{Status: Rejected, Reason: reason, Grader: slab.Grader, Grade: slab.Grade, GradeLabel: slab.GradeLabel}
+	return Verdict{Status: Rejected, Reason: reason,
+		Grader: slab.Grader, Grade: slab.Grade, GradeLabel: slab.GradeLabel}
 }
 
 // inLanguage answers a verdict for a title that names a language other than
@@ -67,10 +68,9 @@ func inLanguage(verdict Verdict, language string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
-// serialCopy answers a serial title's match, or one open only on its printing,
-// Ambiguous variant over the copies the rest of the title names (every copy of
-// its number where a game keys by number). Another gate's answer stands:
-// grade, language, year, leftover words, no card.
+// serialCopy answers a serial title that matched, or left only its printing open,
+// Ambiguous variant over the copies the rest names (every copy of its number in a
+// game keyed by number); a grade, language, year, words or no-card answer stands.
 func serialCopy(verdict Verdict, serial bool) Verdict {
 	if serial && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
 		verdict.Reason = ReasonVariant
@@ -232,11 +232,9 @@ func printedAs(b *matcher.Backend, verdict Verdict, product int64, card *matcher
 	return settle(b, verdict, product, finish.TCGplayer, card.FoilUUIDs[finish.Slug])
 }
 
-// settle answers the verdict for a product and the printing chosen for it,
-// TCGplayer's name for the printing and the uuid it must resolve to. The
-// site resolves a stored match with this very call; a printing it cannot
-// resolve, or resolves to another uuid, must not be stored and leaves the
-// row Ambiguous for its printing.
+// settle matches a product in TCGplayer's printing where the site's own
+// resolution of it (this very call) gives the uuid wanted; any other answer
+// leaves the row Ambiguous for its printing.
 func settle(b *matcher.Backend, verdict Verdict, product int64, printing, want string) Verdict {
 	cardID, err := b.Match(&matcher.InputCard{
 		ID:     strconv.FormatInt(product, 10),
@@ -395,11 +393,9 @@ func (d *titleDefaults) final(verdict Verdict, reading *titleReading) Verdict {
 	return inLanguage(verdict, reading.language)
 }
 
-// run reads a row through a game's stages: the refusals, the slab, an
-// alteration, the language where the game refuses it, then the body and the
-// numbers, and the lookup of the number the game picks. A refusal of a
-// title naming a language is the language's; a match of a title carrying a
-// serial number is the serial copy's (serialCopy) before the game's final.
+// run reads a row through a game's stages: refusals, slab, alteration and a
+// refused language, then the number the game picks; a language's refusal is
+// the language's, and serialCopy answers before the game's final.
 func run(rules titleRules, row Row) Verdict {
 	d := rules.defaults()
 	s := rules.screen(row)

@@ -143,7 +143,7 @@ func TestParseHoloIsNotReadOutOfReverseHolo(t *testing.T) {
 }
 
 func TestParseReadsAFinishWrittenAnyWay(t *testing.T) {
-	reverse, first, holo := []string{FinishReverseHolo}, []string{FinishFirstEdition}, []string{FinishHolo}
+	reverse, first, holo := []string{finishReverseHolo}, []string{finishFirstEdition}, []string{finishHolo}
 	for body, want := range map[string][]string{
 		"Reverse Holo":        reverse,
 		"Reverse-Holo":        reverse,
@@ -164,15 +164,15 @@ func TestParseReadsAFinishWrittenAnyWay(t *testing.T) {
 		"Holofoil":            holo,
 		"Holo Foil":           holo,
 		"Holo-Foil":           holo,
-		"Unlimited Edition":   {FinishUnlimited},
+		"Unlimited Edition":   {finishUnlimited},
 		"Reverse":             nil,
 		"Foil":                nil,
 		"Edition":             nil,
 		"1st Place":           nil,
 		"Revolution":          nil,
 		"Holon Transceiver":   nil,
-		"1st-Edition Holo":    {FinishFirstEdition, FinishHolo},
-		"Holo Reverse 1st Ed": {FinishReverseHolo, FinishFirstEdition},
+		"1st-Edition Holo":    {finishFirstEdition, finishHolo},
+		"Holo Reverse 1st Ed": {finishReverseHolo, finishFirstEdition},
 	} {
 		got := parseFinishes(parseTitle(t, "2002 Pokemon Legendary Collection Charizard "+body+" #3 PSA 9").Body)
 		if !slices.Equal(got, want) {
@@ -183,12 +183,12 @@ func TestParseReadsAFinishWrittenAnyWay(t *testing.T) {
 
 func TestParseReadsNonHoloAndHoloReverseFoil(t *testing.T) {
 	for body, want := range map[string][]string{
-		"Non-Holo":          {FinishNonHolo},
-		"Non Holo":          {FinishNonHolo},
-		"NonHolo":           {FinishNonHolo},
-		"Non-Holo Holo":     {FinishNonHolo, FinishHolo},
-		"Holo Reverse Foil": {FinishReverseHolo},
-		"Holo Reverse Holo": {FinishReverseHolo},
+		"Non-Holo":          {finishNonHolo},
+		"Non Holo":          {finishNonHolo},
+		"NonHolo":           {finishNonHolo},
+		"Non-Holo Holo":     {finishNonHolo, finishHolo},
+		"Holo Reverse Foil": {finishReverseHolo},
+		"Holo Reverse Holo": {finishReverseHolo},
 	} {
 		got := parseFinishes(words(body))
 		if !slices.Equal(got, want) {
@@ -227,7 +227,7 @@ func TestWithoutFinishesLeavesOnlyUnreadWords(t *testing.T) {
 		}
 	}
 	// A wording of a finish that was not read stays.
-	got := withoutFinishes("reverse holo 1st edition holo", []string{FinishHolo}, false)
+	got := withoutFinishes("reverse holo 1st edition holo", []string{finishHolo}, false)
 	if want := "reverse | 1st edition |"; got != want {
 		t.Errorf("withoutFinishes with holo only = %q, want %q", got, want)
 	}
@@ -252,7 +252,7 @@ func TestAPhraseReadsAcrossASeam(t *testing.T) {
 	}
 	// A finish wording is not read across a seam.
 	got := parseFinishes("holo ~ reverse")
-	if !slices.Equal(got, []string{FinishHolo}) {
+	if !slices.Equal(got, []string{finishHolo}) {
 		t.Errorf("parseFinishes across a seam = %v, want holo only", got)
 	}
 }

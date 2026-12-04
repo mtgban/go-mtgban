@@ -30,8 +30,6 @@ func expectVerdicts(t *testing.T, p *Pokemon, cases []verdictAs) {
 	}
 }
 
-// The titles below are the review's probes of the pokemon-3 rules.
-
 func TestPokemonLeavesAVariantTheTitleOnlyHintsAt(t *testing.T) {
 	// A word that hints at a copy sold apart (Pokemon Center, cosmos) without
 	// the phrase that names it leaves the copies undecided: never the plain.
@@ -63,10 +61,9 @@ func TestPokemonReadsAPromoNumberInTheSetItsLettersBelongTo(t *testing.T) {
 }
 
 func TestPokemonLeavesAPromoNumberTwoPromoSetsHold(t *testing.T) {
-	// SM Promos and First Partner Pack both number a Rowlet SM01; Diamond and
-	// Pearl Promos and Countdown Calendar Promos both number a Pikachu DP16.
-	// A title that names neither set in the catalog's words has not said
-	// which, whichever set owns the letters.
+	// SM Promos and First Partner Pack both number a Rowlet SM01; Diamond and Pearl Promos and Countdown Calendar
+	// Promos both number a Pikachu DP16. A title that names neither set in the catalog's words has not said which,
+	// whichever set owns the letters.
 	rowlet, pikachu := []int64{126031, 231465}, []int64{88089, 153100}
 	expectVerdicts(t, pokemon(t), []verdictAs{
 		{"2008 Pokemon Countdown Calendar Promo Holo #DP16 Pikachu - PSA GEM MT 10", Ambiguous, ReasonSeveralCards, 0, "", pikachu},

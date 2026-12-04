@@ -244,10 +244,9 @@ func TestMagicReadsTheLabelsLetters(t *testing.T) {
 	})
 }
 
-// Serial-numbered copies, signed, altered and proof copies, slabs with no
-// numeric grade, sealed product, lots and paintings are refused; a
-// serial-numbered product the catalog holds is named only when the title says
-// it is one, and is then left ambiguous for its serial.
+// Serial-numbered copies, signed, altered and proof copies, slabs with no numeric grade, sealed product, lots and
+// paintings are refused; a serial-numbered product the catalog holds is named only when the title says it is one,
+// and is then left ambiguous for its serial.
 func TestMagicRefusesWhatIsNotThePlainCard(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
 		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double " +
@@ -292,13 +291,15 @@ func TestMagicStoresOnlyWhatTheSiteResolves(t *testing.T) {
 	if lotus == nil {
 		t.Fatal("no Beta Black Lotus in the index")
 	}
-	if got := m.printed(Verdict{}, lotus, "Normal"); got.Status != Matched {
+	got := m.printed(Verdict{}, lotus, "Normal")
+	if got.Status != Matched {
 		t.Fatalf("printed = %s %s, want matched", got.Status, got.Reason)
 	}
 	doctored := *lotus
 	doctored.finishUUIDs = []map[string]string{maps.Clone(lotus.finishUUIDs[0])}
 	doctored.finishUUIDs[0][matcher.FinishNonfoil] = "not-the-card"
-	if got := m.printed(Verdict{}, &doctored, "Normal"); got.Status != Ambiguous || got.Reason != ReasonPrinting {
+	got = m.printed(Verdict{}, &doctored, "Normal")
+	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("doctored printing: got %s %s, want ambiguous printing", got.Status, got.Reason)
 	}
 }
@@ -329,10 +330,8 @@ func TestMagicReadsNoGraderOutOfACardName(t *testing.T) {
 	}
 }
 
-// A product in another language than English is one of its own only where
-// no entry in another language is sold under it: the Japanese Mystical
-// Archive is, the Italian Legends copy (sold under the English product) is
-// not.
+// A product in another language than English is one of its own only where no entry in another language is sold
+// under it: the Japanese Mystical Archive is, the Italian Legends copy (sold under the English product) is not.
 func TestMagicKnowsAProductOfItsOwnLanguage(t *testing.T) {
 	m := magic(t)
 	own := map[string]bool{}

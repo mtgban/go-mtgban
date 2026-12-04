@@ -25,11 +25,13 @@ const gameWithoutMatcher = matcher.GameFleshAndBlood
 
 func TestEachGameHasItsOwnMatcherVersion(t *testing.T) {
 	for game, want := range matcherVersions {
-		if got := Version(game); got != want {
+		got := Version(game)
+		if got != want {
 			t.Errorf("Version(%s) = %q, want %q", game, got, want)
 		}
 	}
-	if got := Version(gameWithoutMatcher); got != "" {
+	got := Version(gameWithoutMatcher)
+	if got != "" {
 		t.Errorf("Version(%s) = %q, want none: it has no title matcher", gameWithoutMatcher, got)
 	}
 }
@@ -89,7 +91,8 @@ func TestSplitVersionSplitsAtTheLastDash(t *testing.T) {
 }
 
 func TestNewRefusesAGameWithNoMatcher(t *testing.T) {
-	if _, err := New(gameWithoutMatcher, nil); err == nil {
+	_, err := New(gameWithoutMatcher, nil)
+	if err == nil {
 		t.Error("New built a matcher for a game that has none")
 	}
 }

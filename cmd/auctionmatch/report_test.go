@@ -28,7 +28,8 @@ func TestTheReportCountsEachKindApart(t *testing.T) {
 	for _, want := range []string{
 		"SELECT kind, title, count(*) FROM (",
 		"SELECT 'sale' AS kind, s.title",
-		"WHERE $2 AND s.game = $1 AND s.removed_at IS NULL AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')",
+		"WHERE $2 AND s.game = $1 AND s.removed_at IS NULL\n" +
+			"    AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')",
 		"SELECT 'lot' AS kind, l.title",
 		"JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.item_id = l.lot_id",
 		"WHERE $3 AND l.game = $1 AND l.status = 'live' AND l.ends_at > now()\n" +

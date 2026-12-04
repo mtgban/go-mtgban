@@ -6,10 +6,8 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
-// The first nine titles are real Fanatics Collect titles a review found
-// matched to the plain set card. Each is a stamped, league, prize-pack or
-// store copy the catalog files as another product; none may be matched to
-// the plain card.
+// The first nine titles are real Fanatics Collect titles a plain-card match would take. Each is a stamped, league,
+// prize-pack or store copy the catalog files as another product; none may be matched to the plain card.
 func TestPokemonLeavesACopyWithWordsItCannotExplain(t *testing.T) {
 	p := pokemon(t)
 	for title, plain := range map[string]int64{

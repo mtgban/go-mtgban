@@ -62,11 +62,9 @@ type lorcanaWords struct {
 	// ("Tournament Promo"): they explain a word only of a product of a
 	// promotion set.
 	PromoDescriptions []string `json:"promo_descriptions"`
-	// PrizeWords are promotion descriptions that name a prize: without a
-	// participation label beside them they never name a participation copy
-	// or a promotion sold in no foil. Fanatics' "Set Championship Prize" is
-	// the foil top-8 copy. They settle no printing of a promotion sold plain
-	// and in foil, whose plain participation copy was a prize too.
+	// PrizeWords name a prize ("Set Championship Prize", the foil top-8 copy):
+	// alone they never name a participation copy or a promotion sold in no
+	// foil, and settle no printing of one sold plain and in foil.
 	PrizeWords []string `json:"prize_words"`
 	// Distributions are the ways a promotion was handed out ("Box Topper",
 	// "Ticket Purchase"), which the catalog keeps no tag for: each names, and
@@ -289,10 +287,9 @@ type Lorcana struct {
 	setPhrases setWords
 	setCodes   []string
 	setYears   map[string]int
-	// totals are the numeric runs a card prints its number over ("204"): a
-	// fraction over one is a card number, never a serial. runs are the runs
-	// of letters a promotion prints its number over, as compared ("p3"),
-	// longest first.
+	// totals are the numeric runs a number is printed over ("204"), so a
+	// fraction over one is no serial; runs the letter runs of a promotion
+	// ("p3"), longest first.
 	totals map[string]bool
 	runs   []string
 	// dropped are the words left out of every phrase compared; fillers the
@@ -311,10 +308,9 @@ type Lorcana struct {
 	// by set code: those say only what the set's name says.
 	treatments, neverImplied, impliedByRun map[string]bool
 	setWide                                map[string]map[string]bool
-	// rarities, languages, printings and chasePrintings map a house's word,
-	// spelled for comparison, to the catalog's rarity, language and
-	// TCGplayer printing; chaseRarities are the rarities chasePrintings
-	// apply to.
+	// rarities, languages, printings and chasePrintings map a house's word to
+	// the catalog's rarity, language and printing; chasePrintings apply only
+	// to chaseRarities.
 	rarities, languages, printings, chasePrintings map[string]string
 	chaseRarities                                  map[string]bool
 	// rarityPhrases and languagePhrases are their phrases, longest first
@@ -430,7 +426,8 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	}
 	for _, label := range vocabulary.Labels {
 		for _, phrase := range label.Phrases {
-			l.labels = append(l.labels, lorcanaLabel{l.spell(phrase), label.Tags, label.Not, label.Runs, label.Language})
+			l.labels = append(l.labels,
+				lorcanaLabel{l.spell(phrase), label.Tags, label.Not, label.Runs, label.Language})
 			if slices.Contains(label.Phrases, vocabulary.SerialWord) {
 				l.serialPhrases = append(l.serialPhrases, l.spell(phrase))
 			}
@@ -540,14 +537,16 @@ type finishWords struct {
 // spell spells s the way the matcher compares it: by words, the dropped
 // words left out.
 func (l *Lorcana) spell(s string) string {
-	return strings.Join(slices.DeleteFunc(strings.Fields(words(s)), func(word string) bool { return l.dropped[word] }), " ")
+	return strings.Join(slices.DeleteFunc(strings.Fields(words(s)),
+		func(word string) bool { return l.dropped[word] }), " ")
 }
 
 // phrases spells a data list for comparison, longest first.
 func (l *Lorcana) phrases(list []string) []string {
 	out := make([]string, 0, len(list))
 	for _, phrase := range list {
-		if spelled := l.spell(phrase); spelled != "" {
+		spelled := l.spell(phrase)
+		if spelled != "" {
 			out = append(out, spelled)
 		}
 	}
@@ -555,17 +554,17 @@ func (l *Lorcana) phrases(list []string) []string {
 	return slices.Compact(out)
 }
 
-// addSet lists the ways a title names a set: its name, its name without the
-// label it opens with ("Deep Trouble" of "Illumineer's Quest: Deep
-// Trouble"), its name without the game's words ("Promo Cards" of "Disney
-// Lorcana Promo Cards"), and the set's words from the data (SetWords).
+// addSet lists the ways a title names a set: its name, without its opening
+// label ("Deep Trouble") or the game's words ("Promo Cards"), and SetWords.
 func (l *Lorcana) addSet(set *matcher.Set, setWords []string) {
 	named := []string{l.spell(set.Name)}
-	if own := reLorcanaSetLabel.ReplaceAllString(set.Name, ""); own != set.Name {
+	own := reLorcanaSetLabel.ReplaceAllString(set.Name, "")
+	if own != set.Name {
 		named = append(named, l.spell(own))
 	}
 	for _, game := range l.games {
-		if short := strings.TrimSpace(strings.TrimPrefix(named[0], game+" ")); short != named[0] && short != "" {
+		short := strings.TrimSpace(strings.TrimPrefix(named[0], game+" "))
+		if short != named[0] && short != "" {
 			named = append(named, short)
 			break
 		}
@@ -605,7 +604,8 @@ func (l *Lorcana) addSetWide(code string, cards []matcher.Card) {
 
 // addCard indexes one product under its number with and without its run,
 // and under its digits; it answers nil for a card with no number.
-func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet bool, runs map[string][2]int) *lorcanaCard {
+func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet bool,
+	runs map[string][2]int) *lorcanaCard {
 	plain, twin := strings.CutSuffix(card.Number, l.twinMark)
 	number := lorcanaNumber(plain)
 	if number == "" {
@@ -651,13 +651,9 @@ func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet
 	return indexed
 }
 
-// addParticipation adds the participant tag to the copies the publisher
-// states were every participant's (ParticipationCopies: 1/C1 Dragon Fire),
-// and to the plain promotions whose prize is a foil product of the same name
-// in the same run (6/C2 Elsa - Ice Maker beside 2/C2): participation copies
-// the catalog tags only by their challenge. Copies of two runs are not read
-// as one's prize and the other's participation: the catalog cannot say
-// which is which.
+// addParticipation tags as participant the copies of ParticipationCopies and
+// the plain promotions whose prize is a foil of the same name in the same run
+// (6/C2 Elsa beside 2/C2); copies of two runs are never paired.
 func (l *Lorcana) addParticipation() {
 	participant := func(c *lorcanaCard) bool { return slices.Contains(c.tags, l.participantTag) }
 	for _, listed := range l.cards {
@@ -671,8 +667,9 @@ func (l *Lorcana) addParticipation() {
 			continue
 		}
 		prized := slices.ContainsFunc(l.cards, func(prize *lorcanaCard) bool {
-			return prize.product != plain.product && prize.name == plain.name && prize.run == plain.run &&
-				!participant(prize) && slices.ContainsFunc(printingsOf(prize.card), func(f matcher.Finish) bool { return f.Foil })
+			same := prize.product != plain.product && prize.name == plain.name && prize.run == plain.run
+			return same && !participant(prize) &&
+				slices.ContainsFunc(printingsOf(prize.card), func(f matcher.Finish) bool { return f.Foil })
 		})
 		if prized {
 			plain.tags = append(plain.tags, l.participantTag)
@@ -696,7 +693,8 @@ func lorcanaNumber(number string) string {
 // (lorcanaNumber), a set's size it is written over left off ("42" of
 // "42/204").
 func (l *Lorcana) number(number string) string {
-	if cut, size, found := strings.Cut(number, "/"); found && l.totals[size] {
+	cut, size, found := strings.Cut(number, "/")
+	if found && l.totals[size] {
 		number = cut
 	}
 	return lorcanaNumber(number)
@@ -721,17 +719,17 @@ func (l *Lorcana) sameNumber(a, b string) bool {
 // none.
 func (l *Lorcana) withoutRun(number string) string {
 	for _, run := range l.runs {
-		if cut, found := strings.CutSuffix(number, run); found && cut != "" && digitsOnly(cut[:1]) {
+		cut, found := strings.CutSuffix(number, run)
+		if found && cut != "" && digitsOnly(cut[:1]) {
 			return cut
 		}
 	}
 	return number
 }
 
-// Match finds the product and printing a row's title names. A title that
-// names another language than English is refused for it whatever else
-// refuses it, unless the catalog sells the product it names in that
-// language.
+// Match finds the product and printing a row's title names. A title naming a
+// language other than English is refused for it, whatever else refuses it,
+// unless the catalog sells the product in that language.
 func (l *Lorcana) Match(row Row) Verdict {
 	return run(l, row)
 }
@@ -899,22 +897,22 @@ func (l *Lorcana) names(body string, candidate *lorcanaCard) (named, whole bool)
 	return true, l.versionIn(body, candidate.version) != ""
 }
 
-// versionIn answers the words of a version a text spells: the whole
-// version, or its opening words where they hold at least
-// lorcanaVersionOpening words of weight and are not the whole ("High
-// Sultan" of "High Sultan of Lorcana", not "Lord Of" of "Lord of the
-// Underworld"); "" for none.
+// versionIn answers the version a text spells, whole or by an opening of at
+// least lorcanaVersionOpening words of weight ("High Sultan" of "High Sultan
+// of Lorcana", not "Lord Of"); "" for none.
 func (l *Lorcana) versionIn(text, version string) string {
 	if version == "" {
 		return ""
 	}
 	fields := strings.Fields(version)
 	for length := len(fields); length > 0; length-- {
-		weighty := len(slices.DeleteFunc(slices.Clone(fields[:length]), func(word string) bool { return l.fillers[word] }))
+		weighty := len(slices.DeleteFunc(slices.Clone(fields[:length]),
+			func(word string) bool { return l.fillers[word] }))
 		if length < len(fields) && weighty < lorcanaVersionOpening {
 			continue
 		}
-		if opening := strings.Join(fields[:length], " "); hasPhrase(text, opening) {
+		opening := strings.Join(fields[:length], " ")
+		if hasPhrase(text, opening) {
 			return opening
 		}
 	}
@@ -977,20 +975,16 @@ func (l *Lorcana) carries(candidate *lorcanaCard, label lorcanaLabel) bool {
 		candidate.splitPrize && slices.Contains(label.tags, l.participantTag)
 }
 
-// ruledOut reports whether a label rules a product out: it carries one of
-// the label's "not" tags, or the label is a placing ("not" the participant)
-// and the product a promotion sold in no foil, which no placing's prize is
-// (the prizes are the foils: 24B/P2 beside 24A/P2, 2/C2 beside 6/C2).
+// ruledOut reports whether a label rules a product out: it carries a "not"
+// tag of the label, or the label is a placing and the product a promotion
+// sold in no foil, as every prize is a foil (24B/P2, 2/C2).
 func (l *Lorcana) ruledOut(candidate *lorcanaCard, label lorcanaLabel) bool {
 	return carriesAny(candidate, label.not) || candidate.plainPromo && slices.Contains(label.not, l.participantTag)
 }
 
-// inNamedSet keeps the products whose set the title names, a set named
-// inside another's name losing to it. A product of a promotion set is also
-// named by a label it carries ("Store Championship") or by how it was
-// handed out (Distributions), and a card named after its set
-// ("Winterspell") by its name. It answers the phrase naming each, "" for a
-// label.
+// inNamedSet answers the products whose set the title names, with the phrase
+// ("" for a label): a promotion also by its label or Distributions, a card
+// named after its set by its name; a set inside another's name loses to it.
 func (l *Lorcana) inNamedSet(named []*lorcanaCard, body string) map[*lorcanaCard]string {
 	spelled := map[*lorcanaCard]string{}
 	for _, candidate := range named {
@@ -1008,10 +1002,9 @@ func (l *Lorcana) inNamedSet(named []*lorcanaCard, body string) map[*lorcanaCard
 			spelled[candidate] = candidate.name
 		}
 	}
-	// "Promo" names the catalog's promotion set, and any promotion: a title
-	// that names another promotion set by a phrase of that set's own is of
-	// that set. (An expansion's name beside "Promo" is a promotion's own
-	// wording: "Promo Fabled Stitch", see unpromoted.)
+	// "Promo" names the catalog's promotion set and any promotion: a title
+	// naming another promotion set by its own phrase is of that set (an
+	// expansion's name beside "Promo" is the promotion's wording: unpromoted).
 	for candidate, phrase := range spelled {
 		if !l.promoWord(phrase) || l.labelled(body, candidate) || l.distributed(body, candidate) {
 			continue
@@ -1049,14 +1042,13 @@ func (l *Lorcana) labelled(text string, candidate *lorcanaCard) bool {
 // distributed reports whether a text spells a way the product was handed
 // out (Distributions).
 func (l *Lorcana) distributed(text string, candidate *lorcanaCard) bool {
-	return slices.ContainsFunc(l.distributions[candidate.product], func(phrase string) bool { return hasPhrase(text, phrase) })
+	return slices.ContainsFunc(l.distributions[candidate.product],
+		func(phrase string) bool { return hasPhrase(text, phrase) })
 }
 
-// ofYear reports whether a product fits the years a row is dated to: an
-// expansion's within lorcanaYearsApart of them, a promotion's within the
-// years its run was handed out in. A row dated to no year fits any, and so
-// does a promotion of no known run: a promotion set's own date is only its
-// first promotion's.
+// ofYear reports whether a product fits a row's years: an expansion within
+// lorcanaYearsApart, a promotion within its run's years; an undated row and
+// a promotion of no known run fit any.
 func (l *Lorcana) ofYear(candidate *lorcanaCard, years yearSpan) bool {
 	switch {
 	case candidate.runFrom != 0:
@@ -1122,17 +1114,20 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 			continue
 		}
 		kept = append(kept, candidate)
-		if left := l.unexplained(candidate, rest, reading); len(left.words) == 0 {
+		left := l.unexplained(candidate, rest, reading)
+		if len(left.words) == 0 {
 			clean = append(clean, candidate)
 		}
 	}
-	if others := l.otherRuns(clean, named, reading, key); len(others) > 0 {
+	others := l.otherRuns(clean, named, reading, key)
+	if len(others) > 0 {
 		// A number shared by two runs, on a title dated to no year, is
 		// either run's.
 		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(clean, others)))
 	}
 	if len(clean) == 2 && l.twins(clean[0], clean[1]) {
-		if rivals := l.versionRivals(clean[0], named, inSet, reading); len(rivals) > 0 {
+		rivals := l.versionRivals(clean[0], named, inSet, reading)
+		if len(rivals) > 0 {
 			// A card and its twin are one version: another version of the
 			// name is a rival to both.
 			return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(clean, rivals)))
@@ -1160,7 +1155,8 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 		// does not state.
 		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
 	}
-	if rivals := l.versionRivals(chosen, named, inSet, reading); len(rivals) > 0 {
+	rivals := l.versionRivals(chosen, named, inSet, reading)
+	if len(rivals) > 0 {
 		// The title leaves the version silent, and another version of the
 		// name fits its number and year: silence does not choose.
 		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat([]*lorcanaCard{chosen}, rivals)))
@@ -1172,31 +1168,11 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 	return l.printed(verdict, chosen, left)
 }
 
-// versionRivals answers the products of the chosen one's name, with the
-// number the title reads, of another version that the title does not rule
-// out, when the title does not name the chosen version: nil where it spells
-// the version whole, or by an opening none of them has. A rival fits the
-// title's years and is of a promotion set (any, or only those the title
-// names by a phrase of their own) or of a set the title names; the copies the
-// title would only fail to reach for want of naming their promotion count.
-// A label the title spells that a rival does not carry rules it out.
-//
-// A rival counts even where the title could not have reached it: one that
-// needs "Extended Art", a serial number, a print run or a language the title
-// does not name. That is meant. A title silent on the version is refused
-// while any other version of the name and number exists among the
-// promotions, whatever else that rival would need named, because the reader
-// of the title cannot tell which card the house holds: "2024 Promo Mickey
-// Mouse #1" is refused although only the Prince fits a plain reading, as the
-// D23 extended-art Tailor is also a 2024 promotion numbered 1.
-//
-// The year test is read from catalog titles (TestLorcanaSilenceDoesNotChooseAVersion);
-// the language, set, label and opening tests, and the twin pair, from products
-// made up in TestLorcanaVersionRivalsOfMadeUpProducts and
-// TestLorcanaTwinsWithAnotherVersionAreRefused, as no catalog card reaches
-// them: no promotion of a name and a number's run holds two versions, and no
-// version has an opening that only it has among several.
-func (l *Lorcana) versionRivals(chosen *lorcanaCard, named []*lorcanaCard, inSet map[*lorcanaCard]string, reading lorcanaReading) []*lorcanaCard {
+// versionRivals answers, for a title not naming the chosen version, the other
+// versions of its name and number it does not rule out: any one refuses it,
+// reachable or not ("2024 Promo Mickey Mouse #1" has the D23 Tailor).
+func (l *Lorcana) versionRivals(chosen *lorcanaCard, named []*lorcanaCard, inSet map[*lorcanaCard]string,
+	reading lorcanaReading) []*lorcanaCard {
 	if chosen.version == "" || hasPhrase(reading.body, chosen.version) {
 		return nil
 	}
@@ -1221,16 +1197,16 @@ func (l *Lorcana) versionRivals(chosen *lorcanaCard, named []*lorcanaCard, inSet
 	}
 	slices.SortFunc(rivals, func(a, b *lorcanaCard) int { return strings.Compare(a.card.UUID, b.card.UUID) })
 	if l.versionIn(reading.body, chosen.version) != "" &&
-		!slices.ContainsFunc(rivals, func(other *lorcanaCard) bool { return l.versionIn(reading.body, other.version) != "" }) {
+		!slices.ContainsFunc(rivals,
+			func(other *lorcanaCard) bool { return l.versionIn(reading.body, other.version) != "" }) {
 		return nil
 	}
 	return rivals
 }
 
-// otherRuns answers, for a title dated to no year whose number is digits
-// alone, the promotions of another run than a clean product's that the
-// number and name also name ("Promo Maleficent Monstrous Dragon #5": 5/P1 of
-// D23 and 5/P3 of the store championships); nil otherwise.
+// otherRuns answers, for an undated title numbered by digits alone, the
+// promotions of another run the number and name also name (5/P1 of D23 and
+// 5/P3 of a Maleficent #5); nil otherwise.
 func (l *Lorcana) otherRuns(clean, named []*lorcanaCard, reading lorcanaReading, key string) []*lorcanaCard {
 	if reading.years.from != 0 || !digitsOnly(key) {
 		return nil
@@ -1241,7 +1217,8 @@ func (l *Lorcana) otherRuns(clean, named []*lorcanaCard, reading lorcanaReading,
 			continue
 		}
 		for _, other := range named {
-			if other.promoSet && other.name == chosen.name && other.run != chosen.run && !slices.Contains(clean, other) &&
+			if other.promoSet && other.name == chosen.name && other.run != chosen.run &&
+				!slices.Contains(clean, other) &&
 				!slices.Contains(others, other) {
 				others = append(others, other)
 			}
@@ -1281,7 +1258,8 @@ func (l *Lorcana) severalNumbers(cards []*lorcanaCard) bool {
 	seen := map[string]string{}
 	for _, candidate := range cards {
 		number := candidate.plain + "/" + candidate.card.SetTotal
-		if other, found := seen[candidate.set]; found && other != number {
+		other, found := seen[candidate.set]
+		if found && other != number {
 			return true
 		}
 		seen[candidate.set] = number
@@ -1302,18 +1280,11 @@ func (l *Lorcana) rest(candidate *lorcanaCard, body string) string {
 	return rest
 }
 
-// titled reports whether the title names a product exactly: every label
-// phrase it carries names the product and none of its tags is one the
-// label rules out; every tag of the product a title must name
-// (NeverImplied) is named, or named by a number written with its run
-// (ImpliedByRun); the tags that set the product apart from the others of its
-// set the title's number, set and name leave (group) are named or ruled out,
-// or the title names one of the product's own and none of another's; a
-// product in another language than English is one the title names the
-// language of, by a word or a grading label's prefix; and a title carrying a print run names only a product of a
-// run printed so. Treatments and the tags every product of its set carries
-// need no naming. key is the title's number as compared.
-func (l *Lorcana) titled(candidate *lorcanaCard, rest string, group []*lorcanaCard, reading lorcanaReading, key string) bool {
+// titled reports whether the title names a product exactly: its labels, its
+// NeverImplied tags (or ImpliedByRun), the tags setting it apart in group, its
+// language and print run all named, treatments and set-wide tags aside.
+func (l *Lorcana) titled(candidate *lorcanaCard, rest string, group []*lorcanaCard, reading lorcanaReading,
+	key string) bool {
 	if candidate.card.Language != languageEnglish && !l.namesLanguage(rest, candidate.card.Language) &&
 		reading.prefixed != candidate.card.Language {
 		// A product the catalog sells in another language is named only by a
@@ -1366,8 +1337,10 @@ func (l *Lorcana) titled(candidate *lorcanaCard, rest string, group []*lorcanaCa
 	ofSet := slices.DeleteFunc(slices.Clone(group), func(other *lorcanaCard) bool { return other.set != candidate.set })
 	apart := l.setApart(ofSet)
 	addressed := !slices.ContainsFunc(apart, func(tag string) bool { return !covered[tag] && !ruledOut[tag] })
-	ownNamed := slices.ContainsFunc(apart, func(tag string) bool { return covered[tag] && slices.Contains(candidate.tags, tag) })
-	otherNamed := slices.ContainsFunc(apart, func(tag string) bool { return covered[tag] && !slices.Contains(candidate.tags, tag) })
+	ownNamed := slices.ContainsFunc(apart,
+		func(tag string) bool { return covered[tag] && slices.Contains(candidate.tags, tag) })
+	otherNamed := slices.ContainsFunc(apart,
+		func(tag string) bool { return covered[tag] && !slices.Contains(candidate.tags, tag) })
 	// Silence cannot choose between the copies a tag sets apart; a title
 	// naming one copy's own tag and none of another's names that copy.
 	return addressed || ownNamed && !otherNamed
@@ -1385,10 +1358,8 @@ func (l *Lorcana) implied(set, tag string) bool {
 	return l.treatments[tag] || l.setWide[set][tag]
 }
 
-// setApart answers the tags some of the products given carry and others do
-// not, treatments, set-wide tags and those a title must name aside (a
-// product carrying one of those is already refused unless the title names
-// it).
+// setApart answers the tags some of the products carry and others do not,
+// treatments, set-wide tags and NeverImplied aside.
 func (l *Lorcana) setApart(group []*lorcanaCard) []string {
 	if len(group) < 2 {
 		return nil
@@ -1418,13 +1389,9 @@ func (l *Lorcana) namesLanguage(text, language string) bool {
 	})
 }
 
-// unexplained answers what the words of a title's body, without the card's
-// name and set, say of the product and which of them it does not account
-// for: its labels, its rarity, its language, a finish word (the chase
-// finish words on a chase print or a promotion only), the harmless
-// descriptions and, on a product of a promotion set, the promotion's
-// descriptions and distributions and the name of one expansion that came out
-// while its run was handed out.
+// unexplained answers what a body without the card's name and set says of the
+// product and the words it leaves: labels, rarity, language, finish, harmless
+// words, and on a promotion its descriptions, distributions and one expansion.
 func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorcanaReading) lorcanaLeft {
 	var left lorcanaLeft
 	if candidate.promoSet {
@@ -1479,11 +1446,9 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 	return left
 }
 
-// unpromoted takes out of a text the words a promotion's title may carry
-// beyond its set, labels and distributions: the promotion descriptions, and
-// the name of one expansion that came out in the
-// years the product's run was handed out and not after the row's years (the
-// "Fabled" of a Fabled box topper).
+// unpromoted takes out the promotion descriptions and the name of one
+// expansion of the run's years, none after the row's ("Fabled" of a Fabled
+// box topper).
 func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan) string {
 	rest = withoutEach(rest, l.promoWords)
 	if candidate.runFrom == 0 {
@@ -1505,10 +1470,8 @@ func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan
 	return rest
 }
 
-// printed answers the verdict for the product chosen: the printing the
-// title's finish words name; for a title that names none, the product's one
-// printing, or a promotion's prize or participation printing as a label
-// names it; resolved through the site's own call.
+// printed answers the chosen product in the printing its finish words name,
+// or its one printing, or the prize or participation printing a label names.
 func (l *Lorcana) printed(verdict Verdict, chosen *lorcanaCard, left lorcanaLeft) Verdict {
 	var options, foils []matcher.Finish
 	all := printingsOf(chosen.card)
