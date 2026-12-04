@@ -646,14 +646,14 @@ func (p *Pokemon) match(row Row, widened bool) Verdict {
 	}
 
 	// The words after the grade are read as the body's are.
-	body := p.readBody(parsed.Body, p.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade), widened)
+	body, seamed := p.readBody(parsed.Body, p.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade), widened)
 
 	// The house's stated number and year stand in for the title's. They only
 	// choose which cards the gates look at: the body the name, set, variant
 	// and leftover words are read from is the title's either way, as the
 	// title's own "#number" is taken out of it above.
 	year := statedYear(row.Year, parsed.Year)
-	resolve := func(number string) Verdict { return p.resolve(verdict, number, body, year, widened) }
+	resolve := func(number string) Verdict { return p.resolve(verdict, number, body, seamed, year, widened) }
 	titled, stated := parsed.Number, readNumber(row.Number)
 	switch {
 	case stated == "" || sameNumber(stated, titled):
@@ -729,40 +729,51 @@ func (p *Pokemon) marksACopy(whole, phrase string, numbers ...string) bool {
 // way the gates read them: by words, its "#number" taken out, a trainer
 // kit's half deck read as the kit (addKit) and the aliases applied, in their
 // order; read widened, also a slash between names read as "&" and the set a
-// label's opening word names (LabelOpenings) written for it. A gap stands
-// where the number was and between body and tail, so words the title keeps
-// apart are never read as one phrase: "Holo #3 Reverse" is no reverse holo.
-// An alias that
+// label's opening word names (LabelOpenings) written for it. An alias that
 // writes more than it reads is not applied to a body that already spells
 // what it writes: "Rocket" is Team Rocket, and "Team Rocket" is left as it
 // is; one that writes less ("Expedition Base Set" to "Expedition") always
 // is. The collector number is matched on its own: left in, the "2" of "#2"
 // would spell "Base Set 2" out of a Base Set card.
-func (p *Pokemon) readBody(raw, tail string, widened bool) string {
+//
+// It answers two spellings. The plain one, which the name, set and variant
+// gates read, runs the words on. The seamed one, which the finishes and the
+// leftover words are read from, holds a seam where the number was, between
+// body and tail and for a "+": a phrase reads across a seam, a finish
+// wording does not ("Holo #3 Reverse" and "Holo + Reverse" are no reverse
+// holo).
+func (p *Pokemon) readBody(raw, tail string, widened bool) (plain, seamed string) {
 	var pieces []string
-	for _, piece := range append(reNumber.Split(raw, -1), tail) {
-		if widened {
-			piece = reNameSlash.ReplaceAllString(piece, "$1 & $2")
-		}
-		spelled := words(piece)
-		if spelled != "" {
-			pieces = append(pieces, spelled)
+	for _, number := range append(reNumber.Split(raw, -1), tail) {
+		for _, piece := range strings.Split(number, "+") {
+			if widened {
+				piece = reNameSlash.ReplaceAllString(piece, "$1 & $2")
+			}
+			spelled := words(piece)
+			if spelled != "" {
+				pieces = append(pieces, spelled)
+			}
 		}
 	}
-	body := strings.Join(pieces, " "+gap+" ")
+	return p.respell(strings.Join(pieces, " "), widened), p.respell(strings.Join(pieces, " "+seam+" "), widened)
+}
+
+// respell applies to a body spelled by words what readBody writes for it:
+// the set of a label's opening word, read widened, the kits and the aliases.
+func (p *Pokemon) respell(body string, widened bool) string {
 	opening, rest, _ := strings.Cut(body, " ")
 	if set, labelled := p.openings[opening]; labelled && widened {
 		body = strings.TrimSpace(set + " " + rest)
 	}
 	for _, halfDeck := range slices.Sorted(maps.Keys(p.halfDecks)) {
 		if hasPhrase(body, halfDeck) {
-			body = strings.TrimSpace(strings.Replace(" "+body+" ", " "+halfDeck+" ", " "+p.halfDecks[halfDeck]+" ", 1))
+			body = replacePhrase(body, halfDeck, p.halfDecks[halfDeck])
 		}
 	}
 	for _, rewrite := range p.aliases {
 		written := hasPhrase(body, rewrite.To) && !hasPhrase(rewrite.From, rewrite.To)
 		if hasPhrase(body, rewrite.From) && !written {
-			body = strings.TrimSpace(strings.Replace(" "+body+" ", " "+rewrite.From+" ", " "+rewrite.To+" ", 1))
+			body = replacePhrase(body, rewrite.From, rewrite.To)
 		}
 	}
 	return body
@@ -770,10 +781,10 @@ func (p *Pokemon) readBody(raw, tail string, widened bool) string {
 
 // resolve finds the card and printing a collector number and a title's body
 // name, from the slab already read: the name, set, year, variant, printing
-// (the finishes the body reads) and leftover-words gates, then the site's
-// own resolution.
-func (p *Pokemon) resolve(verdict Verdict, number, body string, year int, widened bool) Verdict {
-	finishes := parseFinishes(body)
+// (the finishes the seamed body reads) and leftover-words gates, then the
+// site's own resolution.
+func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int, widened bool) Verdict {
+	finishes := parseFinishes(seamed)
 	named := p.named(number, body, widened)
 	unprefixed := p.namedWithoutPrefix(number, body, widened)
 	if len(named) == 0 && len(unprefixed) == 0 {
@@ -784,7 +795,7 @@ func (p *Pokemon) resolve(verdict Verdict, number, body string, year int, widene
 		inSet = p.inNamedSet(unprefixed, body)
 	}
 	if len(inSet) == 0 {
-		inSet = p.promoSetOf(named, number, body, year)
+		inSet = p.promoSetOf(named, number, body, seamed, year)
 		// Promo sets the title names only by the number are never told apart
 		// by a printing: two sets left are two cards.
 		if len(setsOf(inSet)) > 1 {
@@ -819,7 +830,7 @@ func (p *Pokemon) resolve(verdict Verdict, number, body string, year int, widene
 	if p.unnamedVariant(chosen.card, body) {
 		return ambiguous(verdict, ReasonVariant, []int64{chosen.card.product})
 	}
-	if len(p.unexplained(body, chosen.card)) > 0 {
+	if len(p.unexplained(body, seamed, chosen.card)) > 0 {
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.card.product})
 	}
 
@@ -943,7 +954,7 @@ func (p *Pokemon) namedWithoutPrefix(number, body string, widened bool) []*pokem
 //     (Wizards' and Nintendo's) begun by the title's year, where the title
 //     carries no era phrase but those the set allows ("EX" for Nintendo's).
 //     Several sets left are several cards, never a guess.
-func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body string, year int) []*pokemonCard {
+func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body, seamed string, year int) []*pokemonCard {
 	called := slices.ContainsFunc(promoWords, func(phrase string) bool { return hasPhrase(body, phrase) })
 	key := numberKey(number)
 	prefix := reNumberPrefix.FindString(key)
@@ -964,7 +975,7 @@ func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body string, year int
 	}
 	boxed := slices.ContainsFunc(p.boxes, func(box string) bool { return hasPhrase(body, box) })
 	if called || boxed {
-		ofEra := p.eraPromos(promos, body, year)
+		ofEra := p.eraPromos(promos, seamed, year)
 		if len(ofEra) > 0 {
 			return ofEra
 		}
@@ -992,15 +1003,15 @@ func (p *Pokemon) promoSetOf(named []*pokemonCard, number, body string, year int
 // title must be one unboxedWords explains: "Prize Pack Series 3",
 // "Professor Program", "McDonald's Collection 2023" or a set's name with no
 // box beside it names a copy sold apart, and keeps the title from the plain
-// promo.
-func (p *Pokemon) eraPromos(promos []*pokemonCard, body string, year int) []*pokemonCard {
-	finishes := parseFinishes(body)
+// promo. It reads the seamed body.
+func (p *Pokemon) eraPromos(promos []*pokemonCard, seamed string, year int) []*pokemonCard {
+	finishes := parseFinishes(seamed)
 	return slices.DeleteFunc(slices.Clone(promos), func(candidate *pokemonCard) bool {
 		eras, listed := p.eraPromoSets[candidate.set]
 		if !listed || (year != 0 && candidate.setYear > year) {
 			return true
 		}
-		rest := without(body, candidate.name)
+		rest := without(seamed, candidate.name)
 		if !slices.ContainsFunc(eras, func(era string) bool { return hasPhrase(rest, era) }) {
 			return true
 		}
@@ -1026,7 +1037,7 @@ func (p *Pokemon) unboxedWords(rest string, expansions, finishes []string) []str
 			}
 		}
 	}
-	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap })
+	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap || word == seam })
 }
 
 // withoutBox takes out of a promo's title what tells where the promo came
@@ -1085,7 +1096,7 @@ func (p *Pokemon) boxedAfter(text, phrase string) bool {
 // packedAfter reports whether a title's words carry the phrase right before
 // one of the packages given, with only promo words between.
 func packedAfter(text, phrase string, packages []string) bool {
-	padded := " " + text + " "
+	padded := " " + unseamed(text) + " "
 	at := strings.Index(padded, " "+phrase+" ")
 	if at < 0 {
 		return false
@@ -1437,9 +1448,10 @@ func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 // accounts for, nor for a promo what describes a promo (promoWordsOut). A
 // word left over is how a stamped, league or store copy differs from the
 // card it shares a name and number with, so a title with any is not
-// matched, a promo's as a set card's.
-func (p *Pokemon) unexplained(body string, card *pokemonCard) []string {
-	rest := without(body, card.set)
+// matched, a promo's as a set card's. The words are read from the seamed
+// body, the variants the title spells from the plain one (readBody).
+func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
+	rest := without(seamed, card.set)
 	pokemon, star := goldStarOf(card.name)
 	if star && !hasPhrase(rest, card.name) {
 		rest = without(without(rest, goldStar), pokemon)
@@ -1475,7 +1487,7 @@ func (p *Pokemon) unexplained(body string, card *pokemonCard) []string {
 	// shadowless a shadowless set's: there "Base Set" and "Shadowless" written
 	// apart name the set as well. The harmless descriptions go before the
 	// eras: "mega attack rare" holds the era "mega".
-	finishes := parseFinishes(body)
+	finishes := parseFinishes(seamed)
 	shadowless := hasPhrase(card.set, FinishShadowless)
 	if shadowless && slices.Contains(finishes, FinishShadowless) {
 		base := slices.DeleteFunc(strings.Fields(card.set), func(word string) bool { return word == FinishShadowless })
@@ -1489,7 +1501,7 @@ func (p *Pokemon) unexplained(body string, card *pokemonCard) []string {
 			}
 		}
 	}
-	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap })
+	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap || word == seam })
 }
 
 // promoWordsOut takes out of a promo's title (body), its set and name

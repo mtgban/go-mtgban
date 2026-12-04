@@ -40,6 +40,9 @@ const (
 	// A phrase taken out of a title leaves this behind, so the words either
 	// side of it never read as one phrase.
 	gap = "|"
+	// A seam stands between words a title keeps apart (Pokemon's "#number",
+	// its grade, a "+"): a phrase reads across it, a finish wording does not.
+	seam = "~"
 )
 
 var (
@@ -128,17 +131,50 @@ func words(s string) string {
 }
 
 // hasPhrase reports whether the words of phrase appear in text in order and
-// side by side. Both are spelled by words.
+// side by side, a seam between them or not. Both are spelled by words.
 func hasPhrase(text, phrase string) bool {
-	return phrase != "" && strings.Contains(" "+text+" ", " "+phrase+" ")
+	return phrase != "" && strings.Contains(" "+unseamed(text)+" ", " "+phrase+" ")
 }
 
 // without takes the first phrase out of text, leaving a gap in its place.
 func without(text, phrase string) string {
+	return replacePhrase(text, phrase, gap)
+}
+
+// replacePhrase writes with in place of the first phrase of text, read as
+// hasPhrase reads it; a seam inside the phrase goes with it.
+func replacePhrase(text, phrase, with string) string {
 	if !hasPhrase(text, phrase) {
 		return text
 	}
-	return strings.TrimSpace(strings.Replace(" "+text+" ", " "+phrase+" ", " "+gap+" ", 1))
+	if !strings.Contains(text, seam) {
+		return strings.TrimSpace(strings.Replace(" "+text+" ", " "+phrase+" ", " "+with+" ", 1))
+	}
+	fields, want := strings.Fields(text), strings.Fields(phrase)
+	for start := range fields {
+		end, matched := start, 0
+		for end < len(fields) && matched < len(want) && fields[start] != seam {
+			if fields[end] != seam && fields[end] != want[matched] {
+				break
+			}
+			if fields[end] != seam {
+				matched++
+			}
+			end++
+		}
+		if matched == len(want) {
+			return strings.Join(slices.Concat(fields[:start], []string{with}, fields[end:]), " ")
+		}
+	}
+	return text
+}
+
+// unseamed answers text without its seams.
+func unseamed(text string) string {
+	if !strings.Contains(text, seam) {
+		return text
+	}
+	return strings.Join(slices.DeleteFunc(strings.Fields(text), func(word string) bool { return word == seam }), " ")
 }
 
 // singleCard reports whether a row carries what a single graded card's
