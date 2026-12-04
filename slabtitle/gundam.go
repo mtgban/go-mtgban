@@ -346,12 +346,11 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		}
 		g.addSet(set, g.spellAll(vocabulary.SetWords[code]))
 	}
-	qualifiers := g.readQualifiers()
 	names := map[string]bool{}
 	for _, code := range b.GetAllSets() {
 		set, _ := b.GetSet(code)
 		for i := range set.Cards {
-			g.addCard(&set.Cards[i], code, qualifiers)
+			g.addCard(&set.Cards[i], code)
 			names[g.spell(set.Cards[i].Name)] = true
 			if slices.ContainsFunc(set.Cards[i].Types, func(kind string) bool { return slices.Contains(vocabulary.SubjectTypes, kind) }) {
 				g.subjects = append(g.subjects, g.spell(set.Cards[i].Name))
@@ -464,43 +463,9 @@ func (g *Gundam) addSet(set *matcher.Set, setWords []string) {
 	g.setPhrases[set.Code] = slices.Compact(named)
 }
 
-// readQualifiers reads the label TCGplayer names each printing by off the
-// backend's names: the loader files "Gundam Aerial (Store Tournament Winner
-// Pack 01)" for that product's printings, and the matcher's Card has no
-// field for it. It answers every such name of each printing's uuid.
-func (g *Gundam) readQualifiers() map[string][]string {
-	out := map[string][]string{}
-	for _, name := range g.backend.AllLowerNames {
-		if !strings.HasSuffix(name, ")") || !strings.Contains(name, " (") {
-			continue
-		}
-		for _, uuid := range g.backend.Hashes[matcher.Normalize(name)] {
-			if !slices.Contains(out[uuid], name) {
-				out[uuid] = append(out[uuid], name)
-			}
-		}
-	}
-	return out
-}
-
-// variantOf answers the label TCGplayer names a product by, "" for none:
-// what one of its names carries in parentheses after the card's own name
-// (which may hold parentheses of its own: "Gaia Gundam (MA Mode)").
-func variantOf(card *matcher.Card, qualifiers map[string][]string) string {
-	opening := strings.ToLower(card.Name) + " ("
-	for _, uuid := range slices.Sorted(maps.Values(card.FoilUUIDs)) {
-		for _, name := range qualifiers[uuid] {
-			if variant, found := strings.CutPrefix(name, opening); found {
-				return strings.TrimSuffix(variant, ")")
-			}
-		}
-	}
-	return ""
-}
-
 // addCard indexes one product under its number's key and its own digits,
 // with its label read into words and the sets the label names.
-func (g *Gundam) addCard(card *matcher.Card, code string, qualifiers map[string][]string) {
+func (g *Gundam) addCard(card *matcher.Card, code string) {
 	product, _ := strconv.ParseInt(card.Identifiers[idTCGplayerProduct], 10, 64)
 	set, _ := g.backend.GetSet(code)
 	indexed := &gundamCard{
@@ -511,9 +476,8 @@ func (g *Gundam) addCard(card *matcher.Card, code string, qualifiers map[string]
 		promoSet: card.IsPromo,
 		product:  product,
 	}
-	variant := variantOf(card, qualifiers)
-	indexed.tagged = variant != "" || len(card.PromoTypes) > 0
-	label := g.spell(variant)
+	indexed.tagged = card.Variant != "" || len(card.PromoTypes) > 0
+	label := g.spell(card.Variant)
 	for _, other := range slices.Sorted(maps.Keys(g.setPhrases)) {
 		for _, phrase := range g.setPhrases[other] {
 			if hasPhrase(label, phrase) {

@@ -100,9 +100,10 @@ func TestRiftboundGivesASignedCopyItsTwinsSubtitle(t *testing.T) {
 	})
 }
 
-// A catalog with champion units and no subtitle was not loaded by
-// matcher/riftbound: the matcher refuses it rather than miss every epithet.
-func TestRiftboundRefusesACatalogWithoutSubtitles(t *testing.T) {
+// A catalog with no subtitles is read without them: a title naming a
+// champion's epithet is left with words nothing explains, and one naming the
+// champion alone still matches.
+func TestRiftboundReadsACatalogWithoutSubtitles(t *testing.T) {
 	fixture := func(subtitle string) string {
 		return `{"data": {"pageProps": {"page": {"blades": [{
 			"type": "riftboundCardGallery",
@@ -110,26 +111,39 @@ func TestRiftboundRefusesACatalogWithoutSubtitles(t *testing.T) {
 			"cards": {"items": [{
 				"id": "ogn-202", "name": "Jinx", ` + subtitle + `"number": "202", "setCode": "OGN",
 				"cardType": {"type": [{"id": "unit"}]}, "tags": {"tags": ["Jinx"]},
-				"rarity": {"value": {"id": "epic"}},
+				"rarity": {"value": {"id": "epic"}}, "externalLinks": {"tcgPlayerId": 652993},
 				"printings": [{"finish": "Foil", "id": "ogn-202_foil"}]
 			}]}
 		}]}}}}`
 	}
+	const epithet = "2025 Riftbound League Of Legends LoL Origins Epic Jinx Rebel #202 CGC 10 GEM MINT"
+	const plain = "2025 Riftbound League Of Legends LoL Origins Epic Jinx #202 CGC 10 GEM MINT"
 	b, err := gallery.Load(strings.NewReader(fixture("")))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewRiftbound(b); err == nil {
-		t.Error("NewRiftbound read a catalog of champion units with no subtitle")
+	r, err := NewRiftbound(b)
+	if err != nil {
+		t.Fatalf("NewRiftbound: %v", err)
 	}
+	checkRiftbound(t, r, []riftboundCase{
+		{epithet, "", Ambiguous, 0, "", ReasonUnexplained},
+		{plain, "", Matched, 652993, "Foil", ""},
+	})
 	b, err = gallery.Load(strings.NewReader(fixture(`"subtitle": "Rebel", `)))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := NewRiftbound(b); err != nil {
-		t.Errorf("NewRiftbound: %v", err)
+	r, err = NewRiftbound(b)
+	if err != nil {
+		t.Fatalf("NewRiftbound: %v", err)
 	}
-	if _, err := NewRiftbound(matcher.NewBackend(matcher.IDSpaceTCGplayer)); err != nil {
+	checkRiftbound(t, r, []riftboundCase{
+		{epithet, "", Matched, 652993, "Foil", ""},
+		{plain, "", Matched, 652993, "Foil", ""},
+	})
+	_, err = NewRiftbound(matcher.NewBackend(matcher.IDSpaceTCGplayer))
+	if err != nil {
 		t.Errorf("an empty catalog: %v", err)
 	}
 }
