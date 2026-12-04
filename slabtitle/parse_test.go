@@ -224,3 +224,27 @@ func TestWithoutFinishesLeavesOnlyUnreadWords(t *testing.T) {
 		t.Errorf("withoutFinishes with holo only = %q, want %q", got, want)
 	}
 }
+
+func TestAPhraseReadsAcrossASeam(t *testing.T) {
+	for _, tt := range []struct{ text, phrase, without string }{
+		{"legendary ~ collection charizard", "legendary collection", "| charizard"},
+		{"dark ~ charizard holo", "dark charizard", "| holo"},
+		{"charizard ~ holo", "holo", "charizard ~ |"},
+		{"legendary | collection", "legendary collection", "legendary | collection"},
+		{"base set charizard", "base set", "| charizard"},
+	} {
+		got := without(tt.text, tt.phrase)
+		if got != tt.without {
+			t.Errorf("without(%q, %q) = %q, want %q", tt.text, tt.phrase, got, tt.without)
+		}
+		found := tt.without != tt.text
+		if hasPhrase(tt.text, tt.phrase) != found {
+			t.Errorf("hasPhrase(%q, %q) = %v, want %v", tt.text, tt.phrase, !found, found)
+		}
+	}
+	// A finish wording is not read across a seam.
+	got := parseFinishes("holo ~ reverse")
+	if !slices.Equal(got, []string{FinishHolo}) {
+		t.Errorf("parseFinishes across a seam = %v, want holo only", got)
+	}
+}

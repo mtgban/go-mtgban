@@ -224,7 +224,7 @@ func TestPokemonReadsTheNewYorkWordsOfTheOpeningsOwnPromos(t *testing.T) {
 				}
 				checked++
 				body := "wotc promo " + wording + " " + candidate.name
-				if len(p.unexplained(body, candidate)) == 0 {
+				if len(p.unexplained(body, body, candidate)) == 0 {
 					t.Errorf("%q explained on the plain %s #%s", wording, candidate.name, number)
 				}
 			}

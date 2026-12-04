@@ -298,6 +298,47 @@ func TestPokemonReadsAFinishOnlyFromWordsTheTitleKeepsTogether(t *testing.T) {
 	})
 }
 
+func TestPokemonReadsANameOrSetAcrossTheNumber(t *testing.T) {
+	// The number splits only finish wordings: a name or a set the title
+	// writes around it is read as one.
+	expectMatches(t, pokemon(t), []matchedAs{
+		{"2020 Pokemon Vivid Voltage Pikachu #44 VMAX PSA 10", 226432, "Holofoil"},
+		{"2000 Pokemon Team Rocket Holo Dark #4 Charizard PSA 9", 84572, "Unlimited Holofoil"},
+		{"2002 Pokemon Legendary #3 Collection Charizard Holo PSA 9", 84196, "Holofoil"},
+		{"2023 Pokemon Scarlet & Violet #199 151 Charizard ex PSA 10", 517045, "Holofoil"},
+	})
+}
+
+func TestPokemonReadsAPlusBetweenFinishWordsAsAnd(t *testing.T) {
+	const lc, dragonite = int64(84196), int64(106520)
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		{"2002 Pokemon Legendary Collection Charizard Holo + Reverse #3 PSA 9", Ambiguous, ReasonUnexplained, 0, "",
+			[]int64{lc}},
+		{"2002 Pokemon Legendary Collection Charizard Holo & Reverse #3 PSA 9", Ambiguous, ReasonUnexplained, 0, "",
+			[]int64{lc}},
+		{"1999 Pokemon Fossil Holo Dragonite 1st + Edition #4 PSA 9", Ambiguous, ReasonUnexplained, 0, "",
+			[]int64{dragonite}},
+		{"1999 Pokemon Fossil Holo Dragonite 1st & Edition #4 PSA 9", Ambiguous, ReasonUnexplained, 0, "",
+			[]int64{dragonite}},
+	})
+}
+
+func TestReadBodySpellsAPlainAndASeamedBody(t *testing.T) {
+	p := pokemon(t)
+	for _, tt := range []struct{ raw, tail, plain, seamed string }{
+		{"Legendary #3 Collection Charizard Holo", "", "legendary collection charizard holo",
+			"legendary ~ collection charizard holo"},
+		{"Charizard Holo + Reverse #3", "", "charizard holo reverse", "charizard holo ~ reverse"},
+		{"Charizard Holo #3", "reverse", "charizard holo reverse", "charizard holo ~ reverse"},
+		{"Rocket #4 Dark Charizard", "", "team rocket dark charizard", "team rocket ~ dark charizard"},
+	} {
+		plain, seamed := p.readBody(tt.raw, tt.tail, false)
+		if plain != tt.plain || seamed != tt.seamed {
+			t.Errorf("readBody(%q, %q) = %q, %q, want %q, %q", tt.raw, tt.tail, plain, seamed, tt.plain, tt.seamed)
+		}
+	}
+}
+
 func TestPokemonLeavesAnUnreadFinishWordUndecided(t *testing.T) {
 	lc, darkCharizard := []int64{84196}, []int64{84572}
 	expectVerdicts(t, pokemon(t), []verdictAs{

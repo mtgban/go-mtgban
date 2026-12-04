@@ -150,8 +150,9 @@ func TestReadBodyAppliesAnAliasThatWritesMoreOnlyWhereItIsNotWritten(t *testing.
 		"Expedition Base Set Reverse Holo Haunter":    "expedition reverse holo haunter",
 		"Sword & Shield Promo Cards Holo Pikachu":     "sword and shield promo cards holo pikachu",
 	} {
-		if got := p.readBody(raw, "", false); got != want {
-			t.Errorf("readBody(%q) = %q, want %q", raw, got, want)
+		got, seamed := p.readBody(raw, "", false)
+		if got != want || seamed != want {
+			t.Errorf("readBody(%q) = %q, %q, want %q", raw, got, seamed, want)
 		}
 	}
 }
