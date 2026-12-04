@@ -147,8 +147,11 @@ type yugiohWords struct {
 	// product of its own: an error, a signature, a crimp.
 	NotThePlainCard []string `json:"not_the_plain_card"`
 	// SerialPatterns are regular expressions for a serial number ("/100",
-	// "23/50"); a serial-numbered copy is no catalog product.
+	// "23/50"): a serial-numbered copy is priced apart from the product.
 	SerialPatterns []string `json:"serial_patterns"`
+	// SerialNames are the words naming a serial copy ("Serialized"), read as
+	// a serial number is.
+	SerialNames []string `json:"serial_names"`
 }
 
 // yugiohCard is one catalog product, indexed for title matching.
@@ -304,7 +307,6 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		codes:         map[string]bool{},
 		promoSets:     map[string]bool{},
 	}
-	y.mismatchLists = true
 	y.cardKey = keyedBy(yugiohNumberWords)
 	var rejects rejectsFile
 	err := readData("data/yugioh_rejects.json", &rejects)
@@ -326,6 +328,7 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 	if err != nil {
 		return nil, err
 	}
+	y.serialNames = serialNamesPattern(vocabulary.SerialNames)
 	y.grades, err = readGradeWords()
 	if err != nil {
 		return nil, err
@@ -679,10 +682,14 @@ func (y *YuGiOh) Match(row Row) Verdict {
 }
 
 // screen reads the card names holding a grader's name or a "#" as written
-// (unmarked), and the language the words or either number's region letters
-// name (regionLanguage). A reject word inside a card's name is the name's.
+// (unmarked), its serial numbers and the words naming a serial copy out
+// (cutSerials, cutSerialNames), and the language the words or either number's
+// region letters name (regionLanguage). A reject word inside a card's name is
+// the name's.
 func (y *YuGiOh) screen(row Row) screening {
-	title := y.unmarked(row.Title)
+	title, serial := y.cutSerials(y.unmarked(row.Title), nil)
+	title, named := y.cutSerialNames(title)
+	serial = serial || named
 	whole := words(title)
 	language := languageIn(whole, y.languages)
 	for _, number := range []string{Parse(title).Number, readNumber(row.Number)} {
@@ -692,22 +699,7 @@ func (y *YuGiOh) screen(row Row) screening {
 	}
 	screened := whole
 	screened = withoutEach(screened, y.rejectNames)
-	return screening{title: title, whole: whole, screened: screened, language: language}
-}
-
-// refused refuses, after the shared refusals, a serial number: the catalog
-// sells no serial-numbered copy as a product of its own.
-func (y *YuGiOh) refused(row Row, s screening) string {
-	reason := y.titleDefaults.refused(row, s)
-	if reason != "" {
-		return reason
-	}
-	// cutSerials is asked only whether the title carries a serial number.
-	_, serial := y.cutSerials(s.title, nil)
-	if serial {
-		return ReasonVariant
-	}
-	return ""
+	return screening{title: title, serial: serial, whole: whole, screened: screened, language: language}
 }
 
 // readTitle reads a bare number (bareNumberOf) where neither the title nor

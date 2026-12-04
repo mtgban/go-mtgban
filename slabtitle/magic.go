@@ -725,10 +725,8 @@ func (m *Magic) resolveNumber(number string, fromHouse bool, reading *titleReadi
 	return m.resolve(reading.slab, magicNumber{number, fromHouse}, reading.body, reading.years, reading.language)
 }
 
-// final answers a match of a title carrying a serial number as the serial
-// copy (serialCopy), then a title naming a language (inLanguage).
 func (m *Magic) final(verdict Verdict, reading *titleReading) Verdict {
-	return m.inLanguage(serialCopy(verdict, reading.serial), reading.language, reading.body)
+	return m.inLanguage(verdict, reading.language, reading.body)
 }
 
 // namesACard reports whether a number names a card the body names.

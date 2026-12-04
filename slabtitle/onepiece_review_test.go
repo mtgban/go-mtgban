@@ -217,8 +217,8 @@ func TestOnePieceAPromoIsNoOlderThanItsCard(t *testing.T) {
 func TestOnePieceReadsTheGradeWordingInItsPlace(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 (2)", Rejected, 0, "", ReasonNonSetProduct},
-		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 23/50", Rejected, 0, "", ReasonVariant},
-		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 1/1", Rejected, 0, "", ReasonVariant},
+		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 23/50", Ambiguous, 0, "", ReasonVariant},
+		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 PSA 10 1/1", Ambiguous, 0, "", ReasonVariant},
 		{"2022 One Piece Romance Dawn Nami #OP01-016 PSA 10 PR", Ambiguous, 0, "", ReasonUnexplained},
 		{"2022 One Piece Romance Dawn Nami #OP01-016 PSA 10 3", Ambiguous, 0, "", ReasonUnexplained},
 		{"2022 One Piece Romance Dawn Nami #OP01-016 PSA 10 Altered", Rejected, 0, "", ReasonVariant},

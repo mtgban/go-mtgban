@@ -153,12 +153,16 @@ var riftboundRunCases = []runCase{
 		"ambiguous|unexplained_words|0|||CGC|9||number_name_set|1|[653057]"},
 	{"fanatics", riftboundBase + " Sample #259 CGC 9", "CGC", 9, "", 0, "rejected|variant|0||||0|||0|[]"},
 	{"fanatics", riftboundBase + " Trial Deck #259 CGC 9", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
-	{"fanatics", riftboundBase + " #259 12/50 CGC 9", "", 0, "", 0, "rejected|variant|0|||CGC|9|||0|[]"},
+	{"fanatics", riftboundBase + " #259 12/50 CGC 9", "", 0, "", 0,
+		"ambiguous|variant|0|||CGC|9||number_name_set|1|[653057]"},
 	{"fanatics", riftboundBase + " #259/298 CGC 9", "", 0, "", 0,
 		"matched||653057|Foil|ogn-259-298_foil|CGC|9||number_name_set|1|[]"},
-	{"fanatics", riftboundBase + " #259/24 CGC 9", "", 0, "", 0, "rejected|variant|0|||CGC|9|||0|[]"},
-	{"fanatics", riftboundBase + " #259 /100 CGC 9", "", 0, "", 0, "rejected|variant|0|||CGC|9|||0|[]"},
-	{"fanatics", riftboundBase + " #259 CGC 9 23/24", "", 0, "", 0, "rejected|variant|0|||CGC|9|||0|[]"},
+	{"fanatics", riftboundBase + " #259/24 CGC 9", "", 0, "", 0,
+		"ambiguous|variant|0|||CGC|9||number_name_set|1|[653057]"},
+	{"fanatics", riftboundBase + " #259 /100 CGC 9", "", 0, "", 0,
+		"ambiguous|variant|0|||CGC|9||number_name_set|1|[653057]"},
+	{"fanatics", riftboundBase + " #259 CGC 9 23/24", "", 0, "", 0,
+		"ambiguous|variant|0|||CGC|9||number_name_set|1|[653057]"},
 	{"fanatics", "2025 Riftbound League Of Legends LoL Origins Japanese Yasuo #259 CGC 9", "CGC", 9, "", 0,
 		"rejected|language|0|||CGC|9|||0|[]"},
 	{"fanatics", "2025 Riftbound League Of Legends LoL Origins Japanese Booster Box Yasuo #259 CGC 9", "", 0, "", 0,
@@ -427,13 +431,17 @@ var onePieceRunCases = []runCase{
 	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 Legacy #7", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set|1|[454513]"},
 	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 #OP01-002", "", 0, "", 0, "rejected|non_set_product|0||||0|||0|[]"},
-	{"fanatics", onePieceZoro + " #OP01-001 670/1000 PSA 10", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
-	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 23/50", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", onePieceZoro + " #OP01-001 670/1000 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454513]"},
+	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 23/50", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454513]"},
 	{"fanatics", onePieceZoro + " #OP01-001 23/24 PSA 10", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set|1|[454513]"},
-	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 23/24", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", onePieceZoro + " #OP01-001 PSA 10 23/24", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454513]"},
 	{"fanatics", onePieceZoro + " (#001/077) PSA 10", "", 0, "", 0, "unmatched|no_card|0|||PSA|10|||0|[]"},
-	{"fanatics", onePieceZoro + " #OP01-001 /2700 PSA 10", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", onePieceZoro + " #OP01-001 /2700 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454513]"},
 	{"fanatics", onePieceZoro + " #OP01-001 BGS 9.5/10", "", 0, "", 0, "rejected|no_grade|0||||0|||0|[]"},
 	{"fanatics", onePieceZoro + " #OP01-001 50/23 PSA 10", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set|1|[454513]"},
@@ -488,7 +496,7 @@ var onePieceRunCases = []runCase{
 	{"fanatics", onePieceZoro + " #OP01-001 Lottery Prize PSA 10", "", 0, "OP01-002", 0,
 		"rejected|variant|0||||0|||0|[]"},
 	{"fanatics", onePieceZoro + " #OP01-001 (#12/50) PSA 10", "", 0, "OP01-001", 0,
-		"rejected|variant|0|||PSA|10|||0|[]"},
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454513]"},
 	{"fanatics", onePieceZoro + " Complete Set #OP01-001 PSA 10", "", 0, "", 0,
 		"rejected|non_set_product|0||||0|||0|[]"},
 	{"fanatics", onePieceZoro + " #OP01-001 Collection (24) PSA 10", "", 0, "", 0,
@@ -544,7 +552,7 @@ var yugiohRunCases = []runCase{
 	{"fanatics", yugiohStardust + " #TDGS-G040 PSA 10", "", 0, "", 0, "rejected|language|0|||PSA|10|||0|[]"},
 	{"fanatics", yugiohStardust + " PSA 10", "", 0, "TDGS-JP040", 0, "rejected|language|0|||PSA|10|||0|[]"},
 	{"fanatics", yugiohStardust + " #ZZZZ-EN999 PSA 10", "", 0, "YYYY-EN998", 0,
-		"ambiguous|number_mismatch|0|||PSA|10|||0|[]"},
+		"unmatched|no_card|0|||PSA|10|||0|[]"},
 	{"fanatics", yugiohStardust + " #999 PSA 10", "", 0, "TDGS-EN040", 0,
 		"matched||57793|1st Edition|tdgs-en040_57793_1stedition|PSA|10||number_name_set_rarity|1|[]"},
 	{"fanatics", yugiohStardust + " #TDGS-EN040 PSA 10", "", 0, "N/A", 0,
@@ -589,21 +597,26 @@ var yugiohRunCases = []runCase{
 	{"fanatics", yugiohShipping + " #DUAD-EN079 PSA 10", "", 0, "", 0,
 		"matched||639416|1st Edition|duad-en079_639416_1stedition|PSA|10||number_name_set_rarity|1|[]"},
 	{"fanatics", yugiohShipping + " #DUAD-EN079 Signed PSA 10", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
-	{"fanatics", yugiohShipping + " #DUAD-EN079 /100 PSA 10", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
+	{"fanatics", yugiohShipping + " #DUAD-EN079 /100 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set_rarity|1|[639416]"},
 	{"fanatics", yugiohStardust + " Signed #TDGS-EN040 (3 Cards) PSA 10", "", 0, "", 0,
 		"rejected|non_set_product|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " Error #TDGS-EN040 #TDGS-EN041 PSA 10", "", 0, "", 0,
 		"rejected|non_set_product|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " Signed #TDGS-JP040 PSA 10", "", 0, "", 0, "rejected|language|0||||0|||0|[]"},
-	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 PSA 10", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
-	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 Japanese PSA 10", "", 0, "", 0, "rejected|language|0||||0|||0|[]"},
+	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set_rarity|1|[57793]"},
+	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 Japanese PSA 10", "", 0, "", 0,
+		"rejected|language|0|||PSA|10|||0|[]"},
 	{"fanatics", yugiohStardust + " #TDGS-EN040 12/50 Signed PSA 10", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " #TDGS-EN040 23/24 PSA 10", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set_rarity|1|[57793]"},
-	{"fanatics", yugiohStardust + " #TDGS-EN040 PSA 10 23/24", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
+	{"fanatics", yugiohStardust + " #TDGS-EN040 PSA 10 23/24", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set_rarity|1|[57793]"},
 	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 Lot of 2 PSA 10", "", 0, "", 0,
 		"rejected|non_set_product|0||||0|||0|[]"},
-	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 PSA 9 (OC)", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
+	{"fanatics", yugiohStardust + " #TDGS-EN040 /100 PSA 9 (OC)", "", 0, "", 0,
+		"rejected|qualified_grade|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " Japanese #TDGS-EN040", "", 0, "", 0, "rejected|language|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " #TDGS-EN040 Japanese PSA 10", "CGC", 10, "", 0, "rejected|language|0||||0|||0|[]"},
 	{"fanatics", yugiohStardust + " Altered #TDGS-EN040 Japanese PSA 10", "", 0, "", 0,
@@ -711,21 +724,26 @@ var lorcanaRunCases = []runCase{
 	{"fanatics", lorcanaElsa + " #42/204 PSA 10", "", 0, "43", 0, "ambiguous|number_mismatch|0|||PSA|10|||0|[507512]"},
 	{"fanatics", lorcanaElsa + " #12/204 PSA 10", "", 0, "42", 0, "ambiguous|number_mismatch|0|||PSA|10|||0|[507512]"},
 	{"fanatics", lorcanaElsa + " 42/204 CGC 10", "", 0, "", 0, "unmatched|no_card|0|||CGC|10|||0|[]"},
-	{"fanatics", lorcanaElsa + " #42 12/50 PSA 10", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
-	{"fanatics", lorcanaElsa + " #42 PSA 10 12/50", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", lorcanaElsa + " #42 12/50 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[507512]"},
+	{"fanatics", lorcanaElsa + " #42 PSA 10 12/50", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[507512]"},
 	{"fanatics", lorcanaElsa + " #42 /900 PSA 10", "", 0, "", 0,
 		"ambiguous|variant|0|||PSA|10||number_name_set|1|[507512]"},
 	{"fanatics", lorcanaElsa + " #42 /204 PSA 10", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set|1|[507512]"},
-	{"fanatics", lorcanaElsa + " #42 /100 PSA 10", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", lorcanaElsa + " #42 /100 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[507512]"},
 	{"fanatics", lorcanaElsa + " #42 23/24 PSA 10", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||PSA|10||number_name_set|1|[507512]"},
 	{"fanatics", lorcanaElsa + " #42 /100 Japanese PSA 10", "", 0, "", 0, "rejected|language|0|||PSA|10|||0|[]"},
 	{"fanatics", lorcanaElsa + " #42 /900 Lot of 2 PSA 10", "", 0, "", 0, "rejected|non_set_product|0||||0|||0|[]"},
 	{"alt", lorcanaMickey + " #1 /900", "PSA", 10, "1", 0, "matched||454233|Normal|659|PSA|10||number_name_set|1|[]"},
 	{"alt", lorcanaMickey + " #1 /900", "PSA", 10, "", 0, "matched||454233|Normal|659|PSA|10||number_name_set|1|[]"},
-	{"alt", lorcanaMickey + " #1 /900 12/50", "PSA", 10, "1", 0, "rejected|variant|0|||PSA|10|||0|[]"},
-	{"alt", lorcanaMickey + " #1 (#12/900)", "PSA", 10, "1", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"alt", lorcanaMickey + " #1 /900 12/50", "PSA", 10, "1", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454233]"},
+	{"alt", lorcanaMickey + " #1 (#12/900)", "PSA", 10, "1", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[454233]"},
 	{"alt", lorcanaMickey + " #1/P1 /900", "PSA", 10, "", 0, "matched||454233|Normal|659|PSA|10||number_name_set|1|[]"},
 	{"alt", lorcanaMickey + " #1 /900 Signed", "PSA", 10, "1", 0, "rejected|variant|0||||0|||0|[]"},
 	{"fanatics", lorcanaTink + " #33P3 CGC 10", "", 0, "33", 0,
@@ -787,7 +805,8 @@ var lorcanaRunCases = []runCase{
 		"ambiguous|printing|0|||PSA|10||number_name_set|1|[547679]"},
 	{"fanatics", lorcanaContract + " #99 Signed PSA 10", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
 	{"fanatics", lorcanaContract + " #99 (3 Cards) PSA 10", "", 0, "", 0, "rejected|non_set_product|0||||0|||0|[]"},
-	{"fanatics", lorcanaContract + " #99 /100 PSA 10", "", 0, "", 0, "rejected|variant|0|||PSA|10|||0|[]"},
+	{"fanatics", lorcanaContract + " #99 /100 PSA 10", "", 0, "", 0,
+		"ambiguous|variant|0|||PSA|10||number_name_set|1|[547679]"},
 	{"fanatics", "2023 Disney Lorcana De 1-The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, "", 0,
 		"rejected|language|0|||PSA|10|||0|[]"},
 	{"fanatics", "2023 Disney Lorcana De 1-The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, "43", 0,
@@ -1235,6 +1254,48 @@ func TestSpellsLanguageReadsOnlyThatLanguagesPhrases(t *testing.T) {
 		got := spellsLanguage(test.text, languages, test.language)
 		if got != test.want {
 			t.Errorf("spellsLanguage(%q, %q) = %v, want %v", test.text, test.language, got, test.want)
+		}
+	}
+}
+
+// Every game leaves a title naming a serial copy, by a serial number or by
+// words, ambiguous for its variant, listing the product the rest names.
+func TestEveryGameLeavesASerialCopyAmbiguous(t *testing.T) {
+	cases := []struct {
+		match   func(Row) Verdict
+		titles  []string
+		product int64
+	}{
+		{pokemon(t).Match, []string{
+			"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 /900 CGC 9.5",
+			"2002 Pokemon Legendary Collection Reverse Holo Serialized Slowpoke #93 CGC 9.5",
+		}, 89324},
+		{lorcana(t).Match, []string{
+			"2023 Disney Lorcana The First Chapter Elsa Spirit Of Winter #42 12/50 PSA 10",
+			"2023 Disney Lorcana The First Chapter Serialized Elsa Spirit Of Winter #42 PSA 10",
+		}, 507512},
+		{magic(t).Match, []string{
+			"1993 Magic The Gathering MTG Alpha Ancestral Recall 12/50 BGS 7.5",
+			"1993 Magic The Gathering MTG Alpha Serialized Ancestral Recall BGS 7.5",
+		}, 1026},
+		{riftbound(t).Match, []string{
+			"2025 Riftbound League Of Legends LoL Arcane Box Set Caitlyn #068a 12/50 CGC 10",
+			"2025 Riftbound League Of Legends LoL Arcane Box Set Serialized Caitlyn #068a CGC 10",
+		}, 678050},
+		{yuGiOh(t).Match, []string{
+			"2002 Yu-Gi-Oh! Legend of Blue Eyes White Dragon 1st Edition Blue-Eyes White Dragon #LOB-001 12/50 PSA 10",
+			"2002 Yu-Gi-Oh! Legend of Blue Eyes White Dragon 1st Edition Serial Numbered Blue-Eyes White Dragon " +
+				"#LOB-001 PSA 10",
+		}, 21792},
+	}
+	for _, tt := range cases {
+		for _, title := range tt.titles {
+			got := tt.match(Row{Kind: "sale", Source: "fanatics", ID: "x", Title: title})
+			want := fmt.Sprint([]int64{tt.product})
+			if got.Status != Ambiguous || got.Reason != ReasonVariant || fmt.Sprint(got.Candidates) != want {
+				t.Errorf("%q: got %s %s %v, want ambiguous variant %s", title,
+					got.Status, got.Reason, got.Candidates, want)
+			}
 		}
 	}
 }

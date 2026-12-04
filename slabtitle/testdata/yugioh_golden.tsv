@@ -1,4 +1,4 @@
-# matcher version: yugioh-7
+# matcher version: yugioh-8
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Yu-Gi-Oh! title Alt, Fanatics Collect and Goldin
@@ -313,7 +313,7 @@
 2026 Yu-Gi-Oh! Limit Over Collection the Heroes Promo Japanese Extended Art Limit Over Special Paco Vol. 1 Prismatic Secret Rare Kurikara Divincarnate #LOSPJP007	rejected	0		language	PSA	9	LOSPJP007	0
 2026 Yu-Gi-Oh! Limit Over Collection the Rivals Japanese Extended Art Cyber End Dragon the Decisive Strike Dragon #LOCRJP004 BGS 9	rejected	0		language	BGS	9	LOCRJP004	2026
 2026 Yu-Gi-Oh! Limit Over Collection the Rivals Japanese Extended Art the Flute of Guiding Dragon #LOCRJP003 BGS 9	rejected	0		language	BGS	9	LOCRJP003	2026
-2026 Yu-Gi-Oh! Magnificent Monsters 1st Edition Extended Art Grand Master Rare Dark Magician the Pharaoh's Servant #MAMOEN001 /100	rejected	0		variant	CGC	10	MAMOEN001	0
+2026 Yu-Gi-Oh! Magnificent Monsters 1st Edition Extended Art Grand Master Rare Dark Magician the Pharaoh's Servant #MAMOEN001 /100	ambiguous	0		variant	CGC	10	MAMOEN001	0
 2026 Yu-Gi-Oh! Mamo-Magnificent Monsters Grand Master Rare Gagaga Girl/Sbtrctn #EN012 PSA 10	unmatched	0		no_card	PSA	10	EN012	2026
 2026 Yu-Gi-Oh! Rarity Collection 5 1st Edition Blue Eyes Toon Dragon #EN003 PSA 8	matched	686718	1st Edition		PSA	8	EN003	2026
 2026 Yu-Gi-Oh! Rarity Collection 5 1st Edition Collector's Rare Albion the Sanctifire Dragon #EN037	matched	686919	1st Edition		PSA	9	EN037	0

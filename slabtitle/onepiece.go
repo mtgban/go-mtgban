@@ -289,6 +289,9 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	for _, variant := range vocabulary.Variants {
 		for _, phrase := range variant.Phrases {
 			o.variants = append(o.variants, onePieceVariant{words(phrase), variant.Tags, variant.Covers, variant.SetTags})
+			if slices.Contains(variant.Phrases, vocabulary.SerialWord) {
+				o.serialPhrases = append(o.serialPhrases, words(phrase))
+			}
 		}
 		for _, tag := range slices.Concat(variant.Tags, variant.Covers) {
 			o.governed[tag] = true
@@ -300,6 +303,7 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		}
 	}
 	slices.SortStableFunc(o.variants, func(a, b onePieceVariant) int { return len(b.phrase) - len(a.phrase) })
+	o.serialPhrases = longestFirst(o.serialPhrases)
 	for phrase, rarity := range vocabulary.Rarities {
 		o.rarities[words(phrase)] = matcher.RarityName(rarity)
 	}
@@ -560,12 +564,6 @@ func (o *OnePiece) pickNumber(reading *titleReading) numberPick {
 	return pickTitled(reading)
 }
 
-// final answers a match of a title carrying a serial number as the serial
-// copy (serialCopy), then a title naming a language (inLanguage).
-func (o *OnePiece) final(verdict Verdict, reading *titleReading) Verdict {
-	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
-}
-
 func (o *OnePiece) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
 	return o.resolve(reading.slab, number, reading.body, reading.years, reading.language)
 }
@@ -736,7 +734,12 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 	sibling := o.siblingTags(named, body)
 	promoArt := o.artOfPromo(named, sibling)
 	if o.uncarried(named, body, sibling, promoArt) {
-		return answer(verdict, Rejected, ReasonVariant)
+		plain, serial := o.unserialled(body)
+		if !serial {
+			return answer(verdict, Rejected, ReasonVariant)
+		}
+		// A serial on a product sold with none names that product's serial copy.
+		return serialCopy(o.resolve(verdict, number, plain, years, language), true)
 	}
 	inSet := o.inNamedSet(named, body, sibling)
 	if len(inSet) == 0 {

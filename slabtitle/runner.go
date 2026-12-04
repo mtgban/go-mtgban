@@ -67,16 +67,55 @@ func inLanguage(verdict Verdict, language string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
-// serialCopy answers a match of a title carrying a serial number (serial)
-// Ambiguous for its variant, listing the product: a numbered copy is priced
-// apart from the product the catalog sells.
+// serialCopy answers a match of a title carrying a serial number (serial),
+// or one left open only on its printing, Ambiguous for its variant, listing
+// the products: a numbered copy is priced apart from the catalog's product.
 func serialCopy(verdict Verdict, serial bool) Verdict {
+	if serial && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
+		verdict.Reason = ReasonVariant
+		return verdict
+	}
 	if !serial || verdict.Status != Matched {
 		return verdict
 	}
 	product := verdict.ProductID
 	verdict.ProductID, verdict.Printing, verdict.CardID = 0, "", ""
 	return ambiguous(verdict, ReasonVariant, []int64{product})
+}
+
+// unserialled answers a body without the words naming a serial copy
+// (serialPhrases), and whether it held one.
+func (d *titleDefaults) unserialled(body string) (string, bool) {
+	plain := body
+	for _, phrase := range d.serialPhrases {
+		for hasPhrase(plain, phrase) {
+			plain = strings.Join(strings.Fields(replacePhrase(plain, phrase, "")), " ")
+		}
+	}
+	return plain, plain != body
+}
+
+// cutSerialNames answers a title without the words naming a serial copy
+// (serialNames), and whether it held one.
+func (d *titleDefaults) cutSerialNames(title string) (string, bool) {
+	if d.serialNames == nil || !d.serialNames.MatchString(title) {
+		return title, false
+	}
+	return d.serialNames.ReplaceAllString(title, " "), true
+}
+
+// serialNamesPattern answers a pattern finding any of the words given as
+// whole words, in any case and with a space or hyphen between them; nil for
+// no words.
+func serialNamesPattern(names []string) *regexp.Regexp {
+	if len(names) == 0 {
+		return nil
+	}
+	quoted := make([]string, 0, len(names))
+	for _, name := range names {
+		quoted = append(quoted, strings.Join(strings.Fields(regexp.QuoteMeta(name)), `[\s-]+`))
+	}
+	return regexp.MustCompile(`(?i)\b(?:` + strings.Join(quoted, "|") + `)\b`)
 }
 
 // longestFirst sorts phrases longest first, phrases of one length in order,
@@ -250,18 +289,21 @@ type titleDefaults struct {
 	// it is a card's number at all (plainKey where nil).
 	numberPattern *regexp.Regexp
 	cardKey       func(found string) (key string, counted bool)
-	// serials are the serial number patterns, and serialWord the body's word
-	// for a serial number.
-	serials    []*regexp.Regexp
-	serialWord string
+	// serials are the serial number patterns, serialWord the body's word for
+	// a serial number, and serialPhrases the words naming a serial copy,
+	// spelled and longest first (unserialled).
+	serials       []*regexp.Regexp
+	serialWord    string
+	serialPhrases []string
+	// serialNames finds the words naming a serial copy in a game whose catalog
+	// sells none (cutSerialNames), nil for none.
+	serialNames *regexp.Regexp
 	// graderWords find names holding a grader's name (joinGraderWords).
 	graderWords []*regexp.Regexp
 	grades      gradeWords
 	// keepsSlab: a refusal keeps the slab read. refusesLanguage: a title
 	// naming a language other than English is refused once its slab is read.
-	// mismatchLists: two numbers that disagree are a number_mismatch listing
-	// both numbers' candidates, never disagreement's other reason.
-	keepsSlab, refusesLanguage, mismatchLists bool
+	keepsSlab, refusesLanguage bool
 }
 
 // screening is what a game reads of a row's title before its slab.
@@ -360,7 +402,8 @@ func (d *titleDefaults) final(verdict Verdict, reading *titleReading) Verdict {
 // run reads a row through a game's stages: the refusals, the slab, an
 // alteration, the language where the game refuses it, then the body and the
 // numbers, and the lookup of the number the game picks. A refusal of a
-// title naming a language is the language's.
+// title naming a language is the language's; a match of a title carrying a
+// serial number is the serial copy's (serialCopy) before the game's final.
 func run(rules titleRules, row Row) Verdict {
 	d := rules.defaults()
 	s := rules.screen(row)
@@ -395,25 +438,25 @@ func run(rules titleRules, row Row) Verdict {
 	}
 
 	reading := &titleReading{screening: s, row: row, slab: slab, parsed: *parsed, years: yearsOf(row.Year, s.title)}
+	final := func(verdict Verdict) Verdict {
+		return rules.final(serialCopy(verdict, reading.serial), reading)
+	}
 	rules.readTitle(reading)
 	pick := rules.pickNumber(reading)
 	switch pick.kind {
 	case settled:
-		return rules.final(pick.verdict, reading)
+		return final(pick.verdict)
 	case disagree:
 		// Two of the house's own fields disagree: neither is taken.
 		other := rules.resolveNumber(pick.number, false, reading)
 		byHouse := rules.resolveNumber(reading.stated, true, reading)
-		if d.mismatchLists {
-			return rules.final(numberMismatch(slab, &other, byHouse), reading)
-		}
 		var titled *Verdict
 		if pick.titled {
 			titled = &other
 		}
-		return rules.final(disagreement(slab, other, titled, byHouse), reading)
+		return final(disagreement(slab, other, titled, byHouse))
 	}
-	return rules.final(rules.resolveNumber(pick.number, pick.fromHouse, reading), reading)
+	return final(rules.resolveNumber(pick.number, pick.fromHouse, reading))
 }
 
 // rejected reports whether a text holds a reject phrase.

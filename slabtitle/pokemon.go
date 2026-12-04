@@ -108,6 +108,9 @@ type pokemonWords struct {
 	// SerialPatterns are regular expressions for a serial number ("/5250");
 	// only a run with no number before it is read as one (readsSerial).
 	SerialPatterns []string `json:"serial_patterns"`
+	// SerialNames are the words naming a serial copy ("Serialized"): the
+	// catalog sells none, so the title names the copy as a serial would.
+	SerialNames []string `json:"serial_names"`
 	// EraPromoSets maps the promo sets whose numbers carry no letters to the
 	// era phrases that name them ("scarlet and violet" for Scarlet &
 	// Violet's): a title with the era and a promo word or a promo box names
@@ -351,6 +354,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	if err != nil {
 		return nil, err
 	}
+	p.serialNames = serialNamesPattern(vocabulary.SerialNames)
 	p.eras = phrases(vocabulary.EraPhrases)
 	p.harmless = phrases(vocabulary.HarmlessWords)
 	optional := phrases(vocabulary.OptionalSetPhrases)
@@ -659,12 +663,14 @@ type pokemonBody struct {
 	year   int
 }
 
-// screen reads a title's serial numbers out (readsSerial) and parses the
-// whole title: a house can write "Japanese" or "Lot of 2" after the grade as
-// easily as before it.
+// screen reads a title's serial numbers (readsSerial) and the words naming
+// a serial copy (cutSerialNames) out and parses the whole title: a house can
+// write "Japanese" or "Lot of 2" after the grade as easily as before it.
 func (p *Pokemon) screen(row Row) screening {
 	numbered := Parse(joinGraderWords(row.Title, p.graderWords))
 	title, serial := p.cutSerials(row.Title, p.readsSerial(numberKey(numbered.Number)))
+	title, named := p.cutSerialNames(title)
+	serial = serial || named
 	whole := words(title)
 	parsed := Parse(joinGraderWords(title, p.graderWords))
 	return screening{title: title, serial: serial, whole: whole, screened: whole,
@@ -685,12 +691,6 @@ func (p *Pokemon) readsSerial(number string) serialVeto {
 		}
 		return serialCut
 	}
-}
-
-// final answers a match of a title carrying a serial number as the serial
-// copy (serialCopy), then a title naming a language (inLanguage).
-func (p *Pokemon) final(verdict Verdict, reading *titleReading) Verdict {
-	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
 }
 
 // refused refuses a language word, then a reject phrase (a promo box's words

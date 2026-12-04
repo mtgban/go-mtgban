@@ -578,12 +578,14 @@ func TestYuGiOhReadsNoGraderOutOfACardName(t *testing.T) {
 	})
 }
 
-// Every word must be explained; a "Reprint" or a misprint is not the card.
+// Every word must be explained; a "Reprint" or a misprint is not the card,
+// and a serial-numbered copy is left ambiguous for its variant.
 func TestYuGiOhRefusesWhatItCannotSettle(t *testing.T) {
 	checkYuGiOh(t, yuGiOh(t), []yuGiOhCase{
 		{"2017 Yu-Gi-Oh! Metal Raiders Reprint Kuriboh #MRD-071", Ambiguous, 0, "", ReasonUnexplained},
 		{"2002 Yu-Gi-Oh! Metal Raiders 1st Edition Kuriboh #MRD-071 Error", Rejected, 0, "", ReasonVariant},
-		{"2026 Yu-Gi-Oh! Magnificent Monsters 1st Edition Grand Master Rare Dark Magician the Pharaoh's Servant #MAMOEN001 /100", Rejected, 0, "", ReasonVariant},
+		{"2026 Yu-Gi-Oh! Magnificent Monsters 1st Edition Grand Master Rare Dark Magician the Pharaoh's Servant " +
+			"#MAMOEN001 /100", Ambiguous, 0, "", ReasonVariant},
 		{"2002 Yu-Gi-Oh! Metal Raiders 1st Edition Kuriboh #MRD-071 PSA 10 Signed", Rejected, 0, "", ReasonVariant},
 	})
 }
@@ -690,4 +692,24 @@ func TestYuGiOhRaritiesAreTheCatalogs(t *testing.T) {
 
 func TestYuGiOhGolden(t *testing.T) {
 	runGolden(t, matcher.GameYuGiOh, yuGiOh(t).Match)
+}
+
+// A title carrying a serial number is left ambiguous for its variant,
+// listing the product the rest of it names.
+func TestYuGiOhDoesNotMatchASerialNumberedCopy(t *testing.T) {
+	got := yuGiOh(t).Match(row("2008 Yu-Gi-Oh! TDGS 1st Edition Ghost Rare Stardust Dragon #TDGS-EN040 /100 PSA 10"))
+	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{57793}) {
+		t.Errorf("got %s %s %v, want ambiguous variant [57793]", got.Status, got.Reason, got.Candidates)
+	}
+}
+
+// A stated number that disagrees with the title's is answered through
+// disagreement: where both numbers name no card, the row has none.
+func TestYuGiOhAnswersANumberMismatchThroughDisagreement(t *testing.T) {
+	stated := row("2008 Yu-Gi-Oh! TDGS 1st Edition Ghost Rare Stardust Dragon #ZZZZ-EN999 PSA 10")
+	stated.Number = "YYYY-EN998"
+	got := yuGiOh(t).Match(stated)
+	if got.Status != Unmatched || got.Reason != ReasonNoCard {
+		t.Errorf("got %s %s %v, want unmatched no_card", got.Status, got.Reason, got.Candidates)
+	}
 }
