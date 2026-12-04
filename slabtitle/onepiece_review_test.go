@@ -174,8 +174,9 @@ func TestOnePieceReadsASerialNumberOnly(t *testing.T) {
 		"Championship 23/24 Shanks #OP01-120 PSA 10": false,
 		"Shanks #OP01-120 50/23 PSA 10":              false,
 	} {
-		if _, got := o.unserialed(title); got != serial {
-			t.Errorf("unserialed(%q) = %v, want %v", title, got, serial)
+		_, got := o.cutSerials(title, nil)
+		if got != serial {
+			t.Errorf("cutSerials(%q) = %v, want %v", title, got, serial)
 		}
 	}
 }

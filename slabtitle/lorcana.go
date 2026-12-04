@@ -274,6 +274,9 @@ type lorcanaLeft struct {
 
 // Lorcana matches graded-card titles to the Disney Lorcana catalog.
 type Lorcana struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// cards are the indexed products.
@@ -327,9 +330,8 @@ type Lorcana struct {
 	// participation are the products ParticipationCopies lists.
 	participation map[int64]bool
 	// foils name any foil printing; harmless describe any card; promoWords
-	// describe any promotion; oddities name a copy the catalog never sells;
-	// rejects name no single card.
-	foils, harmless, promoWords, oddities, rejects []string
+	// describe any promotion.
+	foils, harmless, promoWords []string
 	// prizes are the PrizeWords, spelled.
 	prizes []string
 	// distributions are the distribution phrases of each product, longest
@@ -340,17 +342,6 @@ type Lorcana struct {
 	// guarded are the catalog names that hold a reject or oddity word: a
 	// title naming one is not refused for it.
 	guarded []string
-	// lots are the reject patterns, serials the serial number patterns,
-	// and serialWord the word a serial number is read as.
-	lots, serials []*regexp.Regexp
-	serialWord    string
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
-	// graderWords are the card names and label words that hold a grader's
-	// name, as patterns.
-	graderWords []*regexp.Regexp
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 }
 
 // NewLorcana indexes the backend's cards by number, those TCGplayer does not
@@ -380,6 +371,8 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		printRuns:      map[string][]string{},
 		participation:  map[int64]bool{},
 	}
+	l.mismatchLists = true
+	l.cardKey = l.listKey
 	var vocabulary lorcanaWords
 	err := readData("data/lorcana_words.json", &vocabulary)
 	if err != nil {
@@ -723,18 +716,21 @@ func (l *Lorcana) withoutRun(number string) string {
 // refuses it, unless the catalog sells the product it names in that
 // language.
 func (l *Lorcana) Match(row Row) Verdict {
+	return run(l, row)
+}
+
+// screen takes a grading label's language prefix (unprefixed) and the serial
+// numbers (readsSerial) out of a title, and reads its language from a word
+// or else from the prefix. A catalog name holding a reject or oddity word
+// (guarded) is left out of the words the refusals and alterations read.
+func (l *Lorcana) screen(row Row) screening {
 	title, prefixed := l.unprefixed(row.Title)
-	title, serial, printRun := l.unserialed(title)
+	printRun := ""
+	title, serial := l.cutSerials(title, l.readsSerial(&printRun))
 	whole := l.spell(title)
 	language := l.languageOf(whole)
 	if language == "" && prefixed != languageEnglish {
 		language = prefixed
-	}
-	refuse := func(reason string) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return Verdict{Status: Rejected, Reason: reason}
 	}
 	unguarded := whole
 	for _, name := range l.guarded {
@@ -742,55 +738,65 @@ func (l *Lorcana) Match(row Row) Verdict {
 			unguarded = without(unguarded, name)
 		}
 	}
-	if l.notACard(title, unguarded) {
-		return refuse(ReasonNonSetProduct)
-	}
-	for _, phrase := range l.oddities {
-		if hasPhrase(unguarded, phrase) {
-			return refuse(ReasonVariant)
-		}
-	}
-	parsed := Parse(joinGraderWords(title, l.graderWords))
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return refuse(reason)
-	}
-	if l.grades.alters(unguarded) {
-		// An altered card is not the card, whatever its grade.
-		return refuse(ReasonVariant)
-	}
+	return screening{title: title, serial: serial, whole: unguarded, screened: unguarded, language: language,
+		extra: lorcanaReading{printRun: printRun, prefixed: prefixed}}
+}
 
-	// The words after the grade are the title's as much as those before.
-	reading := lorcanaReading{
-		body:     l.readBody(parsed.Body, l.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade)),
-		years:    yearsOf(row.Year, title),
-		language: language,
-		grader:   verdict.Grader,
-		printRun: printRun,
+// listKey counts a "#" number with a digit as the matcher compares it
+// (number).
+func (l *Lorcana) listKey(found string) (string, bool) {
+	number := cardNumber(found)
+	if number == "" {
+		return "", false
 	}
-	if serial {
-		reading.body += " " + l.serialWord
+	return l.number(number), true
+}
+
+// readTitle spells the body and the words after the grade, a serial number
+// as the serial word, and carries the reading resolve reads, a star on
+// either number included.
+func (l *Lorcana) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	read := lorcanaReadingOf(reading)
+	read.body = l.readBody(parsed.Body, l.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
+	if reading.serial {
+		read.body += " " + l.serialWord
 	}
-	reading.prefixed = prefixed
-	reading.starred = l.starredNumber.MatchString(title) || strings.ContainsAny(row.Number, strings.Join(l.stars, ""))
-	titled, stated := parsed.Number, readNumber(l.unstarred(row.Number))
-	number := titled
+	read.years, read.language, read.grader = reading.years, reading.language, reading.slab.Grader
+	read.starred = l.starredNumber.MatchString(reading.title) ||
+		strings.ContainsAny(reading.row.Number, strings.Join(l.stars, ""))
+	reading.body, reading.extra = read.body, read
+	reading.titled, reading.stated = parsed.Number, readNumber(l.unstarred(reading.row.Number))
+}
+
+// lorcanaReadingOf answers the reading screen and readTitle carried.
+func lorcanaReadingOf(reading *titleReading) lorcanaReading {
+	read, ok := reading.extra.(lorcanaReading)
+	if !ok {
+		return lorcanaReading{}
+	}
+	return read
+}
+
+// pickNumber reads the house's number where the title carries none, or one
+// that names no card at all, unless the house's only drops the run the
+// title's writes ("33" of "#33P5"). A title number of another card
+// disagrees with the stated one.
+func (l *Lorcana) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
 	case titled == "":
-		number = stated
+		return pickStated(reading)
 	case stated != "" && len(l.pool(titled)) == 0 && !l.narrower(titled, stated):
-		// The title carries a number that names no card at all: the
-		// house's stated number is the one read, unless it only drops the
-		// run the title's writes ("33" of "#33P5").
-		number = stated
+		return pickStated(reading)
 	case stated != "" && !l.sameNumber(titled, stated):
-		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
-		titledVerdict := l.resolve(verdict, titled, reading)
-		statedVerdict := l.resolve(verdict, stated, reading)
-		verdict.Candidates = candidatesOf(&titledVerdict, &statedVerdict)
-		return inLanguage(verdict, language)
+		return disagreeing(titled, true)
 	}
-	return inLanguage(l.resolve(verdict, number, reading), language)
+	return pickTitled(reading)
+}
+
+func (l *Lorcana) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	return l.resolve(reading.slab, number, lorcanaReadingOf(reading))
 }
 
 // unstarred takes the star glyphs out of a number a house states ("37★").
@@ -820,43 +826,6 @@ func (l *Lorcana) unprefixed(title string) (string, string) {
 	return title[:found[0]] + " " + title[found[1]:], l.prefixes[strings.ToLower(title[found[2]:found[3]])]
 }
 
-// notACard reports whether a title, as written and spelled for comparison,
-// is for something other than one card: sealed product, a lot of several
-// cards, a filler card.
-func (l *Lorcana) notACard(title, whole string) bool {
-	for _, phrase := range l.rejects {
-		if hasPhrase(whole, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range l.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	return l.listsCards(title)
-}
-
-// listsCards reports whether a title carries two or more different numbers
-// marked with "#": a lot of several cards. A number after a word in
-// NotCardNumbersAfter is no card's.
-func (l *Lorcana) listsCards(title string) bool {
-	numbers := map[string]bool{}
-	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := strings.TrimRight(title[found[2]:found[3]], ".-_/")
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(l.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		numbers[l.number(number)] = true
-	}
-	return len(numbers) > 1
-}
-
 // languageOf answers the language other than English a title names, by a
 // language word or by a label of a language ("CS Exclusive"), "" for none.
 func (l *Lorcana) languageOf(whole string) string {
@@ -868,37 +837,22 @@ func (l *Lorcana) languageOf(whole string) string {
 	return languageIn(whole, l.languages)
 }
 
-// unserialed takes a serial number out of a title ("/900", "(#12/99)") and
-// reports whether it carried one. A fraction over a run a set prints its
-// numbers over ("12/204") is the card's number, not a serial; one over a
-// print run (PrintRuns) is that run, answered apart.
-func (l *Lorcana) unserialed(title string) (string, bool, string) {
-	graded := len(title)
-	graders := reGrader.FindAllStringIndex(joinGraderWords(title, l.graderWords), -1)
-	if len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	serial, printRun := false, ""
-	for _, pattern := range l.serials {
-		for _, found := range slices.Backward(pattern.FindAllStringSubmatchIndex(title, -1)) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			switch {
-			case l.totals[run]:
-				continue
-			case number == "" && l.isPrintRun(run):
-				printRun = run
-			case isSerial(number, run, found[0] >= graded):
-				serial = true
-			default:
-				continue
-			}
-			title = title[:found[0]] + " " + title[found[1]:]
+// readsSerial reads a fraction over a run a set prints its numbers over
+// ("12/204") as the card's number, not a serial, and one over a print run
+// (PrintRuns) as that run: cut out and kept in printRun, never a serial.
+func (l *Lorcana) readsSerial(printRun *string) serialVeto {
+	return func(_, number, run string, serial bool) serialRead {
+		switch {
+		case l.totals[run]:
+			return fractionStays
+		case number == "" && l.isPrintRun(run):
+			*printRun = run
+			return fractionCut
+		case serial:
+			return serialCut
 		}
+		return fractionStays
 	}
-	return title, serial, printRun
 }
 
 // isPrintRun reports whether a run is a print run of a run (PrintRuns).

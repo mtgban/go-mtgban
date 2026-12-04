@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"cmp"
 	"fmt"
 	"maps"
 	"regexp"
@@ -203,6 +204,9 @@ type unitKey struct {
 
 // Magic matches graded-card titles to the Magic: The Gathering catalog.
 type Magic struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// byName indexes the products by each of their names; longestName is
@@ -245,20 +249,8 @@ type Magic struct {
 	languages, printings    map[string]string
 	languageWords           []string
 	// arts are the grader's art descriptions of a basic land; promoWords
-	// describe a promotional card; harmless describe any card; oddities name
-	// a copy the catalog never sells; rejects name no single card.
-	arts, promoWords, harmless, oddities, rejects []string
-	// lots are the reject patterns, serials the serial number patterns, and
-	// serialWord the word a serial number is read as.
-	lots, serials []*regexp.Regexp
-	serialWord    string
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
-	// graderWords are the card and set names that hold a grader's name, as
-	// patterns.
-	graderWords []*regexp.Regexp
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
+	// describe a promotional card; harmless describe any card.
+	arts, promoWords, harmless []string
 }
 
 // NewMagic indexes the backend's cards by name, those TCGplayer does not
@@ -279,6 +271,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		languages:     map[string]string{},
 		printings:     map[string]string{},
 	}
+	m.cardKey = m.listKey
 	err := readData("data/magic_aliases.json", &m.aliases)
 	if err != nil {
 		return nil, err
@@ -623,59 +616,76 @@ type magicNumber struct {
 // catalog sells the card in that language as a product of its own; then the
 // row keeps the reason that stopped it.
 func (m *Magic) Match(row Row) Verdict {
-	title, serial := m.unserialed(row.Title)
-	whole := magicWordsOf(title)
-	language := m.languageOf(whole)
-	refuse := func(reason string) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return Verdict{Status: Rejected, Reason: reason}
-	}
-	if m.notACard(title, whole) {
-		return refuse(ReasonNonSetProduct)
-	}
-	for _, phrase := range m.oddities {
-		if hasPhrase(whole, phrase) {
-			return refuse(ReasonVariant)
-		}
-	}
-	parsed := Parse(joinGraderWords(title, m.graderWords))
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return refuse(reason)
-	}
-	if m.grades.alters(whole) {
-		return refuse(ReasonVariant)
-	}
+	return run(m, row)
+}
 
-	// The words after the grade are the title's as much as those before,
-	// behind a mark: no phrase reaches across it, and no number after it is
-	// the card's (a subgrade, a count).
-	body := m.readBody(parsed.Body) + " " + tailMark + " " + m.readBody(m.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade))
-	if serial {
-		body += " " + m.serialWord
+// screen reads a title's serial numbers out (readsSerial) and spells it by
+// words (magicWordsOf), the words every refusal but the rejects reads.
+func (m *Magic) screen(row Row) screening {
+	title, serial := m.cutSerials(row.Title, m.readsSerial(magicWordsOf(row.Title)))
+	whole := magicWordsOf(title)
+	return screening{title: title, serial: serial, whole: whole, screened: whole, language: m.languageOf(whole)}
+}
+
+// refused reads the rejects with the words for a copy priced apart taken
+// out, so a "Test Print" is no print, and the oddities after the lots.
+func (m *Magic) refused(_ Row, s screening) string {
+	unodd := s.whole
+	for _, phrase := range m.oddities {
+		unodd = withoutAll(unodd, phrase)
 	}
-	years := yearsOf(row.Year, title)
-	titled, stated := collectorNumber(parsed.Number), collectorNumber(readNumber(row.Number))
-	if starred := m.starredNumber(row.Title); starred != "" {
-		titled = starred
+	if m.rejected(unodd) || m.inLot(s.title) || m.listsCards(s.title) {
+		return ReasonNonSetProduct
 	}
-	if starred := m.starredNumber(row.Number); starred != "" {
-		stated = starred
+	if m.odd(s.whole) {
+		return ReasonVariant
 	}
-	number := magicNumber{titled, false}
+	return ""
+}
+
+// listKey counts a "#" number with a digit by its collector number
+// (numberOf).
+func (m *Magic) listKey(found string) (string, bool) {
+	number := cardNumber(found)
+	if number == "" {
+		return "", false
+	}
+	return numberOf(collectorNumber(number)), true
+}
+
+// readTitle spells the body and, behind a mark, the words after the grade:
+// no phrase reaches across it, and no number after it is the card's (a
+// subgrade, a count). A starred number is read in place of either number.
+func (m *Magic) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	tail := m.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade)
+	reading.body = m.readBody(parsed.Body) + " " + tailMark + " " + m.readBody(tail)
+	if reading.serial {
+		reading.body += " " + m.serialWord
+	}
+	reading.titled = cmp.Or(m.starredNumber(reading.row.Title), collectorNumber(parsed.Number))
+	reading.stated = cmp.Or(m.starredNumber(reading.row.Number), collectorNumber(readNumber(reading.row.Number)))
+}
+
+// pickNumber reads the house's number where the title carries none, or one
+// that names no card of its name.
+func (m *Magic) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
-	case titled == "" || (stated != "" && !m.namesACard(titled, body)):
-		// The title carries no number, or one that names no card of its
-		// name: the house's is the one read.
-		number = magicNumber{stated, stated != ""}
+	case titled == "" || (stated != "" && !m.namesACard(titled, reading.body)):
+		return pickStated(reading)
 	case stated != "" && !sameCardNumber(titled, stated):
-		fromTitle := m.resolve(verdict, number, body, years, language)
-		fromHouse := m.resolve(verdict, magicNumber{stated, true}, body, years, language)
-		return m.inLanguage(disagreement(verdict, fromTitle, &fromTitle, fromHouse), language, body)
+		return disagreeing(titled, true)
 	}
-	return m.inLanguage(m.resolve(verdict, number, body, years, language), language, body)
+	return pickTitled(reading)
+}
+
+func (m *Magic) resolveNumber(number string, fromHouse bool, reading *titleReading) Verdict {
+	return m.resolve(reading.slab, magicNumber{number, fromHouse}, reading.body, reading.years, reading.language)
+}
+
+func (m *Magic) final(verdict Verdict, reading *titleReading) Verdict {
+	return m.inLanguage(verdict, reading.language, reading.body)
 }
 
 // namesACard reports whether a number names a card the body names.
@@ -699,40 +709,6 @@ func (m *Magic) inLanguage(verdict Verdict, language, body string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
-// notACard reports whether a title, as written and spelled by words, is for
-// something other than one card: sealed product, a lot, a painting, a print,
-// another game, or two cards numbered with "#". The words for a copy priced
-// apart are read first, so a "Test Print" is no print.
-func (m *Magic) notACard(title, whole string) bool {
-	for _, phrase := range m.oddities {
-		whole = withoutAll(whole, phrase)
-	}
-	for _, phrase := range m.rejects {
-		if hasPhrase(whole, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range m.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	numbers := map[string]bool{}
-	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := strings.TrimRight(title[found[2]:found[3]], ".-_/")
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(m.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		numbers[numberOf(collectorNumber(number))] = true
-	}
-	return len(numbers) > 1
-}
-
 // languageOf answers the language other than English a title names, "" for
 // none. A treatment phrase is read first: the "Japan" of "Japan Showcase"
 // names a treatment, not a language.
@@ -748,36 +724,19 @@ func (m *Magic) languageOf(whole string) string {
 	return ""
 }
 
-// unserialed takes a serial number out of a title ("/500", "(#090/100)")
-// and reports whether it carried one, as OnePiece.unserialed does. A number
-// over the total of a set the title names ("#653/1067" of Commander
-// Masters) is the card's collector number and stays, as "#653".
-func (m *Magic) unserialed(title string) (string, bool) {
-	graded := len(title)
-	graders := reGrader.FindAllStringIndex(joinGraderWords(title, m.graderWords), -1)
-	if len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	whole := magicWordsOf(title)
-	serial := false
-	for _, pattern := range m.serials {
-		for _, found := range slices.Backward(pattern.FindAllStringSubmatchIndex(title, -1)) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			if !isSerial(number, run, found[0] >= graded) {
-				continue
-			}
-			if number != "" && m.namesSetOfTotal(whole, run) {
-				title = title[:found[0]] + " #" + number + " " + title[found[1]:]
-				continue
-			}
-			serial = true
-			title = title[:found[0]] + " " + title[found[1]:]
+// readsSerial reads a serial fraction over the total of a set the title
+// (whole, spelled by words) names ("#653/1067" of Commander Masters) as the
+// card's collector number, which stays as "#653".
+func (m *Magic) readsSerial(whole string) serialVeto {
+	return func(_, number, run string, serial bool) serialRead {
+		switch {
+		case !serial:
+			return fractionStays
+		case number != "" && m.namesSetOfTotal(whole, run):
+			return numberStays
 		}
+		return serialCut
 	}
-	return title, serial
 }
 
 // namesSetOfTotal reports whether a title, spelled by words, names a set

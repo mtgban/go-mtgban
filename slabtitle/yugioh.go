@@ -192,6 +192,9 @@ func (c *yugiohCard) productID() int64 { return c.product }
 
 // YuGiOh matches graded-card titles to the Yu-Gi-Oh! catalog.
 type YuGiOh struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// byNumber indexes the products by their number spelled by letters and
@@ -258,19 +261,11 @@ type YuGiOh struct {
 	// plain are the rarities that are not foil.
 	plain map[string]bool
 	// harmless, northAmerican, foil and promo are the words that explain a
-	// product (HarmlessWords, NorthAmericanWords, FoilWords, PromoWords);
-	// oddities name a copy the catalog does not sell; rejects name no
-	// single card.
-	harmless, northAmerican, foil, promo, oddities, rejects []string
-	// lots are the reject patterns and serials the serial number patterns.
-	lots, serials []*regexp.Regexp
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
+	// product (HarmlessWords, NorthAmericanWords, FoilWords, PromoWords).
+	harmless, northAmerican, foil, promo []string
 	// marked are the card names that hold a grader's name or a "#", as
 	// patterns, with what each is read as.
 	marked []markedName
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 }
 
 // markedName is a card name a title is read with written another way: one
@@ -309,6 +304,8 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		codes:         map[string]bool{},
 		promoSets:     map[string]bool{},
 	}
+	y.mismatchLists = true
+	y.cardKey = y.listKey
 	var rejects rejectsFile
 	err := readData("data/yugioh_rejects.json", &rejects)
 	if err != nil {
@@ -679,75 +676,87 @@ func yugiohNumberWords(number string) string {
 // prints, name no language (LanguageRegions), so a stated "JPP01" leaves the
 // row to its own reason.
 func (y *YuGiOh) Match(row Row) Verdict {
+	return run(y, row)
+}
+
+// screen reads the card names that hold a grader's name or a "#" as written
+// (unmarked), and the language a row names: by its words, or by the region
+// letters of either number it carries (regionLanguage; the catalog's World
+// Championship "JPP" prints are English, and "JPP" names no language). A
+// reject word inside a card's name is the name's ("Pair Cycroid").
+func (y *YuGiOh) screen(row Row) screening {
 	title := y.unmarked(row.Title)
 	whole := words(title)
-	titled, stated := Parse(title).Number, readNumber(row.Number)
-	// The language a row names: by its words, or by the region letters of
-	// either number it carries (regionLanguage; the catalog's World Championship
-	// "JPP" prints are English, and "JPP" names no language).
 	language := languageIn(whole, y.languages)
-	for _, number := range []string{titled, stated} {
+	for _, number := range []string{Parse(title).Number, readNumber(row.Number)} {
 		if language == "" {
 			language = y.regionLanguage(number)
 		}
 	}
-	refuse := func(reason string) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return Verdict{Status: Rejected, Reason: reason}
-	}
-	// A reject word inside a card's name is the name's ("Pair Cycroid").
 	screened := whole
 	for _, name := range y.rejectNames {
 		for hasPhrase(screened, name) {
 			screened = without(screened, name)
 		}
 	}
-	if y.notACard(title, screened) {
-		return refuse(ReasonNonSetProduct)
-	}
-	for _, phrase := range y.oddities {
-		if hasPhrase(screened, phrase) {
-			return refuse(ReasonVariant)
-		}
-	}
-	if y.serialed(title) {
-		// The catalog sells no serial-numbered copy as a product of its own.
-		return refuse(ReasonVariant)
-	}
-	parsed := Parse(title)
-	verdict, reason := readSlab(row, parsed)
+	return screening{title: title, whole: whole, screened: screened, language: language}
+}
+
+// refused refuses, after the shared refusals, a serial number: the catalog
+// sells no serial-numbered copy as a product of its own.
+func (y *YuGiOh) refused(row Row, s screening) string {
+	reason := y.titleDefaults.refused(row, s)
 	if reason != "" {
-		return refuse(reason)
+		return reason
 	}
-	if y.grades.alters(whole) {
-		return refuse(ReasonVariant)
+	_, serial := y.cutSerials(s.title, nil)
+	if serial {
+		return ReasonVariant
 	}
-	if titled == "" && stated == "" {
-		titled, parsed.Body = y.bareNumberOf(parsed.Body)
+	return ""
+}
+
+// listKey counts a "#" number with a digit by yugiohNumberWords.
+func (y *YuGiOh) listKey(found string) (string, bool) {
+	number := cardNumber(found)
+	if number == "" {
+		return "", false
 	}
-	// The words after the grade are the title's as much as those before.
-	body := y.readBody(parsed.Body + " " + y.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade))
-	years := yearsOf(row.Year, title)
-	number := titled
+	return yugiohNumberWords(number), true
+}
+
+// readTitle reads a bare number (bareNumberOf) where neither the title nor
+// the house carries one, and spells the body and the words after the grade.
+func (y *YuGiOh) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+	if reading.titled == "" && reading.stated == "" {
+		reading.titled, parsed.Body = y.bareNumberOf(parsed.Body)
+	}
+	reading.body = y.readBody(parsed.Body + " " + y.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
+}
+
+// pickNumber reads the house's number where the title carries none, or one
+// that names no card at all and no region: a title number with region
+// letters ("DAMA-JP100") is never replaced by one without. Where the house
+// states the number with letters the title's lacks ("#001" and "SDK-001"),
+// the fuller one is read, so the set it names counts. A title number of
+// another card disagrees with the stated one.
+func (y *YuGiOh) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
 	case titled == "" || (stated != "" && len(y.pool(titled)) == 0 && !y.carriesRegion(titled)):
-		// The title carries no number, or one that names no card at all and no
-		// region: the house's stated number is the one read. A title number
-		// with region letters ("DAMA-JP100") is never replaced by one without.
-		number = stated
+		return pickStated(reading)
 	case stated != "" && y.sameYugiohNumber(titled, stated) && y.fuller(stated, titled):
-		// The house states the number with letters the title's lacks ("#001"
-		// and "SDK-001"): the fuller one is read, so the set it names counts.
-		number = stated
+		return pickStated(reading)
 	case stated != "" && !y.sameYugiohNumber(titled, stated):
-		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
-		titledVerdict, statedVerdict := y.resolve(verdict, titled, body, language, years), y.resolve(verdict, stated, body, language, years)
-		verdict.Candidates = candidatesOf(&titledVerdict, &statedVerdict)
-		return inLanguage(verdict, language)
+		return disagreeing(titled, true)
 	}
-	return inLanguage(y.resolve(verdict, number, body, language, years), language)
+	return pickTitled(reading)
+}
+
+func (y *YuGiOh) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	return y.resolve(reading.slab, number, reading.body, reading.language, reading.years)
 }
 
 // fuller reports whether a number carries more set and region letters than
@@ -778,56 +787,6 @@ func (y *YuGiOh) unmarked(title string) string {
 		title = name.pattern.ReplaceAllString(title, name.written)
 	}
 	return title
-}
-
-// notACard reports whether a title, as written and spelled by words, is for
-// something other than one card: sealed product, a lot, another game.
-func (y *YuGiOh) notACard(title, whole string) bool {
-	for _, phrase := range y.rejects {
-		if hasPhrase(whole, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range y.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	numbers := map[string]bool{}
-	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := strings.TrimRight(title[found[2]:found[3]], ".-_/")
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(y.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		numbers[yugiohNumberWords(number)] = true
-	}
-	return len(numbers) > 1
-}
-
-// serialed reports whether a title carries a serial number ("/100", "23/50"),
-// read as isSerial reads one.
-func (y *YuGiOh) serialed(title string) bool {
-	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(title, -1); len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	for _, pattern := range y.serials {
-		for _, found := range pattern.FindAllStringSubmatchIndex(title, -1) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			if isSerial(number, run, found[0] >= graded) {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // regionLanguage answers the language the region letters of a number name

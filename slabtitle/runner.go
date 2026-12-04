@@ -189,7 +189,7 @@ type titleDefaults struct {
 	notNumbered []string
 	// numberPattern finds a title's "#" numbers (reNumber where nil), and
 	// cardKey answers the key listsCards counts a number under, and whether
-	// it is a card's number at all.
+	// it is a card's number at all (plainKey where nil).
 	numberPattern *regexp.Regexp
 	cardKey       func(found string) (key string, counted bool)
 	// serials are the serial number patterns, and serialWord the body's word
@@ -375,9 +375,13 @@ func (d *titleDefaults) listsCards(title string) bool {
 	if pattern == nil {
 		pattern = reNumber
 	}
+	cardKey := d.cardKey
+	if cardKey == nil {
+		cardKey = plainKey
+	}
 	numbers := map[string]bool{}
 	for _, found := range pattern.FindAllStringSubmatchIndex(title, -1) {
-		key, counted := d.cardKey(title[found[2]:found[3]])
+		key, counted := cardKey(title[found[2]:found[3]])
 		if !counted {
 			continue
 		}
@@ -388,6 +392,13 @@ func (d *titleDefaults) listsCards(title string) bool {
 		numbers[key] = true
 	}
 	return len(numbers) > 1
+}
+
+// plainKey counts a "#" number with a digit as written (cardNumber): the
+// key of a game that sets no cardKey.
+func plainKey(found string) (string, bool) {
+	number := cardNumber(found)
+	return number, number != ""
 }
 
 // cardNumber answers a "#" number as reNumber finds it without the marks
@@ -411,6 +422,11 @@ const (
 	// serialAfterNumber: a serial number written after the title's own
 	// "#number", which stays as "#number".
 	serialAfterNumber
+	// numberStays: no serial number; the fraction's number stays as
+	// "#number", its total dropped.
+	numberStays
+	// fractionCut: no serial number, cut out of the title all the same.
+	fractionCut
 )
 
 // serialVeto reads a fraction a serial pattern found, given as written, its
@@ -441,11 +457,11 @@ func (d *titleDefaults) cutSerials(title string, veto serialVeto) (string, bool)
 				read = veto(title[found[0]:found[1]], number, run, read == serialCut)
 			}
 			switch read {
-			case serialCut:
-				serial = true
+			case serialCut, fractionCut:
+				serial = serial || read == serialCut
 				title = title[:found[0]] + " " + title[found[1]:]
-			case serialAfterNumber:
-				serial = true
+			case serialAfterNumber, numberStays:
+				serial = serial || read == serialAfterNumber
 				title = title[:found[0]] + " #" + number + " " + title[found[1]:]
 			}
 		}

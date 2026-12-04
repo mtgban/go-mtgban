@@ -183,6 +183,9 @@ func (c *onePieceCard) productID() int64 { return c.product }
 
 // OnePiece matches graded-card titles to the One Piece Card Game catalog.
 type OnePiece struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// byNumber indexes the cards by their number spelled by letters and
@@ -203,22 +206,10 @@ type OnePiece struct {
 	// rarities, languages and printings map a house's word, spelled by
 	// words, to the catalog's rarity, language and TCGplayer printing.
 	rarities, languages, printings map[string]string
-	// harmless are words that describe any card; oddities name a copy the
-	// catalog never sells (NotThePlainCard); rejects name no single card.
-	harmless, oddities, rejects []string
-	// lots are the reject patterns, serials the serial number patterns,
-	// and serialWord the word a serial number is read as.
-	lots, serials []*regexp.Regexp
-	serialWord    string
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
-	// graderWords are the card and set names and label words that hold a
-	// grader's name, as patterns.
-	graderWords []*regexp.Regexp
+	// harmless are words that describe any card.
+	harmless []string
 	// deckNumber finds a deck's number in a set's name (DeckWords).
 	deckNumber *regexp.Regexp
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 	// postErrata are the words that say a copy is not the pre-errata
 	// printing, which carries preErrataTag.
 	postErrata   []string
@@ -258,6 +249,8 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		languages:  map[string]string{},
 		printings:  map[string]string{},
 	}
+	o.mismatchLists = true
+	o.cardKey = o.listKey
 	err := readData("data/onepiece_aliases.json", &o.aliases)
 	if err != nil {
 		return nil, err
@@ -540,79 +533,54 @@ func numberWords(number string) string {
 // refuses it, unless the catalog sells the product it names in that
 // language (inLanguage).
 func (o *OnePiece) Match(row Row) Verdict {
-	title, serial := o.unserialed(row.Title)
-	whole := words(title)
-	language := o.languageOf(whole)
-	refuse := func(reason string) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return Verdict{Status: Rejected, Reason: reason}
-	}
-	if o.notACard(title, whole) {
-		return refuse(ReasonNonSetProduct)
-	}
-	for _, phrase := range o.oddities {
-		if hasPhrase(whole, phrase) {
-			return refuse(ReasonVariant)
-		}
-	}
-	parsed := Parse(joinGraderWords(title, o.graderWords))
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return refuse(reason)
-	}
-	if o.grades.alters(whole) {
-		// An altered card is not the card, whatever its grade.
-		return refuse(ReasonVariant)
-	}
+	return run(o, row)
+}
 
-	// The words after the grade are the title's as much as those before.
-	body := o.readBody(parsed.Body + " " + o.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade))
-	if serial {
-		body += " " + o.serialWord
+// screen reads a title's serial numbers out (cutSerials) and spells it by
+// words.
+func (o *OnePiece) screen(row Row) screening {
+	title, serial := o.cutSerials(row.Title, nil)
+	whole := words(title)
+	return screening{title: title, serial: serial, whole: whole, screened: whole, language: o.languageOf(whole)}
+}
+
+// listKey counts a "#" number with a digit by its letters and digits
+// (numberWords).
+func (o *OnePiece) listKey(found string) (string, bool) {
+	number := cardNumber(found)
+	if number == "" {
+		return "", false
 	}
-	years := yearsOf(row.Year, title)
-	titled, stated := parsed.Number, readNumber(row.Number)
-	number := titled
+	return numberWords(number), true
+}
+
+// readTitle spells the body and the words after the grade (readBody), and a
+// serial number as the serial word.
+func (o *OnePiece) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	reading.body = o.readBody(parsed.Body + " " + o.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
+	if reading.serial {
+		reading.body += " " + o.serialWord
+	}
+	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+}
+
+// pickNumber reads the house's number where the title carries none, or one
+// that names no card at all ("#OP13", a set's code cut short). A title
+// number that names another card than the stated one disagrees with it.
+func (o *OnePiece) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
 	case titled == "" || (stated != "" && len(o.pool(titled)) == 0):
-		// The title carries no number, or one that names no card at all
-		// ("#OP13", a set's code cut short): the house's stated number is
-		// the one read. A title number that names another card than the
-		// stated one is a disagreement, below.
-		number = stated
+		return pickStated(reading)
 	case stated != "" && !sameCardNumber(titled, stated):
-		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
-		verdict.Candidates = candidatesOf(o.resolveRef(verdict, titled, body, years, language),
-			o.resolveRef(verdict, stated, body, years, language))
-		return inLanguage(verdict, language)
+		return disagreeing(titled, true)
 	}
-	return inLanguage(o.resolve(verdict, number, body, years, language), language)
+	return pickTitled(reading)
 }
 
-// notACard reports whether a title, as written and spelled by words, is
-// for something other than one card: sealed product, a lot of several
-// cards, a comic, another game.
-func (o *OnePiece) notACard(title, whole string) bool {
-	for _, phrase := range o.rejects {
-		if hasPhrase(whole, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range o.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	return o.listsCards(title)
-}
-
-// resolveRef is resolve, answered by reference for candidatesOf.
-func (o *OnePiece) resolveRef(verdict Verdict, number, body string, years yearSpan, language string) *Verdict {
-	resolved := o.resolve(verdict, number, body, years, language)
-	return &resolved
+func (o *OnePiece) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	return o.resolve(reading.slab, number, reading.body, reading.years, reading.language)
 }
 
 // yearSpan is the years a row is dated to, from and to; zero when it is
@@ -683,31 +651,6 @@ func trailingDigits(number string) string {
 	return run
 }
 
-// unserialed takes a serial number out of a title ("670/1000",
-// "(#0983/1065)", "/2700") and reports whether it carried one.
-func (o *OnePiece) unserialed(title string) (string, bool) {
-	graded := len(title)
-	graders := reGrader.FindAllStringIndex(joinGraderWords(title, o.graderWords), -1)
-	if len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	serial := false
-	for _, pattern := range o.serials {
-		for _, found := range slices.Backward(pattern.FindAllStringSubmatchIndex(title, -1)) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			if !isSerial(number, run, found[0] >= graded) {
-				continue
-			}
-			serial = true
-			title = title[:found[0]] + " " + title[found[1]:]
-		}
-	}
-	return title, serial
-}
-
 // isSerial reports whether a fraction a serial pattern found is a serial
 // number: a run alone ("/2700"), or a whole number no larger than its run
 // ("23/50", "1/1"). Before the grader a season stands there, two two-digit
@@ -734,25 +677,6 @@ func (o *OnePiece) languageOf(whole string) string {
 		}
 	}
 	return ""
-}
-
-// listsCards reports whether a title carries two or more different numbers
-// marked with "#": a lot of several cards. A number after a word in
-// NotCardNumbersAfter is no card's.
-func (o *OnePiece) listsCards(title string) bool {
-	numbers := map[string]bool{}
-	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := strings.TrimRight(title[found[2]:found[3]], ".-_/")
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(o.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		numbers[numberWords(number)] = true
-	}
-	return len(numbers) > 1
 }
 
 // readBody spells a title's body the way the gates read it: by words, its

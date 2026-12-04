@@ -206,15 +206,14 @@ type option struct {
 
 // Pokemon matches graded-card titles to the Pokemon catalog.
 type Pokemon struct {
+	// titleDefaults holds the rejects, lots, oddities and grade words the
+	// run reads; notNumbered is NotCardNumbersAfter spelled by words, and
+	// graderWords GraderWordsInNames as patterns.
+	titleDefaults
 	backend  *matcher.Backend
 	byNumber map[string][]*pokemonCard
 	aliases  []alias
-	rejects  []string
-	lots     []*regexp.Regexp
-	// notNumbered is NotCardNumbersAfter spelled by words.
-	notNumbered []string
-	oddities    []string
-	eras        []string
+	eras     []string
 	// eraSets is EraSets spelled by words, and eraSetNames its sets.
 	eraSets     map[string]string
 	eraSetNames []string
@@ -229,8 +228,6 @@ type Pokemon struct {
 	openings map[string]string
 	// eraPromoSets is EraPromoSets spelled by words.
 	eraPromoSets map[string][]string
-	// graderWords are GraderWordsInNames as patterns.
-	graderWords []*regexp.Regexp
 	// halfDecks maps a title's way of naming a trainer kit's half deck
 	// ("xy trainer kit half deck suicune") to the kit's set name and that
 	// half's name, and kitHalves a kit's set name to its halves' names.
@@ -261,8 +258,6 @@ type Pokemon struct {
 	nameSuffixes []string
 	// setWordings is PromoSetWordings spelled by words, longest first.
 	setWordings map[string][]string
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 	// numbered are the set and card names, aliases and listed phrases that
 	// hold a digit ("scarlet and violet 151", "base set 2", "porygon2"),
 	// spelled by words, longest first: a title spelling one in full has not
@@ -588,27 +583,44 @@ func numberKey(number string) string {
 // matches is the verdict whatever the widened one would say, while a
 // plain ambiguous verdict may be rescued by the widened reading.
 func (p *Pokemon) Match(row Row) Verdict {
-	verdict := p.match(row, false)
+	verdict := run(pokemonPass{p, false}, row)
 	if verdict.Status == Matched {
 		return verdict
 	}
-	return p.match(row, true)
+	return run(pokemonPass{p, true}, row)
 }
 
-// match finds the card and printing a row's title names, read the plain or
-// the widened way.
-func (p *Pokemon) match(row Row, widened bool) Verdict {
-	// The gates read the whole title: a house can write "Japanese" or
-	// "Lot of 2" after the grade as easily as before it.
+// pokemonPass reads a title the plain or the widened way.
+type pokemonPass struct {
+	*Pokemon
+	widened bool
+}
+
+// pokemonBody is what readTitle carries to resolve: the seamed body the
+// finishes and leftover words are read from, and the year the near-year
+// rule reads (statedYear).
+type pokemonBody struct {
+	seamed string
+	year   int
+}
+
+// screen reads the whole title: a house can write "Japanese" or "Lot of 2"
+// after the grade as easily as before it.
+func (p *Pokemon) screen(row Row) screening {
 	whole := words(row.Title)
-	if reLanguage.MatchString(row.Title) {
-		return Verdict{Status: Rejected, Reason: ReasonLanguage}
+	return screening{title: row.Title, whole: whole, screened: whole, language: reLanguage.FindString(row.Title)}
+}
+
+// refused refuses any language word before all else, then a reject phrase
+// (a promo box's words left out of a single card's title), a lot, an oddity
+// outside the name of a card the numbers name (marksACopy), and several
+// cards listed by number, in that order.
+func (p *Pokemon) refused(row Row, s screening) string {
+	if s.language != "" {
+		return ReasonLanguage
 	}
-	// The words of a card's kind that hold a grader's name
-	// (GraderWordsInNames: the "Tag" of "Tag Team") are joined first, so no
-	// grader is read out of them.
 	parsed := Parse(joinGraderWords(row.Title, p.graderWords))
-	unboxed := whole
+	unboxed := s.whole
 	if singleCard(row, parsed) {
 		for _, box := range p.boxes {
 			for hasPhrase(unboxed, box) {
@@ -616,67 +628,69 @@ func (p *Pokemon) match(row Row, widened bool) Verdict {
 			}
 		}
 	}
-	for _, phrase := range p.rejects {
-		if hasPhrase(unboxed, phrase) {
-			return Verdict{Status: Rejected, Reason: ReasonNonSetProduct}
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(row.Title, " ")
-	for _, lot := range p.lots {
-		if lot.MatchString(spaced) {
-			return Verdict{Status: Rejected, Reason: ReasonNonSetProduct}
-		}
+	if p.rejected(unboxed) || p.inLot(row.Title) {
+		return ReasonNonSetProduct
 	}
 	for _, phrase := range p.oddities {
-		if p.marksACopy(whole, phrase, parsed.Number, readNumber(row.Number)) {
-			return Verdict{Status: Rejected, Reason: ReasonVariant}
+		if p.marksACopy(s.whole, phrase, parsed.Number, readNumber(row.Number)) {
+			return ReasonVariant
 		}
 	}
 	if p.listsCards(row.Title) {
-		return Verdict{Status: Rejected, Reason: ReasonNonSetProduct}
+		return ReasonNonSetProduct
 	}
+	return ""
+}
 
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return Verdict{Status: Rejected, Reason: reason}
+// readTitle reads the words after the grade as the body's are, both the
+// plain and the seamed way, and the year the house states or the title
+// opens with. The house's stated number and year only choose which cards
+// the gates look at: the body is the title's either way.
+func (p pokemonPass) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	tail := p.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade)
+	body, seamed := p.readBody(parsed.Body, tail, p.widened)
+	reading.body = body
+	reading.extra = pokemonBody{seamed: seamed, year: statedYear(reading.row.Year, parsed.Year)}
+	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+}
+
+// pokemonBodyOf answers what readTitle carried.
+func pokemonBodyOf(reading *titleReading) pokemonBody {
+	body, ok := reading.extra.(pokemonBody)
+	if !ok {
+		return pokemonBody{}
 	}
-	if p.grades.alters(whole) {
-		// An altered card is not the card, whatever its grade.
-		return Verdict{Status: Rejected, Reason: ReasonVariant}
-	}
+	return body
+}
 
-	// The words after the grade are read as the body's are.
-	body, seamed := p.readBody(parsed.Body, p.grades.tailWords(parsed.Tail, parsed.Score, verdict.Grade), widened)
-
-	// The house's stated number and year stand in for the title's. They only
-	// choose which cards the gates look at: the body the name, set, variant
-	// and leftover words are read from is the title's either way, as the
-	// title's own "#number" is taken out of it above.
-	year := statedYear(row.Year, parsed.Year)
-	resolve := func(number string) Verdict { return p.resolve(verdict, number, body, seamed, year, widened) }
-	titled, stated := parsed.Number, readNumber(row.Number)
+// pickNumber reads the title's number where the house states none or the
+// same one. With no "#" number, one the title carries bare stays in the body,
+// where the leftover-words gate may read it as the card's own: a stated
+// number that is not it disagrees, and is no supply. A title number that
+// names no card on its own gives way to the house's; one that does, beside
+// a stated number of another card of the name (a full art and its regular
+// card, TG12 and 12, two promos of one Pokemon), disagrees with it.
+func (p pokemonPass) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
 	case stated == "" || sameNumber(stated, titled):
-		return resolve(titled)
+		return pickTitled(reading)
 	case titled == "":
-		// A number the title carries without a "#" stays in the body, where
-		// the leftover-words gate may read it as the card's own: a stated
-		// number that is not it is a disagreement, not a supply.
-		statedVerdict := resolve(stated)
-		stray := p.strayNumber(parsed.Body, stated, parsed.Year, row.Year)
+		stray := p.strayNumber(reading.parsed.Body, stated, reading.parsed.Year, reading.row.Year)
 		if stray == "" {
-			return statedVerdict
+			return pickStated(reading)
 		}
-		return disagreement(verdict, resolve(stray), nil, statedVerdict)
-	case len(p.named(titled, body, widened)) == 0:
-		// The title's number names no card on its own; the house's may.
-		return resolve(stated)
+		return disagreeing(stray, false)
+	case len(p.named(titled, reading.body, p.widened)) == 0:
+		return pickStated(reading)
 	}
-	// Two of the house's own fields disagree and each could name a card of
-	// the same name: a full art and its regular card, TG12 and 12, two promos
-	// of one Pokemon. Neither is taken.
-	titledVerdict := resolve(titled)
-	return disagreement(verdict, titledVerdict, &titledVerdict, resolve(stated))
+	return disagreeing(titled, true)
+}
+
+func (p pokemonPass) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	body := pokemonBodyOf(reading)
+	return p.resolve(reading.slab, number, reading.body, body.seamed, body.year, p.widened)
 }
 
 // listsCards reports whether a title carries two or more different
