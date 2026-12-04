@@ -64,23 +64,32 @@ func TestPokemonLeavesASilentTitleAmbiguous(t *testing.T) {
 	}
 }
 
-// A serial number with no card number before it ("/5250") is a numbered
+// A serial number with no card number before it ("/500") is a numbered
 // copy, never matched; a run that is the set's base run is no serial.
 func TestPokemonDoesNotMatchASerialNumberedCopy(t *testing.T) {
 	p := pokemon(t)
-	// Alt's wording of the Kids WB set still names the card.
-	got := p.Match(altRow(altCase{title: "2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10",
-		number: "5", year: 2004, grader: "PSA", grade: 10}))
-	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{162272}) {
-		t.Errorf("Alt's Pikachu: got %s %s %v, want ambiguous variant [162272]", got.Status, got.Reason, got.Candidates)
-	}
 	expectVerdicts(t, p, []verdictAs{
-		{"2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", Ambiguous, ReasonVariant, 0, "",
-			[]int64{162272}},
 		{"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 /500 CGC 9.5", Ambiguous, ReasonVariant, 0, "",
 			[]int64{89324}},
 		{"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93/110 CGC 9.5", Matched, "", 89324,
 			"Reverse Holofoil", nil},
+	})
+}
+
+// A product's print run ("/5250" of the Kids WB Pikachu, PrintRuns) is no
+// serial: it names that product, and on any other card it reads as a serial.
+func TestPokemonReadsAProductsPrintRun(t *testing.T) {
+	p := pokemon(t)
+	// Alt's wording of the Kids WB set still names the card.
+	got := p.Match(altRow(altCase{title: "2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10",
+		number: "5", year: 2004, grader: "PSA", grade: 10}))
+	if got.Status != Matched || got.ProductID != 162272 {
+		t.Errorf("Alt's Pikachu: got %s %d (%s), want matched 162272", got.Status, got.ProductID, got.Reason)
+	}
+	expectVerdicts(t, p, []verdictAs{
+		{"2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", Matched, "", 162272, "Normal", nil},
+		{"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 /5250 CGC 9.5", Ambiguous, ReasonVariant, 0, "",
+			[]int64{89324}},
 	})
 }
 
