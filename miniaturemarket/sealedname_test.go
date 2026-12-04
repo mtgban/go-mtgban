@@ -335,7 +335,8 @@ func TestMatchListingNameKeepsTheResolvedAnswer(t *testing.T) {
 // Each collection ships beside a Display and a Case of itself, so a rewrite
 // that put back too little would have those to land on: what keeps it off
 // them is that the resolver refuses a candidate saying a word the listing
-// never did, and neither "Display" nor "Case" is ever listed here.
+// never did, and neither "Display" nor "Case" is ever listed here. The name
+// is asked alone: a collection the datastore lists an id for is found by it.
 func TestResolveGundamPremiumCollection(t *testing.T) {
 	b := withGameDatastore(t, "gundam", "GUNDAM_PATH")
 
@@ -358,15 +359,15 @@ func TestResolveGundamPremiumCollection(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			uuid, drop := mm.resolveListing("", tt.listed)
-			if uuid == tt.want {
+			match := mm.matchListingName(mtgban.SealedMatch{Name: tt.listed}, tt.listed)
+			if match.UUID == tt.want {
 				return
 			}
-			co, cerr := b.GetUUID(uuid)
+			co, cerr := b.GetUUID(match.UUID)
 			if cerr != nil {
-				t.Fatalf("resolveListing = (%q, %q), want %s", uuid, drop, tt.want)
+				t.Fatalf("matchListingName = (%q, %q), want %s", match.UUID, match.Reason, tt.want)
 			}
-			t.Errorf("resolveListing landed on %q, want %s", co.Name, tt.want)
+			t.Errorf("matchListingName landed on %q, want %s", co.Name, tt.want)
 		})
 	}
 }
