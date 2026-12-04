@@ -136,10 +136,13 @@ func TestRiftboundReadsVariants(t *testing.T) {
 		{"2026 Riftbound League of Legends Radiance Heartsteel Overnumbered Ezreal #180 PSA 10", "180", Matched, 721352, "Foil", ""},
 		// A lettered number no other product of the set shares names its
 		// product, tags and all: OPP #197b is the GG EZ Teemo.
-		{"2025 Riftbound League Of Legends LoL Origins Nexus Night Pack Teemo #197b PSA 9 MINT", "197b", Matched, 662898, "Foil", ""},
+		{"2025 Riftbound League Of Legends LoL Origins Promo Teemo #197b PSA 9 MINT", "197b", Matched, 662898, "Foil",
+			""},
 		// The organized-play set holds a card three times under one number:
-		// the Release Event copy and the Metal Best Of and Prize Wall ones.
-		{"2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Ahri #255 PSA 10 GEM MINT", "255", Matched, 662891, "Foil", ""},
+		// the untagged copy and the Metal Best Of and Prize Wall ones. The
+		// program's words do not name the untagged one.
+		{"2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Ahri #255 PSA 10 GEM MINT", "255",
+			Ambiguous, 0, "", ReasonUnexplained},
 		{"2025 Riftbound League of Legends Promo Radiant Dawn Metal Regional Qualifier Best of Prize Leona #261 PSA 10", "261", Matched, 669258, "Foil", ""},
 		{"2026 Riftbound League of Legends Promo Grandmaster At Arms Prizewall Jax #193 PSA 10", "193", Matched, 689188, "Normal", ""},
 		{"2025 Riftbound League of Legends Promo Metal Ahri #255 PSA 10", "255", Ambiguous, 0, "", ReasonVariant},
@@ -157,11 +160,17 @@ func TestRiftboundReadsVariants(t *testing.T) {
 // carries, and its title may name the set it came out with as its season.
 func TestRiftboundReadsPromoSets(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
-		{"2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Viktor Leader #246 PSA 10", "246", Matched, 662881, "Foil", ""},
+		{"2025 Riftbound League Of Legends LoL Origins Promo Viktor Leader #246 PSA 10", "246", Matched, 662881, "Foil",
+			""},
 		{"2025 Riftbound League of Legends Origins Leader Arcane Box Set Viktor #246b PSA 10", "246b", Matched, 678054, "Foil", ""},
 		{"2025 Riftbound League of Legends Origins Judge Tournament Promo Heimerdinger #111 CGC 10", "111", Matched, 668439, "Foil", ""},
 		{"2025 Riftbound League of Legends Origins Metal Champion Legends Loose Cannon Prizewall Jinx #251 PSA 10", "251", Matched, 689168, "Normal", ""},
-		{"2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Chaos Rune #R05b CGC 9", "R05b", Matched, 680392, "Foil", ""},
+		{"2026 Riftbound LoL Tournament Promo Spiritforged Chaos Rune #R05b CGC 9", "R05b", Matched, 680392, "Foil",
+			""},
+		// A program's words name no product (TestRiftboundReadsWordsOnlyOfTheirProducts).
+		{"2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Chaos Rune #R05b CGC 9", "R05b", Ambiguous, 0,
+			"",
+			ReasonUnexplained},
 		{"2025 Riftbound League Of Legends LoL Worlds Bundle Beijing Aspirant's Climb #276a CGC 10 GEM", "276a", Matched, 672088, "Foil", ""},
 		// The Release Event and the Arcane Box Set both hand out "Jinx,
 		// Rebel" #202: "Promo" fits both.
@@ -221,7 +230,8 @@ func TestRiftboundReadsDigitsAlone(t *testing.T) {
 // no card, and a stated number naming another card disagrees.
 func TestRiftboundReadsTheStatedNumber(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
-		{"2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 10", "078", Matched, 662884, "Foil", ""},
+		{"2025 Riftbound League Of Legends LoL Origins Promo Lee Sin Ascetic PSA 10", "078", Matched, 662884, "Foil",
+			""},
 		{"2026 Riftbound League Of Legends LoL Spiritforged Fiora #110a CGC 10 GEM MINT", "110", Ambiguous, 0, "", ReasonNumberMismatch},
 		{"2025 Riftbound League Of Legends LoL Origins Teemo #197 CGC 9 MINT", "198", Ambiguous, 0, "", ReasonNumberMismatch},
 		{"2025 Riftbound League Of Legends LoL Origins Teemo #1970 CGC 9 MINT", "197", Matched, 652987, "Foil", ""},
