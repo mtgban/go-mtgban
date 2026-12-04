@@ -14,7 +14,7 @@ var matcherVersions = map[matcher.Game]string{
 	matcher.GamePokemon:   "pokemon-11",
 	matcher.GameOnePiece:  "onepiece-9",
 	matcher.GameYuGiOh:    "yugioh-7",
-	matcher.GameMagic:     "magic-6",
+	matcher.GameMagic:     "magic-7",
 	matcher.GameGundam:    "gundam-6",
 	matcher.GameRiftbound: "riftbound-6",
 	matcher.GameLorcana:   "lorcana-8",

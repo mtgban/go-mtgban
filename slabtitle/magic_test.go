@@ -64,12 +64,16 @@ func titled(title string) Row {
 }
 
 // checkMagic matches each case's row and fails each whose verdict is not the
-// one given.
+// one given. An ambiguous case with a product wants it as the one candidate.
 func checkMagic(t *testing.T, m *Magic, cases []magicCase) {
 	t.Helper()
 	for _, tt := range cases {
 		got := m.Match(tt.row)
-		if got.Status != tt.status || got.ProductID != tt.product || got.Printing != tt.printing || got.Reason != tt.reason {
+		product := got.ProductID
+		if tt.status == Ambiguous && tt.product != 0 && len(got.Candidates) == 1 {
+			product = got.Candidates[0]
+		}
+		if got.Status != tt.status || product != tt.product || got.Printing != tt.printing || got.Reason != tt.reason {
 			t.Errorf("%q (number %q):\n got %s %d %q %q (candidates %v)\nwant %s %d %q %q", tt.row.Title, tt.row.Number,
 				got.Status, got.ProductID, got.Printing, got.Reason, got.Candidates, tt.status, tt.product, tt.printing, tt.reason)
 		}
@@ -273,12 +277,14 @@ func TestMagicReadsTheLabelsLetters(t *testing.T) {
 
 // Serial-numbered copies, signed, altered and proof copies, slabs with no
 // numeric grade, sealed product, lots and paintings are refused; a
-// serial-numbered product the catalog holds is matched only when the title
-// says it is one.
+// serial-numbered product the catalog holds is named only when the title says
+// it is one, and is then left ambiguous for its serial.
 func TestMagicRefusesWhatIsNotThePlainCard(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
-		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double (#122/500) - PSA MINT 9"), Matched, 531360, "Foil", ""},
-		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame Foil #319 Spark Double (#122/500) - PSA MINT 9"), Matched, 531360, "Foil", ""},
+		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double " +
+			"(#122/500) - PSA MINT 9"), Ambiguous, 531360, "", ReasonVariant},
+		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame Foil #319 Spark Double (#122/500) - " +
+			"PSA MINT 9"), Ambiguous, 531360, "", ReasonVariant},
 		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame Foil #319 Spark Double - PSA MINT 9"), Matched, 530869, "Foil", ""},
 		// Retro Artifacts holds the Charbelcher, The Brothers' War does not.
 		{titled("2022 Magic The Gathering MTG BRO Retro Double Rainbow Goblin Charbelcher /500 #81 CGC 9"), Rejected, 0, "", ReasonNoSetOverlap},

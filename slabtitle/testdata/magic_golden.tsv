@@ -1,4 +1,4 @@
-# matcher version: magic-6
+# matcher version: magic-7
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Magic title Fanatics Collect and Goldin sold or
@@ -1038,7 +1038,7 @@
 2023 Magic: The Gathering Wilds of Eldraine: Enchanting Tales #52 Doubling Season - PSA GEM MT 10 - Pop 2	ambiguous	0		printing		0		0
 2024 Magic The Gathering Breaking News Mythic Rare Textured Foil #0066 Leyline Binding - CGC PRISTINE 10	matched	544900	Foil			0		0
 2024 Magic The Gathering Ravnica Remastered Retro Frame Double Rainbow Foil #401 Godless Shrine (#166/500) - SGC GM 10	ambiguous	0		unexplained_words		0		0
-2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double (#122/500) – PSA MINT 9	matched	531360	Foil			0		0
+2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double (#122/500) – PSA MINT 9	ambiguous	0		variant		0		0
 2024 Magic the Gathering Secret Lair Drop Foil 1512 Sol Ring – PSA NM-MT 8	matched	533868	Foil			0		0
 2024 Magic: The Gathering Bloomburrow Factory-Sealed Booster Box (36 Packs)	rejected	0		non_set_product		0		0
 2024 Magic: The Gathering Bloomburrow Opened Collector Booster Box Case (6 Boxes) - Possible Full Art Seasonal Basic Lands	rejected	0		non_set_product		0		0
