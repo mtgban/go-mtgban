@@ -19,7 +19,7 @@ const vocabularyFixture = `{"data": {
 		"OP16": {"name": "The Time of Battle", "releaseDate": "2026-05-22"},
 		"OP17": {"name": "The World's Strongest Warriors", "releaseDate": "2026-08-14"},
 		"OP09": {"name": "Emperors in the New World", "releaseDate": "2024-12-27"},
-		"PRB-02": {"name": "Premium Booster -The Best- Vol. 2", "releaseDate": "2025-08-01"}
+		"PRB02": {"name": "Premium Booster -The Best- Vol. 2", "releaseDate": "2025-08-01"}
 	},
 	"cards": [
 		{"id": "op13-118_657400_foil", "name": "Monkey.D.Luffy", "number": "OP13-118", "setCode": "OP13", "rarity": "SEC", "finish": "Foil", "image": "x", "externalLinks": {"tcgPlayerId": 657400}},
@@ -31,7 +31,7 @@ const vocabularyFixture = `{"data": {
 		{"id": "op17-062_700001_foil", "name": "Kaido", "number": "OP17-062", "setCode": "OP17", "rarity": "SR", "finish": "Foil", "promoTypes": ["Manga"], "variant": "Manga", "image": "x", "externalLinks": {"tcgPlayerId": 700001}},
 		{"id": "op17-062_700002_foil", "name": "Kaido", "number": "OP17-062", "setCode": "OP17", "rarity": "SR", "finish": "Foil", "promoTypes": ["Super Alternate Art"], "variant": "Super Alternate Art", "image": "x", "externalLinks": {"tcgPlayerId": 700002}},
 		{"id": "op09-078_597018_foil", "name": "Gum-Gum Giant", "number": "OP09-078", "setCode": "OP09", "rarity": "R", "finish": "Foil", "image": "x", "externalLinks": {"tcgPlayerId": 597018}},
-		{"id": "op09-078_653835_foil", "name": "Gum-Gum Giant", "number": "OP09-078", "setCode": "PRB-02", "rarity": "R", "finish": "Foil", "promoTypes": ["Alternate Art"], "variant": "Alternate Art", "image": "x", "externalLinks": {"tcgPlayerId": 653835}}
+		{"id": "op09-078_653835_foil", "name": "Gum-Gum Giant", "number": "OP09-078", "setCode": "PRB02", "rarity": "R", "finish": "Foil", "promoTypes": ["Alternate Art"], "variant": "Alternate Art", "image": "x", "externalLinks": {"tcgPlayerId": 653835}}
 	]
 }}`
 

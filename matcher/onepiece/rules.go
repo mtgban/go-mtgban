@@ -405,12 +405,17 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 	if prefix == "" {
 		base = shelfLineRe.ReplaceAllString(base, "")
 	}
+	base = preReleaseCardsRe.ReplaceAllString(base, "Release Event Cards")
 	canon := canonicalEdition(b, base, code)
 	if canon != "" {
 		edition = prefix + canon
 	}
 	return edition
 }
+
+// preReleaseCardsRe reads TCGplayer's former name for a set's pre-release
+// printings, which storefronts still write, as the name it files them under.
+var preReleaseCardsRe = regexp.MustCompile(`(?i)\bpre-?release\s+cards\b`)
 
 // eventSetNamed answers the event set a listing's wording names when its
 // edition names that set's base, and "" when it names none or more than one.
@@ -2098,7 +2103,7 @@ func runNamedVariants(b *matcher.Backend, inCard *matcher.InputCard, number stri
 // storefront sells it by that name, so the two words are naming one printing
 // and only in this set.
 var setVocabulary = map[string]map[string]string{
-	"PRB-02": {"manga": "Alternate Art"},
+	"PRB02": {"manga": "Alternate Art"},
 }
 
 // foldedPrintings names, for a set whose cards TCGplayer sells under
@@ -2107,7 +2112,7 @@ var setVocabulary = map[string]map[string]string{
 // Premium Booster Vol. 2 products (656132, 656164) says each was
 // "originally reprinted from the Learn Together Deck Set".
 var foldedPrintings = map[string]map[string]string{
-	"LT-01": {"OP06-118": "PRB-02", "OP10-109": "PRB-02"},
+	"LT01": {"OP06-118": "PRB02", "OP10-109": "PRB02"},
 }
 
 // setVocabularyNames reports whether a set's own word for a treatment is what
