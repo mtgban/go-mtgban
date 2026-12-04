@@ -213,6 +213,9 @@ type TokenPart struct {
 	FaceID    string `json:"faceId"`
 	FaceName  string `json:"faceName"`
 	TokenType string `json:"tokenType"`
+	// FaceAttribute names a treatment printed on this face alone, such as
+	// "Ripple Foil"
+	FaceAttribute []string `json:"faceAttribute"`
 }
 
 // Card implements the Stringer interface
