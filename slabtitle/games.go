@@ -19,28 +19,9 @@ const (
 	// PokemonVersion: pokemon-11 leaves a title that names no finish ambiguous
 	// where the product sells several, and matches no serial-numbered copy.
 	PokemonVersion = "pokemon-11"
-	// OnePieceVersion: onepiece-1 is the first One Piece matcher; onepiece-2
-	// reads the words after the grade, refuses a choice made by a finish
-	// word alone, by digits two cards of the set share, or of a
-	// serial-numbered product, and dates a promo by its card's set;
-	// onepiece-3 reads the tail as pokemon-6 does, reads a serial of any
-	// length, and dates promos numbered under a two-part set code;
-	// onepiece-4 takes a title silent on the variant, or on a label word a
-	// sibling carries more, for no copy in particular where its set holds
-	// another copy of the number; onepiece-5 reads promo, event and product
-	// labels the houses name in part or in their own words, the SP and TR
-	// "Alt Art" wordings, Carrying On His Will's manga copies and "Errata";
-	// onepiece-6 takes no promo's plain copy beside its alternate art, no
-	// alternate art beside its manga copy, no Tournament or Event Pack beside
-	// its Winner Pack, no CS Top Player Pack beside its card sets, no copy of
-	// a label named in part beside another that fits, and reads special tags
-	// by whole words; onepiece-7 takes the title's grade over a house grade
-	// that differs; onepiece-8 reads no population count as the grade and takes
-	// the title's grade over the house's only for a CGC 10 the title calls 9.5,
-	// refusing any other disagreement; onepiece-9 names a release event's set
-	// by the catalog's spelling and the houses' ("Pre-Release", "2nd
-	// Anniversary Tournament" with or without its set's name).
-	OnePieceVersion = "onepiece-9"
+	// OnePieceVersion: onepiece-10 answers two numbers that disagree through
+	// disagreement, which keeps a reason both numbers end with.
+	OnePieceVersion = "onepiece-10"
 	// YuGiOhVersion: yugioh-1 is the first Yu-Gi-Oh! matcher; yugioh-2 reads
 	// a product's variant as a tag, the region of either number a row
 	// carries, a print apart from its reprint by words or year, "Promo" only

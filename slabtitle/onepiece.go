@@ -248,7 +248,6 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		languages:  map[string]string{},
 		printings:  map[string]string{},
 	}
-	o.mismatchLists = true
 	o.cardKey = keyedBy(numberWords)
 	err := readData("data/onepiece_aliases.json", &o.aliases)
 	if err != nil {
@@ -559,6 +558,12 @@ func (o *OnePiece) pickNumber(reading *titleReading) numberPick {
 		return disagreeing(titled, true)
 	}
 	return pickTitled(reading)
+}
+
+// final answers a match of a title carrying a serial number as the serial
+// copy (serialCopy), then a title naming a language (inLanguage).
+func (o *OnePiece) final(verdict Verdict, reading *titleReading) Verdict {
+	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
 }
 
 func (o *OnePiece) resolveNumber(number string, _ bool, reading *titleReading) Verdict {

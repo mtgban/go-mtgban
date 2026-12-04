@@ -308,3 +308,29 @@ func TestDateTagOfIsTheBackendsTag(t *testing.T) {
 		}
 	}
 }
+
+// A serial-numbered product is never matched, named by a word or by its
+// serial: it is left ambiguous for its variant.
+func TestOnePieceDoesNotMatchASerialNumberedCopy(t *testing.T) {
+	o := onePiece(t)
+	for _, title := range []string{
+		"2024 One Piece Promo Serialized Portgas D Ace #OP07-119 PSA 10",
+		"2024 One Piece Promo Portgas D Ace #OP07-119 /1000 PSA 10",
+	} {
+		got := o.Match(row(title))
+		if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{630009}) {
+			t.Errorf("%q: got %s %s %v, want ambiguous variant [630009]", title, got.Status, got.Reason, got.Candidates)
+		}
+	}
+}
+
+// A stated number that disagrees with the title's is answered through
+// disagreement: where both numbers name no card, the row has none.
+func TestOnePieceAnswersANumberMismatchThroughDisagreement(t *testing.T) {
+	stated := row("2022 One Piece Romance Dawn Alt Art Leader Roronoa Zoro #OP01-016 PSA 10")
+	stated.Number = "OP01-002"
+	got := onePiece(t).Match(stated)
+	if got.Status != Unmatched || got.Reason != ReasonNoCard {
+		t.Errorf("got %s %s %v, want unmatched no_card", got.Status, got.Reason, got.Candidates)
+	}
+}

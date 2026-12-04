@@ -1,4 +1,4 @@
-# matcher version: onepiece-9
+# matcher version: onepiece-10
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct One Piece title Alt, Fanatics Collect and Goldin
@@ -865,7 +865,7 @@
 2002 One Piece Japanese Assault On Baroque Works Luffy #C07 PSA 10 GEM MINT	rejected	0		language	PSA	10	C07	0
 2002 One Piece Japanese Assault On Baroque Works Zoro #SB-C08 CGC 7.5 NRMT+	rejected	0		language	CGC	7.5	SB-C08	2002
 2002 One Piece Japanese Promo Tournament 2 Consecutive Wins Prize Usopp #BN-06 BGS 9.5 GEM MINT	rejected	0		language	BGS	9.5		2002
-2003 One Piece Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 5.5 EX+	ambiguous	0		number_mismatch	CGC	5.5	106	2003
+2003 One Piece Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 5.5 EX+	unmatched	0		no_card	CGC	5.5	106	2003
 2003 One Piece Japanese Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 7.5 NRMT+	rejected	0		language	CGC	7.5	105	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Chopper #CS-C22 CGC 10 GEM MINT	rejected	0		language	CGC	10	CS-C22	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Kamakiri #CS-C25 CGC 9.5 MINT+	rejected	0		language	CGC	9.5	CS-C25	2003
