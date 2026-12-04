@@ -45,3 +45,24 @@ func TestQualifiedNameReachesItsPrinting(t *testing.T) {
 		t.Errorf("Match(%q) = %q, %v; want the plain printing", "Haman Karn", got, err)
 	}
 }
+
+// TestVariantIsTheDatastores pins that a printing's Variant is the label the
+// datastore publishes beside its name, and empty where it publishes none.
+func TestVariantIsTheDatastores(t *testing.T) {
+	b, err := Load(strings.NewReader(qualifiedFixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uuid, want := range map[string]string{
+		"gd02-091_666557_holofoil": "Newtype Challenge 2025 Mission 3",
+		"gd02-091_666560_holofoil": "",
+	} {
+		printing, found := b.UUIDs[uuid]
+		if !found {
+			t.Fatalf("no printing %s", uuid)
+		}
+		if printing.Variant != want {
+			t.Errorf("%s: Variant = %q, want %q", uuid, printing.Variant, want)
+		}
+	}
+}

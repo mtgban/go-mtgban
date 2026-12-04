@@ -228,10 +228,6 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		}
 	}
 
-	// The name-qualifiers the catalog sells a printing under, by uuid, for
-	// the rules to read; see Rules.
-	qualifiers := map[string]string{}
-
 	// Group sibling entries back into their product: a product priced in
 	// several print runs is the same card several times, and the matcher
 	// wants it once, with FoilUUIDs naming the uuid each run prices. Which
@@ -295,6 +291,8 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 			IsOversized: slices.Contains(promoTypes, "oversized"),
 
 			PlainNumber: Rules{}.PlainNumber(card.Number),
+
+			Variant: card.Variant,
 		}
 		// Register the uuid each run prices under the name the game's rules
 		// give it, beside the flag-driven defaults, so an input naming a run
@@ -330,9 +328,6 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 
 		qualified := qualifiedName(card, printingsByName)
 		for _, entry := range group {
-			if card.Variant != "" {
-				qualifiers[entry.ID] = card.Variant
-			}
 			b.AddPrinting(&convertedCard, entry.ID, matcher.FinishSlug(entry.Finish), card.Name, qualified)
 		}
 	}
@@ -349,7 +344,7 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 	for _, product := range payload.Sealed {
 		b.AddSealed(product.ID, product.Name, product.SetCode, product.Image, matcher.SealedIdentifiers(product.Identifiers, product.ExternalLinks.TcgPlayerID))
 	}
-	b.Complete(Rules{qualifiers: qualifiers})
+	b.Complete(Rules{})
 
 	return b
 }

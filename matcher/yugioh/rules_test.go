@@ -213,7 +213,7 @@ func TestTierByRarity(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			inCard := &matcher.InputCard{Variation: test.variation}
 			var kept []string
-			for _, card := range tierByRarity(b, inCard, candidates, test.number, nil) {
+			for _, card := range tierByRarity(b, inCard, candidates, test.number) {
 				kept = append(kept, card.UUID)
 			}
 			if len(kept) != 1 || kept[0] != test.want {

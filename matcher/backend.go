@@ -214,6 +214,11 @@ type Card struct {
 	// denominator the face prints, whatever the face prints there.
 	SetTotal string
 
+	// Variant is the words the catalog prints beside the card's name to tell
+	// this printing apart; set by the Gundam, Yu-Gi-Oh! and Riftbound
+	// loaders, empty for every other game.
+	Variant string `json:"-"`
+
 	// FoilUUIDs holds one entry per finish the printing is sold in, mapping
 	// it to the uuid that carries it, keyed by the name CardObject.Finish
 	// carries: FinishSlug of TCGplayer's name for a datastore game, and
