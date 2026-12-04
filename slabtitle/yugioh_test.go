@@ -634,11 +634,13 @@ func TestYuGiOhStoresOnlyWhatTheSiteResolves(t *testing.T) {
 	card.FoilUUIDs = maps.Clone(card.FoilUUIDs)
 	card.FoilUUIDs["1stedition"] = "another printing"
 	chosen.card = &card
-	got := y.printed(Verdict{}, &chosen, "1st Edition")
+	got := printedAs(y.backend, Verdict{}, chosen.product, chosen.card, "1st Edition")
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %s %d, want ambiguous printing", got.Status, got.Reason, got.ProductID)
 	}
-	if got := y.printed(Verdict{}, y.byNumber["tdgsen40"][at], "1st Edition"); got.Status != Matched {
+	undoctored := y.byNumber["tdgsen40"][at]
+	got = printedAs(y.backend, Verdict{}, undoctored.product, undoctored.card, "1st Edition")
+	if got.Status != Matched {
 		t.Errorf("the undoctored product: got %s %s, want matched", got.Status, got.Reason)
 	}
 }

@@ -605,7 +605,8 @@ func TestGundamStoresOnlyWhatTheSiteResolves(t *testing.T) {
 		t.Fatal("GD01-025's LR+ is not indexed")
 	}
 	chosen := *g.byKey["gd01-25"][at]
-	if got := g.printed(Verdict{}, &chosen, ""); got.Status != Matched {
+	got := printedAs(g.backend, Verdict{}, chosen.product, chosen.card, "")
+	if got.Status != Matched {
 		t.Fatalf("the product itself ends %s %s", got.Status, got.Reason)
 	}
 	card := *chosen.card
@@ -614,7 +615,7 @@ func TestGundamStoresOnlyWhatTheSiteResolves(t *testing.T) {
 		card.FoilUUIDs[slug] = "another printing"
 	}
 	chosen.card = &card
-	got := g.printed(Verdict{}, &chosen, "")
+	got = printedAs(g.backend, Verdict{}, chosen.product, chosen.card, "")
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %s %d, want ambiguous printing", got.Status, got.Reason, got.ProductID)
 	}

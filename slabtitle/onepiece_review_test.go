@@ -102,7 +102,7 @@ func TestOnePieceStoresOnlyWhatTheSiteResolves(t *testing.T) {
 	card.FoilUUIDs = maps.Clone(card.FoilUUIDs)
 	card.FoilUUIDs[matcher.FinishFoil] = "another printing"
 	chosen.card = &card
-	got := o.printed(Verdict{}, &chosen, "")
+	got := printedAs(o.backend, Verdict{}, chosen.product, chosen.card, "")
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %s %d, want ambiguous printing", got.Status, got.Reason, got.ProductID)
 	}

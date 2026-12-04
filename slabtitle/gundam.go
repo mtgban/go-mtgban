@@ -124,18 +124,6 @@ type gundamWords struct {
 	PlacementWords []string `json:"placement_words"`
 }
 
-// gundamRejects is data/gundam_rejects.json.
-type gundamRejects struct {
-	// Phrases are words for a product that is no single card of this game:
-	// sealed product, a lot, another Gundam card line.
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards.
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no card's.
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // gundamCard is one catalog product, indexed for title matching.
 type gundamCard struct {
 	card *matcher.Card
@@ -162,6 +150,9 @@ type gundamCard struct {
 	// product is never the plain card a title naming none means.
 	tagged bool
 }
+
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *gundamCard) productID() int64 { return c.product }
 
 // Gundam matches graded-card titles to the Gundam Card Game catalog.
 type Gundam struct {
@@ -261,7 +252,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	for i := range g.aliases {
 		g.aliases[i].From, g.aliases[i].To = gundamSpell(g.aliases[i].From), gundamSpell(g.aliases[i].To)
 	}
-	var rejects gundamRejects
+	var rejects rejectsFile
 	err = readData("data/gundam_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -581,7 +572,7 @@ func (g *Gundam) Match(row Row) Verdict {
 		if language != "" {
 			reason = ReasonLanguage
 		}
-		return Verdict{Status: Rejected, Reason: reason, Grader: slab.Grader, Grade: slab.Grade, GradeLabel: slab.GradeLabel}
+		return refusal(slab, reason)
 	}
 	if g.notACard(title, screened) {
 		return refuse(ReasonNonSetProduct, Verdict{})
@@ -774,10 +765,9 @@ func (g *Gundam) unserialed(title string) (string, bool) {
 // for none: by a word of it, spelled (whole), or by its text as written
 // (LanguagePatterns), which spelling drops.
 func (g *Gundam) languageOf(title, whole string) string {
-	for _, phrase := range sortedLongestFirst(g.languages) {
-		if g.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return g.languages[phrase]
-		}
+	named := languageIn(whole, g.languages)
+	if named != "" {
+		return named
 	}
 	for _, language := range slices.Sorted(maps.Keys(g.languagePatterns)) {
 		if g.languagePatterns[language].MatchString(title) {
@@ -922,18 +912,15 @@ func (g *Gundam) ofYear(candidate *gundamCard, years yearSpan) bool {
 // the site's own resolution.
 func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) Verdict {
 	if number == "" {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	named, partly := g.named(number, body)
 	if len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	inSet := g.inNamedSet(named, body, years)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	if _, bare := g.numberKey(number); bare {
@@ -941,7 +928,7 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 		// has them and the name.
 		for _, inOneSet := range gundamBySet(inSet) {
 			if len(gundamNumbersOf(inOneSet)) > 1 {
-				return refused(verdict, ReasonSeveralCards, inOneSet)
+				return ambiguousAmong(verdict, ReasonSeveralCards, productsOf(inOneSet))
 			}
 		}
 	}
@@ -952,7 +939,7 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 		}
 	}
 	if len(ofYear) == 0 {
-		return refused(verdict, ReasonYear, inSet)
+		return ambiguousAmong(verdict, ReasonYear, productsOf(inSet))
 	}
 	var titled, explained []*gundamCard
 	printings := map[*gundamCard]string{}
@@ -969,46 +956,30 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 	}
 	switch {
 	case len(titled) == 0:
-		return refused(verdict, ReasonVariant, ofYear)
+		return ambiguousAmong(verdict, ReasonVariant, productsOf(ofYear))
 	case len(explained) > 1:
-		return refused(verdict, ReasonSeveralCards, explained)
+		return ambiguousAmong(verdict, ReasonSeveralCards, productsOf(explained))
 	case len(explained) == 0:
-		return refused(verdict, ReasonUnexplained, titled)
+		return ambiguousAmong(verdict, ReasonUnexplained, productsOf(titled))
 	}
 	chosen := explained[0]
 	if chosen.product == 0 {
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if unsettled := g.unsettled(chosen, named); unsettled != nil {
-		return refused(verdict, ReasonVariant, unsettled)
+		return ambiguousAmong(verdict, ReasonVariant, productsOf(unsettled))
 	}
 	if partly {
 		if fitting := g.siblings(chosen, body, years); fitting != nil {
-			return refused(verdict, ReasonSeveralCards, append(fitting, chosen))
+			return ambiguousAmong(verdict, ReasonSeveralCards, productsOf(append(fitting, chosen)))
 		}
 	}
 	if rival := g.rivals(chosen, ofYear, body, years); rival != nil {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, gundamProducts(append(rival, chosen))
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(append(rival, chosen)))
 	}
-	return g.printed(verdict, chosen, printings[chosen])
-}
-
-// refused answers the verdict for a row the products given leave
-// unsettled: Ambiguous for the reason, listing them, or Unmatched no_card
-// where none of them is a product TCGplayer sells, as there is then no
-// product to list.
-func refused(verdict Verdict, reason string, cards []*gundamCard) Verdict {
-	candidates := gundamProducts(cards)
-	if len(candidates) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Unmatched, ReasonNoCard, nil
-		return verdict
-	}
-	verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, reason, candidates
-	return verdict
+	return printedAs(g.backend, verdict, chosen.product, chosen.card, printings[chosen])
 }
 
 // depicts reports whether a title's leftover words may be the subject a
@@ -1163,7 +1134,7 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 		}
 	}
 	rarityNamed := false
-	for _, phrase := range sortedLongestFirst(g.rarities) {
+	for _, phrase := range longestKeys(g.rarities) {
 		for hasPhrase(text, phrase) {
 			if g.rarities[phrase] != candidate.card.Rarity {
 				return nil, "", false
@@ -1196,13 +1167,13 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 		return nil, "", false
 	}
 	printing := ""
-	for _, phrase := range sortedLongestFirst(g.printings) {
+	for _, phrase := range longestKeys(g.printings) {
 		for hasPhrase(text, phrase) {
 			printing = g.printings[phrase]
 			text = without(text, phrase)
 		}
 	}
-	for _, phrase := range sortedLongestFirst(g.languages) {
+	for _, phrase := range longestKeys(g.languages) {
 		for g.languages[phrase] == candidate.card.Language && hasPhrase(text, phrase) {
 			text = without(text, phrase)
 		}
@@ -1245,37 +1216,6 @@ func (g *Gundam) hasAltArt(candidate *gundamCard) bool {
 	})
 }
 
-// printed answers the verdict for the product chosen: its one printing, or
-// the one the title's printing word names, resolved through the site's own
-// call.
-func (g *Gundam) printed(verdict Verdict, chosen *gundamCard, printing string) Verdict {
-	var options []matcher.Finish
-	for _, finish := range printingsOf(chosen.card) {
-		if printing == "" || finish.TCGplayer == printing {
-			options = append(options, finish)
-		}
-	}
-	if len(options) != 1 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	finish := options[0]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := g.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: finish.TCGplayer,
-		Foil:   finish.TCGplayer != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.FoilUUIDs[finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, finish.TCGplayer, cardID
-	return verdict
-}
-
 // gundamBySet groups the products given by set, sets in code order.
 func gundamBySet(cards []*gundamCard) [][]*gundamCard {
 	groups := map[string][]*gundamCard{}
@@ -1297,18 +1237,5 @@ func gundamNumbersOf(cards []*gundamCard) []string {
 			out = append(out, number)
 		}
 	}
-	return out
-}
-
-// gundamProducts answers the distinct TCGplayer products of the cards
-// given, sorted; a printing TCGplayer does not sell has none to list.
-func gundamProducts(cards []*gundamCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if candidate.product != 0 && !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
 	return out
 }

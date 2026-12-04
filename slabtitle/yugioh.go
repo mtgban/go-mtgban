@@ -151,18 +151,6 @@ type yugiohWords struct {
 	SerialPatterns []string `json:"serial_patterns"`
 }
 
-// yugiohRejects is data/yugioh_rejects.json, read as onePieceRejects is.
-type yugiohRejects struct {
-	// Phrases are words for a product that is no single card: sealed
-	// product, a lot, another game.
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards ("(24 Packs)").
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no card's.
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // yugiohCard is one catalog product, indexed for title matching.
 type yugiohCard struct {
 	// card is the catalog's product.
@@ -198,6 +186,9 @@ type yugiohCard struct {
 	// the set ("tdgs" of "TDGS-EN040"), "" for a number with none.
 	code string
 }
+
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *yugiohCard) productID() int64 { return c.product }
 
 // YuGiOh matches graded-card titles to the Yu-Gi-Oh! catalog.
 type YuGiOh struct {
@@ -318,7 +309,7 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		codes:         map[string]bool{},
 		promoSets:     map[string]bool{},
 	}
-	var rejects yugiohRejects
+	var rejects rejectsFile
 	err := readData("data/yugioh_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -683,7 +674,10 @@ func yugiohNumberWords(number string) string {
 // Match finds the product and printing a row's title names. A title that
 // names another language than English, or a number in another language's
 // region the catalog does not hold, is refused for it whatever else refuses
-// it, unless it matches a product the catalog sells in that language.
+// it, unless it matches a product the catalog sells in that language. The
+// World Championship "JPP" numbers, which the catalog holds as English
+// prints, name no language (LanguageRegions), so a stated "JPP01" leaves the
+// row to its own reason.
 func (y *YuGiOh) Match(row Row) Verdict {
 	title := y.unmarked(row.Title)
 	whole := words(title)
@@ -691,7 +685,7 @@ func (y *YuGiOh) Match(row Row) Verdict {
 	// The language a row names: by its words, or by the region letters of
 	// either number it carries (regionLanguage; the catalog's World Championship
 	// "JPP" prints are English, and "JPP" names no language).
-	language := y.languageOf(whole)
+	language := languageIn(whole, y.languages)
 	for _, number := range []string{titled, stated} {
 		if language == "" {
 			language = y.regionLanguage(number)
@@ -751,9 +745,9 @@ func (y *YuGiOh) Match(row Row) Verdict {
 		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
 		titledVerdict, statedVerdict := y.resolve(verdict, titled, body, language, years), y.resolve(verdict, stated, body, language, years)
 		verdict.Candidates = candidatesOf(&titledVerdict, &statedVerdict)
-		return y.inLanguage(verdict, language)
+		return inLanguage(verdict, language)
 	}
-	return y.inLanguage(y.resolve(verdict, number, body, language, years), language)
+	return inLanguage(y.resolve(verdict, number, body, language, years), language)
 }
 
 // fuller reports whether a number carries more set and region letters than
@@ -836,17 +830,6 @@ func (y *YuGiOh) serialed(title string) bool {
 	return false
 }
 
-// languageOf answers the language other than English a title names, "" for
-// none.
-func (y *YuGiOh) languageOf(whole string) string {
-	for _, phrase := range sortedLongestFirst(y.languages) {
-		if y.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return y.languages[phrase]
-		}
-	}
-	return ""
-}
-
 // regionLanguage answers the language the region letters of a number name
 // ("JP" of "LOCH-JP001", "P" of "LDB-P001", regionOf), "" for English. A
 // number the catalog holds as written is in its products' language: there
@@ -915,20 +898,6 @@ func (y *YuGiOh) regionOf(number string) (string, bool) {
 func (y *YuGiOh) carriesRegion(number string) bool {
 	region, known := y.regionOf(number)
 	return (known && region != "") || y.regionLanguage(number) != ""
-}
-
-// inLanguage answers a verdict for a row in another language than English.
-// A match is a product of that language already (resolve's last gate); any
-// other verdict is the language's refusal, as the catalog holds no print of
-// that language for the row to be. A row's language is what stops it: the
-// World Championship "JPP" numbers, which the catalog holds as English
-// prints, name no language (LanguageRegions), so a stated "JPP01" leaves the
-// row to its own reason.
-func (y *YuGiOh) inLanguage(verdict Verdict, language string) Verdict {
-	if language == "" || verdict.Status == Matched {
-		return verdict
-	}
-	return Verdict{Status: Rejected, Reason: ReasonLanguage, Grader: verdict.Grader, Grade: verdict.Grade, GradeLabel: verdict.GradeLabel}
 }
 
 // sameYugiohNumber reports whether two numbers a row carries are one card's:
@@ -1021,32 +990,27 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 	pool := y.pool(number)
 	named := y.named(pool, body)
 	if len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if longer := shadowing(pool, named, body); len(longer) > 0 {
 		// The number holds a card whose name holds the one the title spells,
 		// and the title does not spell it: "Luster Dragon" of LOD-050, which
 		// is "Luster Dragon #2" as well.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, productsOfYugioh(slices.Concat(named, longer))
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(named, longer)))
 	}
 	inSet := y.inNamedSet(named, body)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSetRarity, 1
 	if numbers := numbersOfYugioh(inSet); len(numbers) > 1 {
 		// A number written without its set's or its region's letters names a
 		// card only where one card of the named set has those digits and the
 		// name.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, productsOfYugioh(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(inSet))
 	}
 	if y.uncarried(inSet, body) {
-		verdict.Status, verdict.Reason = Rejected, ReasonVariant
-		return verdict
+		return answer(verdict, Rejected, ReasonVariant)
 	}
 	var tagged []*yugiohCard
 	for _, candidate := range inSet {
@@ -1055,61 +1019,56 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		}
 	}
 	if len(tagged) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, productsOfYugioh(inSet)
+		reason, candidates := ReasonVariant, productsOf(inSet)
 		if ofRarity, named := y.ofRarity(inSet, body); named && len(ofRarity) > 0 {
 			// The products of the rarity named: the untagged one and its tagged
 			// copies (MAMO-EN001's Ultra Rare and Extended Art Ultra Rare).
-			verdict.Candidates = productsOfYugioh(ofRarity)
+			candidates = productsOf(ofRarity)
 		}
 		if variants, _ := y.ofRarity(y.ofEdition(inSet, body), body); len(variants) > 1 &&
 			!slices.ContainsFunc(variants, func(candidate *yugiohCard) bool { return !y.wearsTelling(candidate) }) {
 			// Every product the rarity and edition leave wears a variant, and
 			// the title names none of them: RA04-EN106's Arkana and 6th to 9th
 			// Arts.
-			verdict.Reason, verdict.Candidates = ReasonSeveralCards, productsOfYugioh(variants)
+			reason, candidates = ReasonSeveralCards, productsOf(variants)
 		}
-		return verdict
+		return ambiguous(verdict, reason, candidates)
 	}
 	tagged = y.ofEdition(tagged, body)
 	if len(tagged) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, productsOfYugioh(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, productsOf(inSet))
 	}
 	kept, rarityNamed := y.ofRarity(tagged, body)
 	switch {
 	case len(kept) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, productsOfYugioh(tagged)
+		candidates := productsOf(tagged)
 		if ofRarity, _ := y.ofRarity(inSet, body); len(ofRarity) > 0 {
 			// The products of the rarity named, which the tags left none of:
 			// the untagged one and its tagged copies.
-			verdict.Candidates = productsOfYugioh(ofRarity)
+			candidates = productsOf(ofRarity)
 		}
-		return verdict
+		return ambiguous(verdict, ReasonVariant, candidates)
 	case len(kept) > 1 && y.allTwins(kept):
 		// A print and its reprint, both named (the number's set letters name
 		// both): the year must tell them apart.
 		dated := y.datedPrint(kept, years)
 		if dated == nil {
-			verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, productsOfYugioh(kept)
-			return verdict
+			return ambiguous(verdict, ReasonYear, productsOf(kept))
 		}
 		kept = []*yugiohCard{dated}
 	case len(kept) > 1:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, productsOfYugioh(kept)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(kept))
 	}
 	chosen := kept[0]
 	if !rarityNamed && len(raritiesOfYugioh(inSet)) > 1 {
 		// A title naming no rarity names a product only where its number
 		// holds the card in one rarity in the set.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, productsOfYugioh(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(inSet))
 	}
 	if chosen.product == 0 {
 		// The title names a product TCGplayer does not sell: there is nothing
 		// to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	prints := []*yugiohCard{chosen}
 	if twins := y.unsettledTwins(chosen, body, years); len(twins) > 0 {
@@ -1119,8 +1078,7 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		prints = append(twins, chosen)
 		dated := y.datedPrint(prints, years)
 		if dated == nil || dated.product == 0 {
-			verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, productsOfYugioh(prints)
-			return verdict
+			return ambiguous(verdict, ReasonYear, productsOf(prints))
 		}
 		chosen = dated
 	}
@@ -1128,15 +1086,14 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		// No match is of another language than the row's, whichever number or
 		// word says it: a stated "DAMA-JP100" beside a title's "#DAMA100" is
 		// no English Stardust Dragon.
-		verdict.Status, verdict.Reason, verdict.Candidates = Rejected, ReasonLanguage, nil
-		return verdict
+		verdict.Candidates = nil
+		return answer(verdict, Rejected, ReasonLanguage)
 	}
 	left, edition := y.unexplained(chosen, y.restOf(chosen, prints, body))
 	if len(left) > 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
-	return y.printed(verdict, chosen, edition)
+	return printedAs(y.backend, verdict, chosen.product, chosen.card, edition)
 }
 
 // wearsTelling reports whether a product wears a tag another product of its
@@ -1392,19 +1349,6 @@ func raritiesOfYugioh(cards []*yugiohCard) []string {
 	return out
 }
 
-// productsOfYugioh answers the distinct TCGplayer products of the cards
-// given, sorted; a product TCGplayer does not sell has none to list.
-func productsOfYugioh(cards []*yugiohCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if candidate.product != 0 && !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
-	return out
-}
-
 // rest answers a title's body without every phrase that names a product's
 // set and then its name.
 func (y *YuGiOh) rest(candidate *yugiohCard, body string) string {
@@ -1569,7 +1513,7 @@ func (y *YuGiOh) ofEdition(candidates []*yugiohCard, body string) []*yugiohCard 
 // left and the edition named: "" for none, editionSeveral for two different.
 func (y *YuGiOh) editionIn(text string) (string, string) {
 	edition := ""
-	for _, phrase := range sortedLongestFirst(y.editions) {
+	for _, phrase := range longestKeys(y.editions) {
 		for hasPhrase(text, phrase) {
 			text = without(text, phrase)
 			if edition != "" && edition != y.editions[phrase] {
@@ -1597,13 +1541,6 @@ func (y *YuGiOh) raritiesIn(text string) []string {
 	return out
 }
 
-// longestFirst sorts phrases longest first, phrases of one length in order.
-func longestFirst(list []string) []string {
-	slices.Sort(list)
-	slices.SortStableFunc(list, func(a, b string) int { return len(b) - len(a) })
-	return list
-}
-
 // unexplained answers the words of a title's body, without the product's
 // set and name, that the product does not account for: its variant's words,
 // its tags, its rarity, an edition, its language, and the harmless
@@ -1624,7 +1561,7 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 		}
 	}
 	rest, edition := y.editionIn(rest)
-	for _, phrase := range sortedLongestFirst(y.languages) {
+	for _, phrase := range longestKeys(y.languages) {
 		if y.languages[phrase] == candidate.language {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
@@ -1648,35 +1585,4 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 		}
 	}
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), edition
-}
-
-// printed answers the verdict for the product chosen: the printing its
-// edition names, or its one printing where the title names none, resolved
-// through the site's own call.
-func (y *YuGiOh) printed(verdict Verdict, chosen *yugiohCard, edition string) Verdict {
-	var options []matcher.Finish
-	for _, finish := range printingsOf(chosen.card) {
-		if edition == "" || finish.TCGplayer == edition {
-			options = append(options, finish)
-		}
-	}
-	if len(options) != 1 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	finish := options[0]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := y.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: finish.TCGplayer,
-		Foil:   finish.TCGplayer != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.FoilUUIDs[finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, finish.TCGplayer, cardID
-	return verdict
 }

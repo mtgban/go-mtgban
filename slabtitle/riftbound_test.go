@@ -298,7 +298,7 @@ func TestRiftboundAnswersOnlyWhatTheSiteResolves(t *testing.T) {
 	card.FoilUUIDs = maps.Clone(card.FoilUUIDs)
 	card.FoilUUIDs[matcher.FinishFoil] = "not-the-site's"
 	doctored.card = &card
-	got := r.printed(Verdict{}, &doctored, "")
+	got := printedAs(r.backend, Verdict{}, doctored.product, doctored.card, "")
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %q, want ambiguous printing", got.Status, got.Reason)
 	}
