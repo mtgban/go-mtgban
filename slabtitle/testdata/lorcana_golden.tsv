@@ -1,7 +1,8 @@
+# matcher version: lorcana-7
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Disney Lorcana title Alt and Fanatics Collect sold
-# or listed by 2026-11-30, as lorcana-3 reads it: the matched rows each checked against the catalog entry (name,
+# or listed by 2026-11-30, as that version reads it: the matched rows each checked against the catalog entry (name,
 # set, number, rarity, tags, printing), and the refusals.
 2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900	matched	454233	Normal		PSA	10	1	0
 2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900	matched	454233	Normal		PSA	9	1	0

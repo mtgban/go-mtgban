@@ -1,13 +1,9 @@
 package slabtitle
 
 import (
-	"bufio"
 	"fmt"
 	"maps"
-	"os"
 	"slices"
-	"strconv"
-	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -627,39 +623,5 @@ func TestGundamStoresOnlyWhatTheSiteResolves(t *testing.T) {
 // Every distinct stored title ends as the golden table says: the matched
 // ones each checked against the catalog entry, and the refusals.
 func TestGundamGolden(t *testing.T) {
-	g := gundam(t)
-	file, err := os.Open("testdata/gundam_golden.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	scanner := bufio.NewScanner(file)
-	rows := 0
-	for scanner.Scan() {
-		line := scanner.Text()
-		if line == "" || strings.HasPrefix(line, "#") {
-			continue
-		}
-		fields := strings.Split(line, "\t")
-		if len(fields) != 9 {
-			t.Fatalf("golden row has %d fields, want 9: %q", len(fields), line)
-		}
-		rows++
-		title, status, printing, reason := fields[0], Status(fields[1]), fields[3], fields[4]
-		product, _ := strconv.ParseInt(fields[2], 10, 64)
-		golden := row(title)
-		golden.Grader, golden.Number = fields[5], fields[7]
-		golden.Grade, _ = strconv.ParseFloat(fields[6], 64)
-		golden.Year, _ = strconv.Atoi(fields[8])
-		t.Run(title, func(t *testing.T) {
-			got := g.Match(golden)
-			if got.Status != status || got.ProductID != product || got.Printing != printing || got.Reason != reason {
-				t.Errorf("got %s %d %q %q, want %s %d %q %q",
-					got.Status, got.ProductID, got.Printing, got.Reason, status, product, printing, reason)
-			}
-		})
-	}
-	if rows == 0 {
-		t.Fatal("the golden table is empty")
-	}
+	runGolden(t, matcher.GameGundam, gundam(t).Match)
 }
