@@ -6,20 +6,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
 )
 
-// yuGiOh builds the matcher from the Yu-Gi-Oh! datastore, skipping the test
-// where the run carries none.
+// yuGiOh answers the Yu-Gi-Oh! matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func yuGiOh(t *testing.T) *YuGiOh {
 	t.Helper()
-	y, err := NewYuGiOh(gametest.Backend(t, matcher.GameYuGiOh))
-	if err != nil {
-		t.Fatalf("NewYuGiOh: %v", err)
-	}
-	return y
+	return sharedMatcher(t, matcher.GameYuGiOh, NewYuGiOh)
 }
 
 // yuGiOhCase is a title and the verdict it must end with: the product and

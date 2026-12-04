@@ -3,11 +3,13 @@ package slabtitle
 import (
 	"encoding/json"
 	"maps"
-	"os"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/vocabulary"
+	"github.com/mtgban/go-mtgban/matcher"
 	pokemondata "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
@@ -126,11 +128,11 @@ func wordRuns(text string) []string {
 }
 
 // catalogCopyTexts reads the datastore's variant text and watermark of each
-// product, which the backend does not keep: what tells a copy from its
-// siblings.
+// product, what tells a copy from its siblings: the backend keeps no variant
+// text, so the file is read again, wherever its path points.
 func catalogCopyTexts(t *testing.T) map[int64][]string {
 	t.Helper()
-	file, err := os.Open(os.Getenv("POKEMON_PATH"))
+	file, err := datastore.Open(vocabulary.PathOf(matcher.GamePokemon))
 	if err != nil {
 		t.Fatalf("open the datastore: %v", err)
 	}

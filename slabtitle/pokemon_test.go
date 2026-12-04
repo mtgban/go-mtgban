@@ -5,18 +5,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
+// pokemon answers the Pokemon matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func pokemon(t *testing.T) *Pokemon {
 	t.Helper()
-	p, err := NewPokemon(gametest.Backend(t, matcher.GamePokemon))
-	if err != nil {
-		t.Fatalf("NewPokemon: %v", err)
-	}
-	return p
+	return sharedMatcher(t, matcher.GamePokemon, NewPokemon)
 }
 
 func row(title string) Row {

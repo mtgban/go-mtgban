@@ -3,6 +3,8 @@ package slabtitle
 import (
 	"slices"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // Where a number has a signed twin, the unsigned copy is matched only when
@@ -66,7 +68,7 @@ func TestRiftboundReadsEveryStar(t *testing.T) {
 // The product's language must be the row's. The catalog is English only,
 // so a product is made Chinese here.
 func TestRiftboundMatchesOnlyAProductOfTheRowsLanguage(t *testing.T) {
-	r := riftbound(t)
+	r := ownMatcher(t, matcher.GameRiftbound, NewRiftbound)
 	cards := r.byKey["197"]
 	at := slices.IndexFunc(cards, func(c *riftboundCard) bool { return c.product == 652987 })
 	if at < 0 {

@@ -54,7 +54,7 @@ func TestOnePieceAnExcusedTagNamesTheOnlyCopyThatFits(t *testing.T) {
 			Identifiers: map[string]string{idTCGplayerProduct: product},
 		}, "OP-PR", 2025, true)
 	}
-	o := onePiece(t)
+	o := ownMatcher(t, matcher.GameOnePiece, NewOnePiece)
 	add(o, "999999901", "cs", "topplayerpack", "2526")
 	// Alone it is settled on, and refused only where the site resolves its
 	// printing, which knows no made-up product.

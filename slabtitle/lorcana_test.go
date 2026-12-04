@@ -6,20 +6,15 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
 )
 
-// lorcana builds the matcher from the Lorcana datastore, skipping the test
-// where the run carries none.
+// lorcana answers the Lorcana matcher every test shares (sharedMatcher),
+// skipping the test where the run carries no datastore of the game.
 func lorcana(t *testing.T) *Lorcana {
 	t.Helper()
-	l, err := NewLorcana(gametest.Backend(t, matcher.GameLorcana))
-	if err != nil {
-		t.Fatalf("NewLorcana: %v", err)
-	}
-	return l
+	return sharedMatcher(t, matcher.GameLorcana, NewLorcana)
 }
 
 // lorcanaCase is a row and the verdict it must end with: the product and
