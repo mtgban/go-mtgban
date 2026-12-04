@@ -193,6 +193,13 @@ func TestResolveCompositeSkuTokenPairing(t *testing.T) {
 			foil:     false,
 			wantName: "Human Soldier // Human",
 		},
+		{
+			desc:     "both faces carry foil, as the collector booster's foil-only sheet",
+			sku:      "SGL-MTG-PIP-T22T04-ENF",
+			name:     "{Radiation Token} // {Soldier Token} (#004)",
+			foil:     true,
+			wantName: "Soldier // Radiation",
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			finish, group := "Non-foil", "Non-foil"
@@ -246,9 +253,9 @@ func TestResolveCompositeSkuTokenPairingRefusals(t *testing.T) {
 			foil: true,
 		},
 		{
-			desc: "the listing claims a foil neither the datastore nor one face ever carried",
-			sku:  "SGL-MTG-PIP-T22T04-ENF",
-			name: "{Radiation Token} // {Soldier Token} (#004)",
+			desc: "the listing claims a foil one of its faces was never printed in",
+			sku:  "SGL-MTG-CLB-T12T36-ENF",
+			name: "{Boar Token} // {Ogre Token}",
 			foil: true,
 		},
 	} {
@@ -392,6 +399,14 @@ func TestResolveTokenPairingBehindScryfallID(t *testing.T) {
 			},
 			want: "Chandra, Chill of Compliance Emblem // Chandra, Torch of Defiance Emblem", wantSet: "TFRA", wantNum: "17//18",
 		},
+		{
+			p: CatalogProduct{
+				SKU: "SGL-MTG-PIP-T22T16-ENF", ScryfallID: "0886657d-afb0-4f1f-9af7-960724793077",
+				Name: "{Radiation Token} // {Robot Token}", Set: "Fallout Commander",
+				Finish: "Foil", FinishGroup: "Foil", CollectorNumber: "T22",
+			},
+			want: "Robot // Radiation", wantSet: "TPIP", wantNum: "16//22",
+		},
 	} {
 		p := tt.p
 		p.Game, p.Rarity, p.ProductType, p.Language = "Magic: The Gathering", "Token", ProductTypeSingles, "English"
@@ -430,9 +445,9 @@ func TestRefuseTwoSidedTokenWithoutPrinting(t *testing.T) {
 			Finish: "Non-foil", FinishGroup: "Non-foil", CollectorNumber: "T4T2",
 		},
 		{
-			SKU: "SGL-MTG-PIP-T22T16-ENF", ScryfallID: "0886657d-afb0-4f1f-9af7-960724793077",
-			Name: "{Radiation Token} // {Robot Token}", Set: "Fallout Commander",
-			Finish: "Foil", FinishGroup: "Foil", CollectorNumber: "T22",
+			SKU: "SGL-MTG-CLB-T27T17-ENF", ScryfallID: "770b988d-4f31-4746-8c23-4ed8d9a6b393",
+			Name: "{Kor Warrior Token} // {Treasure Token}", Set: "Commander Legends: Battle for Baldur's Gate",
+			Finish: "Foil", FinishGroup: "Foil", CollectorNumber: "T27",
 		},
 		{
 			SKU: "SGL-MTG-BLB-T03T03-ENN", ScryfallID: "81de52ef-7515-4958-abea-fb8ebdcef93c",
