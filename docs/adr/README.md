@@ -15,6 +15,7 @@ new ADR that supersedes it rather than rewriting history.
 | [0006](0006-graded-slabs.md) | Graded slabs carry their label; graded stores are flagged singles | Accepted; amendment proposed in ADR-0008 |
 | [0007](0007-auction-sellers.md) | An auction house is a graded seller flagged `AuctionMode` | Proposed; Accepted when merged upstream |
 | [0008](0008-sgc-slabs.md) | SGC is a grader, read the way TAG is (amends ADR-0006) | Proposed; Accepted when merged upstream |
+| [0009](0009-slab-titles-matched-by-hand.md) | Slab titles are read by hand, and a silent title is left open | Proposed; Accepted when merged upstream |
 
 ## Format
 

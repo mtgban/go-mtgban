@@ -99,3 +99,5 @@ number of that type. Their names and meaning are fixed here:
 - [ ] mtgban-website: exclude `AuctionMode` sellers from price comparisons,
       and keep them apart from asks on the Graded page.
 - [ ] mtgban-website: build the auction seller behind a switch that is off by default.
+- [ ] mtgban-website: constants for the three `ExtraValues` keys, beside the
+      first code that reads them; nothing in go-mtgban reads or writes them.
