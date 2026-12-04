@@ -108,7 +108,7 @@ func TestReadDatedNamesThePathOfADatastoreWithoutADate(t *testing.T) {
 func TestReadDatedNamesThePathItCannotOpen(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "missing", "gundam.json")
 	_, _, err := ReadDated(matcher.GameGundam, path)
-	if err == nil || strings.Count(err.Error(), path) != 1 {
-		t.Errorf("err %v, want one naming %s once", err, path)
+	if err == nil || !strings.Contains(err.Error(), path) || strings.HasPrefix(err.Error(), path+": ") {
+		t.Errorf("err %v, want the open error naming %s with no path put before it", err, path)
 	}
 }
