@@ -154,8 +154,13 @@ type gundamCard struct {
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *gundamCard) productID() int64 { return c.product }
 
-// Gundam matches graded-card titles to the Gundam Card Game catalog.
+// Gundam matches graded-card titles to the Gundam Card Game catalog. Its
+// refusals keep the slab read, and it refuses a title naming another
+// language once the slab is read.
 type Gundam struct {
+	// titleDefaults holds the rejects, lots, oddities, serial patterns and
+	// grade words the run reads.
+	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
 	// byKey indexes the cards by their number's key ("gd01-24", see
@@ -191,24 +196,15 @@ type Gundam struct {
 	// rarities, languages and printings map a house's word, spelled, to the
 	// catalog's rarity, the language and the TCGplayer printing.
 	rarities, languages, printings map[string]string
-	// harmless describe any card, oddities name a copy the catalog never
-	// sells, rejects name no single card of the game.
-	harmless, oddities, rejects []string
+	// harmless describe any card.
+	harmless []string
 	// rejectNames are the card names that hold a reject, oddity or language
 	// phrase ("Master Asia"): taken out of a title before those are read.
 	rejectNames []string
-	// lots are the reject patterns, serials the serial number patterns,
-	// serialWord the word a serial number is read as and serialTags the
-	// promo types of a serial-numbered product.
-	lots, serials []*regexp.Regexp
-	serialWord    string
-	serialTags    []string
-	// notNumbered are the words after which a "#" number is no card's.
-	notNumbered []string
+	// serialTags are the promo types of a serial-numbered product.
+	serialTags []string
 	// aliases rewrite a house's wording into the catalog's.
 	aliases []alias
-	// grades are the grade words a title's tail is read without.
-	grades gradeWords
 	// languagePatterns find text of another language, by the language.
 	languagePatterns map[string]*regexp.Regexp
 	// weakNames are the name words that alone name no card, and generic the
@@ -245,6 +241,8 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		knownSubjects:    map[string][]string{},
 		languagePatterns: map[string]*regexp.Regexp{},
 	}
+	g.keepsSlab, g.refusesLanguage = true, true
+	g.cardKey = g.listKey
 	err := readData("data/gundam_aliases.json", &g.aliases)
 	if err != nil {
 		return nil, err
@@ -564,60 +562,60 @@ func (g *Gundam) sameGundamNumber(a, b string) bool {
 // sells every card in English only, so a title naming another language is
 // refused for it whatever else refuses it.
 func (g *Gundam) Match(row Row) Verdict {
-	title, serial := g.unserialed(row.Title)
+	return run(g, row)
+}
+
+// screen reads a title's serial numbers out (cutSerials), spells it
+// (spell), screens out the card names holding a reject, oddity or language
+// phrase (screened), and reads the language it names (languageOf).
+func (g *Gundam) screen(row Row) screening {
+	title, serial := g.cutSerials(row.Title, nil)
 	whole := g.spell(title)
 	screened := g.screened(whole)
 	language := g.languageOf(title, screened)
-	refuse := func(reason string, slab Verdict) Verdict {
-		if language != "" {
-			reason = ReasonLanguage
-		}
-		return refusal(slab, reason)
-	}
-	if g.notACard(title, screened) {
-		return refuse(ReasonNonSetProduct, Verdict{})
-	}
-	for _, phrase := range g.oddities {
-		if hasPhrase(screened, phrase) {
-			return refuse(ReasonVariant, Verdict{})
-		}
-	}
-	parsed := Parse(title)
-	verdict, reason := readSlab(row, parsed)
-	if reason != "" {
-		return refuse(reason, verdict)
-	}
-	if g.grades.alters(whole) {
-		// An altered card is not the card, whatever its grade.
-		return refuse(ReasonVariant, verdict)
-	}
-	if language != "" {
-		return refuse(ReasonLanguage, verdict)
-	}
+	return screening{title: title, serial: serial, whole: whole, screened: screened, language: language}
+}
 
-	// The words after the grade are the title's as much as those before.
-	body := g.readBody(parsed.Body) + " " + g.readTail(parsed, verdict.Grade)
-	if serial {
+// listKey counts a "#" number with a digit by its key (numberKey).
+func (g *Gundam) listKey(found string) (string, bool) {
+	number := cardNumber(found)
+	if number == "" {
+		return "", false
+	}
+	key, _ := g.numberKey(number)
+	return key, true
+}
+
+// readTitle spells the body (readBody), the words after the grade
+// (readTail) and a serial number as the serial word.
+func (g *Gundam) readTitle(reading *titleReading) {
+	parsed := reading.parsed
+	body := g.readBody(parsed.Body) + " " + g.readTail(parsed, reading.slab.Grade)
+	if reading.serial {
 		body += " " + g.serialWord
 	}
-	body = strings.TrimSpace(body)
-	years := yearsOf(row.Year, title)
-	titled, stated := parsed.Number, readNumber(row.Number)
-	number := titled
+	reading.body = strings.TrimSpace(body)
+	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+}
+
+// pickNumber reads the house's number where the title's carries none, or no
+// card's digits ("#GD05", a set's code cut short), or names no card
+// ("#GD07-070") and carries the stated number's digits.
+func (g *Gundam) pickNumber(reading *titleReading) numberPick {
+	titled, stated := reading.titled, reading.stated
 	switch {
 	case titled == "" || !g.carriesDigits(titled):
-		// The title carries no number, or a set's code cut short ("#GD05"):
-		// the house's stated number is the one read.
-		number = stated
+		return pickStated(reading)
 	case stated != "" && len(g.pool(titled)) == 0 && g.sameDigits(titled, stated):
-		// The title's number names no card ("#GD07-070") and carries the
-		// stated number's digits: the stated number is the one read.
-		number = stated
+		return pickStated(reading)
 	case stated != "" && !g.sameGundamNumber(titled, stated):
-		byTitle := g.resolve(verdict, titled, body, years)
-		return disagreement(verdict, byTitle, &byTitle, g.resolve(verdict, stated, body, years))
+		return disagreeing(titled, true)
 	}
-	return g.resolve(verdict, number, body, years)
+	return pickTitled(reading)
+}
+
+func (g *Gundam) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
+	return g.resolve(reading.slab, number, reading.body, reading.years)
 }
 
 // carriesDigits reports whether a title's number carries a card's digits:
@@ -696,69 +694,6 @@ func namesHolding(names, list []string) []string {
 		}
 	}
 	return out
-}
-
-// notACard reports whether a title, as written and spelled with the card
-// names that hold a reject phrase taken out, is for something other than
-// one card of this game: sealed product, a lot, another Gundam card line.
-func (g *Gundam) notACard(title, screened string) bool {
-	for _, phrase := range g.rejects {
-		if hasPhrase(screened, phrase) {
-			return true
-		}
-	}
-	spaced := reSpaces.ReplaceAllString(title, " ")
-	for _, lot := range g.lots {
-		if lot.MatchString(spaced) {
-			return true
-		}
-	}
-	return g.listsCards(title)
-}
-
-// listsCards reports whether a title carries two or more different numbers
-// marked with "#": a lot of several cards. A number after a word in
-// NotCardNumbersAfter is no card's.
-func (g *Gundam) listsCards(title string) bool {
-	numbers := map[string]bool{}
-	for _, found := range reNumber.FindAllStringSubmatchIndex(title, -1) {
-		number := strings.TrimRight(title[found[2]:found[3]], ".-_/")
-		if !strings.ContainsAny(number, "0123456789") {
-			continue
-		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(g.notNumbered, before[len(before)-1]) {
-			continue
-		}
-		key, _ := g.numberKey(number)
-		numbers[key] = true
-	}
-	return len(numbers) > 1
-}
-
-// unserialed takes a serial number out of a title ("23/50", "/100") and
-// reports whether it carried one, as the One Piece matcher reads them
-// (isSerial).
-func (g *Gundam) unserialed(title string) (string, bool) {
-	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(title, -1); len(graders) > 0 {
-		graded = graders[len(graders)-1][0]
-	}
-	serial := false
-	for _, pattern := range g.serials {
-		for _, found := range slices.Backward(pattern.FindAllStringSubmatchIndex(title, -1)) {
-			number, run := "", title[found[4]:found[5]]
-			if found[2] >= 0 {
-				number = title[found[2]:found[3]]
-			}
-			if !isSerial(number, run, found[0] >= graded) {
-				continue
-			}
-			serial = true
-			title = title[:found[0]] + " " + title[found[1]:]
-		}
-	}
-	return title, serial
 }
 
 // languageOf answers the language other than English a title names, ""

@@ -577,11 +577,13 @@ func TestGundamAWordInACardsNameDoesNotReject(t *testing.T) {
 	if !slices.Equal(held, []string{"that one looks a lot stronger"}) {
 		t.Fatalf("names holding a reject phrase = %v", held)
 	}
-	g := &Gundam{rejects: []string{"lot"}, rejectNames: held}
-	if title := "steel requiem that one looks a lot stronger"; g.notACard(title, g.screened(title)) {
+	g := &Gundam{titleDefaults: titleDefaults{rejects: []string{"lot"}}, rejectNames: held}
+	title := "steel requiem that one looks a lot stronger"
+	if g.refused(Row{}, screening{title: title, screened: g.screened(title)}) != "" {
 		t.Error("a reject word inside the card's name rejected the title")
 	}
-	if title := "steel requiem lot"; !g.notACard(title, g.screened(title)) {
+	title = "steel requiem lot"
+	if g.refused(Row{}, screening{title: title, screened: g.screened(title)}) == "" {
 		t.Error("a reject word outside every name did not reject")
 	}
 }
