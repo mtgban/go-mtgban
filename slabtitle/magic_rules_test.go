@@ -279,3 +279,23 @@ func TestMagicReadsABareNumberAsANumber(t *testing.T) {
 		{titled("2024 Magic The Gathering Modern Horizons 3 Commander Foil 32 Ripple Foil Eldrazi Confluence PSA 10"), Matched, 553399, "Foil", ""},
 	})
 }
+
+// Every tag magic_words.json names is a promo type or frame effect of
+// matcher/magic, or its own oversized or language variant tag; a misspelt
+// one is an error.
+func TestMagicWordsNameOnlyTheMatchersTags(t *testing.T) {
+	var vocabulary magicWords
+	err := readData("data/magic_words.json", &vocabulary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = checkTags(&vocabulary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	vocabulary.NeverImplied = append(vocabulary.NeverImplied, "serialised")
+	err = checkTags(&vocabulary)
+	if err == nil {
+		t.Error("checkTags took the misspelt tag \"serialised\"")
+	}
+}

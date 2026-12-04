@@ -113,6 +113,13 @@ var editionAliases = map[string]string{
 	"BW Promos":          "Black and White Promos",
 }
 
+// EditionAlias answers the set editionAliases maps an edition onto, the
+// edition spelled exactly as the table spells it, and whether it holds one.
+func EditionAlias(edition string) (string, bool) {
+	set, found := editionAliases[edition]
+	return set, found
+}
+
 // normalizedEditionAliases indexes the table the way an edition arrives, so
 // the punctuation and casing a storefront writes never decide. It is built
 // once: the table is a constant.

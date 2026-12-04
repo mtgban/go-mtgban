@@ -4,6 +4,8 @@ import (
 	"maps"
 	"strings"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestSlugRunsPunctuation pins runs across punctuation words: read straight
@@ -23,9 +25,9 @@ func TestSlugRunsPunctuation(t *testing.T) {
 		{"- - -", "", map[int]int{}, -1},
 	} {
 		words := strings.Fields(tt.wording)
-		runs := slugRuns(words, tt.slug)
+		runs := matcher.SlugRuns(words, tt.slug)
 		if !maps.Equal(runs, tt.runs) {
-			t.Errorf("slugRuns(%q, %q) = %v, want %v", tt.wording, tt.slug, runs, tt.runs)
+			t.Errorf("SlugRuns(%q, %q) = %v, want %v", tt.wording, tt.slug, runs, tt.runs)
 		}
 		at := slugSaidAt(tt.wording, tt.slug)
 		if at != tt.at {

@@ -2226,7 +2226,7 @@ func lastNamedTiebreak(b *matcher.Backend, wording string, cards []matcher.Card)
 // -1 when it never does. It is SlugDescribes keeping the position it found.
 func slugSaidAt(wording, slug string) int {
 	at := -1
-	for first := range slugRuns(strings.Fields(strings.ToLower(wording)), slug) {
+	for first := range matcher.SlugRuns(strings.Fields(strings.ToLower(wording)), slug) {
 		at = max(at, first)
 	}
 	return at
@@ -2527,7 +2527,7 @@ func labelTokens(card matcher.Card) []string {
 // where the catalog wrote it and where placeAwarded reads it.
 func promoLabel(b *matcher.Backend, card matcher.Card) string {
 	mark := matcher.PromoTypeSlug(card.Watermark)
-	when := promoDate(card.OriginalReleaseDate)
+	when := PromoDate(card.OriginalReleaseDate)
 	dated := matcher.PromoTypeSlug(when)
 	var event, place []string
 	for _, promoType := range card.PromoTypes {
@@ -2701,7 +2701,7 @@ func unlabelled(b *matcher.Backend, name, wording string) string {
 			continue
 		}
 		for _, promoType := range co.PromoTypes {
-			for first, last := range slugRuns(words, promoType) {
+			for first, last := range matcher.SlugRuns(words, promoType) {
 				for i := first; i <= last; i++ {
 					kept[i] = false
 				}
@@ -2725,42 +2725,6 @@ func unlabelled(b *matcher.Backend, name, wording string) string {
 		}
 	}
 	return strings.Join(out, " ")
-}
-
-// slugRuns finds the runs of whole words in a wording that spell a slug, as
-// SlugDescribes reads them, keyed by the first word's index and holding the
-// last's.
-//
-// Punctuation words are skipped as SlugDescribes skips them, and none begins
-// a run, so unlabelled clears a stretch once rather than once per dash before
-// a label; it only reads a number out of what is left.
-func slugRuns(words []string, slug string) map[int]int {
-	runs := map[int]int{}
-	if slug == "" {
-		return runs
-	}
-	slugs := make([]string, len(words))
-	var spelled []int
-	for i, word := range words {
-		slugs[i] = matcher.PromoTypeSlug(word)
-		if slugs[i] != "" {
-			spelled = append(spelled, i)
-		}
-	}
-	for k, first := range spelled {
-		rest := slug
-		for _, j := range spelled[k:] {
-			if !strings.HasPrefix(rest, slugs[j]) {
-				break
-			}
-			rest = rest[len(slugs[j]):]
-			if rest == "" {
-				runs[first] = j
-				break
-			}
-		}
-	}
-	return runs
 }
 
 // numbered reports whether any printing of a name wears a collector number

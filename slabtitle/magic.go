@@ -13,6 +13,7 @@ import (
 	"golang.org/x/text/unicode/norm"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	magicrules "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 // The Magic catalog (MTGJSON's AllPrintings) holds one entry per printing,
@@ -275,12 +276,9 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		printings:     map[string]string{},
 	}
 	m.cardKey = keyedBy(func(number string) string { return numberOf(collectorNumber(number)) })
-	err := readData("data/magic_aliases.json", &m.aliases)
+	err := m.readAliases()
 	if err != nil {
 		return nil, err
-	}
-	for i := range m.aliases {
-		m.aliases[i].From, m.aliases[i].To = words(m.aliases[i].From), words(m.aliases[i].To)
 	}
 	var rejects rejectsFile
 	err = readData("data/magic_rejects.json", &rejects)
@@ -295,6 +293,10 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	}
 	var vocabulary magicWords
 	err = readData("data/magic_words.json", &vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	err = checkTags(&vocabulary)
 	if err != nil {
 		return nil, err
 	}
@@ -386,6 +388,53 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	}
 	m.graderWords = graderPatterns(graderWords)
 	return m, nil
+}
+
+// magicAliases is data/magic_aliases.json: the editions of matcher/magic's
+// EditionTable a title writes, then the house's own aliases.
+type magicAliases struct {
+	EditionTable []string `json:"edition_table"`
+	Aliases      []alias  `json:"aliases"`
+}
+
+// readAliases reads the aliases spelled by words, each EditionTable edition
+// rewritten to the set the table names; an edition it lacks is an error.
+func (m *Magic) readAliases() error {
+	var file magicAliases
+	err := readData("data/magic_aliases.json", &file)
+	if err != nil {
+		return err
+	}
+	for _, edition := range file.EditionTable {
+		set, found := magicrules.EditionTable[edition]
+		if !found {
+			return fmt.Errorf("data/magic_aliases.json: matcher/magic's EditionTable holds no %q", edition)
+		}
+		m.aliases = append(m.aliases, alias{From: words(edition), To: words(set)})
+	}
+	for _, rewrite := range file.Aliases {
+		m.aliases = append(m.aliases, alias{From: words(rewrite.From), To: words(rewrite.To)})
+	}
+	return nil
+}
+
+// checkTags answers an error for a tag data/magic_words.json names that is
+// no promo type or frame effect of matcher/magic, nor its own oversized or
+// language variant tag.
+func checkTags(vocabulary *magicWords) error {
+	known := slices.Concat(magicrules.PromoTypes(), magicrules.FrameEffects(),
+		[]string{vocabulary.OversizedTag, vocabulary.LanguageVariantTag})
+	borders := slices.Collect(maps.Values(vocabulary.BorderTags))
+	named := slices.Concat(vocabulary.PlainTags, vocabulary.NeverImplied, borders)
+	for _, treatment := range vocabulary.Treatments {
+		named = append(named, treatment.Tags...)
+	}
+	for _, tag := range named {
+		if !slices.Contains(known, tag) {
+			return fmt.Errorf("data/magic_words.json: %q is no promo type or frame effect of matcher/magic", tag)
+		}
+	}
+	return nil
 }
 
 // loadWords reads the word lists of data/magic_words.json into the matcher.

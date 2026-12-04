@@ -73,7 +73,7 @@
     "tag team",
     "pokemon"
   ],
-  "variants": {
+  "variant_words_besides_label": {
     "pokeballpattern": [
       "poke ball",
       "pokeball"
@@ -82,9 +82,7 @@
       "master ball",
       "masterball"
     ],
-    "friendball": [
-      "friend ball"
-    ],
+    "friendball": [],
     "energysymbolpattern": [
       "energy symbol",
       "energy pattern"
@@ -93,23 +91,18 @@
       "metal"
     ],
     "pokemonday": [
-      "pokemon day",
       "pokemon day collection"
     ],
     "exdecktin": [
-      "ex deck tin",
       "deck tin"
     ],
     "targetpromo": [
-      "target",
-      "target promo"
+      "target"
     ],
     "tinselholo": [
-      "tinsel holo",
       "tinsel"
     ],
     "pokemoncenterny": [
-      "pokemon center ny",
       "pokemon center new york",
       "center new york",
       "ny pokemon center",
@@ -119,29 +112,21 @@
       "center ny opening",
       "new york"
     ],
-    "originsgamefair": [
-      "origins game fair"
-    ],
-    "toysrus": [
-      "toys r us"
-    ],
-    "cosmosholo": [
-      "cosmos holo"
-    ],
-    "crackediceholo": [
-      "cracked ice holo"
-    ],
+    "originsgamefair": [],
+    "toysrus": [],
+    "cosmosholo": [],
+    "crackediceholo": [],
     "pokemoncenterexclusive": [
-      "pokemon center exclusive",
       "pokemon center etb",
       "center etb"
     ],
     "winner": [
-      "winner",
       "winners"
-    ],
-    "organizedplay": []
+    ]
   },
+  "unworded_variants": [
+    "organizedplay"
+  ],
   "variant_hints": {
     "pokemoncenterexclusive": [
       "center",
@@ -171,17 +156,12 @@
       "ex"
     ]
   },
-  "traits": {
-    "deltaspecies": [
-      "delta species"
-    ],
+  "trait_words_besides_label": {
+    "deltaspecies": [],
     "exseriescollectorstin": [
-      "ex series collectors tin",
       "series collectors tin"
     ],
-    "teamplasma": [
-      "team plasma"
-    ]
+    "teamplasma": []
   },
   "era_promo_sets": {
     "scarlet and violet promo cards": [

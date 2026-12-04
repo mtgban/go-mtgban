@@ -28,11 +28,11 @@ func quotedRarity(rarity string) string {
 	return quotedRarities[rarity]
 }
 
-// promoDate is the date a printing's label stated, written the way the
+// PromoDate is the date a printing's label stated, written the way the
 // catalog wrote it: a month and a year where the label named a month, and
 // the bare year where it named only that. A date the set itself states is
 // not published and so is not read here.
-func promoDate(published string) string {
+func PromoDate(published string) string {
 	if len(published) != 10 {
 		return ""
 	}

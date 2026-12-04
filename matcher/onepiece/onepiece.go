@@ -269,7 +269,8 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		// not state: "Treasure Cup August 2025" stands beside a plain
 		// "Treasure Cup" at another number, and the date is the whole of
 		// what a listing has to tell them apart by.
-		if when := promoDate(card.OriginalReleaseDate); when != "" {
+		when := PromoDate(card.OriginalReleaseDate)
+		if when != "" {
 			promoTypes = append(promoTypes, matcher.PromoTypeSlug(when))
 		}
 
