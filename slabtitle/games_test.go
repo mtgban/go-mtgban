@@ -13,7 +13,7 @@ import (
 var matcherVersions = map[matcher.Game]string{
 	matcher.GamePokemon:   "pokemon-10",
 	matcher.GameOnePiece:  "onepiece-9",
-	matcher.GameYuGiOh:    "yugioh-6",
+	matcher.GameYuGiOh:    "yugioh-7",
 	matcher.GameMagic:     "magic-6",
 	matcher.GameGundam:    "gundam-6",
 	matcher.GameRiftbound: "riftbound-6",

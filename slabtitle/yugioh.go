@@ -238,9 +238,6 @@ type YuGiOh struct {
 	joining map[string]string
 	// bareNumber is BareNumber compiled.
 	bareNumber *regexp.Regexp
-	// qualifiers are the variant TCGplayer names a printing by, by uuid,
-	// read from the backend's names ("dark magician (arkana)").
-	qualifiers map[string]string
 	// twins are the sets sharing TwinSetsShared cards with a set, by code;
 	// setYears the years the sets came out; untrusted the sets whose date is
 	// not their print's.
@@ -313,7 +310,6 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		spellings:     map[string][]string{},
 		plain:         map[string]bool{},
 		knownRegions:  map[string]bool{},
-		qualifiers:    map[string]string{},
 		twins:         map[string][]string{},
 		setYears:      map[string]int{},
 		untrusted:     map[string]bool{},
@@ -357,7 +353,6 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		}
 		y.promoSets[set.Code] = true
 	}
-	y.readQualifiers()
 	optional := phrases(vocabulary.OptionalSetPhrases)
 	marked, rejectNames := map[string]bool{}, map[string]bool{}
 	for _, code := range b.GetAllSets() {
@@ -403,33 +398,6 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 	}
 	y.findTwins(vocabulary.TwinSetsShared)
 	return y, nil
-}
-
-// readQualifiers reads the variant TCGplayer names each printing by off the
-// backend's names: the loader files "Dark Magician (Arkana)" for the
-// printings of RA04-EN106 sold under it, and the matcher's Card has no field
-// for it.
-func (y *YuGiOh) readQualifiers() {
-	for _, name := range y.backend.AllLowerNames {
-		if !strings.HasSuffix(name, ")") || !strings.Contains(name, " (") {
-			continue
-		}
-		for _, uuid := range y.backend.Hashes[matcher.Normalize(name)] {
-			y.qualifiers[uuid] = name
-		}
-	}
-}
-
-// variantOf answers the variant TCGplayer names a product by, "" for none:
-// what its name in the backend carries in parentheses after the card's.
-func (y *YuGiOh) variantOf(card *matcher.Card) string {
-	for _, uuid := range slices.Sorted(maps.Values(card.FoilUUIDs)) {
-		qualified, found := strings.CutPrefix(y.qualifiers[uuid], strings.ToLower(card.Name)+" (")
-		if found {
-			return strings.TrimSuffix(qualified, ")")
-		}
-	}
-	return ""
 }
 
 // findTwins pairs the sets that share at least the cards given, by number
@@ -625,8 +593,10 @@ func (y *YuGiOh) addCard(card *matcher.Card, code string, promoSet bool) {
 	if card.Watermark != "" {
 		indexed.tags = append(indexed.tags, matcher.PromoTypeSlug(card.Watermark))
 	}
-	indexed.variant = words(y.variantOf(card))
-	if variant := matcher.PromoTypeSlug(y.variantOf(card)); variant != "" && len(card.PromoTypes) == 0 && !slices.Contains(indexed.tags, variant) {
+	label := card.Variant
+	indexed.variant = words(label)
+	variant := matcher.PromoTypeSlug(label)
+	if variant != "" && len(card.PromoTypes) == 0 && !slices.Contains(indexed.tags, variant) {
 		// A variant with no promo types is a tag of its own: the product is
 		// not the plain card of its number.
 		indexed.tags = append(indexed.tags, variant)

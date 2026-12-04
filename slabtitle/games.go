@@ -51,8 +51,10 @@ const (
 	// coloured ones carrying its tags for a listing too; yugioh-5 takes the
 	// title's grade over a house grade that differs; yugioh-6 reads no
 	// population count as the grade and takes the title's grade over the house's
-	// only for a CGC 10 the title calls 9.5, refusing any other disagreement.
-	YuGiOhVersion = "yugioh-6"
+	// only for a CGC 10 the title calls 9.5, refusing any other disagreement;
+	// yugioh-7 reads a product's variant even where the name with it is
+	// another card's whole name ("Token (Yusei)").
+	YuGiOhVersion = "yugioh-7"
 	// MagicVersion: magic-1 is the first Magic matcher; magic-2 chooses by a
 	// title's silence only the base printing, never names a language-only
 	// variant or a serial-numbered copy by the language or the set alone,

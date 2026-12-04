@@ -1,4 +1,4 @@
-# matcher version: yugioh-6
+# matcher version: yugioh-7
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Yu-Gi-Oh! title Alt, Fanatics Collect and Goldin

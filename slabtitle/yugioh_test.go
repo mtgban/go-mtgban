@@ -290,6 +290,20 @@ func TestYuGiOhReadsTheVariantAsATag(t *testing.T) {
 	})
 }
 
+// A product's variant is read even where the name with it is another card's
+// whole name: L5DD-ENS04 is the Token sold as "Yusei" (661254), and
+// RA03-EN123's art A is "Dark Magician Girl (A)" in both rarities.
+func TestYuGiOhReadsAVariantThatSpellsAnotherCardsName(t *testing.T) {
+	checkYuGiOh(t, yuGiOh(t), []yuGiOhCase{
+		{"2023 Yu-Gi-Oh! Legendary 5D's Decks Secret Rare Yusei Token #L5DD-ENS04 PSA 10", Matched, 661254, "1st Edition", ""},
+		{"2023 Yu-Gi-Oh! Legendary 5D's Decks 1st Edition Secret Rare Token Yusei #ENS04 PSA 10", Matched, 661254, "1st Edition", ""},
+		{"2024 Yu-Gi-Oh! RA03 1st Edition Platinum Secret Rare Dark Magician Girl A #RA03-EN123 PSA 10", Matched, 592812, "1st Edition", ""},
+		{"2024 Yu-Gi-Oh! RA03 1st Edition Quarter Century Secret Rare Dark Magician Girl A #RA03-EN123 PSA 10", Matched, 592813, "1st Edition", ""},
+		{"2024 Yu-Gi-Oh! Quarter Century Bonanza 1st Edition Platinum Secret Rare Dark Magician Girl (A) #RA03-EN123 PSA 10", Matched, 592812, "1st Edition", ""},
+		{"2024 Yu-Gi-Oh! RA03 1st Edition Platinum Secret Rare Dark Magician Girl #RA03-EN123 PSA 10", Ambiguous, 0, "", ReasonSeveralCards},
+	})
+}
+
 // The catalog lists the Legendary Duelists cards with no colour beside their
 // coloured prints; the card is printed in colours alone, so the colourless
 // product is a listing, not a print, and no title names it.

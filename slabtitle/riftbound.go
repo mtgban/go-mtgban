@@ -181,7 +181,7 @@ type riftboundCard struct {
 	key string
 	// name is the card's name as words; champions are the champion names a
 	// title may name it by, and epithets the epithets it may add: its
-	// name's own, a legend's name, the gallery subtitle (addSubtitle), and
+	// name's own, a legend's name, the gallery subtitle (addSubtitles), and
 	// each spelled without its articles.
 	name                string
 	champions, epithets []string
@@ -335,9 +335,7 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 			r.addCard(card, set, setYear, vocabulary.ImpliedTags[code], championNames)
 		}
 	}
-	if err := r.addSubtitles(championNames); err != nil {
-		return nil, err
-	}
+	r.addSubtitles()
 	r.markUnique()
 	r.namesWithRejects = r.rejectNames()
 	slices.SortStableFunc(r.seasonPhrases, func(a, b string) int { return len(b) - len(a) })
@@ -390,21 +388,16 @@ func (r *Riftbound) loadWords(vocabulary riftboundWords) {
 	}
 }
 
-// addSubtitles adds each card's gallery subtitle to the epithets it may be
-// named with, and every epithet's spelling without the articles: the
-// subtitle is the card's own epithet ("Prodigy" of Spiritforged's Ezreal
-// #149), which the catalog does not put in its name. A signed copy the
-// gallery gives no subtitle takes its unsigned twin's (Radiance #182* is
-// #182's Kayn). A catalog with champion units and no subtitle at all was
-// not loaded by matcher/riftbound, and is refused rather than read without
-// epithets.
-func (r *Riftbound) addSubtitles(championNames map[string]bool) error {
-	units, subtitled := 0, 0
+// addSubtitles adds each card's gallery subtitle (its Variant) to the
+// epithets it may be named with, and every epithet's spelling without the
+// articles: the subtitle is the card's own epithet ("Prodigy" of
+// Spiritforged's Ezreal #149), which the catalog does not put in its name. A
+// signed copy the gallery gives no subtitle takes its unsigned twin's
+// (Radiance #182* is #182's Kayn). A card with no subtitle has no such
+// epithet, so a title naming one is left with words it does not explain.
+func (r *Riftbound) addSubtitles() {
 	for _, cards := range r.byKey {
 		for _, indexed := range cards {
-			if indexed.unit(championNames) {
-				units++
-			}
 			subtitle := indexed.card.Variant
 			if subtitle == "" && strings.HasSuffix(indexed.key, riftboundStar) {
 				for _, twin := range r.byKey[strings.TrimSuffix(indexed.key, riftboundStar)] {
@@ -413,11 +406,8 @@ func (r *Riftbound) addSubtitles(championNames map[string]bool) error {
 					}
 				}
 			}
-			if subtitle != "" {
-				subtitled++
-				if !slices.Contains(indexed.epithets, words(subtitle)) {
-					indexed.epithets = append(indexed.epithets, words(subtitle))
-				}
+			if subtitle != "" && !slices.Contains(indexed.epithets, words(subtitle)) {
+				indexed.epithets = append(indexed.epithets, words(subtitle))
 			}
 			for _, epithet := range slices.Clone(indexed.epithets) {
 				short := strings.Join(slices.DeleteFunc(strings.Fields(epithet), func(word string) bool {
@@ -431,17 +421,6 @@ func (r *Riftbound) addSubtitles(championNames map[string]bool) error {
 			slices.SortStableFunc(indexed.epithets, func(a, b string) int { return len(b) - len(a) })
 		}
 	}
-	if units > 0 && subtitled == 0 {
-		return fmt.Errorf("riftbound: %d champion units and no subtitle: the catalog was not loaded by matcher/riftbound", units)
-	}
-	return nil
-}
-
-// unit reports whether a product is a champion unit: named by its champion
-// alone, a name its own tags carry ("Jinx", tagged "Jinx").
-func (candidate *riftboundCard) unit(championNames map[string]bool) bool {
-	return !slices.Contains(candidate.card.Types, riftboundLegend) && !strings.Contains(candidate.card.Name, epithetSeparator) &&
-		championNames[candidate.name] && slices.ContainsFunc(candidate.card.Subtypes, func(tag string) bool { return words(tag) == candidate.name })
 }
 
 // championNames answers the names, spelled by words, that are a champion's:
