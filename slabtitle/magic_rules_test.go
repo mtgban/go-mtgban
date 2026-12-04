@@ -185,12 +185,15 @@ func TestMagicReadsAStarredNumber(t *testing.T) {
 
 // A tag the title names that no other printing of the name in the set
 // carries names the product, with its other tags; serialized and etched
-// must still be said. The set's only printing of a name is named by it.
+// must still be said, and a serial-numbered product so named is left
+// ambiguous for its serial. The set's only printing of a name is named by it.
 func TestMagicReadsATagOnlyOnePrintingCarries(t *testing.T) {
 	m := magic(t)
 	checkMagic(t, m, []magicCase{
-		{titled("2023 Magic The Gathering Multiverse Legends Serialized Ragavan, Nimble Pilferer 123/500 PSA 10"), Matched, 491987, "Foil", ""},
-		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame Foil Serial Numbered Spark Double PSA 9"), Matched, 531360, "Foil", ""},
+		{titled("2023 Magic The Gathering Multiverse Legends Serialized Ragavan, Nimble Pilferer 123/500 PSA 10"),
+			Ambiguous, 491987, "", ReasonVariant},
+		{titled("2024 Magic The Gathering Ravnica Remastered Retro Frame Foil Serial Numbered Spark Double PSA 9"),
+			Ambiguous, 531360, "", ReasonVariant},
 		{titled("2020 Magic The Gathering Ikoria: Lair of Behemoths Japanese Godzilla Series Foil Mysterious Egg CGC 10"), Matched, 212065, "Foil", ""},
 		{titled("2022 Magic The Gathering Secret Lair Drop Galaxy Foil Sol Ring PSA 10"), Matched, 528288, "Foil", ""},
 		{titled("2022 Magic The Gathering 30th Anniversary Play Promos Foil Serra Angel PSA 10"), Matched, 284951, "Foil", ""},

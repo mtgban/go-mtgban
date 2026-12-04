@@ -290,7 +290,7 @@ var magicRunCases = []runCase{
 	{"goldin", "2024 Magic The Gathering Ravnica Remastered Retro Frame-Foil-Serialized #319 Spark Double " +
 		"(#122/500) – PSA MINT 9",
 		"", 0, "", 0,
-		"matched||531360|Foil|2748c030-b69f-5f61-9d18-bf07e4c4a35f|PSA|9||name_set|1|[]"},
+		"ambiguous|variant|0|||PSA|9||name_set|1|[531360]"},
 	{"goldin", "2023 Magic The Gathering Commander Masters #653/1067 Jeweled Lotus PSA 10", "", 0, "", 0,
 		"unmatched|no_card|0|||PSA|10|||0|[]"},
 	{"goldin", "2023 Magic The Gathering Commander Masters Jeweled Lotus #653/1067 Serialized PSA 10", "", 0, "653", 0,

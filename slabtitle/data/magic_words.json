@@ -198,6 +198,7 @@
     "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
   ],
   "serial_word": "serialized",
+  "serial_tags": ["serialized"],
   "grade_words": {
     "ex nm": [6, 6.5],
     "mt": [9]

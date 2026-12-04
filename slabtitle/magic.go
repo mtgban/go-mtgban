@@ -129,6 +129,8 @@ type magicWords struct {
 	// "(#090/100)"), which a title is read as saying SerialWord for.
 	SerialPatterns []string `json:"serial_patterns"`
 	SerialWord     string   `json:"serial_word"`
+	// SerialTags are the tags of a serial-numbered product.
+	SerialTags []string `json:"serial_tags"`
 	// GradeWords are grade words the houses write for Magic slabs beside the
 	// shared ones (data/grade_words.json), with the grades each fits: CGC's
 	// "EX/NM" 6, Goldin's "MT 9". They are read for Magic titles only.
@@ -234,9 +236,9 @@ type Magic struct {
 	// aliases rewrite a house's wording into the catalog's.
 	aliases []alias
 	// treatments are the treatment phrases, longest first; neverImplied the
-	// tags a title must name.
-	treatments   []magicTreatment
-	neverImplied []string
+	// tags a title must name, and serialTags a serial-numbered product's.
+	treatments               []magicTreatment
+	neverImplied, serialTags []string
 	// borderTags, oversizedTag, variantTag and basic are the catalog's
 	// words the index reads (BorderTags, OversizedTag, LanguageVariantTag,
 	// BasicSupertype).
@@ -304,7 +306,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	if err != nil {
 		return nil, err
 	}
-	m.serialWord = words(vocabulary.SerialWord)
+	m.serialWord, m.serialTags = words(vocabulary.SerialWord), vocabulary.SerialTags
 	m.starred, err = regexp.Compile(vocabulary.StarredNumber)
 	if err != nil {
 		return nil, fmt.Errorf("data/magic_words.json: %w", err)
@@ -723,8 +725,10 @@ func (m *Magic) resolveNumber(number string, fromHouse bool, reading *titleReadi
 	return m.resolve(reading.slab, magicNumber{number, fromHouse}, reading.body, reading.years, reading.language)
 }
 
+// final answers a match of a title carrying a serial number as the serial
+// copy (serialCopy), then a title naming a language (inLanguage).
 func (m *Magic) final(verdict Verdict, reading *titleReading) Verdict {
-	return m.inLanguage(verdict, reading.language, reading.body)
+	return m.inLanguage(serialCopy(verdict, reading.serial), reading.language, reading.body)
 }
 
 // namesACard reports whether a number names a card the body names.
@@ -1050,6 +1054,11 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
 		return answer(verdict, Unmatched, ReasonNoCard)
+	}
+	if slices.ContainsFunc(chosen.tags, func(tag string) bool { return slices.Contains(m.serialTags, tag) }) {
+		// A serial-numbered copy is priced by its serial, which the catalog
+		// does not state.
+		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
 	}
 	return m.printed(verdict, chosen, readings[chosen].printing)
 }
