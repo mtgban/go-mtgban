@@ -405,7 +405,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 	if prefix == "" {
 		base = shelfLineRe.ReplaceAllString(base, "")
 	}
-	base = preReleaseCardsRe.ReplaceAllString(base, "Release Event Cards")
+	base = ReleaseEventName(base)
 	canon := canonicalEdition(b, base, code)
 	if canon != "" {
 		edition = prefix + canon
@@ -416,6 +416,13 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 // preReleaseCardsRe reads TCGplayer's former name for a set's pre-release
 // printings, which storefronts still write, as the name it files them under.
 var preReleaseCardsRe = regexp.MustCompile(`(?i)\bpre-?release\s+cards\b`)
+
+// ReleaseEventName spells a set name's "Pre-Release Cards", TCGplayer's
+// former name for a set's pre-release printings, as the "Release Event
+// Cards" it files them under.
+func ReleaseEventName(name string) string {
+	return preReleaseCardsRe.ReplaceAllString(name, "Release Event Cards")
+}
 
 // eventSetNamed answers the event set a listing's wording names when its
 // edition names that set's base, and "" when it names none or more than one.
