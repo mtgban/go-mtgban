@@ -472,6 +472,48 @@ func TestPreprocessTokenSheetLacksNumber(t *testing.T) {
 	}
 }
 
+// TestPreprocessTokenPairingTreated pins the treated sheets CK sells beside
+// a plain pairing: the two ripple-foil Eldrazi // Spirit, told apart by the
+// face named first, and a surge-foil Final Fantasy pairing.
+func TestPreprocessTokenPairingTreated(t *testing.T) {
+	b := realDatastore(t)
+	for _, tt := range []struct {
+		sku        string
+		scryfallID string
+		name       string
+		variation  string
+		edition    string
+		tcgID      string
+	}{
+		{"RFTM3C-0001", "209a3cfb-2c5a-4a9f-87f8-f9f6e290a88b", "Eldrazi Token // Spirit Token", "0001 // 0005 - Ripple Foil", "Modern Horizons 3 Commander Decks", "555175"},
+		{"RFTM3C-0005", "3df8b9f6-f500-4bd5-b53e-c457c6cf0052", "Spirit Token // Eldrazi Token", "0005 // 0001 - Ripple Foil", "Modern Horizons 3 Commander Decks", "555172"},
+		{"SFTFIC-0002", "c459f2ec-2aa3-44f6-999f-b1467dd4e27c", "Soldier Token // Rebel Token", "0002 // 0007 - Surge Foil", "Final Fantasy Commander Decks", "637423"},
+	} {
+		t.Run(tt.sku, func(t *testing.T) {
+			theCard, err := Preprocess(b, cardkingdom.Product{
+				SKU:        tt.sku,
+				ScryfallID: tt.scryfallID,
+				Name:       tt.name,
+				Variation:  tt.variation,
+				Edition:    tt.edition,
+				IsFoil:     true,
+			})
+			if err != nil {
+				t.Fatalf("Preprocess: %v", err)
+			}
+			cardID, err := b.Match(theCard)
+			if err != nil {
+				t.Fatalf("Match(%v) = %v", theCard, err)
+			}
+			want := b.ConvertID(matcher.IDSpaceTCGplayer, tt.tcgID)
+			if cardID != want {
+				co, _ := b.GetUUID(cardID)
+				t.Errorf("Match(%v) = %s (%s), want %s, TCGplayer's %s", theCard, cardID, co.Name, want, tt.tcgID)
+			}
+		})
+	}
+}
+
 // TestPreprocessTokenSheetPairs pins the two-sided sheets that reach the
 // printing carrying both faces: an emblem backed by a token, named in a
 // parenthetical or in the variation; mtgjson's own double-faced token named
