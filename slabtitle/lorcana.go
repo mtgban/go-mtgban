@@ -140,9 +140,6 @@ type lorcanaWords struct {
 	// expansion's card by, whatever TCGplayer calls it: they write "Cold
 	// Foil" for Whispers in the Well's freeform Holofoil.
 	OneFoilPrinting string `json:"one_foil_printing"`
-	// SilentPlainGraders are the graders whose label states a foil, so that
-	// a title naming no finish is the plain printing (evidence beside it).
-	SilentPlainGraders []string `json:"silent_plain_graders"`
 	// TwinMark is the mark the backend adds to the number of a foil
 	// TCGplayer sells as a product of its own ("37★").
 	TwinMark string `json:"twin_mark"`
@@ -160,6 +157,8 @@ type lorcanaWords struct {
 	// SerialWord is the word a title carrying a serial number is read as
 	// saying: a label phrase, so only a serial-numbered product is named.
 	SerialWord string `json:"serial_word"`
+	// SerialTags are the tags of a serial-numbered product.
+	SerialTags []string `json:"serial_tags"`
 	// PrintRuns are the print runs a run's every copy carries ("/900" of the
 	// 2022 D23 set): such a fraction is no serial, and names that run.
 	PrintRuns []struct {
@@ -250,8 +249,6 @@ type lorcanaReading struct {
 	years yearSpan
 	// language is the language other than English the title names.
 	language string
-	// grader is the slab's grader.
-	grader string
 	// printRun is a print run the title carries ("900"), "" for none.
 	printRun string
 	// prefixed is the language a grading label's prefix names ("Ja P3-"),
@@ -306,6 +303,8 @@ type Lorcana struct {
 	labels []lorcanaLabel
 	// participantTag is the tag of a participation copy.
 	participantTag string
+	// serialTags are the tags of a serial-numbered product.
+	serialTags []string
 	// treatments, neverImplied and impliedByRun are the tag kinds
 	// (lorcanaWords); setWide are the tags every product of a set carries,
 	// by set code: those say only what the set's name says.
@@ -321,8 +320,6 @@ type Lorcana struct {
 	// prefix finds one.
 	prefixes map[string]string
 	prefix   *regexp.Regexp
-	// silentPlain are the graders whose silence is the plain printing.
-	silentPlain map[string]bool
 	// twinMark is the mark of a twin's number; oneFoil the printing a title
 	// names the one foil of an expansion's card by (OneFoilPrinting).
 	twinMark, oneFoil string
@@ -369,12 +366,10 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		chasePrintings: map[string]string{},
 		chaseRarities:  map[string]bool{},
 		prefixes:       map[string]string{},
-		silentPlain:    map[string]bool{},
 		distributions:  map[int64][]string{},
 		printRuns:      map[string][]string{},
 		participation:  map[int64]bool{},
 	}
-	l.mismatchLists = true
 	l.cardKey = keyedBy(l.number)
 	var vocabulary lorcanaWords
 	err := readData("data/lorcana_words.json", &vocabulary)
@@ -410,7 +405,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	for code, language := range vocabulary.LanguagePrefixes {
 		l.prefixes[code] = language
 	}
-	l.serialWord = l.spell(vocabulary.SerialWord)
+	l.serialWord, l.serialTags = l.spell(vocabulary.SerialWord), vocabulary.SerialTags
 	l.grades, err = readGradeWords()
 	if err != nil {
 		return nil, err
@@ -456,9 +451,6 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	}
 	for _, rarity := range vocabulary.ChaseRarities {
 		l.chaseRarities[matcher.RarityName(rarity)] = true
-	}
-	for _, grader := range vocabulary.SilentPlainGraders {
-		l.silentPlain[grader] = true
 	}
 	for _, distribution := range vocabulary.Distributions {
 		for _, product := range distribution.Products {
@@ -749,11 +741,24 @@ func (l *Lorcana) readTitle(reading *titleReading) {
 	if reading.serial {
 		read.body += " " + l.serialWord
 	}
-	read.years, read.language, read.grader = reading.years, reading.language, reading.slab.Grader
+	read.years, read.language = reading.years, reading.language
 	read.starred = l.starredNumber.MatchString(reading.title) ||
 		strings.ContainsAny(reading.row.Number, strings.Join(l.stars, ""))
 	reading.body, reading.extra = read.body, read
 	reading.titled, reading.stated = parsed.Number, readNumber(l.unstarred(reading.row.Number))
+}
+
+// serialNumbered reports whether a product carries a serial-numbered tag.
+func (l *Lorcana) serialNumbered(candidate *lorcanaCard) bool {
+	return slices.ContainsFunc(candidate.card.PromoTypes, func(tag string) bool {
+		return slices.Contains(l.serialTags, tag)
+	})
+}
+
+// final answers a match of a title carrying a serial number as the serial
+// copy (serialCopy), then a title naming a language (inLanguage).
+func (l *Lorcana) final(verdict Verdict, reading *titleReading) Verdict {
+	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
 }
 
 // lorcanaReadingOf answers the reading screen and readTitle carried.
@@ -1127,6 +1132,11 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 		// product to file it under, and its siblings are other products.
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
+	if l.serialNumbered(chosen) {
+		// A serial-numbered copy is priced by its serial, which the catalog
+		// does not state.
+		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
+	}
 	if rivals := l.versionRivals(chosen, named, inSet, reading); len(rivals) > 0 {
 		// The title leaves the version silent, and another version of the
 		// name fits its number and year: silence does not choose.
@@ -1136,7 +1146,7 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 	if !left.settled {
 		return ambiguous(verdict, ReasonPrinting, []int64{chosen.product})
 	}
-	return l.printed(verdict, chosen, left, reading.grader)
+	return l.printed(verdict, chosen, left)
 }
 
 // versionRivals answers the products of the chosen one's name, with the
@@ -1224,8 +1234,8 @@ func (l *Lorcana) twins(a, b *lorcanaCard) bool {
 }
 
 // twinPrinted answers the verdict for a card whose foil is a product of its
-// own: a foil word names the foil's product, a plain word, or the silence
-// of a grader whose label states a foil, the plain one.
+// own: a foil word names the foil's product, a plain word the plain one, and
+// silence neither.
 func (l *Lorcana) twinPrinted(verdict Verdict, pair []*lorcanaCard, reading lorcanaReading) Verdict {
 	plain, foil := pair[0], pair[1]
 	if plain.twin {
@@ -1234,10 +1244,10 @@ func (l *Lorcana) twinPrinted(verdict Verdict, pair []*lorcanaCard, reading lorc
 	left := l.unexplained(plain, l.rest(plain, reading.body), reading)
 	switch {
 	case !left.settled:
-	case left.printing == finishNormal || left.printing == "" && l.silentPlain[reading.grader]:
-		return l.printed(verdict, plain, left, reading.grader)
+	case left.printing == finishNormal:
+		return l.printed(verdict, plain, left)
 	case left.printing != "":
-		return l.printed(verdict, foil, left, reading.grader)
+		return l.printed(verdict, foil, left)
 	}
 	return ambiguous(verdict, ReasonPrinting, productsOf(pair))
 }
@@ -1474,11 +1484,9 @@ func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan
 
 // printed answers the verdict for the product chosen: the printing the
 // title's finish words name; for a title that names none, the product's one
-// printing, an expansion card's plain printing where the slab's grader
-// states a foil (SilentPlainGraders), or a promotion's prize or
-// participation printing as a label names it; resolved through the site's
-// own call.
-func (l *Lorcana) printed(verdict Verdict, chosen *lorcanaCard, left lorcanaLeft, grader string) Verdict {
+// printing, or a promotion's prize or participation printing as a label
+// names it; resolved through the site's own call.
+func (l *Lorcana) printed(verdict Verdict, chosen *lorcanaCard, left lorcanaLeft) Verdict {
 	var options, foils []matcher.Finish
 	all := printingsOf(chosen.card)
 	plain := false
@@ -1493,7 +1501,6 @@ func (l *Lorcana) printed(verdict Verdict, chosen *lorcanaCard, left lorcanaLeft
 		case printing == matcher.FinishFoil && finish.Foil,
 			printing != "" && finish.TCGplayer == printing,
 			printing == "" && len(all) == 1,
-			printing == "" && !chosen.promoSet && l.silentPlain[grader] && !finish.Foil,
 			printing == "" && chosen.splitPrize && left.placed && !left.participation && finish.Foil,
 			printing == "" && chosen.splitPrize && left.participation && !left.placed && !finish.Foil:
 			options = append(options, finish)

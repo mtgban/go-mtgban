@@ -93,12 +93,14 @@ func TestPokemonKeepsAPromoFromWordsThatNameACopySoldApart(t *testing.T) {
 func TestPokemonDoesNotLetAFinishChooseACopy(t *testing.T) {
 	// The plain Wizards Eevee #11 (85074) is sold Holofoil only and its JR
 	// East Stamp Rally copy (618732) Normal only. A title naming neither the
-	// stamp rally nor "Holo" leaves the row undecided; one that says "Holo"
+	// stamp rally nor "Holo" leaves both copies undecided; one that says "Holo"
 	// is the plain card, as the stamped copy is printed no such way.
 	p := pokemon(t)
 	got := p.Match(row("2000 Pokemon Black Star Promo Pokemon League Eevee #11 BGS 9"))
-	if got.Status != Ambiguous || got.Reason != ReasonVariant {
-		t.Errorf("no finish named: got %s %s %d, want ambiguous %s", got.Status, got.Reason, got.ProductID, ReasonVariant)
+	both := []int64{85074, 618732}
+	if got.Status != Ambiguous || got.Reason != ReasonSeveralCards || !slices.Equal(got.Candidates, both) {
+		t.Errorf("no finish named: got %s %s %v, want ambiguous several_cards [85074 618732]", got.Status, got.Reason,
+			got.Candidates)
 	}
 	expectMatches(t, p, []matchedAs{{"2000 Pokemon Black Star Promo Holo Eevee #11 PSA 9 MINT", 85074, finishHolofoil}})
 }

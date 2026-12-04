@@ -105,6 +105,9 @@ type pokemonWords struct {
 	// NotThePlainCard are words for a copy that shares a card's name and
 	// number and is priced as something else: signed, stamped, misprinted.
 	NotThePlainCard []string `json:"not_the_plain_card"`
+	// SerialPatterns are regular expressions for a serial number ("/5250");
+	// only a run with no number before it is read as one (readsSerial).
+	SerialPatterns []string `json:"serial_patterns"`
 	// EraPromoSets maps the promo sets whose numbers carry no letters to the
 	// era phrases that name them ("scarlet and violet" for Scarlet &
 	// Violet's): a title with the era and a promo word or a promo box names
@@ -190,8 +193,10 @@ type pokemonCard struct {
 	name string
 	// set is the set's name as a title must spell it: without its leading
 	// code and without the optional phrases.
-	set      string
-	setYear  int
+	set     string
+	setYear int
+	// setSize is the set's base run (BaseSetSize), 0 where unknown.
+	setSize  int
 	promoSet bool
 	product  int64
 	// number is the collector number the card is indexed under (numberKey).
@@ -342,6 +347,10 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		p.notNumbered = append(p.notNumbered, words(word))
 	}
 	p.oddities = phrases(vocabulary.NotThePlainCard)
+	p.serials, err = compileAll("data/pokemon_words.json", vocabulary.SerialPatterns)
+	if err != nil {
+		return nil, err
+	}
 	p.eras = phrases(vocabulary.EraPhrases)
 	p.harmless = phrases(vocabulary.HarmlessWords)
 	optional := phrases(vocabulary.OptionalSetPhrases)
@@ -446,6 +455,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 				name:     words(card.Name),
 				set:      setName,
 				setYear:  setYear,
+				setSize:  set.BaseSetSize,
 				promoSet: set.Type == setTypePromo,
 				product:  product,
 				number:   number,
@@ -620,13 +630,19 @@ func (p *Pokemon) readAliases() error {
 // names and a name read outside its own set's name are readings tried
 // after the plain one, never in its place, so a card the plain reading
 // matches is the verdict whatever the widened one would say, while a
-// plain ambiguous verdict may be rescued by the widened reading.
+// plain ambiguous verdict may be rescued by the widened reading. A plain
+// verdict that found the card and left only its printing open stands unless
+// the widened reading matches.
 func (p *Pokemon) Match(row Row) Verdict {
 	verdict := run(pokemonPass{p, false}, row)
 	if verdict.Status == Matched {
 		return verdict
 	}
-	return run(pokemonPass{p, true}, row)
+	widened := run(pokemonPass{p, true}, row)
+	if widened.Status != Matched && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
+		return verdict
+	}
+	return widened
 }
 
 // pokemonPass reads a title the plain or the widened way.
@@ -643,13 +659,38 @@ type pokemonBody struct {
 	year   int
 }
 
-// screen reads and parses the whole title: a house can write "Japanese" or
-// "Lot of 2" after the grade as easily as before it.
+// screen reads a title's serial numbers out (readsSerial) and parses the
+// whole title: a house can write "Japanese" or "Lot of 2" after the grade as
+// easily as before it.
 func (p *Pokemon) screen(row Row) screening {
-	whole := words(row.Title)
-	parsed := Parse(joinGraderWords(row.Title, p.graderWords))
-	return screening{title: row.Title, whole: whole, screened: whole, language: reLanguage.FindString(row.Title),
-		parsed: &parsed}
+	numbered := Parse(joinGraderWords(row.Title, p.graderWords))
+	title, serial := p.cutSerials(row.Title, p.readsSerial(numberKey(numbered.Number)))
+	whole := words(title)
+	parsed := Parse(joinGraderWords(title, p.graderWords))
+	return screening{title: title, serial: serial, whole: whole, screened: whole,
+		language: reLanguage.FindString(row.Title), parsed: &parsed}
+}
+
+// readsSerial reads only a run with no number before it as a serial number
+// ("#5 /5250"), and not where it is the base run of a set holding the
+// title's number ("#93 /110").
+func (p *Pokemon) readsSerial(number string) serialVeto {
+	return func(_, before, run string, serial bool) serialRead {
+		size, _ := strconv.Atoi(run)
+		ofSet := slices.ContainsFunc(p.byNumber[number], func(candidate *pokemonCard) bool {
+			return candidate.setSize == size
+		})
+		if !serial || before != "" || ofSet {
+			return fractionStays
+		}
+		return serialCut
+	}
+}
+
+// final answers a match of a title carrying a serial number as the serial
+// copy (serialCopy), then a title naming a language (inLanguage).
+func (p *Pokemon) final(verdict Verdict, reading *titleReading) Verdict {
+	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
 }
 
 // refused refuses a language word, then a reject phrase (a promo box's words
@@ -857,8 +898,15 @@ func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int
 	options := p.options(cards, finishes)
 	if len(options) != 1 {
 		candidates, reason := productsOf(cards), ReasonPrinting
-		if len(candidates) > 1 {
+		switch {
+		case len(candidates) > 1:
 			reason = ReasonSeveralCards
+		// One product sold in several printings: a copy it may be, or a word
+		// left over, stands first between the title and a match.
+		case len(options) > 1 && p.unnamedVariant(cards[0], body):
+			reason = ReasonVariant
+		case len(options) > 1 && len(p.unexplained(body, seamed, cards[0])) > 0:
+			reason = ReasonUnexplained
 		}
 		return ambiguous(verdict, reason, candidates)
 	}
@@ -1407,13 +1455,10 @@ func setsOf(cards []*pokemonCard) []string {
 //
 // The run is strict both ways: a title that says "1st Edition" never matches
 // an unlimited printing, and one that does not never matches a 1st Edition.
-// "Reverse Holo" is strict, except for a pattern variant. "Holo" is strict
-// one way: a title that says it never matches a printing that is not foil,
-// while a title that leaves it off may still be a card printed no other way.
-// "Non-Holo" is strict: only a printing that is not foil, and none for a
-// title that also says "Holo" or "Reverse Holo".
-// A title that leaves it off a gold star, which is a holo, says nothing of
-// the printing: the catalog's Normal beside a Holofoil is not taken for it.
+// "Reverse Holo" is strict, except for a pattern variant. "Holo" takes a foil
+// printing other than a reverse holo. "Non-Holo" is strict: only a printing
+// that is not foil, and none for a title that also says "Holo" or "Reverse
+// Holo". A title that names no finish keeps every printing.
 func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 	var all []option
 	for _, candidate := range cards {
@@ -1447,14 +1492,9 @@ func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 		prefer(reverse)
 		return all
 	}
-	prefer(func(o option) bool { return !reverse(o) })
 	if wants(FinishHolo) {
+		prefer(func(o option) bool { return !reverse(o) })
 		only(func(o option) bool { return o.finish.Foil })
-	} else {
-		prefer(func(o option) bool {
-			_, star := goldStarOf(o.card.name)
-			return !o.finish.Foil || star
-		})
 	}
 	return all
 }

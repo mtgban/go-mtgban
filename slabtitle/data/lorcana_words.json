@@ -189,11 +189,6 @@
     "foil"
   ],
   "one_foil_printing": "Cold Foil",
-  "silent_plain_graders": [
-    "CGC",
-    "PSA"
-  ],
-  "silent_plain_graders_evidence": "A CGC label of a plain card reads 'The First Chapter - 72/204 / Rare' with no finish line (Fanatics, Cruella De Vil 1/72, CGC 9.5), where the titles of foil copies say 'Cold Foil'; PSA has foil-named titles at both houses. Other graders' titles name a foil too (9 BGS, all on foil-only cards, and 1 SGC, First Chapter Foil Aurora Dreaming Guardian #139, a card sold both ways), but no plain copy of theirs shows what their silence means.",
   "twin_mark": "★",
   "star_marks": ["★", "☆", "*"],
   "harmless_words": [
@@ -222,6 +217,7 @@
     "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
   ],
   "serial_word": "serialized",
+  "serial_tags": ["serialnumbered"],
   "print_runs": [
     {"set": "D23", "total": "P1", "run": "900"}
   ],

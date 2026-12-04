@@ -92,7 +92,7 @@ func TestPokemonTriesTheNewReadingsOnlyWhereTheOldFindsNoMatch(t *testing.T) {
 		{"1999 Pokemon Base Set 1st Edition/Shadowless Holo Chansey #3 PSA 8", 106998, "1st Edition Holofoil"},
 		{"2019 Pokemon Detective Pikachu #10 PSA 10", 186015, "Holofoil"},
 		{"2009 Pokemon Platinum Arceus #AR1 PSA 10", 83592, "Holofoil"},
-		{"2005 Pokemon EX Deoxys #17 PSA 9", 84759, "Normal"},
+		{"2005 Pokemon EX Deoxys Non-Holo #17 PSA 9", 84759, "Normal"},
 	})
 	expectAltMatches(t, p, []altCase{
 		{"2023 Pokemon Mew Special Illustration Rare Blastoise Ex #200", "200", 0, "PSA", 9, 517046, "Holofoil"},
@@ -112,10 +112,9 @@ func TestPokemonRejectsATitleListingSeveralCards(t *testing.T) {
 			t.Errorf("%q: got %s %s %d, want rejected non_set_product", title, got.Status, got.Reason, got.ProductID)
 		}
 	}
-	// A number with its total, a print run and a set's own number are one card.
+	// A number with its total and a set's own number are one card.
 	expectMatches(t, p, []matchedAs{
 		{"2013 Pokemon Black and White Legendary Treasures Radiant Collection Pikachu #RC7/RC25 PSA 10", 88105, "Holofoil"},
-		{"2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", 162272, "Normal"},
 		{"2000 Pokemon Base Set 2 Holo Charizard #4/130 PSA 9 MINT", 42479, "Holofoil"},
 	})
 }

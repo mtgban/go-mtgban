@@ -1,4 +1,4 @@
-# matcher version: pokemon-10
+# matcher version: pokemon-11
 # title	status	product id	printing	reason	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, collector number and year beside its title (a sale's year is 0, as none is stored; a grade
 # of 0 is none stated; the rows before the last section line state none). Real Fanatics Collect titles (sold
@@ -57,8 +57,8 @@
 2005 Pokemon Black Star Promo Holo Articuno Ex #32 PSA 9 MINT	matched	83655	Holofoil			0		0
 2000 Pokemon Team Rocket Sleep! #79 CGC 8 NM-MT	matched	89301	Unlimited			0		0
 2008 Pokemon Diamond & Pearl Majestic Dawn Holo Palkia #11 PSA 9 MINT	matched	87908	Holofoil			0		0
-2007 Pokemon Diamond & Pearl Secret Wonders Weavile #40 PSA 9 MINT	matched	90532	Normal			0		0
-2013 Pokemon Black & White Plasma Storm Maractus #11 PSA 10 GEM MINT	matched	87191	Normal			0		0
+2007 Pokemon Diamond & Pearl Secret Wonders Weavile #40 PSA 9 MINT	ambiguous	0		printing		0		0
+2013 Pokemon Black & White Plasma Storm Maractus #11 PSA 10 GEM MINT	ambiguous	0		printing		0		0
 2017 Pokemon Sun & Moon Shining Legends Let's Play Raikou #32 CGC 9.5 MINT+	ambiguous	0		unexplained_words		0		0
 2019 Pokemon Sun & Moon Team Up Costco Exclusive Holo Charizard #14 CGC 10 GEM MINT	ambiguous	0		printing		0		0
 2008 Pokemon Diamond & Pearl League Legends Awakened Azelf #19 CGC 9 MINT	ambiguous	0		unexplained_words		0		0
@@ -283,7 +283,7 @@ Oct. 1998 Pokemon Power #3 Gengar Cover (Newsstand) - CGC 4.5 - Included With Ni
 1999 Pokemon Game Holo Raichu #14	matched	42354	Holofoil		PSA	9.0	14	0
 1999 Pokemon Game Holo Venusaur #15	matched	42355	Holofoil		CGC	10.0	15	0
 1999 Pokemon Game Shadowless Charmander #46	matched	107043	Unlimited		PSA	6.0	46	0
-2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10	matched	162272	Normal		PSA	10.0	5	2004
+2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10	ambiguous	0		variant	PSA	10.0	5	2004
 2004 Pokemon Team Rocket Returns Holo Rocket's Hitmonchan Ex #98 PSA 10	matched	88774	Holofoil		PSA	10.0	98	2004
 2005 Pokeomon Ex Unseen Forces Holo Tyranitar Ex #111 CGC PRI	matched	90125	Holofoil		CGC	10.0	111	2005
 2006 Pokemon Organized Play Pop Series 1 Holo Rayquaza #3 PSA 10	matched	88624	Holofoil		PSA	10.0	3	2006

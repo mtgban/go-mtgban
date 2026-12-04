@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"fmt"
 	"maps"
 	"slices"
 	"testing"
@@ -36,7 +37,8 @@ type lorcanaCase struct {
 }
 
 // checkLorcana matches each case's row and fails each whose verdict is not
-// the one given.
+// the one given. An ambiguous case with a product wants it as the one
+// candidate.
 func checkLorcana(t *testing.T, l *Lorcana, cases []lorcanaCase) {
 	t.Helper()
 	for _, tt := range cases {
@@ -47,7 +49,11 @@ func checkLorcana(t *testing.T, l *Lorcana, cases []lorcanaCase) {
 			stated.Grader, stated.Grade = "PSA", 10
 		}
 		got := l.Match(stated)
-		if got.Status != tt.status || got.ProductID != tt.product || got.Printing != tt.printing || got.Reason != tt.reason {
+		product := got.ProductID
+		if tt.status == Ambiguous && tt.product != 0 && len(got.Candidates) == 1 {
+			product = got.Candidates[0]
+		}
+		if got.Status != tt.status || product != tt.product || got.Printing != tt.printing || got.Reason != tt.reason {
 			t.Errorf("%q (stated %q %d):\n got %s %d %q %q (candidates %v)\nwant %s %d %q %q", tt.title, tt.number,
 				tt.year, got.Status, got.ProductID, got.Printing, got.Reason, got.Candidates, tt.status, tt.product,
 				tt.printing, tt.reason)
@@ -88,8 +94,9 @@ func TestLorcanaReadsANameInEitherOrder(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2023 Disney Lorcana the First Chapter Carefree Surfer Enchanted Stitch #206", "206", 0, Matched, 510152, "Holofoil", ""},
 		{"2023 Disney Lorcana The First Chapter Enchanted Stitch Carefree Surfer #206 PSA 10", "", 0, Matched, 510152, "Holofoil", ""},
-		{"2023 Disney Lorcana the First Chapter Mickey Mouse - Steamboat Pilot #89 CGC 10", "", 0, Matched, 492709, "Normal", ""},
-		{"2023 Disney Lorcana the First Chapter Rapunzel #18 PSA 10", "", 0, Matched, 506836, "Normal", ""},
+		{"2023 Disney Lorcana the First Chapter Mickey Mouse - Steamboat Pilot #89 CGC 10", "", 0, Ambiguous, 492709,
+			"", ReasonPrinting},
+		{"2023 Disney Lorcana the First Chapter Rapunzel #18 PSA 10", "", 0, Ambiguous, 506836, "", ReasonPrinting},
 		{"2025 Disney Lorcana Promo Set Championship Top 8 Jafar High Sultan #33 CGC 9 MINT", "33", 0, Matched, 634261, "Holofoil", ""},
 		// "Sultan" alone is not the version's opening words.
 		{"2025 Disney Lorcana Promo Set Championship Top 8 Jafar Sultan #33 CGC 9 MINT", "33", 0, Ambiguous, 0, "", ReasonUnexplained},
@@ -104,16 +111,16 @@ func TestLorcanaReadsANameInEitherOrder(t *testing.T) {
 	})
 }
 
-// A CGC or PSA label states the foil of a foil copy, so an expansion's card
-// sold plain and in foil, under a title of those graders naming no finish,
-// is its plain printing; under another grader's it is either. "Foil" names
-// the card's one foil printing, and a finish the card is not sold in
-// refuses. The chase finish words ("Rainbow", "Holo", "Glimmer") are a
+// An expansion's card sold plain and in foil, under a title naming no
+// finish, is either, whatever the grader. "Foil" names the card's one foil
+// printing, and a finish the card is not sold in refuses. The chase finish words ("Rainbow", "Holo", "Glimmer") are a
 // chase print's or a promotion's only.
 func TestLorcanaReadsTheFinishOfAnExpansionsCard(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
-		{"2023 Disney Lorcana The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Matched, 507512, "Normal", ""},
-		{"2023 Disney Lorcana The First Chapter Cruella De Vil Miserable As Usual #72 CGC 9.5 MINT+", "72", 0, Matched, 492703, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
+		{"2023 Disney Lorcana The First Chapter Cruella De Vil Miserable As Usual #72 CGC 9.5 MINT+", "72", 0,
+			Ambiguous, 492703, "", ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Cruella De Vil Miserable As Usual #72 BGS 9.5", "72", 0, Ambiguous, 0, "", ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Cruella De Vil Miserable As Usual #72 SGC 10", "72", 0, Ambiguous, 0, "", ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Cold Foil Cruella De Vil Miserable As Usual #72 BGS 9.5", "72", 0, Matched, 492703, "Cold Foil", ""},
@@ -125,7 +132,8 @@ func TestLorcanaReadsTheFinishOfAnExpansionsCard(t *testing.T) {
 		// Simba is sold plain, in cold foil and in a rainbow holofoil:
 		// "Foil" names two of them.
 		{"2025 Disney Lorcana Whispers In The Well Foil Simba King in the Making #20 PSA 10", "", 0, Ambiguous, 0, "", ReasonPrinting},
-		{"2025 Disney Lorcana Whispers In The Well Simba King in the Making #20 PSA 10", "", 0, Matched, 657894, "Normal", ""},
+		{"2025 Disney Lorcana Whispers In The Well Simba King in the Making #20 PSA 10", "", 0, Ambiguous, 657894, "",
+			ReasonPrinting},
 		{"2025 Disney Lorcana Whispers In The Well Holofoil Simba King in the Making #20 PSA 10", "", 0, Matched, 657894, "Holofoil", ""},
 		{"2025 Disney Lorcana Whispers In The Well Rainbow Foil Simba King in the Making #20 PSA 10", "", 0, Ambiguous, 0, "", ReasonUnexplained},
 		{"2025 Disney Lorcana Fabled Glimmer Foil Ariel Singing Mermaid #15 CGC 10", "", 0, Ambiguous, 0, "", ReasonUnexplained},
@@ -154,13 +162,56 @@ func TestLorcanaLeavesAPromotionsPrintingToItsWords(t *testing.T) {
 	})
 }
 
+// A title that names no finish leaves a card sold plain and foil undecided,
+// whatever the grader; a finish word, or a card sold one way, decides.
+func TestLorcanaLeavesASilentTitleAmbiguous(t *testing.T) {
+	maleficent := "2023 Disney Lorcana The First Chapter %sMaleficent Monstrous Dragon #113 %s"
+	checkLorcana(t, lorcana(t), []lorcanaCase{
+		{fmt.Sprintf(maleficent, "", "PSA 10 GEM MINT"), "", 0, Ambiguous, 492706, "", ReasonPrinting},
+		{fmt.Sprintf(maleficent, "", "CGC 9.5"), "", 0, Ambiguous, 492706, "", ReasonPrinting},
+		{fmt.Sprintf(maleficent, "", "BGS 10"), "", 0, Ambiguous, 492706, "", ReasonPrinting},
+		{fmt.Sprintf(maleficent, "Cold Foil ", "PSA 10"), "", 0, Matched, 492706, "Cold Foil", ""},
+		{fmt.Sprintf(maleficent, "Foil ", "PSA 10"), "", 0, Matched, 492706, "Cold Foil", ""},
+		{fmt.Sprintf(maleficent, "Non Foil ", "PSA 10"), "", 0, Matched, 492706, "Normal", ""},
+		// Enchanted cards are sold as a Holofoil only.
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #207 PSA 10", "", 0, Matched, 510153, "Holofoil",
+			""},
+	})
+}
+
+// A serial-numbered copy is never matched: named by a word or by its serial,
+// it is left ambiguous for its variant.
+func TestLorcanaDoesNotMatchASerialNumberedCopy(t *testing.T) {
+	checkLorcana(t, lorcana(t), []lorcanaCase{
+		{"2024 Disney Lorcana Promo Serialized Mickey Mouse Brave Little Tailor #5 PSA 10", "", 0, Ambiguous, 554628,
+			"", ReasonVariant},
+		{"2024 Disney Lorcana Promo Mickey Mouse Brave Little Tailor #5 /99 PSA 10", "", 0, Ambiguous, 554628, "",
+			ReasonVariant},
+		// Every copy of the D23 run carries "/900": a print run, no serial.
+		{"2022 Disney Lorcana D23 Expo Mickey Mouse #1 /900 PSA 10", "", 0, Matched, 454233, "Normal", ""},
+	})
+}
+
+// A stated number that disagrees with the title's is a number_mismatch,
+// unless both numbers end the same other way: a word neither card explains.
+func TestLorcanaAnswersANumberMismatchThroughDisagreement(t *testing.T) {
+	checkLorcana(t, lorcana(t), []lorcanaCase{
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10", "207", 0, Ambiguous, 0, "",
+			ReasonNumberMismatch},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter Bogus #42 PSA 10", "207", 0, Ambiguous, 0, "",
+			ReasonUnexplained},
+	})
+}
+
 // TCGplayer sells some cards' foil as a product of its own (the twin): one
-// card in two finishes. A foil word names the foil's product, "Non Foil" or
-// a CGC or PSA title's silence the plain one.
+// card in two finishes. A foil word names the foil's product, "Non Foil" the
+// plain one, and silence neither, whatever the grader.
 func TestLorcanaReadsATwinsFinish(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2025 Disney Lorcana Reign of Jafar Foil Louie One Cool Duck #1 PSA 10", "", 0, Matched, 633427, "Cold Foil", ""},
-		{"2025 Disney Lorcana Reign of Jafar Louie One Cool Duck #1 PSA 10", "", 0, Matched, 631349, "Normal", ""},
+		{"2025 Disney Lorcana Reign of Jafar Non Foil Louie One Cool Duck #1 PSA 10", "", 0, Matched, 631349, "Normal",
+			""},
+		{"2025 Disney Lorcana Reign of Jafar Louie One Cool Duck #1 PSA 10", "", 0, Ambiguous, 0, "", ReasonPrinting},
 		{"2025 Disney Lorcana Reign of Jafar Louie One Cool Duck #1 BGS 10", "", 0, Ambiguous, 0, "", ReasonPrinting},
 		{"2026 Disney Lorcana Wilds Unknown Cold Foil Snow White Merry As The Morning #37 CGC 9.5", "37", 0, Matched, 692015, "Cold Foil", ""},
 		{"2026 Disney Lorcana Wilds Unknown Non Foil Fauna Good-Natured Fairy #140 BGS 8", "", 0, Matched, 692060, "Normal", ""},
@@ -173,8 +224,10 @@ func TestLorcanaReadsTheRarityAsTheProducts(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2023 Disney Lorcana The First Chapter Enchanted Elsa Spirit Of Winter #42 PSA 10", "", 0, Ambiguous, 0, "", ReasonUnexplained},
 		{"2023 Disney Lorcana The First Chapter Legendary Elsa Spirit Of Winter #207 PSA 10", "", 0, Ambiguous, 0, "", ReasonUnexplained},
-		{"2023 Disney Lorcana The First Chapter Legendary Elsa Spirit Of Winter #42 PSA 10", "", 0, Matched, 507512, "Normal", ""},
-		{"2023 Disney Lorcana The First Chapter SR Mickey Mouse Wayward Sorcerer #51 CGC 9 MINT", "51", 0, Matched, 492369, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Legendary Elsa Spirit Of Winter #42 PSA 10", "", 0, Ambiguous, 507512,
+			"", ReasonPrinting},
+		{"2023 Disney Lorcana The First Chapter SR Mickey Mouse Wayward Sorcerer #51 CGC 9 MINT", "51", 0, Ambiguous,
+			492369, "", ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Epic Mickey Mouse Wayward Sorcerer #51 CGC 9 MINT", "51", 0, Ambiguous, 0, "", ReasonUnexplained},
 	})
 }
@@ -198,11 +251,15 @@ func TestLorcanaRefusesAVariantNoProductCarries(t *testing.T) {
 func TestLorcanaNeverTakesATaggedCopyTheTitleDoesNotName(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2024 Disney Lorcana Promo Mickey Mouse Brave Little Tailor #5 PSA 10", "", 0, Ambiguous, 0, "", ReasonVariant},
-		{"2024 Disney Lorcana Promo Serialized Mickey Mouse Brave Little Tailor #5 PSA 10", "", 0, Matched, 554628, "Holofoil", ""},
-		{"2023 Disney Lorcana The First Chapter Hades King of Olympus #5 PSA 10", "", 0, Matched, 485364, "Normal", ""},
+		{"2024 Disney Lorcana Promo Serialized Mickey Mouse Brave Little Tailor #5 PSA 10", "", 0, Ambiguous, 554628,
+			"", ReasonVariant},
+		{"2023 Disney Lorcana The First Chapter Hades King of Olympus #5 PSA 10", "", 0, Ambiguous, 485364, "",
+			ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Oversized Hades King of Olympus #5 PSA 10", "", 0, Matched, 516775, "Cold Foil", ""},
-		{"2023 Disney Lorcana Rise of the Floodborn Elsa Gloves Off #39 PSA 10", "", 0, Matched, 516333, "Normal", ""},
-		{"2023 Disney Lorcana Rise of the Floodborn Errata Elsa Gloves Off #39 PSA 10", "", 0, Matched, 618771, "Normal", ""},
+		{"2023 Disney Lorcana Rise of the Floodborn Elsa Gloves Off #39 PSA 10", "", 0, Ambiguous, 516333, "",
+			ReasonPrinting},
+		{"2023 Disney Lorcana Rise of the Floodborn Errata Elsa Gloves Off #39 PSA 10", "", 0, Ambiguous, 618771, "",
+			ReasonPrinting},
 		// Every Disney100 card is an alternate art: the set's name says so.
 		{"2023 Disney Lorcana Disney100 Promo Foil Elsa Gloves Off #19 CGC 10 PRISTINE", "19", 0, Matched, 516452, "Holofoil", ""},
 		// 33/P3 is the participation copy, never a top 8's.
@@ -251,14 +308,17 @@ func TestLorcanaSilenceCannotChooseBetweenCopies(t *testing.T) {
 // one copy's own tag and none of another's names that copy; "Challenge"
 // inside a longer label is that label's word, and "Challenge" alone, which
 // both prizes are, names neither. A serial-numbered prize still needs its
-// serial named.
+// serial named, and is then left ambiguous for its serial.
 func TestLorcanaNamesTheCopyWhoseOwnTagTheTitleNames(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
-		{"2025 Disney Lorcana Promo Serialized Challenge Top 8 Hades Dark Usurper #28 PSA 10", "", 0, Matched, 729853, "Holofoil", ""},
-		{"2025 Disney Lorcana Promo Serialized Challenge Winner Hades Dark Usurper #28 PSA 10", "", 0, Matched, 729854, "Holofoil", ""},
+		{"2025 Disney Lorcana Promo Serialized Challenge Top 8 Hades Dark Usurper #28 PSA 10", "", 0, Ambiguous, 729853,
+			"", ReasonVariant},
+		{"2025 Disney Lorcana Promo Serialized Challenge Winner Hades Dark Usurper #28 PSA 10", "", 0, Ambiguous,
+			729854, "", ReasonVariant},
 		{"2025 Disney Lorcana Promo Serialized Challenge Hades Dark Usurper #28 PSA 10", "", 0, Ambiguous, 0, "", ReasonVariant},
 		{"2025 Disney Lorcana Promo Challenge Top 8 Hades Dark Usurper #28 PSA 10", "", 0, Ambiguous, 0, "", ReasonVariant},
-		{"2025 Disney Lorcana Promo Challenge World Championship Top 8 Hades Dark Usurper #29 /8 PSA 10", "", 0, Matched, 729855, "Holofoil", ""},
+		{"2025 Disney Lorcana Promo Challenge World Championship Top 8 Hades Dark Usurper #29 /8 PSA 10", "", 0,
+			Ambiguous, 729855, "", ReasonVariant},
 	})
 }
 
@@ -302,7 +362,8 @@ func TestLorcanaReadsANumberWithoutItsRun(t *testing.T) {
 		{"2026 Disney Lorcana Promo Championship Participation Tinker Bell Snowflake Collector #33 CGC 10", "33", 0, Matched, 673334, "Normal", ""},
 		{"2025 Disney Lorcana TCG Promos Mickey Mouse #13P3", "13P3", 0, Matched, 650208, "Holofoil", ""},
 		{"2025 Disney Lorcana Store Championship Rainbow Foil Maleficent Monstrous Dragon #5/P3 CGC 10", "5", 0, Matched, 650187, "Holofoil", ""},
-		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42/204 PSA 10", "", 0, Matched, 507512, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42/204 PSA 10", "", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #12/204 PSA 10", "", 0, Unmatched, 0, "", ReasonNoCard},
 	})
 }
@@ -313,11 +374,13 @@ func TestLorcanaReadsANumberWithoutItsRun(t *testing.T) {
 func TestLorcanaComparesTheStatedNumber(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #207 PSA 10", "42", 0, Ambiguous, 0, "", ReasonNumberMismatch},
-		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10", "042", 0, Matched, 507512, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10", "042", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
 		{"2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B/P2 CGC 10 GEM MINT", "24B", 0, Matched, 620276, "Holofoil", ""},
 		{"2025 Disney Lorcana Tournament Promo Top 8 Hiro Hamada Armor Designer #24B/P2 CGC 10 GEM MINT", "24A", 0, Ambiguous, 0, "", ReasonNumberMismatch},
 		{"2024 Disney Lorcana Ursula's Return Cold Foil Tick-Tock Ever-Present Pursuer CGC 10 PRISTINE", "56", 0, Matched, 547782, "Cold Foil", ""},
-		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #999 PSA 10", "42", 0, Matched, 507512, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #999 PSA 10", "42", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
 	})
 }
 
@@ -345,7 +408,8 @@ func TestLorcanaReadsTheWordsAfterTheGrade(t *testing.T) {
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10 Enchanted", "", 0, Ambiguous, 0, "", ReasonUnexplained},
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10 Foil", "", 0, Matched, 507512, "Cold Foil", ""},
 		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10 Error", "", 0, Rejected, 0, "", ReasonVariant},
-		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10 - Pop 3", "", 0, Matched, 507512, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Elsa Spirit of Winter #42 PSA 10 - Pop 3", "", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
 	})
 }
 
@@ -358,14 +422,14 @@ func TestLorcanaStoresOnlyWhatTheSiteResolves(t *testing.T) {
 		t.Fatal("Tiana - Celebrating Princess is not indexed")
 	}
 	chosen := *l.byDigits["196"][at]
-	if got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true}, "CGC"); got.Status != Matched {
+	if got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true}); got.Status != Matched {
 		t.Fatalf("the plain product did not match: %s %s", got.Status, got.Reason)
 	}
 	card := *chosen.card
 	card.FoilUUIDs = maps.Clone(card.FoilUUIDs)
 	card.FoilUUIDs["coldfoil"] = "another printing"
 	chosen.card = &card
-	got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true}, "CGC")
+	got := l.printed(Verdict{}, &chosen, lorcanaLeft{printing: "Cold Foil", settled: true})
 	if got.Status != Ambiguous || got.Reason != ReasonPrinting {
 		t.Errorf("got %s %s %d, want ambiguous printing", got.Status, got.Reason, got.ProductID)
 	}
@@ -420,9 +484,12 @@ func TestLorcanaRefusesWhatIsNotOneCard(t *testing.T) {
 // A reject or oddity word inside the card's own name does not refuse it.
 func TestLorcanaKeepsARejectWordInsideACardsName(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
-		{"2026 Disney Lorcana Attack of the Vine Rapunzel & Flynn Rider Unlikely Pair #100 PSA 10", "", 0, Matched, 702656, "Normal", ""},
-		{"2026 Disney Lorcana Attack of the Vine Unlikely Pair Rapunzel & Flynn Rider #100 PSA 10", "", 0, Matched, 702656, "Normal", ""},
-		{"2024 Disney Lorcana Ursula's Return Signed Contract #99 PSA 10", "", 0, Matched, 547679, "Normal", ""},
+		{"2026 Disney Lorcana Attack of the Vine Rapunzel & Flynn Rider Unlikely Pair #100 PSA 10", "", 0, Ambiguous,
+			702656, "", ReasonPrinting},
+		{"2026 Disney Lorcana Attack of the Vine Unlikely Pair Rapunzel & Flynn Rider #100 PSA 10", "", 0, Ambiguous,
+			702656, "", ReasonPrinting},
+		{"2024 Disney Lorcana Ursula's Return Signed Contract #99 PSA 10", "", 0, Ambiguous, 547679, "",
+			ReasonPrinting},
 		{"2024 Disney Lorcana Ursula's Return Signed Ariel Determined Mermaid #174 PSA 10", "", 0, Rejected, 0, "", ReasonVariant},
 	})
 }
@@ -441,8 +508,9 @@ func TestLorcanaNeedsTheSetNamed(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2026 Disney Lorcana Enchanted Touch the Sky #240", "240", 0, Rejected, 0, "", ReasonNoSetOverlap},
 		{"2025 Disney Lorcana Rise Of The Floodborn Enchanted Cinderella Dream Come True #236 PSA 10 GEM", "236", 0, Rejected, 0, "", ReasonNoSetOverlap},
-		{"2024 Disney Lorcana Ursula's Return Sisu Daring Visitor #123 PSA 10", "", 0, Matched, 550600, "Normal", ""},
-		{"2025 Disney Lorcana Fabled Sisu Daring Visitor #119 PSA 10", "", 0, Matched, 650055, "Normal", ""},
+		{"2024 Disney Lorcana Ursula's Return Sisu Daring Visitor #123 PSA 10", "", 0, Ambiguous, 550600, "",
+			ReasonPrinting},
+		{"2025 Disney Lorcana Fabled Sisu Daring Visitor #119 PSA 10", "", 0, Ambiguous, 650055, "", ReasonPrinting},
 		{"2025 Disney Lorcana Fabled Sisu Daring Visitor #123 PSA 10", "", 0, Rejected, 0, "", ReasonNoSetOverlap},
 		{"2023 Disney Lorcana Floodborn Enchanted Sisu Divine Water Dragon #214 CGC 10 PRISTINE", "214", 0, Matched, 528112, "Holofoil", ""},
 	})
@@ -472,7 +540,7 @@ func TestLorcanaNamesAPromotionByItsLabels(t *testing.T) {
 func TestLorcanaTakesTheProductTheWordsExplain(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
 		{"2025 Disney Lorcana Promo Fabled Stitch Rock Star #3 PSA 10", "", 0, Matched, 668575, "Holofoil", ""},
-		{"2025 Disney Lorcana Fabled Stitch Rock Star #3 PSA 10", "", 0, Matched, 649952, "Normal", ""},
+		{"2025 Disney Lorcana Fabled Stitch Rock Star #3 PSA 10", "", 0, Ambiguous, 649952, "", ReasonPrinting},
 	})
 }
 
@@ -536,7 +604,8 @@ func TestLorcanaTakesOnlyTheOneProductTheWordsExplain(t *testing.T) {
 // A language word of the product's own language explains itself.
 func TestLorcanaReadsTheProductsOwnLanguageWord(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
-		{"2023 Disney Lorcana English The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Matched, 507512, "Normal", ""},
+		{"2023 Disney Lorcana English The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Ambiguous, 507512, "",
+			ReasonPrinting},
 	})
 }
 
@@ -556,9 +625,10 @@ func TestLorcanaReadsALanguageByItsLabelAndPrefix(t *testing.T) {
 		{"2023 Disney Lorcana It 1-The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Rejected, 0, "", ReasonLanguage},
 		{"2023 Disney Lorcana Zh 1-The First Chapter Elsa Spirit Of Winter #42 PSA 10", "", 0, Rejected, 0, "", ReasonLanguage},
 		{"2023 Disney Lorcana Fr P3-Promo League Mickey Mouse Leader Of The Band #34 PSA 10", "", 0, Rejected, 0, "", ReasonLanguage},
-		{"2023 Disney Lorcana En 1-the First Chapter Ariel #2 PSA 9 MINT", "2", 0, Matched, 504451, "Normal", ""},
+		{"2023 Disney Lorcana En 1-the First Chapter Ariel #2 PSA 9 MINT", "2", 0, Ambiguous, 504451, "",
+			ReasonPrinting},
 		{"2022 Disney Lorcana Promo D23 Expo Cruella De Vil Miserable As Usual #4 PSA 10", "", 0, Matched, 454229, "Holofoil", ""},
-		{"2023 Disney Lorcana The First Chapter Let It Go #163 PSA 10", "", 0, Matched, 492997, "Normal", ""},
+		{"2023 Disney Lorcana The First Chapter Let It Go #163 PSA 10", "", 0, Ambiguous, 492997, "", ReasonPrinting},
 		{"2026 Disney Lorcana Japanese Ja P3-Promo Toy Friends Stamp Rally Buzz Lightyear #63 PSA 10", "63", 0, Matched, 714954, "Holofoil", ""},
 	})
 }
@@ -649,8 +719,8 @@ func TestLorcanaReadsTheOddNumbers(t *testing.T) {
 // A version's opening words count only with two words of weight in them.
 func TestLorcanaReadsNamesThatAreSetsAndOpenings(t *testing.T) {
 	checkLorcana(t, lorcana(t), []lorcanaCase{
-		{"2026 Disney Lorcana Winterspell #199 CGC 10", "", 0, Matched, 673357, "Normal", ""},
-		{"2026 Disney Lorcana Attack Of The Vine! #202 CGC 10", "", 0, Matched, 704694, "Normal", ""},
+		{"2026 Disney Lorcana Winterspell #199 CGC 10", "", 0, Ambiguous, 673357, "", ReasonPrinting},
+		{"2026 Disney Lorcana Attack Of The Vine! #202 CGC 10", "", 0, Ambiguous, 704694, "", ReasonPrinting},
 		{"2024 Disney Lorcana Azurite Sea Hades Lord Of #36 CGC 10", "", 0, Ambiguous, 0, "", ReasonUnexplained},
 	})
 }

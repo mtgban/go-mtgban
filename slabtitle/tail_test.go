@@ -107,10 +107,10 @@ func TestPokemonRefusesACountAndAnAlteredCardAfterTheGrade(t *testing.T) {
 			after.Status, after.ProductID, after.Reason)
 	}
 	for _, title := range []string{
-		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 1, None Higher",
-		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 1 of 1",
-		"2002 Pokemon Legendary Collection Slowpoke #93 BGS 9.5 Gold Label",
-		"2002 Pokemon Legendary Collection Slowpoke #93 PSA 1 PR",
+		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 9 MINT - Pop 1, None Higher",
+		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 9 MINT - Pop 1 of 1",
+		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 BGS 9.5 Gold Label",
+		"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 1 PR",
 	} {
 		if got := p.Match(row(title)); got.Status != Matched || got.ProductID != 89324 {
 			t.Errorf("%q: got %s %s %d, want matched 89324", title, got.Status, got.Reason, got.ProductID)
@@ -127,7 +127,7 @@ func TestPokemonReadsTheWordsAfterTheGrade(t *testing.T) {
 		status  Status
 		product int64
 	}{
-		{"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT - Pop 4", Matched, 89324},
+		{"2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 9 MINT - Pop 4", Matched, 89324},
 		{"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT Prototype", Ambiguous, 0},
 		{"2002 Pokemon Legendary Collection Slowpoke #93 CGC 9.5 GEM MINT - Reverse Holo", Matched, 89324},
 	} {
