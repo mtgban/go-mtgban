@@ -15,24 +15,9 @@ import (
 // other's verdicts standing. A version is the game's family name, a dash and
 // a count: the command removes a game's stale lot verdicts by the family.
 const (
-	// PokemonVersion: pokemon-2 reads the house's stated collector number
-	// and year (Row.Number, Row.Year); pokemon-3 reads the gold stars,
-	// lettered numbers, promo sets, set wordings and lots the houses' titles
-	// carried that pokemon-2 missed; pokemon-4 reads Alt's label-style
-	// titles: a label's opening words, promos named by their box, Classic
-	// Collection reprints, copies the title names and tag team names written
-	// with a slash; pokemon-5 reads the words after the grade (Parsed.Tail)
-	// through the same gates as the words before it; pokemon-6 excuses there
-	// only the grade, the grade words beside it that fit it and the
-	// population, and refuses a parenthesised count and an altered card;
-	// pokemon-7 reads a promo's words through the unexplained-word gate as
-	// a set card's, explaining its box and promo wordings by data but no word
-	// a copy sold apart is told by, and lets no printing alone choose a
-	// variant copy; pokemon-8 takes the title's grade over a house grade
-	// that differs; pokemon-9 reads no population count as the grade and takes
-	// the title's grade over the house's only for a CGC 10 the title calls 9.5,
-	// refusing any other disagreement.
-	PokemonVersion = "pokemon-9"
+	// PokemonVersion: pokemon-10 reads a finish written with a hyphen, with
+	// no space or reversed, and leaves a finish word it does not read unexplained.
+	PokemonVersion = "pokemon-10"
 	// OnePieceVersion: onepiece-1 is the first One Piece matcher; onepiece-2
 	// reads the words after the grade, refuses a choice made by a finish
 	// word alone, by digits two cards of the set share, or of a

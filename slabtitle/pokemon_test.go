@@ -241,6 +241,108 @@ func TestPokemonTellsTwoProductsApartByTheirFinish(t *testing.T) {
 	}
 }
 
+func TestPokemonReadsAFinishWrittenWithAHyphenOrReversed(t *testing.T) {
+	expectMatches(t, pokemon(t), []matchedAs{
+		{"2000 Pokemon Rocket 1st Edition Holo Dark Charizard #4 PSA 9", 84572, "1st Edition Holofoil"},
+		{"2000 Pokemon Rocket 1st-Edition Holo Dark Charizard #4 PSA 9", 84572, "1st Edition Holofoil"},
+		{"2002 Pokemon Legendary Collection Charizard Reverse-Holo #3 PSA 9", 84196, "Reverse Holofoil"},
+		{"2002 Pokemon Legendary Collection Charizard Holo Reverse #3 PSA 9", 84196, "Reverse Holofoil"},
+	})
+}
+
+func TestPokemonDoesNotIgnoreAFinishWordItDoesNotRead(t *testing.T) {
+	// A finish word the printing is not chosen by may name another printing:
+	// the title is not matched to the plain one.
+	p := pokemon(t)
+	for _, title := range []string{
+		"2002 Pokemon Legendary Collection Charizard Reverse #3 PSA 9",
+		"2002 Pokemon Legendary Collection Charizard Foil #3 PSA 9",
+		"2000 Pokemon Rocket Edition Holo Dark Charizard #4 PSA 9",
+		"2000 Pokemon Rocket 1st Edition Unlimited Holo Dark Charizard #4 PSA 9",
+		"1999 Pokemon Jungle Shadowless Holo Snorlax #11 PSA 5 EX",
+	} {
+		got := p.Match(row(title))
+		if got.Status != Ambiguous || got.Reason != ReasonUnexplained {
+			t.Errorf("%q: got %s %s %d %q, want ambiguous %s", title, got.Status, got.Reason, got.ProductID,
+				got.Printing, ReasonUnexplained)
+		}
+	}
+}
+
+func TestPokemonReadsAFinishOnlyFromWordsTheTitleKeepsTogether(t *testing.T) {
+	// Finish words side by side, punctuation between them or not, are one
+	// wording; words the number or the grade stands between are not, and a
+	// word left unread keeps the title from any printing.
+	const (
+		lc, dragonite, lugia, evolutions = int64(84196), int64(106520), int64(86903), int64(124026)
+		reverse, first                   = "Reverse Holofoil", "1st Edition Holofoil"
+	)
+	unread := func(title string, product int64) verdictAs {
+		return verdictAs{title, Ambiguous, ReasonUnexplained, 0, "", []int64{product}}
+	}
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		unread("2002 Pokemon Legendary Collection Charizard Holo #3 Reverse PSA 9", lc),
+		unread("2002 Pokemon Legendary Collection Charizard Rev #3 Holo PSA 9", lc),
+		unread("2002 Pokemon Legendary Collection Charizard #3 Holo PSA 9 Reverse", lc),
+		unread("2016 Pokemon Evolutions Charizard Holo #11 Reverse PSA 9", evolutions),
+		unread("1999 Pokemon Fossil Holo Dragonite 1st #4 Edition PSA 9", dragonite),
+		unread("1999 Pokemon Fossil Holo Dragonite #4 1st PSA 9 Edition", dragonite),
+		{"2002 Pokemon Legendary Collection Charizard Reverse, Holo #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"2002 Pokemon Legendary Collection Charizard (Reverse) Holo #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"2002 Pokemon Legendary Collection Charizard Reverse/Holo #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"2002 Pokemon Legendary Collection Charizard Holo/Reverse #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"2002 Pokemon Legendary Collection Charizard Holo Reverse Foil #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"2002 Pokemon Legendary Collection Charizard Holo Reverse Holo #3 PSA 9", Matched, "", lc, reverse, nil},
+		{"1999 Pokemon Fossil Holo Dragonite 1st/Edition #4 PSA 9", Matched, "", dragonite, first, nil},
+		{"2000 Pokemon Neo Genesis Lugia Holo 1st. Edition #9 PSA 9", Matched, "", lugia, first, nil},
+	})
+}
+
+func TestPokemonLeavesAnUnreadFinishWordUndecided(t *testing.T) {
+	lc, darkCharizard := []int64{84196}, []int64{84572}
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		{"2002 Pokemon Legendary Collection LC Charizard Reverse #3 PSA 9", Ambiguous, ReasonUnexplained, 0, "", lc},
+		{"2002 Pokemon Legendary Collection Charizard Foil #3 PSA 9", Ambiguous, ReasonUnexplained, 0, "", lc},
+		{"2002 Pokemon Legendary Collection Charizard 1st Place #3 PSA 9", Rejected, ReasonVariant, 0, "", nil},
+		{"2002 Pokemon Legendary Collection Charizard Special Edition #3 PSA 9", Ambiguous, ReasonUnexplained, 0, "", lc},
+		{"2000 Pokemon Rocket 1st Edit Holo Dark Charizard #4 PSA 9", Ambiguous, ReasonUnexplained, 0, "", darkCharizard},
+		{"2000 Pokemon Rocket 1st Edition Unlimited Holo Dark Charizard #4 PSA 9", Ambiguous, ReasonUnexplained, 0, "",
+			darkCharizard},
+		{"2023 Pokemon Scarlet & Violet 151 Pikachu Poke Ball Reverse Holo #25 PSA 10", Ambiguous, ReasonUnexplained, 0, "",
+			[]int64{517033}},
+		{"2022 Pokemon Brilliant Stars Charizard V 1st Edition #17 PSA 10", Ambiguous, ReasonPrinting, 0, "",
+			[]int64{257299}},
+	})
+}
+
+func TestPokemonReadsNonHoloAsTheNormalPrinting(t *testing.T) {
+	// POP Series 3 sells Ho-Oh ex #17 as two products, Normal and Holofoil.
+	both := []int64{86129, 97809}
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		{"2006 Pokemon POP Series 3 Ho-Oh ex Non-Holo #17 PSA 9", Matched, "", 86129, "Normal", nil},
+		{"2006 Pokemon POP Series 3 Ho-Oh ex Non Holo #17 PSA 9", Matched, "", 86129, "Normal", nil},
+		{"2006 Pokemon POP Series 3 Ho-Oh ex Holo #17 PSA 9", Matched, "", 97809, "Holofoil", nil},
+		{"2006 Pokemon POP Series 3 Ho-Oh ex #17 PSA 9", Ambiguous, ReasonPrinting, 0, "", both},
+		{"2006 Pokemon POP Series 3 Ho-Oh ex Non-Holo Holo #17 PSA 9", Ambiguous, ReasonSeveralCards, 0, "", both},
+		// Legendary Collection Charizard is sold Holofoil and Reverse Holofoil only.
+		{"2002 Pokemon Legendary Collection Charizard Non-Holo #3 PSA 9", Ambiguous, ReasonPrinting, 0, "", []int64{84196}},
+	})
+}
+
+func TestPokemonReadsBaseSetAndShadowlessWrittenApart(t *testing.T) {
+	p := pokemon(t)
+	expectMatches(t, p, []matchedAs{
+		{"1999 Pokemon Base Set Holo Charizard Shadowless #4 PSA 9", 106999, "Unlimited Holofoil"},
+		{"1999 Pokemon Base Set Holo Charizard 1st Edition Shadowless #4 PSA 9", 106999, "1st Edition Holofoil"},
+		{"1999 Pokemon Base Set Shadowless Holo Charizard #4 PSA 9", 106999, "Unlimited Holofoil"},
+	})
+	// Base Set 2 is another set: its "2" is left over.
+	got := p.Match(row("2000 Pokemon Base Set 2 Holo Charizard Shadowless #4 PSA 9"))
+	if got.Status == Matched {
+		t.Errorf("Base Set 2 Shadowless: got matched %d %q", got.ProductID, got.Printing)
+	}
+}
+
 func TestPokemonDoesNotInventAReverseHolo(t *testing.T) {
 	// Base Set Blastoise has no reverse holo printing.
 	got := pokemon(t).Match(row("1999 Pokemon Base Set Shadowless Reverse Holo Blastoise #2 PSA 5 EX"))
