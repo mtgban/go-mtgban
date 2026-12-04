@@ -1127,7 +1127,7 @@ func TestPokemonRunKeepsEveryGatesVerdict(t *testing.T) {
 }
 
 // languageAmong answers the language of the first phrase in the order given
-// that the title holds, English skipped; languageIn tries the longest first.
+// that the title holds, English skipped; longestKeys orders the longest first.
 func TestLanguageAmongTriesTheOrderGiven(t *testing.T) {
 	languages := map[string]string{"chinese": "Chinese", "japanese": "Japanese", "jp": "Japanese", "english": "English"}
 	for _, test := range []struct {
@@ -1145,9 +1145,9 @@ func TestLanguageAmongTriesTheOrderGiven(t *testing.T) {
 			t.Errorf("languageAmong(%q, %v) = %q, want %q", test.whole, test.order, got, test.want)
 		}
 	}
-	got := languageIn("chinese japanese", languages)
+	got := languageAmong("chinese japanese", longestKeys(languages), languages)
 	if got != "Japanese" {
-		t.Errorf("languageIn = %q, want the longest phrase's Japanese", got)
+		t.Errorf("languageAmong in longestKeys order = %q, want the longest phrase's Japanese", got)
 	}
 }
 
@@ -1155,7 +1155,7 @@ func TestLanguageAmongTriesTheOrderGiven(t *testing.T) {
 // time each is written.
 func TestWithoutWordsOfTakesTheLongestFirst(t *testing.T) {
 	wordsOf := map[string]string{"holo": "Holo", "reverse holo": "Holo", "rare": "Rare"}
-	got := withoutWordsOf("reverse holo rare holo", wordsOf, "Holo")
+	got := withoutWordsOf("reverse holo rare holo", longestKeys(wordsOf), wordsOf, "Holo")
 	if got != "| rare |" {
 		t.Errorf("withoutWordsOf = %q, want %q", got, "| rare |")
 	}

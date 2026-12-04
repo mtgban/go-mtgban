@@ -46,8 +46,10 @@ const (
 )
 
 var (
-	reNotWord  = regexp.MustCompile(`[^a-z0-9]+`)
-	reIsGrader = regexp.MustCompile(`(?i)^(?:PSA/DNA|PSA|CGC|BGS|BVG|BCCG|SGC|TAG|ACE|AGS|HGA|GMA|GRAAD|MNT|ARS)$`)
+	reNotWord = regexp.MustCompile(`[^a-z0-9]+`)
+	// wordSpelling folds what words spells apart from letters and digits.
+	wordSpelling = strings.NewReplacer("é", "e", "&", " and ", "'", "", "’", "")
+	reIsGrader   = regexp.MustCompile(`(?i)^(?:` + graderNames + `)$`)
 	// A qualifier a grader adds to a grade: off-centre, miscut, marked,
 	// stained, print defect, out of focus. The slab is priced below its grade.
 	reQualifier = regexp.MustCompile(`\((?:OC|MC|MK|ST|PD|OF)\)`)
@@ -61,27 +63,6 @@ var (
 		{"GEM", LabelGemMint},
 	}
 )
-
-// populationPatterns are the population wordings with their numbers ("Pop 4",
-// "Pop 1 of 1", "None Higher"), read without regard to case
-// (data/grade_words.json "patterns"). The tail gate takes them out of a
-// title's tail (gradeWords.tailWords) and the parser takes them out before it
-// looks for the score (parseGrade), so a count is read as neither the grade
-// nor a leftover word, and the two cannot drift apart.
-var populationPatterns = func() []*regexp.Regexp {
-	var data struct {
-		Patterns []string `json:"patterns"`
-	}
-	err := readData("data/grade_words.json", &data)
-	if err != nil {
-		panic(err)
-	}
-	out := make([]*regexp.Regexp, 0, len(data.Patterns))
-	for _, pattern := range data.Patterns {
-		out = append(out, regexp.MustCompile("(?i)"+pattern))
-	}
-	return out
-}()
 
 // finishesBySlug finds the catalog's printings by slug.
 var finishesBySlug = func() map[string]matcher.Finish {
@@ -160,7 +141,7 @@ func phrases(list []string) []string {
 // "&" as "and", every other mark a space.
 func words(s string) string {
 	s = strings.ToLower(s)
-	s = strings.NewReplacer("é", "e", "&", " and ", "'", "", "’", "").Replace(s)
+	s = wordSpelling.Replace(s)
 	return strings.TrimSpace(reNotWord.ReplaceAllString(s, " "))
 }
 
@@ -192,9 +173,9 @@ func withoutEach(text string, phrases []string) string {
 }
 
 // withoutWordsOf takes out of a text every occurrence of each phrase a word
-// map gives the value, longest first.
-func withoutWordsOf[V comparable](text string, wordsOf map[string]V, value V) string {
-	for _, phrase := range longestKeys(wordsOf) {
+// map gives the value, in the order given (the map's longestKeys).
+func withoutWordsOf[V comparable](text string, order []string, wordsOf map[string]V, value V) string {
+	for _, phrase := range order {
 		if wordsOf[phrase] == value {
 			text = withoutAll(text, phrase)
 		}
@@ -426,6 +407,10 @@ type gradeWords struct {
 	// notTheCard are slab words for a card that is no longer the printed
 	// card ("Altered"), spelled by words.
 	notTheCard []string
+	// population are the population wordings with their numbers ("Pop 4",
+	// "None Higher"), which tailWords and parseGrade both take out, so a
+	// count is read as neither the grade nor a leftover word.
+	population []*regexp.Regexp
 }
 
 // gradePhrase is a grade word, spelled by words, and the grades it fits.
@@ -437,18 +422,27 @@ type gradePhrase struct {
 // reTailToken reads a tail's words, a grade's decimals kept whole ("9.5").
 var reTailToken = regexp.MustCompile(`[a-z0-9]+(?:\.[0-9]+)?`)
 
+// tailSpelling drops a tail's apostrophes and its accent before its words
+// are read (tailWords).
+var tailSpelling = strings.NewReplacer("'", "", "’", "", "é", "e")
+
 // readGradeWords loads data/grade_words.json.
 func readGradeWords() (gradeWords, error) {
 	var data struct {
 		Beside     map[string][]float64 `json:"beside_grade"`
 		Anywhere   []string             `json:"anywhere"`
 		NotTheCard []string             `json:"not_the_card"`
+		Patterns   []string             `json:"patterns"`
 	}
 	err := readData("data/grade_words.json", &data)
 	if err != nil {
 		return gradeWords{}, err
 	}
 	var out gradeWords
+	out.population, err = compileAll("data/grade_words.json", data.Patterns)
+	if err != nil {
+		return gradeWords{}, err
+	}
 	for _, phrase := range slices.Sorted(maps.Keys(data.Beside)) {
 		out.beside = append(out.beside, gradePhrase{words(phrase), data.Beside[phrase]})
 	}
@@ -468,10 +462,10 @@ func readGradeWords() (gradeWords, error) {
 // another grade ("PSA 10 PR"), a parenthesised count and any other number
 // stay.
 func (g gradeWords) tailWords(tail string, grades ...float64) string {
-	for _, pattern := range populationPatterns {
+	for _, pattern := range g.population {
 		tail = pattern.ReplaceAllString(tail, " ")
 	}
-	tail = strings.NewReplacer("'", "", "’", "", "é", "e").Replace(strings.ToLower(tail))
+	tail = tailSpelling.Replace(strings.ToLower(tail))
 	text := strings.Join(reTailToken.FindAllString(tail, -1), " ")
 	text = withoutEach(text, g.anywhere)
 	fields := strings.Fields(text)

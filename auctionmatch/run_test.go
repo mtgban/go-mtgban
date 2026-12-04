@@ -82,6 +82,15 @@ func (f *fakeStore) prune(ctx context.Context, game, family string) (int64, erro
 	return 4, nil
 }
 
+// after reports whether the key comes after the other in the pending
+// query's order: by source, then by id.
+func (k rowKey) after(other rowKey) bool {
+	if k.source != other.source {
+		return k.source > other.source
+	}
+	return k.id > other.id
+}
+
 func (f *fakeStore) pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int, _ time.Time) ([]slabtitle.Row, time.Time, error) {
 	if f.pendingErr != nil {
 		return nil, time.Time{}, f.pendingErr

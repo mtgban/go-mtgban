@@ -205,6 +205,10 @@ type OnePiece struct {
 	// rarities, languages and printings map a house's word, spelled by
 	// words, to the catalog's rarity, language and TCGplayer printing.
 	rarities, languages, printings map[string]string
+	// languageWords and printingWords are their phrases sorted, and
+	// rarityPhrases and languagePhrases longest first (longestKeys).
+	languageWords, printingWords   []string
+	rarityPhrases, languagePhrases []string
 	// harmless are words that describe any card.
 	harmless []string
 	// deckNumber finds a deck's number in a set's name (DeckWords).
@@ -376,6 +380,8 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		pattern := `(?i)\b` + strings.Join(spelled, `\W+`) + `\b`
 		o.graderWords = append(o.graderWords, regexp.MustCompile(pattern))
 	}
+	o.languageWords, o.printingWords = slices.Sorted(maps.Keys(o.languages)), slices.Sorted(maps.Keys(o.printings))
+	o.rarityPhrases, o.languagePhrases = longestKeys(o.rarities), longestKeys(o.languages)
 	return o, nil
 }
 
@@ -656,7 +662,7 @@ func isSerial(number, run string, afterGrader bool) bool {
 // languageOf answers the language other than English a title names, the
 // phrases tried in order, "" for none.
 func (o *OnePiece) languageOf(whole string) string {
-	return languageAmong(whole, slices.Sorted(maps.Keys(o.languages)), o.languages)
+	return languageAmong(whole, o.languageWords, o.languages)
 }
 
 // readBody spells a title's body the way the gates read it: by words, its
@@ -1247,14 +1253,14 @@ func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, 
 		rest = without(rest, shortYear(candidate.dateYear))
 	}
 	printing := ""
-	for _, phrase := range slices.Sorted(maps.Keys(o.printings)) {
+	for _, phrase := range o.printingWords {
 		if hasPhrase(rest, phrase) {
 			printing = o.printings[phrase]
 			rest = without(rest, phrase)
 		}
 	}
-	rest = withoutWordsOf(rest, o.rarities, candidate.card.Rarity)
-	rest = withoutWordsOf(rest, o.languages, candidate.card.Language)
+	rest = withoutWordsOf(rest, o.rarityPhrases, o.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, o.languagePhrases, o.languages, candidate.card.Language)
 	rest = withoutEach(rest, o.harmless)
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), printing
 }

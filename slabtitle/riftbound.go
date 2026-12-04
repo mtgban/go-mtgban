@@ -232,6 +232,9 @@ type Riftbound struct {
 	// rarities, languages and printings map a house's word, spelled by
 	// words, to the catalog's rarity, language and TCGplayer printing.
 	rarities, languages, printings map[string]string
+	// rarityPhrases, languagePhrases and printingPhrases are their phrases,
+	// longest first (longestKeys).
+	rarityPhrases, languagePhrases, printingPhrases []string
 	// harmless are words that describe any card.
 	harmless []string
 	// namesWithRejects are the card names, spelled by words, that hold a
@@ -240,8 +243,10 @@ type Riftbound struct {
 	// starGlyphs are read as the star; articles are dropped from an
 	// epithet's second spelling.
 	starGlyphs, articles []string
-	// aliases are the number aliases by set code, spelled by riftboundKey.
-	aliases map[string]map[string]string
+	// aliases are the number aliases by set code, spelled by riftboundKey,
+	// and aliasSets their set codes, sorted.
+	aliases   map[string]map[string]string
+	aliasSets []string
 	// numberedWords are the words explained by a set and a number's letters
 	// (NumberedWords), spelled by words.
 	numberedWords []riftboundNumberedWords
@@ -333,6 +338,9 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 	r.markUnique()
 	r.namesWithRejects = r.rejectNames()
 	slices.SortStableFunc(r.seasonPhrases, func(a, b string) int { return len(b) - len(a) })
+	r.rarityPhrases, r.languagePhrases = longestKeys(r.rarities), longestKeys(r.languages)
+	r.printingPhrases = longestKeys(r.printings)
+	r.aliasSets = slices.Sorted(maps.Keys(r.aliases))
 	return r, nil
 }
 
@@ -618,7 +626,7 @@ func (r *Riftbound) screen(row Row) screening {
 	for _, name := range r.namesWithRejects {
 		unnamed = without(unnamed, name)
 	}
-	language := languageIn(whole, r.languages)
+	language := languageAmong(whole, r.languagePhrases, r.languages)
 	return screening{title: title, serial: serial, whole: whole, screened: unnamed, language: language}
 }
 
@@ -909,7 +917,7 @@ func (r *Riftbound) pool(number string) []*riftboundCard {
 	if digitsOnly(strings.TrimSuffix(key, riftboundStar)) {
 		out = append(out, r.byTrailing[key]...)
 	}
-	for _, set := range slices.Sorted(maps.Keys(r.aliases)) {
+	for _, set := range r.aliasSets {
 		if to, found := r.aliases[set][key]; found {
 			for _, aliased := range r.byKey[to] {
 				if aliased.set == set {
@@ -1267,14 +1275,14 @@ func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string
 		rest = withoutAll(rest, variant.phrase)
 	}
 	printing := ""
-	for _, phrase := range longestKeys(r.printings) {
+	for _, phrase := range r.printingPhrases {
 		if hasPhrase(rest, phrase) {
 			printing = r.printings[phrase]
 			rest = without(rest, phrase)
 		}
 	}
-	rest = withoutWordsOf(rest, r.rarities, candidate.card.Rarity)
-	rest = withoutWordsOf(rest, r.languages, candidate.card.Language)
+	rest = withoutWordsOf(rest, r.rarityPhrases, r.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, r.languagePhrases, r.languages, candidate.card.Language)
 	explained := slices.Clone(r.setHarmless[candidate.set])
 	for _, tag := range candidate.tags {
 		explained = append(explained, r.tagWords[tag]...)

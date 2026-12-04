@@ -192,6 +192,8 @@ type magicProduct struct {
 	// than English (no entry in another language shares it).
 	language    string
 	ownLanguage bool
+	// siblings are the products of its set and name, itself among them.
+	siblings []*magicProduct
 }
 
 // productID answers the product its entries are sold under (sold).
@@ -248,12 +250,15 @@ type Magic struct {
 	// rarities, labelRarities and labelColors map a word or a label's letter
 	// to what it fits; typeWords map a description to a card type;
 	// languages and printings map a word to a language and a printing, and
-	// languageWords are the language words, sorted.
-	rarities, labelRarities map[string][]string
-	labelColors             map[string]labelColor
-	typeWords               map[string]string
-	languages, printings    map[string]string
-	languageWords           []string
+	// languageWords are the language words, sorted; the other phrase lists
+	// are their maps' phrases, longest first (longestKeys).
+	rarities, labelRarities          map[string][]string
+	labelColors                      map[string]labelColor
+	typeWords                        map[string]string
+	languages, printings             map[string]string
+	languageWords                    []string
+	rarityPhrases, typePhrases       []string
+	languagePhrases, printingPhrases []string
 	// arts are the grader's art descriptions of a basic land; promoWords
 	// describe a promotional card; harmless describe any card.
 	arts, promoWords, harmless []string
@@ -278,7 +283,12 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		printings:     map[string]string{},
 	}
 	m.cardKey = keyedBy(func(number string) string { return numberOf(collectorNumber(number)) })
-	err := m.readAliases()
+	var aliasFile magicAliases
+	err := readData("data/magic_aliases.json", &aliasFile)
+	if err != nil {
+		return nil, err
+	}
+	m.aliases, err = resolveMagicAliases(aliasFile)
 	if err != nil {
 		return nil, err
 	}
@@ -387,6 +397,9 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	}
 	for code, inSet := range m.bySet {
 		m.setWide[code] = setWideTags(inSet)
+		for _, unit := range inSet {
+			unit.siblings = siblingsOf(unit, inSet)
+		}
 	}
 	m.graderWords = graderPatterns(graderWords)
 	return m, nil
@@ -399,25 +412,22 @@ type magicAliases struct {
 	Aliases      []alias  `json:"aliases"`
 }
 
-// readAliases reads the aliases spelled by words, each EditionTable edition
-// rewritten to the set the table names; an edition it lacks is an error.
-func (m *Magic) readAliases() error {
-	var file magicAliases
-	err := readData("data/magic_aliases.json", &file)
-	if err != nil {
-		return err
-	}
+// resolveMagicAliases answers the file's aliases spelled by words, each
+// EditionTable edition rewritten to the set the table names; an edition it
+// lacks is an error.
+func resolveMagicAliases(file magicAliases) ([]alias, error) {
+	var out []alias
 	for _, edition := range file.EditionTable {
 		set, found := magicrules.EditionTable[edition]
 		if !found {
-			return fmt.Errorf("data/magic_aliases.json: matcher/magic's EditionTable holds no %q", edition)
+			return nil, fmt.Errorf("data/magic_aliases.json: matcher/magic's EditionTable holds no %q", edition)
 		}
-		m.aliases = append(m.aliases, alias{From: words(edition), To: words(set)})
+		out = append(out, alias{From: words(edition), To: words(set)})
 	}
 	for _, rewrite := range file.Aliases {
-		m.aliases = append(m.aliases, alias{From: words(rewrite.From), To: words(rewrite.To)})
+		out = append(out, alias{From: words(rewrite.From), To: words(rewrite.To)})
 	}
-	return nil
+	return out, nil
 }
 
 // checkTags answers an error for a tag data/magic_words.json names that is
@@ -472,6 +482,8 @@ func (m *Magic) loadWords(vocabulary *magicWords) {
 	for phrase, printing := range vocabulary.Printings {
 		m.printings[words(phrase)] = printing
 	}
+	m.rarityPhrases, m.typePhrases = longestKeys(m.rarities), longestKeys(m.typeWords)
+	m.languagePhrases, m.printingPhrases = longestKeys(m.languages), longestKeys(m.printings)
 	m.arts = phrases(vocabulary.ArtDescriptions)
 	m.promoWords = phrases(vocabulary.PromoWords)
 	m.harmless = phrases(vocabulary.HarmlessWords)
@@ -1108,7 +1120,7 @@ func (m *Magic) phrased(unit *magicProduct, rest, language string) (reading, boo
 	if read.covered[m.variantTag] && !m.setWide[unit.set][m.variantTag] {
 		read.names = true
 	}
-	for _, phrase := range longestKeys(m.printings) {
+	for _, phrase := range m.printingPhrases {
 		if hasPhrase(rest, phrase) {
 			said = append(said, m.printings[phrase])
 			rest = withoutAll(rest, phrase)
@@ -1144,7 +1156,7 @@ func (m *Magic) tagsNamed(unit *magicProduct, read reading, pinned, byNumber boo
 		case slices.Contains(m.neverImplied, tag):
 			return false
 		case !byNumber && tag != m.variantTag, m.setWide[unit.set][tag], pinned, m.uniquelyNamed(unit, read),
-			len(m.siblings(unit)) == 1:
+			len(unit.siblings) == 1:
 		default:
 			return false
 		}
@@ -1204,7 +1216,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 		rest = withoutAll(rest, treatment.phrase)
 	}
 	rest = unlabelled(rest, unit.tags)
-	rest = withoutEach(rest, longestKeys(m.printings))
+	rest = withoutEach(rest, m.printingPhrases)
 	if !numbered {
 		for _, bare := range bareNumbers(rest) {
 			if unit.hasNumber(bare) {
@@ -1212,12 +1224,12 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 			}
 		}
 	}
-	for _, phrase := range longestKeys(m.rarities) {
+	for _, phrase := range m.rarityPhrases {
 		if unit.all(func(card *matcher.Card) bool { return slices.Contains(m.rarities[phrase], card.Rarity) }) {
 			rest = withoutAll(rest, phrase)
 		}
 	}
-	for _, phrase := range longestKeys(m.typeWords) {
+	for _, phrase := range m.typePhrases {
 		if unit.all(func(card *matcher.Card) bool { return slices.Contains(card.Types, m.typeWords[phrase]) }) {
 			rest = withoutAll(rest, phrase)
 		}
@@ -1225,7 +1237,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 	if unit.all(func(card *matcher.Card) bool { return slices.Contains(card.Supertypes, m.basic) }) {
 		rest = withoutEach(rest, m.arts)
 	}
-	rest = withoutWordsOf(rest, m.languages, unit.language)
+	rest = withoutWordsOf(rest, m.languagePhrases, m.languages, unit.language)
 	if unit.promoSet || unit.all(func(card *matcher.Card) bool { return card.IsPromo }) {
 		rest = withoutEach(rest, m.promoWords)
 	}
@@ -1327,9 +1339,12 @@ func (m *Magic) starredNumber(text string) string {
 	return found[1] + found[2]
 }
 
-// siblings answers the products of a product's set and name.
-func (m *Magic) siblings(unit *magicProduct) []*magicProduct {
-	return slices.DeleteFunc(slices.Clone(m.bySet[unit.set]), func(other *magicProduct) bool {
+// siblingsOf answers the products of a product's set (inSet) and name.
+func siblingsOf(unit *magicProduct, inSet []*magicProduct) []*magicProduct {
+	if len(unit.names) == 0 {
+		return nil
+	}
+	return slices.DeleteFunc(slices.Clone(inSet), func(other *magicProduct) bool {
 		return len(other.names) == 0 || other.names[0] != unit.names[0]
 	})
 }
@@ -1338,9 +1353,8 @@ func (m *Magic) siblings(unit *magicProduct) []*magicProduct {
 // other printing of its name in the set carries, in any language: the title
 // then names that product, and its other tags come with it.
 func (m *Magic) uniquelyNamed(unit *magicProduct, read reading) bool {
-	siblings := m.siblings(unit)
 	return slices.ContainsFunc(unit.tags, func(tag string) bool {
-		return read.covered[tag] && !slices.ContainsFunc(siblings, func(other *magicProduct) bool {
+		return read.covered[tag] && !slices.ContainsFunc(unit.siblings, func(other *magicProduct) bool {
 			return other != unit && slices.Contains(other.tags, tag)
 		})
 	})
@@ -1357,7 +1371,7 @@ func (m *Magic) uniquelyNamed(unit *magicProduct, read reading) bool {
 // every set type, Secret Lair included.
 func (m *Magic) silentChoice(kept []*magicProduct, printing string) []*magicProduct {
 	return slices.DeleteFunc(slices.Clone(kept), func(unit *magicProduct) bool {
-		return slices.ContainsFunc(m.siblings(unit), func(other *magicProduct) bool {
+		return slices.ContainsFunc(unit.siblings, func(other *magicProduct) bool {
 			return other != unit && len(other.printingsFor(printing)) > 0 &&
 				!slices.ContainsFunc(other.tags, func(tag string) bool { return slices.Contains(m.neverImplied, tag) })
 		})

@@ -127,9 +127,9 @@ type Verdict struct {
 	// Method names the rule that decided; Reason says why a row was not
 	// matched, or what was odd about one that was.
 	Method, Reason string
-	// Score is how well the set fit. It is 1 for every verdict that reached
-	// a set, since a set is only accepted when the title spells it in full;
-	// the column exists for matchers that will score partial fits.
+	// Score is how well the set fit: constant today, 1 for every verdict
+	// that reached a set (spelt in full) and 0 otherwise, and stored, as
+	// auctionmatch writes it to the newspaper's verdict column.
 	Score float64
 	// Candidates are the products left when Status is Ambiguous.
 	Candidates []int64

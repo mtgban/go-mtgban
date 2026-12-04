@@ -5,6 +5,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 )
 
 // Parsed is what a title says, before any catalog lookup.
@@ -20,13 +21,6 @@ type Parsed struct {
 	Score float64
 	// Label is the words beside the score, upper-cased: "GEM MINT", "AUTH".
 	Label string
-	// Language is the language the title names, "" when it names none: the
-	// houses write nothing for English.
-	Language string
-	// Finishes are the finish words found in the body and the tail as
-	// written, lower-cased, in parseFinishes' order. The Pokemon matcher reads
-	// its own from the body it spells (Pokemon.readBody).
-	Finishes []string
 	// Body is the title between the year and the grader: set, finish, name
 	// and number.
 	Body string
@@ -54,10 +48,8 @@ var (
 	// A title opens with the print year, or a span of two ("1999-2000").
 	reYear = regexp.MustCompile(`^((?:19|20)[0-9]{2})(?:-(?:19|20)?[0-9]{2})?\b`)
 	reGame = regexp.MustCompile(`(?i)^pok[eé]mon\b`)
-	// The graders the houses' titles name. It is wider than the graders a
-	// slab may carry (mtgban.Graders): a title must be split at its grader
-	// whoever that is.
-	reGrader   = regexp.MustCompile(`(?i)(?:^|\s)(PSA/DNA|PSA|CGC|BGS|BVG|BCCG|SGC|TAG|ACE|AGS|HGA|GMA|GRAAD|MNT|ARS)(?:\s|$)`)
+	// A grader the title names, set apart by spaces (graderNames).
+	reGrader   = regexp.MustCompile(`(?i)(?:^|\s)(` + graderNames + `)(?:\s|$)`)
 	reNumber   = regexp.MustCompile(`#([0-9A-Za-z][0-9A-Za-z/_.-]*)`)
 	reScore    = regexp.MustCompile(`^(?:10|[1-9](?:\.5)?)$`)
 	reLanguage = regexp.MustCompile(`(?i)\b(japanese|korean|chinese|german|french|italian|spanish|portuguese|dutch|polish|russian|thai|indonesian)\b`)
@@ -75,11 +67,33 @@ var (
 	reHolo         = regexp.MustCompile(`(?i)\bholo(?:[\s-]*foil)?\b`)
 )
 
-// Parse reads a title into its pieces. It never fails: a piece the title
-// does not carry is left at its zero value.
-func Parse(title string) Parsed {
+// graderNames are the graders the houses' titles name, wider than the
+// graders a slab may carry (mtgban.Graders): a title must be split at its
+// grader whoever that is. reGrader and reIsGrader both read them.
+const graderNames = `PSA/DNA|PSA|CGC|BGS|BVG|BCCG|SGC|TAG|ACE|AGS|HGA|GMA|GRAAD|MNT|ARS`
+
+// dashesAndSpaces writes a title's long dashes and no-break spaces plainly.
+var dashesAndSpaces = strings.NewReplacer("–", "-", "—", "-", " ", " ")
+
+// parseGrades is data/grade_words.json read once for Parse, which has no
+// matcher to carry it; a matcher reads the file when it is built.
+var parseGrades = sync.OnceValues(readGradeWords)
+
+// Parse reads a title into its pieces; a piece the title does not carry is
+// left at its zero value. It fails only where data/grade_words.json does.
+func Parse(title string) (Parsed, error) {
+	grades, err := parseGrades()
+	if err != nil {
+		return Parsed{}, err
+	}
+	return grades.parse(title), nil
+}
+
+// parse reads a title into its pieces, the grade's population wordings
+// taken out (parseGrade).
+func (g gradeWords) parse(title string) Parsed {
 	var out Parsed
-	rest := strings.NewReplacer("–", "-", "—", "-", " ", " ").Replace(title)
+	rest := dashesAndSpaces.Replace(title)
 	rest = strings.TrimSpace(reSpaces.ReplaceAllString(rest, " "))
 
 	year := reYear.FindStringSubmatch(rest)
@@ -99,7 +113,7 @@ func Parse(title string) Parsed {
 		out.Grader = strings.ToUpper(rest[last[2]:last[3]])
 		body, tail = rest[:last[0]], rest[last[3]:]
 	}
-	out.Score, out.Label = parseGrade(tail)
+	out.Score, out.Label = g.parseGrade(tail)
 	out.Tail = strings.TrimSpace(tail)
 
 	body = strings.TrimSpace(strings.TrimRight(strings.TrimSpace(body), "-"))
@@ -109,21 +123,15 @@ func Parse(title string) Parsed {
 	if len(numbers) > 0 {
 		out.Number = strings.TrimRight(numbers[len(numbers)-1][1], ".-_/")
 	}
-	language := reLanguage.FindString(body)
-	if language != "" {
-		out.Language = strings.ToUpper(language[:1]) + strings.ToLower(language[1:])
-	}
-	// A finish word after the grade is the slab's as much as one before it.
-	out.Finishes = parseFinishes(body + " " + tail)
 	return out
 }
 
 // parseGrade reads what follows the grader: a score and the words beside it,
 // in either order ("9.5 GEM MINT", "GEM MT 10"), up to a dash ("- Pop 4"). The
-// population wordings (populationPatterns) are taken out first, so the count
-// in "PSA Pop 3" is not read as a grade of 3.
-func parseGrade(tail string) (float64, string) {
-	for _, pattern := range populationPatterns {
+// population wordings (gradeWords.population) are taken out first, so the
+// count in "PSA Pop 3" is not read as a grade of 3.
+func (g gradeWords) parseGrade(tail string) (float64, string) {
+	for _, pattern := range g.population {
 		tail = pattern.ReplaceAllString(tail, " ")
 	}
 	// A dash left at the end was the one before the population.

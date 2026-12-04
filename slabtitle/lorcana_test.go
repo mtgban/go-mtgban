@@ -44,7 +44,7 @@ func checkLorcana(t *testing.T, l *Lorcana, cases []lorcanaCase) {
 	for _, tt := range cases {
 		stated := row(tt.title)
 		stated.Number, stated.Year = tt.number, tt.year
-		if Parse(tt.title).Grader == "" {
+		if parseTitle(t, tt.title).Grader == "" {
 			// Alt states the slab in columns of its own.
 			stated.Grader, stated.Grade = "PSA", 10
 		}
@@ -640,10 +640,11 @@ func TestLorcanaReadsALanguageByItsLabelAndPrefix(t *testing.T) {
 // the cards are built by hand.
 func TestLorcanaTitledReadsTheLanguage(t *testing.T) {
 	l := &Lorcana{
-		languages:    map[string]string{"japanese": "Japanese"},
-		treatments:   map[string]bool{},
-		neverImplied: map[string]bool{},
-		setWide:      map[string]map[string]bool{},
+		languages:       map[string]string{"japanese": "Japanese"},
+		languagePhrases: []string{"japanese"},
+		treatments:      map[string]bool{},
+		neverImplied:    map[string]bool{},
+		setWide:         map[string]map[string]bool{},
 	}
 	japanese := &lorcanaCard{card: &matcher.Card{Language: "Japanese"}, set: "DLPC"}
 	english := &lorcanaCard{card: &matcher.Card{Language: languageEnglish}, set: "DLPC"}
@@ -1098,7 +1099,7 @@ func TestLorcanaReadsPrizeAsAPlacing(t *testing.T) {
 		{"Challenge Prize Dragon Fire #9", 693401},
 	} {
 		stated := row(tt.title)
-		if Parse(tt.title).Grader == "" {
+		if parseTitle(t, tt.title).Grader == "" {
 			stated.Grader, stated.Grade = "PSA", 10
 		}
 		got := l.Match(stated)

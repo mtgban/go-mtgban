@@ -4,23 +4,43 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-// constantValues answers the string constants mtgjson.go declares whose
-// name opens with the prefix, by name; a constant set to another constant
-// of the file takes its value.
-func constantValues(t *testing.T, prefix string) map[string]string {
+// packageDecls answers the declarations of every non-test file of the
+// package. parser.ParseDir is deprecated, so the files are listed here.
+func packageDecls(t *testing.T) []ast.Decl {
 	t.Helper()
-	file, err := parser.ParseFile(token.NewFileSet(), "mtgjson.go", nil, 0)
+	names, err := filepath.Glob("*.go")
 	if err != nil {
 		t.Fatal(err)
 	}
+	fileSet := token.NewFileSet()
+	var decls []ast.Decl
+	for _, name := range names {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(fileSet, name, nil, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decls = append(decls, file.Decls...)
+	}
+	return decls
+}
+
+// constantValues answers the string constants the package declares whose
+// name opens with the prefix, by name; a constant set to another constant
+// takes its value.
+func constantValues(t *testing.T, prefix string) map[string]string {
+	t.Helper()
 	values, aliases := map[string]string{}, map[string]string{}
-	for _, decl := range file.Decls {
+	for _, decl := range packageDecls(t) {
 		general, ok := decl.(*ast.GenDecl)
 		if !ok || general.Tok != token.CONST {
 			continue
@@ -58,7 +78,7 @@ func TestVocabularyHoldsEveryConstant(t *testing.T) {
 	for prefix, known := range map[string][]string{"PromoType": PromoTypes(), "FrameEffect": FrameEffects()} {
 		constants := constantValues(t, prefix)
 		if len(constants) == 0 {
-			t.Errorf("mtgjson.go declares no %s constant", prefix)
+			t.Errorf("the package declares no %s constant", prefix)
 		}
 		for name, value := range constants {
 			if !slices.Contains(known, value) {

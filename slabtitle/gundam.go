@@ -189,13 +189,18 @@ type Gundam struct {
 	// those of a pilot's unit also without the pilot: what a generic card's
 	// art may depict.
 	subjects []string
-	// byName indexes the cards by their name, spelled.
+	// byName indexes the cards by their name, spelled, and names are its
+	// names, sorted.
 	byName map[string][]*gundamCard
+	names  []string
 	// altArtRarities are the catalog rarities of an alternate art.
 	altArtRarities map[string]bool
 	// rarities, languages and printings map a house's word, spelled, to the
 	// catalog's rarity, the language and the TCGplayer printing.
 	rarities, languages, printings map[string]string
+	// rarityPhrases, languagePhrases and printingPhrases are their phrases,
+	// longest first (longestKeys).
+	rarityPhrases, languagePhrases, printingPhrases []string
 	// harmless describe any card.
 	harmless []string
 	// rejectNames are the card names that hold a reject, oddity or language
@@ -207,6 +212,8 @@ type Gundam struct {
 	aliases []alias
 	// languagePatterns find text of another language, by the language.
 	languagePatterns map[string]*regexp.Regexp
+	// patternLanguages are languagePatterns' languages, sorted.
+	patternLanguages []string
 	// weakNames are the name words that alone name no card, and generic the
 	// card names a title may follow with their art's subject, spelled.
 	weakNames, generic map[string]bool
@@ -340,9 +347,12 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	}
 	names := map[string]bool{}
 	for _, code := range b.GetAllSets() {
-		set, _ := b.GetSet(code)
+		set, err := b.GetSet(code)
+		if err != nil {
+			return nil, fmt.Errorf("set %s: %w", code, err)
+		}
 		for i := range set.Cards {
-			g.addCard(&set.Cards[i], code)
+			g.addCard(&set.Cards[i], code, set)
 			names[g.spell(set.Cards[i].Name)] = true
 			if slices.ContainsFunc(set.Cards[i].Types, func(kind string) bool { return slices.Contains(vocabulary.SubjectTypes, kind) }) {
 				g.subjects = append(g.subjects, g.spell(set.Cards[i].Name))
@@ -365,6 +375,10 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	g.rejectNames = namesHolding(slices.Sorted(maps.Keys(names)),
 		slices.Concat(g.rejects, g.oddities, slices.Collect(maps.Keys(g.languages))))
 	slices.SortStableFunc(g.prefixes, func(a, b string) int { return len(b) - len(a) })
+	g.rarityPhrases, g.languagePhrases = longestKeys(g.rarities), longestKeys(g.languages)
+	g.printingPhrases = longestKeys(g.printings)
+	g.patternLanguages = slices.Sorted(maps.Keys(g.languagePatterns))
+	g.names = slices.Sorted(maps.Keys(g.byName))
 	return g, nil
 }
 
@@ -456,9 +470,8 @@ func (g *Gundam) addSet(set *matcher.Set, setWords []string) {
 
 // addCard indexes one product under its number's key and its own digits,
 // with its label read into words and the sets the label names.
-func (g *Gundam) addCard(card *matcher.Card, code string) {
+func (g *Gundam) addCard(card *matcher.Card, code string, set *matcher.Set) {
 	product, _ := strconv.ParseInt(card.Identifiers[idTCGplayerProduct], 10, 64)
-	set, _ := g.backend.GetSet(code)
 	indexed := &gundamCard{
 		card:     card,
 		name:     g.spell(card.Name),
@@ -686,11 +699,11 @@ func namesHolding(names, list []string) []string {
 // for none: by a word of it, spelled (whole), or by its text as written
 // (LanguagePatterns), which spelling drops.
 func (g *Gundam) languageOf(title, whole string) string {
-	named := languageIn(whole, g.languages)
+	named := languageAmong(whole, g.languagePhrases, g.languages)
 	if named != "" {
 		return named
 	}
-	for _, language := range slices.Sorted(maps.Keys(g.languagePatterns)) {
+	for _, language := range g.patternLanguages {
 		if g.languagePatterns[language].MatchString(title) {
 			return language
 		}
@@ -739,7 +752,7 @@ func (g *Gundam) named(number, body string) (named []*gundamCard, partly bool) {
 // reaches here. nil for none.
 func (g *Gundam) siblings(chosen *gundamCard, body string, years yearSpan) []*gundamCard {
 	var out []*gundamCard
-	for _, name := range slices.Sorted(maps.Keys(g.byName)) {
+	for _, name := range g.names {
 		if name == chosen.name || !hasPhrase(body, name) {
 			continue
 		}
@@ -1043,7 +1056,7 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 	slices.SortStableFunc(said, func(a, b string) int { return len(b) - len(a) })
 	text = withoutEach(text, said)
 	rarityNamed := false
-	for _, phrase := range longestKeys(g.rarities) {
+	for _, phrase := range g.rarityPhrases {
 		for hasPhrase(text, phrase) {
 			if g.rarities[phrase] != candidate.card.Rarity {
 				return nil, "", false
@@ -1076,13 +1089,13 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 		return nil, "", false
 	}
 	printing := ""
-	for _, phrase := range longestKeys(g.printings) {
+	for _, phrase := range g.printingPhrases {
 		for hasPhrase(text, phrase) {
 			printing = g.printings[phrase]
 			text = without(text, phrase)
 		}
 	}
-	text = withoutWordsOf(text, g.languages, candidate.card.Language)
+	text = withoutWordsOf(text, g.languagePhrases, g.languages, candidate.card.Language)
 	text = withoutEach(text, g.harmless)
 	return slices.DeleteFunc(strings.Fields(text), func(word string) bool { return word == gap }), printing, true
 }

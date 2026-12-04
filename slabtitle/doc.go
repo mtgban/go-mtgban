@@ -7,7 +7,8 @@
 //	year game    set                  finish       name     no. grader grade label
 //
 // Parse splits a title into those pieces without looking at a catalog. A
-// per-game matcher (Pokemon, OnePiece, YuGiOh) then finds the card: New builds the
+// per-game matcher (Gundam, Lorcana, Magic, OnePiece, Pokemon, Riftbound and
+// YuGiOh, the games Games answers) then finds the card: New builds the
 // matcher of a game, and Version answers the matcher version its verdicts
 // are stored under. What the matchers share (the data files, word
 // spelling, the slab, the stated number and year) is in shared.go. A wrong card under a real

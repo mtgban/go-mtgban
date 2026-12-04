@@ -17,9 +17,10 @@ func TestParseKeepsTheWordsAfterTheGrader(t *testing.T) {
 			[]string{FinishReverseHolo}},
 		{"2002 Pokemon Legendary Collection Slowpoke #93", "", nil},
 	} {
-		got := Parse(tt.title)
-		if got.Tail != tt.tail || !slices.Equal(got.Finishes, tt.finishes) {
-			t.Errorf("Parse(%q): tail %q finishes %v, want %q %v", tt.title, got.Tail, got.Finishes, tt.tail, tt.finishes)
+		got := parseTitle(t, tt.title)
+		finishes := parseFinishes(got.Body + " " + got.Tail)
+		if got.Tail != tt.tail || !slices.Equal(finishes, tt.finishes) {
+			t.Errorf("Parse(%q): tail %q finishes %v, want %q %v", tt.title, got.Tail, finishes, tt.tail, tt.finishes)
 		}
 	}
 }
@@ -71,7 +72,7 @@ func TestTheTailKeepsOnlyTheWordsThatAreNotTheGrades(t *testing.T) {
 		"10 Prototype":                           "prototype",
 		"10 GEM MINT - Possible Monkey D. Luffy": "possible monkey d luffy",
 	} {
-		parsed := Parse("2022 Pokemon Base Set Pikachu #58 PSA " + tail)
+		parsed := parseTitle(t, "2022 Pokemon Base Set Pikachu #58 PSA "+tail)
 		grade := parsed.Score
 		if grade == 0 {
 			// The title states none: the house's column does ("CGC PRI",

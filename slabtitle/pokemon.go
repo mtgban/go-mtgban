@@ -244,6 +244,8 @@ type Pokemon struct {
 	// half's name, and kitHalves a kit's set name to its halves' names.
 	halfDecks map[string]string
 	kitHalves map[string][]string
+	// halfDeckNames are halfDecks' phrases, sorted.
+	halfDeckNames []string
 	// exEra is ExEra.
 	exEra struct{ From, To int }
 	// expansions maps a promo set in EraPromoExpansionCodes to the names
@@ -316,7 +318,12 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 			}
 		}
 	}
-	err := p.readAliases()
+	var aliasFile pokemonAliases
+	err := readData("data/pokemon_aliases.json", &aliasFile)
+	if err != nil {
+		return nil, err
+	}
+	p.aliases, err = resolvePokemonAliases(aliasFile)
 	if err != nil {
 		return nil, err
 	}
@@ -507,6 +514,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		}
 		return strings.Compare(a, b)
 	})
+	p.halfDeckNames = slices.Sorted(maps.Keys(p.halfDecks))
 	return p, nil
 }
 
@@ -580,10 +588,8 @@ func (p *Pokemon) addKit(setName, kitName, halfDeck string) {
 }
 
 // numberKey spells a collector number for comparison: lower case, without
-// its "/total" (reTotal) and without the zeros its digits are padded with, after
-// the letters it opens with too ("h04" is "h4", "swsh092" is "swsh92"). A
-// suffix that is not a total, as it carries no digit ("3/T"), is part of
-// the number.
+// its "/total" (reTotal) and its padding zeros ("swsh092" is "swsh92"); "3/T"
+// and "0" stay whole, as an index key must, so it is not foldNumber.
 func numberKey(number string) string {
 	number = reTotal.ReplaceAllString(strings.ToLower(strings.TrimSpace(number)), "")
 	prefix := reNumberPrefix.FindString(number)
@@ -595,7 +601,8 @@ func numberKey(number string) string {
 }
 
 // labelledAs answers the words a title names a promo type by: its label
-// (matcher/pokemon's PromoTypeLabel) and the words given, longest first.
+// (matcher/pokemon's PromoTypeLabel, the title-cased type for one the matcher
+// has no label for, never an error) and the words given, longest first.
 func labelledAs(promoType string, besides []string) []string {
 	return phrases(slices.Concat([]string{pokemonrules.PromoTypeLabel(promoType)}, besides))
 }
@@ -607,24 +614,19 @@ type pokemonAliases struct {
 	Aliases        []alias  `json:"aliases"`
 }
 
-// readAliases reads the aliases, each edition alias rewritten to the set the
-// matcher files it under; an edition the matcher holds no alias for is an
-// error.
-func (p *Pokemon) readAliases() error {
-	var file pokemonAliases
-	err := readData("data/pokemon_aliases.json", &file)
-	if err != nil {
-		return err
-	}
+// resolvePokemonAliases answers the file's aliases, each edition alias
+// rewritten to the set the matcher files it under; an edition the matcher
+// holds no alias for is an error.
+func resolvePokemonAliases(file pokemonAliases) ([]alias, error) {
+	var out []alias
 	for _, edition := range file.EditionAliases {
 		set, found := pokemonrules.EditionAlias(edition)
 		if !found {
-			return fmt.Errorf("data/pokemon_aliases.json: matcher/pokemon holds no edition alias %q", edition)
+			return nil, fmt.Errorf("data/pokemon_aliases.json: matcher/pokemon holds no edition alias %q", edition)
 		}
-		p.aliases = append(p.aliases, alias{From: words(edition), To: words(set)})
+		out = append(out, alias{From: words(edition), To: words(set)})
 	}
-	p.aliases = append(p.aliases, file.Aliases...)
-	return nil
+	return append(out, file.Aliases...), nil
 }
 
 // Match finds the card and printing a row's title names. It reads the title
@@ -667,12 +669,12 @@ type pokemonBody struct {
 // a serial copy (cutSerialNames) out and parses the whole title: a house can
 // write "Japanese" or "Lot of 2" after the grade as easily as before it.
 func (p *Pokemon) screen(row Row) screening {
-	numbered := Parse(joinGraderWords(row.Title, p.graderWords))
+	numbered := p.grades.parse(joinGraderWords(row.Title, p.graderWords))
 	title, serial := p.cutSerials(row.Title, p.readsSerial(numberKey(numbered.Number)))
 	title, named := p.cutSerialNames(title)
 	serial = serial || named
 	whole := words(title)
-	parsed := Parse(joinGraderWords(title, p.graderWords))
+	parsed := p.grades.parse(joinGraderWords(title, p.graderWords))
 	return screening{title: title, serial: serial, whole: whole, screened: whole,
 		language: reLanguage.FindString(row.Title), parsed: &parsed}
 }
@@ -851,7 +853,7 @@ func (p *Pokemon) respell(body string, widened bool) string {
 	if set, labelled := p.openings[opening]; labelled && widened {
 		body = strings.TrimSpace(set + " " + rest)
 	}
-	for _, halfDeck := range slices.Sorted(maps.Keys(p.halfDecks)) {
+	for _, halfDeck := range p.halfDeckNames {
 		if hasPhrase(body, halfDeck) {
 			body = replacePhrase(body, halfDeck, p.halfDecks[halfDeck])
 		}

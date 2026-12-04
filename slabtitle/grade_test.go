@@ -28,14 +28,15 @@ func TestParseDoesNotReadAPopulationCountAsTheScore(t *testing.T) {
 		// A name or set before the grader is not the tail.
 		{"2006 Pokemon POP Series 5 Popplio #17 PSA 9", 9, ""},
 	} {
-		got := Parse(tc.title)
+		got := parseTitle(t, tc.title)
 		if got.Score != tc.score || got.Label != tc.label {
 			t.Errorf("Parse(%q) score %v label %q, want %v %q", tc.title, got.Score, got.Label, tc.score, tc.label)
 		}
 	}
 	// The tail is kept whole for the tail gate.
-	if got := Parse("2023 Pokemon Charizard ex #199 PSA Pop 3"); got.Tail != "Pop 3" {
-		t.Errorf("Tail = %q, want it kept as written", got.Tail)
+	kept := parseTitle(t, "2023 Pokemon Charizard ex #199 PSA Pop 3")
+	if kept.Tail != "Pop 3" {
+		t.Errorf("Tail = %q, want it kept as written", kept.Tail)
 	}
 }
 
@@ -63,7 +64,7 @@ func TestReadSlabResolvesOnlyTheEvidencedDisagreement(t *testing.T) {
 		{"title has only a population", "PSA", 10, "2023 Pokemon Mew #1 PSA Pop 3", "", "", 10},
 	} {
 		r := Row{Title: tc.title, Grader: tc.grader, Grade: tc.house}
-		got, refusal := readSlab(r, Parse(tc.title))
+		got, refusal := readSlab(r, parseTitle(t, tc.title))
 		if refusal != tc.wantRefusal || got.Reason != tc.wantVerdict || got.Grade != tc.wantGradeOut {
 			t.Errorf("%s: refusal %q reason %q grade %v, want %q %q %v",
 				tc.name, refusal, got.Reason, got.Grade, tc.wantRefusal, tc.wantVerdict, tc.wantGradeOut)
@@ -93,7 +94,7 @@ func TestPokemonReadsThePopulationNotAsAGradeAndRefusesOtherDisagreements(t *tes
 // population wording, in the parser or the tail gate, and a set named for it
 // still matches.
 func TestPopSeriesAndPopplioAreNotPopulationWordings(t *testing.T) {
-	got := Parse("2006 Pokemon POP Series 3 Holo Ho-Oh Ex #17 PSA 9")
+	got := parseTitle(t, "2006 Pokemon POP Series 3 Holo Ho-Oh Ex #17 PSA 9")
 	if got.Score != 9 || got.Body != "POP Series 3 Holo Ho-Oh Ex #17" {
 		t.Errorf("Parse: score %v body %q, want 9 and the whole set and card", got.Score, got.Body)
 	}
@@ -129,7 +130,7 @@ func TestAGradeDisagreementRefusalStoresNoSlab(t *testing.T) {
 				name, got.Status, got.Reason, got.Grader, got.Grade, got.GradeLabel)
 		}
 	}
-	verdict, refusal := readSlab(Row{Grader: "PSA", Grade: 10}, Parse("2023 Pokemon Mew #1 PSA 9 MINT"))
+	verdict, refusal := readSlab(Row{Grader: "PSA", Grade: 10}, parseTitle(t, "2023 Pokemon Mew #1 PSA 9 MINT"))
 	if refusal != ReasonGradeMismatch || verdict.Grader != "" || verdict.Grade != 0 || verdict.GradeLabel != "" {
 		t.Errorf("readSlab handed back %+v with %q, want empty and grade_mismatch", verdict, refusal)
 	}

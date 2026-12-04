@@ -483,3 +483,25 @@ func TestPokemonFilesAFirstEditionBaseSetCardUnderShadowless(t *testing.T) {
 		t.Errorf("got %s %d %q (%s), want matched 1st Edition Holofoil", got.Status, got.ProductID, got.Printing, got.Reason)
 	}
 }
+
+// Every edition alias pokemon_aliases.json names resolves against
+// matcher/pokemon's edition aliases; a bogus one is an error.
+func TestPokemonAliasesResolve(t *testing.T) {
+	var file pokemonAliases
+	err := readData("data/pokemon_aliases.json", &file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved, err := resolvePokemonAliases(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resolved) != len(file.EditionAliases)+len(file.Aliases) {
+		t.Errorf("resolved %d aliases from %d rows", len(resolved), len(file.EditionAliases)+len(file.Aliases))
+	}
+	file.EditionAliases = append(file.EditionAliases, "No Such Edition")
+	_, err = resolvePokemonAliases(file)
+	if err == nil {
+		t.Error("resolvePokemonAliases took the edition \"No Such Edition\"")
+	}
+}

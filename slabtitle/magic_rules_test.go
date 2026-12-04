@@ -302,3 +302,25 @@ func TestMagicWordsNameOnlyTheMatchersTags(t *testing.T) {
 		t.Error("checkTags took the misspelt tag \"serialised\"")
 	}
 }
+
+// Every EditionTable edition magic_aliases.json names resolves against
+// matcher/magic's table; a bogus one is an error.
+func TestMagicAliasesResolve(t *testing.T) {
+	var file magicAliases
+	err := readData("data/magic_aliases.json", &file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resolved, err := resolveMagicAliases(file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(resolved) != len(file.EditionTable)+len(file.Aliases) {
+		t.Errorf("resolved %d aliases from %d rows", len(resolved), len(file.EditionTable)+len(file.Aliases))
+	}
+	file.EditionTable = append(file.EditionTable, "No Such Edition")
+	_, err = resolveMagicAliases(file)
+	if err == nil {
+		t.Error("resolveMagicAliases took the edition \"No Such Edition\"")
+	}
+}

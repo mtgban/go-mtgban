@@ -12,7 +12,8 @@ func PromoTypes() []string {
 }
 
 // FrameEffects answers the frame effects MTGJSON prints, sorted, every
-// FrameEffect constant among them.
+// FrameEffect constant among them. The source is the frameEffects enum of
+// MTGJSON's card (set) model.
 func FrameEffects() []string {
 	return []string{
 		"colorshifted", "companion", "compasslanddfc", "convertdfc", "devoid", "draft", "enchantment", "etched",
