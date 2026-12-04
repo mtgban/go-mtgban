@@ -453,6 +453,9 @@
     "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
   ],
   "serial_names": ["serialized", "serial numbered"],
+  "print_runs": [
+    {"set": "KWBP", "number": "005", "run": "5250"}
+  ],
   "name_suffixes": [
     "ex",
     "v",

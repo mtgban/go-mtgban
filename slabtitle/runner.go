@@ -67,9 +67,10 @@ func inLanguage(verdict Verdict, language string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
-// serialCopy answers a match of a title carrying a serial number (serial),
-// or one left open only on its printing, Ambiguous for its variant, listing
-// the products: a numbered copy is priced apart from the catalog's product.
+// serialCopy answers a serial title's match, or one open only on its printing,
+// Ambiguous variant over the copies the rest of the title names (every copy of
+// its number where a game keys by number). Another gate's answer stands:
+// grade, language, year, leftover words, no card.
 func serialCopy(verdict Verdict, serial bool) Verdict {
 	if serial && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
 		verdict.Reason = ReasonVariant

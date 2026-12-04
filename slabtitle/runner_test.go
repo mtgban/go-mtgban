@@ -1076,7 +1076,7 @@ var pokemonRunCases = []runCase{
 	{"fanatics", "2003 Pokemon Best Of Game Promo Winner Reverse Holo Rocket's Mewtwo #8 PSA 9 MINT",
 		"", 0, "", 0, "matched||167080|Reverse Holofoil|008-009_167080_reverseholofoil|PSA|9||number_name_set|1|[]"},
 	{"alt", "2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", "PSA", 10, "5", 2004,
-		"ambiguous|variant|0|||PSA|10||number_name_set|1|[162272]"},
+		"matched||162272|Normal|005-005_162272|PSA|10||number_name_set|1|[]"},
 	{"fanatics", "", "PSA", 10, "93", 0, "unmatched|no_card|0|||PSA|10|||0|[]"},
 	{"fanatics", "PSA 10", "", 0, "", 0, "unmatched|no_card|0|||PSA|10|||0|[]"},
 }

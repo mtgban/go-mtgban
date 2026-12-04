@@ -105,12 +105,21 @@ type pokemonWords struct {
 	// NotThePlainCard are words for a copy that shares a card's name and
 	// number and is priced as something else: signed, stamped, misprinted.
 	NotThePlainCard []string `json:"not_the_plain_card"`
-	// SerialPatterns are regular expressions for a serial number ("/5250");
+	// SerialPatterns are regular expressions for a serial number ("/500");
 	// only a run with no number before it is read as one (readsSerial).
 	SerialPatterns []string `json:"serial_patterns"`
 	// SerialNames are the words naming a serial copy ("Serialized"): the
 	// catalog sells none, so the title names the copy as a serial would.
 	SerialNames []string `json:"serial_names"`
+	// PrintRuns are the print runs a product's every copy carries ("/5250"
+	// of the Kids WB Pikachu): such a fraction is no serial, and names it.
+	PrintRuns []struct {
+		// Set and Number are the set code and collector number printed so.
+		Set    string `json:"set"`
+		Number string `json:"number"`
+		// Run is the print run written after the slash.
+		Run string `json:"run"`
+	} `json:"print_runs"`
 	// EraPromoSets maps the promo sets whose numbers carry no letters to the
 	// era phrases that name them ("scarlet and violet" for Scarlet &
 	// Violet's): a title with the era and a promo word or a promo box names
@@ -286,6 +295,10 @@ type Pokemon struct {
 	// year: the catalog's latest set year plus one. It is the catalog's, not
 	// the clock's, so a verdict changes only with the datastore or matcher.
 	lastPrintYear int
+	// printRuns maps a product to the print run its every copy carries
+	// (PrintRuns), and printRunNames holds every run listed.
+	printRuns     map[int64]string
+	printRunNames map[string]bool
 }
 
 // NewPokemon indexes the backend's English cards by collector number and
@@ -298,6 +311,8 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		hints:         map[string][]string{},
 		blackStarSets: map[string][]string{},
 		traits:        map[string][]string{},
+		printRuns:     map[int64]string{},
+		printRunNames: map[string]bool{},
 		openings:      map[string]string{},
 		expansions:    map[string][]string{},
 		halfDecks:     map[string]string{},
@@ -362,6 +377,11 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		return nil, err
 	}
 	p.serialNames = serialNamesPattern(vocabulary.SerialNames)
+	printRunOf := map[string]string{}
+	for _, run := range vocabulary.PrintRuns {
+		printRunOf[run.Set+"/"+numberKey(run.Number)] = run.Run
+		p.printRunNames[run.Run] = true
+	}
 	p.eras = phrases(vocabulary.EraPhrases)
 	p.harmless = phrases(vocabulary.HarmlessWords)
 	optional := phrases(vocabulary.OptionalSetPhrases)
@@ -472,6 +492,9 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 				number:   number,
 			}
 			p.byNumber[number] = append(p.byNumber[number], indexed)
+			if run, ok := printRunOf[card.SetCode+"/"+number]; ok {
+				p.printRuns[product] = run
+			}
 			// A letter the plain number drops ("SM104a" of SM104) keeps a
 			// product of its own apart: a title that writes it means that one.
 			full := numberKey(card.Number)
@@ -658,11 +681,12 @@ type pokemonPass struct {
 }
 
 // pokemonBody is what readTitle carries to resolve: the seamed body the
-// finishes and leftover words are read from, and the year the near-year
-// rule reads (statedYear).
+// finishes and leftover words are read from, the year the near-year rule
+// reads (statedYear), and the print run screen cut out ("" for none).
 type pokemonBody struct {
-	seamed string
-	year   int
+	seamed   string
+	year     int
+	printRun string
 }
 
 // screen reads a title's serial numbers (readsSerial) and the words naming
@@ -670,26 +694,31 @@ type pokemonBody struct {
 // write "Japanese" or "Lot of 2" after the grade as easily as before it.
 func (p *Pokemon) screen(row Row) screening {
 	numbered := p.grades.parse(joinGraderWords(row.Title, p.graderWords))
-	title, serial := p.cutSerials(row.Title, p.readsSerial(numberKey(numbered.Number)))
+	printRun := ""
+	title, serial := p.cutSerials(row.Title, p.readsSerial(numberKey(numbered.Number), &printRun))
 	title, named := p.cutSerialNames(title)
 	serial = serial || named
 	whole := words(title)
 	parsed := p.grades.parse(joinGraderWords(title, p.graderWords))
 	return screening{title: title, serial: serial, whole: whole, screened: whole,
-		language: reLanguage.FindString(row.Title), parsed: &parsed}
+		language: reLanguage.FindString(row.Title), parsed: &parsed, extra: pokemonBody{printRun: printRun}}
 }
 
 // readsSerial reads only a run with no number before it as a serial number
-// ("#5 /5250"), and not where it is the base run of a set holding the
-// title's number ("#93 /110").
-func (p *Pokemon) readsSerial(number string) serialVeto {
+// ("#5 /500"), not where it is the base run of a set holding the title's
+// number ("#93 /110"), and one over a print run (PrintRuns) into printRun.
+func (p *Pokemon) readsSerial(number string, printRun *string) serialVeto {
 	return func(_, before, run string, serial bool) serialRead {
 		size, _ := strconv.Atoi(run)
 		ofSet := slices.ContainsFunc(p.byNumber[number], func(candidate *pokemonCard) bool {
 			return candidate.setSize == size
 		})
-		if !serial || before != "" || ofSet {
+		switch {
+		case !serial || before != "" || ofSet:
 			return fractionStays
+		case p.printRunNames[run]:
+			*printRun = run
+			return fractionCut
 		}
 		return serialCut
 	}
@@ -729,8 +758,19 @@ func (p pokemonPass) readTitle(reading *titleReading) {
 	tail := p.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade)
 	body, seamed := p.readBody(parsed.Body, tail, p.widened)
 	reading.body = body
-	reading.extra = pokemonBody{seamed: seamed, year: statedYear(reading.row.Year, parsed.Year)}
+	printRun := pokemonBodyOf(reading).printRun
+	reading.extra = pokemonBody{seamed: seamed, year: statedYear(reading.row.Year, parsed.Year), printRun: printRun}
 	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+}
+
+// final answers a title carrying a print run (PrintRuns) as a serial copy
+// unless it matched the product that run is printed on.
+func (p pokemonPass) final(verdict Verdict, reading *titleReading) Verdict {
+	printRun := pokemonBodyOf(reading).printRun
+	if printRun != "" && (verdict.Status != Matched || p.printRuns[verdict.ProductID] != printRun) {
+		verdict = serialCopy(verdict, true)
+	}
+	return p.titleDefaults.final(verdict, reading)
 }
 
 // pokemonBodyOf answers what readTitle carried.
