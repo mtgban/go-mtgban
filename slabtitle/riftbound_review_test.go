@@ -92,11 +92,18 @@ func TestRiftboundReadsWordsOnlyOfTheirProducts(t *testing.T) {
 		{"2026 Riftbound League of Legends K/DA Couture Collection Ahri #DA-001 PSA 10", "", Ambiguous, 0, "", ReasonVariant},
 		{"2025 Riftbound League of Legends Promo Origins Ahri #255 PSA 10", "255", Ambiguous, 0, "", ReasonUnexplained},
 		{"2025 Riftbound League of Legends Origins Release Event Regional Qualifier Ahri #255 PSA 10", "255", Ambiguous, 0, "", ReasonUnexplained},
-		// One organized-play program's title takes another's copy where the
-		// catalog holds none of its own (an accepted risk); a program the
-		// data does not list is unexplained.
-		{"2025 Riftbound League of Legends Origins Summoner Skirmish Ahri #255 PSA 10", "255", Matched, 662891, "Foil", ""},
+		// The catalog tags no copy by its organized-play program, so a
+		// program's words are left over, as is a program the data does not
+		// list; a program word inside a variant phrase names that tag.
+		{"2025 Riftbound League of Legends Origins Summoner Skirmish Ahri #255 PSA 10", "255", Ambiguous, 0, "",
+			ReasonUnexplained},
+		{"2025 Riftbound League of Legends Origins Release Event Ahri #255 PSA 10", "255", Ambiguous, 0, "",
+			ReasonUnexplained},
+		{"2025 Riftbound League of Legends Origins Nexus Night Ahri #255 PSA 10", "255", Ambiguous, 0, "",
+			ReasonUnexplained},
 		{"2025 Riftbound League of Legends Origins Showdown Ahri #255 PSA 10", "255", Ambiguous, 0, "", ReasonUnexplained},
+		{"2026 Riftbound League of Legends Unleashed Promo Summoner Skirmish Champion Rengar #120 PSA 10", "120",
+			Matched, 696824, "Foil", ""},
 		// "Promo" alone names a promo where no tagged sibling shares its
 		// number and name: the Release Event Viktor is OPP's only #246, and
 		// PR's Teemo, Scout is the promo sets' only Teemo #197.

@@ -31,7 +31,17 @@
     "tournament promo",
     "tournament promos"
   ],
-  "program_words": ["nexus night", "nexus night pack"],
+  "program_words": [
+    "release event",
+    "release event prize pack",
+    "release event pack",
+    "release prize pack",
+    "nexus night",
+    "nexus night pack",
+    "pre rift kit",
+    "pre rift",
+    "summoner skirmish"
+  ],
   "implied_tags": {
     "OGS": ["starter"],
     "SGN": ["alternateart"],

@@ -1,4 +1,4 @@
-# matcher version: riftbound-6
+# matcher version: riftbound-7
 # title	status	product id	printing	reason	grader	grade	stated number	stated year	house, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Riftbound title Alt and Fanatics Collect sold or
@@ -96,8 +96,8 @@
 2025 Riftbound League Of Legends LoL Origins Miss Fortune #193 CGC 9 MINT	matched	652982	Foil		CGC	9	193	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Miss Fortune #193 CGC 9.5 MINT+	matched	652982	Foil		CGC	9.5	193	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Miss Fortune #267 CGC 10 PRISTINE	matched	653065	Foil		CGC	10	267	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Nexus Night Pack Teemo #197b PSA 10 GEM MINT	matched	662898	Foil		PSA	10	197b	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Nexus Night Pack Teemo #197b PSA 9 MINT	matched	662898	Foil		PSA	9	197b	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Nexus Night Pack Teemo #197b PSA 10 GEM MINT	ambiguous	0		unexplained_words	PSA	10	197b	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Nexus Night Pack Teemo #197b PSA 9 MINT	ambiguous	0		unexplained_words	PSA	9	197b	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Overnumbered Ahri #303 BGS 9.5 GEM MINT	ambiguous	0		variant	BGS	9.5		0	fanatics
 2025 Riftbound League Of Legends LOL Origins Overnumbered Ahri #303 CGC 10 PRISTINE	matched	653101	Foil		CGC	10	303	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Overnumbered Jinx #301 CGC 10 GEM MINT	matched	653097	Foil		CGC	10	301	0	fanatics
@@ -114,19 +114,19 @@
 2025 Riftbound League Of Legends LoL Origins Proving Grounds Lux #21 CGC 9 MINT	matched	653156	Normal		CGC	9	021	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Rare Ahri #255 CGC 10 GEM MINT	matched	653053	Foil		CGC	10	255	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Rare Ahri #255 CGC 10 PRISTINE	matched	653053	Foil		CGC	10	255	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Ahri #255 PSA 10 GEM MINT	matched	662891	Foil		PSA	10	255	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Darius #253 PSA 10 GEM	matched	662895	Foil		PSA	10	253	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx #202 PSA 9 MINT	matched	662882	Foil		PSA	9	202	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx Rebel #202 CGC 10	matched	662882	Foil		CGC	10	202	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx Rebel #202 PSA 10	matched	662882	Foil		PSA	10	202	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin #078 PSA 9 MINT	matched	662884	Foil		PSA	9	078	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin #78 PSA 9 MINT	matched	662884	Foil		PSA	9	078	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 10	matched	662884	Foil		PSA	10	078	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 9	matched	662884	Foil		PSA	9	078	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Leona #261 PSA 10 GEM	matched	662889	Foil		PSA	10	261	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Teemo #263 PSA 10 GEM	matched	662886	Foil		PSA	10	263	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Viktor Leader #246 PSA 10	matched	662881	Foil		PSA	10	246	0	fanatics
-2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Volibear #249 PSA 10 GEM	matched	662897	Foil		PSA	10	249	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Ahri #255 PSA 10 GEM MINT	ambiguous	0		unexplained_words	PSA	10	255	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Darius #253 PSA 10 GEM	ambiguous	0		unexplained_words	PSA	10	253	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx #202 PSA 9 MINT	ambiguous	0		unexplained_words	PSA	9	202	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx Rebel #202 CGC 10	ambiguous	0		unexplained_words	CGC	10	202	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Jinx Rebel #202 PSA 10	ambiguous	0		unexplained_words	PSA	10	202	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin #078 PSA 9 MINT	ambiguous	0		unexplained_words	PSA	9	078	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin #78 PSA 9 MINT	ambiguous	0		unexplained_words	PSA	9	078	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 10	ambiguous	0		unexplained_words	PSA	10	078	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 9	ambiguous	0		unexplained_words	PSA	9	078	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Leona #261 PSA 10 GEM	ambiguous	0		unexplained_words	PSA	10	261	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Teemo #263 PSA 10 GEM	ambiguous	0		unexplained_words	PSA	10	263	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Viktor Leader #246 PSA 10	ambiguous	0		unexplained_words	PSA	10	246	0	fanatics
+2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Volibear #249 PSA 10 GEM	ambiguous	0		unexplained_words	PSA	10	249	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Seal Of Strength #163 CGC 10 PRISTINE	matched	652950	Foil		CGC	10	163	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Showcase Ahri #066a CGC 10 GEM MINT	matched	652843	Foil		CGC	10	066a	0	fanatics
 2025 Riftbound League Of Legends LoL Origins Showcase Ahri #119a CGC 10 GEM MINT	matched	653231	Foil		CGC	10	119a	0	fanatics
@@ -200,8 +200,8 @@
 2025 Riftbound League Of Legends LoL Promo Arcane Box Set Warwick #159a CGC 8.5 NM-MT+	matched	678049	Foil		CGC	8.5	159a	0	fanatics
 2025 Riftbound League Of Legends LoL Promo Arcane Box Set Warwick #159a CGC 9 MINT	matched	678049	Foil		CGC	9	159a	0	fanatics
 2025 Riftbound League Of Legends LoL Promo Origins Launch Exclusive Ahri #066 BGS 9.5 GEM MINT	matched	659765	Foil		BGS	9.5		0	fanatics
-2025 Riftbound League Of Legends LoL Promo Origins Release Event Prize Pack Viktor #246 CGC 10	matched	662881	Foil		CGC	10	246	0	fanatics
-2025 Riftbound League Of Legends LoL Promo Origins Release Prize Pack Viktor #246 CGC 5.5 EX+	matched	662881	Foil		CGC	5.5	246	0	fanatics
+2025 Riftbound League Of Legends LoL Promo Origins Release Event Prize Pack Viktor #246 CGC 10	ambiguous	0		unexplained_words	CGC	10	246	0	fanatics
+2025 Riftbound League Of Legends LoL Promo Origins Release Prize Pack Viktor #246 CGC 5.5 EX+	ambiguous	0		unexplained_words	CGC	5.5	246	0	fanatics
 2025 Riftbound League Of Legends LoL Tournament Promos Judge Heimerdinger #111 CGC 8.5 NM-MT+	matched	668439	Foil		CGC	8.5	111	0	fanatics
 2025 Riftbound League Of Legends LoL Unleashed Showcase Master Yi #113a CGC 10 PRISTINE	matched	684601	Foil		CGC	10	113a	0	fanatics
 2025 Riftbound League Of Legends LoL Worlds Bundle Beijing Aspirant's Climb #276a CGC 10 GEM	matched	672088	Foil		CGC	10	276a	0	fanatics
@@ -240,9 +240,9 @@
 2025 Riftbound League Of Legends Origins Lee Sin #304* PSA 10 GEM MINT	matched	653104	Foil		PSA	10	304*	0	fanatics
 2025 Riftbound League of Legends Origins Metal Champion Legends Loose Cannon Prizewall Jinx #251	matched	689168	Normal		PSA	10	251	0	alt
 2025 Riftbound League of Legends Origins Metal Champion Legends Loose Cannon Prizewall Jinx #251 PSA 10	matched	689168	Normal		PSA	10	251	2025	alt
-2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	matched	662898	Foil		BGS	9.5	197b	0	alt
-2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	matched	662898	Foil		PSA	10	197b	0	alt
-2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	matched	662898	Foil		PSA	9	197b	0	alt
+2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	ambiguous	0		unexplained_words	BGS	9.5	197b	0	alt
+2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	ambiguous	0		unexplained_words	PSA	10	197b	0	alt
+2025 Riftbound League of Legends Origins Nexus Night Pack Teemo Scout #197b	ambiguous	0		unexplained_words	PSA	9	197b	0	alt
 2025 Riftbound League of Legends Origins Overnumber Ahri #303	ambiguous	0		variant	BGS	10	303	0	alt
 2025 Riftbound League of Legends Origins Overnumber Ahri #303	ambiguous	0		variant	BGS	9.5	303	0	alt
 2025 Riftbound League of Legends Origins Overnumber Ahri #303	ambiguous	0		variant	PSA	10	303	0	alt
@@ -263,16 +263,16 @@
 2025 Riftbound League of Legends Origins Patrolling Arcane Box Set Caitlyn #068a	matched	678050	Foil		PSA	10	068a	0	alt
 2025 Riftbound League of Legends Origins Plated Legends Prizewall Miss Fortune #267	matched	689176	Normal		PSA	10	267	0	alt
 2025 Riftbound League of Legends Origins Promo Blind Monk Metal Prize Wall Lee Sin #257	matched	689171	Normal		PSA	10	257	0	alt
-2025 Riftbound League of Legends Origins Promo Release Event Pack Lee Sin #078 PSA 9	matched	662884	Foil		PSA	9	078	2025	alt
+2025 Riftbound League of Legends Origins Promo Release Event Pack Lee Sin #078 PSA 9	ambiguous	0		unexplained_words	PSA	9	078	2025	alt
 2025 Riftbound League Of Legends Origins Proving Grounds Lux #6 CGC 10 GEM MINT	matched	653141	Normal		CGC	10	006	0	fanatics
 2025 Riftbound League Of Legends Origins Proving Grounds Master Yi #009 PSA 10 GEM MINT	matched	653144	Normal		PSA	10	009	0	fanatics
 2025 Riftbound League Of Legends Origins Proving Grounds Plated Legends Prizewall Garen PSA 10	matched	689181	Normal		PSA	10	023	0	fanatics
 2025 Riftbound League of Legends Origins Radiant Dawn Signature Overnumber Leona #306	matched	653108	Foil		PSA	10	306	0	alt
 2025 Riftbound League of Legends Origins Radiant Dawn Signature Overnumber Leona #306 BGS 10	matched	653108	Foil		BGS	10	306	2025	alt
 2025 Riftbound League of Legends Origins Rebel Arcane Box Set Jinx #202b	matched	678052	Foil		PSA	10	202b	0	alt
-2025 Riftbound League of Legends Origins Release Event Prize Pack Jinx #251 PSA 10	matched	662894	Foil		PSA	10	251	2025	alt
-2025 Riftbound League of Legends Origins Release Event Prize Pack Teemo #263	matched	662886	Foil		PSA	10	263	0	alt
-2025 Riftbound League of Legends Origins Release Event Prize Pack Teemo #263	matched	662886	Foil		PSA	9	263	0	alt
+2025 Riftbound League of Legends Origins Release Event Prize Pack Jinx #251 PSA 10	ambiguous	0		unexplained_words	PSA	10	251	2025	alt
+2025 Riftbound League of Legends Origins Release Event Prize Pack Teemo #263	ambiguous	0		unexplained_words	PSA	10	263	0	alt
+2025 Riftbound League of Legends Origins Release Event Prize Pack Teemo #263	ambiguous	0		unexplained_words	PSA	9	263	0	alt
 2025 Riftbound League of Legends Origins Relentless Storm Signature Overnumber Volibear #300*	matched	653096	Foil		BGS	10	300*	0	alt
 2025 Riftbound League of Legends Origins Relentless Storm Signature Overnumber Volibear #300*	matched	653096	Foil		PSA	10	300*	0	alt
 2025 Riftbound League of Legends Origins Relentless Storm Volibear #209 BGS 10	unmatched	0		no_card	BGS	10	209	2025	alt
@@ -329,8 +329,8 @@
 2025 Riftbound LoL League Of Legends Worlds Bundle Shanghai The Grand Plaza #293a CGC 9 MINT	matched	672083	Foil		CGC	9	293a	0	fanatics
 2025 Riftbound LoL Origins Rare Ahri Nine-Tailed Fox #255 CGC 10 PRISTINE	matched	653053	Foil		CGC	10	255	0	fanatics
 2025 Riftbound LoL Origins Rare Ahri Nine-Tailed Fox #255 CGC 9 MINT	matched	653053	Foil		CGC	9	255	0	fanatics
-2025 Riftbound LoL Tournament Promo Origins Nexus Night Challenge #128 CGC 10 GEM MINT	matched	662910	Foil		CGC	10	128	0	fanatics
-2025 Riftbound LoL Tournament Promo Origins Nexus Night Ravenbloom Student #103 CGC 8.5	matched	662923	Foil		CGC	8.5	103	0	fanatics
+2025 Riftbound LoL Tournament Promo Origins Nexus Night Challenge #128 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC	10	128	0	fanatics
+2025 Riftbound LoL Tournament Promo Origins Nexus Night Ravenbloom Student #103 CGC 8.5	ambiguous	0		unexplained_words	CGC	8.5	103	0	fanatics
 2025 Riftbound: League Of Legends LoL Chinese Origins Showstopper #270 CGC 10 GEM MINT	rejected	0		language	CGC	10	270	0	fanatics
 2025 Riftbound: League of Legends Ogn Origins Alternate Art Ahri #119a	matched	653231	Foil		PSA	10	119a	0	alt
 2025 Riftbound: League of Legends Ogn Origins Alternate Art Ahri #119a PSA 10	matched	653231	Foil		PSA	10	119a	2025	alt
@@ -383,17 +383,17 @@
 2026 Riftbound League Of Legends LoL Korean Promo MSI Fan Festa Seoul Yasuo #76b CGC 10 GEM	rejected	0		language	CGC	10	076b	0	fanatics
 2026 Riftbound League Of Legends LoL Korean Promo MSI Fan Festa Seoul Yasuo #76b CGC 9.5 MINT+	rejected	0		language	CGC	9.5	076b	0	fanatics
 2026 Riftbound League Of Legends LoL Korean Promo MSI Fan Festa Seoul Yasuo #76b CGC AUTH	rejected	0		language	CGC	0	076b	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Chaos Rune #R05b CGC 9	matched	680392	Foil		CGC	9	R05b	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Decisive Strike #024 CGC 10	matched	680270	Foil		CGC	10	024	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Final Spark #022 CGC 10 GEM	matched	680263	Foil		CGC	10	022	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Garen #023 CGC 10 GEM MINT	matched	680266	Foil		CGC	10	023	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Highlander #020 CGC 10 GEM	matched	680260	Foil		CGC	10	020	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Tibbers #018 CGC 10 GEM	matched	680254	Foil		CGC	10	018	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Ashe #169 CGC 10 PRISTINE	matched	692931	Foil		CGC	10	169	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 10 GEM MINT	matched	692931	Foil		CGC	10	169	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 8.5 NM-MT+	matched	692931	Foil		CGC	8.5	169	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 9 MINT	matched	692931	Foil		CGC	9	169	0	fanatics
-2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe Focused #169 CGC 10 GEM	matched	692931	Foil		CGC	10	169	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Chaos Rune #R05b CGC 9	ambiguous	0		unexplained_words	CGC	9	R05b	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Decisive Strike #024 CGC 10	ambiguous	0		unexplained_words	CGC	10	024	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Final Spark #022 CGC 10 GEM	ambiguous	0		unexplained_words	CGC	10	022	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Garen #023 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC	10	023	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Highlander #020 CGC 10 GEM	ambiguous	0		unexplained_words	CGC	10	020	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Spiritforged Nexus Night Tibbers #018 CGC 10 GEM	ambiguous	0		unexplained_words	CGC	10	018	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Ashe #169 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC	10	169	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC	10	169	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 8.5 NM-MT+	ambiguous	0		unexplained_words	CGC	8.5	169	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe #169 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	169	0	fanatics
+2026 Riftbound League Of Legends LoL Promo Unleashed Pre-Rift Kit Ashe Focused #169 CGC 10 GEM	ambiguous	0		unexplained_words	CGC	10	169	0	fanatics
 2026 Riftbound League Of Legends LoL Showcase Vendetta Sett #SP4 CGC 9 MINT	matched	706098	Foil		CGC	9	SP4	0	fanatics
 2026 Riftbound League Of Legends LoL Spiritforged Ahri Inquisitive #227 BGS 10 PRISTINE	ambiguous	0		variant	BGS	10		0	fanatics
 2026 Riftbound League Of Legends LoL Spiritforged Alt Art Jax #119a PSA 10 GEM MINT	matched	665016	Foil		PSA	10	119a	0	fanatics
@@ -491,10 +491,10 @@
 2026 Riftbound League Of Legends LoL Spiritforged Soraka #173 CGC 9.5 MINT+	matched	666486	Foil		CGC	9.5	173	0	fanatics
 2026 Riftbound League Of Legends LoL Spiritforged Vex #146 CGC 10 GEM MINT	matched	665486	Foil		CGC	10	146	0	fanatics
 2026 Riftbound League Of Legends LoL Spiritforged Yone #116 CGC 10 GEM MINT	matched	664972	Foil		CGC	10	116	0	fanatics
-2026 Riftbound League Of Legends LoL Tournament Promo Release Event Riven #041 CGC 9 MINT	matched	708201	Foil		CGC	9	041	0	fanatics
-2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Nexus Night Lux #014 CGC 10	matched	680439	Foil		CGC	10	014	0	fanatics
-2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Nexus Night Lux #021 CGC 10	matched	680262	Foil		CGC	10	021	0	fanatics
-2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Pre-Rift Kit Yone CGC 7.5	matched	678194	Normal		CGC	7.5	116	0	fanatics
+2026 Riftbound League Of Legends LoL Tournament Promo Release Event Riven #041 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	041	0	fanatics
+2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Nexus Night Lux #014 CGC 10	ambiguous	0		unexplained_words	CGC	10	014	0	fanatics
+2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Nexus Night Lux #021 CGC 10	ambiguous	0		unexplained_words	CGC	10	021	0	fanatics
+2026 Riftbound League Of Legends LoL Tournament Promo Spiritforged Pre-Rift Kit Yone CGC 7.5	ambiguous	0		unexplained_words	CGC	7.5	116	0	fanatics
 2026 Riftbound League Of Legends LoL Unleashed Alt Art Poppy #178a PSA 10 GEM MINT	ambiguous	0		several_cards	PSA	10	178a	0	fanatics
 2026 Riftbound League Of Legends LoL Unleashed Ashe #169 CGC 10 GEM MINT	matched	684497	Foil		CGC	10	169	0	fanatics
 2026 Riftbound League Of Legends LoL Unleashed Atakhan #170 CGC 10 PRISTINE	matched	684498	Foil		CGC	10	170	0	fanatics
@@ -695,7 +695,7 @@
 2026 Riftbound League of Legends Origins Bashful Bloom Lillia #1 PSA 10	rejected	0		no_set_overlap	PSA	10	1	2026	alt
 2026 Riftbound League of Legends Origins Green Father Secret Garden Bundle Ivern #2	matched	710875	Foil		PSA	10	2	0	alt
 2026 Riftbound League of Legends Origins Green Father Secret Garden Bundle Ivern #2 PSA 10	matched	710875	Foil		PSA	10	2	2026	alt
-2026 Riftbound League of Legends Origins Proving Grounds Spiritforged Nexus Night Pack Lux #014 PSA 10	matched	680439	Foil		PSA	10	014	2026	alt
+2026 Riftbound League of Legends Origins Proving Grounds Spiritforged Nexus Night Pack Lux #014 PSA 10	ambiguous	0		unexplained_words	PSA	10	014	2026	alt
 2026 Riftbound League of Legends Promo Best of Prize Diana #197	rejected	0		variant	BGS	9.5	197	0	alt
 2026 Riftbound League Of Legends Promo Garden Alt Art Ivern Green Father #2 BGS 10 PRISTINE	matched	710875	Foil		BGS	10		0	fanatics
 2026 Riftbound League Of Legends Promo Garden Alt Art Lillia Bashful Bloom #1 BGS 10 PRISTINE	matched	710874	Foil		BGS	10		0	fanatics
@@ -771,7 +771,7 @@
 2026 Riftbound League of Legends Spiritforged Strategist Teemo #230	ambiguous	0		variant	BGS	10	230	0	alt
 2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001	ambiguous	0		several_cards	BGS	10	001	0	alt
 2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001 PSA 10	ambiguous	0		several_cards	PSA	10	001	2026	alt
-2026 Riftbound League of Legends Tournament Promo Release Event Pre Rift Kit Riven #041 PSA 10	matched	708201	Foil		PSA	10	041	2026	alt
+2026 Riftbound League of Legends Tournament Promo Release Event Pre Rift Kit Riven #041 PSA 10	ambiguous	0		unexplained_words	PSA	10	041	2026	alt
 2026 Riftbound League of Legends Unleashed Bloodharbor Ripper Signature Overnumber Pyke #228*	matched	685525	Foil		PSA	10	228*	0	alt
 2026 Riftbound League of Legends Unleashed Overnumber Diana #234	ambiguous	0		variant	BGS	10	234	0	alt
 2026 Riftbound League of Legends Unleashed Overnumber Diana #234	ambiguous	0		variant	PSA	10	234	0	alt
@@ -847,7 +847,7 @@
 2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002	ambiguous	0		several_cards	BGS	9.5	002	0	alt
 2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002 PSA 10	ambiguous	0		several_cards	PSA	10	002	2026	alt
 2026 Riftbound LoL League Of Legends Spiritforged Rek'Sai #029 PSA 10 GEM MINT	matched	666493	Foil		PSA	10	029	0	fanatics
-2026 Riftbound LoL League Of Legends Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 9	matched	678194	Normal		CGC	9	116	0	fanatics
+2026 Riftbound LoL League Of Legends Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 9	ambiguous	0		unexplained_words	CGC	9	116	0	fanatics
 2026 Riftbound LoL League Of Legends Unleashed Ivern #051 CGC 10 PRISTINE	matched	684511	Foil		CGC	10	051	0	fanatics
 2026 Riftbound LoL League Of Legends Unleashed Jhin #181 CGC 10 PRISTINE	matched	684500	Foil		CGC	10	181	0	fanatics
 2026 Riftbound LoL League Of Legends Unleashed Lillia #189 CGC 10 GEM MINT	matched	684102	Foil		CGC	10	189	0	fanatics
@@ -860,7 +860,7 @@
 2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Calm Rune #R02b CGC AUTH	rejected	0		no_grade	CGC	0	R02b	0	fanatics
 2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Chaos Rune #R05b CGC AUTH	rejected	0		no_grade	CGC	0	R05b	0	fanatics
 2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Fury Rune #R01b CGC AUTH	rejected	0		no_grade	CGC	0	R01b	0	fanatics
-2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Master Yi #009 CGC 8 NM-MT	matched	680376	Foil		CGC	8	009	0	fanatics
+2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Master Yi #009 CGC 8 NM-MT	ambiguous	0		unexplained_words	CGC	8	009	0	fanatics
 2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Mind Rune #R03b CGC AUTH	rejected	0		no_grade	CGC	0	R03b	0	fanatics
 2026 Riftbound LoL Tournament Promo Spiritforged Nexus Night Order Rune #R06b CGC AUTH	rejected	0		no_grade	CGC	0	R06b	0	fanatics
 2026 Riftbound LoL Unleashed Signature Kha'Zix #236 CGC 10 GEM MINT	matched	684210	Foil		CGC	10	236*	0	fanatics
@@ -887,9 +887,9 @@
 2026 Riftbound: League of Legends Unleashed Plated Legends Official Event Prize Leblanc #199 PSA 10	ambiguous	0		variant	PSA	10	199	2026	alt
 2026 Riftbound: League of Legends Vendetta Overnumber Leona #184	ambiguous	0		variant	PSA	10	184	0	alt
 2026 Riftbound: LoL Spiritforged Overnumbered Karma #237 CGC 9 MINT	matched	668209	Foil		CGC	9	237	0	fanatics
-2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 10 PRISTINE	matched	678194	Normal		CGC	10	116	0	fanatics
-2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 8 NM-MT	matched	678194	Normal		CGC	8	116	0	fanatics
-2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 9 MINT	matched	678194	Normal		CGC	9	116	0	fanatics
+2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC	10	116	0	fanatics
+2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 8 NM-MT	ambiguous	0		unexplained_words	CGC	8	116	0	fanatics
+2026 Riftbound: LoL Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 9 MINT	ambiguous	0		unexplained_words	CGC	9	116	0	fanatics
 2026 Riftbound: LoL Tournament Promos Spiritforged Nexus Night Body Rune #R04b CGC AUTH	rejected	0		no_grade	CGC	0	R04b	0	fanatics
 2026 Riftbound: LoL Tournament Promos Spiritforged Nexus Night Order Rune #R06b CGC AUTH	rejected	0		no_grade	CGC	0	R06b	0	fanatics
 2026 Riftbound: LoL Unleashed Foil Vault Breaker #010 CGC 10 GEM MINT	matched	685657	Foil		CGC	10	010	0	fanatics

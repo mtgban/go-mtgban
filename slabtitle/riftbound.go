@@ -70,9 +70,9 @@ type riftboundWords struct {
 	// PromoWords name every promotional set ("Promo", "Tournament Promo"),
 	// and are explained only on a promo.
 	PromoWords []string `json:"promo_words"`
-	// ProgramWords name an organized-play program ("Nexus Night") whose
-	// promos are filed in a set of their own as well as in the
-	// organized-play set: explained on any promo, they name no set.
+	// ProgramWords name an organized-play program ("Release Event", "Nexus
+	// Night"). The catalog tags no copy by its program, so they explain no
+	// product, though a set's words may hold them to name the set.
 	ProgramWords []string `json:"program_words"`
 	// ImpliedTags are tags every card of a set carries, by set code, which
 	// a title naming the set need not spell: Secret Garden's cards are all
@@ -210,12 +210,13 @@ type Riftbound struct {
 	// digits they end with, which is all a title may write of them.
 	byKey, byTrailing map[string][]*riftboundCard
 	// setPhrases are the ways a title names each set, by code, longest
-	// first; seasonPhrases are those of the sets that are not promotional,
-	// which a promo's title may name as the season it came out in.
-	setPhrases    setWords
-	seasonPhrases []string
+	// first, and setExplains those of them that are no program word;
+	// seasonPhrases are those of the sets that are not promotional, which a
+	// promo's title may name as the season it came out in.
+	setPhrases, setExplains setWords
+	seasonPhrases           []string
 	// promoSets are the codes of the promotional sets; promoWords name them
-	// all; programWords are explained on any promo (ProgramWords).
+	// all; programWords explain no product (ProgramWords).
 	promoSets                []string
 	promoWords, programWords []string
 	// variants are the variant phrases, longest first.
@@ -269,6 +270,7 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 		byKey:       map[string][]*riftboundCard{},
 		byTrailing:  map[string][]*riftboundCard{},
 		setPhrases:  setWords{},
+		setExplains: setWords{},
 		tagWords:    map[string][]string{},
 		setHarmless: map[string][]string{},
 		rarities:    map[string]string{},
@@ -473,6 +475,9 @@ func riftboundKey(number string) string {
 func (r *Riftbound) addSet(set *matcher.Set, setWords []string) {
 	named := append([]string{words(set.Name)}, setWords...)
 	r.setPhrases.add(set.Code, named)
+	r.setExplains.add(set.Code, slices.DeleteFunc(slices.Clone(r.setPhrases[set.Code]), func(phrase string) bool {
+		return slices.Contains(r.programWords, phrase)
+	}))
 	if set.Type == setTypePromo {
 		r.promoSets = append(r.promoSets, set.Code)
 		return
@@ -705,15 +710,15 @@ func (r *Riftbound) resolveNumber(number string, _ bool, reading *titleReading) 
 }
 
 // final leaves a match ambiguous where the publisher's code names another
-// set than the product's, then answers for the title's language
-// (inLanguage).
+// set than the product's, then answers a title carrying a serial number
+// (serialCopy) and the title's language (inLanguage).
 func (r *Riftbound) final(verdict Verdict, reading *titleReading) Verdict {
 	codes := codesOf(reading)
 	codeSet := cmp.Or(codes.titled, codes.stated)
 	if codeSet != "" && verdict.Status == Matched && r.setOf[verdict.ProductID] != codeSet {
 		verdict = ambiguous(reading.slab, ReasonNumberMismatch, []int64{verdict.ProductID})
 	}
-	return inLanguage(verdict, reading.language)
+	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
 }
 
 // splitCode reads a number written as the publisher's code ("SFD-227*")
@@ -1165,21 +1170,16 @@ func (r *Riftbound) numbered(candidate *riftboundCard, text, key string) string 
 }
 
 // rest answers a title's body without the product's name, the words its
-// number explains and every phrase that names its set; for a promo, also
-// without the promo words and the phrases of the sets that are not
-// promotional, the season it came out in. A promo's title naming one
-// organized-play program ("Summoner Skirmish") takes the copy the catalog
-// files for another ("Release Event") where the catalog holds no copy of
-// the program named: an accepted risk while the catalog holds most
-// programs' copies; a program word the data does not list is unexplained.
+// number explains and every phrase that names its set but a program word;
+// for a promo, also without the promo words and the phrases of the sets
+// that are not promotional, the season it came out in.
 func (r *Riftbound) rest(candidate *riftboundCard, body, key string) string {
 	rest := r.numbered(candidate, r.unnamed(candidate, body), key)
-	rest = withoutEach(rest, r.setPhrases[candidate.set])
+	rest = withoutEach(rest, r.setExplains[candidate.set])
 	if !candidate.promo {
 		return rest
 	}
-	rest = withoutEach(rest, slices.Concat(r.promoWords, r.programWords, r.seasonPhrases))
-	return rest
+	return withoutEach(rest, slices.Concat(r.promoWords, r.seasonPhrases))
 }
 
 // titled reports whether the title names a product exactly: every variant

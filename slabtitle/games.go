@@ -74,24 +74,9 @@ const (
 	// grade and takes the title's grade over the house's only for a CGC 10 the
 	// title calls 9.5, refusing any other disagreement.
 	GundamVersion = "gundam-6"
-	// RiftboundVersion: riftbound-1 is the first Riftbound matcher;
-	// riftbound-2 matches the unsigned copy of a number with a signed twin
-	// only beside a stated number without the star, reads every way a star
-	// is written, reads a card's subtitle as its epithet, a number over its
-	// set's run, language abbreviations, the Arcane Box Set's #202b and
-	// Vendetta's Crystal Rose SP cards; riftbound-3 reads a stated number
-	// as evidence of a star, or of its absence, only from a house whose
-	// stated number is its own (Fanatics), reads more star forms and
-	// refuses another symbol beside a number, the publisher code's set, a
-	// total only as the named set's run, and a signed copy's subtitle from
-	// its twin; riftbound-4 matches no overnumbered copy that the title
-	// does not call signed beside any but Fanatics' own starless stated
-	// number, whether or not the catalog lists a signed twin; riftbound-5
-	// takes the title's grade over a house grade that differs; riftbound-6 reads
-	// no population count as the grade and takes the title's grade over the
-	// house's only for a CGC 10 the title calls 9.5, refusing any other
-	// disagreement.
-	RiftboundVersion = "riftbound-6"
+	// RiftboundVersion: riftbound-7 leaves an organized-play program's words
+	// unexplained, as the catalog tags no copy by its program.
+	RiftboundVersion = "riftbound-7"
 	// LorcanaVersion: lorcana-8 leaves a title that names no finish ambiguous
 	// under every grader, matches no serial-numbered copy, and answers two
 	// numbers that disagree through disagreement.
