@@ -140,18 +140,6 @@ type labelColor struct {
 	Type  string `json:"type"`
 }
 
-// magicRejects is data/magic_rejects.json, read as onePieceRejects is.
-type magicRejects struct {
-	// Phrases are words for a product that is no single card of the game:
-	// sealed product, a lot, a painting, a print, another game.
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards or an item with dimensions.
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no card's.
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // magicTreatment is one treatment phrase, spelled by words.
 type magicTreatment struct {
 	// phrase is the house's words; tags the catalog tags it names, one of
@@ -201,6 +189,9 @@ type magicProduct struct {
 	language    string
 	ownLanguage bool
 }
+
+// productID answers the product its entries are sold under (sold).
+func (unit *magicProduct) productID() int64 { return unit.product }
 
 // unitKey names a product while the index is built: its set, its product
 // and whether it is the etched one; a printing with no product is keyed by
@@ -295,7 +286,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	for i := range m.aliases {
 		m.aliases[i].From, m.aliases[i].To = words(m.aliases[i].From), words(m.aliases[i].To)
 	}
-	var rejects magicRejects
+	var rejects rejectsFile
 	err = readData("data/magic_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -649,7 +640,7 @@ func (m *Magic) Match(row Row) Verdict {
 			return refuse(ReasonVariant)
 		}
 	}
-	parsed := Parse(m.joinGraderWords(title))
+	parsed := Parse(joinGraderWords(title, m.graderWords))
 	verdict, reason := readSlab(row, parsed)
 	if reason != "" {
 		return refuse(reason)
@@ -705,7 +696,7 @@ func (m *Magic) inLanguage(verdict Verdict, language, body string) Verdict {
 	if held {
 		return verdict
 	}
-	return Verdict{Status: Rejected, Reason: ReasonLanguage, Grader: verdict.Grader, Grade: verdict.Grade, GradeLabel: verdict.GradeLabel}
+	return refusal(verdict, ReasonLanguage)
 }
 
 // notACard reports whether a title, as written and spelled by words, is for
@@ -763,7 +754,8 @@ func (m *Magic) languageOf(whole string) string {
 // Masters) is the card's collector number and stays, as "#653".
 func (m *Magic) unserialed(title string) (string, bool) {
 	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(m.joinGraderWords(title), -1); len(graders) > 0 {
+	graders := reGrader.FindAllStringIndex(joinGraderWords(title, m.graderWords), -1)
+	if len(graders) > 0 {
 		graded = graders[len(graders)-1][0]
 	}
 	whole := magicWordsOf(title)
@@ -798,17 +790,6 @@ func (m *Magic) namesSetOfTotal(whole, run string) bool {
 	return slices.ContainsFunc(m.setTotals[total], func(code string) bool {
 		return slices.ContainsFunc(m.setPhrases[code], func(phrase string) bool { return hasPhrase(whole, phrase) })
 	})
-}
-
-// joinGraderWords joins the words of the card and set names that hold a
-// grader's name, so no grader is read out of them.
-func (m *Magic) joinGraderWords(title string) string {
-	for _, kind := range m.graderWords {
-		title = kind.ReplaceAllStringFunc(title, func(found string) string {
-			return strings.Join(strings.Fields(found), "-")
-		})
-	}
-	return title
 }
 
 // readBody spells a title's body the way the gates read it: by words, its
@@ -999,13 +980,11 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 		})
 	}
 	if len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	inSet := m.inNamedSet(named, body)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNameSet, 1
 	numbered := func(unit *magicProduct) bool { return number.value != "" && unit.namedByNumber(number.value) }
@@ -1025,8 +1004,7 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 	}
 	ofYear := slices.DeleteFunc(slices.Clone(inSet), func(unit *magicProduct) bool { return !unit.ofYear(years) })
 	if len(ofYear) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, magicProductsOf(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonYear, productsOf(inSet))
 	}
 	readings := map[*magicProduct]reading{}
 	var fit []*magicProduct
@@ -1072,8 +1050,7 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 			// name apart, and none is the one its silence may choose.
 			reason = ReasonSeveralCards
 		}
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, reason, magicProductsOf(ofYear)
-		return verdict
+		return ambiguous(verdict, reason, productsOf(ofYear))
 	}
 	// The card is the one every word of the title fits: a word already
 	// read as a finish or a tag names no second card ("Foil" is a card).
@@ -1081,26 +1058,22 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 		return len(m.unexplained(unit, m.rest(unit, body), number.value != "")) > 0
 	})
 	if len(explained) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, magicProductsOf(kept)
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, productsOf(kept))
 	}
 	sold := slices.DeleteFunc(slices.Clone(explained), func(unit *magicProduct) bool {
 		return len(unit.printingsFor(readings[unit].printing)) == 0
 	})
 	if len(sold) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, magicProductsOf(explained)
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, productsOf(explained))
 	}
 	if len(sold) > 1 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, magicProductsOf(sold)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(sold))
 	}
 	chosen := sold[0]
 	if chosen.product == 0 {
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	return m.printed(verdict, chosen, readings[chosen].printing)
 }
@@ -1152,7 +1125,7 @@ func (m *Magic) phrased(unit *magicProduct, rest, language string) (reading, boo
 	if read.covered[m.variantTag] && !m.setWide[unit.set][m.variantTag] {
 		read.names = true
 	}
-	for _, phrase := range sortedLongestFirst(m.printings) {
+	for _, phrase := range longestKeys(m.printings) {
 		if hasPhrase(rest, phrase) {
 			said = append(said, m.printings[phrase])
 			rest = withoutAll(rest, phrase)
@@ -1248,7 +1221,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 		rest = withoutAll(rest, treatment.phrase)
 	}
 	rest = unlabelled(rest, unit.tags)
-	for _, phrase := range sortedLongestFirst(m.printings) {
+	for _, phrase := range longestKeys(m.printings) {
 		rest = withoutAll(rest, phrase)
 	}
 	if !numbered {
@@ -1263,7 +1236,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 			rest = withoutAll(rest, phrase)
 		}
 	}
-	for _, phrase := range sortedLongestFirst(m.typeWords) {
+	for _, phrase := range longestKeys(m.typeWords) {
 		if unit.all(func(card *matcher.Card) bool { return slices.Contains(card.Types, m.typeWords[phrase]) }) {
 			rest = withoutAll(rest, phrase)
 		}
@@ -1273,7 +1246,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 			rest = withoutAll(rest, phrase)
 		}
 	}
-	for _, phrase := range sortedLongestFirst(m.languages) {
+	for _, phrase := range longestKeys(m.languages) {
 		if m.languages[phrase] == unit.language {
 			rest = withoutAll(rest, phrase)
 		}
@@ -1347,38 +1320,10 @@ func withoutAll(text, phrase string) string {
 func (m *Magic) printed(verdict Verdict, chosen *magicProduct, printing string) Verdict {
 	options := chosen.printingsFor(printing)
 	if len(options) != 1 || (printing == "" && chosen.splitFoil) {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, []int64{chosen.product})
 	}
 	name := slices.Collect(maps.Keys(options))[0]
-	want := options[name]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := m.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: name,
-		Foil:   name != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != want {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, name, cardID
-	return verdict
-}
-
-// magicProductsOf answers the distinct TCGplayer products given, sorted; a
-// printing TCGplayer does not sell has none to list.
-func magicProductsOf(units []*magicProduct) []int64 {
-	var out []int64
-	for _, unit := range units {
-		if unit.product != 0 && !slices.Contains(out, unit.product) {
-			out = append(out, unit.product)
-		}
-	}
-	slices.Sort(out)
-	return out
+	return settle(m.backend, verdict, chosen.product, name, options[name])
 }
 
 // storedFinishes answers the uuid each finish of a catalog entry resolves
@@ -1390,14 +1335,6 @@ func storedFinishes(b *matcher.Backend, card *matcher.Card) map[string]string {
 		return nil
 	}
 	return stored.FoilUUIDs
-}
-
-// longestKeys answers a word map's phrases, longest first, the order
-// settled.
-func longestKeys[V any](list map[string]V) []string {
-	out := slices.Sorted(maps.Keys(list))
-	slices.SortStableFunc(out, func(a, b string) int { return len(b) - len(a) })
-	return out
 }
 
 // unsaid reports whether a product carries a tag a title must name

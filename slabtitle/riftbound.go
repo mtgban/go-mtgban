@@ -144,18 +144,6 @@ type riftboundWords struct {
 	SerialWord     string   `json:"serial_word"`
 }
 
-// riftboundRejects is data/riftbound_rejects.json, read as onePieceRejects
-// is.
-type riftboundRejects struct {
-	// Phrases are words for a product that is no single card of the game.
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards.
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no card's.
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // riftboundVariant is one variant phrase, spelled by words.
 type riftboundVariant struct {
 	// phrase is the house's words, spelled by words.
@@ -201,6 +189,9 @@ type riftboundCard struct {
 	// battlefield) is not one.
 	overnumberedCopy bool
 }
+
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *riftboundCard) productID() int64 { return c.product }
 
 // Riftbound matches graded-card titles to the Riftbound catalog.
 type Riftbound struct {
@@ -289,7 +280,7 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 		independent: map[string]bool{},
 		setOf:       map[int64]string{},
 	}
-	var rejects riftboundRejects
+	var rejects rejectsFile
 	err := readData("data/riftbound_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -603,7 +594,7 @@ func (r *Riftbound) Match(row Row) Verdict {
 	title, serial := r.unserialed(r.joinStars(row.Title))
 	independent := r.independent[row.Source]
 	whole := words(title)
-	language := r.languageOf(whole)
+	language := languageIn(whole, r.languages)
 	refuse := func(reason string) Verdict {
 		if language != "" {
 			reason = ReasonLanguage
@@ -646,15 +637,13 @@ func (r *Riftbound) Match(row Row) Verdict {
 		// A star the number read does not carry, or a symbol beside the
 		// number that is no known star: the copy may be the signed one, and
 		// nothing says which number it is.
-		verdict.Status, verdict.Reason = Ambiguous, ReasonVariant
-		return r.inLanguage(verdict, language)
+		return inLanguage(answer(verdict, Ambiguous, ReasonVariant), language)
 	}
 	number := titled
 	starLost := strings.HasSuffix(titled, riftboundStar) && !strings.HasSuffix(stated, riftboundStar)
 	switch {
 	case titledSet != "" && statedSet != "" && titledSet != statedSet:
-		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
-		return r.inLanguage(verdict, language)
+		return inLanguage(answer(verdict, Ambiguous, ReasonNumberMismatch), language)
 	case titled == "" || (stated != "" && len(r.pool(titled)) == 0 && !starLost):
 		// The title carries no number, or one that names no card at all:
 		// the house's stated number is the one read, unless it would drop
@@ -663,7 +652,7 @@ func (r *Riftbound) Match(row Row) Verdict {
 	case stated != "" && !r.sameNumber(titled, stated, body, independent):
 		titledVerdict := r.resolve(verdict, titled, stated, independent, body, years, language)
 		statedVerdict := r.resolve(verdict, stated, stated, independent, body, years, language)
-		return r.inLanguage(disagreement(verdict, titledVerdict, &titledVerdict, statedVerdict), language)
+		return inLanguage(disagreement(verdict, titledVerdict, &titledVerdict, statedVerdict), language)
 	case strings.HasSuffix(stated, riftboundStar):
 		// The same number, the house's with the star the title left off:
 		// the fuller one is read.
@@ -672,10 +661,9 @@ func (r *Riftbound) Match(row Row) Verdict {
 	resolved := r.resolve(verdict, number, stated, independent, body, years, language)
 	if codeSet := cmp.Or(titledSet, statedSet); codeSet != "" && resolved.Status == Matched && r.setOf[resolved.ProductID] != codeSet {
 		// The publisher's code names another set than the product's.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonNumberMismatch, []int64{resolved.ProductID}
-		return r.inLanguage(verdict, language)
+		return inLanguage(ambiguous(verdict, ReasonNumberMismatch, []int64{resolved.ProductID}), language)
 	}
-	return r.inLanguage(resolved, language)
+	return inLanguage(resolved, language)
 }
 
 // splitCode reads a number written as the publisher's code ("SFD-227*")
@@ -842,16 +830,6 @@ func (r *Riftbound) namesSignature(body string) bool {
 	})
 }
 
-// inLanguage answers a verdict for a title that names another language than
-// English: the catalog sells none, so anything but a match of that
-// language's product is the language's refusal.
-func (r *Riftbound) inLanguage(verdict Verdict, language string) Verdict {
-	if language == "" || verdict.Status == Matched {
-		return verdict
-	}
-	return Verdict{Status: Rejected, Reason: ReasonLanguage, Grader: verdict.Grader, Grade: verdict.Grade, GradeLabel: verdict.GradeLabel}
-}
-
 // unserialed takes a serial number out of a title ("943/2025", "/2025") and
 // reports whether it carried one.
 func (r *Riftbound) unserialed(title string) (string, bool) {
@@ -917,17 +895,6 @@ func (r *Riftbound) isRunTotal(found, run, whole string) bool {
 		}
 	}
 	return false
-}
-
-// languageOf answers the language other than English a title names, "" for
-// none.
-func (r *Riftbound) languageOf(whole string) string {
-	for _, phrase := range sortedLongestFirst(r.languages) {
-		if r.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return r.languages[phrase]
-		}
-	}
-	return ""
 }
 
 // readBody spells a title's body the way the gates read it: by words, its
@@ -1093,18 +1060,15 @@ func (r *Riftbound) uncarried(named []*riftboundCard, body, key string) bool {
 func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent bool, body string, years yearSpan, language string) Verdict {
 	named := r.named(number, body)
 	if number == "" || len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	key := riftboundKey(number)
 	if r.uncarried(named, body, key) {
-		verdict.Status, verdict.Reason = Rejected, ReasonVariant
-		return verdict
+		return answer(verdict, Rejected, ReasonVariant)
 	}
 	inSet := r.inNamedSet(named, body)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	if digitsOnly(strings.TrimSuffix(riftboundKey(number), riftboundStar)) {
@@ -1112,8 +1076,7 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		// and the name: the T1 bundles hold Ambessa as T1A001 and T1S001.
 		for _, inOneSet := range r.bySet(inSet) {
 			if len(keysOf(inOneSet)) > 1 {
-				verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, r.productsOf(inOneSet)
-				return verdict
+				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
 			}
 		}
 	}
@@ -1124,8 +1087,7 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		}
 	}
 	if len(ofYear) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, r.productsOf(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonYear, productsOf(inSet))
 	}
 	var tagged, kept []*riftboundCard
 	for _, candidate := range ofYear {
@@ -1140,27 +1102,22 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 	}
 	switch {
 	case len(tagged) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, r.productsOf(ofYear)
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(ofYear))
 	case len(kept) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, r.productsOf(tagged)
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, productsOf(tagged))
 	case len(kept) > 1:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, r.productsOf(kept)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(kept))
 	}
 	chosen := kept[0]
 	if chosen.product == 0 {
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if slices.ContainsFunc(chosen.tags, func(tag string) bool { return slices.Contains(r.neverImplied, tag) }) {
 		// A serial-numbered copy: the catalog states one product for every
 		// serial of the run, and a low serial is priced apart.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
 	}
 	if chosen.overnumberedCopy && !strings.HasSuffix(chosen.key, riftboundStar) && !r.statesUnsigned(chosen, stated, independent) {
 		// Fanatics' "Overnumbered Ahri #303", with no star stated, and Alt's
@@ -1172,11 +1129,10 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		// and whether or not the catalog lists a signed twin: a catalog that
 		// lists none (Radiance's Ekko #177), or lists it under another
 		// number (Jarvan IV's at #179*), is no evidence the slab is unsigned.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, r.productsOf(append(r.signedTwins(chosen), chosen))
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(append(r.signedTwins(chosen), chosen)))
 	}
 	_, printing := r.unexplained(chosen, r.rest(chosen, body, key))
-	return r.printed(verdict, chosen, printing)
+	return printedAs(r.backend, verdict, chosen.product, chosen.card, printing)
 }
 
 // signedTwins answers the signed copies the catalog lists of a product
@@ -1355,20 +1311,20 @@ func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string
 		}
 	}
 	printing := ""
-	for _, phrase := range sortedLongestFirst(r.printings) {
+	for _, phrase := range longestKeys(r.printings) {
 		if hasPhrase(rest, phrase) {
 			printing = r.printings[phrase]
 			rest = without(rest, phrase)
 		}
 	}
-	for _, phrase := range sortedLongestFirst(r.rarities) {
+	for _, phrase := range longestKeys(r.rarities) {
 		if r.rarities[phrase] == candidate.card.Rarity {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
 			}
 		}
 	}
-	for _, phrase := range sortedLongestFirst(r.languages) {
+	for _, phrase := range longestKeys(r.languages) {
 		if r.languages[phrase] == candidate.card.Language {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
@@ -1385,48 +1341,4 @@ func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string
 		}
 	}
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), printing
-}
-
-// printed answers the verdict for the product chosen: its one printing, or
-// the one the title's printing word names, resolved through the site's own
-// call.
-func (r *Riftbound) printed(verdict Verdict, chosen *riftboundCard, printing string) Verdict {
-	var options []matcher.Finish
-	for _, finish := range printingsOf(chosen.card) {
-		if printing == "" || finish.TCGplayer == printing {
-			options = append(options, finish)
-		}
-	}
-	if len(options) != 1 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	finish := options[0]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := r.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: finish.TCGplayer,
-		Foil:   finish.TCGplayer != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.FoilUUIDs[finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, finish.TCGplayer, cardID
-	return verdict
-}
-
-// productsOf answers the distinct TCGplayer products of the cards given,
-// sorted; a printing TCGplayer does not sell has none to list.
-func (r *Riftbound) productsOf(cards []*riftboundCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if candidate.product != 0 && !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
-	return out
 }

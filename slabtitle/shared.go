@@ -275,10 +275,7 @@ func disagreement(base, other Verdict, titled *Verdict, stated Verdict) Verdict 
 // title's: Ambiguous, listing what the title's number matched (when it
 // was read) and what the stated one would have.
 func numberMismatch(base Verdict, titled *Verdict, stated Verdict) Verdict {
-	out := base
-	out.Status, out.Reason = Ambiguous, ReasonNumberMismatch
-	out.Candidates = candidatesOf(titled, &stated)
-	return out
+	return ambiguous(base, ReasonNumberMismatch, candidatesOf(titled, &stated))
 }
 
 // candidatesOf lists, once each and sorted, the products the verdicts given

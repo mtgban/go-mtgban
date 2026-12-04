@@ -140,19 +140,6 @@ type onePieceWords struct {
 	GraderWordsInNames []string `json:"grader_words_in_names"`
 }
 
-// onePieceRejects is data/onepiece_rejects.json, read as pokemonRejects is.
-type onePieceRejects struct {
-	// Phrases are words for a product that is no single card of the game:
-	// sealed product, a lot, a comic, another game.
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards ("(24 Packs)", "Collection (10").
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no card's
-	// ("Legacy #1458", "Pop #3").
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // onePieceVariant is one variant phrase, spelled by words.
 type onePieceVariant struct {
 	// phrase is the house's words, spelled by words.
@@ -190,6 +177,9 @@ type onePieceCard struct {
 	dateTag  string
 	dateYear int
 }
+
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *onePieceCard) productID() int64 { return c.product }
 
 // OnePiece matches graded-card titles to the One Piece Card Game catalog.
 type OnePiece struct {
@@ -275,7 +265,7 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	for i := range o.aliases {
 		o.aliases[i].From, o.aliases[i].To = words(o.aliases[i].From), words(o.aliases[i].To)
 	}
-	var rejects onePieceRejects
+	var rejects rejectsFile
 	err = readData("data/onepiece_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -567,7 +557,7 @@ func (o *OnePiece) Match(row Row) Verdict {
 			return refuse(ReasonVariant)
 		}
 	}
-	parsed := o.parse(title)
+	parsed := Parse(joinGraderWords(title, o.graderWords))
 	verdict, reason := readSlab(row, parsed)
 	if reason != "" {
 		return refuse(reason)
@@ -596,9 +586,9 @@ func (o *OnePiece) Match(row Row) Verdict {
 		verdict.Status, verdict.Reason = Ambiguous, ReasonNumberMismatch
 		verdict.Candidates = candidatesOf(o.resolveRef(verdict, titled, body, years, language),
 			o.resolveRef(verdict, stated, body, years, language))
-		return o.inLanguage(verdict, language)
+		return inLanguage(verdict, language)
 	}
-	return o.inLanguage(o.resolve(verdict, number, body, years, language), language)
+	return inLanguage(o.resolve(verdict, number, body, years, language), language)
 }
 
 // notACard reports whether a title, as written and spelled by words, is
@@ -617,16 +607,6 @@ func (o *OnePiece) notACard(title, whole string) bool {
 		}
 	}
 	return o.listsCards(title)
-}
-
-// inLanguage answers a verdict for a title that names another language than
-// English: a product the catalog sells in that language is the match, and
-// anything else is the language's refusal.
-func (o *OnePiece) inLanguage(verdict Verdict, language string) Verdict {
-	if language == "" || verdict.Status == Matched {
-		return verdict
-	}
-	return Verdict{Status: Rejected, Reason: ReasonLanguage, Grader: verdict.Grader, Grade: verdict.Grade, GradeLabel: verdict.GradeLabel}
 }
 
 // resolveRef is resolve, answered by reference for candidatesOf.
@@ -707,7 +687,8 @@ func trailingDigits(number string) string {
 // "(#0983/1065)", "/2700") and reports whether it carried one.
 func (o *OnePiece) unserialed(title string) (string, bool) {
 	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(o.joinGraderWords(title), -1); len(graders) > 0 {
+	graders := reGrader.FindAllStringIndex(joinGraderWords(title, o.graderWords), -1)
+	if len(graders) > 0 {
 		graded = graders[len(graders)-1][0]
 	}
 	serial := false
@@ -742,23 +723,6 @@ func isSerial(number, run string, afterGrader bool) bool {
 	}
 	season := len(number) == 2 && len(run) == 2 && r == n+1
 	return !season || afterGrader
-}
-
-// parse reads a title as Parse does, with the card names and label words
-// that hold a grader's name joined so the grader is not read out of them.
-func (o *OnePiece) parse(title string) Parsed {
-	return Parse(o.joinGraderWords(title))
-}
-
-// joinGraderWords joins the words of the names and labels that hold a
-// grader's name (graderWords), so no grader is read out of them.
-func (o *OnePiece) joinGraderWords(title string) string {
-	for _, kind := range o.graderWords {
-		title = kind.ReplaceAllStringFunc(title, func(found string) string {
-			return strings.Join(strings.Fields(found), "-")
-		})
-	}
-	return title
 }
 
 // languageOf answers the language other than English a title names, "" for
@@ -886,24 +850,20 @@ func (o *OnePiece) inNamedSet(named []*onePieceCard, body string, sibling []stri
 // site's own resolution. language is the one the title names, "" for none.
 func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan, language string) Verdict {
 	if number == "" {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	named := o.named(number, body)
 	if len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	sibling := o.siblingTags(named, body)
 	promoArt := o.artOfPromo(named, sibling)
 	if o.uncarried(named, body, sibling, promoArt) {
-		verdict.Status, verdict.Reason = Rejected, ReasonVariant
-		return verdict
+		return answer(verdict, Rejected, ReasonVariant)
 	}
 	inSet := o.inNamedSet(named, body, sibling)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	if digitsOnly(numberWords(number)) {
@@ -911,8 +871,7 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		// and the name: PRB-02 holds Luffy as ST16-005 and as PRB02-005.
 		for _, inOneSet := range bySet(slices.Collect(maps.Keys(inSet))) {
 			if len(numbersOf(inOneSet)) > 1 {
-				verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, o.productsOf(inOneSet)
-				return verdict
+				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
 			}
 		}
 	}
@@ -923,8 +882,7 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		}
 	}
 	if len(ofYear) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, o.productsOf(slices.Collect(maps.Keys(inSet)))
-		return verdict
+		return ambiguous(verdict, ReasonYear, productsOf(slices.Collect(maps.Keys(inSet))))
 	}
 	// A label named in full is read first; one named in part only where
 	// no product's label is named in full (titled).
@@ -943,23 +901,19 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 	}
 	switch {
 	case len(kept) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, o.productsOf(slices.Collect(maps.Keys(ofYear)))
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(slices.Collect(maps.Keys(ofYear))))
 	case len(kept) > 1:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, o.productsOf(kept)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(kept))
 	}
 	chosen := kept[0]
 	if chosen.product == 0 {
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	left, printing := o.unexplained(chosen, o.rest(chosen, body, sibling))
 	if len(left) > 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
 	var said []string
 	if inPart {
@@ -968,10 +922,9 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		said = slices.Concat(sibling, slices.DeleteFunc(o.labelOf(chosen), func(tag string) bool { return !o.governed[tag] }))
 	}
 	if refused := o.unsettled(chosen, named, o.saysPostErrata(body), said); refused != nil {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, o.productsOf(refused)
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(refused))
 	}
-	return o.printed(verdict, chosen, printing)
+	return printedAs(o.backend, verdict, chosen.product, chosen.card, printing)
 }
 
 // unsettled answers the products a match the title does not settle is
@@ -1445,7 +1398,7 @@ func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, 
 			rest = without(rest, phrase)
 		}
 	}
-	for _, phrase := range sortedLongestFirst(o.rarities) {
+	for _, phrase := range longestKeys(o.rarities) {
 		if o.rarities[phrase] == candidate.card.Rarity {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
@@ -1453,7 +1406,7 @@ func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, 
 		}
 	}
 	language := candidate.card.Language
-	for _, phrase := range sortedLongestFirst(o.languages) {
+	for _, phrase := range longestKeys(o.languages) {
 		if o.languages[phrase] == language {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
@@ -1466,55 +1419,4 @@ func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, 
 		}
 	}
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), printing
-}
-
-// sortedLongestFirst answers a word map's phrases, longest first.
-func sortedLongestFirst(list map[string]string) []string {
-	out := slices.Sorted(maps.Keys(list))
-	slices.SortStableFunc(out, func(a, b string) int { return len(b) - len(a) })
-	return out
-}
-
-// printed answers the verdict for the product chosen: its one printing, or
-// the one the title's printing word names, resolved through the site's own
-// call.
-func (o *OnePiece) printed(verdict Verdict, chosen *onePieceCard, printing string) Verdict {
-	var options []matcher.Finish
-	for _, finish := range printingsOf(chosen.card) {
-		if printing == "" || finish.TCGplayer == printing {
-			options = append(options, finish)
-		}
-	}
-	if len(options) != 1 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	finish := options[0]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := o.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: finish.TCGplayer,
-		Foil:   finish.TCGplayer != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.FoilUUIDs[finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, finish.TCGplayer, cardID
-	return verdict
-}
-
-// productsOf answers the distinct TCGplayer products of the cards given,
-// sorted; a printing TCGplayer does not sell has none to list.
-func (o *OnePiece) productsOf(cards []*onePieceCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if candidate.product != 0 && !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
-	return out
 }

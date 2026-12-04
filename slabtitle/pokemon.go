@@ -62,24 +62,6 @@ var (
 	reStoreWording = regexp.MustCompile(`^[0-9]+-?[a-z]+$`)
 )
 
-// pokemonRejects is data/pokemon_rejects.json: what marks a row as no card
-// of a set (ReasonNonSetProduct).
-type pokemonRejects struct {
-	// Phrases are words for a product that is no set card, or no Pokemon
-	// card: "jumbo", "sealed", "newsstand", "one piece".
-	Phrases []string `json:"phrases"`
-	// Patterns are regular expressions, read without regard to case, for a
-	// lot of several cards: "Collection (16 Different)", "Pair (2)". Each is
-	// written so it cannot catch a single card's title, where "Collection"
-	// is the box a promo came in.
-	Patterns []string `json:"patterns"`
-	// NotCardNumbersAfter are words after which a "#" number is no
-	// collector number: a deck's ("Deck #30"), a population's ("Pop 1 #3")
-	// or a serial ("Serial #1234/5250"), with a count between allowed. A
-	// title with two different numbers besides is a lot (listsCards).
-	NotCardNumbersAfter []string `json:"not_card_numbers_after"`
-}
-
 // pokemonWords is data/pokemon_words.json.
 type pokemonWords struct {
 	// OptionalSetPhrases are parts of a set's name a title may leave out:
@@ -213,6 +195,9 @@ type pokemonCard struct {
 	number string
 }
 
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *pokemonCard) productID() int64 { return c.product }
+
 // option is one printing of one card a title could mean.
 type option struct {
 	card   *pokemonCard
@@ -337,7 +322,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		p.aliases[i].From = words(p.aliases[i].From)
 		p.aliases[i].To = words(p.aliases[i].To)
 	}
-	var rejects pokemonRejects
+	var rejects rejectsFile
 	err = readData("data/pokemon_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -619,7 +604,10 @@ func (p *Pokemon) match(row Row, widened bool) Verdict {
 	if reLanguage.MatchString(row.Title) {
 		return Verdict{Status: Rejected, Reason: ReasonLanguage}
 	}
-	parsed := p.parse(row.Title)
+	// The words of a card's kind that hold a grader's name
+	// (GraderWordsInNames: the "Tag" of "Tag Team") are joined first, so no
+	// grader is read out of them.
+	parsed := Parse(joinGraderWords(row.Title, p.graderWords))
 	unboxed := whole
 	if singleCard(row, parsed) {
 		for _, box := range p.boxes {
@@ -689,18 +677,6 @@ func (p *Pokemon) match(row Row, widened bool) Verdict {
 	// of one Pokemon. Neither is taken.
 	titledVerdict := resolve(titled)
 	return disagreement(verdict, titledVerdict, &titledVerdict, resolve(stated))
-}
-
-// parse reads a title as Parse does, with the words of a card's kind that
-// hold a grader's name (GraderWordsInNames: the "Tag" of "Tag Team") joined
-// so the grader is not read out of them.
-func (p *Pokemon) parse(title string) Parsed {
-	for _, kind := range p.graderWords {
-		title = kind.ReplaceAllStringFunc(title, func(found string) string {
-			return strings.Join(strings.Fields(found), "-")
-		})
-	}
-	return Parse(title)
 }
 
 // listsCards reports whether a title carries two or more different
@@ -801,8 +777,7 @@ func (p *Pokemon) resolve(verdict Verdict, number, body string, year int, widene
 	named := p.named(number, body, widened)
 	unprefixed := p.namedWithoutPrefix(number, body, widened)
 	if len(named) == 0 && len(unprefixed) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	inSet := p.inNamedSet(named, body)
 	if len(inSet) == 0 {
@@ -813,64 +788,42 @@ func (p *Pokemon) resolve(verdict Verdict, number, body string, year int, widene
 		// Promo sets the title names only by the number are never told apart
 		// by a printing: two sets left are two cards.
 		if len(setsOf(inSet)) > 1 {
-			verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, productsOf(inSet)
-			return verdict
+			return ambiguous(verdict, ReasonSeveralCards, productsOf(inSet))
 		}
 	}
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	ofYear := nearYear(inSet, year)
 	if len(ofYear) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, productsOf(inSet)
-		return verdict
+		return ambiguous(verdict, ReasonYear, productsOf(inSet))
 	}
 	cards := p.namedVariant(p.titledCopies(ofYear, body, year), body)
 	if p.exUndecided(cards, finishes) {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, productsOf(cards)
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, productsOf(cards))
 	}
 
 	options := p.options(cards, finishes)
 	if len(options) != 1 {
-		verdict.Status, verdict.Candidates = Ambiguous, productsOf(cards)
-		verdict.Reason = ReasonPrinting
-		if len(verdict.Candidates) > 1 {
-			verdict.Reason = ReasonSeveralCards
+		candidates, reason := productsOf(cards), ReasonPrinting
+		if len(candidates) > 1 {
+			reason = ReasonSeveralCards
 		}
-		return verdict
+		return ambiguous(verdict, reason, candidates)
 	}
 	chosen := options[0]
 	if p.finishChoseCopy(cards, chosen.card, body) {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, productsOf(cards)
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(cards))
 	}
 	if p.unnamedVariant(chosen.card, body) {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, []int64{chosen.card.product}
-		return verdict
+		return ambiguous(verdict, ReasonVariant, []int64{chosen.card.product})
 	}
 	if len(p.unexplained(body, chosen.card)) > 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, []int64{chosen.card.product}
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.card.product})
 	}
 
-	name := chosen.finish.TCGplayer
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := p.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.card.product, 10),
-		Finish: name,
-		Foil:   name != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.card.FoilUUIDs[chosen.finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.card.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.card.product, name, cardID
-	return verdict
+	return settle(p.backend, verdict, chosen.card.product, chosen.finish.TCGplayer, chosen.card.card.FoilUUIDs[chosen.finish.Slug])
 }
 
 // named answers the cards with the title's number whose name the title
@@ -1416,17 +1369,6 @@ func setsOf(cards []*pokemonCard) []string {
 			out = append(out, candidate.set)
 		}
 	}
-	return out
-}
-
-func productsOf(cards []*pokemonCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
 	return out
 }
 

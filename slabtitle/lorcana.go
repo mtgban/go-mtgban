@@ -235,6 +235,9 @@ type lorcanaCard struct {
 	splitPrize, plainPromo bool
 }
 
+// productID answers the TCGplayer product the card is sold under (sold).
+func (c *lorcanaCard) productID() int64 { return c.product }
+
 // lorcanaReading is what a row's title says beyond its number, as the gates
 // read it.
 type lorcanaReading struct {
@@ -388,7 +391,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	for _, word := range vocabulary.FillerWords {
 		l.fillers[words(word)] = true
 	}
-	var rejects onePieceRejects
+	var rejects rejectsFile
 	err = readData("data/lorcana_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
@@ -747,7 +750,7 @@ func (l *Lorcana) Match(row Row) Verdict {
 			return refuse(ReasonVariant)
 		}
 	}
-	parsed := l.parse(title)
+	parsed := Parse(joinGraderWords(title, l.graderWords))
 	verdict, reason := readSlab(row, parsed)
 	if reason != "" {
 		return refuse(reason)
@@ -785,9 +788,9 @@ func (l *Lorcana) Match(row Row) Verdict {
 		titledVerdict := l.resolve(verdict, titled, reading)
 		statedVerdict := l.resolve(verdict, stated, reading)
 		verdict.Candidates = candidatesOf(&titledVerdict, &statedVerdict)
-		return l.inLanguage(verdict, language)
+		return inLanguage(verdict, language)
 	}
-	return l.inLanguage(l.resolve(verdict, number, reading), language)
+	return inLanguage(l.resolve(verdict, number, reading), language)
 }
 
 // unstarred takes the star glyphs out of a number a house states ("37★").
@@ -854,16 +857,6 @@ func (l *Lorcana) listsCards(title string) bool {
 	return len(numbers) > 1
 }
 
-// inLanguage answers a verdict for a title that names another language than
-// English: a product the catalog sells in that language is the match, and
-// anything else is the language's refusal.
-func (l *Lorcana) inLanguage(verdict Verdict, language string) Verdict {
-	if language == "" || verdict.Status == Matched {
-		return verdict
-	}
-	return Verdict{Status: Rejected, Reason: ReasonLanguage, Grader: verdict.Grader, Grade: verdict.Grade, GradeLabel: verdict.GradeLabel}
-}
-
 // languageOf answers the language other than English a title names, by a
 // language word or by a label of a language ("CS Exclusive"), "" for none.
 func (l *Lorcana) languageOf(whole string) string {
@@ -872,12 +865,7 @@ func (l *Lorcana) languageOf(whole string) string {
 			return label.language
 		}
 	}
-	for _, phrase := range sortedLongestFirst(l.languages) {
-		if l.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return l.languages[phrase]
-		}
-	}
-	return ""
+	return languageIn(whole, l.languages)
 }
 
 // unserialed takes a serial number out of a title ("/900", "(#12/99)") and
@@ -886,7 +874,8 @@ func (l *Lorcana) languageOf(whole string) string {
 // print run (PrintRuns) is that run, answered apart.
 func (l *Lorcana) unserialed(title string) (string, bool, string) {
 	graded := len(title)
-	if graders := reGrader.FindAllStringIndex(l.joinGraderWords(title), -1); len(graders) > 0 {
+	graders := reGrader.FindAllStringIndex(joinGraderWords(title, l.graderWords), -1)
+	if len(graders) > 0 {
 		graded = graders[len(graders)-1][0]
 	}
 	serial, printRun := false, ""
@@ -920,23 +909,6 @@ func (l *Lorcana) isPrintRun(run string) bool {
 		}
 	}
 	return false
-}
-
-// parse reads a title as Parse does, with the names and label words that
-// hold a grader's name joined so the grader is not read out of them.
-func (l *Lorcana) parse(title string) Parsed {
-	return Parse(l.joinGraderWords(title))
-}
-
-// joinGraderWords joins the words of the names and labels that hold a
-// grader's name (graderWords), so no grader is read out of them.
-func (l *Lorcana) joinGraderWords(title string) string {
-	for _, kind := range l.graderWords {
-		title = kind.ReplaceAllStringFunc(title, func(found string) string {
-			return strings.Join(strings.Fields(found), "-")
-		})
-	}
-	return title
 }
 
 // readBody spells a title's body and the words of its tail for comparison,
@@ -1154,22 +1126,18 @@ func (l *Lorcana) ofYear(candidate *lorcanaCard, years yearSpan) bool {
 // then the site's own resolution.
 func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading) Verdict {
 	if number == "" {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	named := l.named(number, reading.body)
 	if len(named) == 0 {
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if l.uncarried(named, reading.body) {
-		verdict.Status, verdict.Reason = Rejected, ReasonVariant
-		return verdict
+		return answer(verdict, Rejected, ReasonVariant)
 	}
 	inSet := l.inNamedSet(named, reading.body)
 	if len(inSet) == 0 {
-		verdict.Status, verdict.Reason = Rejected, ReasonNoSetOverlap
-		return verdict
+		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	var group []*lorcanaCard
@@ -1180,23 +1148,20 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 	}
 	slices.SortFunc(group, func(a, b *lorcanaCard) int { return strings.Compare(a.card.UUID, b.card.UUID) })
 	if len(group) == 0 {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonYear, l.productsOf(slices.Collect(maps.Keys(inSet)))
-		return verdict
+		return ambiguous(verdict, ReasonYear, productsOf(slices.Collect(maps.Keys(inSet))))
 	}
 	if reading.starred {
 		// A starred number names the twin, never the plain card.
 		group = slices.DeleteFunc(group, func(candidate *lorcanaCard) bool { return !candidate.twin })
 		if len(group) == 0 {
-			verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-			return verdict
+			return answer(verdict, Unmatched, ReasonNoCard)
 		}
 	}
 	key := l.number(number)
 	if digitsOnly(key) && l.severalNumbers(group) {
 		// Digits alone name a card only where one card of the set has them
 		// and the name: D23 holds Mickey Mouse as 1/P1 and as 1/D23.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(group)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(group))
 	}
 	var kept, clean []*lorcanaCard
 	for _, candidate := range group {
@@ -1212,49 +1177,40 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 	if others := l.otherRuns(clean, named, reading, key); len(others) > 0 {
 		// A number shared by two runs, on a title dated to no year, is
 		// either run's.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(slices.Concat(clean, others))
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(clean, others)))
 	}
 	if len(clean) == 2 && l.twins(clean[0], clean[1]) {
 		if rivals := l.versionRivals(clean[0], named, inSet, reading); len(rivals) > 0 {
 			// A card and its twin are one version: another version of the
 			// name is a rival to both.
-			verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(slices.Concat(clean, rivals))
-			return verdict
+			return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(clean, rivals)))
 		}
 		return l.twinPrinted(verdict, clean, reading)
 	}
 	switch {
 	case len(kept) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonVariant, l.productsOf(group)
-		return verdict
+		return ambiguous(verdict, ReasonVariant, productsOf(group))
 	case len(clean) > 1:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(clean)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(clean))
 	case len(clean) == 0 && len(kept) > 1:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(kept)
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(kept))
 	case len(clean) == 0:
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonUnexplained, l.productsOf(kept)
-		return verdict
+		return ambiguous(verdict, ReasonUnexplained, productsOf(kept))
 	}
 	chosen := clean[0]
 	if chosen.product == 0 {
 		// The title names a printing TCGplayer does not sell: there is no
 		// product to file it under, and its siblings are other products.
-		verdict.Status, verdict.Reason = Unmatched, ReasonNoCard
-		return verdict
+		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if rivals := l.versionRivals(chosen, named, inSet, reading); len(rivals) > 0 {
 		// The title leaves the version silent, and another version of the
 		// name fits its number and year: silence does not choose.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonSeveralCards, l.productsOf(slices.Concat([]*lorcanaCard{chosen}, rivals))
-		return verdict
+		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat([]*lorcanaCard{chosen}, rivals)))
 	}
 	left := l.unexplained(chosen, l.rest(chosen, reading.body), reading)
 	if !left.settled {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, []int64{chosen.product})
 	}
 	return l.printed(verdict, chosen, left, reading.grader)
 }
@@ -1359,8 +1315,7 @@ func (l *Lorcana) twinPrinted(verdict Verdict, pair []*lorcanaCard, reading lorc
 	case left.printing != "":
 		return l.printed(verdict, foil, left, reading.grader)
 	}
-	verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, l.productsOf(pair)
-	return verdict
+	return ambiguous(verdict, ReasonPrinting, productsOf(pair))
 }
 
 // severalNumbers reports whether the products given hold, in one set, more
@@ -1552,7 +1507,7 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 		maps.Copy(finishes, l.chasePrintings)
 	}
 	var named []string
-	for _, phrase := range sortedLongestFirst(finishes) {
+	for _, phrase := range longestKeys(finishes) {
 		for hasPhrase(rest, phrase) {
 			named = append(named, finishes[phrase])
 			rest = without(rest, phrase)
@@ -1576,14 +1531,14 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 	case len(named) > 1:
 		left.settled = false
 	}
-	for _, phrase := range sortedLongestFirst(l.rarities) {
+	for _, phrase := range longestKeys(l.rarities) {
 		if l.rarities[phrase] == candidate.card.Rarity {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
 			}
 		}
 	}
-	for _, phrase := range sortedLongestFirst(l.languages) {
+	for _, phrase := range longestKeys(l.languages) {
 		if l.languages[phrase] == candidate.card.Language {
 			for hasPhrase(rest, phrase) {
 				rest = without(rest, phrase)
@@ -1668,35 +1623,8 @@ func (l *Lorcana) printed(verdict Verdict, chosen *lorcanaCard, left lorcanaLeft
 		(left.placed && !options[0].Foil || left.participation && options[0].Foil) {
 		// A placing beside the participation printing, or "Participation"
 		// beside the prize's, says two things.
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
+		return ambiguous(verdict, ReasonPrinting, []int64{chosen.product})
 	}
 	finish := options[0]
-	// The site resolves a stored match with this very call; a printing it
-	// cannot resolve, or resolves to another printing, must not be stored.
-	cardID, err := l.backend.Match(&matcher.InputCard{
-		ID:     strconv.FormatInt(chosen.product, 10),
-		Finish: finish.TCGplayer,
-		Foil:   finish.TCGplayer != finishNormal,
-	})
-	if err != nil || cardID == "" || cardID != chosen.card.FoilUUIDs[finish.Slug] {
-		verdict.Status, verdict.Reason, verdict.Candidates = Ambiguous, ReasonPrinting, []int64{chosen.product}
-		return verdict
-	}
-	verdict.Status = Matched
-	verdict.ProductID, verdict.Printing, verdict.CardID = chosen.product, finish.TCGplayer, cardID
-	return verdict
-}
-
-// productsOf answers the distinct TCGplayer products of the cards given,
-// sorted; a printing TCGplayer does not sell has none to list.
-func (l *Lorcana) productsOf(cards []*lorcanaCard) []int64 {
-	var out []int64
-	for _, candidate := range cards {
-		if candidate.product != 0 && !slices.Contains(out, candidate.product) {
-			out = append(out, candidate.product)
-		}
-	}
-	slices.Sort(out)
-	return out
+	return settle(l.backend, verdict, chosen.product, finish.TCGplayer, chosen.card.FoilUUIDs[finish.Slug])
 }
