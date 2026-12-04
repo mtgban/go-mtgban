@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -275,4 +276,35 @@ func TestOnePieceYearsOfASpan(t *testing.T) {
 
 func TestOnePieceGolden(t *testing.T) {
 	runGolden(t, matcher.GameOnePiece, onePiece(t).Match)
+}
+
+// slugRun takes out the first run of whole words that spells the slug, and
+// no run that reaches across a gap or holds a word not spelled as a slug.
+func TestSlugRunTakesTheFirstWholeRun(t *testing.T) {
+	for _, test := range []struct {
+		text, slug, want string
+		found            bool
+	}{
+		{"parallel gift collection gift collection", "giftcollection", "parallel | gift collection", true},
+		{"gift | collection 2023", "giftcollection", "gift | collection 2023", false},
+		{"Gift collection", "giftcollection", "Gift collection", false},
+		{"gift collection", "", "gift collection", false},
+	} {
+		got, found := slugRun(test.text, test.slug)
+		if got != test.want || found != test.found {
+			t.Errorf("slugRun(%q, %q) = %q, %v, want %q, %v", test.text, test.slug, got, found, test.want, test.found)
+		}
+	}
+}
+
+// dateTagOf answers the tag matcher/onepiece makes of a promotion's date,
+// and its year.
+func TestDateTagOfIsTheBackendsTag(t *testing.T) {
+	for date, want := range map[string]string{"2023-01-01": "2023 2023", "2026-03-01": "march2026 2026", "2026": " 0"} {
+		tag, year := dateTagOf(date)
+		got := fmt.Sprintf("%s %d", tag, year)
+		if got != want {
+			t.Errorf("dateTagOf(%q) = %q, want %q", date, got, want)
+		}
+	}
 }

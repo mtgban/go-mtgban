@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	pokemonrules "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
 const (
@@ -77,11 +78,13 @@ type pokemonWords struct {
 	// HarmlessWords describe the card a title already names (its rarity,
 	// its art) and do not make it another product.
 	HarmlessWords []string `json:"harmless_words"`
-	// Variants maps a catalog promo type to the words a title names it by.
-	// A type listed with no words is one that only rides along with another
-	// ("organizedplay" with "winner"): known, so it does not on its own leave
-	// a card undecided (namedVariant), and never named.
-	Variants map[string][]string `json:"variants"`
+	// VariantWords maps a catalog promo type to the words a title names it
+	// by besides its label (matcher/pokemon's PromoTypeLabel).
+	VariantWords map[string][]string `json:"variant_words_besides_label"`
+	// UnwordedVariants only ride along with another ("organizedplay" with
+	// "winner"): known, so on their own they leave no card undecided
+	// (namedVariant), and never named.
+	UnwordedVariants []string `json:"unworded_variants"`
 	// VariantHints maps a variant promo type to words that hint at it
 	// without naming it ("center" of a Pokemon Center copy, "cosmos" of a
 	// cosmos holo): a title with a hint and not the variant's full words has
@@ -95,10 +98,10 @@ type pokemonWords struct {
 	// Star Promo" can mean to the era phrases such a title may also carry
 	// ("ex" for Nintendo's).
 	BlackStarPromoSets map[string][]string `json:"black_star_promo_sets"`
-	// Traits maps a catalog promo type that is the card itself, not a copy
-	// sold apart ("deltaspecies"), to the words a title describes it by.
-	// They explain a title's words only for a card of that type.
-	Traits map[string][]string `json:"traits"`
+	// TraitWords maps a catalog promo type that is the card itself, not a
+	// copy sold apart ("deltaspecies"), to the words a title describes it by
+	// besides its label. They explain a word only for a card of that type.
+	TraitWords map[string][]string `json:"trait_words_besides_label"`
 	// NotThePlainCard are words for a copy that shares a card's name and
 	// number and is priced as something else: signed, stamped, misprinted.
 	NotThePlainCard []string `json:"not_the_plain_card"`
@@ -305,7 +308,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 			}
 		}
 	}
-	err := readData("data/pokemon_aliases.json", &p.aliases)
+	err := p.readAliases()
 	if err != nil {
 		return nil, err
 	}
@@ -342,9 +345,12 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	p.eras = phrases(vocabulary.EraPhrases)
 	p.harmless = phrases(vocabulary.HarmlessWords)
 	optional := phrases(vocabulary.OptionalSetPhrases)
-	for slug, named := range vocabulary.Variants {
-		p.variants[slug] = phrases(named)
+	for slug, named := range vocabulary.VariantWords {
+		p.variants[slug] = labelledAs(slug, named)
 		addNumbered(p.variants[slug]...)
+	}
+	for _, slug := range vocabulary.UnwordedVariants {
+		p.variants[slug] = []string{}
 	}
 	for era, set := range vocabulary.EraSets {
 		p.eraSets[words(era)] = words(set)
@@ -357,8 +363,8 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	for set, eras := range vocabulary.BlackStarPromoSets {
 		p.blackStarSets[words(set)] = phrases(eras)
 	}
-	for slug, named := range vocabulary.Traits {
-		p.traits[slug] = phrases(named)
+	for slug, named := range vocabulary.TraitWords {
+		p.traits[slug] = labelledAs(slug, named)
 	}
 	for set, eras := range vocabulary.EraPromoSets {
 		p.eraPromoSets[words(set)] = phrases(eras)
@@ -572,6 +578,39 @@ func numberKey(number string) string {
 		return number
 	}
 	return prefix + trimmed
+}
+
+// labelledAs answers the words a title names a promo type by: its label
+// (matcher/pokemon's PromoTypeLabel) and the words given, longest first.
+func labelledAs(promoType string, besides []string) []string {
+	return phrases(slices.Concat([]string{pokemonrules.PromoTypeLabel(promoType)}, besides))
+}
+
+// pokemonAliases is data/pokemon_aliases.json: the editions of
+// matcher/pokemon's edition aliases a title writes, then the house's own.
+type pokemonAliases struct {
+	EditionAliases []string `json:"edition_aliases"`
+	Aliases        []alias  `json:"aliases"`
+}
+
+// readAliases reads the aliases, each edition alias rewritten to the set the
+// matcher files it under; an edition the matcher holds no alias for is an
+// error.
+func (p *Pokemon) readAliases() error {
+	var file pokemonAliases
+	err := readData("data/pokemon_aliases.json", &file)
+	if err != nil {
+		return err
+	}
+	for _, edition := range file.EditionAliases {
+		set, found := pokemonrules.EditionAlias(edition)
+		if !found {
+			return fmt.Errorf("data/pokemon_aliases.json: matcher/pokemon holds no edition alias %q", edition)
+		}
+		p.aliases = append(p.aliases, alias{From: words(edition), To: words(set)})
+	}
+	p.aliases = append(p.aliases, file.Aliases...)
+	return nil
 }
 
 // Match finds the card and printing a row's title names. It reads the title

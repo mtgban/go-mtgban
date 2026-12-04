@@ -8,7 +8,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/onepiece"
@@ -25,9 +24,6 @@ import (
 const (
 	// A set a title names came out within this many years of the title's.
 	onePieceYearsApart = 1
-	// The date a promotion ran is stamped as a tag in the backend: the bare
-	// year for a date on the first of January, else the month and year.
-	firstOfJanuary = "01-01"
 )
 
 var (
@@ -504,24 +500,18 @@ func (o *OnePiece) addCard(card *matcher.Card, code string, setYear int, promoSe
 	}
 }
 
-// dateTagOf answers the tag the backend makes of the date a promotion ran,
-// and its year: "2023" for 2023-01-01, "march2026" for 2026-03-01.
+// dateTagOf answers the tag the backend makes of the date a promotion ran
+// (matcher/onepiece's PromoDate), and its year: "march2026" for 2026-03-01.
 func dateTagOf(date string) (string, int) {
-	if len(date) != len("2006-01-02") {
+	when := onepiece.PromoDate(date)
+	if when == "" {
 		return "", 0
 	}
-	year, err := strconv.Atoi(date[:4])
+	year, err := strconv.Atoi(date[:len("2006")])
 	if err != nil {
 		return "", 0
 	}
-	if date[5:] == firstOfJanuary {
-		return date[:4], year
-	}
-	month, err := strconv.Atoi(date[5:7])
-	if err != nil || month < 1 || month > 12 {
-		return "", 0
-	}
-	return matcher.PromoTypeSlug(time.Month(month).String() + date[:4]), year
+	return matcher.PromoTypeSlug(when), year
 }
 
 // numberWords spells a card number by its letters and digits, lower case:
@@ -1214,21 +1204,18 @@ func hasSlug(text, slug string) bool {
 }
 
 // slugRun takes out of a text the first run of whole words that spells a
-// slug ("gift collection" of "giftcollection"), leaving a gap. A run does
-// not reach across a gap.
+// slug ("gift collection" of "giftcollection", matcher.SlugRuns), leaving a
+// gap. A run holds only words spelled as slugs, so it reaches across no gap.
 func slugRun(text, slug string) (string, bool) {
 	fields := strings.Fields(text)
-	for i := range fields {
-		spelled := ""
-		for j := i; j < len(fields) && fields[j] != gap; j++ {
-			spelled += fields[j]
-			if !strings.HasPrefix(slug, spelled) {
-				break
-			}
-			if spelled == slug {
-				out := slices.Concat(fields[:i], []string{gap}, fields[j+1:])
-				return strings.Join(out, " "), true
-			}
+	runs := matcher.SlugRuns(fields, slug)
+	for _, first := range slices.Sorted(maps.Keys(runs)) {
+		last := runs[first]
+		unslugged := slices.ContainsFunc(fields[first:last+1], func(word string) bool {
+			return matcher.PromoTypeSlug(word) != word
+		})
+		if !unslugged {
+			return strings.Join(slices.Concat(fields[:first], []string{gap}, fields[last+1:]), " "), true
 		}
 	}
 	return text, false

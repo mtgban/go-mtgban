@@ -516,6 +516,38 @@ func SlugDescribes(wording, slug string) bool {
 	return false
 }
 
+// SlugRuns finds the runs of whole words that spell a slug, as SlugDescribes
+// reads them, keyed by the first word's index and holding the last's. A
+// punctuation word is skipped, as SlugDescribes skips it, and begins no run.
+func SlugRuns(words []string, slug string) map[int]int {
+	runs := map[int]int{}
+	if slug == "" {
+		return runs
+	}
+	slugs := make([]string, len(words))
+	var spelled []int
+	for i, word := range words {
+		slugs[i] = PromoTypeSlug(word)
+		if slugs[i] != "" {
+			spelled = append(spelled, i)
+		}
+	}
+	for k, first := range spelled {
+		rest := slug
+		for _, j := range spelled[k:] {
+			if !strings.HasPrefix(rest, slugs[j]) {
+				break
+			}
+			rest = rest[len(slugs[j]):]
+			if rest == "" {
+				runs[first] = j
+				break
+			}
+		}
+	}
+	return runs
+}
+
 // containingLabel settles a tie between printings whose labels a catalog
 // writes as one phrase rather than as separate tags, and leaves every other
 // tie alone.
