@@ -11,7 +11,6 @@ import (
 	"unicode"
 
 	"github.com/mtgban/go-mtgban/matcher"
-	gallery "github.com/mtgban/go-mtgban/matcher/riftbound"
 )
 
 // The Riftbound catalog numbers a card within its set alone ("66", "66a",
@@ -336,7 +335,7 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 			r.addCard(card, set, setYear, vocabulary.ImpliedTags[code], championNames)
 		}
 	}
-	if err := r.addSubtitles(b, championNames); err != nil {
+	if err := r.addSubtitles(championNames); err != nil {
 		return nil, err
 	}
 	r.markUnique()
@@ -399,18 +398,18 @@ func (r *Riftbound) loadWords(vocabulary riftboundWords) {
 // #182's Kayn). A catalog with champion units and no subtitle at all was
 // not loaded by matcher/riftbound, and is refused rather than read without
 // epithets.
-func (r *Riftbound) addSubtitles(b *matcher.Backend, championNames map[string]bool) error {
+func (r *Riftbound) addSubtitles(championNames map[string]bool) error {
 	units, subtitled := 0, 0
 	for _, cards := range r.byKey {
 		for _, indexed := range cards {
 			if indexed.unit(championNames) {
 				units++
 			}
-			subtitle := gallery.Subtitle(b, indexed.card)
+			subtitle := indexed.card.Variant
 			if subtitle == "" && strings.HasSuffix(indexed.key, riftboundStar) {
 				for _, twin := range r.byKey[strings.TrimSuffix(indexed.key, riftboundStar)] {
 					if twin.set == indexed.set && twin.name == indexed.name {
-						subtitle = gallery.Subtitle(b, twin.card)
+						subtitle = twin.card.Variant
 					}
 				}
 			}

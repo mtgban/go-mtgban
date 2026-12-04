@@ -242,6 +242,8 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 			// The collector number carries no decoration of its own, so the
 			// plain number a search matches is the number itself.
 			PlainNumber: Rules{}.PlainNumber(card.Number),
+
+			Variant: card.Variant,
 		}
 		convertedCard.FoilUUIDs = foilUUIDs
 

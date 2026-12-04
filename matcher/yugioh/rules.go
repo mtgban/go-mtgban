@@ -22,22 +22,6 @@ import (
 // instead of the default one.
 type Rules struct {
 	matcher.DefaultRules
-
-	// qualifiers are the name-qualifiers the catalog sells a printing
-	// under, by uuid: "Mayhem Fur Hire (Starlight Rare)" beside a plain
-	// "Mayhem Fur Hire" at the same number, "Dark Magician (Arkana)"
-	// beside its 6th to 9th Arts. The matcher's Card has no field for the
-	// qualifier, and the tiers need two things of it: whether a printing
-	// wears one at all, since a listing that says nothing means the plain
-	// product, and whether the wording spells it whole, since then the
-	// listing has named the product. They are the backend's that loaded
-	// them, built with it and gone with it.
-	qualifiers map[string]string
-}
-
-// qualifierOf is the qualifier a printing was sold under, or "".
-func qualifierOf(qualifiers map[string]string, uuid string) string {
-	return qualifiers[uuid]
 }
 
 // fullNumberRe matches the game's collector number shapes: "LOB-001",
@@ -1198,11 +1182,11 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 		}
 	}
 
-	candidates = tierByRarity(b, inCard, candidates, number, r.qualifiers)
+	candidates = tierByRarity(b, inCard, candidates, number)
 	if len(candidates) <= 1 {
 		return candidates
 	}
-	candidates = tierByVariant(inCard, candidates, number, r.qualifiers)
+	candidates = tierByVariant(inCard, candidates, number)
 
 	// Copies left tied are told apart by the run: one never printed in the
 	// named run cannot be the listing while another copy holds it.
@@ -1224,7 +1208,7 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 // suffix narrows through the suffix map. No signal keeps every candidate.
 // Only the variation speaks: set names carry rarity words themselves
 // ("McDonald's Promo").
-func tierByRarity(b *matcher.Backend, inCard *matcher.InputCard, candidates []matcher.Card, number string, qualifiers map[string]string) []matcher.Card {
+func tierByRarity(b *matcher.Backend, inCard *matcher.InputCard, candidates []matcher.Card, number string) []matcher.Card {
 	words := strings.Fields(strings.ToLower(inCard.Variation))
 
 	described := map[string]bool{}
@@ -1261,7 +1245,7 @@ func tierByRarity(b *matcher.Backend, inCard *matcher.InputCard, candidates []ma
 	// the tiers sharing it is meant. Only the qualifier's own words are
 	// dropped before asking; nothing left over falls back to the number's
 	// suffix, same as an unqualified wording without one.
-	matched := matchedQualifiers(words, candidates, qualifiers)
+	matched := matchedQualifiers(words, candidates)
 	if len(matched) > 0 {
 		rest := withoutQualifierWords(words, matched)
 		out, found := rarityFilter(b, rest, candidates)
@@ -1457,7 +1441,7 @@ func tierByMark(wording string, candidates []matcher.Card) []matcher.Card {
 	return marked
 }
 
-func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number string, qualifiers map[string]string) []matcher.Card {
+func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number string) []matcher.Card {
 	if marked := tierByMark(inCard.Variation, candidates); len(marked) > 0 {
 		candidates = marked
 	}
@@ -1465,7 +1449,7 @@ func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number 
 	// Magician (Arkana)" is the Arkana artwork among five arts of
 	// RA04-EN106, and "Blue" is the blue ink of DLCS-EN006 rather than the
 	// alternate art in the same ink.
-	if named := qualifierNamed(strings.Fields(strings.ToLower(inCard.Variation)), candidates, qualifiers); len(named) > 0 {
+	if named := qualifierNamed(strings.Fields(strings.ToLower(inCard.Variation)), candidates); len(named) > 0 {
 		return named
 	}
 	// A printing is plain when it carries no label and the catalog sells it
@@ -1475,7 +1459,7 @@ func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number 
 	// says nothing means the plain product, the way it does for labels.
 	var base, variants []matcher.Card
 	for _, card := range candidates {
-		if len(card.PromoTypes) == 0 && qualifierOf(qualifiers, card.UUID) == "" {
+		if len(card.PromoTypes) == 0 && card.Variant == "" {
 			base = append(base, card)
 			continue
 		}
@@ -1507,10 +1491,11 @@ func tierByVariant(inCard *matcher.InputCard, candidates []matcher.Card, number 
 // matchedQualifiers names the printings' own qualifiers the wording spells
 // whole, most specific first: "Alternate Art Blue" spells "Blue" as well,
 // and a wording saying all three words means only the longer qualifier.
-func matchedQualifiers(words []string, candidates []matcher.Card, qualifiers map[string]string) map[string]bool {
+func matchedQualifiers(words []string, candidates []matcher.Card) map[string]bool {
 	named := map[string]bool{}
 	for _, card := range candidates {
-		if qualifier := strings.ToLower(qualifierOf(qualifiers, card.UUID)); qualifier != "" && allWordsIn(words, qualifier) {
+		qualifier := strings.ToLower(card.Variant)
+		if qualifier != "" && allWordsIn(words, qualifier) {
 			named[qualifier] = true
 		}
 	}
@@ -1546,11 +1531,11 @@ func withoutQualifierWords(words []string, matched map[string]bool) []string {
 // qualifierNamed keeps the candidates whose qualifier the wording spells
 // whole, and of those the ones saying the most. Nothing is kept where the
 // wording spells none, so the tiers around it still have their say.
-func qualifierNamed(words []string, candidates []matcher.Card, qualifiers map[string]string) []matcher.Card {
-	named := matchedQualifiers(words, candidates, qualifiers)
+func qualifierNamed(words []string, candidates []matcher.Card) []matcher.Card {
+	named := matchedQualifiers(words, candidates)
 	var out []matcher.Card
 	for _, card := range candidates {
-		if named[strings.ToLower(qualifierOf(qualifiers, card.UUID))] {
+		if named[strings.ToLower(card.Variant)] {
 			out = append(out, card)
 		}
 	}
