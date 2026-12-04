@@ -204,15 +204,10 @@ func TestStatedYear(t *testing.T) {
 }
 
 func TestTheMatcherVersionNamesWhatChangedTheMatches(t *testing.T) {
-	// pokemon-2 read the stated number and year; pokemon-3 reads the titles
-	// the houses wrote that pokemon-2 missed; pokemon-4 reads Alt's. Each
-	// changes what a row matches to, so stored verdicts must be matched
-	// again. pokemon-5 reads the words after the grade, pokemon-6 only the
-	// numbers and grade words a grader writes there, and pokemon-7 reads a
-	// promo's title through the unexplained-word gate; pokemon-8 takes the
-	// title's grade over a house grade that differs.
-	if PokemonVersion != "pokemon-9" {
-		t.Errorf("PokemonVersion = %q, want pokemon-9", PokemonVersion)
+	// A version changes what a row matches to, so stored verdicts of another
+	// are matched again.
+	if PokemonVersion != "pokemon-10" {
+		t.Errorf("PokemonVersion = %q, want pokemon-10", PokemonVersion)
 	}
 }
 

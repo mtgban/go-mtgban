@@ -133,3 +133,94 @@ func TestParseHoloIsNotReadOutOfReverseHolo(t *testing.T) {
 		t.Errorf("Label = %q, want EXMT+", got.Label)
 	}
 }
+
+func TestParseReadsAFinishWrittenAnyWay(t *testing.T) {
+	reverse, first, holo := []string{FinishReverseHolo}, []string{FinishFirstEdition}, []string{FinishHolo}
+	for body, want := range map[string][]string{
+		"Reverse Holo":        reverse,
+		"Reverse-Holo":        reverse,
+		"ReverseHolo":         reverse,
+		"Reverse Holofoil":    reverse,
+		"Reverse-Foil":        reverse,
+		"Rev Holo":            reverse,
+		"Rev. Holo":           reverse,
+		"Holo Reverse":        reverse,
+		"Holo-Reverse":        reverse,
+		"Foil Reverse":        reverse,
+		"1st Edition":         first,
+		"1st-Edition":         first,
+		"1stEdition":          first,
+		"1st Ed.":             first,
+		"First-Edition":       first,
+		"Holo":                holo,
+		"Holofoil":            holo,
+		"Holo Foil":           holo,
+		"Holo-Foil":           holo,
+		"Unlimited Edition":   {FinishUnlimited},
+		"Reverse":             nil,
+		"Foil":                nil,
+		"Edition":             nil,
+		"1st Place":           nil,
+		"Revolution":          nil,
+		"Holon Transceiver":   nil,
+		"1st-Edition Holo":    {FinishFirstEdition, FinishHolo},
+		"Holo Reverse 1st Ed": {FinishReverseHolo, FinishFirstEdition},
+	} {
+		got := Parse("2002 Pokemon Legendary Collection Charizard " + body + " #3 PSA 9")
+		if !slices.Equal(got.Finishes, want) {
+			t.Errorf("%q: Finishes = %v, want %v", body, got.Finishes, want)
+		}
+	}
+}
+
+func TestParseReadsNonHoloAndHoloReverseFoil(t *testing.T) {
+	for body, want := range map[string][]string{
+		"Non-Holo":          {FinishNonHolo},
+		"Non Holo":          {FinishNonHolo},
+		"NonHolo":           {FinishNonHolo},
+		"Non-Holo Holo":     {FinishNonHolo, FinishHolo},
+		"Holo Reverse Foil": {FinishReverseHolo},
+		"Holo Reverse Holo": {FinishReverseHolo},
+	} {
+		got := parseFinishes(words(body))
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: parseFinishes = %v, want %v", body, got, want)
+		}
+	}
+}
+
+func TestWithoutFinishesLeavesOnlyUnreadWords(t *testing.T) {
+	// Each text is read by parseFinishes, as Pokemon reads its body.
+	for text, want := range map[string]string{
+		"holo reverse charizard":          "| charizard",
+		"1st edition holo dark charizard": "| | dark charizard",
+		"1stedition unlimited":            "| unlimited",
+		"unlimited edition holo":          "| |",
+		"reverse foil":                    "|",
+		"holo reverse foil":               "|",
+		"non holo ho oh ex":               "| ho oh ex",
+		"foil charizard reverse":          "foil charizard reverse",
+		"holo | reverse":                  "| | reverse",
+		"1st | edition":                   "1st | edition",
+		"shadowless edition":              "shadowless edition",
+	} {
+		got := withoutFinishes(text, parseFinishes(text), false)
+		if got != want {
+			t.Errorf("withoutFinishes(%q) = %q, want %q", text, got, want)
+		}
+	}
+	for text, want := range map[string]string{
+		"shadowless holo":        "| |",
+		"shadowless 1st edition": "| |",
+	} {
+		got := withoutFinishes(text, parseFinishes(text), true)
+		if got != want {
+			t.Errorf("withoutFinishes(%q) = %q, want %q", text, got, want)
+		}
+	}
+	// A wording of a finish that was not read stays.
+	got := withoutFinishes("reverse holo 1st edition holo", []string{FinishHolo}, false)
+	if want := "reverse | 1st edition |"; got != want {
+		t.Errorf("withoutFinishes with holo only = %q, want %q", got, want)
+	}
+}
