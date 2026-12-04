@@ -235,3 +235,29 @@ func TestAddKeepsDifferentSlabsApart(t *testing.T) {
 		}
 	}
 }
+
+// Every grade label key spells a Slab's Label, a Gem Mint and no key as none;
+// a key outside them answers false.
+func TestSlabLabelSpellsEveryKey(t *testing.T) {
+	for _, tt := range []struct {
+		key, want string
+		found     bool
+	}{
+		{"", "", true},
+		{GradeLabelGemMint, "", true},
+		{GradeLabelPristine, "Pristine", true},
+		{GradeLabelBlackLabel, "Black Label", true},
+		{GradeLabelPerfect, "Perfect", true},
+		{"Black Label", "", false},
+		{"Pristine", "", false},
+		{"blacklabel", "", false},
+	} {
+		got, found := SlabLabel(tt.key)
+		if got != tt.want || found != tt.found {
+			t.Errorf("SlabLabel(%q) = %q, %v; want %q, %v", tt.key, got, found, tt.want, tt.found)
+		}
+	}
+	if len(slabLabels) != 5 {
+		t.Errorf("slabLabels holds %d keys, the table above 5", len(slabLabels))
+	}
+}

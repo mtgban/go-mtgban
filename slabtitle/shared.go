@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 // What every game's matcher shares: the data files, the way titles and
@@ -57,10 +58,10 @@ var (
 	// after a title's "#".
 	reStatedNumber = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z/_.-]*$`)
 	labelPhrase    = []struct{ phrase, label string }{
-		{"BLACK LABEL", LabelBlackLabel},
-		{"PERFECT", LabelPerfect},
-		{"PRISTINE", LabelPristine},
-		{"GEM", LabelGemMint},
+		{"BLACK LABEL", mtgban.GradeLabelBlackLabel},
+		{"PERFECT", mtgban.GradeLabelPerfect},
+		{"PRISTINE", mtgban.GradeLabelPristine},
+		{"GEM", mtgban.GradeLabelGemMint},
 	}
 )
 

@@ -1,6 +1,10 @@
 package slabtitle
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/mtgban"
+)
 
 // The first nine titles are real Fanatics Collect titles a review found
 // matched to the plain set card. Each is a stamped, league, prize-pack or
@@ -162,9 +166,10 @@ func TestPokemonTakesTheTitlesGradeWhereTheHousesDiffers(t *testing.T) {
 		if got.Status != Matched {
 			t.Fatalf("%s: Status = %s %s", tc.name, got.Status, got.Reason)
 		}
-		if got.Grader != "CGC" || got.Grade != 9.5 || got.Reason != tc.wantReason || got.GradeLabel != LabelGemMint {
+		if got.Grader != "CGC" || got.Grade != 9.5 || got.Reason != tc.wantReason ||
+			got.GradeLabel != mtgban.GradeLabelGemMint {
 			t.Errorf("%s: got %s %v %q label %q, want CGC 9.5 %q %q",
-				tc.name, got.Grader, got.Grade, got.Reason, got.GradeLabel, tc.wantReason, LabelGemMint)
+				tc.name, got.Grader, got.Grade, got.Reason, got.GradeLabel, tc.wantReason, mtgban.GradeLabelGemMint)
 		}
 	}
 }

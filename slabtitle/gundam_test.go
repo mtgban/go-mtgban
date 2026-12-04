@@ -8,6 +8,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 // gundam answers the Gundam matcher every test shares (sharedMatcher),
@@ -56,7 +57,8 @@ func TestGundamMatchesAProductAndItsPrinting(t *testing.T) {
 	if got.CardID != "gd01-025_645367_holofoil" {
 		t.Errorf("CardID = %q, want the product's holofoil printing", got.CardID)
 	}
-	if got.Grader != "CGC" || got.Grade != 10 || got.GradeLabel != LabelPristine || got.Method != methodNumberNameSet || got.Score != 1 {
+	if got.Grader != "CGC" || got.Grade != 10 || got.GradeLabel != mtgban.GradeLabelPristine ||
+		got.Method != methodNumberNameSet || got.Score != 1 {
 		t.Errorf("slab and method = %s %v %s %s %v", got.Grader, got.Grade, got.GradeLabel, got.Method, got.Score)
 	}
 }

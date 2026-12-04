@@ -8,6 +8,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 // yuGiOh answers the Yu-Gi-Oh! matcher every test shares (sharedMatcher),
@@ -65,7 +66,8 @@ func TestYuGiOhMatchesAProductAndItsPrinting(t *testing.T) {
 	if at < 0 || got.CardID != y.byNumber["tdgsen40"][at].card.FoilUUIDs["1stedition"] {
 		t.Errorf("CardID = %q, want the product's 1st Edition printing", got.CardID)
 	}
-	if got.Grader != "BGS" || got.Grade != 9.5 || got.GradeLabel != LabelGemMint || got.Method != methodNumberNameSetRarity || got.Score != 1 {
+	if got.Grader != "BGS" || got.Grade != 9.5 || got.GradeLabel != mtgban.GradeLabelGemMint ||
+		got.Method != methodNumberNameSetRarity || got.Score != 1 {
 		t.Errorf("slab and method = %s %v %s %s %v", got.Grader, got.Grade, got.GradeLabel, got.Method, got.Score)
 	}
 }

@@ -7,6 +7,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 // pokemon answers the Pokemon matcher every test shares (sharedMatcher),
@@ -32,7 +33,7 @@ func TestPokemonMatchesACardAndItsPrinting(t *testing.T) {
 	if got.CardID != "093-110_89324_reverseholofoil" {
 		t.Errorf("CardID = %q", got.CardID)
 	}
-	if got.Grader != "CGC" || got.Grade != 9.5 || got.GradeLabel != LabelGemMint {
+	if got.Grader != "CGC" || got.Grade != 9.5 || got.GradeLabel != mtgban.GradeLabelGemMint {
 		t.Errorf("slab = %s %v %q, want CGC 9.5 gemMint", got.Grader, got.Grade, got.GradeLabel)
 	}
 	if got.Score != 1 {
@@ -219,12 +220,12 @@ func TestGradeLabel(t *testing.T) {
 		score         float64
 		want          string
 	}{
-		{"PSA", "GEM MINT", 10, LabelGemMint},
-		{"PSA", "GEM MT", 10, LabelGemMint},
-		{"CGC", "PRISTINE", 10, LabelPristine},
-		{"CGC", "PERFECT", 10, LabelPerfect},
-		{"BGS", "BLACK LABEL", 10, LabelBlackLabel},
-		{"BGS", "PRISTINE", 10, LabelPristine},
+		{"PSA", "GEM MINT", 10, mtgban.GradeLabelGemMint},
+		{"PSA", "GEM MT", 10, mtgban.GradeLabelGemMint},
+		{"CGC", "PRISTINE", 10, mtgban.GradeLabelPristine},
+		{"CGC", "PERFECT", 10, mtgban.GradeLabelPerfect},
+		{"BGS", "BLACK LABEL", 10, mtgban.GradeLabelBlackLabel},
+		{"BGS", "PRISTINE", 10, mtgban.GradeLabelPristine},
 		{"PSA", "MINT", 9, ""},
 		{"CGC", "NM-MT+", 8.5, ""},
 		{"CGC", "AUTH", 0, ""},
