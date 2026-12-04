@@ -129,6 +129,79 @@ func TestDerivedTokenPairResolvesByProductID(t *testing.T) {
 	}
 }
 
+// TestDerivedTokenPairRippleFoil pins the three cards TCGplayer sells for
+// Eldrazi // Spirit: the plain pairing and one with each face in ripple foil.
+// A pairing sold only rippled, Eldrazi Scion // Eldrazi Spawn, stays one card.
+func TestDerivedTokenPairRippleFoil(t *testing.T) {
+	realDatastore(t)
+
+	plain := testBackend.ConvertID(matcher.IDSpaceTCGplayer, "554384")
+	for _, probe := range []struct {
+		tcgID  string
+		name   string
+		number string
+	}{
+		{"555175", "Eldrazi // Spirit", "1//5"},
+		{"555172", "Spirit // Eldrazi", "5//1"},
+	} {
+		uuid := testBackend.ConvertID(matcher.IDSpaceTCGplayer, probe.tcgID)
+		co, err := testBackend.GetUUID(uuid)
+		if err != nil {
+			t.Fatalf("ConvertID(%s) = %q: %v", probe.tcgID, uuid, err)
+		}
+		if uuid == plain || co.Name != probe.name || co.Number != probe.number ||
+			!co.HasPromoType(PromoTypeRippleFoil) || !co.Foil || co.HasFinish("nonfoil") {
+			t.Errorf("ConvertID(%s) = %s %s #%s %v foil=%v, want the foil-only ripple %s #%s apart from %s",
+				probe.tcgID, uuid, co.Name, co.Number, co.PromoTypes, co.Foil, probe.name, probe.number, plain)
+		}
+		first, _, _ := strings.Cut(probe.name, " // ")
+		got := TreatedTokenPairing(testBackend, "554384", PromoTypeRippleFoil, first+" Token")
+		if got != uuid {
+			t.Errorf("TreatedTokenPairing(554384, %s) = %q, want %s", first, got, uuid)
+		}
+	}
+
+	uuid := testBackend.ConvertID(matcher.IDSpaceTCGplayer, "555177")
+	co, err := testBackend.GetUUID(uuid)
+	if err != nil {
+		t.Fatalf("ConvertID(555177) = %q: %v", uuid, err)
+	}
+	if co.Identifiers["tokenPairTreatment"] != "" {
+		t.Errorf("ConvertID(555177) = %s %s, want the one pairing it sells", uuid, co.Name)
+	}
+}
+
+// TestDerivedTokenPairSurgeFoil pins pairings TCGplayer sells plain and in
+// surge foil, which marks both faces: the surge one is its own foil-only card.
+func TestDerivedTokenPairSurgeFoil(t *testing.T) {
+	realDatastore(t)
+
+	for _, probe := range []struct {
+		plainID string
+		surgeID string
+	}{
+		{"637422", "637423"},
+		{"637426", "637427"},
+		{"638882", "637436"},
+		{"521293", "526115"},
+	} {
+		plain := testBackend.ConvertID(matcher.IDSpaceTCGplayer, probe.plainID)
+		uuid := testBackend.ConvertID(matcher.IDSpaceTCGplayer, probe.surgeID)
+		co, err := testBackend.GetUUID(uuid)
+		if err != nil {
+			t.Fatalf("ConvertID(%s) = %q: %v", probe.surgeID, uuid, err)
+		}
+		if uuid == plain || !co.HasPromoType(PromoTypeSurgeFoil) || !co.Foil || co.HasFinish("nonfoil") {
+			t.Errorf("ConvertID(%s) = %s %s %v foil=%v, want a foil-only surge card apart from %s",
+				probe.surgeID, uuid, co.Name, co.PromoTypes, co.Foil, plain)
+		}
+		got := TreatedTokenPairing(testBackend, probe.plainID, PromoTypeSurgeFoil, "")
+		if got != uuid {
+			t.Errorf("TreatedTokenPairing(%s) = %q, want %s", probe.plainID, got, uuid)
+		}
+	}
+}
+
 // TestDerivedTokenPairExclusions pins two of the exclusion ladder's rungs
 // against real data: an id a real printing already owns must keep pointing
 // at that printing, never get shadowed by a derived entity.

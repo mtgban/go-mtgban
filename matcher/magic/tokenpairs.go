@@ -1,7 +1,9 @@
 package magic
 
 import (
+	"cmp"
 	"fmt"
+	"maps"
 	"regexp"
 	"slices"
 	"sort"
@@ -51,6 +53,9 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 	idPairs := map[string]map[pairKey]bool{}
 	// notPairIDs: ids tokenProducts also names for a product of another shape
 	notPairIDs := map[string]bool{}
+	// treatedIDs: the ids of a pairing sold in a treatment tokenProducts
+	// marks on its faces, which is another card than the plain pairing
+	treatedIDs := map[pairKey]map[treatment]map[string]bool{}
 
 	// Tokens may already be merged into Cards; read both slices but
 	// skip a uuid already visited so tokenProducts is not double-counted.
@@ -83,7 +88,18 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 					if pairIDs[key] == nil {
 						pairIDs[key] = map[string]bool{}
 					}
-					pairIDs[key][id] = true
+					treated := productTreatment(tp.TokenParts)
+					if treated.promoType != "" {
+						if treatedIDs[key] == nil {
+							treatedIDs[key] = map[treatment]map[string]bool{}
+						}
+						if treatedIDs[key][treated] == nil {
+							treatedIDs[key][treated] = map[string]bool{}
+						}
+						treatedIDs[key][treated][id] = true
+					} else {
+						pairIDs[key][id] = true
+					}
 					if idPairs[id] == nil {
 						idPairs[id] = map[pairKey]bool{}
 					}
@@ -197,24 +213,41 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 
 		// A usable external id is optional: empty usableIDs still mint the
 		// pairing; tokenProducts already confirmed it is real.
-		var usableIDs []int
-		for id := range pairIDs[key] {
-			if len(idPairs[id]) > 1 {
-				if canon, ok := idCanonicalKey[id]; !ok || canon != key {
+		usable := func(ids map[string]bool) []int {
+			var usableIDs []int
+			for id := range ids {
+				if len(idPairs[id]) > 1 {
+					if canon, ok := idCanonicalKey[id]; !ok || canon != key {
+						continue
+					}
+				}
+				_, claimed := tcgIDs[id]
+				if claimed && (notPairIDs[id] || !allPairFaces(holders[id], key)) {
 					continue
 				}
+				n, err := strconv.Atoi(id)
+				if err != nil {
+					continue
+				}
+				usableIDs = append(usableIDs, n)
 			}
-			_, claimed := tcgIDs[id]
-			if claimed && (notPairIDs[id] || !allPairFaces(holders[id], key)) {
-				continue
-			}
-			n, err := strconv.Atoi(id)
-			if err != nil {
-				continue
-			}
-			usableIDs = append(usableIDs, n)
+			sort.Ints(usableIDs)
+			return usableIDs
 		}
-		sort.Ints(usableIDs)
+
+		// A face holding the id has it from the product selling both faces,
+		// so it gives the id up, in the map its set's copies share too
+		claim := func(card Card, usableIDs []int) {
+			for _, n := range usableIDs {
+				id := strconv.Itoa(n)
+				tcgIDs[id] = card.UUID
+				for _, face := range [...]*matcher.CardObject{co1, co2} {
+					if face.Identifiers["tcgplayerProductId"] == id {
+						delete(face.Identifiers, "tcgplayerProductId")
+					}
+				}
+			}
+		}
 
 		// Fall back to the first face's set when faces share no ancestor;
 		// tokenProducts already confirmed the pairing, and home is cosmetic
@@ -224,22 +257,36 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 			home = tokenSetCodeOf(sets, co1.SetCode)
 		}
 
+		// The pairing is one card when only one product sells it, treated
+		// or not, and that product is the plain pairing's
+		treated := treatedIDs[key]
+		cards := len(treated)
+		if len(pairIDs[key]) > 0 {
+			cards++
+		}
+		if cards < 2 {
+			for _, ids := range treated {
+				maps.Copy(pairIDs[key], ids)
+			}
+			treated = nil
+		}
+
+		usableIDs := usable(pairIDs[key])
 		card := buildDerivedCard(co1, co2, home, usableIDs)
 		if card.UUID == "" {
 			continue
 		}
 		derived = append(derived, card)
+		claim(card, usableIDs)
 
-		// A face holding the id has it from the product selling both faces,
-		// so it gives the id up, in the map its set's copies share too
-		for _, n := range usableIDs {
-			id := strconv.Itoa(n)
-			tcgIDs[id] = card.UUID
-			for _, face := range [...]*matcher.CardObject{co1, co2} {
-				if face.Identifiers["tcgplayerProductId"] == id {
-					delete(face.Identifiers, "tcgplayerProductId")
-				}
-			}
+		treatments := slices.SortedFunc(maps.Keys(treated), func(a, b treatment) int {
+			return cmp.Or(cmp.Compare(a.promoType, b.promoType), cmp.Compare(a.face, b.face))
+		})
+		for _, t := range treatments {
+			usableIDs := usable(treated[t])
+			treatedCard := buildTreatedCard(card, co1, co2, t, usableIDs)
+			derived = append(derived, treatedCard)
+			claim(treatedCard, usableIDs)
 		}
 	}
 
@@ -490,6 +537,118 @@ func buildDerivedCard(co1, co2 *matcher.CardObject, home string, usableIDs []int
 	}
 }
 
+// treatment is a finish tokenProducts marks on a pairing's faces: ripple
+// foil on the one face it names, or surge foil on both, with no face.
+type treatment struct {
+	promoType string
+	face      string
+}
+
+// productTreatment reads the treatment a product's faces are marked with,
+// or none when they carry no mark or one this does not model.
+func productTreatment(parts []TokenPart) treatment {
+	rippled := ""
+	surged := 0
+	for _, part := range parts {
+		for _, attribute := range part.FaceAttribute {
+			switch {
+			case strings.Contains(attribute, "Ripple Foil"):
+				if rippled != "" {
+					return treatment{}
+				}
+				rippled = part.UUID
+			case strings.Contains(attribute, "Surge Foil"):
+				surged++
+			}
+		}
+	}
+	switch {
+	case rippled != "" && surged == 0:
+		return treatment{promoType: PromoTypeRippleFoil, face: rippled}
+	case rippled == "" && surged == len(parts):
+		return treatment{promoType: PromoTypeSurgeFoil}
+	}
+	return treatment{}
+}
+
+// treatedTokenPairUUID is the uuid of a pairing printed in a treatment: the
+// name-based uuid of the treatment, and its face if any, in the plain
+// pairing's namespace.
+func treatedTokenPairUUID(pairUUID string, t treatment) string {
+	namespace, err := uuid.Parse(pairUUID)
+	if err != nil {
+		return ""
+	}
+	return uuid.NewSHA1(namespace, []byte(t.promoType+t.face)).String()
+}
+
+// buildTreatedCard is the plain pairing printed in a treatment, sold only in
+// foil. A pairing treated on one face is named that face first, as it is sold.
+func buildTreatedCard(pair Card, co1, co2 *matcher.CardObject, t treatment, usableIDs []int) Card {
+	treated := buildDerivedCard(co1, co2, pair.SetCode, usableIDs)
+	if t.face != "" {
+		face, partner := co1, co2
+		if t.face == co2.UUID {
+			face, partner = co2, co1
+		}
+		treated.Name = face.Name + " // " + partner.Name
+		treated.Number = face.Number + "//" + partner.Number
+		treated.PlainNumber = plainNumber(treated.Number)
+		if scryfallID := face.Identifiers["scryfallId"]; len(scryfallID) > 1 {
+			for version, size := range map[string]string{"full": "normal", "thumbnail": "small", "crop": "art_crop"} {
+				treated.Images[version] = scryfallImageURL(scryfallID, size)
+			}
+		}
+	}
+	treated.PromoTypes = []string{PromoTypeToken, t.promoType}
+	treated.Finishes = []string{matcher.FinishFoil}
+	treated.Identifiers["tokenPairTreatment"] = t.promoType
+	treated.UUID = treatedTokenPairUUID(pair.UUID, t)
+	return treated
+}
+
+// TreatedTokenPairing returns the pairing id names printed in promoType, on
+// the face called faceName or, with faceName empty, on both; "" when the
+// datastore has no such printing. The id is a uuid or, as MatchTokenPairing
+// returns it, the pairing's TCGplayer product id.
+func TreatedTokenPairing(b *matcher.Backend, id, promoType, faceName string) string {
+	co, err := b.GetUUID(id)
+	if err != nil {
+		co, err = b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, id))
+		if err != nil {
+			return ""
+		}
+	}
+	partA := co.Identifiers["tokenPairPartA"]
+	partB := co.Identifiers["tokenPairPartB"]
+	coA, errA := b.GetUUID(partA)
+	coB, errB := b.GetUUID(partB)
+	if errA != nil || errB != nil {
+		return ""
+	}
+	t := treatment{promoType: promoType}
+	if faceName != "" {
+		name := NormalizeTokenFace(faceName)
+		nameA, nameB := NormalizeTokenFace(coA.Card.Name), NormalizeTokenFace(coB.Card.Name)
+		switch {
+		case nameA == nameB:
+			return ""
+		case name == nameA:
+			t.face = partA
+		case name == nameB:
+			t.face = partB
+		default:
+			return ""
+		}
+	}
+	treated := treatedTokenPairUUID(tokenPairUUID(partA, partB), t)
+	_, err = b.GetUUID(treated)
+	if err != nil {
+		return ""
+	}
+	return treated
+}
+
 // scryfallImageURL mirrors generateImageURL, which takes this package's own
 // Card rather than the matcher.CardObject a derived entity is built
 // from; a derived entity has no scryfallId of its own; the image shown is
@@ -596,7 +755,10 @@ func buildTokenPairIndices(b *matcher.Backend) tokenPairIndicesData {
 
 	seen := map[string]bool{}
 	for uuid, co := range b.UUIDs {
-		if co.Identifiers["derivedTokenPair"] != "true" || seen[uuid] {
+		// A treated printing shares both faces with its plain pairing, so it
+		// is reached through that one (TreatedTokenPairing)
+		if co.Identifiers["derivedTokenPair"] != "true" || seen[uuid] ||
+			co.Identifiers["tokenPairTreatment"] != "" {
 			continue
 		}
 		seen[uuid] = true
