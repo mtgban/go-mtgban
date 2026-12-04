@@ -3,13 +3,12 @@ package slabtitle
 import (
 	"encoding/json"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/datastore"
-	"github.com/mtgban/go-mtgban/internal/vocabulary"
-	"github.com/mtgban/go-mtgban/matcher"
 	pokemondata "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
@@ -130,7 +129,7 @@ func wordRuns(text string) []string {
 // DatastoreCard.Variant: the Pokemon loader leaves matcher.Card.Variant unset.
 func catalogCopyTexts(t *testing.T) map[int64][]string {
 	t.Helper()
-	file, err := datastore.Open(vocabulary.PathOf(matcher.GamePokemon))
+	file, err := datastore.Open(os.Getenv("POKEMON_PATH"))
 	if err != nil {
 		t.Fatalf("open the datastore: %v", err)
 	}
