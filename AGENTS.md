@@ -396,7 +396,8 @@ and a test builds the backend it needs and passes it. `RegisteredGames()`
 lists what is currently linked in. `internal/datastore.Read(game, path)` is
 `Open` over a path that may be a file, an `http(s)://` URL or a `b2://`
 object, `.xz` or not; a suite reads its game's file that way once, in a
-helper that hands the backend to each test.
+helper that hands the backend to each test. `ReadDated` is `Read` that also
+answers the envelope's `meta.date`, from the same single read.
 
 There is no auto-detection. The caller always knows the game - bantool reads
 it off the registry key its target sits under, a test off the package it sits
