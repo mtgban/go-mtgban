@@ -23,6 +23,32 @@ type Slab struct {
 	Label string `json:"label,omitempty"`
 }
 
+// The grade label keys a slab title's verdict stores (GradeLabel): data in
+// the newspaper's database, so a key is never renamed. SlabLabel spells each.
+const (
+	GradeLabelGemMint    = "gemMint"
+	GradeLabelPristine   = "pristine"
+	GradeLabelBlackLabel = "blackLabel"
+	GradeLabelPerfect    = "perfect"
+)
+
+// slabLabels spell each grade label key, and none, as a Slab's Label: a Gem
+// Mint 10 is the plain score.
+var slabLabels = map[string]string{
+	"":                   "",
+	GradeLabelGemMint:    "",
+	GradeLabelPristine:   "Pristine",
+	GradeLabelBlackLabel: "Black Label",
+	GradeLabelPerfect:    "Perfect",
+}
+
+// SlabLabel answers a grade label key spelled as a Slab's Label ("pristine"
+// is "Pristine"; "gemMint" and "" are ""), and false for a key it does not know.
+func SlabLabel(key string) (string, bool) {
+	label, found := slabLabels[key]
+	return label, found
+}
+
 // graders are the grading services a Slab may name, in the order a list of
 // slabs runs: the graders the stores name first, those with a fold table
 // ahead of those without, then the two only CardTrader names.

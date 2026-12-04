@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
@@ -112,7 +113,7 @@ func TestSaveArgsSpellABatchAsColumnArraysWithNulls(t *testing.T) {
 	}
 	verdicts := []slabtitle.Verdict{
 		{Status: slabtitle.Matched, ProductID: 89324, Printing: `Holo "Swirl"`, CardID: "id",
-			Grader: "CGC", Grade: 9.5, GradeLabel: "gemMint", Method: "number_name_set", Score: 1},
+			Grader: "CGC", Grade: 9.5, GradeLabel: mtgban.GradeLabelGemMint, Method: "number_name_set", Score: 1},
 		{Status: slabtitle.Rejected, Reason: "language"},
 		{Status: slabtitle.Ambiguous, Candidates: []int64{42382, 657516}, Reason: "several_cards"},
 	}

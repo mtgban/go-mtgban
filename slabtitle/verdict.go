@@ -10,9 +10,8 @@ package slabtitle
 //
 // So Printing is TCGplayer's own name for the printing ("Normal", "Holofoil",
 // "Reverse Holofoil", "1st Edition Holofoil"), and a matcher answers Matched
-// only after that very call has resolved. GradeLabel is one of the labels
-// the site knows: "", LabelGemMint, LabelPristine, LabelBlackLabel,
-// LabelPerfect.
+// only after that very call has resolved. GradeLabel is "" or one of the
+// grade label keys mtgban.SlabLabel spells (mtgban.GradeLabelGemMint, ...).
 
 // Status is how a match ended.
 type Status string
@@ -68,14 +67,6 @@ const (
 	// another reason, that reason is given instead. Candidates lists what
 	// each number would have matched.
 	ReasonNumberMismatch = "number_mismatch"
-)
-
-// Grade labels the site reads.
-const (
-	LabelGemMint    = "gemMint"
-	LabelPristine   = "pristine"
-	LabelBlackLabel = "blackLabel"
-	LabelPerfect    = "perfect"
 )
 
 // Row is one sale or lot to match.

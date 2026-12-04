@@ -8,6 +8,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 // lorcana answers the Lorcana matcher every test shares (sharedMatcher),
@@ -75,8 +76,8 @@ func TestLorcanaMatchesAProductAndItsPrinting(t *testing.T) {
 	if at < 0 || got.CardID != l.byDigits["196"][at].card.FoilUUIDs["coldfoil"] {
 		t.Errorf("CardID = %q, want the product's cold foil printing", got.CardID)
 	}
-	if got.Grader != "CGC" || got.Grade != 10 || got.GradeLabel != LabelGemMint || got.Method != methodNumberNameSet ||
-		got.Score != 1 {
+	if got.Grader != "CGC" || got.Grade != 10 || got.GradeLabel != mtgban.GradeLabelGemMint ||
+		got.Method != methodNumberNameSet || got.Score != 1 {
 		t.Errorf("slab and method = %s %v %s %s %v", got.Grader, got.Grade, got.GradeLabel, got.Method, got.Score)
 	}
 }
