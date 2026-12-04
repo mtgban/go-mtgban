@@ -238,6 +238,9 @@ type lorcanaCard struct {
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *lorcanaCard) productID() int64 { return c.product }
 
+// setCode answers the code of the set the card is of (ofSet).
+func (c *lorcanaCard) setCode() string { return c.set }
+
 // lorcanaReading is what a row's title says beyond its number, as the gates
 // read it.
 type lorcanaReading struct {
@@ -286,7 +289,7 @@ type Lorcana struct {
 	byForm, byDigits map[string][]*lorcanaCard
 	// setPhrases are the ways a title names each set, by code, longest
 	// first; setYears the years the sets came out.
-	setPhrases map[string][]string
+	setPhrases setWords
 	setYears   map[string]int
 	// totals are the numeric runs a card prints its number over ("204"): a
 	// fraction over one is a card number, never a serial. runs are the runs
@@ -351,7 +354,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		backend:        b,
 		byForm:         map[string][]*lorcanaCard{},
 		byDigits:       map[string][]*lorcanaCard{},
-		setPhrases:     map[string][]string{},
+		setPhrases:     setWords{},
 		setYears:       map[string]int{},
 		totals:         map[string]bool{},
 		dropped:        map[string]bool{},
@@ -372,7 +375,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		participation:  map[int64]bool{},
 	}
 	l.mismatchLists = true
-	l.cardKey = l.listKey
+	l.cardKey = keyedBy(l.number)
 	var vocabulary lorcanaWords
 	err := readData("data/lorcana_words.json", &vocabulary)
 	if err != nil {
@@ -553,8 +556,7 @@ func (l *Lorcana) addSet(set *matcher.Set, setWords []string) {
 		}
 	}
 	named = append(named, setWords...)
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	l.setPhrases[set.Code] = slices.Compact(named)
+	l.setPhrases.add(set.Code, named)
 	for i := range set.Cards {
 		total := set.Cards[i].SetTotal
 		switch {
@@ -719,10 +721,9 @@ func (l *Lorcana) Match(row Row) Verdict {
 	return run(l, row)
 }
 
-// screen takes a grading label's language prefix (unprefixed) and the serial
-// numbers (readsSerial) out of a title, and reads its language from a word
-// or else from the prefix. A catalog name holding a reject or oddity word
-// (guarded) is left out of the words the refusals and alterations read.
+// screen takes the label's language prefix (unprefixed) and the serial
+// numbers (readsSerial) out, reads the language from a word or the prefix,
+// and leaves a catalog name holding a reject or oddity word (guarded) out.
 func (l *Lorcana) screen(row Row) screening {
 	title, prefixed := l.unprefixed(row.Title)
 	printRun := ""
@@ -733,23 +734,9 @@ func (l *Lorcana) screen(row Row) screening {
 		language = prefixed
 	}
 	unguarded := whole
-	for _, name := range l.guarded {
-		for hasPhrase(unguarded, name) {
-			unguarded = without(unguarded, name)
-		}
-	}
+	unguarded = withoutEach(unguarded, l.guarded)
 	return screening{title: title, serial: serial, whole: unguarded, screened: unguarded, language: language,
 		extra: lorcanaReading{printRun: printRun, prefixed: prefixed}}
-}
-
-// listKey counts a "#" number with a digit as the matcher compares it
-// (number).
-func (l *Lorcana) listKey(found string) (string, bool) {
-	number := cardNumber(found)
-	if number == "" {
-		return "", false
-	}
-	return l.number(number), true
 }
 
 // readTitle spells the body and the words after the grade, a serial number
@@ -778,10 +765,9 @@ func lorcanaReadingOf(reading *titleReading) lorcanaReading {
 	return read
 }
 
-// pickNumber reads the house's number where the title carries none, or one
-// that names no card at all, unless the house's only drops the run the
-// title's writes ("33" of "#33P5"). A title number of another card
-// disagrees with the stated one.
+// pickNumber reads the house's number where the title's is missing or names
+// no card, unless the house's only drops the title's run ("33" of "#33P5");
+// a title number of another card disagrees with the stated one.
 func (l *Lorcana) pickNumber(reading *titleReading) numberPick {
 	titled, stated := reading.titled, reading.stated
 	switch {
@@ -990,12 +976,13 @@ func (l *Lorcana) inNamedSet(named []*lorcanaCard, body string) map[*lorcanaCard
 		// words may be a set's name ("Treasure Mountain - Azurite Sea
 		// Island" in Azurite Sea).
 		rest := without(without(body, candidate.character), candidate.version)
+		phrase := l.setPhrases.named(rest, candidate.set)
 		switch {
-		case l.setNamed(rest, candidate.set) != "":
-			spelled[candidate] = l.setNamed(rest, candidate.set)
+		case phrase != "":
+			spelled[candidate] = phrase
 		case candidate.promoSet && (l.labelled(rest, candidate) || l.distributed(rest, candidate)):
 			spelled[candidate] = ""
-		case l.setNamed(candidate.name, candidate.set) == candidate.name:
+		case l.setPhrases.named(candidate.name, candidate.set) == candidate.name:
 			spelled[candidate] = candidate.name
 		}
 	}
@@ -1016,13 +1003,7 @@ func (l *Lorcana) inNamedSet(named []*lorcanaCard, body string) map[*lorcanaCard
 	}
 	out := map[*lorcanaCard]string{}
 	for candidate, phrase := range spelled {
-		inside := false
-		for other, longer := range spelled {
-			if other.set != candidate.set && phrase != "" && longer != phrase && hasPhrase(longer, phrase) {
-				inside = true
-			}
-		}
-		if !inside {
+		if !insideOther(spelled, candidate) {
 			out[candidate] = phrase
 		}
 	}
@@ -1033,17 +1014,6 @@ func (l *Lorcana) inNamedSet(named []*lorcanaCard, body string) map[*lorcanaCard
 // title carries beside its set (PromoDescriptions): "Promo", "Expo", "Set".
 func (l *Lorcana) promoWord(phrase string) bool {
 	return phrase != "" && slices.Contains(l.promoWords, phrase)
-}
-
-// setNamed answers the phrase by which a text names a set, the longest it
-// spells, "" when it names it by none.
-func (l *Lorcana) setNamed(text, set string) string {
-	for _, phrase := range l.setPhrases[set] {
-		if hasPhrase(text, phrase) {
-			return phrase
-		}
-	}
-	return ""
 }
 
 // labelled reports whether a text spells a label the product carries.
@@ -1294,14 +1264,8 @@ func (l *Lorcana) rest(candidate *lorcanaCard, body string) string {
 	if rest == body {
 		rest = without(without(rest, candidate.character), l.versionIn(rest, candidate.version))
 	}
-	for hasPhrase(rest, candidate.character) {
-		rest = without(rest, candidate.character)
-	}
-	for _, phrase := range l.setPhrases[candidate.set] {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutAll(rest, candidate.character)
+	rest = withoutEach(rest, l.setPhrases[candidate.set])
 	return rest
 }
 
@@ -1342,9 +1306,7 @@ func (l *Lorcana) titled(candidate *lorcanaCard, rest string, group []*lorcanaCa
 		if !hasPhrase(rest, label.phrase) {
 			continue
 		}
-		for hasPhrase(rest, label.phrase) {
-			rest = without(rest, label.phrase)
-		}
+		rest = withoutAll(rest, label.phrase)
 		if len(label.tags) > 0 && !l.carries(candidate, label) || l.ruledOut(candidate, label) {
 			return false
 		}
@@ -1418,12 +1380,7 @@ func (l *Lorcana) setApart(group []*lorcanaCard) []string {
 // namesLanguage reports whether a text names a language by one of its words
 // or by a label of that language.
 func (l *Lorcana) namesLanguage(text, language string) bool {
-	for phrase, named := range l.languages {
-		if named == language && hasPhrase(text, phrase) {
-			return true
-		}
-	}
-	return slices.ContainsFunc(l.labels, func(label lorcanaLabel) bool {
+	return spellsLanguage(text, l.languages, language) || slices.ContainsFunc(l.labels, func(label lorcanaLabel) bool {
 		return label.language == language && hasPhrase(text, label.phrase)
 	})
 }
@@ -1440,19 +1397,13 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 	if candidate.promoSet {
 		// A distribution's words are its own before a label's: the "EPCOT" of
 		// "EPCOT Festival of the Arts".
-		for _, phrase := range l.distributions[candidate.product] {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
+		rest = withoutEach(rest, l.distributions[candidate.product])
 	}
 	for _, label := range l.labels {
 		if !hasPhrase(rest, label.phrase) {
 			continue
 		}
-		for hasPhrase(rest, label.phrase) {
-			rest = without(rest, label.phrase)
-		}
+		rest = withoutAll(rest, label.phrase)
 		left.placed = left.placed || slices.Contains(label.not, l.participantTag)
 		left.participation = left.participation || slices.Contains(label.tags, l.participantTag)
 	}
@@ -1485,28 +1436,12 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 	case len(named) > 1:
 		left.settled = false
 	}
-	for _, phrase := range longestKeys(l.rarities) {
-		if l.rarities[phrase] == candidate.card.Rarity {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
-	for _, phrase := range longestKeys(l.languages) {
-		if l.languages[phrase] == candidate.card.Language {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutWordsOf(rest, l.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, l.languages, candidate.card.Language)
 	if candidate.promoSet {
 		rest = l.unpromoted(candidate, rest, reading.years)
 	}
-	for _, phrase := range l.harmless {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, l.harmless)
 	left.words = slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap })
 	return left
 }
@@ -1517,11 +1452,7 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 // years the product's run was handed out and not after the row's years (the
 // "Fabled" of a Fabled box topper).
 func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan) string {
-	for _, phrase := range l.promoWords {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, l.promoWords)
 	if candidate.runFrom == 0 {
 		return rest
 	}
@@ -1530,13 +1461,11 @@ func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan
 		if year < candidate.runFrom || year > candidate.runTo || years.from != 0 && year > years.to {
 			continue
 		}
-		phrase := l.setNamed(rest, code)
+		phrase := l.setPhrases.named(rest, code)
 		if phrase == "" {
 			continue
 		}
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
+		rest = withoutAll(rest, phrase)
 		// Only one expansion's name is the promotion's.
 		break
 	}

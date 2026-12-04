@@ -193,6 +193,9 @@ type riftboundCard struct {
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *riftboundCard) productID() int64 { return c.product }
 
+// setCode answers the code of the set the card is of (ofSet).
+func (c *riftboundCard) setCode() string { return c.set }
+
 // Riftbound matches graded-card titles to the Riftbound catalog. No
 // Riftbound name holds a grader's word ("Ace", "Tag"), so a title is split
 // at its grader as it stands.
@@ -209,7 +212,7 @@ type Riftbound struct {
 	// setPhrases are the ways a title names each set, by code, longest
 	// first; seasonPhrases are those of the sets that are not promotional,
 	// which a promo's title may name as the season it came out in.
-	setPhrases    map[string][]string
+	setPhrases    setWords
 	seasonPhrases []string
 	// promoSets are the codes of the promotional sets; promoWords name them
 	// all; programWords are explained on any promo (ProgramWords).
@@ -265,7 +268,7 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 		backend:     b,
 		byKey:       map[string][]*riftboundCard{},
 		byTrailing:  map[string][]*riftboundCard{},
-		setPhrases:  map[string][]string{},
+		setPhrases:  setWords{},
 		tagWords:    map[string][]string{},
 		setHarmless: map[string][]string{},
 		rarities:    map[string]string{},
@@ -469,8 +472,7 @@ func riftboundKey(number string) string {
 // a season a promo's title may name.
 func (r *Riftbound) addSet(set *matcher.Set, setWords []string) {
 	named := append([]string{words(set.Name)}, setWords...)
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	r.setPhrases[set.Code] = slices.Compact(named)
+	r.setPhrases.add(set.Code, named)
 	if set.Type == setTypePromo {
 		r.promoSets = append(r.promoSets, set.Code)
 		return
@@ -869,7 +871,7 @@ func (r *Riftbound) isRunTotal(found, run, whole string) bool {
 		return false
 	}
 	for set, size := range r.runs {
-		if size == total && r.setNamed(whole, set) != "" {
+		if size == total && r.setPhrases.named(whole, set) != "" {
 			return true
 		}
 	}
@@ -931,7 +933,8 @@ func (r *Riftbound) named(number, body string) []*riftboundCard {
 func (r *Riftbound) inNamedSet(named []*riftboundCard, body string) []*riftboundCard {
 	spelled := map[*riftboundCard]string{}
 	for _, candidate := range named {
-		if phrase := r.setNamed(body, candidate.set); phrase != "" {
+		phrase := r.setPhrases.named(body, candidate.set)
+		if phrase != "" {
 			spelled[candidate] = phrase
 		} else if slices.Contains(r.promoSets, candidate.set) && (r.saysPromo(body) || r.labelled(candidate, body)) {
 			spelled[candidate] = ""
@@ -939,32 +942,12 @@ func (r *Riftbound) inNamedSet(named []*riftboundCard, body string) []*riftbound
 	}
 	var out []*riftboundCard
 	for _, candidate := range named {
-		phrase, found := spelled[candidate]
-		if !found {
-			continue
-		}
-		inside := false
-		for other, longer := range spelled {
-			if other.set != candidate.set && phrase != "" && longer != phrase && hasPhrase(longer, phrase) {
-				inside = true
-			}
-		}
-		if !inside {
+		_, found := spelled[candidate]
+		if found && !insideOther(spelled, candidate) {
 			out = append(out, candidate)
 		}
 	}
 	return out
-}
-
-// setNamed answers the phrase by which a body names a set, the longest it
-// spells, "" when it names it by none.
-func (r *Riftbound) setNamed(body, set string) string {
-	for _, phrase := range r.setPhrases[set] {
-		if hasPhrase(body, phrase) {
-			return phrase
-		}
-	}
-	return ""
 }
 
 // saysPromo reports whether a body carries one of the promo words.
@@ -1176,11 +1159,7 @@ func (r *Riftbound) numbered(candidate *riftboundCard, text, key string) string 
 		if entry.set != candidate.set || key != candidate.key || !strings.HasPrefix(key, entry.letters) {
 			continue
 		}
-		for _, phrase := range entry.phrases {
-			for hasPhrase(text, phrase) {
-				text = without(text, phrase)
-			}
-		}
+		text = withoutEach(text, entry.phrases)
 	}
 	return text
 }
@@ -1195,19 +1174,11 @@ func (r *Riftbound) numbered(candidate *riftboundCard, text, key string) string 
 // programs' copies; a program word the data does not list is unexplained.
 func (r *Riftbound) rest(candidate *riftboundCard, body, key string) string {
 	rest := r.numbered(candidate, r.unnamed(candidate, body), key)
-	for _, phrase := range r.setPhrases[candidate.set] {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, r.setPhrases[candidate.set])
 	if !candidate.promo {
 		return rest
 	}
-	for _, phrase := range slices.Concat(r.promoWords, r.programWords, r.seasonPhrases) {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, slices.Concat(r.promoWords, r.programWords, r.seasonPhrases))
 	return rest
 }
 
@@ -1229,9 +1200,7 @@ func (r *Riftbound) titled(candidate *riftboundCard, rest, key, language string)
 		if !hasPhrase(rest, variant.phrase) {
 			continue
 		}
-		for hasPhrase(rest, variant.phrase) {
-			rest = without(rest, variant.phrase)
-		}
+		rest = withoutAll(rest, variant.phrase)
 		if !slices.ContainsFunc(variant.tags, func(tag string) bool { return slices.Contains(candidate.tags, tag) }) {
 			return false
 		}
@@ -1254,7 +1223,8 @@ func (r *Riftbound) titled(candidate *riftboundCard, rest, key, language string)
 // houses name every one by its program. "Promo Ahri #255" names none of
 // them.
 func (r *Riftbound) plainAmongLabelled(candidate *riftboundCard, body string) bool {
-	if !slices.Contains(r.promoSets, candidate.set) || len(candidate.card.PromoTypes) > 0 || r.setNamed(body, candidate.set) != "" {
+	if !slices.Contains(r.promoSets, candidate.set) || len(candidate.card.PromoTypes) > 0 ||
+		r.setPhrases.named(body, candidate.set) != "" {
 		return false
 	}
 	return slices.ContainsFunc(r.byKey[candidate.key], func(other *riftboundCard) bool {
@@ -1285,9 +1255,7 @@ func (r *Riftbound) implied(candidate *riftboundCard, tag, key string) bool {
 // printing a word names, "" for none.
 func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string, string) {
 	for _, variant := range r.variants {
-		for hasPhrase(rest, variant.phrase) {
-			rest = without(rest, variant.phrase)
-		}
+		rest = withoutAll(rest, variant.phrase)
 	}
 	printing := ""
 	for _, phrase := range longestKeys(r.printings) {
@@ -1296,28 +1264,12 @@ func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string
 			rest = without(rest, phrase)
 		}
 	}
-	for _, phrase := range longestKeys(r.rarities) {
-		if r.rarities[phrase] == candidate.card.Rarity {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
-	for _, phrase := range longestKeys(r.languages) {
-		if r.languages[phrase] == candidate.card.Language {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutWordsOf(rest, r.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, r.languages, candidate.card.Language)
 	explained := slices.Clone(r.setHarmless[candidate.set])
 	for _, tag := range candidate.tags {
 		explained = append(explained, r.tagWords[tag]...)
 	}
-	for _, phrase := range slices.Concat(explained, r.harmless) {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, slices.Concat(explained, r.harmless))
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), printing
 }

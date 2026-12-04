@@ -1097,3 +1097,135 @@ func TestLorcanaRunKeepsEveryGatesVerdict(t *testing.T) {
 func TestPokemonRunKeepsEveryGatesVerdict(t *testing.T) {
 	expectRun(t, pokemon(t), pokemonRunCases)
 }
+
+// languageAmong answers the language of the first phrase in the order given
+// that the title holds, English skipped; languageIn tries the longest first.
+func TestLanguageAmongTriesTheOrderGiven(t *testing.T) {
+	languages := map[string]string{"chinese": "Chinese", "japanese": "Japanese", "jp": "Japanese", "english": "English"}
+	for _, test := range []struct {
+		whole string
+		order []string
+		want  string
+	}{
+		{"english japanese chinese", []string{"english", "chinese", "japanese"}, "Chinese"},
+		{"english japanese chinese", []string{"japanese", "chinese"}, "Japanese"},
+		{"english card", []string{"english", "chinese"}, ""},
+		{"jp card", []string{"chinese", "japanese"}, ""},
+	} {
+		got := languageAmong(test.whole, test.order, languages)
+		if got != test.want {
+			t.Errorf("languageAmong(%q, %v) = %q, want %q", test.whole, test.order, got, test.want)
+		}
+	}
+	got := languageIn("chinese japanese", languages)
+	if got != "Japanese" {
+		t.Errorf("languageIn = %q, want the longest phrase's Japanese", got)
+	}
+}
+
+// withoutWordsOf takes out only the value's phrases, the longest first, every
+// time each is written.
+func TestWithoutWordsOfTakesTheLongestFirst(t *testing.T) {
+	wordsOf := map[string]string{"holo": "Holo", "reverse holo": "Holo", "rare": "Rare"}
+	got := withoutWordsOf("reverse holo rare holo", wordsOf, "Holo")
+	if got != "| rare |" {
+		t.Errorf("withoutWordsOf = %q, want %q", got, "| rare |")
+	}
+}
+
+// setWords files a set's phrases longest first, a repeat once, and names the
+// set by the longest phrase a text spells.
+func TestSetWordsNamesTheLongestPhrase(t *testing.T) {
+	sets := setWords{}
+	named := []string{"base", "base set 2", "base", "set two"}
+	sets.add("B2", named)
+	if fmt.Sprint(sets["B2"]) != "[base set 2 set two base]" {
+		t.Errorf("add filed %q", sets["B2"])
+	}
+	for text, want := range map[string]string{"base set 2 card": "base set 2", "base card": "base", "jungle": ""} {
+		got := sets.named(text, "B2")
+		if got != want {
+			t.Errorf("named(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+// outnamed keeps the candidates in their order, less those whose name is
+// inside another's longer name; a name given twice stays.
+func TestOutnamedDropsANameInsideALongerOne(t *testing.T) {
+	named := []string{"charizard", "dark charizard", "pikachu", "charizard", "dark charizard"}
+	got := outnamed(named, func(name string) string { return name })
+	if fmt.Sprint(got) != "[dark charizard pikachu dark charizard]" {
+		t.Errorf("outnamed = %q", got)
+	}
+}
+
+// insideOther finds a set's phrase inside a longer phrase of another set; a
+// phrase of the same set, a label ("") and a phrase standing alone do not.
+func TestInsideOtherReadsOnlyAnotherSetsLongerPhrase(t *testing.T) {
+	origins, proving, sameSet, label := &riftboundCard{set: "OGN"}, &riftboundCard{set: "OGS"},
+		&riftboundCard{set: "OGS"}, &riftboundCard{set: "PR"}
+	spelled := map[*riftboundCard]string{origins: "origins", proving: "origins proving grounds", sameSet: "origins",
+		label: ""}
+	for candidate, want := range map[*riftboundCard]bool{origins: true, proving: false, sameSet: false, label: false} {
+		got := insideOther(spelled, candidate)
+		if got != want {
+			t.Errorf("insideOther(%s %q) = %v, want %v", candidate.set, spelled[candidate], got, want)
+		}
+	}
+}
+
+// aliased applies the aliases in order, one that writes more than it reads
+// only where the text does not already spell what it writes.
+func TestAliasedLeavesWhatIsAlreadyWritten(t *testing.T) {
+	aliases := []alias{{"rocket", "team rocket"}, {"expedition base set", "expedition"}, {"team rocket", "rockets"}}
+	for text, want := range map[string]string{
+		"rocket card":                   "rockets card",
+		"team rocket card":              "rockets card",
+		"rocket team rocket":            "rocket rockets",
+		"expedition base set charizard": "expedition charizard",
+	} {
+		got := aliased(text, aliases)
+		if got != want {
+			t.Errorf("aliased(%q) = %q, want %q", text, got, want)
+		}
+	}
+}
+
+// keyedBy folds a "#" number with a digit, its marks after it dropped, and
+// counts none without a digit.
+func TestKeyedByFoldsANumberWithADigit(t *testing.T) {
+	key := keyedBy(func(number string) string { return "key " + number })
+	for _, test := range []struct {
+		found, want string
+		counted     bool
+	}{
+		{"12.", "key 12", true},
+		{"OP01-001/", "key OP01-001", true},
+		{"PROMO", "", false},
+	} {
+		got, counted := key(test.found)
+		if got != test.want || counted != test.counted {
+			t.Errorf("keyedBy(%q) = %q, %v, want %q, %v", test.found, got, counted, test.want, test.counted)
+		}
+	}
+}
+
+// spellsLanguage finds the language by any of its phrases, and not by
+// another language's.
+func TestSpellsLanguageReadsOnlyThatLanguagesPhrases(t *testing.T) {
+	languages := map[string]string{"japanese": "Japanese", "jp": "Japanese", "chinese": "Chinese"}
+	for _, test := range []struct {
+		text, language string
+		want           bool
+	}{
+		{"jp card", "Japanese", true},
+		{"chinese card", "Japanese", false},
+		{"japanese card", "Chinese", false},
+	} {
+		got := spellsLanguage(test.text, languages, test.language)
+		if got != test.want {
+			t.Errorf("spellsLanguage(%q, %q) = %v, want %v", test.text, test.language, got, test.want)
+		}
+	}
+}

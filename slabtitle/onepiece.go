@@ -181,6 +181,9 @@ type onePieceCard struct {
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *onePieceCard) productID() int64 { return c.product }
 
+// setCode answers the code of the set the card is of (ofSet).
+func (c *onePieceCard) setCode() string { return c.set }
+
 // OnePiece matches graded-card titles to the One Piece Card Game catalog.
 type OnePiece struct {
 	// titleDefaults holds the rejects, lots, oddities, serial patterns and
@@ -192,7 +195,7 @@ type OnePiece struct {
 	// digits ("op01016"), byDigits by their own digits ("16").
 	byNumber, byDigits map[string][]*onePieceCard
 	// setPhrases are the ways a title names each set, by code.
-	setPhrases map[string][]string
+	setPhrases setWords
 	// setYears are the years the sets came out, by code spelled by letters
 	// and digits ("st10" of "ST-10"): the set a card number opens with.
 	setYears map[string]int
@@ -242,7 +245,7 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		backend:    b,
 		byNumber:   map[string][]*onePieceCard{},
 		byDigits:   map[string][]*onePieceCard{},
-		setPhrases: map[string][]string{},
+		setPhrases: setWords{},
 		setYears:   map[string]int{},
 		governed:   map[string]bool{},
 		rarities:   map[string]string{},
@@ -250,7 +253,7 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		printings:  map[string]string{},
 	}
 	o.mismatchLists = true
-	o.cardKey = o.listKey
+	o.cardKey = keyedBy(numberWords)
 	err := readData("data/onepiece_aliases.json", &o.aliases)
 	if err != nil {
 		return nil, err
@@ -432,8 +435,7 @@ func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 		named = append(named, written...)
 	}
 	named = append(named, setWords...)
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	o.setPhrases[set.Code] = slices.Compact(named)
+	o.setPhrases.add(set.Code, named)
 }
 
 // setNames answers a set's names by words, without the leading code: the
@@ -542,16 +544,6 @@ func (o *OnePiece) screen(row Row) screening {
 	title, serial := o.cutSerials(row.Title, nil)
 	whole := words(title)
 	return screening{title: title, serial: serial, whole: whole, screened: whole, language: o.languageOf(whole)}
-}
-
-// listKey counts a "#" number with a digit by its letters and digits
-// (numberWords).
-func (o *OnePiece) listKey(found string) (string, bool) {
-	number := cardNumber(found)
-	if number == "" {
-		return "", false
-	}
-	return numberWords(number), true
 }
 
 // readTitle spells the body and the words after the grade (readBody), and a
@@ -668,30 +660,16 @@ func isSerial(number, run string, afterGrader bool) bool {
 	return !season || afterGrader
 }
 
-// languageOf answers the language other than English a title names, "" for
-// none.
+// languageOf answers the language other than English a title names, the
+// phrases tried in order, "" for none.
 func (o *OnePiece) languageOf(whole string) string {
-	for _, phrase := range slices.Sorted(maps.Keys(o.languages)) {
-		if o.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return o.languages[phrase]
-		}
-	}
-	return ""
+	return languageAmong(whole, slices.Sorted(maps.Keys(o.languages)), o.languages)
 }
 
 // readBody spells a title's body the way the gates read it: by words, its
 // "#number" taken out and the aliases applied, in their order.
 func (o *OnePiece) readBody(raw string) string {
-	body := words(reNumber.ReplaceAllString(raw, " "))
-	for _, rewrite := range o.aliases {
-		// An alias that writes more than it reads is not applied to a body
-		// that already spells what it writes, as Pokemon's are not.
-		written := hasPhrase(body, rewrite.To) && !hasPhrase(rewrite.From, rewrite.To)
-		if hasPhrase(body, rewrite.From) && !written {
-			body = strings.TrimSpace(strings.Replace(" "+body+" ", " "+rewrite.From+" ", " "+rewrite.To+" ", 1))
-		}
-	}
-	return body
+	return aliased(words(reNumber.ReplaceAllString(raw, " ")), o.aliases)
 }
 
 // named answers the products a number and a title's body name: those with
@@ -705,11 +683,7 @@ func (o *OnePiece) named(number, body string) []*onePieceCard {
 			named = append(named, candidate)
 		}
 	}
-	return slices.DeleteFunc(slices.Clone(named), func(candidate *onePieceCard) bool {
-		return slices.ContainsFunc(named, func(other *onePieceCard) bool {
-			return other.name != candidate.name && hasPhrase(other.name, candidate.name)
-		})
-	})
+	return outnamed(named, func(candidate *onePieceCard) string { return candidate.name })
 }
 
 // pool answers the products with a number, whatever their name: under its
@@ -728,17 +702,6 @@ func digitsOnly(number string) bool {
 	return number != "" && strings.Trim(number, "0123456789") == ""
 }
 
-// setNamed answers the phrase by which a title's body names a card's set,
-// the longest it spells, "" when it names it by none.
-func (o *OnePiece) setNamed(body string, candidate *onePieceCard) string {
-	for _, phrase := range o.setPhrases[candidate.set] {
-		if hasPhrase(body, phrase) {
-			return phrase
-		}
-	}
-	return ""
-}
-
 // inNamedSet keeps the products whose set the title names, a set named
 // inside another's name losing to it ("Premium Booster The Best" to its
 // "Vol. 2"). A promotion card is also named by its own label: a title that
@@ -748,7 +711,8 @@ func (o *OnePiece) setNamed(body string, candidate *onePieceCard) string {
 func (o *OnePiece) inNamedSet(named []*onePieceCard, body string, sibling []string) map[*onePieceCard]string {
 	spelled := map[*onePieceCard]string{}
 	for _, candidate := range named {
-		if phrase := o.setNamed(body, candidate); phrase != "" {
+		phrase := o.setPhrases.named(body, candidate.set)
+		if phrase != "" {
 			spelled[candidate] = phrase
 		} else if candidate.promoSet && o.labelled(candidate, sibling) {
 			spelled[candidate] = ""
@@ -756,13 +720,7 @@ func (o *OnePiece) inNamedSet(named []*onePieceCard, body string, sibling []stri
 	}
 	out := map[*onePieceCard]string{}
 	for candidate, phrase := range spelled {
-		inside := false
-		for other, longer := range spelled {
-			if other.set != candidate.set && phrase != "" && longer != phrase && hasPhrase(longer, phrase) {
-				inside = true
-			}
-		}
-		if !inside {
+		if !insideOther(spelled, candidate) {
 			out[candidate] = phrase
 		}
 	}
@@ -1033,11 +991,7 @@ func numbersOf(cards []*onePieceCard) []string {
 // "Promo Round 1 Promo" holds the promotion set's word inside the label's.
 func (o *OnePiece) rest(candidate *onePieceCard, body string, sibling []string) string {
 	rest := unlabelled(without(body, candidate.name), sibling)
-	for _, phrase := range o.setPhrases[candidate.set] {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, o.setPhrases[candidate.set])
 	return rest
 }
 
@@ -1175,7 +1129,7 @@ func namesOf(cards []*onePieceCard) []string {
 // tag the title spells is of its own art and names no tag (artOfPromo).
 func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string, years yearSpan, language string, inPart, promoArt bool) bool {
 	tags := candidate.card.PromoTypes
-	if candidate.card.Language != languageEnglish && !o.namesLanguage(rest, candidate.card.Language) {
+	if candidate.card.Language != languageEnglish && !spellsLanguage(rest, o.languages, candidate.card.Language) {
 		// A product the catalog sells in another language is named only by a
 		// title that says so.
 		return false
@@ -1190,9 +1144,7 @@ func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string
 		if !hasPhrase(rest, variant.phrase) {
 			continue
 		}
-		for hasPhrase(rest, variant.phrase) {
-			rest = without(rest, variant.phrase)
-		}
+		rest = withoutAll(rest, variant.phrase)
 		named := variant.tagsFor(candidate.set)
 		if !slices.ContainsFunc(named, func(tag string) bool { return slices.Contains(tags, tag) }) {
 			ownArt := promoArt && candidate.promoSet && slices.Contains(o.promoArt, variant.phrase) &&
@@ -1249,16 +1201,6 @@ func (o *OnePiece) special(tag string) bool {
 	return slices.ContainsFunc(o.specialTags, func(pattern *regexp.Regexp) bool { return pattern.MatchString(tag) })
 }
 
-// namesLanguage reports whether a text names a language by one of its words.
-func (o *OnePiece) namesLanguage(text, language string) bool {
-	for phrase, named := range o.languages {
-		if named == language && hasPhrase(text, phrase) {
-			return true
-		}
-	}
-	return false
-}
-
 // shortYear spells a year by its last two digits, the way a title writes
 // "'23".
 func shortYear(year int) string {
@@ -1299,17 +1241,11 @@ func slugRun(text, slug string) (string, bool) {
 // "" for none.
 func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, string) {
 	for _, variant := range o.variants {
-		for hasPhrase(rest, variant.phrase) {
-			rest = without(rest, variant.phrase)
-		}
+		rest = withoutAll(rest, variant.phrase)
 	}
 	if !slices.Contains(candidate.card.PromoTypes, o.preErrataTag) {
 		// "Errata" says what the copy is: not the pre-errata printing.
-		for _, word := range o.postErrata {
-			for hasPhrase(rest, word) {
-				rest = without(rest, word)
-			}
-		}
+		rest = withoutEach(rest, o.postErrata)
 	}
 	if candidate.dateTag != "" {
 		rest = unlabelled(rest, []string{candidate.dateTag})
@@ -1322,25 +1258,8 @@ func (o *OnePiece) unexplained(candidate *onePieceCard, rest string) ([]string, 
 			rest = without(rest, phrase)
 		}
 	}
-	for _, phrase := range longestKeys(o.rarities) {
-		if o.rarities[phrase] == candidate.card.Rarity {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
-	language := candidate.card.Language
-	for _, phrase := range longestKeys(o.languages) {
-		if o.languages[phrase] == language {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
-	for _, phrase := range o.harmless {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutWordsOf(rest, o.rarities, candidate.card.Rarity)
+	rest = withoutWordsOf(rest, o.languages, candidate.card.Language)
+	rest = withoutEach(rest, o.harmless)
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), printing
 }

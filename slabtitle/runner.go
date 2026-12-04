@@ -86,6 +86,25 @@ type sold interface {
 	productID() int64
 }
 
+// ofSet is a catalog card of a game's index filed under its set's code.
+type ofSet interface {
+	comparable
+	setCode() string
+}
+
+// insideOther reports whether the phrase naming a candidate's set (spelled)
+// is inside a longer phrase naming another candidate's other set: "Origins"
+// beside "Origins Proving Grounds". A candidate named by a label ("") is not.
+func insideOther[C ofSet](spelled map[C]string, candidate C) bool {
+	phrase := spelled[candidate]
+	for other, longer := range spelled {
+		if other.setCode() != candidate.setCode() && phrase != "" && longer != phrase && hasPhrase(longer, phrase) {
+			return true
+		}
+	}
+	return false
+}
+
 // productsOf answers the distinct TCGplayer products of the cards given,
 // sorted; a printing TCGplayer does not sell has none to list.
 func productsOf[C sold](cards []C) []int64 {
@@ -98,6 +117,17 @@ func productsOf[C sold](cards []C) []int64 {
 	}
 	slices.Sort(out)
 	return out
+}
+
+// outnamed drops the candidates whose name, as nameOf reads it, is inside
+// another candidate's longer name ("Charizard" beside "Dark Charizard").
+func outnamed[C any](named []C, nameOf func(C) string) []C {
+	return slices.DeleteFunc(slices.Clone(named), func(candidate C) bool {
+		return slices.ContainsFunc(named, func(other C) bool {
+			longer, shorter := nameOf(other), nameOf(candidate)
+			return longer != shorter && hasPhrase(longer, shorter)
+		})
+	})
 }
 
 // joinGraderWords joins the words of the names and labels the patterns
@@ -114,7 +144,23 @@ func joinGraderWords(title string, graderWords []*regexp.Regexp) string {
 // languageIn answers the language other than English a title spelled by
 // words names, trying the phrases longest first; "" for none.
 func languageIn(whole string, languages map[string]string) string {
-	for _, phrase := range longestKeys(languages) {
+	return languageAmong(whole, longestKeys(languages), languages)
+}
+
+// spellsLanguage reports whether a text spelled by words names the language
+// by one of its phrases.
+func spellsLanguage(text string, languages map[string]string, language string) bool {
+	for phrase, named := range languages {
+		if named == language && hasPhrase(text, phrase) {
+			return true
+		}
+	}
+	return false
+}
+
+// languageAmong is languageIn trying the phrases in the order given.
+func languageAmong(whole string, order []string, languages map[string]string) string {
+	for _, phrase := range order {
 		if languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
 			return languages[phrase]
 		}
@@ -216,6 +262,9 @@ type screening struct {
 	whole, screened string
 	// language is the language other than English named, "" for none.
 	language string
+	// parsed is the title parsed with its grader words joined, where the
+	// game's screen has parsed it already; run parses it where nil.
+	parsed *Parsed
 	// extra is what a game carries from its screening and reading to its
 	// lookups, read through the game's own accessor.
 	extra any
@@ -316,8 +365,12 @@ func run(rules titleRules, row Row) Verdict {
 	if reason != "" {
 		return refuse(reason, Verdict{})
 	}
-	parsed := Parse(joinGraderWords(s.title, d.graderWords))
-	slab, reason := readSlab(row, parsed)
+	parsed := s.parsed
+	if parsed == nil {
+		own := Parse(joinGraderWords(s.title, d.graderWords))
+		parsed = &own
+	}
+	slab, reason := readSlab(row, *parsed)
 	if reason != "" {
 		return refuse(reason, slab)
 	}
@@ -329,7 +382,7 @@ func run(rules titleRules, row Row) Verdict {
 		return refuse(ReasonLanguage, slab)
 	}
 
-	reading := &titleReading{screening: s, row: row, slab: slab, parsed: parsed, years: yearsOf(row.Year, s.title)}
+	reading := &titleReading{screening: s, row: row, slab: slab, parsed: *parsed, years: yearsOf(row.Year, s.title)}
 	rules.readTitle(reading)
 	pick := rules.pickNumber(reading)
 	switch pick.kind {
@@ -394,11 +447,22 @@ func (d *titleDefaults) listsCards(title string) bool {
 	return len(numbers) > 1
 }
 
-// plainKey counts a "#" number with a digit as written (cardNumber): the
-// key of a game that sets no cardKey.
+// plainKey is the cardKey fallback for a titleDefaults built without one.
 func plainKey(found string) (string, bool) {
 	number := cardNumber(found)
 	return number, number != ""
+}
+
+// keyedBy answers the cardKey of a game that counts a "#" number with a
+// digit (cardNumber) by the key fold answers for it.
+func keyedBy(fold func(number string) string) func(found string) (string, bool) {
+	return func(found string) (string, bool) {
+		number := cardNumber(found)
+		if number == "" {
+			return "", false
+		}
+		return fold(number), true
+	}
 }
 
 // cardNumber answers a "#" number as reNumber finds it without the marks

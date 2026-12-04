@@ -203,7 +203,7 @@ type YuGiOh struct {
 	// "0" of "MFC-000").
 	byNumber, byNoRegion, byNoSet map[string][]*yugiohCard
 	// setPhrases are the ways a title names each set, by code, longest first.
-	setPhrases map[string][]string
+	setPhrases setWords
 	// codePhrases are the ways a title names the set of a number by its set
 	// letters (CodeWords), by the letters spelled by numberWords.
 	codePhrases map[string][]string
@@ -286,7 +286,7 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		byNumber:      map[string][]*yugiohCard{},
 		byNoRegion:    map[string][]*yugiohCard{},
 		byNoSet:       map[string][]*yugiohCard{},
-		setPhrases:    map[string][]string{},
+		setPhrases:    setWords{},
 		codePhrases:   map[string][]string{},
 		rarities:      map[string][]string{},
 		editions:      map[string]string{},
@@ -305,7 +305,7 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		promoSets:     map[string]bool{},
 	}
 	y.mismatchLists = true
-	y.cardKey = y.listKey
+	y.cardKey = keyedBy(yugiohNumberWords)
 	var rejects rejectsFile
 	err := readData("data/yugioh_rejects.json", &rejects)
 	if err != nil {
@@ -524,8 +524,7 @@ func (y *YuGiOh) addSet(set *matcher.Set, optional, setWords []string) {
 	}
 	named = slices.DeleteFunc(named, func(spelled string) bool { return spelled == "" })
 	named = append(named, setWords...)
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	y.setPhrases[set.Code] = slices.Compact(named)
+	y.setPhrases.add(set.Code, named)
 }
 
 // leftOut answers a name spelled by words with a phrase left out: each
@@ -679,11 +678,9 @@ func (y *YuGiOh) Match(row Row) Verdict {
 	return run(y, row)
 }
 
-// screen reads the card names that hold a grader's name or a "#" as written
-// (unmarked), and the language a row names: by its words, or by the region
-// letters of either number it carries (regionLanguage; the catalog's World
-// Championship "JPP" prints are English, and "JPP" names no language). A
-// reject word inside a card's name is the name's ("Pair Cycroid").
+// screen reads the card names holding a grader's name or a "#" as written
+// (unmarked), and the language the words or either number's region letters
+// name (regionLanguage). A reject word inside a card's name is the name's.
 func (y *YuGiOh) screen(row Row) screening {
 	title := y.unmarked(row.Title)
 	whole := words(title)
@@ -694,11 +691,7 @@ func (y *YuGiOh) screen(row Row) screening {
 		}
 	}
 	screened := whole
-	for _, name := range y.rejectNames {
-		for hasPhrase(screened, name) {
-			screened = without(screened, name)
-		}
-	}
+	screened = withoutEach(screened, y.rejectNames)
 	return screening{title: title, whole: whole, screened: screened, language: language}
 }
 
@@ -709,20 +702,12 @@ func (y *YuGiOh) refused(row Row, s screening) string {
 	if reason != "" {
 		return reason
 	}
+	// cutSerials is asked only whether the title carries a serial number.
 	_, serial := y.cutSerials(s.title, nil)
 	if serial {
 		return ReasonVariant
 	}
 	return ""
-}
-
-// listKey counts a "#" number with a digit by yugiohNumberWords.
-func (y *YuGiOh) listKey(found string) (string, bool) {
-	number := cardNumber(found)
-	if number == "" {
-		return "", false
-	}
-	return yugiohNumberWords(number), true
 }
 
 // readTitle reads a bare number (bareNumberOf) where neither the title nor
@@ -736,12 +721,9 @@ func (y *YuGiOh) readTitle(reading *titleReading) {
 	reading.body = y.readBody(parsed.Body + " " + y.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
 }
 
-// pickNumber reads the house's number where the title carries none, or one
-// that names no card at all and no region: a title number with region
-// letters ("DAMA-JP100") is never replaced by one without. Where the house
-// states the number with letters the title's lacks ("#001" and "SDK-001"),
-// the fuller one is read, so the set it names counts. A title number of
-// another card disagrees with the stated one.
+// pickNumber reads the house's number where the title's is missing, names
+// no card and no region, or is the same number with fewer letters (fuller);
+// a title number of another card disagrees with the stated one.
 func (y *YuGiOh) pickNumber(reading *titleReading) numberPick {
 	titled, stated := reading.titled, reading.stated
 	switch {
@@ -1208,12 +1190,7 @@ func (y *YuGiOh) named(pool []*yugiohCard, body string) []*yugiohCard {
 			named = append(named, candidate)
 		}
 	}
-	return slices.DeleteFunc(slices.Clone(named), func(candidate *yugiohCard) bool {
-		return slices.ContainsFunc(named, func(other *yugiohCard) bool {
-			longer, shorter := other.spelledIn(body), candidate.spelledIn(body)
-			return longer != shorter && hasPhrase(longer, shorter)
-		})
-	})
+	return outnamed(named, func(candidate *yugiohCard) string { return candidate.spelledIn(body) })
 }
 
 // shadowing answers the products of a pool with a number of one of the
@@ -1331,11 +1308,7 @@ func (y *YuGiOh) tagNamed(text, tag string) bool {
 
 // untagged takes out of a text the words that name a tag.
 func (y *YuGiOh) untagged(text, tag string) string {
-	for _, phrase := range y.tagPhrases[tag] {
-		for hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
+	text = withoutEach(text, y.tagPhrases[tag])
 	return unlabelled(text, []string{tag})
 }
 
@@ -1514,19 +1487,11 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 	}
 	for _, phrase := range longestFirst(slices.Collect(maps.Keys(y.rarities))) {
 		if slices.Contains(y.rarities[phrase], candidate.card.Rarity) {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
+			rest = withoutAll(rest, phrase)
 		}
 	}
 	rest, edition := y.editionIn(rest)
-	for _, phrase := range longestKeys(y.languages) {
-		if y.languages[phrase] == candidate.language {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutWordsOf(rest, y.languages, candidate.language)
 	explaining := slices.Clone(y.harmless)
 	if candidate.promo {
 		explaining = append(explaining, y.promo...)
@@ -1538,10 +1503,6 @@ func (y *YuGiOh) unexplained(candidate *yugiohCard, rest string) ([]string, stri
 		explaining = append(explaining, y.foil...)
 	}
 	slices.SortStableFunc(explaining, func(a, b string) int { return len(b) - len(a) })
-	for _, phrase := range explaining {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, explaining)
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap }), edition
 }

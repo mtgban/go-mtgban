@@ -98,6 +98,40 @@ type alias struct {
 	To   string `json:"to"`
 }
 
+// setWords are the ways a title names each set, by code, longest first.
+type setWords map[string][]string
+
+// add files the ways a title names a set, sorted longest first in place,
+// a phrase listed twice kept once.
+func (s setWords) add(code string, named []string) {
+	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
+	s[code] = slices.Compact(named)
+}
+
+// named answers the phrase by which a text names a set, the longest it
+// spells, "" when it names it by none.
+func (s setWords) named(text, code string) string {
+	for _, phrase := range s[code] {
+		if hasPhrase(text, phrase) {
+			return phrase
+		}
+	}
+	return ""
+}
+
+// aliased applies the aliases to a text spelled by words, in their order,
+// but not one that writes more than it reads to a text already spelling
+// what it writes: "Rocket" is Team Rocket, and "Team Rocket" stays.
+func aliased(text string, aliases []alias) string {
+	for _, rewrite := range aliases {
+		written := hasPhrase(text, rewrite.To) && !hasPhrase(rewrite.From, rewrite.To)
+		if hasPhrase(text, rewrite.From) && !written {
+			text = replacePhrase(text, rewrite.From, rewrite.To)
+		}
+	}
+	return text
+}
+
 // readData reads one of the data files into the value given.
 func readData(name string, into any) error {
 	raw, err := dataFiles.ReadFile(name)
@@ -139,6 +173,33 @@ func hasPhrase(text, phrase string) bool {
 // without takes the first phrase out of text, leaving a gap in its place.
 func without(text, phrase string) string {
 	return replacePhrase(text, phrase, gap)
+}
+
+// withoutAll takes every occurrence of a phrase out of a text.
+func withoutAll(text, phrase string) string {
+	for hasPhrase(text, phrase) {
+		text = without(text, phrase)
+	}
+	return text
+}
+
+// withoutEach takes every occurrence of each phrase out of a text, in order.
+func withoutEach(text string, phrases []string) string {
+	for _, phrase := range phrases {
+		text = withoutAll(text, phrase)
+	}
+	return text
+}
+
+// withoutWordsOf takes out of a text every occurrence of each phrase a word
+// map gives the value, longest first.
+func withoutWordsOf[V comparable](text string, wordsOf map[string]V, value V) string {
+	for _, phrase := range longestKeys(wordsOf) {
+		if wordsOf[phrase] == value {
+			text = withoutAll(text, phrase)
+		}
+	}
+	return text
 }
 
 // replacePhrase writes with in place of the first phrase of text, read as
@@ -412,11 +473,7 @@ func (g gradeWords) tailWords(tail string, grades ...float64) string {
 	}
 	tail = strings.NewReplacer("'", "", "’", "", "é", "e").Replace(strings.ToLower(tail))
 	text := strings.Join(reTailToken.FindAllString(tail, -1), " ")
-	for _, phrase := range g.anywhere {
-		for hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
+	text = withoutEach(text, g.anywhere)
 	fields := strings.Fields(text)
 	at, graded := 0, false
 	for at < len(fields) {
