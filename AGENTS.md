@@ -94,8 +94,25 @@ matcher/sealed/            opening sealed product: picks, decklists and
                            expected counts per product, booster and deck
 <store>/                   one package per store (tcgplayer, cardkingdom,
                            cardmarket, ...)
-cmd/                       tools; cmd/bantool is the production orchestrator
+slabtitle/                 auction slab titles read against a game's backend,
+                           one reader per game for seven games, confirmed
+                           through b.Match (ADR-0009)
+auctionmatch/              matches the auction rows stored in the newspaper
+                           database with slabtitle and upserts their verdicts
+cmd/                       tools; cmd/bantool is the production orchestrator,
+                           cmd/auctionmatch runs auctionmatch
 ```
+
+`slabtitle` keeps the shared run in `runner.go` (`run`, `titleRules`,
+`titleDefaults`), what the readers share in `shared.go`, the title parser in
+`parse.go`, the verdict in `verdict.go` and the versions in `games.go`; each
+game is one file (`gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`,
+`pokemon.go`, `riftbound.go`, `yugioh.go`) with its houses' wordings in
+`data/<game>_*.json`. A test file is named for its game and what it tests
+(`onepiece_set_names_test.go`, `pokemon_variants_test.go`,
+`riftbound_numbers_test.go`); `golden_test.go` holds the golden runner and
+`matchers_test.go` builds each game's matcher once per test binary.
+SPECIFICATIONS.md §2.8 describes the three auction packages.
 
 Magic's edition aliases, variants, replay corpus and promo dates live in
 `matcher/magic`. Its `CandidateSets` hook owns promo sibling expansion,
@@ -137,7 +154,8 @@ review comment. The tree is gofmt-clean today; keep it that way.
 
 Do not narrow the test or vet invocation to a subset of packages. Tests live
 in `mtgban/`, in `matcher/`, every one of its nine `matcher/<game>`
-sub-packages and `matcher/sealed`, and in most of the scraper packages
+sub-packages and `matcher/sealed`, in `slabtitle/`, `auctionmatch/` and
+`cmd/auctionmatch/`, and in most of the scraper packages
 (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic` carries the largest
 test suite of any package in the repo, fifty `*_test.go` files with
@@ -155,7 +173,7 @@ environment variables:
   cardrush, cardtrader, coolstuffinc, enndal, gamenerdz, games401, hareruya,
   manaleak, manapool, mintcard, mtgseattle, sealedev, starcitygames,
   strikezone, tcgplayer, toamagic, trolltrader, vegassingles, and
-  wisdomguild; grep a
+  wisdomguild), and `slabtitle`'s Magic tests (grep a
   package's tests for `ALLPRINTINGS5_PATH` rather than for a skip message,
   which is not worded the same everywhere). Magic is the one game whose
   datastore is not built by `datastore-gen`.
@@ -164,7 +182,7 @@ environment variables:
   one datastore per remaining game, all built by
   `github.com/mtgban/datastore-gen`. Each feeds its matching
   `matcher/<game>` suite (`matcher/lorcana`, `matcher/riftbound`,
-  and so on).
+  and so on), and all but Flesh and Blood and Palworld feed `slabtitle`.
 
 Every suite, Magic and core `matcher` included, loads its datastore
 lazily, once per test binary, and calls
@@ -175,6 +193,9 @@ much thinner, `go test ./...` run. Magic and core keep a `sync.Once`-guarded
 `gametest.Backend(t, game)` from `internal/gametest`. `matcher/magic`'s `TestMain` calls
 `log.Fatalln` only if its own golden `testdata/magic_test_data.json` fails
 to open or parse - a repo integrity fault, not a missing-env-var one.
+`slabtitle` builds each game's matcher once per test binary
+(`sharedMatcher` in `matchers_test.go`), Magic from `ALLPRINTINGS5_PATH` and
+the six others from `gametest.Backend`.
 
 Reuse a datastore a suite already loads rather than adding another loader.
 Each helper costs a parse of about ten seconds and three gigabytes per test
@@ -266,9 +287,11 @@ the cause. Do not accept the diff as a new baseline.
 
 `slabtitle` pins a verdict per auction title in
 `slabtitle/testdata/<game>_golden.tsv`, one table for each of its seven
-games, all read by one runner, `runGolden`. Each table opens with a
-`# matcher version:` line, and the test fails when that line is not the
-game's current `Version`, so a version bump needs a regeneration:
+games, all read by one runner, `runGolden` in `slabtitle/golden_test.go`,
+which registers an `-update-<game>` flag for every game `Games()` answers.
+Each table opens with a `# matcher version:` line, and the test fails when
+that line is not the game's current `Version`, so a version bump needs a
+regeneration:
 
 ```sh
 go test ./slabtitle/ -run TestGundamGolden    -update-gundam
@@ -330,7 +353,7 @@ delete it once the table is written.
   plain map behind a `sync.Mutex`, which says what it is and is read with
   the lock held. Reach for `sync.Map` only for a read-mostly cache of
   unbounded keys whose reads measurably cannot afford a lock, and put the
-  measurement in the comment. The one such use today is the `Normalize`
+  measurement in the comment. The one such use is the `Normalize`
   cache in `matcher/replacer.go`, and #1380 is about removing the need
   for it.
 - **No call folded into an `if`'s init-statement**, tests included: assign
@@ -397,7 +420,9 @@ lists what is currently linked in. `internal/datastore.Read(game, path)` is
 `Open` over a path that may be a file, an `http(s)://` URL or a `b2://`
 object, `.xz` or not; a suite reads its game's file that way once, in a
 helper that hands the backend to each test. `ReadDated` is `Read` that also
-answers the envelope's `meta.date`, from the same single read.
+answers the envelope's `meta.date`, from the same single read;
+`cmd/auctionmatch` loads its `-datastore` that way, so any of those paths
+serves, and the date it stores on a verdict is the datastore's own.
 
 There is no auto-detection. The caller always knows the game - bantool reads
 it off the registry key its target sits under, a test off the package it sits
@@ -484,8 +509,13 @@ number-and-finish disambiguation in `FilterCards`.
 ### Search API
 
 Every scraper matches through `Match()`; no game has a separate search
-path. The core lookup surface is in `matcher/api.go`: `GetUUIDs`,
-`GetUUIDsInSet`, `GetSealedUUIDsInSet`, `Names`, and the `Search*` family.
+path for store listings. The one exception is `slabtitle`, which reads
+auction slab titles with a reader per game and calls `Match()` only to
+confirm the product and printing it chose, because `Match()` fills in what a
+storefront leaves out and a title's silence must stay open
+(`docs/adr/0009-slab-titles-matched-by-hand.md`). The core lookup surface is
+in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
+`Names`, and the `Search*` family.
 
 ## Adding a scraper
 
@@ -622,6 +652,9 @@ beside the datastore. Magic is in that map like every other game.
   non-NM reference is not compared against a rescaled copy of itself.
 - `Card.Legalities` is populated only by the MTGJSON loader, so it is nil for
   every non-Magic card, all eight other games alike.
+- `Card.Variant`, the words that tell a printing apart, is set only by the
+  Gundam and Yu-Gi-Oh! loaders (the datastore's `variant`) and the Riftbound
+  loader (the gallery `subtitle`); it is empty for the other six games.
 - `WriteBuylistToCSV` is the one CSV writer taking a middle `creditMultiplier`
   argument; `GetExchangeRate` returns the *reciprocal* - a multiply-to-USD
   factor.

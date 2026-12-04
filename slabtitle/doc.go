@@ -10,11 +10,14 @@
 // per-game matcher (Gundam, Lorcana, Magic, OnePiece, Pokemon, Riftbound and
 // YuGiOh, the games Games answers) then finds the card: New builds the
 // matcher of a game, and Version answers the matcher version its verdicts
-// are stored under. What the matchers share (the data files, word
-// spelling, the slab, the stated number and year) is in shared.go. A wrong card under a real
-// price is worse than no row, so a matcher answers Matched only when one card
-// and one printing are left; anything else is Ambiguous, Rejected or
-// Unmatched, with the reason kept.
+// are stored under. The gates every game repeats run once, in run
+// (runner.go); what the matchers share besides (the data files, word
+// spelling, the slab, the stated number and year) is in shared.go.
+// SPECIFICATIONS.md §2.8 describes the stages, and ADR-0009 why titles are
+// read here and not through matcher's Match. A wrong card under a real price
+// is worse than no row, so a matcher answers Matched only when one card and
+// one printing are left, confirmed through Match; anything else is
+// Ambiguous, Rejected or Unmatched, with the reason kept.
 //
 // A house may state a collector number and a year beside its title
 // (Row.Number, Row.Year). The stated year replaces the title's for the

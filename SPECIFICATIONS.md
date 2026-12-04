@@ -21,6 +21,7 @@ matcher datastore and serves search / pricing / arbitrage.
 cmd/* tools, GitHub Actions                          orchestration & ops
 ─────────────────────────────────────────────
 scraper packages (tcgplayer/, cardkingdom/, ...)     one package per store
+slabtitle/, auctionmatch/                            auction titles → cards (§2.8)
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules
@@ -1010,6 +1011,140 @@ run a scoped list: their `matcher/<game>` suite, a few scraper packages
 and `internal/vocabulary`. A data-backed suite outside its game's list skips
 green in every job.
 
+### 2.8 Auction titles - `slabtitle`, `auctionmatch`, `cmd/auctionmatch`
+
+Auction lots and sales are stored raw in the newspaper database by its
+auctions job, one row per lot with the house's title and, where the house
+states them, a grader, a grade, a card number and a year. Three packages turn
+those rows into verdicts the site reads (ADR-0007, ADR-0009):
+
+| Package | Role |
+|---|---|
+| `slabtitle/` | reads one title against one game's backend and answers a `Verdict`; pure, no I/O |
+| `auctionmatch/` | the run: reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `auctionmatchmodel`, prunes the verdicts of ended lots |
+| `cmd/auctionmatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, calls `auctionmatch.Run`, prints counts and the `report` worklist |
+
+**Why by hand.** Slab titles are the one place a game is matched outside
+`b.Match`. `b.Match` fills in what a storefront leaves out (it widens an
+unknown edition, passes a lone Magic candidate, defaults a silent printing),
+and a guessed card under an auction price is worse than no row. Each reader
+narrows to one product and one printing itself, then confirms it through the
+site's own call, `b.Match(&matcher.InputCard{ID, Finish, Foil})` (`settle` in
+`runner.go`). ADR-0009 records the exception and the silent-title policy
+(P1 to P4) every reader follows.
+
+**Files.**
+
+| File | Holds |
+|---|---|
+| `doc.go` | the package contract: the title shape, `Parse`, the verdicts, the stated number and year |
+| `verdict.go` | `Verdict`, `Status`, the `Reason*` constants, what the newspaper and the site read |
+| `parse.go` | `Parse`: grader, grade, label, year, number and finish words, with no catalog |
+| `shared.go` | the data files, word spelling, `readSlab`, the stated number and year, `disagreement` |
+| `runner.go` | `run`, `titleRules`, `titleDefaults` and the helpers every reader calls |
+| `games.go` | each game's matcher version and constructor: `Games`, `Version`, `VersionFamily`, `SplitVersion`, `New` |
+| `gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`, `pokemon.go`, `riftbound.go`, `yugioh.go` | one reader per game: its index, built once at construction, and its stages |
+| `data/` | the houses' wordings, read at construction: `<game>_rejects.json` and `<game>_words.json` for every game, `<game>_aliases.json` for Gundam, Magic, One Piece and Pokemon, and `grade_words.json` |
+| `testdata/<game>_golden.tsv` | one pinned verdict per stored title (AGENTS.md, "The golden suites") |
+
+**The shared run.** `run(rules titleRules, row Row)` owns the gates every game
+repeats, in order: the refusals before the slab (reject phrases, lot patterns,
+a title listing several `#` numbers, oddities), `readSlab` (the house's grader
+and grade over the title's), an altered card, a refused language, then the
+choice between the title's number and the house's stated one. Two numbers
+that disagree go through `disagreement`; every verdict a number lookup
+gives passes `serialCopy` (P2) before the game's `final`. `titleRules` has seven stages: `defaults`,
+`screen`, `refused`, `readTitle`, `pickNumber`, `resolveNumber` and `final`.
+A game embeds `titleDefaults`, which holds the vocabulary the gates read (its
+rejects, oddities, lot and serial patterns, grader words) and answers
+`defaults`, `refused` and `final`; it writes `screen`, `readTitle`,
+`pickNumber` and `resolveNumber`, and overrides `refused` (Magic, Pokemon)
+and `final` (Magic, Pokemon, Riftbound) where its catalog needs it. `run`
+calls every stage through the interface, the way `Match` calls `GameRules`,
+so an override is always reached.
+
+What stays per game is how a title names a card: `named` (the cards a body
+spells), `inNamedSet` (the sets it names), `unexplained` (the words a product
+does not explain; Gundam reads them in `readAs`) and `readBody` (the body's
+spelling). These are different algorithms, not one with different data:
+Pokemon reads a title twice (plain, then widened), Magic keys products by
+name since old sets print no number and one name sits in sets that look alike
+(Alpha, Beta, Unlimited, the Collectors' Editions) and in the many treatments
+of a modern set, Yu-Gi-Oh! tells twin sets apart by year, Riftbound reads
+publisher codes. Each game's stages and index are built once in its
+constructor, from the backend, and its fixed vocabulary is ordered there; a
+list that depends on the title or the card (Pokemon's packaging and box
+names beside a promo's variants, a card's own traits and set wordings) is
+built per title.
+
+**Vocabulary ownership.** What a game's matcher already names, `slabtitle`
+reads from it instead of copying:
+
+| From | `slabtitle` reads |
+|---|---|
+| `matcher/magic` | `EditionTable` (for `data/magic_aliases.json`'s `edition_table`), `PromoTypes()`, `FrameEffects()` |
+| `matcher/pokemon` | `EditionAlias` (for `data/pokemon_aliases.json`'s `edition_aliases`), `PromoTypeLabel` |
+| `matcher/onepiece` | `PromoDate`, `ReleaseEventName` |
+| `matcher` | `SlugRuns`, `PromoTypeSlug`, `FinishSlug` and the finish table |
+
+A data file naming an edition the matcher holds no alias for, or, for Magic,
+a tag that is no promo type or frame effect of `matcher/magic`, fails the
+constructor (`resolveMagicAliases`, `checkTags`, `resolvePokemonAliases`),
+so a matcher change that drops it fails the game's tests. A house's own
+wording ("SWSH Black Star Promo" for Sword & Shield's promos, "Fire Red and
+Leaf Green", a box name) stays in `slabtitle/data`.
+
+**A printing's label.** `matcher.Card.Variant` holds the words the catalog
+prints beside a card's name to tell a printing apart. The Gundam and
+Yu-Gi-Oh! loaders set it from the datastore's `variant`, the Riftbound
+loader from the gallery `subtitle`; the Flesh and Blood, Lorcana, Magic, One
+Piece, Palworld and Pokemon loaders leave it empty. `slabtitle`'s Gundam,
+Riftbound and Yu-Gi-Oh! readers, and `matcher/yugioh`'s rules, read it from
+the card.
+
+**`Verdict.Score`** is 1 for every verdict that reached a set and 0
+otherwise. It is kept because `auctionmatch` stores it in the newspaper's
+`score` column.
+
+**When a row is matched again.** `auctionmatch` reads a row as pending when
+it has no verdict; when its verdict's matcher version is of another family,
+or of a lower count in the same family (`slabtitle.SplitVersion` splits
+"pokemon-11" into "pokemon" and 11; counts compare as numbers); or, at the
+same version, when the row changed after its verdict (`updated_at` later than
+`matched_at`) or the verdict was made against an older datastore than the
+run's. The datastore's date is its own `meta.date`, read with the backend in
+one pass by `internal/datastore.ReadDated`, so `-datastore` takes a file, an
+`http(s)://` URL or a `b2://` object. A sale with `removed_at` set and a lot
+not live are never read. Each page is saved as one multi-row upsert
+(`unnest` over one array per column) on `(kind, source, item_id)`; a stored
+verdict of a higher count of the same family is never overwritten, and the
+saves it refused are counted in `Result.Skipped`.
+
+**How a run saves.** A page's verdicts carry, as `matched_at`, the
+database's clock at the page's read, not the save's: the crawl stamps
+`updated_at` with the same clock, so a title rewritten between the read and
+the save is later than its verdict and pending on the next run. `Run` holds
+at most one pooled connection, and none while it matches. A cancelled run
+stops between batches and keeps what it saved; a save or removal already
+begun finishes within `saveTimeout` (2 minutes) per batch and `pruneTimeout`
+(5 minutes) for the removal. A save can, rarely, meet another run's removal
+of the same just-ended lot's verdict: PostgreSQL aborts one with a deadlock
+error, `Run` returns it, and the next run recovers. `Run` checks only that
+its matcher is not a nil interface; a typed nil pointer inside it is the
+caller's to avoid.
+
+Known limits:
+
+- Two runners on the same version with different datastore dates can
+  rewrite each other's rows: the newer one reads the older one's verdicts as
+  pending, and the older one rewrites any row that changes again.
+- A sale the house removes keeps the verdict it had; only lots no longer live
+  have their verdicts removed (`pruneLotsQuery`).
+- A run handed a newer datastore matches every stored row of the game
+  again, so a daily datastore means a daily full re-match. This is
+  deliberate: a re-keyed product or a newly added sibling corrects a stale
+  match on the next run.
+
 ---
 
 ## 3. Scraper packages
@@ -1140,10 +1275,11 @@ no site behind it, synthesizing prices from TCG/CK/SCG, `MetadataOnly`) and
 
 ## 4. Tooling - `cmd/` and CI
 
-Committed tools: **bantool** (the production orchestrator), **boosterGen**,
-**boosterList**, **manapoolOrders**, and **tcgid4scryfall**
-(TCG id → Scryfall id export). A long tail of further tools exists only as
-untracked working-tree WIP (`manapoolSeller`, `mkmhtml2csv`, `mp2ckbl`,
+Committed tools: **bantool** (the production orchestrator), **auctionmatch**
+(auction verdicts, §2.8), **boosterGen**, **boosterList**, **manapoolOrders**,
+and **tcgid4scryfall** (TCG id → Scryfall id export). A long tail of further
+tools exists only as untracked working-tree WIP (`manapoolSeller`,
+`mkmhtml2csv`, `mp2ckbl`,
 `amazonsearch`, `omnitool-3g`, and the `ck*`/`ct*`/`mkm*` family);
 treat anything not in the list above as unreviewed, and note that some of it
 embeds live credentials.
@@ -1186,6 +1322,9 @@ embeds live credentials.
   `opts.TargetEdition`, `opts.MaxConcurrency`, `opts.Secret`) and sets the
   scraper's unexported fields from it, `scraper.logCallback = opts.LogCallback`
   alone being 37 assignments across the 20 `register.go` files.
+- **auctionmatch** - `match` writes the verdicts of one game's stored
+  auction sales and live lots, `report` prints their counts and the titles
+  that most often end without a card (§2.8).
 - **manapoolOrders** - Mana Pool buyer-order CSV dumps.
 - **boosterGen / boosterList** - booster simulation and sealed introspection
   over the matcher sealed API.
@@ -1243,7 +1382,9 @@ golang.org/x/text (normalization), plus the in-house `go-cardkingdom`,
    every game-specific decision is a `GameRules` hook. Adding a game means
    adding a package, not adding a branch to shared code; and because core
    never imports a game package, a Magic-only concept cannot leak into the
-   Lorcana path by accident.
+   Lorcana path by accident. Auction slab titles are the one exception:
+   they are read by hand in `slabtitle` and only confirmed through
+   `Match()` (§2.8, ADR-0009).
 3. **Games self-register, consumers opt in** - the `database/sql` idiom.
    `RegisterGame` from an `init()`, a blank import to activate, `Open` when
    the game is known and auto-detection is unnecessary. A binary links only
