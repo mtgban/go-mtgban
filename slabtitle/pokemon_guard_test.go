@@ -40,13 +40,15 @@ func TestPokemonReadsTheSetNamedAfterTheEra(t *testing.T) {
 		"2013 Pokemon Black & White Plasma Storm Maractus #11 PSA 10 GEM MINT":  87191,
 	} {
 		got := p.Match(row(title))
-		if got.Status != Matched || got.ProductID != product {
-			t.Errorf("%q: got %s %d (%s %v), want matched %d", title, got.Status, got.ProductID, got.Reason, got.Candidates, product)
+		if namedProduct(got) != product {
+			t.Errorf("%q: got %s %d (%s %v), want %d", title, got.Status, got.ProductID, got.Reason, got.Candidates,
+				product)
 		}
 	}
 	base := p.Match(row("2007 Pokemon Diamond & Pearl Gengar #27 CGC 4.5 VGEX+"))
-	if base.Status != Matched || base.ProductID != 85675 {
-		t.Errorf("the era's own set: got %s %d (%s), want matched 85675", base.Status, base.ProductID, base.Reason)
+	if namedProduct(base) != 85675 {
+		t.Errorf("the era's own set: got %s %d (%s %v), want 85675", base.Status, base.ProductID, base.Reason,
+			base.Candidates)
 	}
 }
 

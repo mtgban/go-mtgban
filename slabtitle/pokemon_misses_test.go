@@ -208,7 +208,7 @@ func TestPokemonRejectsTheCopiesTheHousesNameAsVariants(t *testing.T) {
 func TestPokemonDoesNotTakeACardsNameForAVariantWord(t *testing.T) {
 	// "Faded" marks a faded print, and Faded Town is a card.
 	expectMatches(t, pokemon(t), []matchedAs{
-		{"2015 Pokemon XY Ancient Origins Faded Town #73 PSA 10 GEM MINT", 101495, "Normal"},
+		{"2015 Pokemon XY Ancient Origins Reverse Holo Faded Town #73 PSA 10 GEM MINT", 101495, "Reverse Holofoil"},
 	})
 }
 

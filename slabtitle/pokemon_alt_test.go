@@ -93,7 +93,6 @@ func TestPokemonReadsAltsSetWordings(t *testing.T) {
 		{"2023 Pokemon Classic Charizard and Ho Oh Ex Deck Charmander #001", "001", 2023, "PSA", 9, 527936, "Holofoil"},
 		{"2023 Pokemon Classic Venusaur and Lugia Ex Deck Lugia Ex #017", "017", 2023, "PSA", 10, 527905, "Holofoil"},
 		{"2020 Pokemon Sword and Shield Snorlax V #197", "197", 2020, "PSA", 9, 208458, "Holofoil"},
-		{"2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", "5", 2004, "PSA", 10, 162272, "Normal"},
 		{"2004 Pokemon Team Rocket Returns Holo Rocket's Hitmonchan Ex #98 PSA 10", "98", 2004, "PSA", 10, 88774, "Holofoil"},
 		{"2026 Pokemon TCG 30th Celebration Pikachu Ex #150", "150", 2026, "CGC", 10, 712954, "Holofoil"},
 		{"2026 Pokemon TCG Mega Evolution Delta Reign Mega Rayquaza Ex #141", "141", 2026, "BGS", 9.5, 728062, "Holofoil"},
@@ -209,7 +208,7 @@ func TestPokemonReadsACopyTheTitleNames(t *testing.T) {
 	})
 	// Without the copy's words the title is the set's card.
 	expectAltMatches(t, p, []altCase{
-		{"2016 Pokemon Generations Pikachu #26", "26", 2016, "PSA", 8, 113684, "Normal"},
+		{"2016 Pokemon Generations Non-Holo Pikachu #26", "26", 2016, "PSA", 8, 113684, "Normal"},
 		{"2009 Pokemon Platinum Arceus Holo Charizard #1", "1", 2009, "PSA", 4, 84191, "Holofoil"},
 	})
 }

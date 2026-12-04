@@ -16,9 +16,9 @@ import (
 // other's verdicts standing. A version is the game's family name, a dash and
 // a count: the command removes a game's stale lot verdicts by the family.
 const (
-	// PokemonVersion: pokemon-10 reads a finish written with a hyphen, with
-	// no space or reversed, and leaves a finish word it does not read unexplained.
-	PokemonVersion = "pokemon-10"
+	// PokemonVersion: pokemon-11 leaves a title that names no finish ambiguous
+	// where the product sells several, and matches no serial-numbered copy.
+	PokemonVersion = "pokemon-11"
 	// OnePieceVersion: onepiece-1 is the first One Piece matcher; onepiece-2
 	// reads the words after the grade, refuses a choice made by a finish
 	// word alone, by digits two cards of the set share, or of a
@@ -107,25 +107,10 @@ const (
 	// house's only for a CGC 10 the title calls 9.5, refusing any other
 	// disagreement.
 	RiftboundVersion = "riftbound-6"
-	// LorcanaVersion: lorcana-1 is the first Disney Lorcana matcher;
-	// lorcana-2 keeps a placing off a participation copy, names a copy by
-	// its own tag, reads silence as plain only under CGC and PSA, a twin's
-	// finish, a language by its label or prefix, distributions by product,
-	// and the D23 print run and extended art; lorcana-3 reads a starred
-	// number as the twin, refuses a placing beside the participation
-	// printing, takes 1/C1 Dragon Fire as a participation copy and reads a
-	// grading label's language prefix as the language; lorcana-4 takes
-	// "Prize" without "Participation" for no participation copy and no
-	// promotion sold in no foil; lorcana-5 takes the title's grade over a
-	// house grade that differs; lorcana-6 reads no population count as the grade
-	// and takes the title's grade over the house's only for a CGC 10 the title
-	// calls 9.5, refusing any other disagreement; lorcana-7 refuses a promotion title that names no version of
-	// a card when another version of that name carries the same number and fits the
-	// title's years (ambiguous, several_cards, where it used to match the one
-	// copy the catalog sells as a plain promotion), and gives a title that
-	// names a promotion set of its own (D23) beside "Promo" to that set alone,
-	// so no longer offers it the plain promotion set's card.
-	LorcanaVersion = "lorcana-7"
+	// LorcanaVersion: lorcana-8 leaves a title that names no finish ambiguous
+	// under every grader, matches no serial-numbered copy, and answers two
+	// numbers that disagree through disagreement.
+	LorcanaVersion = "lorcana-8"
 )
 
 // Matcher matches one game's titles.

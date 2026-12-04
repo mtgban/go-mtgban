@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"fmt"
 	"slices"
 	"testing"
 
@@ -42,14 +43,60 @@ func TestPokemonMatchesACardAndItsPrinting(t *testing.T) {
 	}
 }
 
-func TestPokemonWithoutAFinishWordTakesThePlainPrinting(t *testing.T) {
-	got := pokemon(t).Match(row("2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT"))
-	if got.Status != Matched || got.ProductID != 89324 || got.Printing != "Normal" {
+// A title that names no finish leaves a product sold in several printings
+// undecided; the finish word, or a product sold one way, decides.
+func TestPokemonLeavesASilentTitleAmbiguous(t *testing.T) {
+	p := pokemon(t)
+	dewgong := "2004 Pokemon EX FireRed & LeafGreen %sDewgong #3 PSA 9"
+	expectVerdicts(t, p, []verdictAs{
+		{fmt.Sprintf(dewgong, ""), Ambiguous, ReasonPrinting, 0, "", []int64{84789}},
+		{"2002 Pokemon Legendary Collection Slowpoke #93 PSA 9 MINT", Ambiguous, ReasonPrinting, 0, "", []int64{89324}},
+		{fmt.Sprintf(dewgong, "Holo "), Matched, "", 84789, finishHolofoil, nil},
+		{fmt.Sprintf(dewgong, "Reverse Holo "), Matched, "", 84789, "Reverse Holofoil", nil},
+		{fmt.Sprintf(dewgong, "Non-Holo "), Matched, "", 84789, finishNormal, nil},
+		// Sold as a Holofoil only.
+		{"2023 Pokemon Scarlet & Violet 151 Gold Rare Mew EX #205 PSA 10 GEM MINT", Matched, "", 517051, finishHolofoil,
+			nil},
+	})
+	got := p.Match(row("2002 Pokemon Legendary Collection Non-Holo Slowpoke #93 PSA 9 MINT"))
+	if got.Status != Matched || got.ProductID != 89324 || got.Printing != finishNormal {
 		t.Errorf("got %s %d %q (%s), want matched 89324 Normal", got.Status, got.ProductID, got.Printing, got.Reason)
 	}
 	if got.GradeLabel != "" {
 		t.Errorf("GradeLabel = %q, want none for MINT", got.GradeLabel)
 	}
+}
+
+// A serial number with no card number before it ("/5250") is a numbered
+// copy, never matched; a run that is the set's base run is no serial.
+func TestPokemonDoesNotMatchASerialNumberedCopy(t *testing.T) {
+	p := pokemon(t)
+	// Alt's wording of the Kids WB set still names the card.
+	got := p.Match(altRow(altCase{title: "2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10",
+		number: "5", year: 2004, grader: "PSA", grade: 10}))
+	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{162272}) {
+		t.Errorf("Alt's Pikachu: got %s %s %v, want ambiguous variant [162272]", got.Status, got.Reason, got.Candidates)
+	}
+	expectVerdicts(t, p, []verdictAs{
+		{"2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10", Ambiguous, ReasonVariant, 0, "",
+			[]int64{162272}},
+		{"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 /500 CGC 9.5", Ambiguous, ReasonVariant, 0, "",
+			[]int64{89324}},
+		{"2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93/110 CGC 9.5", Matched, "", 89324,
+			"Reverse Holofoil", nil},
+	})
+}
+
+// namedProduct answers the product a verdict names: the match, or the one
+// candidate of a title that leaves only the printing open; 0 for neither.
+func namedProduct(v Verdict) int64 {
+	switch {
+	case v.Status == Matched:
+		return v.ProductID
+	case v.Status == Ambiguous && v.Reason == ReasonPrinting && len(v.Candidates) == 1:
+		return v.Candidates[0]
+	}
+	return 0
 }
 
 func TestPokemonReadsANumberThatIsNotANumber(t *testing.T) {

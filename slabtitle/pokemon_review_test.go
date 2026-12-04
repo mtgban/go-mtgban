@@ -112,7 +112,8 @@ func TestPokemonExcusesAVariantWordOnlyInTheNumberedCardsName(t *testing.T) {
 		{"2025 Pokemon Mega Evolution Promo League Staff Lunatone #4 PSA 10", Rejected, ReasonVariant, 0, "", nil},
 		{"2000 Pokemon Black Star Promo Computer Error Holo Pikachu #1 PSA 9 MINT", Rejected, ReasonVariant, 0, "", nil},
 		{"2000 Pokemon Wizards of the Coast Black Star Promo #16 Computer Error PSA 9 MINT", Matched, "", 84414, "Normal", nil},
-		{"2020 Pokemon Sword & Shield Vivid Voltage League Staff #153 PSA 10 GEM MINT", Matched, "", 226507, "Normal", nil},
+		{"2020 Pokemon Sword & Shield Vivid Voltage League Staff #153 PSA 10 GEM MINT", Ambiguous, ReasonPrinting, 0,
+			"", []int64{226507}},
 		{"2019 Pokemon Sun & Moon Unified Minds Reset Stamp Reverse Holo #206 PSA 10 GEM MINT", Matched, "", 195263, "Reverse Holofoil", nil},
 	})
 }

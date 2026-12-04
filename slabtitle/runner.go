@@ -67,6 +67,18 @@ func inLanguage(verdict Verdict, language string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
+// serialCopy answers a match of a title carrying a serial number (serial)
+// Ambiguous for its variant, listing the product: a numbered copy is priced
+// apart from the product the catalog sells.
+func serialCopy(verdict Verdict, serial bool) Verdict {
+	if !serial || verdict.Status != Matched {
+		return verdict
+	}
+	product := verdict.ProductID
+	verdict.ProductID, verdict.Printing, verdict.CardID = 0, "", ""
+	return ambiguous(verdict, ReasonVariant, []int64{product})
+}
+
 // longestFirst sorts phrases longest first, phrases of one length in order,
 // and answers the list it sorted in place.
 func longestFirst(list []string) []string {
