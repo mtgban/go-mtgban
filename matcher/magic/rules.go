@@ -1581,7 +1581,7 @@ func (Rules) FilterPrintings(b *matcher.Backend, inCard *matcher.InputCard, edit
 				continue
 			}
 
-		case strings.Contains(inCard.Edition, "Core Set") ||
+		case matcher.Contains(inCard.Edition, "Core Set") ||
 			strings.Contains(inCard.Edition, "Core 20") ||
 			strings.Contains(inCard.Edition, "Magic 20"):
 			switch {
