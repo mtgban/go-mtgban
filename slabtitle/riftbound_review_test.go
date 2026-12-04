@@ -118,7 +118,8 @@ func TestRiftboundReadsANumberOverItsRun(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
 		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/298 CGC 9 MINT", "", Matched, 652987, "Foil", ""},
 		{"2026 Riftbound League Of Legends LoL Vendetta Showcase Ahri #SP3/006 CGC 10 PRISTINE", "SP3", Matched, 705996, "Foil", ""},
-		{"2025 Riftbound League Of Legends LoL Origins Teemo #197 12/500 CGC 9 MINT", "", Rejected, 0, "", ReasonVariant},
+		{"2025 Riftbound League Of Legends LoL Origins Teemo #197 12/500 CGC 9 MINT", "", Ambiguous, 0, "",
+			ReasonVariant},
 	})
 }
 

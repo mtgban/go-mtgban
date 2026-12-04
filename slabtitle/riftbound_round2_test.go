@@ -85,10 +85,12 @@ func TestRiftboundReadsThePublishersSet(t *testing.T) {
 func TestRiftboundReadsOnlyTheNamedSetsRun(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
 		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/298 CGC 9 MINT", "", Matched, 652987, "Foil", ""},
-		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/221 CGC 9 MINT", "", Rejected, 0, "", ReasonVariant},
-		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/24 CGC 9 MINT", "", Rejected, 0, "", ReasonVariant},
-		{"2025 Riftbound League Of Legends LoL Origins Teemo #197 12/24 CGC 9 MINT", "", Rejected, 0, "", ReasonVariant},
-		{"2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227* 1/221 PSA 10", "", Rejected, 0, "", ReasonVariant},
+		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/221 CGC 9 MINT", "", Ambiguous, 0, "", ReasonVariant},
+		{"2025 Riftbound League Of Legends LoL Origins Teemo #197/24 CGC 9 MINT", "", Ambiguous, 0, "", ReasonVariant},
+		{"2025 Riftbound League Of Legends LoL Origins Teemo #197 12/24 CGC 9 MINT", "", Ambiguous, 0, "",
+			ReasonVariant},
+		{"2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227* 1/221 PSA 10", "", Ambiguous, 0,
+			"", ReasonVariant},
 	})
 }
 

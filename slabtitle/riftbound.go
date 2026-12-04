@@ -346,8 +346,12 @@ func (r *Riftbound) loadWords(vocabulary riftboundWords) {
 	for _, variant := range vocabulary.Variants {
 		for _, phrase := range variant.Phrases {
 			r.variants = append(r.variants, riftboundVariant{words(phrase), variant.Tags, variant.Covers})
+			if slices.Contains(variant.Phrases, vocabulary.SerialWord) {
+				r.serialPhrases = append(r.serialPhrases, words(phrase))
+			}
 		}
 	}
+	r.serialPhrases = longestFirst(r.serialPhrases)
 	slices.SortStableFunc(r.variants, func(a, b riftboundVariant) int { return len(b.phrase) - len(a.phrase) })
 	for tag, list := range vocabulary.TagWords {
 		r.tagWords[tag] = phrases(list)
@@ -710,15 +714,15 @@ func (r *Riftbound) resolveNumber(number string, _ bool, reading *titleReading) 
 }
 
 // final leaves a match ambiguous where the publisher's code names another
-// set than the product's, then answers a title carrying a serial number
-// (serialCopy) and the title's language (inLanguage).
+// set than the product's, then answers for the title's language
+// (inLanguage).
 func (r *Riftbound) final(verdict Verdict, reading *titleReading) Verdict {
 	codes := codesOf(reading)
 	codeSet := cmp.Or(codes.titled, codes.stated)
 	if codeSet != "" && verdict.Status == Matched && r.setOf[verdict.ProductID] != codeSet {
 		verdict = ambiguous(reading.slab, ReasonNumberMismatch, []int64{verdict.ProductID})
 	}
-	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
+	return inLanguage(verdict, reading.language)
 }
 
 // splitCode reads a number written as the publisher's code ("SFD-227*")
@@ -1031,7 +1035,12 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 	}
 	key := riftboundKey(number)
 	if r.uncarried(named, body, key) {
-		return answer(verdict, Rejected, ReasonVariant)
+		plain, serial := r.unserialled(body)
+		if !serial {
+			return answer(verdict, Rejected, ReasonVariant)
+		}
+		// A serial on a product sold with none names that product's serial copy.
+		return serialCopy(r.resolve(verdict, number, stated, independent, plain, years, language), true)
 	}
 	inSet := r.inNamedSet(named, body)
 	if len(inSet) == 0 {

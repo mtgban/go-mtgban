@@ -17,26 +17,16 @@ import (
 // a count: the command removes a game's stale lot verdicts by the family.
 const (
 	// PokemonVersion: pokemon-11 leaves a title that names no finish ambiguous
-	// where the product sells several, and matches no serial-numbered copy.
+	// where the product sells several, and a serial-numbered copy, by number or
+	// by word, ambiguous for its variant.
 	PokemonVersion = "pokemon-11"
 	// OnePieceVersion: onepiece-10 answers two numbers that disagree through
-	// disagreement, which keeps a reason both numbers end with.
+	// disagreement, and a serial on a product sold with none ambiguous.
 	OnePieceVersion = "onepiece-10"
-	// YuGiOhVersion: yugioh-1 is the first Yu-Gi-Oh! matcher; yugioh-2 reads
-	// a product's variant as a tag, the region of either number a row
-	// carries, a print apart from its reprint by words or year, "Promo" only
-	// of a promotion copy, no colourless Legendary Duelists listing, and the
-	// Duel Terminal rarities; yugioh-3 takes no untagged product for a title
-	// naming no variant where its set, number and rarity hold a tagged one;
-	// yugioh-4 extends that to a tagged product beside one carrying its tags
-	// and one more, and takes a tagged colourless product beside two or more
-	// coloured ones carrying its tags for a listing too; yugioh-5 takes the
-	// title's grade over a house grade that differs; yugioh-6 reads no
-	// population count as the grade and takes the title's grade over the house's
-	// only for a CGC 10 the title calls 9.5, refusing any other disagreement;
-	// yugioh-7 reads a product's variant even where the name with it is
-	// another card's whole name ("Token (Yusei)").
-	YuGiOhVersion = "yugioh-7"
+	// YuGiOhVersion: yugioh-8 leaves a serial-numbered copy, by number or by
+	// word, ambiguous for its variant, and answers two numbers that disagree
+	// through disagreement.
+	YuGiOhVersion = "yugioh-8"
 	// MagicVersion: magic-7 matches no serial-numbered copy, named or carrying
 	// a serial: it ends ambiguous for its variant.
 	MagicVersion = "magic-7"
@@ -56,11 +46,11 @@ const (
 	// title calls 9.5, refusing any other disagreement.
 	GundamVersion = "gundam-6"
 	// RiftboundVersion: riftbound-7 leaves an organized-play program's words
-	// unexplained, as the catalog tags no copy by its program.
+	// unexplained, and a serial on a product sold with none ambiguous.
 	RiftboundVersion = "riftbound-7"
 	// LorcanaVersion: lorcana-8 leaves a title that names no finish ambiguous
-	// under every grader, matches no serial-numbered copy, and answers two
-	// numbers that disagree through disagreement.
+	// under every grader, and a serial copy ambiguous for its variant, and
+	// answers two numbers that disagree through disagreement.
 	LorcanaVersion = "lorcana-8"
 )
 

@@ -425,8 +425,12 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	for _, label := range vocabulary.Labels {
 		for _, phrase := range label.Phrases {
 			l.labels = append(l.labels, lorcanaLabel{l.spell(phrase), label.Tags, label.Not, label.Runs, label.Language})
+			if slices.Contains(label.Phrases, vocabulary.SerialWord) {
+				l.serialPhrases = append(l.serialPhrases, l.spell(phrase))
+			}
 		}
 	}
+	l.serialPhrases = longestFirst(l.serialPhrases)
 	slices.SortStableFunc(l.labels, func(a, b lorcanaLabel) int { return len(b.phrase) - len(a.phrase) })
 	for _, tag := range vocabulary.Treatments {
 		l.treatments[tag] = true
@@ -755,12 +759,6 @@ func (l *Lorcana) serialNumbered(candidate *lorcanaCard) bool {
 	})
 }
 
-// final answers a match of a title carrying a serial number as the serial
-// copy (serialCopy), then a title naming a language (inLanguage).
-func (l *Lorcana) final(verdict Verdict, reading *titleReading) Verdict {
-	return inLanguage(serialCopy(verdict, reading.serial), reading.language)
-}
-
 // lorcanaReadingOf answers the reading screen and readTitle carried.
 func lorcanaReadingOf(reading *titleReading) lorcanaReading {
 	read, ok := reading.extra.(lorcanaReading)
@@ -1062,7 +1060,13 @@ func (l *Lorcana) resolve(verdict Verdict, number string, reading lorcanaReading
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
 	if l.uncarried(named, reading.body) {
-		return answer(verdict, Rejected, ReasonVariant)
+		plain, serial := l.unserialled(reading.body)
+		if !serial {
+			return answer(verdict, Rejected, ReasonVariant)
+		}
+		// A serial on a product sold with none names that product's serial copy.
+		reading.body = plain
+		return serialCopy(l.resolve(verdict, number, reading), true)
 	}
 	inSet := l.inNamedSet(named, reading.body)
 	if len(inSet) == 0 {
