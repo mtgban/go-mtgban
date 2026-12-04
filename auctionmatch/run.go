@@ -19,8 +19,8 @@ const DefaultBatch = 1000
 // A save or a removal that has begun is not cut short by the caller's
 // cancellation, so that no half-written batch is left; each is given this
 // long to finish instead, so that a stuck database cannot hang a process that
-// is shutting down. A batch that times out is not saved (its transaction rolls
-// back) and is pending for the next run.
+// is shutting down. A batch is saved by one statement, so one that times out
+// is cancelled whole: nothing of it is saved and it is pending for the next run.
 const (
 	saveTimeout  = 2 * time.Minute // one batch of verdicts
 	pruneTimeout = 5 * time.Minute // the removal of the verdicts of lots no longer live
@@ -55,6 +55,7 @@ type Options struct {
 // Result counts one run.
 type Result struct {
 	Read, Matched, Ambiguous, Rejected, Unmatched int   // across the kinds run
+	Skipped                                       int   // of those, verdicts not saved: a higher matcher version holds the row
 	Pruned                                        int64 // verdicts of lots no longer live that were removed
 }
 
@@ -83,9 +84,10 @@ func StoredName(game matcher.Game) (string, bool) {
 //
 // A save can, rarely, conflict with another run's removal of the same
 // just-ended lot's verdict: PostgreSQL aborts one of the two with a deadlock
-// error, Run returns it, and the next run recovers. Two writers that hold
-// different matcher versions of one game overwrite each other's verdicts on
-// every run, so one deployment should write a game.
+// error, Run returns it, and the next run recovers. A verdict from a higher
+// matcher version of the game is never overwritten nor read again; one that
+// reaches a save anyway (with All, or saved meanwhile by another run) is
+// counted in Result.Skipped and logged.
 func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time, opts Options) (Result, error) {
 	if db == nil {
 		return Result{}, errors.New("auctionmatch: no database")
@@ -196,7 +198,7 @@ func (r *runner) prune(ctx context.Context, family string) error {
 // the stop cuts short is that same stop, and a matched batch is saved whole.
 func (r *runner) matchKind(ctx context.Context, kind string) error {
 	counts := map[string]int{}
-	total := 0
+	total, kindSkipped := 0, 0
 	var after rowKey
 	interrupted := func() error {
 		kept := "all saved"
@@ -228,13 +230,16 @@ func (r *runner) matchKind(ctx context.Context, kind string) error {
 		if !r.opts.DryRun {
 			// A matched batch is saved whole, even when a stop lands meanwhile.
 			saveCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), saveTimeout)
-			err = r.store.save(saveCtx, rows, verdicts, r.version, r.datastoreDate, readAt)
+			skipped, err := r.store.save(saveCtx, rows, verdicts, r.version, r.datastoreDate, readAt)
 			cancel()
 			if err != nil {
 				return fmt.Errorf("saving verdicts for %s after %d saved: %w", plural[kind], total, err)
 			}
+			kindSkipped += skipped
+			r.result.Skipped += skipped
 		}
-		// Counted once saved (or matched, in a dry run), so the counts are what is stored.
+		// Counted once saved (or matched, in a dry run): the counts are what
+		// is stored, but for the verdicts Result.Skipped counts.
 		for _, verdict := range verdicts {
 			counts[outcome(verdict)]++
 			r.result.add(verdict)
@@ -245,8 +250,11 @@ func (r *runner) matchKind(ctx context.Context, kind string) error {
 	}
 
 	saved := "saved"
-	if r.opts.DryRun {
+	switch {
+	case r.opts.DryRun:
 		saved = "dry run, nothing saved"
+	case kindSkipped > 0:
+		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version holds them", total-kindSkipped, kindSkipped)
 	}
 	r.logf("%s: %d %s matched with %s (%s)", r.stored, total, plural[kind], r.version, saved)
 	outcomes := make([]string, 0, len(counts))

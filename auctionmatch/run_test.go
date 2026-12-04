@@ -28,7 +28,9 @@ type fakeStore struct {
 	saved        [][]slabtitle.Verdict
 	savedRows    []slabtitle.Row
 	saveErrAt    int // 1-based batch whose save fails; 0 for none
-	pendingErr   error
+	// skipping is how many rows of each save a higher version holds.
+	skipping   int
+	pendingErr error
 	// calls logs pending and prune in the order they came.
 	calls    []string
 	pruned   []string
@@ -111,13 +113,13 @@ func (f *fakeStore) pending(ctx context.Context, kind, game, version string, all
 	return out, f.readAt[len(f.readAt)-1], nil
 }
 
-func (f *fakeStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string, _, readAt time.Time) error {
+func (f *fakeStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string, _, readAt time.Time) (int, error) {
 	f.saveCtx = append(f.saveCtx, stateOf(ctx))
 	if ctx.Err() != nil {
-		return ctx.Err()
+		return 0, ctx.Err()
 	}
 	if f.saveErrAt == len(f.saved)+1 {
-		return errors.New("connection lost")
+		return 0, errors.New("connection lost")
 	}
 	f.saved = append(f.saved, verdicts)
 	f.savedReadAt = append(f.savedReadAt, readAt)
@@ -126,7 +128,7 @@ func (f *fakeStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []s
 	if f.afterSave != nil {
 		f.afterSave()
 	}
-	return nil
+	return min(f.skipping, len(rows)), nil
 }
 
 func rows(n int) []slabtitle.Row { return rowsOf("sale", n) }
@@ -649,14 +651,14 @@ func (s *timelineStore) pending(_ context.Context, kind, _, _ string, _ bool, af
 	return out, s.clock, nil
 }
 
-func (s *timelineStore) save(_ context.Context, rows []slabtitle.Row, _ []slabtitle.Verdict, _ string, _, readAt time.Time) error {
+func (s *timelineStore) save(_ context.Context, rows []slabtitle.Row, _ []slabtitle.Verdict, _ string, _, readAt time.Time) (int, error) {
 	if s.beforeSave != nil {
 		s.beforeSave()
 	}
 	for _, row := range rows {
 		s.matchedAt[row.ID] = readAt
 	}
-	return nil
+	return 0, nil
 }
 
 func (*timelineStore) prune(context.Context, string, string) (int64, error) { return 0, nil }
@@ -693,5 +695,49 @@ func TestARowRewrittenBetweenTheReadAndTheSaveIsPendingAgain(t *testing.T) {
 	pending, _, _ = store.pending(context.Background(), kindSale, "", "", false, rowKey{}, 10, day)
 	if len(pending) != 0 {
 		t.Errorf("pending after the second run: %v, want none", pending)
+	}
+}
+
+// The verdicts a higher matcher version holds are left alone by the save and
+// counted, per run and in the log, so a stale runner is visible.
+func TestVerdictsAHigherVersionHoldsAreCountedAsSkipped(t *testing.T) {
+	store := &fakeStore{rows: append(rowsOf("sale", 3), rowsOf("lot", 2)...), skipping: 1}
+	result, log, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{Batch: 2})
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Two sale batches and one lot batch, each with one row skipped.
+	if result.Skipped != 3 || result.Read != 5 {
+		t.Errorf("result %+v, want 5 read and 3 skipped", result)
+	}
+	for _, want := range []string{
+		"Pokemon: 3 sales matched with pokemon-", "(1 saved, 2 not saved: a higher matcher version holds them)",
+		"Pokemon: 2 lots matched with pokemon-", "(1 saved, 1 not saved: a higher matcher version holds them)",
+	} {
+		if !strings.Contains(log, want) {
+			t.Errorf("the log lacks %q: %s", want, log)
+		}
+	}
+	quiet := &fakeStore{rows: rows(2)}
+	_, log, err = do(context.Background(), quiet, matcher.GamePokemon, unmatched, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(log, "not saved") {
+		t.Errorf("a run that skipped nothing says it did: %s", log)
+	}
+}
+
+// When every row is pending, as after the datastore's date moves, a run
+// still reads each row once: the pages follow the key, not the verdicts.
+func TestARunWhereEveryRowStaysPendingReadsEachRowOnce(t *testing.T) {
+	store := &fakeStore{rows: rows(5)} // its pending ignores what was saved
+	result, _, err := do(context.Background(), store, matcher.GamePokemon, unmatched, Options{Batch: 2, Kinds: []string{kindSale}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Read != 5 || len(store.savedRows) != 5 || len(store.kindAsked) != 4 {
+		t.Errorf("read %d, saved %d rows over %d reads; want 5, 5 and 4 (three pages and the empty one)",
+			result.Read, len(store.savedRows), len(store.kindAsked))
 	}
 }

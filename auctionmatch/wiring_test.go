@@ -26,6 +26,8 @@ var pendingReadTime = time.Date(2026, 11, 30, 12, 0, 0, 0, time.UTC)
 type recorder struct {
 	mu     sync.Mutex
 	events []string
+	// written is how many rows each save reports it wrote.
+	written int64
 }
 
 func (r *recorder) log(format string, args ...any) {
@@ -57,7 +59,13 @@ func (t recTx) Rollback() error { t.r.log("rollback"); return nil }
 func (c recConn) ExecContext(_ context.Context, query string, args []driver.NamedValue) (driver.Result, error) {
 	switch query {
 	case saveQuery:
-		c.r.log("save %d args, matched_at %v", len(args), args[len(args)-1].Value)
+		values := make([]any, len(args))
+		for i, arg := range args {
+			values[i] = arg.Value
+		}
+		c.r.log("save %d args: rows %v %v %v, version %v, matched_at %v, guard %v %v",
+			len(args), values[0], values[1], values[2], values[14], values[16], values[17], values[18])
+		return driver.RowsAffected(c.r.written), nil
 	case pruneLotsQuery:
 		c.r.log("prune %d args", len(args))
 	default:
@@ -72,7 +80,7 @@ func (c recConn) QueryContext(_ context.Context, query string, args []driver.Nam
 		c.r.log("unknown query")
 		return nil, errors.New("unknown query")
 	}
-	c.r.log("pending %s %d args", kind, len(args))
+	c.r.log("pending %s %d args, family %v count %v", kind, len(args), args[4].Value, args[7].Value)
 	rows := &recRows{}
 	// The third argument is the id of the last row read: empty on the first page.
 	if args[2].Value == "" {
@@ -106,11 +114,11 @@ func (stubMatcher) Match(slabtitle.Row) slabtitle.Verdict {
 	return slabtitle.Verdict{Status: slabtitle.Matched, ProductID: 42, Printing: "Holofoil"}
 }
 
-// The real pgStore, through database/sql: the pending query, the save
-// transaction and the lot prune come in this order with these argument counts,
-// and a run needs only one connection at a time.
-func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
-	rec := &recorder{}
+// openRecorder opens a database over a new recorder whose saves report
+// writing the rows given.
+func openRecorder(t *testing.T, written int64) (*sql.DB, *recorder) {
+	t.Helper()
+	rec := &recorder{written: written}
 	// A name of its own for each run: a driver's name cannot be registered
 	// twice, and -count=2 runs the test twice in one process.
 	name := fmt.Sprintf("auctionmatch-recorder-%p", rec)
@@ -119,23 +127,53 @@ func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer db.Close()
+	t.Cleanup(func() { _ = db.Close() })
 	db.SetMaxOpenConns(1) // a run that held a second connection would hang here
+	return db, rec
+}
 
+// The real pgStore, through database/sql: the pending query, the one-statement
+// save (no transaction around it) and the lot prune come in this order with
+// these arguments, and a run needs only one connection at a time.
+func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
+	db, rec := openRecorder(t, 1)
 	result, err := Run(context.Background(), db, matcher.GamePokemon, stubMatcher{}, day, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
 	stamp := fmt.Sprint(pendingReadTime) // the read time, not the save's own clock
+	version := slabtitle.Version(matcher.GamePokemon)
+	family, count, err := slabtitle.SplitVersion(version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pending := fmt.Sprintf(" 8 args, family %s count %d", family, count)
+	save := func(kind string) string {
+		return fmt.Sprintf(`save 19 args: rows {"%s"} {"fanatics"} {"%s-1"}, version %s, matched_at %s, guard %s %d`,
+			kind, kind, version, stamp, family, count)
+	}
 	want := []string{
-		"pending sale 7 args", "begin", "save 17 args, matched_at " + stamp, "commit", "pending sale 7 args",
-		"pending lot 7 args", "begin", "save 17 args, matched_at " + stamp, "commit", "pending lot 7 args",
+		"pending sale" + pending, save("sale"), "pending sale" + pending,
+		"pending lot" + pending, save("lot"), "pending lot" + pending,
 		"prune 2 args",
 	}
 	if !slices.Equal(rec.events, want) {
-		t.Errorf("events\n%v\nwant\n%v", rec.events, want)
+		t.Errorf("events\n%q\nwant\n%q", rec.events, want)
 	}
 	if result != (Result{Read: 2, Matched: 2, Pruned: 3}) {
 		t.Errorf("result %+v, want 2 read and matched, 3 pruned", result)
+	}
+}
+
+// A row the save did not write, held by a higher version, is counted as
+// skipped from the statement's own count of rows written.
+func TestRowsTheSaveDidNotWriteAreSkipped(t *testing.T) {
+	db, _ := openRecorder(t, 0)
+	result, err := Run(context.Background(), db, matcher.GamePokemon, stubMatcher{}, day, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result != (Result{Read: 2, Matched: 2, Skipped: 2, Pruned: 3}) {
+		t.Errorf("result %+v, want 2 read, matched and skipped, 3 pruned", result)
 	}
 }

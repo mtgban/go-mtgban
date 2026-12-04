@@ -15,13 +15,14 @@ const (
 // The report reads auctionsalemodel, auctionlotmodel and auctionmatchmodel and writes nothing.
 
 // reportCountsQuery counts a game's rows by kind, source and outcome: its
-// sales when $2, its live lots (the lots the pending query reads) when $3.
+// sales not removed when $2, its live lots when $3 (the rows the pending
+// queries read).
 const reportCountsQuery = `
 SELECT kind, source, status, reason, count(*) FROM (
   SELECT 'sale' AS kind, s.source, coalesce(m.status, 'not matched yet') AS status, coalesce(m.reason, '') AS reason
   FROM auctionsalemodel s
   LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
-  WHERE $2 AND s.game = $1
+  WHERE $2 AND s.game = $1 AND s.removed_at IS NULL
   UNION ALL
   SELECT 'lot' AS kind, l.source, coalesce(m.status, 'not matched yet'), coalesce(m.reason, '')
   FROM auctionlotmodel l
@@ -40,7 +41,7 @@ SELECT kind, title, count(*) FROM (
   SELECT 'sale' AS kind, s.title
   FROM auctionsalemodel s
   JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
-  WHERE $2 AND s.game = $1 AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')
+  WHERE $2 AND s.game = $1 AND s.removed_at IS NULL AND (m.status IN ('unmatched', 'ambiguous') OR m.reason = 'no_set_overlap')
   UNION ALL
   SELECT 'lot' AS kind, l.title
   FROM auctionlotmodel l

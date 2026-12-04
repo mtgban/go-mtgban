@@ -9,6 +9,15 @@
 // auctionmatchmodel, and after the lot pass deletes from that table the
 // verdicts of lots no longer live.
 //
+// A row is pending when it has no verdict, when its verdict comes from a
+// lower count of the game's matcher version or another family of versions,
+// or, from the same version, when the row changed after its verdict or the
+// verdict was made against an older datastore than the run's. The
+// datastore's date is its own meta.date, so when it moves every stored
+// verdict of that game is matched again, found or not: a re-keyed product or
+// a newly added sibling then corrects a stale match. A sale the house
+// removed is never read.
+//
 // Each page of rows is read with the database's clock at the read
 // (statement_timestamp()), and its verdicts are saved with that time as their
 // matched_at, not the save's: a row the crawl rewrites between the read and
@@ -16,14 +25,17 @@
 //
 // A run saves each batch of verdicts whole before it reads the next, so a run
 // that is cancelled keeps what it saved and the next run reads only the rest.
-// Verdicts are upserts on (kind, source, item_id), so two runs at once leave
-// the table as one run would. Two caveats: a save can, rarely, conflict with
-// another run's removal of the same just-ended lot's verdict, in which case
-// PostgreSQL aborts one of them with a deadlock error, Run returns it, and the
-// next run recovers; and two writers that hold different matcher versions of
-// one game overwrite each other's verdicts on every run, so one deployment
-// should write a game. A Run holds at most one pooled connection at a time,
-// and none while it is matching.
+// Each batch is one multi-row upsert on (kind, source, item_id), so two runs
+// at once leave the table as one run would. A verdict from a higher count of
+// the same family ("pokemon-10" over "pokemon-9", counts compared as numbers)
+// is never overwritten, and a lower-version runner does not read those rows:
+// while the site and the command hold different versions, the higher one's
+// verdicts stand and the lower one's skipped saves are counted
+// (Result.Skipped). A verdict from another family is overwritten. One caveat:
+// a save can, rarely, conflict with another run's removal of the same
+// just-ended lot's verdict, in which case PostgreSQL aborts one of them with a
+// deadlock error, Run returns it, and the next run recovers. A Run holds at
+// most one pooled connection at a time, and none while it is matching.
 //
 // The database role needs SELECT on auctionsalemodel and auctionlotmodel, and
 // SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel.

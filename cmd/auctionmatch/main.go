@@ -15,7 +15,7 @@
 //	AUCTION_DSN=postgres://... auctionmatch match -game pokemon -datastore pokemon.json -kind lot -all
 //	AUCTION_DSN=postgres://... auctionmatch report -game pokemon
 //	AUCTION_DSN=postgres://... auctionmatch match -game onepiece -datastore onepiece.json
-//	AUCTION_DSN=postgres://... auctionmatch match -game yugioh -datastore yugioh.json
+//	AUCTION_DSN=postgres://... auctionmatch match -game yugioh -datastore b2://mtgban-datastore/yugioh/yugioh.json.xz
 //	AUCTION_DSN=postgres://... auctionmatch match -game lorcana -datastore lorcana.json
 //
 // Each game has its own matcher version (slabtitle.Version): a run for one
@@ -23,11 +23,14 @@
 // them against that game's version.
 //
 // match reads the rows that need a verdict: those with none, with one from
-// another matcher version, with one older than the row's last change, and
-// those left without a card by an older datastore than the one given. Of
-// lots it reads only those still live. -kind picks sales, lots or both (the
-// default: sales first, then lots); -all reads every row of the kinds
-// picked; -dry-run matches and prints the counts without saving or deleting.
+// a lower matcher version (never one from a higher version, which stands),
+// with one older than the row's last change, and with one made against an
+// older datastore than the one given, whose date is its own meta.date: when
+// that date moves, every verdict of the game is matched again. Of sales it
+// reads only those not removed, of lots only those still live. -kind picks
+// sales, lots or both (the default: sales first, then lots); -all reads every
+// row of the kinds picked; -dry-run matches and prints the counts without
+// saving or deleting.
 // An interrupt or SIGTERM stops a pass between batches: a batch already
 // matched is saved whole, a removal already begun finishes, and the command
 // exits 1 saying how far it got. report prints the counts of the kinds
@@ -130,13 +133,9 @@ func notifyContext(parent context.Context, notify notifyFunc) (context.Context, 
 }
 
 // loadMatcher reads the datastore and builds the game's matcher. The date is
-// the datastore file's, which is the day its catalog was current.
+// the datastore's own meta.date, the day its catalog was current.
 func loadMatcher(game, path string) (slabtitle.Matcher, time.Time, error) {
-	info, err := os.Stat(path)
-	if err != nil {
-		return nil, time.Time{}, err
-	}
-	backend, err := datastore.Read(matcher.Game(game), path)
+	backend, date, err := datastore.ReadDated(matcher.Game(game), path)
 	if err != nil {
 		return nil, time.Time{}, err
 	}
@@ -144,7 +143,7 @@ func loadMatcher(game, path string) (slabtitle.Matcher, time.Time, error) {
 	if err != nil {
 		return nil, time.Time{}, err
 	}
-	return titles, info.ModTime().UTC().Truncate(24 * time.Hour), nil
+	return titles, date, nil
 }
 
 // openDB opens the newspaper database and checks it answers; the command
@@ -172,7 +171,7 @@ func run(ctx context.Context, args []string, d *deps) int {
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(d.out)
 	game := flags.String("game", "", fmt.Sprintf("game to match: one of %v", gamesWithMatcher()))
-	path := flags.String("datastore", "", "path to the game's datastore file (match only)")
+	path := flags.String("datastore", "", "the game's datastore: a file, a b2:// object or an http(s):// URL, .xz or not (match only)")
 	kind := flags.String("kind", kindBoth, "rows to match or report: sale, lot or both; match reads sales first")
 	all := flags.Bool("all", false, "match every row of the kinds picked again, not only those without a current verdict")
 	dryRun := flags.Bool("dry-run", false, "match and print the counts without saving verdicts or deleting stale ones")

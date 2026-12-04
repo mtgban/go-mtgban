@@ -1,7 +1,9 @@
 package auctionmatch
 
 import (
+	"database/sql/driver"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -15,10 +17,13 @@ func TestQueriesNameTheContractColumns(t *testing.T) {
 		"FROM auctionsalemodel s",
 		"LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id",
 		"s.game = $1",
+		"s.removed_at IS NULL",
 		"(s.source, s.sale_id) > ($2, $3)",
-		"m.matcher_version <> $5",
-		"m.matched_at < s.updated_at",
-		"m.status <> 'matched' AND m.datastore_date < $7",
+		"$4 OR m.item_id IS NULL",
+		"substring(m.matcher_version from '" + familyPattern + "') IS DISTINCT FROM $5",
+		"substring(m.matcher_version from '" + countPattern + "')::numeric < $8",
+		"(substring(m.matcher_version from '" + countPattern + "')::numeric = $8",
+		"AND (m.matched_at < s.updated_at OR m.datastore_date < $7)))",
 		"ORDER BY s.source, s.sale_id",
 		"LIMIT $6",
 		"coalesce(s.card_number, ''), 0, statement_timestamp()",
@@ -27,56 +32,130 @@ func TestQueriesNameTheContractColumns(t *testing.T) {
 			t.Errorf("pendingSalesQuery lacks %q", want)
 		}
 	}
-	for _, want := range []string{
-		"INSERT INTO auctionmatchmodel",
-		"kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label",
-		"method, reason, score, candidates, matcher_version, datastore_date, matched_at",
-		"ON CONFLICT (kind, source, item_id) DO UPDATE SET",
-		"status = EXCLUDED.status",
-		"matched_at = EXCLUDED.matched_at",
-		"$15, $16, $17)",
-	} {
-		if !strings.Contains(saveQuery, want) {
-			t.Errorf("saveQuery lacks %q", want)
+	for _, query := range []string{pendingSalesQuery, pendingLotsQuery} {
+		if strings.Contains(query, "m.status") || strings.Contains(query, "m.matcher_version <>") {
+			t.Error("a pending query still leaves matched rows or compares versions as text")
 		}
-	}
-	if strings.Contains(saveQuery, "auctionsalemodel") {
-		t.Error("the save writes to the sale table; it may only write verdicts")
 	}
 }
 
-func TestSaveArgsWriteNothingForWhatAVerdictDoesNotSay(t *testing.T) {
+// The sale query never reads a sale the house removed; the lot table has no
+// such column, so the lot query does not name it.
+func TestRemovedSalesAreNotRead(t *testing.T) {
+	if !strings.Contains(pendingSalesQuery, "WHERE s.game = $1\n  AND s.removed_at IS NULL\n") {
+		t.Errorf("the sale query reads removed sales:%s", pendingSalesQuery)
+	}
+	if strings.Contains(pendingLotsQuery, "removed_at") {
+		t.Error("the lot query names removed_at, which auctionlotmodel lacks")
+	}
+}
+
+// The save is one statement over one array per column, written whole.
+func TestTheSaveIsOneStatementOverColumnArrays(t *testing.T) {
+	want := `
+INSERT INTO auctionmatchmodel AS m (
+  kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
+  method, reason, score, candidates, matcher_version, datastore_date, matched_at
+)
+SELECT v.kind, v.source, v.item_id, v.status, v.tcgplayer_product_id, v.printing, v.card_id, v.grader, v.grade, v.grade_label,
+       v.method, v.reason, v.score, v.candidates, $15::text, $16::date, $17::timestamptz
+FROM unnest($1::text[], $2::text[], $3::text[], $4::text[], $5::bigint[], $6::text[], $7::text[], $8::text[],
+            $9::numeric[], $10::text[], $11::text[], $12::text[], $13::float8[], $14::jsonb[])
+  AS v(kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
+       method, reason, score, candidates)
+ON CONFLICT (kind, source, item_id) DO UPDATE SET
+  status = EXCLUDED.status,
+  tcgplayer_product_id = EXCLUDED.tcgplayer_product_id,
+  printing = EXCLUDED.printing,
+  card_id = EXCLUDED.card_id,
+  grader = EXCLUDED.grader,
+  grade = EXCLUDED.grade,
+  grade_label = EXCLUDED.grade_label,
+  method = EXCLUDED.method,
+  reason = EXCLUDED.reason,
+  score = EXCLUDED.score,
+  candidates = EXCLUDED.candidates,
+  matcher_version = EXCLUDED.matcher_version,
+  datastore_date = EXCLUDED.datastore_date,
+  matched_at = EXCLUDED.matched_at
+WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
+   OR substring(m.matcher_version from '-([0-9]+)$')::numeric <= $19`
+	if saveQuery != want {
+		t.Errorf("saveQuery =\n%s\nwant\n%s", saveQuery, want)
+	}
+}
+
+// arrayOf is the literal an array argument reaches the driver as.
+func arrayOf(t *testing.T, arg any) any {
+	t.Helper()
+	valuer, ok := arg.(driver.Valuer)
+	if !ok {
+		t.Fatalf("%#v is not an array argument", arg)
+	}
+	value, err := valuer.Value()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return value
+}
+
+// A batch reaches the save as one array per column, each with one element
+// per row in the batch's order and NULL where a verdict does not say, never
+// zero or an empty string; the values every row shares follow.
+func TestSaveArgsSpellABatchAsColumnArraysWithNulls(t *testing.T) {
 	day := time.Date(2026, 11, 28, 0, 0, 0, 0, time.UTC)
 	read := time.Date(2026, 11, 28, 9, 30, 0, 0, time.UTC)
-	row := slabtitle.Row{Kind: "sale", Source: "fanatics", ID: "WEEKLY1"}
-	matched := saveArgs(row, slabtitle.Verdict{
-		Status: slabtitle.Matched, ProductID: 89324, Printing: "Reverse Holofoil", CardID: "id",
-		Grader: "CGC", Grade: 9.5, GradeLabel: "gemMint", Method: "number_name_set", Score: 1,
-	}, "pokemon-4", day, read)
-	want := []any{"sale", "fanatics", "WEEKLY1", "matched", int64(89324), "Reverse Holofoil", "id", "CGC", 9.5, "gemMint",
-		"number_name_set", nil, 1.0, nil, "pokemon-4", day, read}
-	if len(matched) != len(want) {
-		t.Fatalf("%d args, want %d", len(matched), len(want))
+	rows := []slabtitle.Row{
+		{Kind: "sale", Source: "fanatics", ID: "WEEKLY1"},
+		{Kind: "sale", Source: "fanatics", ID: "WEEKLY2"},
+		{Kind: "sale", Source: "goldin", ID: `G"3`},
 	}
-	for i := range want {
-		if matched[i] != want[i] {
-			t.Errorf("arg %d = %#v, want %#v", i+1, matched[i], want[i])
+	verdicts := []slabtitle.Verdict{
+		{Status: slabtitle.Matched, ProductID: 89324, Printing: `Holo "Swirl"`, CardID: "id",
+			Grader: "CGC", Grade: 9.5, GradeLabel: "gemMint", Method: "number_name_set", Score: 1},
+		{Status: slabtitle.Rejected, Reason: "language"},
+		{Status: slabtitle.Ambiguous, Candidates: []int64{42382, 657516}, Reason: "several_cards"},
+	}
+	args, err := saveArgs(rows, verdicts, "pokemon-jp-10", day, read)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(args) != 19 {
+		t.Fatalf("%d args, want 19", len(args))
+	}
+	for i, want := range []string{
+		`{"sale","sale","sale"}`,
+		`{"fanatics","fanatics","goldin"}`,
+		`{"WEEKLY1","WEEKLY2","G\"3"}`,
+		`{"matched","rejected","ambiguous"}`,
+		`{89324,NULL,NULL}`,
+		`{"Holo \"Swirl\"",NULL,NULL}`,
+		`{"id",NULL,NULL}`,
+		`{"CGC",NULL,NULL}`,
+		`{9.5,NULL,NULL}`,
+		`{"gemMint",NULL,NULL}`,
+		`{"number_name_set",NULL,NULL}`,
+		`{NULL,"language","several_cards"}`,
+		`{1,NULL,NULL}`,
+		`{NULL,NULL,"[42382,657516]"}`,
+	} {
+		got := arrayOf(t, args[i])
+		if got != want {
+			t.Errorf("$%d = %#v, want %#v", i+1, got, want)
 		}
 	}
-
-	rejected := saveArgs(row, slabtitle.Verdict{Status: slabtitle.Rejected, Reason: "language"}, "pokemon-4", day, read)
-	for _, i := range []int{4, 5, 6, 7, 8, 9, 10, 13} {
-		if rejected[i] != nil {
-			t.Errorf("arg %d = %#v, want NULL for a rejected row", i+1, rejected[i])
+	shared := []any{"pokemon-jp-10", day, read, "pokemon-jp", int64(10)}
+	for i, want := range shared {
+		if args[14+i] != want {
+			t.Errorf("$%d = %#v, want %#v", 15+i, args[14+i], want)
 		}
 	}
-	if rejected[11] != "language" {
-		t.Errorf("reason = %#v", rejected[11])
-	}
+}
 
-	ambiguous := saveArgs(row, slabtitle.Verdict{Status: slabtitle.Ambiguous, Candidates: []int64{42382, 657516}}, "pokemon-4", day, read)
-	if ambiguous[13] != "[42382,657516]" {
-		t.Errorf("candidates = %#v, want a JSON array", ambiguous[13])
+func TestSaveArgsRefuseAVersionWithoutACount(t *testing.T) {
+	_, err := saveArgs(nil, nil, "pokemon", day, day)
+	if err == nil {
+		t.Error("saveArgs took a version with no count")
 	}
 }
 
@@ -89,9 +168,10 @@ func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 		"l.status = 'live' AND l.ends_at > now()",
 		"(l.source, l.lot_id) > ($2, $3)",
 		"$4 OR m.item_id IS NULL",
-		"m.matcher_version <> $5",
-		"m.matched_at < l.updated_at",
-		"m.status <> 'matched' AND m.datastore_date < $7",
+		"substring(m.matcher_version from '" + familyPattern + "') IS DISTINCT FROM $5",
+		"substring(m.matcher_version from '" + countPattern + "')::numeric < $8",
+		"(substring(m.matcher_version from '" + countPattern + "')::numeric = $8",
+		"AND (m.matched_at < l.updated_at OR m.datastore_date < $7)))",
 		"ORDER BY l.source, l.lot_id",
 		"LIMIT $6",
 		"coalesce(l.year, 0), statement_timestamp()",
@@ -125,13 +205,17 @@ func TestEachKindReadsItsOwnQuery(t *testing.T) {
 
 func TestALotsVerdictIsSavedUnderKindLot(t *testing.T) {
 	day := time.Date(2026, 11, 29, 0, 0, 0, 0, time.UTC)
-	args := saveArgs(slabtitle.Row{Kind: kindLot, Source: "fanatics", ID: "LOT9"},
-		slabtitle.Verdict{Status: slabtitle.Unmatched, Reason: "no_card"}, "onepiece-1", day, day)
+	args, err := saveArgs([]slabtitle.Row{{Kind: kindLot, Source: "fanatics", ID: "LOT9"}},
+		[]slabtitle.Verdict{{Status: slabtitle.Unmatched, Reason: "no_card"}}, "onepiece-1", day, day)
+	if err != nil {
+		t.Fatal(err)
+	}
 	if args[14] != "onepiece-1" {
 		t.Errorf("version = %#v, want the one given", args[14])
 	}
-	if args[0] != "lot" || args[1] != "fanatics" || args[2] != "LOT9" {
-		t.Errorf("key = %#v %#v %#v, want lot fanatics LOT9", args[0], args[1], args[2])
+	key := []any{arrayOf(t, args[0]), arrayOf(t, args[1]), arrayOf(t, args[2])}
+	if key[0] != `{"lot"}` || key[1] != `{"fanatics"}` || key[2] != `{"LOT9"}` {
+		t.Errorf("key = %v, want lot fanatics LOT9", key)
 	}
 }
 
@@ -193,6 +277,71 @@ func TestThePruneIsScopedToTheGamesOwnVerdicts(t *testing.T) {
 			if pattern.MatchString(version) != (owner == game) {
 				t.Errorf("%s: pattern %s takes %q: %v, want %v", game, pattern, version, !(owner == game), owner == game)
 			}
+		}
+	}
+}
+
+// The patterns the queries split a stored matcher version with: its family
+// is all before the last dash and digits, its count those digits.
+const (
+	familyPattern = `^(.*)-[0-9]+$`
+	countPattern  = `-([0-9]+)$`
+)
+
+// storedOrder reads a stored version as the queries' substring calls do,
+// with Go's regexp, whose reading of these two patterns is POSIX's too;
+// found is false where the family is NULL.
+func storedOrder(stored string) (family string, count int64, found bool) {
+	parts := regexp.MustCompile(familyPattern).FindStringSubmatch(stored)
+	if parts == nil {
+		return "", 0, false
+	}
+	digits := regexp.MustCompile(countPattern).FindStringSubmatch(stored)
+	count, err := strconv.ParseInt(digits[1], 10, 64)
+	if err != nil {
+		panic(err)
+	}
+	return parts[1], count, true
+}
+
+// TestTheVersionOrderGuardsTheSaveAndThePendingRead pins, without a
+// database, the version rule of saveQuery's DO UPDATE condition and of the
+// pending queries, written out here in Go over the queries' own patterns
+// (the query tests above pin that the queries carry them): a stored
+// verdict is overwritten, and pending, unless it comes from a higher count
+// of the same family, counts compared as numbers; at the same version it
+// is pending only when stale (changed since, or an older datastore).
+func TestTheVersionOrderGuardsTheSaveAndThePendingRead(t *testing.T) {
+	for _, tt := range []struct {
+		stored, mine     string
+		overwrites       bool
+		pending, ifStale bool // pending when fresh, and when stale
+	}{
+		{"pokemon-9", "pokemon-10", true, true, true},
+		{"pokemon-10", "pokemon-9", false, false, false},
+		{"pokemon-10", "pokemon-10", true, false, true},
+		{"pokemon-2", "pokemon-10", true, true, true},
+		{"pokemon-jp-2", "pokemon-jp-1", false, false, false},
+		{"pokemon-jp-1", "pokemon-jp-2", true, true, true},
+		{"pokemon-jp-1", "pokemon-jp-1", true, false, true},
+		{"pokemon-jp-5", "pokemon-2", true, true, true},
+		{"pokemon-5", "pokemon-jp-2", true, true, true},
+		{"onepiece-3", "pokemon-2", true, true, true},
+		{"legacy", "pokemon-2", true, true, true},
+		{"pokemon-", "pokemon-2", true, true, true},
+	} {
+		family, count, err := slabtitle.SplitVersion(tt.mine)
+		if err != nil {
+			t.Fatal(err)
+		}
+		storedFamily, storedCount, found := storedOrder(tt.stored)
+		otherOrLower := !found || storedFamily != family || storedCount < count
+		overwrites := !found || storedFamily != family || storedCount <= count
+		pending := otherOrLower
+		ifStale := otherOrLower || storedCount == count && storedFamily == family
+		if overwrites != tt.overwrites || pending != tt.pending || ifStale != tt.ifStale {
+			t.Errorf("stored %s, mine %s: overwrites %v, pending %v, pending if stale %v; want %v %v %v", tt.stored, tt.mine,
+				overwrites, pending, ifStale, tt.overwrites, tt.pending, tt.ifStale)
 		}
 	}
 }

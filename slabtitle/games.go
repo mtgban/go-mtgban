@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"maps"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -172,10 +173,27 @@ func Version(game matcher.Game) string {
 }
 
 // VersionFamily answers the name every version of a game's matcher opens
-// with ("pokemon" of "pokemon-4"), "" for a game with no matcher.
+// with ("pokemon" of "pokemon-4"), "" for a game with no matcher. It is
+// SplitVersion's family.
 func VersionFamily(game matcher.Game) string {
-	family, _, _ := strings.Cut(Version(game), "-")
+	family, _, _ := SplitVersion(Version(game))
 	return family
+}
+
+// SplitVersion splits a matcher version at its last dash into its family
+// and its count: "pokemon-10" is "pokemon" and 10, "pokemon-jp-1" is
+// "pokemon-jp" and 1. A version that is not a family, a dash and a count is
+// an error.
+func SplitVersion(version string) (family string, count int64, err error) {
+	at := strings.LastIndex(version, "-")
+	if at <= 0 || at == len(version)-1 || strings.Trim(version[at+1:], "0123456789") != "" {
+		return "", 0, fmt.Errorf("matcher version %q is not a family, a dash and a count", version)
+	}
+	count, err = strconv.ParseInt(version[at+1:], 10, 64)
+	if err != nil {
+		return "", 0, fmt.Errorf("matcher version %q: %w", version, err)
+	}
+	return version[:at], count, nil
 }
 
 // New builds a game's title matcher from its catalog.
