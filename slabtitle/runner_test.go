@@ -496,7 +496,7 @@ var onePieceRunCases = []runCase{
 	{"fanatics", onePieceZoro + " #OP01-001 PSA 10", "", 0, "OP01-001", 2019,
 		"ambiguous|year|0|||PSA|10||number_name_set|1|[454512 454513]"},
 	{"fanatics", onePieceZoro + " #OP01-016 PSA 10", "", 0, "OP01-002", 0,
-		"ambiguous|number_mismatch|0|||PSA|10|||0|[]"},
+		"unmatched|no_card|0|||PSA|10|||0|[]"},
 	{"fanatics", onePieceZoro + " #016 PSA 10", "", 0, "002", 0, "ambiguous|number_mismatch|0|||PSA|10|||0|[]"},
 }
 
