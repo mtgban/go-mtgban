@@ -51,8 +51,10 @@ const (
 	// by whole words; onepiece-7 takes the title's grade over a house grade
 	// that differs; onepiece-8 reads no population count as the grade and takes
 	// the title's grade over the house's only for a CGC 10 the title calls 9.5,
-	// refusing any other disagreement.
-	OnePieceVersion = "onepiece-8"
+	// refusing any other disagreement; onepiece-9 names a release event's set
+	// by the catalog's spelling and the houses' ("Pre-Release", "2nd
+	// Anniversary Tournament" with or without its set's name).
+	OnePieceVersion = "onepiece-9"
 	// YuGiOhVersion: yugioh-1 is the first Yu-Gi-Oh! matcher; yugioh-2 reads
 	// a product's variant as a tag, the region of either number a row
 	// carries, a print apart from its reprint by words or year, "Promo" only

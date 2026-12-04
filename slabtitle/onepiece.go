@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/onepiece"
 )
 
 // The One Piece Card Game catalog sells one card number as many products:
@@ -36,6 +37,14 @@ var (
 	reOnePieceCode = regexp.MustCompile(`^([A-Z]+)-?([0-9]+)(?:-([A-Z]+)([0-9]+))?$`)
 	// A set name's leading code: "ST-01: Starter Deck 1 Straw Hat Crew".
 	reOnePieceSetCode = regexp.MustCompile(`^[A-Z]+-?[0-9]+:\s+`)
+	// A release event's set name: "Two Legends Release Event Cards",
+	// "Emperors in the New World Release Event Cards (2nd Anniversary
+	// Tournament)".
+	reReleaseEvent = regexp.MustCompile(`^(.+) Release Event Cards(?: \((.+)\))?$`)
+	// An anniversary tournament's set named "X: Y Cards", rewritten as the
+	// release event's "X Release Event Cards (Y)": "Emperors in the New
+	// World: 2nd Anniversary Tournament Cards".
+	reAnniversaryCards = regexp.MustCompile(`^(.+): ([0-9]+(?:st|nd|rd|th) Anniversary Tournament) Cards$`)
 	// The card's own digits at the end of its number: the "016" of
 	// "OP01-016", the "025" of "P-025".
 	reCardDigits = regexp.MustCompile(`-([0-9]+)$`)
@@ -405,21 +414,23 @@ func compileAll(file string, patterns []string) ([]*regexp.Regexp, error) {
 	return out, nil
 }
 
-// addSet lists the ways a title names a set: its name without its leading
-// code, with and without the optional phrases (left out one at a time) and
-// a deck's number (DeckWords), the code as the houses write it ("OP01",
+// addSet lists the ways a title names a set: each of its names (setNames),
+// with and without the optional phrases (left out one at a time) and a
+// deck's number (DeckWords), the code as the houses write it ("OP01",
 // "OP-01", "OP14" of "OP14-EB04"), and the set's words from the data
 // (SetWords).
 func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
-	name := words(reOnePieceSetCode.ReplaceAllString(set.Name, ""))
-	named := []string{name}
-	// Each optional phrase is left out in turn, the longest first, and every
-	// name on the way is one a title may spell.
-	short := name
-	for _, phrase := range optional {
-		short = strings.Join(slices.DeleteFunc(strings.Fields(without(short, phrase)), func(w string) bool { return w == gap }), " ")
-		if short != "" {
-			named = append(named, short)
+	var named []string
+	for _, name := range setNames(set.Name) {
+		named = append(named, name)
+		// Each optional phrase is left out in turn, the longest first, and
+		// every name on the way is one a title may spell.
+		short := name
+		for _, phrase := range optional {
+			short = strings.Join(slices.DeleteFunc(strings.Fields(without(short, phrase)), func(w string) bool { return w == gap }), " ")
+			if short != "" {
+				named = append(named, short)
+			}
 		}
 	}
 	for _, spelled := range slices.Clone(named) {
@@ -440,6 +451,31 @@ func (o *OnePiece) addSet(set *matcher.Set, optional, setWords []string) {
 	named = append(named, setWords...)
 	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
 	o.setPhrases[set.Code] = slices.Compact(named)
+}
+
+// setNames answers a set's names by words, without the leading code: the
+// catalog's, with "X Pre-Release Cards" and "X: Y Cards" read as "X Release
+// Event Cards" and "X Release Event Cards (Y)" (matcher/onepiece's
+// ReleaseEventName, reAnniversaryCards), and for a release event's set the
+// names the houses write, "X Pre-Release Cards" for "X Release Event Cards",
+// and "X Y Cards" and "Y" for "X Release Event Cards (Y)".
+func setNames(catalog string) []string {
+	name := onepiece.ReleaseEventName(reOnePieceSetCode.ReplaceAllString(catalog, ""))
+	name = reAnniversaryCards.ReplaceAllString(name, "$1 Release Event Cards ($2)")
+	names := []string{name}
+	event := reReleaseEvent.FindStringSubmatch(name)
+	if event == nil {
+		return []string{words(name)}
+	}
+	if event[2] == "" {
+		names = append(names, event[1]+" Pre-Release Cards")
+	} else {
+		names = append(names, event[1]+" "+event[2]+" Cards", event[2])
+	}
+	for i := range names {
+		names[i] = words(names[i])
+	}
+	return names
 }
 
 // addSetYear records the year a set came out under its code spelled by
