@@ -604,29 +604,26 @@ type pokemonBody struct {
 	year   int
 }
 
-// screen reads the whole title: a house can write "Japanese" or "Lot of 2"
-// after the grade as easily as before it.
+// screen reads and parses the whole title: a house can write "Japanese" or
+// "Lot of 2" after the grade as easily as before it.
 func (p *Pokemon) screen(row Row) screening {
 	whole := words(row.Title)
-	return screening{title: row.Title, whole: whole, screened: whole, language: reLanguage.FindString(row.Title)}
+	parsed := Parse(joinGraderWords(row.Title, p.graderWords))
+	return screening{title: row.Title, whole: whole, screened: whole, language: reLanguage.FindString(row.Title),
+		parsed: &parsed}
 }
 
-// refused refuses any language word before all else, then a reject phrase
-// (a promo box's words left out of a single card's title), a lot, an oddity
-// outside the name of a card the numbers name (marksACopy), and several
-// cards listed by number, in that order.
+// refused refuses a language word, then a reject phrase (a promo box's words
+// kept out of a single card's), a lot, an oddity outside the name of a card
+// the numbers name (marksACopy), and several cards listed, in that order.
 func (p *Pokemon) refused(row Row, s screening) string {
 	if s.language != "" {
 		return ReasonLanguage
 	}
-	parsed := Parse(joinGraderWords(row.Title, p.graderWords))
+	parsed := *s.parsed
 	unboxed := s.whole
 	if singleCard(row, parsed) {
-		for _, box := range p.boxes {
-			for hasPhrase(unboxed, box) {
-				unboxed = without(unboxed, box)
-			}
-		}
+		unboxed = withoutEach(unboxed, p.boxes)
 	}
 	if p.rejected(unboxed) || p.inLot(row.Title) {
 		return ReasonNonSetProduct
@@ -642,10 +639,9 @@ func (p *Pokemon) refused(row Row, s screening) string {
 	return ""
 }
 
-// readTitle reads the words after the grade as the body's are, both the
-// plain and the seamed way, and the year the house states or the title
-// opens with. The house's stated number and year only choose which cards
-// the gates look at: the body is the title's either way.
+// readTitle spells the body and the words after the grade the plain and the
+// seamed way, and reads the year the house states or the title opens with;
+// the house's number and year only choose the cards the gates look at.
 func (p pokemonPass) readTitle(reading *titleReading) {
 	parsed := reading.parsed
 	tail := p.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade)
@@ -665,12 +661,8 @@ func pokemonBodyOf(reading *titleReading) pokemonBody {
 }
 
 // pickNumber reads the title's number where the house states none or the
-// same one. With no "#" number, one the title carries bare stays in the body,
-// where the leftover-words gate may read it as the card's own: a stated
-// number that is not it disagrees, and is no supply. A title number that
-// names no card on its own gives way to the house's; one that does, beside
-// a stated number of another card of the name (a full art and its regular
-// card, TG12 and 12, two promos of one Pokemon), disagrees with it.
+// same; with no "#" number, a bare one (strayNumber) other than the stated
+// disagrees. A title number naming no card gives way, else it disagrees.
 func (p pokemonPass) pickNumber(reading *titleReading) numberPick {
 	titled, stated := reading.titled, reading.stated
 	switch {
@@ -784,13 +776,7 @@ func (p *Pokemon) respell(body string, widened bool) string {
 			body = replacePhrase(body, halfDeck, p.halfDecks[halfDeck])
 		}
 	}
-	for _, rewrite := range p.aliases {
-		written := hasPhrase(body, rewrite.To) && !hasPhrase(rewrite.From, rewrite.To)
-		if hasPhrase(body, rewrite.From) && !written {
-			body = replacePhrase(body, rewrite.From, rewrite.To)
-		}
-	}
-	return body
+	return aliased(body, p.aliases)
 }
 
 // resolve finds the card and printing a collector number and a title's body
@@ -868,11 +854,7 @@ func (p *Pokemon) named(number, body string, widened bool) []*pokemonCard {
 			named = append(named, candidate)
 		}
 	}
-	return slices.DeleteFunc(slices.Clone(named), func(candidate *pokemonCard) bool {
-		return slices.ContainsFunc(named, func(other *pokemonCard) bool {
-			return other.name != candidate.name && hasPhrase(other.name, candidate.name)
-		})
-	})
+	return outnamed(named, func(candidate *pokemonCard) string { return candidate.name })
 }
 
 // spellsName reports whether a title's body spells a card's name: word for
@@ -1044,13 +1026,7 @@ func (p *Pokemon) eraPromos(promos []*pokemonCard, seamed string, year int) []*p
 // with no box after it is no such word.
 func (p *Pokemon) unboxedWords(rest string, expansions, finishes []string) []string {
 	rest = withoutFinishes(p.withoutBox(rest, expansions), finishes, false)
-	for _, list := range [][]string{p.harmless, p.eras} {
-		for _, phrase := range list {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutEach(rest, slices.Concat(p.harmless, p.eras))
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap || word == seam })
 }
 
@@ -1063,13 +1039,7 @@ func (p *Pokemon) withoutBox(rest string, expansions []string) string {
 			rest = without(rest, expansion)
 		}
 	}
-	for _, list := range [][]string{p.boxes, promoWords} {
-		for _, phrase := range list {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutEach(rest, slices.Concat(p.boxes, promoWords))
 	return rest
 }
 
@@ -1093,11 +1063,7 @@ func (p *Pokemon) packagingOut(rest string, variants, names []string, refused fu
 			rest = without(rest, name)
 		}
 	}
-	for _, phrase := range packages {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, packages)
 	return rest
 }
 
@@ -1508,13 +1474,7 @@ func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
 		rest = without(rest, strings.Join(base, " "))
 	}
 	rest = withoutFinishes(rest, finishes, shadowless)
-	for _, list := range [][]string{p.harmless, p.eras} {
-		for _, phrase := range list {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
-	}
+	rest = withoutEach(rest, slices.Concat(p.harmless, p.eras))
 	return slices.DeleteFunc(strings.Fields(rest), func(word string) bool { return word == gap || word == seam })
 }
 
@@ -1559,11 +1519,7 @@ func (p *Pokemon) promoWordsOut(rest, body string, card *pokemonCard) string {
 		lists = append(lists, p.expansionNames)
 	}
 	for _, list := range lists {
-		for _, phrase := range list {
-			for hasPhrase(rest, phrase) {
-				rest = without(rest, phrase)
-			}
-		}
+		rest = withoutEach(rest, list)
 	}
 	// A variant the card is ("Center ETB") is a package too: the box a
 	// set's name stands before.
@@ -1574,11 +1530,7 @@ func (p *Pokemon) promoWordsOut(rest, body string, card *pokemonCard) string {
 	// The boxes are among the packaging, read past what tells a copy: the
 	// Blister Exclusives' Gigalith #BW53 is no "Blister" promo.
 	rest = p.packagingOut(rest, own, p.expansions[card.set], refused)
-	for _, phrase := range promoWords {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, promoWords)
 	for _, phrase := range p.descriptions {
 		for !refused(phrase) && hasPhrase(rest, phrase) {
 			rest = without(rest, phrase)
@@ -1655,11 +1607,7 @@ func (p *Pokemon) strayNumber(raw, stated string, titleYear, givenYear int) stri
 		kept = append(kept, token)
 	}
 	text := words(strings.Join(kept, " "))
-	for _, phrase := range p.numbered {
-		for hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
+	text = withoutEach(text, p.numbered)
 	_, promo := p.prefixOwner[reNumberPrefix.FindString(numberKey(stated))]
 	for _, word := range strings.Fields(text) {
 		if !strings.ContainsAny(word, "0123456789") || reOrdinal.MatchString(word) {

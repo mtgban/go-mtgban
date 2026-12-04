@@ -194,6 +194,9 @@ type magicProduct struct {
 // productID answers the product its entries are sold under (sold).
 func (unit *magicProduct) productID() int64 { return unit.product }
 
+// setCode answers the code of the set the product is of (ofSet).
+func (unit *magicProduct) setCode() string { return unit.set }
+
 // unitKey names a product while the index is built: its set, its product
 // and whether it is the etched one; a printing with no product is keyed by
 // its entry's uuid.
@@ -222,7 +225,7 @@ type Magic struct {
 	// setPhrases are the ways a title names each set, by code, longest
 	// first; setTotals the sets by the totals a card can print beside its
 	// number ("653/1067").
-	setPhrases map[string][]string
+	setPhrases setWords
 	setTotals  map[int][]string
 	// gamePhrases are the game's names, longest first; leading the words a
 	// set's name may open with that a title leaves out.
@@ -262,7 +265,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		byName:        map[string][]*magicProduct{},
 		bySet:         map[string][]*magicProduct{},
 		setWide:       map[string]map[string]bool{},
-		setPhrases:    map[string][]string{},
+		setPhrases:    setWords{},
 		setTotals:     map[int][]string{},
 		rarities:      map[string][]string{},
 		labelRarities: map[string][]string{},
@@ -271,7 +274,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		languages:     map[string]string{},
 		printings:     map[string]string{},
 	}
-	m.cardKey = m.listKey
+	m.cardKey = keyedBy(func(number string) string { return numberOf(collectorNumber(number)) })
 	err := readData("data/magic_aliases.json", &m.aliases)
 	if err != nil {
 		return nil, err
@@ -595,8 +598,7 @@ func (m *Magic) addSet(set *matcher.Set, setWords []string) {
 		}
 	}
 	named = append(named, setWords...)
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	m.setPhrases[set.Code] = slices.Compact(named)
+	m.setPhrases.add(set.Code, named)
 	for _, total := range []int{set.BaseSetSize, len(set.Cards)} {
 		if total > 1 && !slices.Contains(m.setTotals[total], set.Code) {
 			m.setTotals[total] = append(m.setTotals[total], set.Code)
@@ -631,9 +633,7 @@ func (m *Magic) screen(row Row) screening {
 // out, so a "Test Print" is no print, and the oddities after the lots.
 func (m *Magic) refused(_ Row, s screening) string {
 	unodd := s.whole
-	for _, phrase := range m.oddities {
-		unodd = withoutAll(unodd, phrase)
-	}
+	unodd = withoutEach(unodd, m.oddities)
 	if m.rejected(unodd) || m.inLot(s.title) || m.listsCards(s.title) {
 		return ReasonNonSetProduct
 	}
@@ -641,16 +641,6 @@ func (m *Magic) refused(_ Row, s screening) string {
 		return ReasonVariant
 	}
 	return ""
-}
-
-// listKey counts a "#" number with a digit by its collector number
-// (numberOf).
-func (m *Magic) listKey(found string) (string, bool) {
-	number := cardNumber(found)
-	if number == "" {
-		return "", false
-	}
-	return numberOf(collectorNumber(number)), true
 }
 
 // readTitle spells the body and, behind a mark, the words after the grade:
@@ -716,12 +706,7 @@ func (m *Magic) languageOf(whole string) string {
 	for _, treatment := range m.treatments {
 		whole = withoutAll(whole, treatment.phrase)
 	}
-	for _, phrase := range m.languageWords {
-		if m.languages[phrase] != languageEnglish && hasPhrase(whole, phrase) {
-			return m.languages[phrase]
-		}
-	}
-	return ""
+	return languageAmong(whole, m.languageWords, m.languages)
 }
 
 // readsSerial reads a serial fraction over the total of a set the title
@@ -747,7 +732,7 @@ func (m *Magic) namesSetOfTotal(whole, run string) bool {
 		return false
 	}
 	return slices.ContainsFunc(m.setTotals[total], func(code string) bool {
-		return slices.ContainsFunc(m.setPhrases[code], func(phrase string) bool { return hasPhrase(whole, phrase) })
+		return m.setPhrases.named(whole, code) != ""
 	})
 }
 
@@ -818,17 +803,6 @@ func (unit *magicProduct) namedByNumber(number string) bool {
 		(unit.language == languageEnglish && slices.Contains(unit.plainNumbers, spelled))
 }
 
-// setNamed answers the phrase by which a text names a product's set, the
-// longest it spells, "" when it names it by none.
-func (m *Magic) setNamed(text string, unit *magicProduct) string {
-	for _, phrase := range m.setPhrases[unit.set] {
-		if hasPhrase(text, phrase) {
-			return phrase
-		}
-	}
-	return ""
-}
-
 // rest answers a title's body with the product's name marked (nameMark) and
 // every phrase that names its set taken out.
 func (m *Magic) rest(unit *magicProduct, body string) string {
@@ -836,9 +810,7 @@ func (m *Magic) rest(unit *magicProduct, body string) string {
 	if name := unit.nameIn(body); name != "" {
 		rest = strings.TrimSpace(strings.Replace(" "+body+" ", " "+name+" ", " "+nameMark+" ", 1))
 	}
-	for _, phrase := range m.setPhrases[unit.set] {
-		rest = withoutAll(rest, phrase)
-	}
+	rest = withoutEach(rest, m.setPhrases[unit.set])
 	return rest
 }
 
@@ -849,22 +821,18 @@ func (m *Magic) rest(unit *magicProduct, body string) string {
 func (m *Magic) inNamedSet(named []*magicProduct, body string) []*magicProduct {
 	spelled := map[*magicProduct]string{}
 	for _, unit := range named {
-		if phrase := m.setNamed(without(body, unit.nameIn(body)), unit); phrase != "" {
+		phrase := m.setPhrases.named(without(body, unit.nameIn(body)), unit.set)
+		if phrase != "" {
 			spelled[unit] = phrase
 		}
 	}
 	var out []*magicProduct
 	for _, unit := range named {
-		phrase, found := spelled[unit]
+		_, found := spelled[unit]
 		if !found {
 			continue
 		}
-		lost := false
-		for other, longer := range spelled {
-			if other.set != unit.set && longer != phrase && hasPhrase(longer, phrase) {
-				lost = true
-			}
-		}
+		lost := insideOther(spelled, unit)
 		// A name inside a longer name the body spells is that name's, whether
 		// or not the title names the longer one's set: "Darksteel Juggernaut"
 		// is no Juggernaut of the set Darksteel.
@@ -1180,9 +1148,7 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 		rest = withoutAll(rest, treatment.phrase)
 	}
 	rest = unlabelled(rest, unit.tags)
-	for _, phrase := range longestKeys(m.printings) {
-		rest = withoutAll(rest, phrase)
-	}
+	rest = withoutEach(rest, longestKeys(m.printings))
 	if !numbered {
 		for _, bare := range bareNumbers(rest) {
 			if unit.hasNumber(bare) {
@@ -1201,23 +1167,13 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 		}
 	}
 	if unit.all(func(card *matcher.Card) bool { return slices.Contains(card.Supertypes, m.basic) }) {
-		for _, phrase := range m.arts {
-			rest = withoutAll(rest, phrase)
-		}
+		rest = withoutEach(rest, m.arts)
 	}
-	for _, phrase := range longestKeys(m.languages) {
-		if m.languages[phrase] == unit.language {
-			rest = withoutAll(rest, phrase)
-		}
-	}
+	rest = withoutWordsOf(rest, m.languages, unit.language)
 	if unit.promoSet || unit.all(func(card *matcher.Card) bool { return card.IsPromo }) {
-		for _, phrase := range m.promoWords {
-			rest = withoutAll(rest, phrase)
-		}
+		rest = withoutEach(rest, m.promoWords)
 	}
-	for _, phrase := range m.harmless {
-		rest = withoutAll(rest, phrase)
-	}
+	rest = withoutEach(rest, m.harmless)
 	var left []string
 	afterName := false
 	for _, word := range strings.Fields(rest) {
@@ -1260,14 +1216,6 @@ func (m *Magic) labelLetter(unit *magicProduct, word string) bool {
 // all reports whether every entry of the product holds.
 func (unit *magicProduct) all(holds func(*matcher.Card) bool) bool {
 	return !slices.ContainsFunc(unit.cards, func(card *matcher.Card) bool { return !holds(card) })
-}
-
-// withoutAll takes every occurrence of a phrase out of a text.
-func withoutAll(text, phrase string) string {
-	for hasPhrase(text, phrase) {
-		text = without(text, phrase)
-	}
-	return text
 }
 
 // printed answers the verdict for the product chosen: its one printing, or

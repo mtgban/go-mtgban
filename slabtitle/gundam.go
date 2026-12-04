@@ -172,7 +172,7 @@ type Gundam struct {
 	// setPhrases are the ways a title names each set, by code, longest
 	// first; setYears are the years the sets came out, by code spelled
 	// ("gd01"): the set a card number opens with.
-	setPhrases map[string][]string
+	setPhrases setWords
 	setYears   map[string]int
 	// openings, promoWords and altArt are the data's phrases, spelled,
 	// longest first.
@@ -226,7 +226,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		backend:          b,
 		byKey:            map[string][]*gundamCard{},
 		byDigits:         map[string][]*gundamCard{},
-		setPhrases:       map[string][]string{},
+		setPhrases:       setWords{},
 		setYears:         map[string]int{},
 		optional:         map[string]bool{},
 		winnerWords:      map[string][]string{},
@@ -242,7 +242,10 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		languagePatterns: map[string]*regexp.Regexp{},
 	}
 	g.keepsSlab, g.refusesLanguage = true, true
-	g.cardKey = g.listKey
+	g.cardKey = keyedBy(func(number string) string {
+		key, _ := g.numberKey(number)
+		return key
+	})
 	err := readData("data/gundam_aliases.json", &g.aliases)
 	if err != nil {
 		return nil, err
@@ -448,8 +451,7 @@ func (g *Gundam) addSet(set *matcher.Set, setWords []string) {
 	}
 	named = append(named, setWords...)
 	named = slices.DeleteFunc(named, func(phrase string) bool { return phrase == "" })
-	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
-	g.setPhrases[set.Code] = slices.Compact(named)
+	g.setPhrases.add(set.Code, named)
 }
 
 // addCard indexes one product under its number's key and its own digits,
@@ -473,9 +475,7 @@ func (g *Gundam) addCard(card *matcher.Card, code string) {
 				if !slices.Contains(indexed.variantSets, other) {
 					indexed.variantSets = append(indexed.variantSets, other)
 				}
-				for hasPhrase(label, phrase) {
-					label = without(label, phrase)
-				}
+				label = withoutAll(label, phrase)
 			}
 		}
 	}
@@ -576,16 +576,6 @@ func (g *Gundam) screen(row Row) screening {
 	return screening{title: title, serial: serial, whole: whole, screened: screened, language: language}
 }
 
-// listKey counts a "#" number with a digit by its key (numberKey).
-func (g *Gundam) listKey(found string) (string, bool) {
-	number := cardNumber(found)
-	if number == "" {
-		return "", false
-	}
-	key, _ := g.numberKey(number)
-	return key, true
-}
-
 // readTitle spells the body (readBody), the words after the grade
 // (readTail) and a serial number as the serial word.
 func (g *Gundam) readTitle(reading *titleReading) {
@@ -677,11 +667,7 @@ func (g *Gundam) readTail(parsed Parsed, grade float64) string {
 // reject, oddity or language phrase (rejectNames): such a word inside a
 // card's own name does not refuse it.
 func (g *Gundam) screened(whole string) string {
-	for _, name := range g.rejectNames {
-		for hasPhrase(whole, name) {
-			whole = without(whole, name)
-		}
-	}
+	whole = withoutEach(whole, g.rejectNames)
 	return whole
 }
 
@@ -726,11 +712,7 @@ func (g *Gundam) named(number, body string) (named []*gundamCard, partly bool) {
 			named = append(named, candidate)
 		}
 	}
-	named = slices.DeleteFunc(slices.Clone(named), func(candidate *gundamCard) bool {
-		return slices.ContainsFunc(named, func(other *gundamCard) bool {
-			return other.name != candidate.name && hasPhrase(other.name, candidate.name)
-		})
-	})
+	named = outnamed(named, func(candidate *gundamCard) string { return candidate.name })
 	if _, bare := g.numberKey(number); len(named) > 0 || bare || len(pool) == 0 {
 		return named, false
 	}
@@ -786,7 +768,7 @@ func (g *Gundam) inNamedSet(named []*gundamCard, body string, years yearSpan) []
 	promo := slices.ContainsFunc(g.promoWords, func(phrase string) bool { return hasPhrase(body, phrase) })
 	var out []*gundamCard
 	for _, candidate := range named {
-		spelled := slices.ContainsFunc(g.setPhrases[candidate.set], func(phrase string) bool { return hasPhrase(body, phrase) })
+		spelled := g.setPhrases.named(body, candidate.set) != ""
 		if spelled || (candidate.promoSet && (promo || g.labelled(candidate, body, years))) {
 			out = append(out, candidate)
 		}
@@ -1021,11 +1003,7 @@ func (g *Gundam) restOfSets(candidate *gundamCard, rest string) string {
 		explained = append(explained, g.setPhrases[set]...)
 	}
 	slices.SortStableFunc(explained, func(a, b string) int { return len(b) - len(a) })
-	for _, phrase := range explained {
-		for hasPhrase(rest, phrase) {
-			rest = without(rest, phrase)
-		}
-	}
+	rest = withoutEach(rest, explained)
 	return rest
 }
 
@@ -1063,11 +1041,7 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 		}
 	}
 	slices.SortStableFunc(said, func(a, b string) int { return len(b) - len(a) })
-	for _, phrase := range said {
-		for hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
+	text = withoutEach(text, said)
 	rarityNamed := false
 	for _, phrase := range longestKeys(g.rarities) {
 		for hasPhrase(text, phrase) {
@@ -1108,16 +1082,8 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 			text = without(text, phrase)
 		}
 	}
-	for _, phrase := range longestKeys(g.languages) {
-		for g.languages[phrase] == candidate.card.Language && hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
-	for _, phrase := range g.harmless {
-		for hasPhrase(text, phrase) {
-			text = without(text, phrase)
-		}
-	}
+	text = withoutWordsOf(text, g.languages, candidate.card.Language)
+	text = withoutEach(text, g.harmless)
 	return slices.DeleteFunc(strings.Fields(text), func(word string) bool { return word == gap }), printing, true
 }
 
