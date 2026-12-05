@@ -236,7 +236,7 @@ var riftboundRunCases = []runCase{
 	{"fanatics", "2026 Riftbound LoL Tournament Promo Spiritforged Fury Rune #R01b CGC 10",
 		"", 0, "R01b", 0, "matched||680274|Foil|sfd-680274_foil|CGC|10||number_name_set|1|[]"},
 	{"alt", "2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001",
-		"BGS", 10, "001", 0, "ambiguous|several_cards|0|||BGS|10||number_name_set|1|[716010 716012 716013]"},
+		"BGS", 10, "001", 0, "matched||716010|Foil|t12025-716010_foil|BGS|10||number_name_set|1|[]"},
 	{"fanatics", "2025 Riftbound League Of Legends LoL Origins Release Event Prize Pack Lee Sin Ascetic PSA 9",
 		"PSA", 9, "078", 0, "ambiguous|unexplained_words|0|||PSA|9||number_name_set|1|[652856 662884]"},
 	{"fanatics", "2025 Riftbound League Of Legends LoL Origins Promo Lee Sin Ascetic PSA 9",
