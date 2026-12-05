@@ -62,6 +62,8 @@ var (
 		{"PRISTINE", mtgban.GradeLabelPristine},
 		{"GEM", mtgban.GradeLabelGemMint},
 	}
+	// The years a title opens with, one or a span: "2022", "2022-23".
+	reYearSpan = regexp.MustCompile(`^\s*((?:19|20)[0-9]{2})(?:-((?:19|20)?[0-9]{2}))?\b`)
 )
 
 // finishesBySlug finds the catalog's printings by slug.
@@ -248,8 +250,8 @@ type gradeDisagreement struct {
 }
 
 // resolvedDisagreements are the only grade disagreements readSlab settles:
-// old-scale CGC "9.5 GEM MINT" slabs Fanatics lists as 10, the label's 9.5
-// in all 25 stored cases (owner, 2026-12-01); CGC's rescale, so no house key.
+// old-scale CGC "9.5 GEM MINT" slabs Fanatics lists as 10, where the label's
+// 9.5 is the grade; CGC's rescale, so no house key.
 var resolvedDisagreements = []gradeDisagreement{
 	{grader: "CGC", house: 10, title: 9.5},
 }
@@ -491,4 +493,87 @@ func (g gradeWords) besideAt(fields []string, grades []float64) int {
 // (notTheCard): the slab holds no longer the printed card.
 func (g gradeWords) alters(whole string) bool {
 	return slices.ContainsFunc(g.notTheCard, func(phrase string) bool { return hasPhrase(whole, phrase) })
+}
+
+// yearSpan is the years a row is dated to, from and to; zero when it is
+// dated to none.
+type yearSpan struct{ from, to int }
+
+// yearsOf answers the years a row is dated to: the year the house states
+// where it is one a title could open with, else the year or span the title
+// opens with ("2022-23" is 2022 to 2023).
+func yearsOf(stated int, title string) yearSpan {
+	if stated >= minYear && stated <= maxYear {
+		return yearSpan{stated, stated}
+	}
+	found := reYearSpan.FindStringSubmatch(title)
+	if found == nil {
+		return yearSpan{}
+	}
+	from, _ := strconv.Atoi(found[1])
+	to := from
+	if found[2] != "" {
+		end := found[2]
+		if len(end) == 2 {
+			end = found[1][:2] + end
+		}
+		to, _ = strconv.Atoi(end)
+	}
+	if to < from {
+		to = from
+	}
+	return yearSpan{from, to}
+}
+
+// near reports whether a year is within some years of the span; a span of
+// no years is near every year.
+func (span yearSpan) near(year, apart int) bool {
+	return span.from == 0 || (year >= span.from-apart && year <= span.to+apart)
+}
+
+// sameCardNumber reports whether two numbers are one: equal by letters and
+// digits, the same digits padded ("5", "005"), or one the other's own digits
+// ("016" of "OP01-016").
+func sameCardNumber(a, b string) bool {
+	a, b = numberWords(a), numberWords(b)
+	if a == b {
+		return true
+	}
+	if digitsOnly(a) && digitsOnly(b) {
+		return strings.TrimLeft(a, "0") == strings.TrimLeft(b, "0")
+	}
+	if digitsOnly(a) == digitsOnly(b) {
+		return false
+	}
+	if digitsOnly(b) {
+		a, b = b, a
+	}
+	return strings.TrimLeft(a, "0") == strings.TrimLeft(trailingDigits(b), "0")
+}
+
+// trailingDigits answers the digits a number spelled by letters and digits
+// ends with, after its set's: the "016" of "op01016".
+func trailingDigits(number string) string {
+	at := strings.LastIndexFunc(number, func(r rune) bool { return r < '0' || r > '9' })
+	run := number[at+1:]
+	if len(run) > 3 {
+		return run[len(run)-3:]
+	}
+	return run
+}
+
+// isSerial reports whether a fraction is a serial: a run alone ("/2700") or a
+// number no larger than its run ("23/50"), but not a season before the grader
+// (two two-digit years one apart, "23/24").
+func isSerial(number, run string, afterGrader bool) bool {
+	if number == "" {
+		return true
+	}
+	n, err := strconv.Atoi(number)
+	r, runErr := strconv.Atoi(run)
+	if err != nil || runErr != nil || n > r {
+		return false
+	}
+	season := len(number) == 2 && len(run) == 2 && r == n+1
+	return !season || afterGrader
 }
