@@ -170,6 +170,32 @@ func TestResolveMappedRefusesLoneFace(t *testing.T) {
 	}
 }
 
+// TestResolveMappedRippledFaceFirst pins Copy // Eldrazi Angel, rippled on
+// either face: the product naming Eldrazi Angel first sells that ripple as
+// its foil, and the plain "(V.1)" names no foil.
+func TestResolveMappedRippledFaceFirst(t *testing.T) {
+	b := realDatastore(t)
+	res := &resolver{backend: b, gameID: cm.GameMagic}
+	plain := b.ConvertID(matcher.IDSpaceTCGplayer, "554385")
+	for _, tt := range []struct {
+		id     int
+		mapped cm.CatalogProduct
+		foilID string
+	}{
+		{773668, cm.CatalogProduct{Name: "Eldrazi Angel Token (C 4/4) // Copy Token", Number: "CT 2/1", Rarity: "Token"}, "555180"},
+		{773660, cm.CatalogProduct{Name: "Copy Token // Eldrazi Angel Token (C 4/4) (V.1)", Number: "CT 1/2", Rarity: "Token", Version: 1}, ""},
+	} {
+		got := res.resolveMapped(tt.id, tt.mapped, cm.Expansion{Name: "Modern Horizons 3: Tokens"})
+		want := ""
+		if tt.foilID != "" {
+			want = b.ConvertID(matcher.IDSpaceTCGplayer, tt.foilID)
+		}
+		if got.cardID != plain || got.cardIDFoil != want {
+			t.Errorf("resolveMapped(%d) = (%q, %q), want (%s, %q)", tt.id, got.cardID, got.cardIDFoil, plain, want)
+		}
+	}
+}
+
 // TestOtherFaces pins the face numbers a token product's Number states
 // against its pair's: TMH3 sells Copy #1 and Copy #37 beside Eldrazi Angel
 // #2, and only the first is the pair the datastore has.
