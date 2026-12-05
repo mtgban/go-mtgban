@@ -11,6 +11,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 // promoLetters are the letters the catalog closes a promo's number with.
@@ -142,7 +143,10 @@ func (g *Games401) idLands(cardID, display, name, code, sku, number string) erro
 	if !named {
 		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
 	}
-	if !g.setAgrees(co.SetCode, code, sku) {
+	// The catalog files a Game Day promo in DCI, the store under the
+	// expansion it was given out with, Memnite (SOM).
+	gameDay := co.HasPromoType(magic.PromoTypeGameDay) && strings.Contains(display, "Game Day")
+	if !gameDay && !g.setAgrees(co.SetCode, code, sku) {
 		return fmt.Errorf("names %s %s, not the title's set %s", co.SetCode, co.Number, code)
 	}
 	// The sku drops the letter the catalog gives a promo, 164 for 164s. A

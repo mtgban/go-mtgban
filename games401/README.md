@@ -117,8 +117,6 @@ its card's id and is skipped.
   (staff, sealed and retailer-exclusive stamps, Cosmos and Starlight holo)
   land on one printing, and One Piece's pre- and post-errata Luffys do too.
 
-- Game Day promos the title files under their expansion (`(MBS)`) where the
-  datastore keeps them in `DCI`, and List reprints whose tag names another
-  origin than the SKU, are refused.
+- List reprints whose tag names another origin than the SKU are refused.
 - The Ultra Pro puzzle Black Lotus pieces carry ids the datastore does not
   know, and their wording names no printing.
