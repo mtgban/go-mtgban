@@ -1107,11 +1107,15 @@ func (r *resolver) resolveMapped(id int, mapped cm.CatalogProduct, expansion cm.
 		return resolved{product: res.product}
 	}
 	// A pairing rippled on either face is sold as one product per rippled
-	// face, named first, beside the plain pairing's "(V.1)"
+	// face, named first, beside the plain pairing's "(V.1)". Sold in foil
+	// only, both its columns are that ripple's, as on a foilOnlyShelf.
 	if r.gameID == cm.GameMagic && res.cardID != "" && res.cardIDFoil == "" &&
 		twoSidedToken(res.product) && !strings.Contains(res.product.Name, "(V.1)") {
 		first, _ := magic.SplitTokenPairName(res.product.Name)
-		res.cardIDFoil = magic.TreatedTokenPairing(r.backend, res.cardID, magic.PromoTypeRippleFoil, first)
+		ripple := magic.TreatedTokenPairing(r.backend, res.cardID, magic.PromoTypeRippleFoil, first)
+		if ripple != "" {
+			res.cardID, res.cardIDFoil = ripple, ripple
+		}
 	}
 	if res.cardID != "" && r.gameID == cm.GameMagic && r.soldFoilApart(mapped, expansion) {
 		res.cardIDFoil = res.cardID
