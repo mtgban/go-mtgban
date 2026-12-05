@@ -425,4 +425,8 @@ func TestADatastoreWithoutADateIsRefused(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), path) || !strings.Contains(err.Error(), "meta.date") {
 		t.Errorf("err %v, want one naming %s and its missing meta.date", err, path)
 	}
+	err = match(context.Background(), &deps{load: loadMatcher}, "", matcher.GameGundam, path, auctionmatch.Options{})
+	if err == nil || strings.Count(err.Error(), path) != 1 {
+		t.Errorf("match: err %v, want one naming %s once", err, path)
+	}
 }
