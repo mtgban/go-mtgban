@@ -299,14 +299,14 @@ func preprocessTokenPair(b *matcher.Backend, cardName, finish, setCode string) (
 	for _, number := range magic.ListedFaceNumbers(cardName) {
 		if uuid := magic.MatchNativeTokenPair(b, tokenSet, number, cardName); uuid != "" {
 			if id, err := b.MatchID(uuid, foil); err == nil {
-				return &matcher.InputCard{ID: id}, nil
+				return &matcher.InputCard{ID: id, Foil: foil}, nil
 			}
 		}
 		if tcgID := magic.MatchTokenPairingBySetNumber(b, tokenSet, number, cardName, foil); tcgID != "" {
 			// The partner is found by name alone, so its number may differ
 			id, err := b.MatchID(tcgID, foil)
 			if err == nil && magic.TokenPairAgrees(b, id, cardName) {
-				return &matcher.InputCard{ID: id}, nil
+				return &matcher.InputCard{ID: id, Foil: foil}, nil
 			}
 		}
 	}

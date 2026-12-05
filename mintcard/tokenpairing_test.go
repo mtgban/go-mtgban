@@ -258,3 +258,21 @@ func TestSheetOfOtherFacesIsRefused(t *testing.T) {
 		}
 	}
 }
+
+// TestFoilTokenPairingKeepsItsFinish pins a foil sheet landing on its
+// pairing's foil printing once matched, not on the nonfoil one.
+func TestFoilTokenPairingKeepsItsFinish(t *testing.T) {
+	b := realDatastore(t)
+
+	theCard, err := preprocess(b, "Angel Token (1/18) // Knight Token (4/18)", "", "Foil", "English", "Core Set 2021", "M21")
+	if err != nil {
+		t.Fatalf("preprocess() = %v", err)
+	}
+	cardID, err := b.Match(theCard)
+	if err != nil {
+		t.Fatalf("Match() = %v", err)
+	}
+	if cardID != "4ce21897-c3c3-58b1-ab0b-16b8b1af5498_f" {
+		t.Errorf("landed on %s, want Angel // Knight TM21 in foil", cardID)
+	}
+}
