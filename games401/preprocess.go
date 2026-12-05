@@ -103,10 +103,24 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !strings.EqualFold(co.SetCode, code) || !numbersAgree(co.Number, number) {
+	if !g.copyOfSet(co, code, language) || !numbersAgree(co.Number, number) {
 		return "", fmt.Errorf("wording landed %s %s, not %s %s", co.SetCode, co.Number, code, number)
 	}
 	return cardID, nil
+}
+
+// copyOfSet reports whether a printing is in the set a title names, or in
+// that set's copy in the language the title names, Legends Italian's LEGITA
+// for an Italian (LEG).
+func (g *Games401) copyOfSet(co *matcher.CardObject, code, language string) bool {
+	if strings.EqualFold(co.SetCode, code) {
+		return true
+	}
+	if language == "" || !strings.Contains(co.Language, language) {
+		return false
+	}
+	set, err := g.backend.GetSet(co.SetCode)
+	return err == nil && strings.EqualFold(set.ParentCode, code)
 }
 
 // idLands reports, as an error naming the check that failed, where the
