@@ -20,9 +20,9 @@ const (
 	// OnePieceVersion: onepiece-12 reads digits alone among the products the
 	// title's labels leave, so "Manga #119 Luffy" of OP09 is OP09-119.
 	OnePieceVersion = "onepiece-12"
-	// YuGiOhVersion: yugioh-9 stores the label a grade word names however the
-	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	YuGiOhVersion = "yugioh-9"
+	// YuGiOhVersion: yugioh-10 lets no sibling the edition named rules out
+	// leave a title ambiguous for its variant.
+	YuGiOhVersion = "yugioh-10"
 	// MagicVersion: magic-9 reads no refusal or language out of a card's or
 	// set's name ("Phyrexian Dreadnought"), and names a card without its "The".
 	MagicVersion = "magic-9"

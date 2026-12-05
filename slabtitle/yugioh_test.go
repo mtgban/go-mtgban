@@ -132,6 +132,10 @@ func TestYuGiOhTakesNoUntaggedCopyBesideATaggedOne(t *testing.T) {
 		{"2012 Yu-Gi-Oh Galactic Overlord 1st Edition Gaia Dragon, the Thunder Charger #GAOV-EN046", Matched, 59044, "1st Edition", ""},
 		// Another rarity under the number is no copy of it: FOTB-EN018's Rare.
 		{"2007 Yu-Gi-Oh Force of the Breaker 1st Edition Rare Zeradias, Herald of Heaven #FOTB-EN018", Matched, 25742, "1st Edition", ""},
+		// A tagged copy not printed in the edition named is no copy of it:
+		// SDWD-EN017's Unlimited Misprint.
+		{"2025 Yu-Gi-Oh! Structure Deck: Blue-Eyes White Destiny 1st Edition Ash Blossom & Joyous Spring #SDWD-EN017", Matched, 616574, "1st Edition", ""},
+		{"2025 Yu-Gi-Oh! Structure Deck: Blue-Eyes White Destiny Unlimited Ash Blossom & Joyous Spring #SDWD-EN017", Ambiguous, 0, "", ReasonVariant},
 	})
 }
 

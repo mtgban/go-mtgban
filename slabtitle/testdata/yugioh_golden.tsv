@@ -1,4 +1,4 @@
-# matcher version: yugioh-9
+# matcher version: yugioh-10
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -117,8 +117,8 @@
 2007 Yu-Gi-Oh! Elemental Energy Unlimited Korean Chthonian Alliance #KR044	rejected	0		language	BGS 9	BGS	9	KR044	0
 2007 Yu-Gi-Oh! Gladiator's Assault 1st Edition Ghost Rare Elemental Hero Chaos Neos #EN036 PSA 7	ambiguous	0		variant	PSA 7	PSA	7	EN036	2007
 2007 Yu-Gi-Oh! Gladiator's Assault 1st Edition Ghost Rare Elemental Hero Chaos Neos #EN036 PSA 9	ambiguous	0		variant	PSA 9	PSA	9	EN036	2007
-2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	EN006	2007
-2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 8	ambiguous	0		variant	PSA 8	PSA	8	EN006	2007
+2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 10	matched	57794	1st Edition		PSA 10	PSA	10	EN006	2007
+2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 8	matched	57794	1st Edition		PSA 8	PSA	8	EN006	2007
 2008 Yu-Gi-Oh Crossroads of Chaos 1st Edition Ultimate Rare Tytannial Princess of Camellias #CSOC29	matched	58505	1st Edition		PSA 10	PSA	10	CSOC29	0
 2008 Yu-Gi-Oh Starter Deck 5d's 1st Edition Junk Warrior #5DS1-EN041	rejected	0		no_set_overlap	PSA 7	PSA	7	5DS1-EN041	0
 2008 Yu-Gi-Oh the Duelist Genesis Avenging Knight Parshath #TDGS-EN000	ambiguous	0		printing	PSA 8	PSA	8	TDGS-EN000	0
