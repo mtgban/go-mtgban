@@ -97,7 +97,8 @@ A Cardmarket workflow of any game, Magic included, passes
 
 ## Triggers
 
-- **`schedule`:** each workflow has its own cron.
+- **`schedule`:** each workflow has its own cron, or several where one
+  expression cannot describe the cadence (Card Kingdom's every 45 minutes).
 - **`workflow_dispatch`:** the "Run workflow" button on the workflow's page,
   or `gh workflow run bantool-<game>-<store>.yml -R mtgban/go-mtgban`.
 - **`repository_dispatch`:** `<game>-<store>` reruns one store, which is

@@ -49,9 +49,9 @@ var targets = []workflow{
 	{Game: "magic", Store: "abugames_sealed", Cron: "32 19 * * *"},
 	{Game: "magic", Store: "arcanafrisia", Cron: "40 10 * * *"},
 	{Game: "magic", Store: "cardgamecorner", Cron: "39 19 * * *", Group: "bantool-cardgamecorner"},
-	{Game: "magic", Store: "cardkingdom", Cron: "0 * * * *", Affiliate: "CK_PARTNER"},
+	{Game: "magic", Store: "cardkingdom", Cron: "7 */3 * * *; 52 */3 * * *; 37 1-22/3 * * *; 22 2-23/3 * * *", Affiliate: "CK_PARTNER"},
 	{Game: "magic", Store: "cardkingdom_graded", Cron: "2 */12 * * *", Affiliate: "CK_PARTNER"},
-	{Game: "magic", Store: "cardkingdom_sealed", Cron: "5 * * * *", Affiliate: "CK_PARTNER"},
+	{Game: "magic", Store: "cardkingdom_sealed", Cron: "44 */2 * * *", Affiliate: "CK_PARTNER"},
 	{Game: "magic", Store: "cardmarket", Cron: "58 5,17 * * *", Affiliate: "MKM_PARTNER", Catalog: true},
 	{
 		Game:      "magic",
