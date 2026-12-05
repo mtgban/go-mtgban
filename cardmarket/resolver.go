@@ -543,6 +543,21 @@ func tokenFaceNumbers(number string) []string {
 	return out
 }
 
+// tokenSheetNumber reads a two-sided token product's Number ("CT 15",
+// "CT17") as the one collector number both faces share, or empty where
+// the Number does not read as one.
+func tokenSheetNumber(number string) string {
+	_, face, found := strings.Cut(number, " ")
+	if !found {
+		face = number
+	}
+	m := tokenFace.FindStringSubmatch(face)
+	if m == nil {
+		return ""
+	}
+	return m[1]
+}
+
 // twoSidedToken reports whether a Magic product sells a two-sided token
 // sheet, whose faces need not both be named tokens ("Giant Teddy Bear (Pink
 // 5/5) // Acorn Stash").
@@ -558,9 +573,12 @@ func twoSidedToken(product *cm.Product) bool {
 // numbers in either order. Empty where no face anchors.
 func (r *resolver) pairAtFaces(product *cm.Product, foil bool) string {
 	setCodes := r.faceSets(product)
-	numbers := tokenFaceNumbers(product.Number)
-	if setCodes == nil || numbers == nil {
+	if setCodes == nil {
 		return ""
+	}
+	numbers := tokenFaceNumbers(product.Number)
+	if numbers == nil {
+		return r.sheetAt(product, setCodes, foil)
 	}
 	first, second := magic.SplitTokenPairName(product.Name)
 	for _, order := range [][]string{numbers, {numbers[1], numbers[0]}} {
@@ -604,21 +622,51 @@ func (r *resolver) pairAtFaces(product *cm.Product, foil bool) string {
 	return ""
 }
 
+// sheetAt names the printing a two-sided token product numbered once
+// sells: mtgjson's own double-faced token at that number, or the one token
+// there when both sides are the same token.
+func (r *resolver) sheetAt(product *cm.Product, setCodes []string, foil bool) string {
+	number := tokenSheetNumber(product.Number)
+	if number == "" {
+		return ""
+	}
+	var found []string
+	for _, setCode := range setCodes {
+		combined := magic.MatchNativeTokenPair(r.backend, setCode, number, product.Name)
+		if combined != "" {
+			found = append(found, combined)
+		}
+	}
+	if len(found) == 0 && !distinctFaces(product) {
+		first, _ := magic.SplitTokenPairName(product.Name)
+		face := r.tokenFaceAt(setCodes, number, first)
+		if face != "" {
+			found = append(found, face)
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	cardID, _ := r.backend.MatchID(found[0], foil)
+	return cardID
+}
+
 // faceSets names the token sets a two-sided token product's faces are
 // numbered in: the edition's own, and for a "CT" sheet, cut for the
-// Commander decks, also the token sets of the edition's Commander decks.
+// Commander decks, also the token sets of the edition's Commander decks,
+// which mtgjson types "eternal" for Teenage Mutant Ninja Turtles.
 func (r *resolver) faceSets(product *cm.Product) []string {
 	tokenSet := magic.EditionTokenSetCode(r.backend, product.ExpansionName)
 	if tokenSet == "" {
 		return nil
 	}
 	out := []string{tokenSet}
-	if !strings.HasPrefix(product.Number, "CT ") {
+	if !strings.HasPrefix(product.Number, "CT") {
 		return out
 	}
 	for _, code := range r.backend.AllSets {
 		set := r.backend.Sets[code]
-		if set.Type != "commander" || set.TokenSetCode == "" {
+		if set.Type != "commander" && set.Type != "eternal" || set.TokenSetCode == "" {
 			continue
 		}
 		parent, err := r.backend.GetSet(set.ParentCode)

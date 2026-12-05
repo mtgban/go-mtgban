@@ -92,8 +92,9 @@ func TestResolveMagicRefusesOtherFaces(t *testing.T) {
 // TestResolveMagicAnchorsTokenPairAtFaces pins two-sided token products
 // whose face names pair in several sets onto the pair their own edition's
 // token set holds at the faces' numbers, including a sheet whose faces are
-// not both named tokens and whose pair spans two token sets, and "CT"
-// sheets whose faces are both in the Commander decks' token set.
+// not both named tokens and whose pair spans two token sets, "CT" sheets
+// whose faces are both in the Commander decks' token set, and sheets
+// numbered once: mtgjson's own double-faced token, or one token both sides.
 func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 	b := realDatastore(t)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
@@ -121,6 +122,18 @@ func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 			IDProduct: 754261, Name: "Tiny Token (G 2/2) // Eldrazi Token (C 10/10)",
 			ExpansionName: "Murders at Karlov Manor: Tokens", Number: "CT 21/1", Rarity: "Token",
 		}, "97e1f28f-a559-5824-8a1b-8bddeb70b61d"}, // TMKC 1//21
+		{&cm.Product{
+			IDProduct: 874503, Name: "Ooze Token (G 2/2) // Clue Token",
+			ExpansionName: "Teenage Mutant Ninja Turtles: Tokens", Number: "CT 1/2", Rarity: "Token",
+		}, "838447ec-5bb2-52fa-a426-ca675b2be9ac"}, // TTMC 1//2
+		{&cm.Product{
+			IDProduct: 910900, Name: "Incubator Token // Phyrexian Token (A 0/0)",
+			ExpansionName: "Reality Fracture: Tokens", Number: "CT13", Rarity: "Token",
+		}, "8e938e0e-390c-50ea-ad96-fac4ad190fe2"}, // TFRC 13
+		{&cm.Product{
+			IDProduct: 810462, Name: "Energy Reserve // Energy Reserve",
+			ExpansionName: "Aetherdrift: Tokens", Number: "CT17", Rarity: "Token",
+		}, "8088ff7f-cb4c-5dbe-a0e6-d26399bdb831"}, // TDRC 17
 	} {
 		cardID, _, _, err := resolveMagic(res, tt.product)
 		if err != nil || cardID != tt.want {
