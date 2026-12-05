@@ -1,4 +1,4 @@
-# matcher version: riftbound-8
+# matcher version: riftbound-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year	house, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -770,8 +770,8 @@
 2026 Riftbound League of Legends Spiritforged Simplified Chinese Unleashed Nexus Night Pack Rengar Pretty Kitty #025A	rejected	0		language	PSA 10	PSA	10	025A	0	alt
 2026 Riftbound League of Legends Spiritforged Strategist Signature Overnumber Teemo #230*	matched	668213	Foil		PSA 10	PSA	10	230*	0	alt
 2026 Riftbound League of Legends Spiritforged Strategist Teemo #230	ambiguous	0		variant	BGS 10	BGS	10	230	0	alt
-2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001	ambiguous	0		several_cards	BGS 10	BGS	10	001	0	alt
-2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001 PSA 10	ambiguous	0		several_cards	PSA 10	PSA	10	001	2026	alt
+2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001	matched	716010	Foil		BGS 10	BGS	10	001	0	alt
+2026 Riftbound League of Legends T1 Worlds Champion Player Bundle Ambessa the Wolf #001 PSA 10	matched	716010	Foil		PSA 10	PSA	10	001	2026	alt
 2026 Riftbound League of Legends Tournament Promo Release Event Pre Rift Kit Riven #041 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	041	2026	alt
 2026 Riftbound League of Legends Unleashed Bloodharbor Ripper Signature Overnumber Pyke #228*	matched	685525	Foil		PSA 10	PSA	10	228*	0	alt
 2026 Riftbound League of Legends Unleashed Overnumber Diana #234	ambiguous	0		variant	BGS 10	BGS	10	234	0	alt
@@ -835,18 +835,18 @@
 2026 Riftbound League of Legends Vendetta Signature Overnumber Renekton, Butcher of the Sands #190*	matched	708197	Foil		PSA 10	PSA	10	190*	0	alt
 2026 Riftbound League of Legends Vendetta Signature Shen Eye of Twilight #193*	matched	709102	Foil		BGS 10	BGS	10	193*	0	alt
 2026 Riftbound League of Legends Vendetta Trophy Hunter Rengar #179	ambiguous	0		variant	BGS 10	BGS	10	179	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Ambessa the Wolf #001	ambiguous	0		several_cards	BGS 10	BGS	10	001	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Galio #003	ambiguous	0		several_cards	BGS 10	BGS	10	003	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Galio #003 PSA 10	ambiguous	0		several_cards	PSA 10	PSA	10	003	2026	alt
-2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	ambiguous	0		several_cards	BGS 10	BGS	10	004	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	ambiguous	0		several_cards	BGS 9.5	BGS	9.5	004	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	ambiguous	0		several_cards	CGC 10	CGC	10	004	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Ambessa the Wolf #001	matched	716010	Foil		BGS 10	BGS	10	001	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Galio #003	matched	716020	Foil		BGS 10	BGS	10	003	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Galio #003 PSA 10	matched	716020	Foil		PSA 10	PSA	10	003	2026	alt
+2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	matched	716024	Foil		BGS 10	BGS	10	004	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	matched	716024	Foil		BGS 9.5	BGS	9.5	004	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Miss Fortune Buccaneer #004	matched	716024	Foil		CGC 10	CGC	10	004	0	alt
 2026 Riftbound League of Legends World Champion Player Bundle Seraphine Not Alone #005 /2025	ambiguous	0		several_cards	BGS 10	BGS	10	005	0	alt
 2026 Riftbound League of Legends World Champion Player Bundle Seraphine Not Alone #005 /2025	ambiguous	0		several_cards	BGS 9.5	BGS	9.5	005	0	alt
 2026 Riftbound League of Legends World Champion Player Bundle Seraphine Not Alone #005 /2025	ambiguous	0		several_cards	PSA 9	PSA	9	005	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002	ambiguous	0		several_cards	BGS 10	BGS	10	002	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002	ambiguous	0		several_cards	BGS 9.5	BGS	9.5	002	0	alt
-2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002 PSA 10	ambiguous	0		several_cards	PSA 10	PSA	10	002	2026	alt
+2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002	matched	716015	Foil		BGS 10	BGS	10	002	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002	matched	716015	Foil		BGS 9.5	BGS	9.5	002	0	alt
+2026 Riftbound League of Legends World Champion Player Bundle Xin Zhao Vigilant #002 PSA 10	matched	716015	Foil		PSA 10	PSA	10	002	2026	alt
 2026 Riftbound LoL League Of Legends Spiritforged Rek'Sai #029 PSA 10 GEM MINT	matched	666493	Foil		PSA 10 gemMint	PSA	10	029	0	fanatics
 2026 Riftbound LoL League Of Legends Tournament Promo Spiritforged Pre-Rift Kit Yone #116 CGC 9	ambiguous	0		unexplained_words	CGC 9	CGC	9	116	0	fanatics
 2026 Riftbound LoL League Of Legends Unleashed Ivern #051 CGC 10 PRISTINE	matched	684511	Foil		CGC 10 pristine	CGC	10	051	0	fanatics

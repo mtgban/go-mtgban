@@ -1046,15 +1046,6 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
-	if digitsOnly(strings.TrimSuffix(riftboundKey(number), riftboundStar)) {
-		// Digits alone name a card only where one card of the set has them
-		// and the name: the T1 bundles hold Ambessa as T1A001 and T1S001.
-		for _, inOneSet := range r.bySet(inSet) {
-			if len(keysOf(inOneSet)) > 1 {
-				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
-			}
-		}
-	}
 	var ofYear []*riftboundCard
 	for _, candidate := range inSet {
 		if candidate.setYear == 0 || years.near(candidate.setYear, riftboundYearsApart) {
@@ -1074,6 +1065,22 @@ func (r *Riftbound) resolve(verdict Verdict, number, stated string, independent 
 		left, _ := r.unexplained(candidate, rest)
 		if len(left) == 0 {
 			kept = append(kept, candidate)
+		}
+	}
+	if digitsOnly(strings.TrimSuffix(key, riftboundStar)) {
+		// Digits alone name a card only where one card of the set has them
+		// and the name: the T1 bundles hold Ambessa as T1A001 and T1S001. A
+		// title naming a tag ("Player Bundle") reads them among its products.
+		reached := inSet
+		if slices.ContainsFunc(tagged, func(candidate *riftboundCard) bool {
+			return slices.ContainsFunc(candidate.tags, func(tag string) bool { return !r.implied(candidate, tag, key) })
+		}) {
+			reached = tagged
+		}
+		for _, inOneSet := range r.bySet(reached) {
+			if len(keysOf(inOneSet)) > 1 {
+				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
+			}
 		}
 	}
 	switch {

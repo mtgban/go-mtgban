@@ -29,9 +29,9 @@ const (
 	// GundamVersion: gundam-7 stores the label a grade word names however the
 	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	GundamVersion = "gundam-7"
-	// RiftboundVersion: riftbound-8 stores the label a grade word names however
-	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	RiftboundVersion = "riftbound-8"
+	// RiftboundVersion: riftbound-9 reads digits alone among the products the
+	// title's tags leave, so "Player Bundle Galio #003" is T1A003.
+	RiftboundVersion = "riftbound-9"
 	// LorcanaVersion: lorcana-9 stores the label a grade word names however
 	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	LorcanaVersion = "lorcana-9"

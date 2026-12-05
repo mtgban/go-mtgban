@@ -211,11 +211,13 @@ func TestRiftboundRefusesOtherLanguages(t *testing.T) {
 }
 
 // A number of digits alone names a card only where the named set holds one
-// card with them and the name: the T1 bundles number Ambessa T1A001 and
-// T1S001, and the houses write "#001".
+// card with them and the name among those the title's tags leave: the T1
+// bundles number Ambessa T1A001 and T1S001, the houses write "#001", and
+// "Player Bundle" names the first.
 func TestRiftboundReadsDigitsAlone(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
-		{"2026 Riftbound League of Legends World Champion Player Bundle Galio #003 PSA 10", "003", Ambiguous, 0, "", ReasonSeveralCards},
+		{"2026 Riftbound League of Legends World Champion Player Bundle Galio #003 PSA 10", "003", Matched, 716020, "Foil", ""},
+		{"2026 Riftbound League of Legends World Champion Galio #003 PSA 10", "003", Ambiguous, 0, "", ReasonSeveralCards},
 		// Digits a set holds only under letters name its card only with the
 		// tags the letters stood for.
 		{"2026 Riftbound League of Legends Radiance Ahri #1 PSA 10", "", Ambiguous, 0, "", ReasonVariant},
