@@ -67,7 +67,8 @@ func TestVersionPrintingsAreReal(t *testing.T) {
 // Plains V.1, linked to V.2's printing; Foreign White Bordered's Forest V.2 and
 // Fourth Edition: Black Bordered's Mountain V.1, which mtgjson does not link.
 // A version the links get right still lands, and so does one VariantsTable
-// places: Revised's Forest V.2.
+// places: Revised's Forest V.2. March of the Machine's Incubator // Phyrexian
+// tokens, which mtgjson links one version off, land at Cardmarket's T16-T18.
 func TestResolveMappedReadsVersionPrintings(t *testing.T) {
 	b := realDatastore(t)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
@@ -87,6 +88,9 @@ func TestResolveMappedReadsVersionPrintings(t *testing.T) {
 		{16155, "Forest (V.2)", "Foreign White Bordered", "305"},
 		{251318, "Mountain (V.1)", "Fourth Edition: Black Bordered", "375"},
 		{5813, "Forest (V.2)", "Revised", "305"},
+		{706602, "Incubator Token // Phyrexian Token (A 0/0) (V.1)", "March of the Machine: Extras", "16"},
+		{706603, "Incubator Token // Phyrexian Token (A 0/0) (V.2)", "March of the Machine: Extras", "17"},
+		{706604, "Incubator Token // Phyrexian Token (A 0/0) (V.3)", "March of the Machine: Extras", "18"},
 	} {
 		got := r.resolveMapped(tt.id, cm.CatalogProduct{Name: tt.name}, cm.Expansion{Name: tt.expansion})
 		co, err := b.GetUUID(got.cardID)
