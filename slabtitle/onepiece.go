@@ -642,15 +642,6 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
-	if digitsOnly(numberWords(number)) {
-		// Digits alone name a card only where one card of the set has them
-		// and the name: PRB-02 holds Luffy as ST16-005 and as PRB02-005.
-		for _, inOneSet := range bySet(slices.Collect(maps.Keys(inSet))) {
-			if len(numbersOf(inOneSet)) > 1 {
-				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
-			}
-		}
-	}
 	ofYear := map[*onePieceCard]string{}
 	for candidate, phrase := range inSet {
 		if o.ofYear(candidate, years) {
@@ -673,6 +664,20 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		}
 		if len(kept) > 0 {
 			break
+		}
+	}
+	if digitsOnly(numberWords(number)) {
+		// Digits alone name a card only where one card of the set has them
+		// and the name: PRB-02 holds Luffy as ST16-005 and as PRB02-005. A
+		// title naming a label reads them among the products carrying it.
+		reached := slices.Collect(maps.Keys(inSet))
+		if slices.ContainsFunc(kept, func(candidate *onePieceCard) bool { return len(o.labelOf(candidate)) > 0 }) {
+			reached = kept
+		}
+		for _, inOneSet := range bySet(reached) {
+			if len(numbersOf(inOneSet)) > 1 {
+				return ambiguous(verdict, ReasonSeveralCards, productsOf(inOneSet))
+			}
 		}
 	}
 	switch {

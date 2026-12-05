@@ -17,9 +17,9 @@ const (
 	// PokemonVersion: pokemon-12 stores the label a grade word names however
 	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	PokemonVersion = "pokemon-12"
-	// OnePieceVersion: onepiece-11 stores the label a grade word names however
-	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	OnePieceVersion = "onepiece-11"
+	// OnePieceVersion: onepiece-12 reads digits alone among the products the
+	// title's labels leave, so "Manga #119 Luffy" of OP09 is OP09-119.
+	OnePieceVersion = "onepiece-12"
 	// YuGiOhVersion: yugioh-9 stores the label a grade word names however the
 	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	YuGiOhVersion = "yugioh-9"

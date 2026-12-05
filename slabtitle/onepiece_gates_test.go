@@ -63,7 +63,9 @@ func TestOnePieceALanguageWordMatchesOnlyItsLanguage(t *testing.T) {
 
 // A number written by its digits alone names a card only where one card of
 // the set the title names has those digits and that name, whatever letters
-// its number opens with.
+// its number opens with; a title naming a label, among the products carrying
+// it: OP09 holds Luffy as OP09-119 and as OP05-119, and only OP09-119 is a
+// Manga.
 func TestOnePieceDigitsAloneMustNameOneCardOfTheSet(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2025 One Piece PRB02 #005 Monkey D. Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonSeveralCards},
@@ -72,6 +74,10 @@ func TestOnePieceDigitsAloneMustNameOneCardOfTheSet(t *testing.T) {
 		{"2023 One Piece Promo #013 Eustass \"Captain\" Kid - PSA GEM MT 10", Ambiguous, 0, "", ReasonSeveralCards},
 		{"2026 One Piece Promo #119 Monkey D. Luffy - PSA GEM MT 10", Ambiguous, 0, "", ReasonSeveralCards},
 		{"2023 One Piece OP03 Alternate Art #040 Nami - PSA GEM MT 10", Matched, 498254, "Foil", ""},
+		{"2024 One Piece Emperors in the New World Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10",
+			Matched, 597068, "Foil", ""},
+		{"2024 One Piece Emperors in the New World #119 Monkey D. Luffy - PSA GEM MT 10", Ambiguous, 0, "",
+			ReasonSeveralCards},
 	})
 }
 

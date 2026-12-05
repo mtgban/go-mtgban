@@ -473,7 +473,7 @@ var onePieceRunCases = []runCase{
 	{"fanatics", onePieceLuffy + " #OP09-119 CGC 10", "", 0, "OP05-119", 0,
 		"ambiguous|number_mismatch|0|||CGC|10|||0|[596915 597069]"},
 	{"fanatics", onePieceLuffy + " #119 CGC 10", "", 0, "119", 0,
-		"ambiguous|several_cards|0|||CGC|10||number_name_set|1|[596915 597067 597068 597069]"},
+		"matched||597069|Foil|op09-119_597069_foil|CGC|10||number_name_set|1|[]"},
 	{"fanatics", "2022 One Piece Promotion Pack I Smell Adventure Ahead #P-002", "PSA", 10, "P-002", 0,
 		"matched||450302|Normal|p-002_450302|PSA|10||number_name_set|1|[]"},
 	{"fanatics", "2022-23 One Piece Winner Pack Vol. 4 #ST06006 Tashigi - BGS PRISTINE 10 Black Label", "", 0, "", 0,
