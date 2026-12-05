@@ -63,7 +63,10 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 			refused = fmt.Errorf("id %s names %s %s, not %s %s", id, co.SetCode, co.Number, code, number)
 			continue
 		}
-		if language == "" {
+		// The id can name the copy itself, whose language the datastore
+		// spells in full: "Portuguese (Brazil)", "Chinese Simplified".
+		co, _ := g.backend.GetUUID(cardID)
+		if language == "" || strings.Contains(co.Language, language) {
 			return cardID, nil
 		}
 		// A language copy the datastore does not carry is not one to report;
@@ -189,8 +192,8 @@ func canonicalNumber(number string) string {
 }
 
 // magicLanguage is the language a product is printed in, empty for English:
-// a retail row's own code, a title naming it in its wording or a bracket,
-// "Japan Showcase - Japanese Language" or "(Japanese)", or the sku's
+// a retail row's own code, a title naming it in a bracket or any word past
+// the card's name, "(Japanese)" or "M20 Reprint Spanish", or the sku's
 // suffix, MTGN-SEA_000-PLST-VIS-152_ITALIAN.
 func magicLanguage(product storepass.Product) string {
 	lang := product.ProductData.Lang
@@ -211,11 +214,17 @@ func magicLanguage(product storepass.Product) string {
 	segments := strings.Split(wording, " - ")
 	for _, segment := range segments[1:] {
 		segment = strings.TrimSpace(segment)
-		switch {
-		case storepass.ContainsWords(segment, "Japanese"):
-			return "Japanese"
-		case segment == "Phyrexian":
+		// Phyrexian also names Secret Lair drops and showcase frames,
+		// "Phyrexian Faves", so only a segment of its own reads as one.
+		if segment == "Phyrexian" {
 			return "Phyrexian"
+		}
+		words := strings.FieldsFunc(segment, func(r rune) bool { return !unicode.IsLetter(r) })
+		for _, word := range words {
+			tag := languageName(word)
+			if tag != "" && tag != "Phyrexian" {
+				return tag
+			}
 		}
 	}
 	for _, variant := range product.RetailVariants {
