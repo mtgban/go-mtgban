@@ -59,9 +59,9 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 			}
 			continue
 		}
-		if !g.idLands(cardID, product.DisplayName, name, code, number) {
-			co, _ := g.backend.GetUUID(cardID)
-			refused = fmt.Errorf("id %s names %s %s, not %s %s", id, co.SetCode, co.Number, code, number)
+		err = g.idLands(cardID, product.DisplayName, name, code, number)
+		if err != nil {
+			refused = fmt.Errorf("id %s %w", id, err)
 			continue
 		}
 		// The id can name the copy itself, whose language the datastore
@@ -109,35 +109,39 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 	return cardID, nil
 }
 
-// idLands reports whether the printing an id names is the one a product's
-// title and sku describe: it is the card the title names, under its own name
-// or a flavor name, in the set the title ends on, and the sku's number names
-// no other printing of it there. The store numbers some printings its own
-// way, so a plain number alone that differs is no evidence.
-func (g *Games401) idLands(cardID, display, name, code, number string) bool {
+// idLands reports, as an error naming the check that failed, where the
+// printing an id names is not the one a product's title and sku describe: it
+// is the card the title names, under its own name or a flavor name, in the
+// set the title ends on, and the sku's number names no other printing of it
+// there. The store numbers some printings its own way, so a plain number
+// alone that differs is no evidence.
+func (g *Games401) idLands(cardID, display, name, code, number string) error {
 	co, err := g.backend.GetUUID(cardID)
 	if err != nil {
-		return false
+		return err
 	}
 	named := storepass.NamesCard(g.backend, cardID, display, name) ||
 		(co.FlavorName != "" && storepass.ContainsWords(display, co.FlavorName))
-	if !named || !g.setAgrees(co.SetCode, code) {
-		return false
+	if !named {
+		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
+	}
+	if !g.setAgrees(co.SetCode, code) {
+		return fmt.Errorf("names %s %s, not the title's set %s", co.SetCode, co.Number, code)
 	}
 	// The sku drops the letter the catalog gives a promo, 164 for 164s. A
 	// List number names its origin, EVG-33, and has to agree outright.
 	if number == "" || numbersAgree(co.Number, number) || numbersAgree(strings.TrimRight(co.Number, promoLetters), number) {
-		return true
+		return nil
 	}
 	if strings.Contains(number, "-") {
-		return false
+		return fmt.Errorf("names %s %s, not the sku's number %s", co.SetCode, co.Number, number)
 	}
 	for _, card := range g.backend.MatchInSet(co.Name, co.SetCode) {
 		if numbersAgree(card.Number, number) {
-			return false
+			return fmt.Errorf("names %s %s, where the sku's number %s is %s", co.SetCode, co.Number, number, card.Number)
 		}
 	}
-	return true
+	return nil
 }
 
 // setAgrees reports whether a printing's set is the one a title ends on, or

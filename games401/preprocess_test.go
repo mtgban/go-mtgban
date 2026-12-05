@@ -4,6 +4,7 @@ import (
 	"errors"
 	"os"
 	"slices"
+	"strings"
 	"sync"
 	"testing"
 
@@ -254,14 +255,14 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	}
 	// The tag names The List's A25-33 reprint; the sku its DMR-24 one.
 	_, err = g.resolve(row("Savannah Lions - DMR Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24", "TCG_203299"))
-	if err == nil {
-		t.Error("a tag naming another List reprint than the sku was kept")
+	if err == nil || !strings.Contains(err.Error(), "not the sku's number DMR-24") {
+		t.Errorf("a tag naming another List reprint than the sku: %v", err)
 	}
 
 	// A prerelease listing tagged with the plain card's id.
 	_, err = g.resolve(row("Aclazotz, Deepest Betrayal // Temple of the Dead - Prerelease Promo (Foil) (PLCI)", "foil", "MTGF-F099-PRELCI-088", "TCG_524352"))
-	if err == nil {
-		t.Error("a prerelease listing landed on the plain card its tag names")
+	if err == nil || !strings.Contains(err.Error(), "not the title's set PLCI") {
+		t.Errorf("a prerelease listing tagged with the plain card's id: %v", err)
 	}
 
 	cardID, err := g.resolve(row("Abundant Harvest - Japanese (STA)", "nonfoil", "MTGN-SEB_001-STA-111", "TCG_235174"))
