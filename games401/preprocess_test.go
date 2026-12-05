@@ -133,6 +133,16 @@ func TestMagicLanguage(t *testing.T) {
 		{"Lotus Field - Japan Showcase - Japanese Language (Fracture Foil) (EOE)", "MTGF-F000-EOE-300", "Japanese"},
 		{"Skullclamp - Special Guest: Yoji Shinkawa Secret Lair (Japanese) (SLD)", "MTGN-000-SLD-1112_JP", "Japanese"},
 		{"Phyrexian Walker - VIS Reprint Italian (PLST)", "MTGN-SEA_000-PLST-VIS-152_ITALIAN", "Italian"},
+		// Any word past the name, where the sku carries no suffix.
+		{"Vorstclaw - M20 Reprint Spanish (PLST)", "MTGN-SEA_000-PLST-M20-201", "Spanish"},
+		{"Gala Greeters (451) - Borderless Box Topper - Simplified Chinese (Foil) (SNC)", "MTGF-F093-SNC-451", "Chinese"},
+		{"Arcane Signet - Dwarvish Language (HOC)", "MTGN-CM_043-HOC-095", "Dwarvish"},
+		{"Ajani, Sleeper Agent - Phyrexian (DMU)", "MTGN-000-DMU-268", "Phyrexian"},
+		// Phyrexian names a drop or a frame, and the card's own name is
+		// not read.
+		{"Batterskull - Phyrexian Faves (SLD)", "MTGN-000-SLD-1206", ""},
+		{"Forest - Phyrexianized Full Art (271) (ONE)", "MTGN-000-ONE-271", ""},
+		{"Phyrexian Arena - CN2 Reprint (PLST)", "MTGN-SEA_000-PLST-CN2-109", ""},
 		// The batch's underscore and a resale stamp name no language.
 		{"Black Lotus (LEA)", "MTGN-CS_001-LEA-232", ""},
 		{"Calamity Bearer - Resale Promo (Foil) (KLD)", "MTGF-F086-PKHM-125_RESALE", ""},
@@ -269,6 +279,52 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	_, err = g.resolve(row("2000 Jon Finkel Decklist Card (WC00)", "nonfoil", "MTGN-000-WC00-jf0b", "TCG_163895"))
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a decklist card was not unsupported: %v", err)
+	}
+}
+
+// The buylist carries no language code of its own, so a copy has to land
+// where the retail row's code puts it from its title and sku alone.
+func TestResolveMagicLanguageBothModes(t *testing.T) {
+	b := realDatastore(t)
+	g, err := NewScraper(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tt := range []struct {
+		display, finish, sku, tag, lang string
+		set, number, language           string
+	}{
+		{
+			"Vorstclaw - M20 Reprint Spanish (PLST)", "nonfoil", "MTGN-SEA_000-PLST-M20-201", "TCG_583319", "es",
+			"PLST", "M20-201", "Spanish",
+		},
+		{
+			"Chord of Calling - 30th Anniversary Promo - Portuguese (Foil) (P30A)", "foil", "MTGF-F000-P30A-013", "TCG_453555", "pt",
+			"P30A", "13", "Portuguese (Brazil)",
+		},
+		{
+			"Grizzled Leotau - ARB Reprint (Only in Portuguese) (PLST)", "nonfoil", "MTGN-SEA_000-PLST-ARB-69", "TCG_582940", "pt",
+			"PLST", "ARB-69", "Portuguese (Brazil)",
+		},
+	} {
+		buylist := row(tt.display, tt.finish, tt.sku, tt.tag)
+		retail := row(tt.display, tt.finish, tt.sku, tt.tag)
+		retail.ProductData.Lang = tt.lang
+		for mode, product := range map[string]storepass.Product{"buylist": buylist, "retail": retail} {
+			cardID, err := g.resolve(product)
+			if err != nil {
+				t.Errorf("%s %s: %v", mode, tt.display, err)
+				continue
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if co.SetCode != tt.set || co.Number != tt.number || co.Language != tt.language {
+				t.Errorf("%s %s: landed %s %s in %s, want %s %s in %s", mode, tt.display,
+					co.SetCode, co.Number, co.Language, tt.set, tt.number, tt.language)
+			}
+		}
 	}
 }
 
