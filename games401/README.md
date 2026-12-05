@@ -30,6 +30,9 @@ its `H1R`) says nothing, but a promo code over the landed set does: a promo
 pack or prerelease listing tagged with the plain card's id writes `(PECL)`
 or `(PLCI)` and lands `ECL` or `LCI`, and is refused. The reverse, a promo
 the title files under its set (`Intro Pack (SOI)` landing `PSOI`), is kept.
+So is one whose SKU names the landed set where the title names another:
+"Calamity Bearer - Resale Promo (Foil) (KLD)" is `MTGF-F086-PKHM-125`,
+and its id lands `PKHM`.
 
 The number comes from the near mint SKU (`MTGF-FNR_009-MH3-177`). The store
 numbers some printings its own way (Mystery Booster 2's test cards,

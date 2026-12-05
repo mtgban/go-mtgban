@@ -43,7 +43,7 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 		return "", matcher.ErrUnsupported
 	}
 	finish := magicFinish(product)
-	code, number := magicPrinting(product)
+	code, sku, number := magicPrinting(product)
 	name := magicName(product.DisplayName)
 	language := magicLanguage(product)
 
@@ -59,7 +59,7 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 			}
 			continue
 		}
-		err = g.idLands(cardID, product.DisplayName, name, code, number)
+		err = g.idLands(cardID, product.DisplayName, name, code, sku, number)
 		if err != nil {
 			refused = fmt.Errorf("id %s %w", id, err)
 			continue
@@ -112,10 +112,10 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 // idLands reports, as an error naming the check that failed, where the
 // printing an id names is not the one a product's title and sku describe: it
 // is the card the title names, under its own name, a flavor or printed name,
-// or as a token, in the set the title ends on, and the sku's number names no
-// other printing of it there. The store numbers some printings its own way,
-// so a plain number alone that differs is no evidence.
-func (g *Games401) idLands(cardID, display, name, code, number string) error {
+// or as a token, in the set the title ends on or the sku names, and the sku's
+// number names no other printing of it there. The store numbers some
+// printings its own way, so a plain number alone that differs is no evidence.
+func (g *Games401) idLands(cardID, display, name, code, sku, number string) error {
 	co, err := g.backend.GetUUID(cardID)
 	if err != nil {
 		return err
@@ -128,7 +128,7 @@ func (g *Games401) idLands(cardID, display, name, code, number string) error {
 	if !named {
 		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
 	}
-	if !g.setAgrees(co.SetCode, code) {
+	if !g.setAgrees(co.SetCode, code, sku) {
 		return fmt.Errorf("names %s %s, not the title's set %s", co.SetCode, co.Number, code)
 	}
 	// The sku drops the letter the catalog gives a promo, 164 for 164s. A
@@ -168,7 +168,8 @@ func namesToken(cardName, title string) bool {
 // that set's promos. A code the datastore does not know, such as RMH1 for its H1R, says nothing,
 // unless it is the landed set's promo code: a promo pack or prerelease
 // listing tagged with the plain card's id names PECL or PLCI over ECL or LCI.
-func (g *Games401) setAgrees(landed, code string) bool {
+// A sku naming the landed set agrees where the title names another.
+func (g *Games401) setAgrees(landed, code, sku string) bool {
 	if code == "" || strings.EqualFold(landed, code) {
 		return true
 	}
@@ -178,6 +179,10 @@ func (g *Games401) setAgrees(landed, code string) bool {
 	// The reverse is a promo the title files under its set, "Intro Pack
 	// (SOI)", which the id places in PSOI.
 	if strings.EqualFold(landed, "P"+code) {
+		return true
+	}
+	// "Calamity Bearer - Resale Promo (Foil) (KLD)" is MTGF-F086-PKHM-125.
+	if strings.EqualFold(landed, sku) {
 		return true
 	}
 	_, err := g.backend.GetSet(code)
@@ -722,14 +727,13 @@ func magicFinish(product storepass.Product) string {
 // setTag is the set code a title ends on, "(MH3)" or "(PLST)".
 var setTag = regexp.MustCompile(`\(([0-9A-Z]{2,6})\)$`)
 
-// magicPrinting reads the set code a product's title ends on and the
-// collector number its near mint sku carries: "(MH3)" and
+// magicPrinting reads the set code a product's title ends on, the one its
+// near mint sku carries and the sku's collector number: "(MH3)" and
 // MTGF-FNR_009-MH3-177 are MH3 177, and The List writes the origin set into
-// the number, MTGN-SEA_000-PLST-SNC-51. The sku's own set code is read only
-// where the title ends on none, since it is the store's spelling: prerelease
-// promos are PREFIN where the title says PFIN.
-func magicPrinting(product storepass.Product) (string, string) {
-	var code string
+// the number, MTGN-SEA_000-PLST-SNC-51. The sku's set code stands in for the
+// title's only where the title ends on none, since it is the store's
+// spelling: prerelease promos are PREFIN where the title says PFIN.
+func magicPrinting(product storepass.Product) (code, sku, number string) {
 	match := setTag.FindStringSubmatch(strings.TrimSpace(product.DisplayName))
 	if match != nil {
 		code = match[1]
@@ -739,7 +743,7 @@ func magicPrinting(product storepass.Product) (string, string) {
 		if len(fields) < 4 || !strings.HasPrefix(fields[0], "MTG") {
 			continue
 		}
-		number := strings.Join(fields[3:], "-")
+		number = strings.Join(fields[3:], "-")
 		number, _, _ = strings.Cut(number, "_")
 		for _, suffix := range conditionSuffixes {
 			trimmed, found := strings.CutSuffix(number, suffix)
@@ -748,12 +752,13 @@ func magicPrinting(product storepass.Product) (string, string) {
 				break
 			}
 		}
+		sku = fields[2]
 		if code == "" {
-			code = fields[2]
+			code = sku
 		}
-		return code, number
+		return code, sku, number
 	}
-	return code, ""
+	return code, "", ""
 }
 
 // magicName is the card name a title writes, up to its first dash or

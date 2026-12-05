@@ -55,19 +55,19 @@ func row(display, finish, sku string, tags ...string) storepass.Product {
 
 func TestMagicPrinting(t *testing.T) {
 	for _, tt := range []struct {
-		display, sku string
-		code, number string
+		display, variantSKU string
+		code, sku, number   string
 	}{
-		{"Abstruse Appropriation (Foil) (MH3)", "MTGF-FNR_009-MH3-177", "MH3", "177"},
-		{"Black Lotus (LEA)", "MTGN-CS_001-LEA-232SP", "LEA", "232"},
-		{"Abolish - PCY Reprint (PLST)", "MTGN-SEA_000-PLST-PCY-1", "PLST", "PCY-1"},
+		{"Abstruse Appropriation (Foil) (MH3)", "MTGF-FNR_009-MH3-177", "MH3", "MH3", "177"},
+		{"Black Lotus (LEA)", "MTGN-CS_001-LEA-232SP", "LEA", "LEA", "232"},
+		{"Abolish - PCY Reprint (PLST)", "MTGN-SEA_000-PLST-PCY-1", "PLST", "PLST", "PCY-1"},
 		// The sku spells a prerelease set its own way; the title does not.
-		{"Aang's Iceberg - Prerelease Promo (Foil) (PTLA)", "MTGF-F109-PRETLA-005", "PTLA", "005"},
-		{"Untagged Title", "MTGN-000-SLD-2618", "SLD", "2618"},
+		{"Aang's Iceberg - Prerelease Promo (Foil) (PTLA)", "MTGF-F109-PRETLA-005", "PTLA", "PRETLA", "005"},
+		{"Untagged Title", "MTGN-000-SLD-2618", "SLD", "SLD", "2618"},
 	} {
-		code, number := magicPrinting(row(tt.display, "", tt.sku))
-		if code != tt.code || number != tt.number {
-			t.Errorf("%q %q: got %s %s, want %s %s", tt.display, tt.sku, code, number, tt.code, tt.number)
+		code, sku, number := magicPrinting(row(tt.display, "", tt.variantSKU))
+		if code != tt.code || sku != tt.sku || number != tt.number {
+			t.Errorf("%q %q: got %s %s %s, want %s %s %s", tt.display, tt.variantSKU, code, sku, number, tt.code, tt.sku, tt.number)
 		}
 	}
 }
@@ -255,6 +255,12 @@ func TestResolveMagic(t *testing.T) {
 			"a Step-and-Compleat foil the sku numbers without its mark",
 			row("Shadowborn Apostle - (Step-and-compleat Foil) (SLD)", "foil", "MTGF-F000-SLD-0681_COMPLEAT", "TCG_493751"),
 			"SLD", "681Φ", matcher.FinishFoil,
+		},
+		{
+			// The title writes KLD; the sku and the id agree on PKHM.
+			"a promo whose sku names the set the title does not",
+			row("Calamity Bearer - Resale Promo (Foil) (KLD)", "foil", "MTGF-F086-PKHM-125_RESALE", "TCG_492562"),
+			"PKHM", "125★", matcher.FinishFoil,
 		},
 	} {
 		cardID, err := g.resolve(tt.product)
