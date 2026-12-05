@@ -400,6 +400,11 @@ func (g *Games401) matchTitleFinish(id string, product storepass.Product) (strin
 	if err != nil && !errors.Is(err, matcher.ErrCardWrongFinish) && !errors.Is(err, matcher.ErrCardUnnamedFinish) {
 		return "", err
 	}
+	// A treatment the game names no finish for, a starter deck's rainbow
+	// foil, is one the datastore does not sell.
+	if held && errors.Is(err, matcher.ErrCardUnnamedFinish) {
+		err = fmt.Errorf("%w: %w", matcher.ErrUnsupported, err)
+	}
 	cardID, idErr := g.backend.MatchID(id)
 	if idErr != nil {
 		return "", idErr
