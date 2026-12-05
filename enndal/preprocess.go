@@ -264,7 +264,7 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		if err != nil {
 			return nil, err
 		}
-		return &matcher.InputCard{ID: id, Foil: f.Foil, Language: language}, nil
+		return &matcher.InputCard{ID: id, Foil: f.Foil, Finish: finishName(f), Language: language}, nil
 	}
 	if len(cards) > 1 {
 		alias := matcher.NewAliasingError()
