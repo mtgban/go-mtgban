@@ -423,9 +423,9 @@ var basicEnergyRe = regexp.MustCompile(`(?i)^(?:Grass|Fire|Water|Lightning|Psych
 // actually filed that copyright year's unnumbered printing under, for a
 // shelf that packs the energy but sells no product of its own for it:
 // Hidden Fates and Champion's Path each hand out one, filed under "SM - Team
-// Up" and "SWSH01" instead. It runs only where the named edition holds no
-// card of the name at all, so a shelf that really sells the energy - the
-// League & Championship Cards run - is never touched.
+// Up" and "Sword & Shield Base Set" instead. It runs only where the named
+// edition holds no card of the name at all, so a shelf that really sells the
+// energy - the League & Championship Cards run - is never touched.
 func adjustEnergyYear(b *matcher.Backend, inCard *matcher.InputCard) {
 	if !basicEnergyRe.MatchString(inCard.Name) || len(extractNumbers(inCard.Variation)) > 0 {
 		return

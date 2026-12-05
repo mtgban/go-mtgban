@@ -30,7 +30,7 @@ func TestShelfFinishGuard(t *testing.T) {
 			"Ditto (Non-Holo) - 132/165", "SV 151", "132/165", ""},
 		{"a non-holo Moltres refuses rather than pricing MEW's holofoil",
 			"Moltres (Non-Holo) - 146/165", "SV 151", "146/165", ""},
-		{"a non-holo Professor's Research refuses rather than pricing SWSH01's holofoil",
+		{"a non-holo Professor's Research refuses rather than pricing SSH's holofoil",
 			"Professor's Research (Non-Holo) - 178/202", "Sword and Shield",
 			"Professor Magnolia", ""},
 		{"a holo Eevee refuses rather than pricing SM01's reverse holofoil",

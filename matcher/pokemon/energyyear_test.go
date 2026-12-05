@@ -11,7 +11,7 @@ import (
 // energy sold under a shelf that packs it but carries no product of its
 // own: Hidden Fates and Champion's Path each hand out one, dated only by
 // copyright year, and the catalog filed both under "SM - Team Up" and
-// "SWSH01" instead.
+// "Sword & Shield Base Set" instead.
 func TestAdjustEnergyYearRedirect(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
 
