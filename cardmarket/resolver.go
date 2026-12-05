@@ -1025,6 +1025,13 @@ func (r *resolver) resolveMapped(id int, mapped cm.CatalogProduct, expansion cm.
 	if r.gameID == cm.GameMagic && r.oneFace(res.product, res.cardID) && distinctFaces(res.product) {
 		return resolved{product: res.product}
 	}
+	// A pairing rippled on either face is sold as one product per rippled
+	// face, named first, beside the plain pairing's "(V.1)"
+	if r.gameID == cm.GameMagic && res.cardID != "" && res.cardIDFoil == "" &&
+		twoSidedToken(res.product) && !strings.Contains(res.product.Name, "(V.1)") {
+		first, _ := magic.SplitTokenPairName(res.product.Name)
+		res.cardIDFoil = magic.TreatedTokenPairing(r.backend, res.cardID, magic.PromoTypeRippleFoil, first)
+	}
 	if res.cardID != "" && r.gameID == cm.GameMagic && r.soldFoilApart(mapped, expansion) {
 		res.cardIDFoil = res.cardID
 	}
