@@ -441,3 +441,55 @@ func TestTokenSheetOnFaceReadsCardTraderSpacing(t *testing.T) {
 		t.Errorf("blueprint %d on its one printing is refused, want it kept", walker.ID)
 	}
 }
+
+// TestProcessProductsLandsRippleOnItsFirstFace pins the Collectors token
+// blueprints, "Ripple Foil Front": a listing is the pairing rippled on the
+// face named first, a pairing rippled on either face included, and is
+// refused where the datastore has no such printing.
+func TestProcessProductsLandsRippleOnItsFirstFace(t *testing.T) {
+	b := realDatastore(t)
+
+	for _, tt := range []struct {
+		id     int
+		name   string
+		number string
+		want   string
+	}{
+		{291190, "Ape // Plant", "T 14/26", "b9e07d10-e219-5b6a-9227-6883b436a806"},
+		{291204, "Eldrazi // Spirit", "T 01/05", "18420df5-ffb7-556d-b515-9d1859275d28"},
+		{291238, "Spirit // Eldrazi", "T 05/01", "d3b721e5-61af-58c6-8e5b-5e5377e87d25"},
+		// TCGplayer 555150 carries no rippled face in the datastore
+		{290367, "Phyrexian Myr // Servo", "T 07/33", ""},
+	} {
+		bp := tokenBlueprint(tt.id, tt.name, "Commander: Modern Horizons 3 Collectors", tt.number, "")
+		bp.GameID = GameMagic
+		bp.Version = "Ripple Foil Front"
+
+		ct := &Market{
+			backend:     b,
+			gameID:      GameMagic,
+			blueprints:  map[int]*Blueprint{bp.ID: &bp},
+			logCallback: func(string, ...any) {},
+		}
+		var p Product
+		p.ID = 1
+		p.BlueprintID = bp.ID
+		p.Quantity = 1
+		p.Price.Cents = 100
+		p.Price.Currency = "USD"
+		p.Properties.Condition = "Near Mint"
+		p.Properties.MTGLanguage = "en"
+		p.Properties.MTGFoil = true
+
+		ch := make(chan resultChan, 1)
+		ct.processProducts(ch, bp.ID, []Product{p})
+		close(ch)
+		got := ""
+		for result := range ch {
+			got = result.cardID
+		}
+		if got != tt.want {
+			t.Errorf("blueprint %d landed on %q, want %q", bp.ID, got, tt.want)
+		}
+	}
+}
