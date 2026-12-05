@@ -64,7 +64,7 @@ func TestOnePieceAnExcusedTagNamesTheOnlyCopyThatFits(t *testing.T) {
 		t.Errorf("with a second Top Player Pack: got %s %s %d %v, want ambiguous variant [999999901 999999902]", got.Status, got.Reason, got.ProductID, got.Candidates)
 	}
 	// So does a card set beside it, whatever its season (SpecialCopies).
-	o = onePiece(t)
+	o = ownMatcher(t, matcher.GameOnePiece, NewOnePiece)
 	add(o, "999999901", "cs", "topplayerpack", "2526")
 	add(o, "999999903", "cs", "finalistcardset", "25261")
 	got = o.Match(row(title))
