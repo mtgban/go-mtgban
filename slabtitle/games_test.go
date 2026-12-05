@@ -12,7 +12,7 @@ import (
 // must not make another's verdicts stale.
 var matcherVersions = map[matcher.Game]string{
 	matcher.GamePokemon:   "pokemon-12",
-	matcher.GameOnePiece:  "onepiece-11",
+	matcher.GameOnePiece:  "onepiece-12",
 	matcher.GameYuGiOh:    "yugioh-9",
 	matcher.GameMagic:     "magic-8",
 	matcher.GameGundam:    "gundam-7",

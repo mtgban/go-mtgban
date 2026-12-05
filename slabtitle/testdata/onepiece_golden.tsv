@@ -1,4 +1,4 @@
-# matcher version: onepiece-11
+# matcher version: onepiece-12
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -2757,7 +2757,7 @@ Lot (6) 2026 One Piece Tournament Promo V2 Winner Chopper Nami Ace Shanks Sabo L
 2023 One Piece Promo Treasure Cup 2023 Top 8 #025 Roronoa Zora - PSA GEM MT 10	unmatched	0		no_card	PSA 10 gemMint		0		0
 2023 One Piece Promos Convention Anime Expo #P-037 Monkey .D. Luffy - BGS GEM MINT 9.5	ambiguous	0		unexplained_words	BGS 9.5 gemMint		0		0
 2023 One Piece Promos Treasure Cup #004 Usopp, Top 16 - PSA GEM MT 10	ambiguous	0		unexplained_words	PSA 10 gemMint		0		0
-2023 One Piece Promos Treasure Cup Top 64 #006 Tony Tony Chopper - PSA GEM MT 10	ambiguous	0		several_cards	PSA 10 gemMint		0		0
+2023 One Piece Promos Treasure Cup Top 64 #006 Tony Tony Chopper - PSA GEM MT 10	ambiguous	0		unexplained_words	PSA 10 gemMint		0		0
 2023 One Piece Tournament Pack Volume 6 #044 Kaya - PSA GEM MT 10	ambiguous	0		variant	PSA 10 gemMint		0		0
 2023 One Piece Tournament Promos Pre-Release Winner #P-036 Monkey D. Luff - CGC PRISTINE 10	unmatched	0		no_card	CGC 10 pristine		0		0
 2023 One Piece Ultra Deck The Three Captains Don!! Card E. Schroeder/E. Vale Dual-Signed Card - PSA GEM MT 10, PSA/DNA Authentic	rejected	0		variant			0		0
@@ -2783,11 +2783,11 @@ Lot (6) 2026 One Piece Tournament Promo V2 Winner Chopper Nami Ace Shanks Sabo L
 2024 One Piece Emperors In The New World Alternate Art Rare #OP09051 Buggy - BGS PRISTINE/Black Label 10 - Pop 1	matched	596985	Foil		BGS 10 blackLabel		0		0
 2024 One Piece Emperors In The New World Gold Manga Art #OP09118 Gol.D.Roger - BGS PRISTINE 10	rejected	0		variant	BGS 10 pristine		0		0
 2024 One Piece Emperors In The New World Gold Manga Art Secret Rare #OP09118 Gol.D.Roger - BGS PRISTINE/Black Label 10	rejected	0		variant	BGS 10 blackLabel		0		0
-2024 One Piece Emperors In The New World Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10	ambiguous	0		several_cards	PSA 10 gemMint		0		0
+2024 One Piece Emperors In The New World Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10	matched	597068	Foil		PSA 10 gemMint		0		0
 2024 One Piece Emperors In The New World Manga Art Sec #OP09-119 Monkey D. Luffy - BGS GEM MINT 9.5	matched	597068	Foil		BGS 9.5 gemMint		0		0
 2024 One Piece Emperors in the New World #OP08-106 Nami - BGS PRISTINE 10	ambiguous	0		variant	BGS 10 pristine		0		0
 2024 One Piece Emperors in the New World Manga Alternate Art #051 Buggy - PSA GEM MT 10	matched	596984	Foil		PSA 10 gemMint		0		0
-2024 One Piece Emperors in the New World Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10	ambiguous	0		several_cards	PSA 10 gemMint		0		0
+2024 One Piece Emperors in the New World Manga Alternate Art #119 Monkey D. Luffy - PSA GEM MT 10	matched	597068	Foil		PSA 10 gemMint		0		0
 2024 One Piece Emperors in the New World Super Rare #OP09-065 Sanji Signed by Taz Skylar - CGC GEM MINT 10, JSA	rejected	0		variant			0		0
 2024 One Piece Emperors in the New World Super Rare Alternate Art Parallel #OP09-065 Sanji Signed by Taz Skylar - CGC MINT 9, JSA	rejected	0		variant			0		0
 2024 One Piece English Version 1st Anniversary Opened Set	rejected	0		non_set_product			0		0
