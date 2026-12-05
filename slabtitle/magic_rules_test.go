@@ -152,6 +152,28 @@ func TestMagicReadsNoSetOutOfACardName(t *testing.T) {
 	})
 }
 
+// A reject, oddity or language word inside a card's or a set's name is the
+// name's; the same word beside it still refuses the title.
+func TestMagicReadsNoRefusalOutOfANameItHolds(t *testing.T) {
+	checkMagic(t, magic(t), []magicCase{
+		{titled("1996 Magic The Gathering Mirage Phyrexian Dreadnought PSA 9"), Matched, 5170, "Normal", ""},
+		{titled("1996 Magic The Gathering Mirage Sealed Fate PSA 9"), Matched, 5218, "Normal", ""},
+		{titled("2018 Magic The Gathering Signature Spellbook Jace Foil Mystical Tutor #6 PSA 10"), Matched, 162752, "Foil", ""},
+		{titled("1996 Magic The Gathering Mirage Phyrexian Dreadnought Japanese PSA 9"), Rejected, 0, "", ReasonLanguage},
+		{titled("1996 Magic The Gathering Mirage Sealed Fate Misprint PSA 9"), Rejected, 0, "", ReasonVariant},
+	})
+}
+
+// A card's name may leave out the "The" it opens with, and a set's name be
+// written the way matcher/magic's EditionTable reads it.
+func TestMagicReadsTheShorterNames(t *testing.T) {
+	checkMagic(t, magic(t), []magicCase{
+		{titled("2023 Magic The Gathering Lord of the Rings Tales Of Middle-Earth One Ring #246 PSA 10"), Ambiguous, 487805, "", ReasonPrinting},
+		{titled("2014 Magic The Gathering 2015 Core Set Chord of Calling PSA 9"), Ambiguous, 91110, "", ReasonPrinting},
+		{titled("1999 Magic The Gathering Sixth Edition Birds of Paradise PSA 9"), Matched, 2481, "Normal", ""},
+	})
+}
+
 // A title naming a language matches only a product of its own in it.
 func TestMagicNamesOnlyAProductOfItsOwnLanguage(t *testing.T) {
 	m := magic(t)

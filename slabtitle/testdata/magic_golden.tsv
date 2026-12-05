@@ -1,4 +1,4 @@
-# matcher version: magic-8
+# matcher version: magic-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -409,7 +409,7 @@
 1999 Magic The Gathering MTG Promo Guru Land Program Plains #GURUP BGS 9.5 GEM MINT	unmatched	0		no_card	BGS 9.5 gemMint	BGS	9.5		1999
 1999 Magic The Gathering MTG Urza's Destiny Foil Rofellos Llanowar Emissary BGS 8.5 NM-MT+	matched	6234	Foil		BGS 8.5	BGS	8.5		0
 1999 Magic The Gathering MTG Urza's Legacy Foil Might Of Oaks CGC 8.5 NM-MT+	matched	6342	Foil		CGC 8.5	CGC	8.5	106	0
-2000 Magic The Gathering MTG Promo Arena Sixth Edition Foil Uktabi Orangutan #260 CGC 8 NM-MT	rejected	0		no_set_overlap	CGC 8	CGC	8	260	0
+2000 Magic The Gathering MTG Promo Arena Sixth Edition Foil Uktabi Orangutan #260 CGC 8 NM-MT	ambiguous	0		unexplained_words	CGC 8	CGC	8	260	0
 2001 Magic The Gathering MTG Apocalypse Foil Illusion Reality #129 CGC 9 MINT	matched	7970	Foil		CGC 9	CGC	9	129	0
 2001 Magic The Gathering MTG Seventh Edition Foil Mahamoti Djinn BGS 9.5 GEM	matched	2981	Foil		BGS 9.5 gemMint	BGS	9.5		0
 2001 Magic The Gathering MTG Seventh Edition Foil Unsummon #108 CGC 9 MINT	matched	3132	Foil		CGC 9	CGC	9	108	0
@@ -474,7 +474,7 @@
 2023 Magic The Gathering MTG Japanese Promo 30th Celebration Tokyo Shivan Dragon #0002 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	0002	2023
 2023 Magic The Gathering MTG Lost Caverns Of Ixalan Foil Token Dinosaur Egg #10 CGC 7.5 NRMT+	rejected	0		no_set_overlap	CGC 7.5	CGC	7.5	0010	2023
 2023 Magic The Gathering MTG Secret Lair Drop Foil Creepshow Zombie Master #1460 PSA 10 GEM	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	1460	2023
-2023 Magic The Gathering MTG Tales Middle-Earth Prerelease Foil One Ring PSA 10	unmatched	0		no_card	PSA 10	PSA	10	246	0
+2023 Magic The Gathering MTG Tales Middle-Earth Prerelease Foil One Ring PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	246	0
 2023 Magic The Gathering MTG Tales Of Middle-Earth Prerelease Foil Sauron The Necromancer CGC 8	ambiguous	0		unexplained_words	CGC 8	CGC	8	0106	2023
 2023 Magic The Gathering Tales Of Middle-Earth Showcase The One Ring #748 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	748	0
 2024 MTG Art Series Bloomburrow Gold-Stamped Signature The Gitrog Monster /54 #52 CGC AUTH	rejected	0		variant		CGC	0	52	0
@@ -842,7 +842,7 @@
 1999 Magic: The Gathering Urza's Legacy Rare Foil #2 Grim Monolith – CGC NM/MINT+ 8.5 – Pop 4	unmatched	0		no_card	CGC 8.5		0		0
 1999 Magic: The Gathering World Championships Factory-Sealed Hobby Box (12 Decks From the Top Four Players)	rejected	0		non_set_product			0		0
 2000 Magic The Gathering Invasion Sealed Tournament Deck (75)	rejected	0		non_set_product			0		0
-2000 Magic: The Gathering Invasion Factory-Sealed Tournament Pack Box (12 Packs) - Possible Captain Sisay, Phyrexian Altar, Aura Shards	rejected	0		language			0		0
+2000 Magic: The Gathering Invasion Factory-Sealed Tournament Pack Box (12 Packs) - Possible Captain Sisay, Phyrexian Altar, Aura Shards	rejected	0		non_set_product			0		0
 2000 Magic: The Gathering Invasion Unopened Booster Packs PSA-Graded Collection (6) - Featuring All Pack Art Variations	rejected	0		non_set_product			0		0
 2000-2005 Magic: The Gathering Booster Boxes/Fat Pack Boxes Collection (5 Different) - Featuring Ninth Edition Core Set Fat Pack Box, Planeshift, Seventh Edition, Apocalypse, Invasion Booster Boxes	rejected	0		non_set_product			0		0
 2001 Magic The Gathering Apocalypse Foil #110 Martyr's Tomb – CGC NM/Mint 8	matched	7990	Foil		CGC 8		0		0
@@ -1026,7 +1026,7 @@
 2023 Magic: The Gathering Tales of Middle-Earth Serialized Foil #408 Sol Ring (#139/300) - PSA NM-MT+ 8.5	rejected	0		no_set_overlap	PSA 8.5		0		0
 2023 Magic: The Gathering The Lord of The Rings Showcase Foil Serialized #739 Last March of The Ents (#090/100) - PSA GEM MT 10	ambiguous	0		variant	PSA 10 gemMint		0		0
 2023 Magic: The Gathering The Lord of The Rings Showcase Foil Serialized #742 Arwen, Mortal Queen (#084/100) - PSA GEM MT 10 - Pop 4	ambiguous	0		variant	PSA 10 gemMint		0		0
-2023 Magic: The Gathering The Lord of The Rings Tale of Middle-earth Showcase Foil Serialized #734 Watcher In The Water (#046/100) - PSA GEM MT 10 - Pop 4	unmatched	0		no_card	PSA 10 gemMint		0		0
+2023 Magic: The Gathering The Lord of The Rings Tale of Middle-earth Showcase Foil Serialized #734 Watcher In The Water (#046/100) - PSA GEM MT 10 - Pop 4	ambiguous	0		variant	PSA 10 gemMint		0		0
 2023 Magic: The Gathering The Lord of The Rings Tales of Middle-earth Commander Foil Serialized #386 Shards of Narsil (#093/100) - PSA MINT 9	ambiguous	0		unexplained_words	PSA 9		0		0
 2023 Magic: The Gathering The Lord of The Rings Tales of Middle-earth Showcase Foil Serialized #731 Dawn of a New Age (#028/100) - PSA GEM MT 10	ambiguous	0		variant	PSA 10 gemMint		0		0
 2023 Magic: The Gathering The Lord of The Rings Tales of Middle-earth Showcase Foil Serialized #733 Storm of Saruman (#044/100) - PSA GEM MT 10 - Pop 5	ambiguous	0		variant	PSA 10 gemMint		0		0
