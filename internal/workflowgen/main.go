@@ -22,7 +22,9 @@ import (
 type workflow struct {
 	Game  string
 	Store string
-	Cron  string
+	// Cron is one schedule, or several separated by "; " for a cadence no
+	// single expression describes, such as every 45 minutes.
+	Cron string
 	// Group is the concurrency group shared with the vendor's other runs,
 	// or empty for a run that starts whenever its cron fires.
 	Group string
@@ -40,6 +42,11 @@ type workflow struct {
 // FileName is the file the workflow is written to.
 func (w workflow) FileName() string {
 	return "bantool-" + w.Game + "-" + w.Store + ".yml"
+}
+
+// Crons is every schedule in Cron.
+func (w workflow) Crons() []string {
+	return strings.Split(w.Cron, "; ")
 }
 
 // CacheDatastore reports whether the run downloads the Magic datastore in
@@ -67,7 +74,9 @@ on:
   repository_dispatch:
     types: [<<.Game>>-<<.Store>>, <<.Game>>-all]
   schedule:
-    - cron: "<<.Cron>>"
+<<- range .Crons>>
+    - cron: "<<.>>"
+<<- end>>
 
 permissions:
   contents: read
