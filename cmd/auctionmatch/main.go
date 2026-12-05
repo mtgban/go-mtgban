@@ -143,7 +143,7 @@ func loadMatcher(game, path string) (slabtitle.Matcher, time.Time, error) {
 	}
 	titles, err := slabtitle.New(matcher.Game(game), backend)
 	if err != nil {
-		return nil, time.Time{}, err
+		return nil, time.Time{}, fmt.Errorf("%s: %w", path, err)
 	}
 	return titles, date, nil
 }
@@ -242,7 +242,7 @@ func gamesWithMatcher() []string {
 func match(ctx context.Context, d *deps, dsn string, game matcher.Game, path string, opts auctionmatch.Options) error {
 	m, datastoreDate, err := d.load(string(game), path)
 	if err != nil {
-		return fmt.Errorf("datastore %s: %w", path, err)
+		return fmt.Errorf("datastore: %w", err)
 	}
 	db, err := d.open(dsn)
 	if err != nil {
