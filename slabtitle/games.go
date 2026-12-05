@@ -23,9 +23,9 @@ const (
 	// YuGiOhVersion: yugioh-10 lets no sibling the edition named rules out
 	// leave a title ambiguous for its variant.
 	YuGiOhVersion = "yugioh-10"
-	// MagicVersion: magic-9 reads no refusal or language out of a card's or
-	// set's name ("Phyrexian Dreadnought"), and names a card without its "The".
-	MagicVersion = "magic-9"
+	// MagicVersion: magic-10 reads a Mystery Booster playtest set named with
+	// its year first, and "5th Edition" and "3rd Edition" as their sets.
+	MagicVersion = "magic-10"
 	// GundamVersion: gundam-8 leaves a serial on a product sold with none
 	// ambiguous for its variant, listing the product.
 	GundamVersion = "gundam-8"

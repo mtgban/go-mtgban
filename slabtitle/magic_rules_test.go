@@ -159,6 +159,9 @@ func TestMagicReadsNoRefusalOutOfANameItHolds(t *testing.T) {
 		{titled("1996 Magic The Gathering Mirage Phyrexian Dreadnought PSA 9"), Matched, 5170, "Normal", ""},
 		{titled("1996 Magic The Gathering Mirage Sealed Fate PSA 9"), Matched, 5218, "Normal", ""},
 		{titled("2018 Magic The Gathering Signature Spellbook Jace Foil Mystical Tutor #6 PSA 10"), Matched, 162752, "Foil", ""},
+		{titled("2019 Magic The Gathering Mystery Booster Playtest Cards Rift PSA 9"), Matched, 202666, "Normal", ""},
+		{titled("2021 Magic The Gathering Mystery Booster Playtest Cards Rift PSA 9"), Matched, 246939, "Normal", ""},
+		{titled("2019 Magic The Gathering Mystery Booster Playtest Cards Rift Signed PSA 9"), Rejected, 0, "", ReasonVariant},
 		{titled("1996 Magic The Gathering Mirage Phyrexian Dreadnought Japanese PSA 9"), Rejected, 0, "", ReasonLanguage},
 		{titled("1996 Magic The Gathering Mirage Sealed Fate Misprint PSA 9"), Rejected, 0, "", ReasonVariant},
 	})
@@ -171,6 +174,9 @@ func TestMagicReadsTheShorterNames(t *testing.T) {
 		{titled("2023 Magic The Gathering Lord of the Rings Tales Of Middle-Earth One Ring #246 PSA 10"), Ambiguous, 487805, "", ReasonPrinting},
 		{titled("2014 Magic The Gathering 2015 Core Set Chord of Calling PSA 9"), Ambiguous, 91110, "", ReasonPrinting},
 		{titled("1999 Magic The Gathering Sixth Edition Birds of Paradise PSA 9"), Matched, 2481, "Normal", ""},
+		{titled("1997 Magic The Gathering 5th Edition Necropotence PSA 9"), Matched, 2290, "Normal", ""},
+		{titled("1994 Magic The Gathering 3rd Edition Serra Angel PSA 9"), Matched, 1562, "Normal", ""},
+		{titled("1994 Magic The Gathering 3rd Edition / Revised Wheel of Fortune PSA 9"), Matched, 1624, "Normal", ""},
 	})
 }
 
