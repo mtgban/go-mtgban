@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
+	"strconv"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -262,7 +264,7 @@ func LatestSales(ctx context.Context, tcgProductID string, flags ...bool) ([]Lat
 // partner API and need no credentials, but they answer only what the site
 // itself shows.
 const (
-	SellersPageURL     = "https://mpapi.tcgplayer.com/v2/ShopBySeller/GetSellerSearchResults"
+	SellersPageURL     = "https://infinite-api.tcgplayer.com/sm/sellers"
 	SellerInventoryURL = "https://mp-search-api.tcgplayer.com/v1/search/request?q=&isList=true&mpfev=1953"
 	SellerListingURL   = "https://mp-search-api.tcgplayer.com/v1/product/%d/listings"
 
@@ -292,28 +294,25 @@ func SellerKeyExists(ctx context.Context, sellerKey string) bool {
 	return resp.StatusCode == 200
 }
 
-// SellerSearchResponse is what the shop-by-seller endpoint answers with.
+// SellerSearchResponse is what the seller search endpoint answers with.
 type SellerSearchResponse struct {
-	Errors  []any `json:"errors"`
-	Results []struct {
-		StartRecordIndex int `json:"startRecordIndex"`
-		EndRecordIndex   int `json:"endRecordIndex"`
-		TotalItemCount   int `json:"totalItemCount"`
-		SearchResults    []struct {
-			SellerID             int      `json:"sellerId"`
-			DisplayName          string   `json:"displayName"`
-			SellerKey            string   `json:"sellerKey"`
-			IsLive               bool     `json:"isLive"`
-			IsDirect             bool     `json:"isDirect"`
-			IsGoldStar           bool     `json:"isGoldStar"`
-			IsCertifiedHobbyShop bool     `json:"isCertifiedHobbyShop"`
-			Rating               float64  `json:"rating"`
-			CompletedSalesRank   string   `json:"completedSalesRank"`
-			Location             string   `json:"location"`
-			ProductLines         []string `json:"productLines"`
-		} `json:"searchResults"`
-	} `json:"results"`
+	Error *struct {
+		Message string `json:"message"`
+		Code    int    `json:"code"`
+	} `json:"error"`
+	Total   int `json:"total"`
+	Sellers []struct {
+		SellerKey            string `json:"sellerKey"`
+		StoreName            string `json:"storeName"`
+		IsTCGDirectSeller    bool   `json:"isTCGDirectSeller"`
+		IsGoldStarSeller     bool   `json:"isGoldStarSeller"`
+		IsCertifiedHobbyShop bool   `json:"isCertifiedHobbyShop"`
+		Location             string `json:"location"`
+	} `json:"sellers"`
 }
+
+// sellerSearchPageSize is the most the seller search answers per page.
+const sellerSearchPageSize = 100
 
 // SellerName2ID resolves a seller's display name to the key the APIs index
 // them by.
@@ -322,55 +321,54 @@ func SellerName2ID(ctx context.Context, sellerName string) (string, error) {
 		return "", errors.New("missing seller name")
 	}
 
-	requestPayload := struct {
-		SellerName string `json:"sellerName"`
-		Page       int    `json:"page"`
-	}{
-		SellerName: sellerName,
-		Page:       1,
+	// The search matches substrings, so the exact name may be on a later page
+	for offset := 0; ; offset += sellerSearchPageSize {
+		response, err := searchSellers(ctx, sellerName, offset)
+		if err != nil {
+			return "", err
+		}
+		for _, seller := range response.Sellers {
+			if seller.StoreName == sellerName {
+				return seller.SellerKey, nil
+			}
+		}
+		if len(response.Sellers) == 0 || offset+len(response.Sellers) >= response.Total {
+			return "", fmt.Errorf("seller %q not found among %d results", sellerName, response.Total)
+		}
 	}
-	payload, err := json.Marshal(requestPayload)
-	if err != nil {
-		return "", err
-	}
+}
 
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, SellersPageURL, bytes.NewReader(payload))
+func searchSellers(ctx context.Context, sellerName string, offset int) (*SellerSearchResponse, error) {
+	query := url.Values{}
+	query.Set("storeName", sellerName)
+	query.Set("active", "true")
+	query.Set("limit", strconv.Itoa(sellerSearchPageSize))
+	query.Set("offset", strconv.Itoa(offset))
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, SellersPageURL+"?"+query.Encode(), http.NoBody)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
-	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := cleanhttp.DefaultClient().Do(req)
 	if err != nil {
-		return "", err
+		return nil, err
 	}
 	defer resp.Body.Close()
 
 	var response SellerSearchResponse
 	err = json.NewDecoder(resp.Body).Decode(&response)
 	if err != nil {
-		return "", fmt.Errorf("unmarshal error: %w", err)
+		return nil, fmt.Errorf("seller search status %d: unmarshal error: %w", resp.StatusCode, err)
+	}
+	if response.Error != nil {
+		return nil, fmt.Errorf("seller search error %d: %s", response.Error.Code, response.Error.Message)
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("seller search status %d", resp.StatusCode)
 	}
 
-	if len(response.Errors) != 0 {
-		return "", fmt.Errorf("errors in response: %v", response.Errors)
-	}
-
-	var sellerKey string
-	for _, results := range response.Results {
-		for _, result := range results.SearchResults {
-			if sellerName != result.DisplayName {
-				continue
-			}
-			sellerKey = result.SellerKey
-			break
-		}
-	}
-	if sellerKey == "" {
-		return "", fmt.Errorf("seller not found in %v", response)
-	}
-
-	return sellerKey, nil
+	return &response, nil
 }
 
 type sellerInventoryRequest struct {
