@@ -92,7 +92,8 @@ func TestResolveMagicRefusesOtherFaces(t *testing.T) {
 // TestResolveMagicAnchorsTokenPairAtFaces pins two-sided token products
 // whose face names pair in several sets onto the pair their own edition's
 // token set holds at the faces' numbers, including a sheet whose faces are
-// not both named tokens and whose pair spans two token sets.
+// not both named tokens and whose pair spans two token sets, and "CT"
+// sheets whose faces are both in the Commander decks' token set.
 func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 	b := realDatastore(t)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
@@ -112,6 +113,14 @@ func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 			IDProduct: 652363, Name: "Lightning Rager (R 5/1) // Rogue (B 2/2)",
 			ExpansionName: "Commander: Streets of New Capenna: Extras", Number: "T 19/7", Rarity: "Token",
 		}, "ce2ae58c-c9e2-5c99-8318-11103660194c"}, // TSNC 7//19, Lightning Rager in TNCC
+		{&cm.Product{
+			IDProduct: 773674, Name: "Spirit Token (C 2/2) // Eldrazi Token (C 10/10)",
+			ExpansionName: "Modern Horizons 3: Tokens", Number: "CT 5/1", Rarity: "Token",
+		}, "f26387bf-b51c-5a0b-88f4-53b41db6b633"}, // TM3C 1//5
+		{&cm.Product{
+			IDProduct: 754261, Name: "Tiny Token (G 2/2) // Eldrazi Token (C 10/10)",
+			ExpansionName: "Murders at Karlov Manor: Tokens", Number: "CT 21/1", Rarity: "Token",
+		}, "97e1f28f-a559-5824-8a1b-8bddeb70b61d"}, // TMKC 1//21
 	} {
 		cardID, _, _, err := resolveMagic(res, tt.product)
 		if err != nil || cardID != tt.want {
