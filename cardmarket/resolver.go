@@ -410,7 +410,7 @@ func resolveMagic(r *resolver, product *cm.Product) (string, string, bool, error
 	// pair numbered otherwise is another printing of. Resolved or not,
 	// this listing is done here: falling into Preprocess/Match below would
 	// only refuse it again, more noisily. A face named at its own number in
-	// the edition's token set anchors the pair first, since two names
+	// the edition's token sets anchors the pair first, since two names
 	// alone repeat across sets.
 	if twoSidedToken(product) {
 		cardID = r.pairAtFaces(product, false)
@@ -552,20 +552,20 @@ func twoSidedToken(product *cm.Product) bool {
 }
 
 // pairAtFaces names the pairing a two-sided token product sells: both faces
-// found by name at the product's numbers in the edition's token set, else
+// found by name at the product's numbers in the edition's token sets, else
 // one face found so and the other by name among its pairings, else
 // mtgjson's own combined token at either number. Cardmarket writes the
 // numbers in either order. Empty where no face anchors.
 func (r *resolver) pairAtFaces(product *cm.Product, foil bool) string {
-	setCode := magic.EditionTokenSetCode(r.backend, product.ExpansionName)
+	setCodes := r.faceSets(product)
 	numbers := tokenFaceNumbers(product.Number)
-	if setCode == "" || numbers == nil {
+	if setCodes == nil || numbers == nil {
 		return ""
 	}
 	first, second := magic.SplitTokenPairName(product.Name)
 	for _, order := range [][]string{numbers, {numbers[1], numbers[0]}} {
-		faceA := r.tokenFaceAt(setCode, order[0], first)
-		faceB := r.tokenFaceAt(setCode, order[1], second)
+		faceA := r.tokenFaceAt(setCodes, order[0], first)
+		faceB := r.tokenFaceAt(setCodes, order[1], second)
 		pairID := magic.MatchTokenPairingByUUIDs(r.backend, faceA, faceB, foil)
 		if pairID == "" {
 			continue
@@ -575,36 +575,69 @@ func (r *resolver) pairAtFaces(product *cm.Product, foil bool) string {
 			return cardID
 		}
 	}
-	for _, listing := range []string{first + " // " + second, second + " // " + first} {
-		for _, number := range numbers {
-			pairID := magic.MatchTokenPairingBySetNumber(r.backend, setCode, number, listing, foil)
-			if pairID == "" {
-				continue
-			}
-			cardID, _ := r.backend.MatchID(pairID, foil)
-			if cardID != "" && !r.otherFaces(product, cardID) {
-				return cardID
+	for _, setCode := range setCodes {
+		for _, listing := range []string{first + " // " + second, second + " // " + first} {
+			for _, number := range numbers {
+				pairID := magic.MatchTokenPairingBySetNumber(r.backend, setCode, number, listing, foil)
+				if pairID == "" {
+					continue
+				}
+				cardID, _ := r.backend.MatchID(pairID, foil)
+				if cardID != "" && !r.otherFaces(product, cardID) {
+					return cardID
+				}
 			}
 		}
 	}
-	for _, number := range numbers {
-		combined := magic.MatchNativeTokenPair(r.backend, setCode, number, product.Name)
-		if combined == "" {
-			continue
-		}
-		cardID, _ := r.backend.MatchID(combined, foil)
-		if cardID != "" {
-			return cardID
+	for _, setCode := range setCodes {
+		for _, number := range numbers {
+			combined := magic.MatchNativeTokenPair(r.backend, setCode, number, product.Name)
+			if combined == "" {
+				continue
+			}
+			cardID, _ := r.backend.MatchID(combined, foil)
+			if cardID != "" {
+				return cardID
+			}
 		}
 	}
 	return ""
 }
 
-// tokenFaceAt names the one token of the set at number called name, as a
-// product spells one face of a sheet, or empty where none or several are.
-func (r *resolver) tokenFaceAt(setCode, number, name string) string {
+// faceSets names the token sets a two-sided token product's faces are
+// numbered in: the edition's own, and for a "CT" sheet, cut for the
+// Commander decks, also the token sets of the edition's Commander decks.
+func (r *resolver) faceSets(product *cm.Product) []string {
+	tokenSet := magic.EditionTokenSetCode(r.backend, product.ExpansionName)
+	if tokenSet == "" {
+		return nil
+	}
+	out := []string{tokenSet}
+	if !strings.HasPrefix(product.Number, "CT ") {
+		return out
+	}
+	for _, code := range r.backend.AllSets {
+		set := r.backend.Sets[code]
+		if set.Type != "commander" || set.TokenSetCode == "" {
+			continue
+		}
+		parent, err := r.backend.GetSet(set.ParentCode)
+		if err == nil && parent.TokenSetCode == tokenSet {
+			out = append(out, set.TokenSetCode)
+		}
+	}
+	return out
+}
+
+// tokenFaceAt names the one token at number called name across the sets,
+// as a product spells one face of a sheet, or empty where none or several
+// are.
+func (r *resolver) tokenFaceAt(setCodes []string, number, name string) string {
 	for _, face := range []string{magic.StripFaceWrapping(name), magic.CleanFaceName(name)} {
-		cards := r.backend.MatchInSetNumber(face, setCode, number)
+		var cards []matcher.Card
+		for _, setCode := range setCodes {
+			cards = append(cards, r.backend.MatchInSetNumber(face, setCode, number)...)
+		}
 		if len(cards) == 1 {
 			return cards[0].UUID
 		}
