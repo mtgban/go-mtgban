@@ -4,6 +4,7 @@ import (
 	cm "github.com/mtgban/go-cardmarket"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 // versionPrintings names the printing a Magic product sells where the id map
@@ -396,6 +397,11 @@ var versionPrintings = map[int]struct{ set, number string }{
 	839914: {"SLD", "2110★"}, // Crucible of Worlds, CardTrader
 	839916: {"SLD", "2111★"}, // Zuran Orb, CardTrader
 
+	// March of the Machine: Extras
+	706602: {"TMOM", "16"}, // Incubator // Phyrexian (V.1), shifted
+	706603: {"TMOM", "17"}, // Incubator // Phyrexian (V.2), shifted
+	706604: {"TMOM", "18"}, // Incubator // Phyrexian (V.3), shifted
+
 	// Lorwyn Eclipsed: Promos
 	866276: {"PECL", "244p"}, // Sygg's Command, CardTrader
 }
@@ -503,7 +509,12 @@ func versionPrinting(b *matcher.Backend, product *cm.Product) (string, string) {
 	if !found {
 		return "", ""
 	}
-	cards := b.MatchInSetNumber(matcher.SplitVariants(product.Name)[0], printing.set, printing.number)
+	name := matcher.SplitVariants(product.Name)[0]
+	if twoSidedToken(product) { // "Incubator Token // Phyrexian Token"
+		first, second := magic.SplitTokenPairName(name)
+		name = magic.CleanFaceName(first) + " // " + magic.CleanFaceName(second)
+	}
+	cards := b.MatchInSetNumber(name, printing.set, printing.number)
 	if len(cards) != 1 {
 		return "", ""
 	}
