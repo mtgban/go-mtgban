@@ -1317,11 +1317,14 @@ func (y *YuGiOh) titled(candidate *yugiohCard, siblings []*yugiohCard, body stri
 	}
 	if slices.ContainsFunc(y.byNumber[candidate.number], func(other *yugiohCard) bool {
 		return other != candidate && other.set == candidate.set && other.card.Rarity == candidate.card.Rarity &&
-			carriesAll(other, candidate.tags) && !carriesAll(candidate, other.tags)
+			carriesAll(other, candidate.tags) && !carriesAll(candidate, other.tags) &&
+			len(y.ofEdition([]*yugiohCard{other}, body)) > 0
 	}) {
 		// Houses leave the variant out: a title naming none is no more this
 		// product than a sibling with its tags and one more (MAGO-EN010's plain
 		// and Alternate Art), unsold ones counted; naming the extra tag picks it.
+		// A sibling not printed in the edition named is not one (TAEV-EN006's
+		// Unlimited-only misprint of a 1st Edition title).
 		return false
 	}
 	rest := y.rest(candidate, body)
