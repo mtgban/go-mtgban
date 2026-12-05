@@ -68,9 +68,9 @@ func inLanguage(verdict Verdict, language string) Verdict {
 	return refusal(verdict, ReasonLanguage)
 }
 
-// serialCopy answers a serial title that matched, or left only its printing open,
-// Ambiguous variant over the copies the rest names (every copy of its number in a
-// game keyed by number); a grade, language, year, words or no-card answer stands.
+// serialCopy answers a serial title Ambiguous variant: one that matched lists its
+// one product, and one that left only its printing open keeps the products it was
+// left between; a grade, language, year, words or no-card answer stands.
 func serialCopy(verdict Verdict, serial bool) Verdict {
 	if serial && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
 		verdict.Reason = ReasonVariant
