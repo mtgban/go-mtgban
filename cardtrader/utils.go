@@ -658,6 +658,20 @@ func foilPrintingID(b *matcher.Backend, cardID string) string {
 	return foilID
 }
 
+// rippleTokenBlueprint reports whether a blueprint sells a token pairing
+// printed in ripple foil on one face, "Ripple Foil Front".
+func rippleTokenBlueprint(bp *Blueprint) bool {
+	return isTwoSidedTokenBlueprint(bp, bp.Name) && strings.Contains(bp.Version, "Ripple Foil")
+}
+
+// ripplePairingID is the pairing cardID names printed in ripple foil on the
+// face the blueprint names first, which is the front; "" when the datastore
+// has no such printing.
+func ripplePairingID(b *matcher.Backend, bp *Blueprint, cardID string) string {
+	first, _ := magic.SplitTokenPairName(ctPairName(bp.Name))
+	return magic.TreatedTokenPairing(b, cardID, magic.PromoTypeRippleFoil, first)
+}
+
 // nonfoilPrintingID adopts the nonfoil printing's id for a nonfoil listing of
 // a blueprint sold in both finishes, "Non-Foil / Etched Foil": its version
 // names the etched finish, so every one of its listings first resolves etched.
