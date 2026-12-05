@@ -1,7 +1,14 @@
 {
-  "edition_table": ["4th Edition", "7th Edition", "8th Edition", "Modern Horizons II"],
+  "edition_table": [
+    "4th Edition", "6th Edition", "Sixth Edition", "7th Edition", "8th Edition", "9th Edition",
+    "10th Edition", "2010 Core Set", "2012 Core Set", "Modern Horizons II"
+  ],
   "aliases": [
     {"from": "modern horizons iii", "to": "modern horizons 3"},
+    {"from": "2011 core set", "to": "magic 2011"},
+    {"from": "2013 core set", "to": "magic 2013"},
+    {"from": "2014 core set", "to": "magic 2014"},
+    {"from": "2015 core set", "to": "magic 2015"},
     {"from": "tales middle earth", "to": "tales of middle earth"},
     {"from": "tale of middle earth", "to": "tales of middle earth"},
     {"from": "ff", "to": "final fantasy"},

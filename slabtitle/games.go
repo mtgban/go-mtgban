@@ -23,9 +23,9 @@ const (
 	// YuGiOhVersion: yugioh-9 stores the label a grade word names however the
 	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	YuGiOhVersion = "yugioh-9"
-	// MagicVersion: magic-8 stores the label a grade word names however the
-	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	MagicVersion = "magic-8"
+	// MagicVersion: magic-9 reads no refusal or language out of a card's or
+	// set's name ("Phyrexian Dreadnought"), and names a card without its "The".
+	MagicVersion = "magic-9"
 	// GundamVersion: gundam-7 stores the label a grade word names however the
 	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
 	GundamVersion = "gundam-7"

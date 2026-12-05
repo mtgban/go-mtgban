@@ -110,8 +110,10 @@ type magicWords struct {
 	Printings map[string]string `json:"printings"`
 	// HarmlessWords describe any card and make it no other product.
 	HarmlessWords []string `json:"harmless_words"`
-	// NotThePlainCard are words for a copy the catalog never sells as a
-	// product of its own: a signature, an artist proof, an error.
+	// NotThePlainCard are words for a copy a title cannot name the product
+	// of: a signature, an artist proof or an error, which the catalog never
+	// sells apart, and a World Championship deck's gold-bordered copy, which
+	// it sells under the deck's set but a title names by year and player.
 	NotThePlainCard []string `json:"not_the_plain_card"`
 	// SerialPatterns are regular expressions for a serial number ("/500",
 	// "(#090/100)"), which a title is read as saying SerialWord for.
@@ -248,6 +250,9 @@ type Magic struct {
 	// arts are the grader's art descriptions of a basic land; promoWords
 	// describe a promotional card; harmless describe any card.
 	arts, promoWords, harmless []string
+	// rejectNames are the card and set names, spelled by words, whose reject,
+	// oddity or language word is the name's own (namesHoldingRejects).
+	rejectNames []string
 }
 
 // NewMagic indexes the backend's cards by name, those TCGplayer does not
@@ -328,7 +333,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	units := map[unitKey]*magicProduct{}
 	var order []unitKey
 	languagesOf := map[int64]map[string]bool{}
-	graderWords := map[string]bool{}
+	graderWords, cardNames, setNames := map[string]bool{}, map[string]bool{}, map[string]bool{}
 	for _, code := range b.GetAllSets() {
 		set, err := b.GetSet(code)
 		if err != nil {
@@ -339,6 +344,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 			if holdsGrader(phrase) {
 				graderWords[phrase] = true
 			}
+			setNames[phrase] = true
 		}
 		setYear := 0
 		if len(set.ReleaseDate) >= 4 {
@@ -365,10 +371,11 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 					languagesOf[unit.product][card.Language] = true
 				}
 			}
-			for _, name := range nameWordsOf(card) {
+			for _, name := range m.nameWordsOf(card) {
 				if holdsGrader(name) {
 					graderWords[name] = true
 				}
+				cardNames[name] = true
 			}
 		}
 	}
@@ -386,6 +393,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		shareSiblings(inSet)
 	}
 	m.graderWords = graderPatterns(graderWords)
+	m.rejectNames = m.namesHoldingRejects(cardNames, setNames)
 	return m, nil
 }
 
@@ -474,6 +482,20 @@ func (m *Magic) loadWords(vocabulary *magicWords) {
 	m.oddities = phrases(vocabulary.NotThePlainCard)
 }
 
+// namesHoldingRejects answers the card names that hold a reject, oddity or
+// language phrase and the set names that hold a reject or oddity phrase,
+// longest first, a name that is the phrase alone ("Error") left out. A set's
+// language word is its cards' language ("Legends Italian").
+func (m *Magic) namesHoldingRejects(cardNames, setNames map[string]bool) []string {
+	refusing := slices.Concat(m.rejects, m.oddities)
+	list := slices.Concat(refusing, m.languageWords)
+	held := slices.Concat(namesHolding(slices.Sorted(maps.Keys(cardNames)), list),
+		namesHolding(slices.Sorted(maps.Keys(setNames)), refusing))
+	held = slices.DeleteFunc(held, func(name string) bool { return slices.Contains(list, name) })
+	slices.Sort(held)
+	return longestFirst(slices.Compact(held))
+}
+
 // graderPatterns spells the names that hold a grader's name as patterns
 // whose words may be written with any marks between.
 func graderPatterns(names map[string]bool) []*regexp.Regexp {
@@ -524,7 +546,7 @@ func productKeys(card *matcher.Card) []unitKey {
 func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages map[string]bool) {
 	tags := map[string]bool{}
 	for _, card := range unit.cards {
-		for _, name := range nameWordsOf(card) {
+		for _, name := range m.nameWordsOf(card) {
 			if !slices.Contains(unit.names, name) {
 				unit.names = append(unit.names, name)
 			}
@@ -590,14 +612,24 @@ func setWideTags(inSet []*magicProduct) map[string]bool {
 
 // nameWordsOf answers a catalog entry's names as words: its name ("Fire //
 // Ice" is "fire ice"), each of its faces' and the names printed in place of
-// it.
-func nameWordsOf(card *matcher.Card) []string {
+// it, each also without a word it opens with that a title leaves out ("The"
+// of "The One Ring").
+func (m *Magic) nameWordsOf(card *matcher.Card) []string {
 	var out []string
 	names := append(strings.Split(card.Name, " // "), card.Name, card.FaceName, card.FlavorName, card.FaceFlavorName)
 	for _, name := range names {
 		spelled := magicWordsOf(name)
-		if spelled != "" && !slices.Contains(out, spelled) {
-			out = append(out, spelled)
+		forms := []string{spelled}
+		for _, word := range m.leading {
+			short, cut := strings.CutPrefix(spelled, word+" ")
+			if cut {
+				forms = append(forms, short)
+			}
+		}
+		for _, form := range forms {
+			if form != "" && !slices.Contains(out, form) {
+				out = append(out, form)
+			}
 		}
 	}
 	return out
@@ -672,22 +704,24 @@ func (m *Magic) Match(row Row) Verdict {
 }
 
 // screen reads a title's serial numbers out (readsSerial) and spells it by
-// words (magicWordsOf), the words every refusal but the rejects reads.
+// words (magicWordsOf); the refusals and the language read it without the
+// names holding a reject word (rejectNames), which are the names' own.
 func (m *Magic) screen(row Row) screening {
 	title, serial := m.cutSerials(row.Title, m.readsSerial(magicWordsOf(row.Title)))
 	whole := magicWordsOf(title)
-	return screening{title: title, serial: serial, whole: whole, screened: whole, language: m.languageOf(whole)}
+	screened := withoutEach(whole, m.rejectNames)
+	return screening{title: title, serial: serial, whole: whole, screened: screened, language: m.languageOf(screened)}
 }
 
 // refused reads the rejects with the words for a copy priced apart taken
 // out, so a "Test Print" is no print, and the oddities after the lots.
 func (m *Magic) refused(_ Row, s screening) string {
-	unodd := s.whole
+	unodd := s.screened
 	unodd = withoutEach(unodd, m.oddities)
 	if m.rejected(unodd) || m.inLot(s.title) || m.listsCards(s.title) {
 		return ReasonNonSetProduct
 	}
-	if m.odd(s.whole) {
+	if m.odd(s.screened) {
 		return ReasonVariant
 	}
 	return ""
