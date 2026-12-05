@@ -2,6 +2,7 @@ package games401
 
 import (
 	"errors"
+	"maps"
 	"os"
 	"slices"
 	"strings"
@@ -387,5 +388,15 @@ func TestProcessProduct(t *testing.T) {
 		if e.Conditions != "NM" || e.BuyPrice != 5 || e.PriceRatio != 50 || e.InstanceID != "1" {
 			t.Errorf("buylist entry %+v", e)
 		}
+	}
+
+	want := map[string]int{
+		"products of another type": 2,
+		"variants out of stock":    1,
+		"hidden offers":            1,
+		"offers at no price":       1,
+	}
+	if !maps.Equal(g.skipped, want) {
+		t.Errorf("skipped %v, want %v", g.skipped, want)
 	}
 }
