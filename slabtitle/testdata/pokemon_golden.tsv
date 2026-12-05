@@ -1,4 +1,4 @@
-# matcher version: pokemon-11
+# matcher version: pokemon-12
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, collector number and year beside its title (a sale's year is 0, as none is stored; a grade
@@ -286,7 +286,7 @@ Oct. 1998 Pokemon Power #3 Gengar Cover (Newsstand) - CGC 4.5 - Included With Ni
 1999 Pokemon Game Shadowless Charmander #46	matched	107043	Unlimited		PSA 6	PSA	6.0	46	0
 2004 Pokemon Kids Wb Promo Poke Card Creator Pikachu #5 /5250 PSA 10	matched	162272	Normal		PSA 10	PSA	10.0	5	2004
 2004 Pokemon Team Rocket Returns Holo Rocket's Hitmonchan Ex #98 PSA 10	matched	88774	Holofoil		PSA 10	PSA	10.0	98	2004
-2005 Pokeomon Ex Unseen Forces Holo Tyranitar Ex #111 CGC PRI	matched	90125	Holofoil		CGC 10	CGC	10.0	111	2005
+2005 Pokeomon Ex Unseen Forces Holo Tyranitar Ex #111 CGC PRI	matched	90125	Holofoil		CGC 10 pristine	CGC	10.0	111	2005
 2006 Pokemon Organized Play Pop Series 1 Holo Rayquaza #3 PSA 10	matched	88624	Holofoil		PSA 10	PSA	10.0	3	2006
 2006 Pokemon Organized Play Pop Series 4 Deoxys Ex #17 PSA 10	ambiguous	0		printing	PSA 10	PSA	10.0	17	2006
 2006 Pokemon Organized Play Series 4 Pokemon Fan Club #9	matched	88226	Normal		PSA 9	PSA	9.0	9	0

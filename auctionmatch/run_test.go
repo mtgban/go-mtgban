@@ -538,13 +538,13 @@ func TestEachGameIsMatchedWithItsOwnVersion(t *testing.T) {
 		game                    matcher.Game
 		stored, version, family string
 	}{
-		{matcher.GamePokemon, "Pokemon", "pokemon-11", "pokemon"},
-		{matcher.GameOnePiece, "One-Piece", "onepiece-10", "onepiece"},
-		{matcher.GameYuGiOh, "Yugioh", "yugioh-8", "yugioh"},
-		{matcher.GameMagic, "Magic", "magic-7", "magic"},
-		{matcher.GameGundam, "Gundam", "gundam-6", "gundam"},
-		{matcher.GameRiftbound, "Riftbound", "riftbound-7", "riftbound"},
-		{matcher.GameLorcana, "Lorcana", "lorcana-8", "lorcana"},
+		{matcher.GamePokemon, "Pokemon", "pokemon-12", "pokemon"},
+		{matcher.GameOnePiece, "One-Piece", "onepiece-11", "onepiece"},
+		{matcher.GameYuGiOh, "Yugioh", "yugioh-9", "yugioh"},
+		{matcher.GameMagic, "Magic", "magic-8", "magic"},
+		{matcher.GameGundam, "Gundam", "gundam-7", "gundam"},
+		{matcher.GameRiftbound, "Riftbound", "riftbound-8", "riftbound"},
+		{matcher.GameLorcana, "Lorcana", "lorcana-9", "lorcana"},
 	} {
 		store := &fakeStore{rows: append(rowsOf("sale", 1), rowsOf("lot", 1)...)}
 		_, log, err := do(context.Background(), store, tt.game, unmatched, Options{})

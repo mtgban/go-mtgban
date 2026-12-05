@@ -225,27 +225,72 @@ func TestPokemonTakesTheHousesGraderAndTheTitlesGrade(t *testing.T) {
 	}
 }
 
+// The label is read from the grade words the tail gate takes out, so an
+// abbreviation or a label after a dash names it as the whole word does.
 func TestGradeLabel(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tt := range []struct {
-		grader, label string
-		score         float64
-		want          string
+		slab  string
+		house float64
+		want  string
 	}{
-		{"PSA", "GEM MINT", 10, mtgban.GradeLabelGemMint},
-		{"PSA", "GEM MT", 10, mtgban.GradeLabelGemMint},
-		{"CGC", "PRISTINE", 10, mtgban.GradeLabelPristine},
-		{"CGC", "PERFECT", 10, mtgban.GradeLabelPerfect},
-		{"BGS", "BLACK LABEL", 10, mtgban.GradeLabelBlackLabel},
-		{"BGS", "PRISTINE", 10, mtgban.GradeLabelPristine},
-		{"PSA", "MINT", 9, ""},
-		{"CGC", "NM-MT+", 8.5, ""},
-		{"CGC", "AUTH", 0, ""},
-		{"CGC", "", 8.5, ""},
+		{"PSA 10 GEM MINT", 0, mtgban.GradeLabelGemMint},
+		{"PSA GEM MT 10", 0, mtgban.GradeLabelGemMint},
+		{"CGC 10 PRISTINE", 0, mtgban.GradeLabelPristine},
+		{"CGC 10 PRI", 0, mtgban.GradeLabelPristine},
+		{"CGC PRI", 10, mtgban.GradeLabelPristine},
+		{"CGC 10 PRSITINE", 0, mtgban.GradeLabelPristine},
+		{"CGC 10 - Pristine", 0, mtgban.GradeLabelPristine},
+		{"CGC 10 PERFECT", 0, mtgban.GradeLabelPerfect},
+		{"BGS 10 Black Label", 0, mtgban.GradeLabelBlackLabel},
+		{"BGS BL", 10, mtgban.GradeLabelBlackLabel},
+		{"BGS PRISTINE 10 Black Label - Pop 5", 0, mtgban.GradeLabelBlackLabel},
+		{"BGS 10 PRISTINE", 0, mtgban.GradeLabelPristine},
+		{"CGC 9 PRISTINE", 0, ""},
+		{"PSA 9 MINT", 0, ""},
+		{"CGC 8.5 NM-MT+", 0, ""},
+		{"CGC 8.5", 0, ""},
 	} {
-		got := gradeLabel(tt.label)
-		if got != tt.want {
-			t.Errorf("gradeLabel(%s %v %q) = %q, want %q", tt.grader, tt.score, tt.label, got, tt.want)
+		title := "2023 Pokemon Mew #1 " + tt.slab
+		got, refusal := grades.readSlab(Row{Title: title, Grade: tt.house}, parseTitle(t, title))
+		if refusal != "" || got.GradeLabel != tt.want {
+			t.Errorf("%q: label %q refused %q, want %q", tt.slab, got.GradeLabel, refusal, tt.want)
 		}
+	}
+}
+
+// A grade qualifier is refused however the tail spells it, and a word
+// spelled like one elsewhere in the title is not.
+func TestReadSlabRefusesAQualifiedGrade(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for slab, want := range map[string]string{
+		"PSA 8 NM-MT (OC)":  ReasonQualifiedGrade,
+		"PSA 9(OC) MINT":    ReasonQualifiedGrade,
+		"PSA 9(oc) MINT":    ReasonQualifiedGrade,
+		"PSA 8 OC":          ReasonQualifiedGrade,
+		"PSA 8 [MC]":        ReasonQualifiedGrade,
+		"PSA VG-EX 4(MK)":   ReasonQualifiedGrade,
+		"PSA 10 Pop 1 of 3": "",
+		"PSA 10 of 10":      "",
+		"PSA 9 St. Louis":   "",
+		"PSA 8":             "",
+	} {
+		title := "2023 Pokemon Mew #1 " + slab
+		_, refusal := grades.readSlab(Row{Title: title}, parseTitle(t, title))
+		if refusal != want {
+			t.Errorf("%q: refused %q, want %q", slab, refusal, want)
+		}
+	}
+	title := "2023 One Piece Starter Deck (ST) Luffy #ST01-001 PSA 9"
+	_, refusal := grades.readSlab(Row{Title: title}, parseTitle(t, title))
+	if refusal != "" {
+		t.Errorf("%q: refused %q, want the body's word read as no qualifier", title, refusal)
 	}
 }
 

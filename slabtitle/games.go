@@ -14,28 +14,27 @@ import (
 // a title matches to, and stored verdicts of another version are matched
 // again. A version is the game's family, a dash and a count (SplitVersion).
 const (
-	// PokemonVersion: pokemon-11 leaves a silent title ambiguous where the
-	// product sells several finishes, and a serial copy ambiguous for its variant;
-	// a product's own print run (PrintRuns) names that product.
-	PokemonVersion = "pokemon-11"
-	// OnePieceVersion: onepiece-10 answers two numbers that disagree through
-	// disagreement, and a serial on a product sold with none ambiguous.
-	OnePieceVersion = "onepiece-10"
-	// YuGiOhVersion: yugioh-8 leaves a serial-numbered copy ambiguous for its
-	// variant, and answers two numbers that disagree through disagreement.
-	YuGiOhVersion = "yugioh-8"
-	// MagicVersion: magic-7 matches no serial-numbered copy, named or carrying
-	// a serial: it ends ambiguous for its variant.
-	MagicVersion = "magic-7"
-	// GundamVersion: gundam-6 reads no population count as the grade, and takes
-	// the title's grade over the house's only for a CGC 10 the title calls 9.5.
-	GundamVersion = "gundam-6"
-	// RiftboundVersion: riftbound-7 leaves an organized-play program's words
-	// unexplained, and a serial on a product sold with none ambiguous.
-	RiftboundVersion = "riftbound-7"
-	// LorcanaVersion: lorcana-8 leaves a silent title and a serial copy
-	// ambiguous, and answers two numbers that disagree through disagreement.
-	LorcanaVersion = "lorcana-8"
+	// PokemonVersion: pokemon-12 stores the label a grade word names however
+	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	PokemonVersion = "pokemon-12"
+	// OnePieceVersion: onepiece-11 stores the label a grade word names however
+	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	OnePieceVersion = "onepiece-11"
+	// YuGiOhVersion: yugioh-9 stores the label a grade word names however the
+	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	YuGiOhVersion = "yugioh-9"
+	// MagicVersion: magic-8 stores the label a grade word names however the
+	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	MagicVersion = "magic-8"
+	// GundamVersion: gundam-7 stores the label a grade word names however the
+	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	GundamVersion = "gundam-7"
+	// RiftboundVersion: riftbound-8 stores the label a grade word names however
+	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	RiftboundVersion = "riftbound-8"
+	// LorcanaVersion: lorcana-9 stores the label a grade word names however
+	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
+	LorcanaVersion = "lorcana-9"
 )
 
 // Matcher matches one game's titles.

@@ -123,5 +123,25 @@
   ],
   "not_the_card": [
     "altered"
-  ]
+  ],
+  "labels": {
+    "blackLabel": [
+      "black label",
+      "bl"
+    ],
+    "perfect": [
+      "perfect"
+    ],
+    "pristine": [
+      "pristine",
+      "pri",
+      "prsitine"
+    ],
+    "gemMint": [
+      "gem mint",
+      "gem mt",
+      "gem",
+      "true gem"
+    ]
+  }
 }

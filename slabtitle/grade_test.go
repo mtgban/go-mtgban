@@ -44,6 +44,10 @@ func TestParseDoesNotReadAPopulationCountAsTheScore(t *testing.T) {
 // stored data has shown (an old-scale CGC 9.5 slab a house lists as 10); any
 // other is refused, not resolved by choosing a side.
 func TestReadSlabResolvesOnlyTheEvidencedDisagreement(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, tc := range []struct {
 		name         string
 		grader       string
@@ -64,7 +68,7 @@ func TestReadSlabResolvesOnlyTheEvidencedDisagreement(t *testing.T) {
 		{"title has only a population", "PSA", 10, "2023 Pokemon Mew #1 PSA Pop 3", "", "", 10},
 	} {
 		r := Row{Title: tc.title, Grader: tc.grader, Grade: tc.house}
-		got, refusal := readSlab(r, parseTitle(t, tc.title))
+		got, refusal := grades.readSlab(r, parseTitle(t, tc.title))
 		if refusal != tc.wantRefusal || got.Reason != tc.wantVerdict || got.Grade != tc.wantGradeOut {
 			t.Errorf("%s: refusal %q reason %q grade %v, want %q %q %v",
 				tc.name, refusal, got.Reason, got.Grade, tc.wantRefusal, tc.wantVerdict, tc.wantGradeOut)
@@ -132,7 +136,11 @@ func TestAGradeDisagreementRefusalStoresNoSlab(t *testing.T) {
 				name, got.Status, got.Reason, got.Grader, got.Grade, got.GradeLabel)
 		}
 	}
-	verdict, refusal := readSlab(Row{Grader: "PSA", Grade: 10}, parseTitle(t, "2023 Pokemon Mew #1 PSA 9 MINT"))
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
+	verdict, refusal := grades.readSlab(Row{Grader: "PSA", Grade: 10}, parseTitle(t, "2023 Pokemon Mew #1 PSA 9 MINT"))
 	if refusal != ReasonGradeMismatch || verdict.Grader != "" || verdict.Grade != 0 || verdict.GradeLabel != "" {
 		t.Errorf("readSlab handed back %+v with %q, want empty and grade_mismatch", verdict, refusal)
 	}

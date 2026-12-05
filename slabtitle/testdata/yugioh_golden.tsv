@@ -1,4 +1,4 @@
-# matcher version: yugioh-8
+# matcher version: yugioh-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -253,7 +253,7 @@
 2023 Yu-Gi-Oh 25th Anniversary Tin Dueling Heroes Stardust Dragon #TN23-EN016	matched	514641	Limited		BGS 8	BGS	8	TN23-EN016	0
 2023 Yu-Gi-Oh Legend of Blue Eyes White Dragon 25th Anniversary Edition Left Leg of Forbidden One #LOBEN121	unmatched	0		no_card	PSA 8	PSA	8	LOBEN121	0
 2023 Yu-Gi-Oh Legend of Blue-Eyes White Dragon 25th Anniversary Swords of Revealing Light #LOBEN101	matched	486179	Unlimited		PSA 9	PSA	9	LOBEN101	0
-2023 Yu-Gi-Oh Legendary Collection 25th Anniversary Edition Blue-Eyes White Dragon #LC01EN004 CGC PRI	ambiguous	0		several_cards	CGC 10	CGC	10	LC01EN004	2023
+2023 Yu-Gi-Oh Legendary Collection 25th Anniversary Edition Blue-Eyes White Dragon #LC01EN004 CGC PRI	ambiguous	0		several_cards	CGC 10 pristine	CGC	10	LC01EN004	2023
 2023 Yu-Gi-Oh Legendary Collection 25th Anniversary Edition Quarter Century Secret Rare Limited Edition Dark Magician #LC01-EN005	matched	491812	Limited		CGC 8.5	CGC	8.5	LC01-EN005	0
 2023 Yu-Gi-Oh Pharaoh's Servant Reprint Ultra Rare Thousand Eyes Restrict #PSVEN084	rejected	0		no_set_overlap	CGC 9	CGC	9	PSVEN084	0
 2023 Yu-Gi-Oh Speed Duel Streets of Battle City Dark Magician #SBC1ENG01	matched	512387	1st Edition		BGS 9.5	BGS	9.5	SBC1ENG01	0
@@ -296,7 +296,7 @@
 2025 Yu-Gi-Oh! Quarter Century Stampede 1st Edition Platinum Secret Rare Performapal Pendulum Sorcerer #EN242	matched	627559	1st Edition		PSA 10	PSA	10	EN242	0
 2025 Yu-Gi-Oh! Quarter Century Stampede 1st Edition Ultimate Rare Mermail Abyssgaios #RA04EN065	matched	627021	1st Edition		PSA 9	PSA	9	RA04EN065	0
 2026 Rarity Collection V 1st Edition Ash Blossom and Joyous Spring #RA05-EN091	ambiguous	0		several_cards	PSA 8	PSA	8	RA05-EN091	0
-2026 Yu Gi Oh Limit Over Collection the Heroes Japanese Overframe Multiplying Kuriboh #LOCHJP002 CGC PRI	rejected	0		language	CGC 10	CGC	10	LOCHJP002	2026
+2026 Yu Gi Oh Limit Over Collection the Heroes Japanese Overframe Multiplying Kuriboh #LOCHJP002 CGC PRI	rejected	0		language	CGC 10 pristine	CGC	10	LOCHJP002	2026
 2026 Yu Gi Oh Limit Over Collection the Heroes Japanese Overframe Multiplying Kuriboh #LOCHJP002 PSA 10	rejected	0		language	PSA 10	PSA	10	LOCHJP002	2026
 2026 Yu Gi Oh Limit Over Collection the Rivals Simplified Chinese Overframe Blue Eyes White Dragon the White Phantom Beast #LOCR-SC001	rejected	0		language	CGC 10	CGC	10	LOCR-SC001	0
 2026 Yu Gi Oh! Rarity Collection V 1st Edition Starlight Rare Red Eyes Dark Dragoon #RA05-EN141	matched	687313	1st Edition		PSA 10	PSA	10	RA05-EN141	0
@@ -359,7 +359,7 @@
 1998 Yu-Gi-Oh! Japanese Bandai 1st Generation Right Arm Of The Forbidden One #40 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	40	0
 1998 Yu-Gi-Oh! Japanese Bandai 1st Generation Seto Kaiba #4 PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10	4	0
 1998 Yu-Gi-Oh! Japanese Bandai 2nd Generation Harpie Lady 2 #77 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	77	0
-1998 Yu-Gi-Oh! Japanese Bandai 2nd Generation Harpie Lady 3 #78 PSA 9(oc) MINT	rejected	0		language	PSA 9	PSA	9	78	0
+1998 Yu-Gi-Oh! Japanese Bandai 2nd Generation Harpie Lady 3 #78 PSA 9(oc) MINT	rejected	0		language		PSA	9	78	0
 1999 Yu-Gi-Oh! Japanese Volume 6 Thousand Dragon CGC 4.5 VGEX+	rejected	0		language	CGC 4.5	CGC	4.5		0
 1999 Yu-Gi-Oh! Sealdass Japanese Bandai Rock-Gun #21 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	21	0
 2001 Yu-Gi-Oh! Japanese Duel Monsters 6 Promo Secret Rare Gilford The Lightning #G6-04 CGC 8.5	rejected	0		language	CGC 8.5	CGC	8.5	G6-04	0
