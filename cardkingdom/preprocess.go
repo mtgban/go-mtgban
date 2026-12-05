@@ -488,7 +488,7 @@ func Preprocess(b *matcher.Backend, card cardkingdom.Product) (*matcher.InputCar
 	// resolving its own two-sided token listings the same way).
 	if isTwoSidedToken {
 		// A treatment CK names is found from the plain pairing, since a
-		// foil request alone refuses a pairing printed in two
+		// foil request alone refuses a pairing printed in two.
 		treated := ""
 		plainID := magic.MatchTokenPairing(b, card.ScryfallID, card.Name, false)
 		if plainID != "" {
@@ -503,7 +503,8 @@ func Preprocess(b *matcher.Backend, card cardkingdom.Product) (*matcher.InputCar
 		if treated != "" {
 			return &matcher.InputCard{ID: treated, Foil: isFoil}, nil
 		}
-		if id := magic.MatchTokenPairing(b, card.ScryfallID, card.Name, isFoil); id != "" {
+		id := magic.MatchTokenPairing(b, card.ScryfallID, card.Name, isFoil)
+		if id != "" {
 			return &matcher.InputCard{ID: id, Foil: isFoil}, nil
 		}
 
