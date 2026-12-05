@@ -1,4 +1,4 @@
-# matcher version: riftbound-7
+# matcher version: riftbound-8
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year	house, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -225,7 +225,7 @@
 2025 Riftbound League of Legends Origins Darius #253 CGC 8.5	matched	653051	Foil		CGC 8.5	CGC	8.5	253	2025	alt
 2025 Riftbound League of Legends Origins Daughter of the Void Signature Overnumber Kai'sa #299*	matched	653094	Foil		PSA 10	PSA	10	299*	0	alt
 2025 Riftbound League of Legends Origins Daughter of the Void Signature Overnumber Kai'sa #299* BGS 9.5	matched	653094	Foil		BGS 9.5	BGS	9.5	299*	2025	alt
-2025 Riftbound League of Legends Origins Daughter of the Void Signature Overnumber Kai'sa #299* BGS BL	matched	653094	Foil		BGS 10	BGS	10	299*	2025	alt
+2025 Riftbound League of Legends Origins Daughter of the Void Signature Overnumber Kai'sa #299* BGS BL	matched	653094	Foil		BGS 10 blackLabel	BGS	10	299*	2025	alt
 2025 Riftbound League of Legends Origins Daughter of the Void Signature Overnumber Kai'sa #299* PSA 10	matched	653094	Foil		PSA 10	PSA	10	299*	2025	alt
 2025 Riftbound League of Legends Origins Deadbloom Predator #161	matched	652947	Foil		PSA 10	PSA	10	161	0	alt
 2025 Riftbound League of Legends Origins Destructive Arcane Box Set VI #036a	matched	678053	Foil		BGS 10	BGS	10	036a	0	alt
@@ -715,7 +715,7 @@
 2026 Riftbound League of Legends Promo T1 Worlds Champion Gold Signature Serial Xin Zhao #002* 535/2025 PSA 10	unmatched	0		no_card	PSA 10	PSA	10	002*	2026	alt
 2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Ambessa #001	rejected	0		variant	CGC 10	CGC	10	001	0	alt
 2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Ambessa #001	rejected	0		variant	CGC 7	CGC	7	001	0	alt
-2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Ambessa #001 CGC PRI	rejected	0		variant	CGC 10	CGC	10	001	2026	alt
+2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Ambessa #001 CGC PRI	rejected	0		variant	CGC 10 pristine	CGC	10	001	2026	alt
 2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Serial Miss Fortune #004* /2025	unmatched	0		no_card	BGS 10	BGS	10	004*	0	alt
 2026 Riftbound League of Legends Promo T1 Worlds Champion Signature Serial Miss Fortune #004* 493/2025 PSA 10	unmatched	0		no_card	PSA 10	PSA	10	004*	2026	alt
 2026 Riftbound League of Legends Promo Vigilant T1 World Champions Signature Xin Zhao #002	rejected	0		variant	CGC 10	CGC	10	002	0	alt
@@ -757,7 +757,7 @@
 2026 Riftbound League of Legends Spiritforged Plated Legends Prizewall Ornn #189 PSA 10	matched	689190	Normal		PSA 10	PSA	10	189	2026	alt
 2026 Riftbound League of Legends Spiritforged Prodigy Ezreal #149 PSA 10	matched	666825	Foil		PSA 10	PSA	10	149	2026	alt
 2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227*	matched	664913	Foil		PSA 10	PSA	10	227*	0	alt
-2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227* BGS BL	matched	664913	Foil		BGS 10	BGS	10	227*	2026	alt
+2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227* BGS BL	matched	664913	Foil		BGS 10 blackLabel	BGS	10	227*	2026	alt
 2026 Riftbound League of Legends Spiritforged Signature Overnumber Ahri #227* PSA 10	matched	664913	Foil		PSA 10	PSA	10	227*	2026	alt
 2026 Riftbound League of Legends Spiritforged Signature Overnumber Bard #228*	matched	668215	Foil		PSA 10	PSA	10	228*	0	alt
 2026 Riftbound League of Legends Spiritforged Signature Overnumber Bard #228* BGS 10	matched	668215	Foil		BGS 10	BGS	10	228*	2026	alt

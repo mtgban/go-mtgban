@@ -52,15 +52,20 @@ var (
 	reIsGrader   = regexp.MustCompile(`(?i)^(?:` + graderNames + `)$`)
 	// A qualifier a grader adds to a grade: off-centre, miscut, marked,
 	// stained, print defect, out of focus. The slab is priced below its grade.
-	reQualifier = regexp.MustCompile(`\((?:OC|MC|MK|ST|PD|OF)\)`)
+	// A tail carries it in brackets anywhere, in any case, or bare right after
+	// the grade in capitals, where "of" and "St" are words.
+	reQualifier = regexp.MustCompile(`(?i:[(\[]\s*(?:OC|MC|MK|ST|PD|OF)\s*[)\]])|` +
+		`^(?:10|[1-9](?:\.5)?)\s+(?:OC|MC|MK|ST|PD|OF)\b`)
 	// A stated collector number the matcher reads: the shape reNumber reads
 	// after a title's "#".
 	reStatedNumber = regexp.MustCompile(`^[0-9A-Za-z][0-9A-Za-z/_.-]*$`)
-	labelPhrase    = []struct{ phrase, label string }{
-		{"BLACK LABEL", mtgban.GradeLabelBlackLabel},
-		{"PERFECT", mtgban.GradeLabelPerfect},
-		{"PRISTINE", mtgban.GradeLabelPristine},
-		{"GEM", mtgban.GradeLabelGemMint},
+	// The grade labels in the order one is taken over another a title also
+	// reads: "PRISTINE 10 Black Label" is a black label.
+	labelOrder = []string{
+		mtgban.GradeLabelBlackLabel,
+		mtgban.GradeLabelPerfect,
+		mtgban.GradeLabelPristine,
+		mtgban.GradeLabelGemMint,
 	}
 	// The years a title opens with, one or a span: "2022", "2022-23".
 	reYearSpan = regexp.MustCompile(`^\s*((?:19|20)[0-9]{2})(?:-((?:19|20)?[0-9]{2}))?\b`)
@@ -259,7 +264,7 @@ var resolvedDisagreements = []gradeDisagreement{
 // readSlab reads the slab, the house's fields over the title's, and answers
 // why the row cannot be filed as a graded card ("" when it can): a grade or
 // grader that differs is ReasonGradeMismatch unless resolvedDisagreements has it.
-func readSlab(row Row, parsed Parsed) (Verdict, string) {
+func (g gradeWords) readSlab(row Row, parsed Parsed) (Verdict, string) {
 	var out Verdict
 	house := strings.ToUpper(strings.TrimSpace(row.Grader))
 	if !reIsGrader.MatchString(house) {
@@ -279,7 +284,7 @@ func readSlab(row Row, parsed Parsed) (Verdict, string) {
 		// stored verdicts of a game that keeps the slab (Gundam) carry it.
 		return out, ReasonGradeMismatch
 	}
-	if reQualifier.MatchString(row.Title) {
+	if reQualifier.MatchString(parsed.Tail) {
 		return out, ReasonQualifiedGrade
 	}
 	out.Grade = parsed.Score
@@ -296,24 +301,13 @@ func readSlab(row Row, parsed Parsed) (Verdict, string) {
 		// AUTH, ALTERED: a slab that says the card is real and no more.
 		return out, ReasonNoGrade
 	}
-	out.GradeLabel = gradeLabel(parsed.Label)
+	out.GradeLabel = g.label(parsed.Tail, parsed.Score, out.Grade)
 	if disagree {
 		// The house's field disagrees in a case the data resolves; the title's
 		// grade was taken above.
 		out.Reason = ReasonGradeMismatch
 	}
 	return out, ""
-}
-
-// gradeLabel turns a title's grade words into the label the site reads, ""
-// for a grade that carries none.
-func gradeLabel(label string) string {
-	for _, known := range labelPhrase {
-		if strings.Contains(label, known.phrase) {
-			return known.label
-		}
-	}
-	return ""
 }
 
 // printingsOf lists the printings a card is sold in. The catalog keys each
@@ -404,6 +398,9 @@ type gradeWords struct {
 	// "None Higher"), which tailWords and parseGrade both take out, so a
 	// count is read as neither the grade nor a leftover word.
 	population []*regexp.Regexp
+	// labels are the grade label keys of the beside and anywhere phrases
+	// that name one, by phrase ("pri" is "pristine").
+	labels map[string]string
 }
 
 // gradePhrase is a grade word, spelled by words, and the grades it fits.
@@ -426,6 +423,7 @@ func readGradeWords() (gradeWords, error) {
 		Anywhere   []string             `json:"anywhere"`
 		NotTheCard []string             `json:"not_the_card"`
 		Patterns   []string             `json:"patterns"`
+		Labels     map[string][]string  `json:"labels"`
 	}
 	err := readData("data/grade_words.json", &data)
 	if err != nil {
@@ -442,6 +440,20 @@ func readGradeWords() (gradeWords, error) {
 	slices.SortStableFunc(out.beside, func(a, b gradePhrase) int { return len(b.phrase) - len(a.phrase) })
 	out.anywhere = phrases(data.Anywhere)
 	out.notTheCard = phrases(data.NotTheCard)
+	out.labels = map[string]string{}
+	for key, named := range data.Labels {
+		if !slices.Contains(labelOrder, key) {
+			return gradeWords{}, fmt.Errorf("data/grade_words.json: unknown grade label %q", key)
+		}
+		for _, phrase := range named {
+			phrase = words(phrase)
+			beside := slices.ContainsFunc(out.beside, func(known gradePhrase) bool { return known.phrase == phrase })
+			if !beside && !slices.Contains(out.anywhere, phrase) {
+				return gradeWords{}, fmt.Errorf("data/grade_words.json: label phrase %q is no grade word", phrase)
+			}
+			out.labels[phrase] = key
+		}
+	}
 	return out, nil
 }
 
@@ -449,12 +461,37 @@ func readGradeWords() (gradeWords, error) {
 // grader's phrases and, from its start, the grades given with the words that
 // fit them ("10 GEM MINT", "1 PR"); a grade word elsewhere and a number stay.
 func (g gradeWords) tailWords(tail string, grades ...float64) string {
+	rest, _ := g.readTail(tail, grades...)
+	return rest
+}
+
+// label answers the grade label key of the grade words tailWords takes out
+// of a tail, by labelOrder, "" for a tail that names none.
+func (g gradeWords) label(tail string, grades ...float64) string {
+	_, read := g.readTail(tail, grades...)
+	for _, key := range labelOrder {
+		if slices.ContainsFunc(read, func(phrase string) bool { return g.labels[phrase] == key }) {
+			return key
+		}
+	}
+	return ""
+}
+
+// readTail answers what tailWords keeps of a tail, and the grader's and
+// grade phrases it took out.
+func (g gradeWords) readTail(tail string, grades ...float64) (string, []string) {
 	for _, pattern := range g.population {
 		tail = pattern.ReplaceAllString(tail, " ")
 	}
 	tail = tailSpelling.Replace(strings.ToLower(tail))
 	text := strings.Join(reTailToken.FindAllString(tail, -1), " ")
-	text = withoutEach(text, g.anywhere)
+	var read []string
+	for _, phrase := range g.anywhere {
+		if hasPhrase(text, phrase) {
+			read = append(read, phrase)
+			text = withoutAll(text, phrase)
+		}
+	}
 	fields := strings.Fields(text)
 	at, graded := 0, false
 	for at < len(fields) {
@@ -471,9 +508,10 @@ func (g gradeWords) tailWords(tail string, grades ...float64) string {
 		if length == 0 {
 			break
 		}
+		read = append(read, strings.Join(fields[at:at+length], " "))
 		at += length
 	}
-	return strings.Join(slices.DeleteFunc(fields[at:], func(word string) bool { return word == gap }), " ")
+	return strings.Join(slices.DeleteFunc(fields[at:], func(word string) bool { return word == gap }), " "), read
 }
 
 // besideAt answers how many words of the fields given, from the first, are

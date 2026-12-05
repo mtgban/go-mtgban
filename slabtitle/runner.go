@@ -417,7 +417,7 @@ func run(rules titleRules, row Row) Verdict {
 		own := d.grades.parse(joinGraderWords(s.title, d.graderWords))
 		parsed = &own
 	}
-	slab, reason := readSlab(row, *parsed)
+	slab, reason := d.grades.readSlab(row, *parsed)
 	if reason != "" {
 		return refuse(reason, slab)
 	}

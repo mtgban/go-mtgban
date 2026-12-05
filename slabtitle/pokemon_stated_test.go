@@ -204,8 +204,8 @@ func TestStatedYear(t *testing.T) {
 func TestTheMatcherVersionNamesWhatChangedTheMatches(t *testing.T) {
 	// A version changes what a row matches to, so stored verdicts of another
 	// are matched again.
-	if PokemonVersion != "pokemon-11" {
-		t.Errorf("PokemonVersion = %q, want pokemon-11", PokemonVersion)
+	if PokemonVersion != "pokemon-12" {
+		t.Errorf("PokemonVersion = %q, want pokemon-12", PokemonVersion)
 	}
 }
 

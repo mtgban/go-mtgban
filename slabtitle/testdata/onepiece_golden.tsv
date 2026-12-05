@@ -1,4 +1,4 @@
-# matcher version: onepiece-10
+# matcher version: onepiece-11
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -49,7 +49,7 @@
 2022 One Piece Worst Generation Super Pre Release Eustass Captain Kid #ST02-001	matched	415183	Foil		BGS 10	BGS	10	ST02-001	0
 2023 One Piece Awakening of the New Era 1st Anniversary Monkey D. Luffy #ST01-012	ambiguous	0		variant	PSA 10	PSA	10	ST01-012	0
 2023 One Piece Awakening of the New Era 1st Anniversary Signature Monkey D. Luffy #ST01-012	ambiguous	0		variant	PSA 10	PSA	10	ST01-012	0
-2023 One Piece Awakening of the New Era 1st Anniversary Signature Monkey D. Luffy #ST01-012 BGS BL	ambiguous	0		variant	BGS 10	BGS	10	ST01-012	2023
+2023 One Piece Awakening of the New Era 1st Anniversary Signature Monkey D. Luffy #ST01-012 BGS BL	ambiguous	0		variant	BGS 10 blackLabel	BGS	10	ST01-012	2023
 2023 One Piece Awakening of the New Era 1st Anniversary Signature Monkey D. Luffy #ST01-012 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	ST01-012	2023
 2023 One Piece Awakening of the New Era Alternate Art Monkey D. Luffy #OP05060 PSA 10	matched	527014	Foil		PSA 10	PSA	10	OP05060	2023
 2023 One Piece Awakening of the New Era Japanese 1st Anniversary Special Card Signature Monkey D. Luffy #ST01012	rejected	0		language	BGS 10	BGS	10	ST01012	0
@@ -192,7 +192,7 @@
 2024 One Piece Promo 1st Anniversary Set Nami #OP01-016	matched	557286	Foil		CGC 10	CGC	10	OP01-016	0
 2024 One Piece Promo 1st Anniversary Set Nami #OP01016	matched	557286	Foil		BGS 10	BGS	10	OP01016	0
 2024 One Piece Promo 1st Anniversary Set Nami #OP01016	matched	557286	Foil		PSA 10	PSA	10	OP01016	0
-2024 One Piece Promo 1st Anniversary Set Nami #OP01016 CGC PRI	matched	557286	Foil		CGC 10	CGC	10	OP01016	2024
+2024 One Piece Promo 1st Anniversary Set Nami #OP01016 CGC PRI	matched	557286	Foil		CGC 10 pristine	CGC	10	OP01016	2024
 2024 One Piece Promo 1st Anniversary Set Nami #OP01016 PSA 10	matched	557286	Foil		PSA 10	PSA	10	OP01016	2024
 2024 One Piece Promo 1st Anniversary Set Nico Robin #OP01-017	matched	557291	Foil		PSA 10	PSA	10	OP01-017	0
 2024 One Piece Promo 1st Anniversary Set Nico Robin #OP01-017 CGC 10	matched	557291	Foil		CGC 10	CGC	10	OP01-017	2024
@@ -237,7 +237,7 @@
 2024 One Piece Promo Wings of the Captain Pre-Release Winner Prize Roronoa Zoro #P-045 BGS 10	rejected	0		variant		BGS	10	P-045	2024
 2024 One Piece Promo Wings of the Captain Prerelease Winner Roronoa Zoro #P045 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	P045	2024
 2024 One Piece Promos Eustass "Captain" Kid #ST10-013 BGS 10	ambiguous	0		variant	BGS 10	BGS	10	ST10-013	2024
-2024 One Piece Promos Premium Card Collection Bandai Card Game Fest Sanji #OP03102 BGS BL	ambiguous	0		variant	BGS 10	BGS	10	OP03102	2024
+2024 One Piece Promos Premium Card Collection Bandai Card Game Fest Sanji #OP03102 BGS BL	ambiguous	0		variant	BGS 10 blackLabel	BGS	10	OP03102	2024
 2024 One Piece Promos Uta Deck Battle Winner Monkey D. Luffy #P-061 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	P-061	2024
 2024 One Piece Royal Blood Japanese Manga Alternate Art Trafalgar Law #OP10-119 PSA 10	rejected	0		language	PSA 10	PSA	10	OP10-119	2024
 2024 One Piece Two Legends Alternate Art Carrot #OP08-021	matched	558046	Foil		PSA 10	PSA	10	OP08-021	0
@@ -279,7 +279,7 @@
 2024 One Piece the Best Premium Booster Manga Alternate Art Tony Tony Chopper #EB01-006 BGS 10	matched	587962	Foil		BGS 10	BGS	10	EB01-006	2024
 2024 One Piece the Best Premium Booster Manga Alternate Art Tony Tony Chopper #EB01-006 PSA 10	matched	587962	Foil		PSA 10	PSA	10	EB01-006	2024
 2024 One Piece the Best Premium Booster Manga Alternate Art Trafalgar Law #OP05-069	matched	587959	Foil		BGS 10	BGS	10	OP05-069	0
-2024 One Piece the Best Premium Booster Manga Alternate Art Trafalgar Law #OP05-069 BGS BL	matched	587959	Foil		BGS 10	BGS	10	OP05-069	2024
+2024 One Piece the Best Premium Booster Manga Alternate Art Trafalgar Law #OP05-069 BGS BL	matched	587959	Foil		BGS 10 blackLabel	BGS	10	OP05-069	2024
 2024 One Piece the Best Premium Booster Promo Foil Nami #P-053	ambiguous	0		variant	CGC 10	CGC	10	P-053	0
 2024 One Piece the Best Premium Booster Sabo Gold Don Card	unmatched	0		no_card	PSA 10	PSA	10		0
 2024 One Piece the Best Premium Booster Vivi Gold Don Card	unmatched	0		no_card	PSA 10	PSA	10		0
@@ -362,7 +362,7 @@
 2025 One Piece Carrying On His Will Manga Alternate Art Monkey D. Luffy #OP13-118 PSA 10	matched	657402	Foil		PSA 10	PSA	10	OP13-118	2025
 2025 One Piece Carrying On His Will Manga Alternate Art Portgas D. Ace #OP13-119 BGS 10	matched	657407	Foil		BGS 10	BGS	10	OP13-119	2025
 2025 One Piece Carrying On His Will Manga Alternate Art Portgas D. Ace #OP13-119 PSA 10	matched	657407	Foil		PSA 10	PSA	10	OP13-119	2025
-2025 One Piece Carrying On His Will Red Manga Alternate Art Monkey D. Luffy #OP13-118 BGS BL	matched	657401	Foil		BGS 10	BGS	10	OP13-118	2025
+2025 One Piece Carrying On His Will Red Manga Alternate Art Monkey D. Luffy #OP13-118 BGS BL	matched	657401	Foil		BGS 10 blackLabel	BGS	10	OP13-118	2025
 2025 One Piece Carrying On His Will Red Manga Alternate Art Monkey D. Luffy #OP13-118 PSA 10	matched	657401	Foil		PSA 10	PSA	10	OP13-118	2025
 2025 One Piece Carrying On His Will Red Manga Alternate Art Monkey D. Luffy #OP13-118 PSA 9	matched	657401	Foil		PSA 9	PSA	9	OP13-118	2025
 2025 One Piece Carrying On His Will Red Manga Alternate Art Portgas D. Ace #OP13-119 PSA 10	matched	657406	Foil		PSA 10	PSA	10	OP13-119	2025
@@ -432,7 +432,7 @@
 2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110	rejected	0		language	PSA 10	PSA	10	P-110	0
 2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 BGS 10	rejected	0		language	BGS 10	BGS	10	P-110	2025
 2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 BGS 9.5	rejected	0		language	BGS 9.5	BGS	9.5	P-110	2025
-2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 BGS BL	rejected	0		language	BGS 10	BGS	10	P-110	2025
+2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 BGS BL	rejected	0		language	BGS 10 blackLabel	BGS	10	P-110	2025
 2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 PSA 10	rejected	0		language	PSA 10	PSA	10	P-110	2025
 2025 One Piece Premium Card Collection Japanese One Piece Day Monkey D. Luffy #P-110 TAG 10	rejected	0		language	TAG 10	TAG	10	P-110	2025
 2025 One Piece Promo 2nd Anniversary Set Marshall D. Teach #OP09-093	matched	635478	Foil		PSA 10	PSA	10	OP09-093	0
@@ -511,7 +511,7 @@
 2025 One Piece Promo Whole Cake Island Arc Official Playmat Card Set Nami #OP11-041	ambiguous	0		unexplained_words	PSA 10	PSA	10	OP11-041	0
 2025 One Piece Promos 3rd Anniversary Event Winner Prize Portgas D. Ace #OP07-053	rejected	0		variant		BGS	10	OP07-053	0
 2025 One Piece Promos 3rd Anniversary Event Winner Prize Portgas D. Ace #OP07-053 BGS 10	rejected	0		variant		BGS	10	OP07-053	2025
-2025 One Piece Promos Championship 25-26 Top Player Pack Tony Tony Chopper #OP07-066 BGS BL	ambiguous	0		unexplained_words	BGS 10	BGS	10	OP07-066	2025
+2025 One Piece Promos Championship 25-26 Top Player Pack Tony Tony Chopper #OP07-066 BGS BL	ambiguous	0		unexplained_words	BGS 10 blackLabel	BGS	10	OP07-066	2025
 2025 One Piece Promos Cs 25 To 26 Celebration Pack Sanji #EB01-014	matched	649632	Foil		BGS 10	BGS	10	EB01-014	0
 2025 One Piece Promos One Piece Day Dallas Roronoa Zoro #OP07-113	matched	620096	Foil		PSA 10	PSA	10	OP07-113	0
 2025 One Piece Promos One Piece Day Dallas Roronoa Zoro #OP07-113 BGS 10	matched	620096	Foil		BGS 10	BGS	10	OP07-113	2025
@@ -567,7 +567,7 @@
 2026 One Piece Adventure On Kami's Island Simplified Chinese Special Alternate Art Trafalgar Law #OP15-031 PSA 10	rejected	0		language	PSA 10	PSA	10	OP15-031	2026
 2026 One Piece Adventure On Kami's Island Special Alternate Art Boa Hancock #OP12-014 PSA 9	matched	685011	Foil		PSA 9	PSA	9	OP12-014	2026
 2026 One Piece Adventure On Kami's Island Special Alternate Art Edward Newgate #OP13-042	matched	685019	Foil		PSA 10	PSA	10	OP13-042	0
-2026 One Piece Adventure On Kami's Island Special Alternate Art Sabo #PRB02-014 BGS BL	matched	685032	Foil		BGS 10	BGS	10	PRB02-014	2026
+2026 One Piece Adventure On Kami's Island Special Alternate Art Sabo #PRB02-014 BGS BL	matched	685032	Foil		BGS 10 blackLabel	BGS	10	PRB02-014	2026
 2026 One Piece Adventure On Kami's Island Special Alternate Art Trafalgar Law #OP13-031 BGS 9.5	matched	685017	Foil		BGS 9.5	BGS	9.5	OP13-031	2026
 2026 One Piece Adventure On Kami's Island Special Alternate Art Trafalgar Law #OP13-031 PSA 10	matched	685017	Foil		PSA 10	PSA	10	OP13-031	2026
 2026 One Piece Adventure On Kami's Island Treasure Rare Roronoa Zoro #OP13-037	matched	685335	Foil		PSA 10	PSA	10	OP13-037	0
@@ -695,7 +695,7 @@
 2026 One Piece Promo Treasure Cup Top 8 Prize Enel #OP15-060	rejected	0		variant		PSA	10	OP15-060	0
 2026 One Piece Promo Winner Pack Volume 1 Baby 5 #OP12-112	matched	668189	Foil		PSA 10	PSA	10	OP12-112	0
 2026 One Piece Promo the World's Strongest Warriors Pirate Crew Alternate Art Monkey D. Luffy #EB04-061 BGS 10	ambiguous	0		variant	BGS 10	BGS	10	EB04-061	2026
-2026 One Piece Promo the World's Strongest Warriors Pirate Crew Alternate Art Monkey D. Luffy #EB04-061 BGS BL	ambiguous	0		variant	BGS 10	BGS	10	EB04-061	2026
+2026 One Piece Promo the World's Strongest Warriors Pirate Crew Alternate Art Monkey D. Luffy #EB04-061 BGS BL	ambiguous	0		variant	BGS 10 blackLabel	BGS	10	EB04-061	2026
 2026 One Piece Promo the World's Strongest Warriors Pirate Crew Alternate Art Monkey D. Luffy #EB04-061 PSA 9	ambiguous	0		variant	PSA 9	PSA	9	EB04-061	2026
 2026 One Piece Promos Championship Event Pack Trafalgar Law #P-088 BGS 10	ambiguous	0		variant	BGS 10	BGS	10	P-088	2026
 2026 One Piece Promos Flame Coliseum Winner Sabo #OP13-004 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	OP13-004	2026
@@ -707,7 +707,7 @@
 2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031	ambiguous	0		unexplained_words	BGS 10	BGS	10	OP14-031	0
 2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031	ambiguous	0		unexplained_words	BGS 9.5	BGS	9.5	OP14-031	0
 2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031	ambiguous	0		unexplained_words	PSA 10	PSA	10	OP14-031	0
-2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031 BGS BL	ambiguous	0		unexplained_words	BGS 10	BGS	10	OP14-031	2026
+2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031 BGS BL	ambiguous	0		unexplained_words	BGS 10 blackLabel	BGS	10	OP14-031	2026
 2026 One Piece Promos Treasure Cup Top 64 Nami #OP14-031 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	OP14-031	2026
 2026 One Piece Round 1 Promo Pack Usopp #OP11003	ambiguous	0		unexplained_words	BGS 10	BGS	10	OP11003	0
 2026 One Piece Round 1 Promo Pack Usopp #OP11003	ambiguous	0		unexplained_words	PSA 10	PSA	10	OP11003	0
@@ -758,7 +758,7 @@
 2026 One Piece the Time of Battle Special Alternate Art Charlotte Katakuri #OP11-067	matched	695325	Foil		PSA 10	PSA	10	OP11-067	0
 2026 One Piece the Time of Battle Special Alternate Art Ms. All Sunday #OP14-084	matched	695324	Foil		BGS 10	BGS	10	OP14-084	0
 2026 One Piece the Time of Battle Special Alternate Art Ms. All Sunday #OP14-084	matched	695324	Foil		PSA 10	PSA	10	OP14-084	0
-2026 One Piece the Time of Battle Special Alternate Art Ms. All Sunday #OP14-084 BGS BL	matched	695324	Foil		BGS 10	BGS	10	OP14-084	2026
+2026 One Piece the Time of Battle Special Alternate Art Ms. All Sunday #OP14-084 BGS BL	matched	695324	Foil		BGS 10 blackLabel	BGS	10	OP14-084	2026
 2026 One Piece the World's Strongest Warriors Special Alternate Art Silvers Rayleigh #OP14-108	matched	712120	Foil		BGS 9.5	BGS	9.5	OP14-108	0
 2026 One Piece the World's Strongest Warriors Special Art Rare Monkey D. Luffy #ST31-004	matched	712122	Foil		BGS 10	BGS	10	ST31-004	0
 2026 One Piece the World's Strongest Warriors Special Art Rare Monkey D. Luffy #ST31-004	matched	712122	Foil		PSA 10	PSA	10	ST31-004	0

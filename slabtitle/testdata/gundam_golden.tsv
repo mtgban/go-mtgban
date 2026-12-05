@@ -1,4 +1,4 @@
-# matcher version: gundam-6
+# matcher version: gundam-7
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -74,7 +74,7 @@
 2025 Gundam Newtype Rising Legend Rare+ Wing Gundam Zero #GD01-024	matched	645344	Holofoil		PSA 10	PSA	10	GD01-024	0
 2025 Gundam Newtype Rising Legend Rare+ Wing Gundam Zero #GD01-024 PSA 10	matched	645344	Holofoil		PSA 10	PSA	10	GD01-024	2025
 2025 Gundam Newtype Rising Legend Rare++ Gundam #GD01-001	matched	645375	Holofoil		BGS 10	BGS	10	GD01-001	0
-2025 Gundam Newtype Rising Legend Rare++ Gundam #GD01-001 BGS BL	matched	645375	Holofoil		BGS 10	BGS	10	GD01-001	2025
+2025 Gundam Newtype Rising Legend Rare++ Gundam #GD01-001 BGS BL	matched	645375	Holofoil		BGS 10 blackLabel	BGS	10	GD01-001	2025
 2025 Gundam Newtype Rising Legend Rare++ Gundam Aerial Rebuild #067	matched	645376	Holofoil		BGS 10	BGS	10	067	0
 2025 Gundam Newtype Rising Legend Rare++ Gundam Aerial Rebuild #067	matched	645376	Holofoil		PSA 10	PSA	10	067	0
 2025 Gundam Newtype Rising Rare + Duo Maxwell #GD01-090	matched	645366	Holofoil		PSA 10	PSA	10	GD01-090	0
@@ -104,7 +104,7 @@
 2025 Gundam Promo Newtype Challenge Top Prize Suletta Mercury #ST01-011	ambiguous	0		variant	PSA 10	PSA	10	ST01-011	0
 2025 Gundam Promo Newtype Challenge Winner Card Gundam Aerial Rebuild #GD01-067	ambiguous	0		variant	BGS 10	BGS	10	GD01-067	0
 2025 Gundam Promo Newtype Challenge Winner Card Gundam Aerial Rebuild #GD01-067	ambiguous	0		variant	PSA 10	PSA	10	GD01-067	0
-2025 Gundam Promo Newtype Challenge Winner Card Gundam Aerial Rebuild #GD01-067 BGS BL	ambiguous	0		variant	BGS 10	BGS	10	GD01-067	2025
+2025 Gundam Promo Newtype Challenge Winner Card Gundam Aerial Rebuild #GD01-067 BGS BL	ambiguous	0		variant	BGS 10 blackLabel	BGS	10	GD01-067	2025
 2025 Gundam Promo Premium Card Collection Evx05 Gundam Barbatos 2nd Form #ST05002	ambiguous	0		unexplained_words	BGS 10	BGS	10	ST05002	0
 2025 Gundam Promo Premium Card Collection Evx05 Gundam Lfrith #GD01086	ambiguous	0		unexplained_words	BGS 10	BGS	10	GD01086	0
 2025 Gundam Promos Newtype Challenge Mission 2 Winner Prize Legend Rare Zeta Gundam #GD02-069	matched	661893	Holofoil		BGS 10	BGS	10	GD02-069	0
@@ -205,7 +205,7 @@
 2026 Gundam Phantom Aria Legend Rare ++ Destiny Gundam #GD04-050	matched	691970	Holofoil		PSA 10	PSA	10	GD04-050	0
 2026 Gundam Phantom Aria Legend Rare ++ Destiny Gundam #GD04-050 PSA 10	matched	691970	Holofoil		PSA 10	PSA	10	GD04-050	2026
 2026 Gundam Phantom Aria Legend Rare Plus Turn A Gundam #GD04-067 PSA 10	matched	691952	Holofoil		PSA 10	PSA	10	GD04-067	2026
-2026 Gundam Phantom Aria Legend Rare+ Destiny Gundam #GD04-050 CGC PRI	matched	691943	Holofoil		CGC 10	CGC	10	GD04-050	2026
+2026 Gundam Phantom Aria Legend Rare+ Destiny Gundam #GD04-050 CGC PRI	matched	691943	Holofoil		CGC 10 pristine	CGC	10	GD04-050	2026
 2026 Gundam Phantom Aria Legend Rare+ Unicorn Gundam 02 Banshee Norn Destroy Mode #GD04065	matched	691968	Holofoil		PSA 10	PSA	10	GD04065	0
 2026 Gundam Phantom Aria Legend Rare+ Victory Gundam #GD04-003 PSA 10	matched	691947	Holofoil		PSA 10	PSA	10	GD04-003	2026
 2026 Gundam Phantom Aria Legend Rare++ Zeong #GD04-017	matched	691971	Holofoil		BGS 10	BGS	10	GD04-017	0
