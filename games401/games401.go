@@ -78,6 +78,10 @@ type Games401 struct {
 	// rate converts the store's Canadian dollars to US dollars.
 	rate float64
 
+	// languages holds the language code each product's retail row carries,
+	// for its buylist row, which carries none.
+	languages map[string]string
+
 	inventoryDate time.Time
 	buylistDate   time.Time
 	inventory     mtgban.InventoryRecord
@@ -143,6 +147,17 @@ func (g *Games401) processProduct(mode string, product storepass.Product) {
 	if product.ProductType != g.singles {
 		g.skip("products of another type")
 		return
+	}
+	// Load crawls retail first, so a buylist row can read the language the
+	// same product's retail row codes.
+	if mode == storepass.ModeRetail && product.ProductData.Lang != "" {
+		if g.languages == nil {
+			g.languages = map[string]string{}
+		}
+		g.languages[product.ID] = product.ProductData.Lang
+	}
+	if mode == storepass.ModeBuylist && product.ProductData.Lang == "" {
+		product.ProductData.Lang = g.languages[product.ID]
 	}
 	cardID, err := g.resolve(product)
 	if err != nil {

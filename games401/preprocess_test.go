@@ -397,6 +397,42 @@ func TestResolveMagicLanguageBothModes(t *testing.T) {
 	}
 }
 
+// Only the retail row codes this List reprint Japanese, and the datastore
+// files the copy as M19-185j, which the English card's id does not lead to.
+func TestProcessProductRetailLanguage(t *testing.T) {
+	b := realDatastore(t)
+	g, err := NewScraper(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	product := row("Gigantosaurus - M19 Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-M19-185", "TCG_222411")
+	product.ID = "BuztcaRyeg"
+	product.RetailVariants[0].Price = 4
+	product.RetailVariants[0].InventoryQuantity = 2
+	product.BuyVariants = []storepass.BuyVariant{{ID: 1, Title: "NM", OfferPrice: 2}}
+	retail := product
+	retail.ProductData.Lang = "ja"
+	g.processProduct(storepass.ModeRetail, retail)
+	g.processProduct(storepass.ModeBuylist, product)
+
+	for mode, ids := range map[string][]string{
+		"retail":  slices.Collect(maps.Keys(g.inventory)),
+		"buylist": slices.Collect(maps.Keys(g.buylist)),
+	} {
+		if len(ids) != 1 {
+			t.Errorf("%s priced %d cards, want 1", mode, len(ids))
+			continue
+		}
+		co, err := b.GetUUID(ids[0])
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.SetCode != "PLST" || co.Number != "M19-185j" || co.Language != "Japanese" {
+			t.Errorf("%s landed %s %s in %s, want PLST M19-185j in Japanese", mode, co.SetCode, co.Number, co.Language)
+		}
+	}
+}
+
 // processProduct keeps only the game's singles, prices retail variants in
 // stock and offers the store shows, in dollars, and measures each offer
 // against the retail price of its own condition.

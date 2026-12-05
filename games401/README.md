@@ -50,8 +50,9 @@ datastore sells, then the letter closing the SKU's `MTGN`, `MTGF` or `MTGE`,
 and only then the feed's own finish, which disagrees with both on some rows.
 A language copy is named by the retail row's `lang`, a title (`(Japanese)`,
 or any word past the card's name, `M20 Reprint Spanish`) or a SKU suffix
-(`_JP`, `_ITALIAN`). The buylist carries no `lang`, so the title and SKU
-have to name it on their own. Phyrexian is read only as a segment of its
+(`_JP`, `_ITALIAN`). The buylist carries no `lang`, so a buylist row reads
+the one its product's retail row carries, retail being crawled first, and
+otherwise its title and SKU alone. Phyrexian is read only as a segment of its
 own (`- Phyrexian`), since it also names drops and frames (`Phyrexian
 Faves`). A copy lands where the id leads, when that is already the named
 language (`Portuguese (Brazil)` for Portuguese), or on the copy the English
