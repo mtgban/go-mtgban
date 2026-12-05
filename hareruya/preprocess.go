@@ -605,13 +605,13 @@ func preprocessTokenPair(b *matcher.Backend, product Product, listingName string
 		for _, n := range numbers {
 			if uuid := magic.MatchNativeTokenPair(b, setCode, n, listingName); uuid != "" {
 				if id, err := b.MatchID(uuid, foil); err == nil {
-					return &matcher.InputCard{ID: id}, nil
+					return &matcher.InputCard{ID: id, Foil: foil}, nil
 				}
 			}
 			if tcgID := magic.MatchTokenPairingBySetNumber(b, setCode, n, listingName, foil); tcgID != "" {
 				id, err := b.MatchID(tcgID, foil)
 				if err == nil && pairNumbered(b, id, numbers) {
-					return &matcher.InputCard{ID: id}, nil
+					return &matcher.InputCard{ID: id, Foil: foil}, nil
 				}
 			}
 		}
@@ -621,7 +621,7 @@ func preprocessTokenPair(b *matcher.Backend, product Product, listingName string
 		if pairID != "" {
 			id, err := b.MatchID(pairID, foil)
 			if err == nil {
-				return &matcher.InputCard{ID: id}, nil
+				return &matcher.InputCard{ID: id, Foil: foil}, nil
 			}
 		}
 	}

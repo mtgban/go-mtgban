@@ -187,3 +187,29 @@ func TestUnpairedTitleSheetIsNotPricedOnAFace(t *testing.T) {
 		}
 	}
 }
+
+// TestFoilTokenPairingKeepsItsFinish pins a foil sheet landing on its
+// pairing's foil printing once matched, not on the nonfoil one.
+func TestFoilTokenPairingKeepsItsFinish(t *testing.T) {
+	b := realDatastore(t)
+
+	product := Product{
+		Product:       "179915",
+		ProductName:   "【Foil】(001/003)《コピー+英雄トークン/Copy+Hero Token》[FIN] 無/無",
+		ProductNameEN: "【Foil】(001/003)《Copy+Hero Token》[FIN]",
+		CardName:      "Copy/Hero Token",
+		Language:      "2",
+		FoilFlag:      "1",
+	}
+	theCard, err := Preprocess(b, product)
+	if err != nil {
+		t.Fatalf("Preprocess(%s) = %v", product.Product, err)
+	}
+	cardID, err := b.Match(theCard)
+	if err != nil {
+		t.Fatalf("Match(%s) = %v", product.Product, err)
+	}
+	if cardID != "00a07fad-f4a5-5078-a0c1-754ac0cc1740_f" {
+		t.Errorf("landed on %s, want Copy // Hero TFIN 1//3 in foil", cardID)
+	}
+}
