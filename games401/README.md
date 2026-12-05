@@ -55,9 +55,10 @@ have to name it on their own. Phyrexian is read only as a segment of its
 own (`- Phyrexian`), since it also names drops and frames (`Phyrexian
 Faves`). A copy lands where the id leads, when that is already the named
 language (`Portuguese (Brazil)` for Portuguese), or on the copy the English
-printing's id leads to; one the datastore does not carry is skipped. Read
-by wording, a copy may land in a set of its own under the title's, Legends
-Italian (`LEGITA`) for an `Italian (LEG)`.
+printing's id leads to, or the one copy the set files under a lettered
+number, The List's `M19-185j` for `M19-185`; one the datastore does not
+carry is skipped. Read by wording, a copy may land in a set of its own
+under the title's, Legends Italian (`LEGITA`) for an `Italian (LEG)`.
 
 ## How another game's product is placed
 

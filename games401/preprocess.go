@@ -74,6 +74,9 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 		// A language copy the datastore does not carry is not one to report;
 		// a foreign name it carries no printing for answers the English card.
 		copyID, err := g.backend.MatchIDLanguage(cardID, language)
+		if err != nil {
+			copyID, err = g.lettered(co, language, finish)
+		}
 		if err == nil {
 			copyCo, err := g.backend.GetUUID(copyID)
 			if err == nil && strings.Contains(copyCo.Language, language) {
@@ -122,6 +125,23 @@ func (g *Games401) copyOfSet(co *matcher.CardObject, code, language string) bool
 	}
 	set, err := g.backend.GetSet(co.SetCode)
 	return err == nil && strings.EqualFold(set.ParentCode, code)
+}
+
+// lettered is the one copy of a printing in a language that the datastore
+// files as a card of its own, its number lettered, The List's M19-185j for
+// M19-185, and that no foreign name on the English card leads to.
+func (g *Games401) lettered(co *matcher.CardObject, language, finish string) (string, error) {
+	var found []string
+	for _, card := range g.backend.MatchInSet(co.Name, co.SetCode) {
+		base := strings.TrimRight(card.Number, promoLetters)
+		if card.Number != base && base == co.Number && strings.Contains(card.Language, language) {
+			found = append(found, card.UUID)
+		}
+	}
+	if len(found) != 1 {
+		return "", matcher.ErrCardUnknownID
+	}
+	return g.backend.MatchIDFinish(found[0], finish)
 }
 
 // idLands reports, as an error naming the check that failed, where the
