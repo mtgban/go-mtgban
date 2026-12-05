@@ -55,7 +55,7 @@ type Options struct {
 // Result counts one run.
 type Result struct {
 	Read, Matched, Ambiguous, Rejected, Unmatched int   // across the kinds run
-	Skipped                                       int   // of those, not saved: a higher matcher version holds the row
+	Skipped                                       int   // of those, not saved: a newer verdict holds the row
 	Pruned                                        int64 // verdicts of lots no longer live that were removed
 }
 
@@ -242,7 +242,7 @@ func (r *runner) matchKind(ctx context.Context, kind string) error {
 	case r.opts.DryRun:
 		saved = "dry run, nothing saved"
 	case kindSkipped > 0:
-		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version holds them",
+		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version or a newer datastore holds them",
 			total-kindSkipped, kindSkipped)
 	}
 	r.logf("%s: %d %s matched with %s (%s)", r.stored, total, plural[kind], r.version, saved)

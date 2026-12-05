@@ -1110,15 +1110,17 @@ otherwise. It is kept because `auctionmatch` stores it in the newspaper's
 it has no verdict; when its verdict's matcher version is of another family,
 or of a lower count in the same family (`slabtitle.SplitVersion` splits
 "pokemon-11" into "pokemon" and 11; counts compare as numbers); or, at the
-same version, when the row changed after its verdict (`updated_at` later than
-`matched_at`) or the verdict was made against an older datastore than the
-run's. The datastore's date is its own `meta.date`, read with the backend in
-one pass by `internal/datastore.ReadDated`, so `-datastore` takes a file, an
+same version, when the verdict was made against an older datastore than the
+run's, or on the same datastore when the row changed after its verdict
+(`updated_at` later than `matched_at`). The datastore's date is its own
+`meta.date`, read with the backend in one pass by
+`internal/datastore.ReadDated`, so `-datastore` takes a file, an
 `http(s)://` URL or a `b2://` object. A sale with `removed_at` set and a lot
 not live are never read. Each page is saved as one multi-row upsert
 (`unnest` over one array per column) on `(kind, source, item_id)`; a stored
-verdict of a higher count of the same family is never overwritten, and the
-saves it refused are counted in `Result.Skipped`.
+verdict of a higher count of the same family, or of the same version made
+against a newer datastore, is never overwritten, and the saves it refused
+are counted in `Result.Skipped`.
 
 **How a run saves.** A page's verdicts carry, as `matched_at`, the
 database's clock at the page's read, not the save's: the crawl stamps
@@ -1135,9 +1137,10 @@ caller's to avoid.
 
 Known limits:
 
-- Two runners on the same version with different datastore dates can
-  rewrite each other's rows: the newer one reads the older one's verdicts as
-  pending, and the older one rewrites any row that changes again.
+- A runner holding an older datastore than a row's verdict leaves that row
+  alone, even after the row changes: it waits for a runner on the newer
+  datastore. Going back to an older datastore on purpose takes a matcher
+  version bump.
 - A sale the house removes keeps the verdict it had; only lots no longer live
   have their verdicts removed (`pruneLotsQuery`).
 - A run handed a newer datastore matches every stored row of the game
