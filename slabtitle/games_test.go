@@ -11,7 +11,7 @@ import (
 // one's stored verdicts were matched with: a game joins with one line, and
 // must not make another's verdicts stale.
 var matcherVersions = map[matcher.Game]string{
-	matcher.GamePokemon:   "pokemon-12",
+	matcher.GamePokemon:   "pokemon-13",
 	matcher.GameOnePiece:  "onepiece-12",
 	matcher.GameYuGiOh:    "yugioh-9",
 	matcher.GameMagic:     "magic-9",

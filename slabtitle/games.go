@@ -14,9 +14,9 @@ import (
 // a title matches to, and stored verdicts of another version are matched
 // again. A version is the game's family, a dash and a count (SplitVersion).
 const (
-	// PokemonVersion: pokemon-12 stores the label a grade word names however
-	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	PokemonVersion = "pokemon-12"
+	// PokemonVersion: pokemon-13 reads a number without its letter ("SM104")
+	// as the unlettered card of the set and name, never the lettered one.
+	PokemonVersion = "pokemon-13"
 	// OnePieceVersion: onepiece-12 reads digits alone among the products the
 	// title's labels leave, so "Manga #119 Luffy" of OP09 is OP09-119.
 	OnePieceVersion = "onepiece-12"

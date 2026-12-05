@@ -185,6 +185,22 @@ func TestPokemonNeverGuessesBetweenTwoProducts(t *testing.T) {
 	}
 }
 
+// A number written without its letter is the unlettered card of the set
+// and name: SM Black Star Promos hold Solgaleo GX as SM104 and SM104a.
+func TestPokemonReadsANumberWithoutItsLetterAsTheUnletteredCard(t *testing.T) {
+	p := pokemon(t)
+	for title, want := range map[string]int64{
+		"2018 Pokemon Sun & Moon Black Star Promo Holo Solgaleo GX #SM104 PSA 10":  177900,
+		"2018 Pokemon Sun & Moon Black Star Promo Holo Solgaleo GX #SM104a PSA 10": 202637,
+	} {
+		got := p.Match(row(title))
+		if got.Status != Matched || got.ProductID != want {
+			t.Errorf("%q: got %s %d (%s %v), want matched %d", title, got.Status, got.ProductID, got.Reason,
+				got.Candidates, want)
+		}
+	}
+}
+
 func TestPokemonPrefersTheSetNamedInFull(t *testing.T) {
 	// "Base Set" is inside "Base Set 2": the longer name wins, it is not a tie.
 	got := pokemon(t).Match(row("2000 Pokemon Base Set 2 Holo Charizard #4 PSA 9 MINT"))

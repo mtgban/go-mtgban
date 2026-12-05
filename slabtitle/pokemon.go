@@ -912,8 +912,9 @@ func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int
 // longer first ("Dark Charizard"); only widened is a name read inside its own
 // set's name (a kit's halves), so "Detective Pikachu #10" stays plain.
 func (p *Pokemon) named(number, body string, widened bool) []*pokemonCard {
+	key := numberKey(number)
 	var named []*pokemonCard
-	for _, candidate := range p.byNumber[numberKey(number)] {
+	for _, candidate := range p.byNumber[key] {
 		read := body
 		if widened {
 			read = without(body, candidate.set)
@@ -922,6 +923,14 @@ func (p *Pokemon) named(number, body string, widened bool) []*pokemonCard {
 			named = append(named, candidate)
 		}
 	}
+	// A number without the letter is the unlettered card where its set holds
+	// one of the name: "#SM104" is Solgaleo GX SM104, never SM104a.
+	all := slices.Clone(named)
+	named = slices.DeleteFunc(named, func(candidate *pokemonCard) bool {
+		return numberKey(candidate.card.Number) != key && slices.ContainsFunc(all, func(other *pokemonCard) bool {
+			return other.set == candidate.set && other.name == candidate.name && numberKey(other.card.Number) == key
+		})
+	})
 	return outnamed(named, func(candidate *pokemonCard) string { return candidate.name })
 }
 
