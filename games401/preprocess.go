@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -322,6 +323,12 @@ func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
 			refused = fmt.Errorf("id %s names %s %s", id, co.SetCode, co.Number)
 			continue
 		}
+		// One Piece titles name a label only in part, "Signature" for
+		// Gold-Stamped Signature, so only Pokemon's are read this way.
+		if g.backend.Game == matcher.GamePokemon && g.titleNamesSibling(co, product.DisplayName) {
+			refused = fmt.Errorf("id %s names %s, not the printing the title labels", id, co)
+			continue
+		}
 		if language == "" {
 			return cardID, nil
 		}
@@ -546,6 +553,47 @@ func (g *Games401) titleNumberLands(co *matcher.CardObject, display string) bool
 	}
 	for _, card := range g.backend.MatchInSet(co.Name, co.SetCode) {
 		if card.Number != co.Number && agrees(card.Number) {
+			return false
+		}
+	}
+	return true
+}
+
+// titleNamesSibling reports whether a title describes another printing of
+// the card at its number better: one wearing a label the title names, every
+// named label this one wears, and no unnamed label this one does not. The
+// store tags "Pre-Release Promo" and "(Staff) Pre-Release Promo" alike with
+// the staff copy's id, and some staff copies with the plain one's.
+func (g *Games401) titleNamesSibling(co *matcher.CardObject, display string) bool {
+	named, unnamed := splitLabels(co.PromoTypes, display)
+	for _, card := range g.backend.MatchInSetNumber(co.Name, co.SetCode, co.Number) {
+		if containsAll(co.PromoTypes, card.PromoTypes) && containsAll(card.PromoTypes, co.PromoTypes) {
+			continue
+		}
+		cardNamed, cardUnnamed := splitLabels(card.PromoTypes, display)
+		if len(cardNamed) > 0 && containsAll(cardNamed, named) && containsAll(unnamed, cardUnnamed) {
+			return true
+		}
+	}
+	return false
+}
+
+// splitLabels parts a printing's labels into those a title names and the rest.
+func splitLabels(promoTypes []string, display string) (named, unnamed []string) {
+	for _, promoType := range promoTypes {
+		if matcher.SlugDescribes(display, promoType) {
+			named = append(named, promoType)
+		} else {
+			unnamed = append(unnamed, promoType)
+		}
+	}
+	return named, unnamed
+}
+
+// containsAll reports whether every one of the labels is in the set.
+func containsAll(set, labels []string) bool {
+	for _, label := range labels {
+		if !slices.Contains(set, label) {
 			return false
 		}
 	}
