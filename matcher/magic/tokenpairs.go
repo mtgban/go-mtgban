@@ -276,12 +276,25 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 		if card.UUID == "" {
 			continue
 		}
-		derived = append(derived, card)
-		claim(card, usableIDs)
 
+		// Where TCGplayer sells the plain pairing in nonfoil alone, a foil
+		// copy of it is one of its treatments
 		treatments := slices.SortedFunc(maps.Keys(treated), func(a, b treatment) int {
 			return cmp.Or(cmp.Compare(a.promoType, b.promoType), cmp.Compare(a.face, b.face))
 		})
+		plainFoil := slices.ContainsFunc(usableIDs, func(n int) bool {
+			return plainFoilTokenProducts[strconv.Itoa(n)]
+		})
+		if len(treatments) > 0 && !plainFoil {
+			foilAs := make([]string, len(treatments))
+			for i, t := range treatments {
+				foilAs[i] = treatedTokenPairUUID(card.UUID, t)
+			}
+			card.Identifiers["tokenPairFoilTreatments"] = strings.Join(foilAs, ",")
+		}
+		derived = append(derived, card)
+		claim(card, usableIDs)
+
 		for _, t := range treatments {
 			usableIDs := usable(treated[t])
 			treatedCard := buildTreatedCard(card, co1, co2, t, usableIDs)
@@ -302,6 +315,13 @@ func allPairFaces(holders map[string]bool, key pairKey) bool {
 		}
 	}
 	return len(holders) > 0
+}
+
+// plainFoilTokenProducts are the TCGplayer products of a plain pairing that
+// TCGplayer sells in foil beside its treated printing (catalog printingId 2).
+var plainFoilTokenProducts = map[string]bool{
+	// Alien Rhino // Alien Salamander, TWHO, beside surge foil 526115
+	"521293": true,
 }
 
 // tcgProductKeys are the identifiers that give a printing a TCGplayer product.
@@ -872,8 +892,8 @@ func SplitTokenPairName(name string) (first, second string) {
 // MatchTokenPairing resolves a two-sided listing from one face's external
 // id (Scryfall) plus the listing name: id alone can pair with several
 // partners; name alone is not set-unique. The id it returns names the
-// pairing in no finish, which MatchID resolves; a foil request is refused
-// as tokenPairingFinishOK says.
+// pairing in no finish, which MatchID resolves; a foil request may be
+// refused or answered with a treated printing, as tokenPairingFinishOK says.
 func MatchTokenPairing(b *matcher.Backend, externalID, listingName string, foil bool) string {
 	if externalID == "" {
 		return ""
@@ -1050,7 +1070,8 @@ func matchNumberedFace(b *matcher.Backend, cardName, setCode, number string) []m
 
 // tokenPairingFinishOK returns id, or "" when foil was requested and either
 // face has no foil. The id is the same in either finish: MatchID reaches
-// the pair's "_f" sibling from it.
+// the pair's "_f" sibling from it. A pairing whose foil copies are all
+// treated answers foil with its one treated printing, and refuses two.
 func tokenPairingFinishOK(b *matcher.Backend, id string, foil bool) string {
 	if id == "" || !foil {
 		return id
@@ -1078,7 +1099,14 @@ func tokenPairingFinishOK(b *matcher.Backend, id string, foil bool) string {
 	if errA != nil || errB != nil || !coA.Card.HasFinish("foil") || !coB.Card.HasFinish("foil") {
 		return ""
 	}
-	return id
+	treated := co.Identifiers["tokenPairFoilTreatments"]
+	if treated == "" {
+		return id
+	}
+	if strings.Contains(treated, ",") {
+		return ""
+	}
+	return treated
 }
 
 // VerifyTokenPairingFinish is tokenPairingFinishOK for an unverified id

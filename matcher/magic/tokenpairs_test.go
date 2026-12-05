@@ -202,6 +202,45 @@ func TestDerivedTokenPairSurgeFoil(t *testing.T) {
 	}
 }
 
+// TestDerivedTokenPairFoilIsTreated pins a foil request for a pairing
+// TCGplayer sells plain in nonfoil alone: its one treatment answers, two
+// refuse, and a plain product TCGplayer also sells in foil keeps it.
+func TestDerivedTokenPairFoilIsTreated(t *testing.T) {
+	realDatastore(t)
+
+	// The answer is a uuid or a TCGplayer product id, as MatchID reads both
+	uuidOf := func(id string) string {
+		if id == "" {
+			return ""
+		}
+		_, err := testBackend.GetUUID(id)
+		if err == nil {
+			return id
+		}
+		return testBackend.ConvertID(matcher.IDSpaceTCGplayer, id)
+	}
+	for _, probe := range []struct {
+		plainID string
+		foilID  string
+	}{
+		{"554386", "555179"},
+		{"637422", "637423"},
+		{"554384", ""},
+		{"554409", ""},
+		{"521293", "521293"},
+	} {
+		got := uuidOf(VerifyTokenPairingFinish(testBackend, probe.plainID, true))
+		want := uuidOf(probe.foilID)
+		if got != want {
+			t.Errorf("VerifyTokenPairingFinish(%s, foil) = %q, want %q", probe.plainID, got, want)
+		}
+		nonfoil := VerifyTokenPairingFinish(testBackend, probe.plainID, false)
+		if nonfoil != probe.plainID {
+			t.Errorf("VerifyTokenPairingFinish(%s, nonfoil) = %q, want the plain pairing", probe.plainID, nonfoil)
+		}
+	}
+}
+
 // TestDerivedTokenPairExclusions pins two of the exclusion ladder's rungs
 // against real data: an id a real printing already owns must keep pointing
 // at that printing, never get shadowed by a derived entity.

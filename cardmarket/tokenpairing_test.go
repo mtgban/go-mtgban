@@ -69,7 +69,8 @@ func TestResolveMagicRefusesAmbiguousTokenPairing(t *testing.T) {
 
 // TestResolveMagicRefusesOtherFaces pins TMH3's two Copy // Eldrazi Angel
 // products onto the one pair the datastore has: "CT 1/2" lands on it, and
-// "CT 37/2", Copy #37's, names no printing of ours.
+// "CT 37/2", Copy #37's, names no printing of ours. The pair's foil is
+// either of two ripple treatments, so no foil lands.
 func TestResolveMagicRefusesOtherFaces(t *testing.T) {
 	b := realDatastore(t)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
@@ -82,8 +83,8 @@ func TestResolveMagicRefusesOtherFaces(t *testing.T) {
 	} {
 		product := &cm.Product{Name: "Copy Token // Eldrazi Angel Token (C 4/4)", ExpansionName: "Modern Horizons 3: Tokens", Number: tt.number}
 		cardID, cardIDFoil, _, err := resolveMagic(res, product)
-		if err != nil || (cardID != "") != tt.landed || (cardIDFoil != "") != tt.landed {
-			t.Errorf("resolveMagic(%q) = (%q, %q, %v), want landed %v", tt.number, cardID, cardIDFoil, err, tt.landed)
+		if err != nil || (cardID != "") != tt.landed || cardIDFoil != "" {
+			t.Errorf("resolveMagic(%q) = (%q, %q, %v), want landed %v and no foil", tt.number, cardID, cardIDFoil, err, tt.landed)
 		}
 	}
 }
