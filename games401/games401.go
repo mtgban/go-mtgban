@@ -81,6 +81,9 @@ type Games401 struct {
 	// languages holds the language code each product's retail row carries,
 	// for its buylist row, which carries none.
 	languages map[string]string
+	// buys holds the conditions the buylist page takes; the feed also
+	// prices others (HP, DMG) that the store does not buy.
+	buys map[string]bool
 
 	inventoryDate time.Time
 	buylistDate   time.Time
@@ -244,6 +247,10 @@ func (g *Games401) addOffers(cardID string, product storepass.Product) int {
 			g.skip("hidden offers")
 			continue
 		}
+		if !g.buys[variant.Title] {
+			g.skip("offers in a condition not bought")
+			continue
+		}
 		cond, err := games401Condition(variant.Title)
 		if err != nil {
 			g.printf("unsupported %s condition", variant.Title)
@@ -289,6 +296,18 @@ func (g *Games401) scrape(ctx context.Context, mode string) error {
 	return nil
 }
 
+func (g *Games401) loadBuylist(ctx context.Context) error {
+	labels, err := g.client.Conditions(ctx)
+	if err != nil {
+		return err
+	}
+	g.buys = map[string]bool{}
+	for _, label := range labels {
+		g.buys[label] = true
+	}
+	return g.scrape(ctx, storepass.ModeBuylist)
+}
+
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (g *Games401) Load(ctx context.Context) error {
 	rate, err := mtgban.GetExchangeRate(ctx, "CAD")
@@ -307,7 +326,7 @@ func (g *Games401) Load(ctx context.Context) error {
 		}
 	}
 	if !g.disableBuylist {
-		err := g.scrape(ctx, storepass.ModeBuylist)
+		err := g.loadBuylist(ctx)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
 		} else {

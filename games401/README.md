@@ -104,6 +104,10 @@ its card's id and is skipped.
 - The feed states no buylist quantity cap, so entries carry none.
 - Offers marked `offer_hidden` are kept off the store's own buylist page
   and are skipped.
+- The feed prices conditions the buylist page does not take: Magic's HP
+  and DMG, Pokemon's MP, Yu-Gi-Oh's HP. The page offers only the product
+  line's `possible_conditions` from the store's configuration, so offers in
+  any other condition are skipped.
 - World Championship biography, decklist and advertisement cards are not
   cards and are skipped.
 - Most of a line's buylist offers are zero: on 2026-12-04, 2,950 of
