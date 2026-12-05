@@ -410,6 +410,7 @@ func TestProcessProductRetailLanguage(t *testing.T) {
 	product.RetailVariants[0].Price = 4
 	product.RetailVariants[0].InventoryQuantity = 2
 	product.BuyVariants = []storepass.BuyVariant{{ID: 1, Title: "NM", OfferPrice: 2}}
+	g.buys = map[string]bool{"NM": true}
 	retail := product
 	retail.ProductData.Lang = "ja"
 	g.processProduct(storepass.ModeRetail, retail)
@@ -434,14 +435,15 @@ func TestProcessProductRetailLanguage(t *testing.T) {
 }
 
 // processProduct keeps only the game's singles, prices retail variants in
-// stock and offers the store shows, in dollars, and measures each offer
-// against the retail price of its own condition.
+// stock and offers the store shows in a condition it buys, in dollars, and
+// measures each offer against the retail price of its own condition.
 func TestProcessProduct(t *testing.T) {
 	g, err := NewScraper(realDatastore(t))
 	if err != nil {
 		t.Fatal(err)
 	}
 	g.rate = 0.5
+	g.buys = map[string]bool{"NM": true, "SP": true, "MP": true}
 
 	product := row("Abstruse Appropriation (Foil) (MH3)", "foil", "MTGF-FNR_009-MH3-177", "TCG_552854")
 	product.ProductID = 7950617739451
@@ -454,6 +456,7 @@ func TestProcessProduct(t *testing.T) {
 		{ID: 1, Title: "NM", OfferPrice: 10},
 		{ID: 2, Title: "SP", OfferPrice: 8, OfferHidden: true},
 		{ID: 3, Title: "MP", OfferPrice: 0},
+		{ID: 4, Title: "HP", OfferPrice: 4},
 	}
 	other := product
 	other.ProductType = "Pokemon Singles"
@@ -494,10 +497,11 @@ func TestProcessProduct(t *testing.T) {
 	}
 
 	want := map[string]int{
-		"products of another type": 2,
-		"variants out of stock":    1,
-		"hidden offers":            1,
-		"offers at no price":       1,
+		"products of another type":         2,
+		"variants out of stock":            1,
+		"hidden offers":                    1,
+		"offers at no price":               1,
+		"offers in a condition not bought": 1,
 	}
 	if !maps.Equal(g.skipped, want) {
 		t.Errorf("skipped %v, want %v", g.skipped, want)
