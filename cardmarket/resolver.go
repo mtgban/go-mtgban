@@ -654,7 +654,8 @@ func (r *resolver) sheetAt(product *cm.Product, setCodes []string, foil bool) st
 // faceSets names the token sets a two-sided token product's faces are
 // numbered in: the edition's own, and for a "CT" sheet, cut for the
 // Commander decks, also the token sets of the edition's Commander decks,
-// which mtgjson types "eternal" for Teenage Mutant Ninja Turtles.
+// which mtgjson types "eternal" for Teenage Mutant Ninja Turtles. Each set
+// is named once, or tokenFaceAt would find its one face twice.
 func (r *resolver) faceSets(product *cm.Product) []string {
 	tokenSet := magic.EditionTokenSetCode(r.backend, product.ExpansionName)
 	if tokenSet == "" {
@@ -670,7 +671,7 @@ func (r *resolver) faceSets(product *cm.Product) []string {
 			continue
 		}
 		parent, err := r.backend.GetSet(set.ParentCode)
-		if err == nil && parent.TokenSetCode == tokenSet {
+		if err == nil && parent.TokenSetCode == tokenSet && !slices.Contains(out, set.TokenSetCode) {
 			out = append(out, set.TokenSetCode)
 		}
 	}
