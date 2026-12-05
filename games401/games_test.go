@@ -109,6 +109,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"OP01-016", "Normal",
 		},
 		{
+			"a staff copy tagged with its own id",
+			matcher.GamePokemon,
+			gameRow("Charizard - 11/108 - (Staff) Pre-Release Promo", "Holofoil", "Pokemon Singles", "TCG_126023"),
+			"11", "Holofoil",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
@@ -175,6 +181,18 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			"a holo title whose id names a plain-only printing",
 			matcher.GamePokemon,
 			gameRow("Keldeo - BW60 - Holo Promo", "Normal", "Pokemon Singles", "TCG_96885"),
+			false,
+		},
+		{
+			"a prerelease tagged with its staff copy's id",
+			matcher.GamePokemon,
+			gameRow("Charizard - 11/108 - Pre-Release Promo", "Holofoil", "Pokemon Singles", "TCG_126023"),
+			false,
+		},
+		{
+			"a staff copy tagged with the plain copy's id",
+			matcher.GamePokemon,
+			gameRow("Tropius - 5/101 - Promo (Staff National Championships 2013-14)", "Normal", "Pokemon Singles", "TCG_227404"),
 			false,
 		},
 		{
