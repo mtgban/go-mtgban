@@ -1,4 +1,4 @@
-# matcher version: pokemon-12
+# matcher version: pokemon-13
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, collector number and year beside its title (a sale's year is 0, as none is stored; a grade
