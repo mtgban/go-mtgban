@@ -104,7 +104,7 @@ var editionAliases = map[string]string{
 
 	// Five Cool Stuff Inc card shelves that name an era but not the set
 	// within it, each replayed against the printings that resolve through
-	// their TCGplayer id, which do name the set: MEW, SVI, SM01, SWSH01 and
+	// their TCGplayer id, which do name the set: MEW, SVI, SM01, SSH and
 	// PR-1407.
 	"SV 151":             "SV: Scarlet & Violet 151",
 	"Scarlet and Violet": "SV01: Scarlet & Violet Base Set",
@@ -211,9 +211,9 @@ var normalizedPooledEditions = sync.OnceValue(func() map[string][]string {
 // onto the set the catalog actually filed that year's unnumbered printing
 // under. Hidden Fates and Champion's Path each pack one energy and TCGplayer
 // never listed either as its own product: the 2019 ones are the "SM - Team
-// Up" energies and the 2020 ones the "SWSH01" energies, named by the year
-// alone because the shelf they were really packed in carries no product of
-// its own.
+// Up" energies and the 2020 ones the "Sword & Shield Base Set" energies,
+// named by the year alone because the shelf they were really packed in
+// carries no product of its own.
 var energyYearSets = map[string]string{
 	"2019": "SM - Team Up",
 	"2020": "SWSH01: Sword & Shield Base Set",

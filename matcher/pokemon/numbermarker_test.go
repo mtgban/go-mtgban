@@ -80,7 +80,7 @@ func TestNumberMarker(t *testing.T) {
 		{
 			desc:    "a marked number in a gallery, whose prefix the storefront rebuilds",
 			in:      matcher.InputCard{Name: "Abomasnow", Edition: "SWSH10: Astral Radiance Trainer Gallery", Variation: "TG001C 1st Edition"},
-			wantSet: "SWSH10-TG", wantNum: "TG01",
+			wantSet: "ASR-TG", wantNum: "TG01",
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
