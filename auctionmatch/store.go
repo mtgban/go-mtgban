@@ -262,7 +262,10 @@ func saveArgs(rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string
 		labels[i], methods[i], reasons[i] = text(verdict.GradeLabel), text(verdict.Method), text(verdict.Reason)
 		scores[i] = sql.NullFloat64{Float64: verdict.Score, Valid: verdict.Method != ""}
 		if len(verdict.Candidates) > 0 {
-			encoded, _ := json.Marshal(verdict.Candidates)
+			encoded, err := json.Marshal(verdict.Candidates)
+			if err != nil {
+				return nil, err
+			}
 			candidates[i] = text(string(encoded))
 		}
 	}
