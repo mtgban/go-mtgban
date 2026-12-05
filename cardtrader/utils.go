@@ -633,16 +633,9 @@ func foilPrintingID(b *matcher.Backend, cardID string) string {
 		return cardID
 	}
 
-	// A derived token pairing's own combined name is deliberately excluded
-	// from every name index (see matcher/magic/tokenpairs.go's own doc
-	// comment on the type), so HasFoilPrinting below always answers false
-	// for one regardless of whether the physical product was actually
-	// ever sold in foil - silently keeping the nonfoil id, and nonfoil
-	// price, for a listing Card Trader itself flagged as foil. Resolved
-	// the same way the rest of this feature resolves a finish: by the
-	// pairing's own tcgplayerProductId plus the foil flag, not by name,
-	// and refusing (returning "") rather than guessing wrong when the
-	// pairing was never sold in that finish at all.
+	// A derived token pairing's name is in no name index, so its foil is
+	// asked by its TCGplayer id: its one foil treatment where it has one,
+	// and "" where it was never sold in foil or is printed in two.
 	if co.Identifiers["derivedTokenPair"] == "true" {
 		verified := magic.VerifyTokenPairingFinish(b, co.Identifiers["tcgplayerProductId"], true)
 		if verified == "" {

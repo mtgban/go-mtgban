@@ -814,9 +814,8 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 		// Magic only: the other games carry the finish on the input already.
 		if ct.gameID == GameMagic && product.Properties.MTGFoil {
 			cardID = foilPrintingID(ct.backend, cardID)
-			// A derived token pairing refuses rather than substitutes the
-			// nonfoil id when the pairing was never sold in foil - the
-			// one case foilPrintingID can return "" for.
+			// "" is a derived token pairing refused in foil: never sold
+			// in foil, or printed in two foil treatments.
 			if cardID == "" {
 				continue
 			}
