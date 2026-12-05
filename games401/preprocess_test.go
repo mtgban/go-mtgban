@@ -316,6 +316,19 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 		t.Errorf("landed %s %s in %s, want the Japanese STA copy", co.SetCode, co.Number, co.Language)
 	}
 
+	// No id: the wording lands Legends Italian, a set of its own under LEG.
+	cardID, err = g.resolve(row("Chain Lightning (Fulmini a Catena) - Italian (LEG)", "", "MTGN-003-LEG_ITALIAN-137"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	co, err = b.GetUUID(cardID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if co.SetCode != "LEGITA" || co.Number != "137" {
+		t.Errorf("landed %s %s in %s, want LEGITA 137", co.SetCode, co.Number, co.Language)
+	}
+
 	_, err = g.resolve(row("2000 Jon Finkel Decklist Card (WC00)", "nonfoil", "MTGN-000-WC00-jf0b", "TCG_163895"))
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a decklist card was not unsupported: %v", err)
