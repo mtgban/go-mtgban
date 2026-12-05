@@ -26,9 +26,9 @@ const (
 	// MagicVersion: magic-9 reads no refusal or language out of a card's or
 	// set's name ("Phyrexian Dreadnought"), and names a card without its "The".
 	MagicVersion = "magic-9"
-	// GundamVersion: gundam-7 stores the label a grade word names however the
-	// title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	GundamVersion = "gundam-7"
+	// GundamVersion: gundam-8 leaves a serial on a product sold with none
+	// ambiguous for its variant, listing the product.
+	GundamVersion = "gundam-8"
 	// RiftboundVersion: riftbound-9 reads digits alone among the products the
 	// title's tags leave, so "Player Bundle Galio #003" is T1A003.
 	RiftboundVersion = "riftbound-9"

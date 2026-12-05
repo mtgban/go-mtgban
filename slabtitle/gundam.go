@@ -278,6 +278,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		return nil, err
 	}
 	g.serialWord, g.serialTags = g.spell(vocabulary.SerialWord), vocabulary.SerialTags
+	g.serialPhrases = []string{g.serialWord}
 	g.grades, err = readGradeWords()
 	if err != nil {
 		return nil, err
@@ -829,6 +830,13 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 	if len(named) == 0 {
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
+	if !slices.ContainsFunc(named, g.serialNumbered) {
+		plain, serial := g.unserialled(body)
+		if serial {
+			// A serial on a product sold with none names that product's serial copy.
+			return serialCopy(g.resolve(verdict, number, plain, years), true)
+		}
+	}
 	inSet := g.inNamedSet(named, body, years)
 	if len(inSet) == 0 {
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
@@ -950,8 +958,7 @@ func (g *Gundam) rivals(chosen *gundamCard, ofYear []*gundamCard, body string, y
 // settled: a serial-numbered product (no print run stated), and an unlabelled
 // promo beside labelled ones of its set, number and name (a lost label).
 func (g *Gundam) unsettled(chosen *gundamCard, named []*gundamCard) []*gundamCard {
-	if slices.ContainsFunc(chosen.card.PromoTypes,
-		func(tag string) bool { return slices.Contains(g.serialTags, tag) }) {
+	if g.serialNumbered(chosen) {
 		return []*gundamCard{chosen}
 	}
 	if chosen.tagged || !chosen.promoSet {
@@ -962,6 +969,11 @@ func (g *Gundam) unsettled(chosen *gundamCard, named []*gundamCard) []*gundamCar
 		return nil
 	}
 	return ofSet
+}
+
+// serialNumbered reports whether a product is a serial-numbered one.
+func (g *Gundam) serialNumbered(candidate *gundamCard) bool {
+	return slices.ContainsFunc(candidate.card.PromoTypes, func(tag string) bool { return slices.Contains(g.serialTags, tag) })
 }
 
 // rest answers a title's body without the card's name (or the part of it

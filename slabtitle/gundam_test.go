@@ -167,13 +167,20 @@ func TestGundamNeverFilesASerialOrUnsoldProduct(t *testing.T) {
 	})
 }
 
-// A serial number in the title is read as the serial word: only a
-// serial-numbered product could explain it.
+// A serial number in the title is read as the serial word, which a
+// serial-numbered product explains; on a product sold with none it names
+// that product's serial copy, left ambiguous for its variant.
 func TestGundamReadsASerialNumber(t *testing.T) {
-	checkGundam(t, gundam(t), []gundamCase{
-		{"2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 23/50 BGS 10", Ambiguous, 0, "", ReasonUnexplained, ""},
-		{"2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10 /100", Ambiguous, 0, "", ReasonUnexplained, ""},
+	g := gundam(t)
+	checkGundam(t, g, []gundamCase{
+		{"2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 23/50 BGS 10", Ambiguous, 0, "", ReasonVariant, ""},
+		{"2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10 /100", Ambiguous, 0, "", ReasonVariant, ""},
+		{"2025 Gundam Newtype Rising Legend Rare+ Serialized Gundam #GD01-001 BGS 10", Ambiguous, 0, "", ReasonVariant, ""},
 	})
+	got := g.Match(row("2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 23/50 BGS 10"))
+	if !slices.Equal(got.Candidates, []int64{645356}) {
+		t.Errorf("candidates %v, want the one product [645356]", got.Candidates)
+	}
 }
 
 // The catalog sells English cards only: a title naming another language,
