@@ -980,6 +980,16 @@ func resolveMagic(b *matcher.Backend, p CatalogProduct, foil bool) (string, erro
 		if sameFaceSheets[skuSetCode(p.SKU)+"-"+skuNumber(p.SKU)] {
 			return "", matcher.ErrUnsupported
 		}
+		// A ripple foil names its rippled face first, which tells apart a
+		// pairing rippled on either face
+		if p.Finish == "Ripple Foil" {
+			first, _ := magic.SplitTokenPairName(p.Name)
+			plainID := magic.MatchTokenPairing(b, p.ScryfallID, p.Name, false)
+			rippled := magic.TreatedTokenPairing(b, plainID, magic.PromoTypeRippleFoil, first)
+			if rippled != "" {
+				return b.MatchID(rippled, true)
+			}
+		}
 		if tcgID := magic.MatchTokenPairing(b, p.ScryfallID, p.Name, foil); tcgID != "" {
 			if id, err := b.MatchID(tcgID, foil, etched); err == nil {
 				return id, nil

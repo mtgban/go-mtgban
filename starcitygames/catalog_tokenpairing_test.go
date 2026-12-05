@@ -480,3 +480,32 @@ func TestRefuseTwoSidedTokenWithoutPrinting(t *testing.T) {
 		t.Errorf("%s resolved to %s #%s [%s], want Dragon #9 [TC15]", p.SKU, co.Card.Name, co.Card.Number, co.SetCode)
 	}
 }
+
+// TestResolveRippleFoilByFaceOrder pins SCG's ripple foils of a pairing
+// rippled on either face onto the ripple of the face each names first.
+func TestResolveRippleFoilByFaceOrder(t *testing.T) {
+	b := withMagic(t)
+
+	for _, tt := range []struct {
+		sku        string
+		name       string
+		number     string
+		scryfallID string
+		tcgID      string
+	}{
+		{"SGL-MTG-M3C3-T01T05-ENF", "{Eldrazi Token} // {Spirit Token} (Colorless)", "001", "209a3cfb-2c5a-4a9f-87f8-f9f6e290a88b", "555175"},
+		{"SGL-MTG-M3C3-T05T01-ENF", "{Spirit Token} (Colorless) // {Eldrazi Token}", "005", "3df8b9f6-f500-4bd5-b53e-c457c6cf0052", "555172"},
+	} {
+		p := CatalogProduct{
+			SKU: tt.sku, Name: tt.name, Game: "Magic: The Gathering",
+			Set: "Modern Horizons 3 Commander", Rarity: "Token", ProductType: ProductTypeSingles,
+			Finish: "Ripple Foil", FinishGroup: "Alt Foil", Language: "English",
+			CollectorNumber: tt.number, ScryfallID: tt.scryfallID,
+		}
+		id, err := resolveProductID(b, GameMagic, p)
+		want := b.ConvertID(matcher.IDSpaceTCGplayer, tt.tcgID)
+		if err != nil || id != want {
+			t.Errorf("resolveProductID(%s) = %q, %v, want %s", tt.sku, id, err, want)
+		}
+	}
+}
