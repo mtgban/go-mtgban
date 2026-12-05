@@ -5,7 +5,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -80,6 +82,10 @@ type Games401 struct {
 	buylistDate   time.Time
 	inventory     mtgban.InventoryRecord
 	buylist       mtgban.BuylistRecord
+
+	// skipped counts, by reason, what the crawl of one mode passed over
+	// without a log line of its own.
+	skipped map[string]int
 }
 
 // NewScraper returns a scraper for the datastore's game.
@@ -112,15 +118,39 @@ func (g *Games401) printf(format string, a ...any) {
 	}
 }
 
+func (g *Games401) skip(reason string) {
+	if g.skipped == nil {
+		g.skipped = map[string]int{}
+	}
+	g.skipped[reason]++
+}
+
+// logSkips reports what one mode's crawl skipped, a line for all of it, and
+// starts the count over.
+func (g *Games401) logSkips(mode string) {
+	if len(g.skipped) == 0 {
+		return
+	}
+	var counts []string
+	for _, reason := range slices.Sorted(maps.Keys(g.skipped)) {
+		counts = append(counts, fmt.Sprintf("%d %s", g.skipped[reason], reason))
+	}
+	g.printf("%s skipped %s", mode, strings.Join(counts, ", "))
+	g.skipped = nil
+}
+
 func (g *Games401) processProduct(mode string, product storepass.Product) {
 	if product.ProductType != g.singles {
+		g.skip("products of another type")
 		return
 	}
 	cardID, err := g.resolve(product)
 	if err != nil {
-		if !errors.Is(err, matcher.ErrUnsupported) {
-			g.printf("%s %q: %v", product.ID, product.DisplayName, err)
+		if errors.Is(err, matcher.ErrUnsupported) {
+			g.skip("unsupported products")
+			return
 		}
+		g.printf("%s %q: %v", product.ID, product.DisplayName, err)
 		var alias *matcher.AliasingError
 		if errors.As(err, &alias) {
 			for _, probe := range alias.Probe() {
@@ -132,13 +162,21 @@ func (g *Games401) processProduct(mode string, product storepass.Product) {
 	}
 
 	if mode == storepass.ModeBuylist {
-		g.addOffers(cardID, product)
+		if g.addOffers(cardID, product) == 0 {
+			g.skip("products with nothing to price")
+		}
 		return
 	}
 
+	priced := 0
 	link := storefront + "/products/" + product.Handle
 	for _, variant := range product.RetailVariants {
-		if variant.Price <= 0 || variant.InventoryQuantity < 1 {
+		if variant.Price <= 0 {
+			g.skip("variants at no price")
+			continue
+		}
+		if variant.InventoryQuantity < 1 {
+			g.skip("variants out of stock")
 			continue
 		}
 		cond, err := games401Condition(variant.Title)
@@ -156,13 +194,19 @@ func (g *Games401) processProduct(mode string, product storepass.Product) {
 		})
 		if err != nil {
 			g.printf("%s: %s", product.ID, err.Error())
+			continue
 		}
+		priced++
+	}
+	if priced == 0 {
+		g.skip("products with nothing to price")
 	}
 }
 
 // addOffers files a product's buylist offers, one per condition, each
-// measured against the store's own price for that condition.
-func (g *Games401) addOffers(cardID string, product storepass.Product) {
+// measured against the store's own price for that condition, and reports how
+// many it filed.
+func (g *Games401) addOffers(cardID string, product storepass.Product) int {
 	u, _ := url.Parse(host + "/retailer/buylist")
 	q := u.Query()
 	q.Set("product_line", g.line)
@@ -170,13 +214,19 @@ func (g *Games401) addOffers(cardID string, product storepass.Product) {
 	u.RawQuery = q.Encode()
 	link := u.String()
 
+	filed := 0
 	sells := map[string]float64{}
 	for _, variant := range product.RetailVariants {
 		sells[variant.Title] = variant.Price
 	}
 
 	for _, variant := range product.BuyVariants {
-		if variant.OfferPrice <= 0 || variant.OfferHidden {
+		if variant.OfferPrice <= 0 {
+			g.skip("offers at no price")
+			continue
+		}
+		if variant.OfferHidden {
+			g.skip("hidden offers")
 			continue
 		}
 		cond, err := games401Condition(variant.Title)
@@ -199,11 +249,15 @@ func (g *Games401) addOffers(cardID string, product storepass.Product) {
 		})
 		if err != nil {
 			g.printf("%s: %s", product.ID, err.Error())
+			continue
 		}
+		filed++
 	}
+	return filed
 }
 
 func (g *Games401) scrape(ctx context.Context, mode string) error {
+	g.skipped = nil
 	crawler := storepass.Crawler{
 		Client:         g.client,
 		MaxConcurrency: g.maxConcurrency,
@@ -216,6 +270,7 @@ func (g *Games401) scrape(ctx context.Context, mode string) error {
 		return err
 	}
 	g.printf("%s processed %d products", mode, seen)
+	g.logSkips(mode)
 	return nil
 }
 

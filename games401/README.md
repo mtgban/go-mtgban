@@ -99,6 +99,12 @@ its card's id and is skipped.
   and are skipped.
 - World Championship biography, decklist and advertisement cards are not
   cards and are skipped.
+- Most of a line's buylist offers are zero: on 2026-12-04, 2,950 of
+  Lorcana's 3,310 singles carried no offer above zero, which is why its
+  buylist priced 351 cards to the retail's 2,291. Each mode closes with a
+  line counting what it skipped and why: rows of another type, unsupported
+  products, variants out of stock or at no price, hidden offers, and
+  products left with nothing to price.
 
 ## Known remaining
 
