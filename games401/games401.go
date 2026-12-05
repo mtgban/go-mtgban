@@ -121,6 +121,13 @@ func (g *Games401) processProduct(mode string, product storepass.Product) {
 		if !errors.Is(err, matcher.ErrUnsupported) {
 			g.printf("%s %q: %v", product.ID, product.DisplayName, err)
 		}
+		var alias *matcher.AliasingError
+		if errors.As(err, &alias) {
+			for _, probe := range alias.Probe() {
+				co, _ := g.backend.GetUUID(probe)
+				g.printf("- %s", co)
+			}
+		}
 		return
 	}
 
