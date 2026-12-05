@@ -29,10 +29,11 @@ const (
 // sale the house removed (removed_at set) is never read. Of the rest a sale is
 // pending with no verdict, with one from another family of matcher versions
 // than $5 ("pokemon" of "pokemon-10") or from a lower count than $8 in the
-// same family, or, from the same version, with one older than the sale's
-// last change (the house rewrote the title or stated a card number) or made
-// against an older datastore than $7 (a new set or a re-keyed product may
-// change it). A verdict from a higher count is never pending: that runner's
+// same family, or, from the same version, with one made against an older
+// datastore than $7 (a new set or a re-keyed product may change it) or, on
+// the same datastore, older than the sale's last change (the house rewrote
+// the title or stated a card number). A verdict from a higher count, or from
+// the same version on a newer datastore, is never pending: that runner's
 // verdict stands (see saveQuery). $4 reads every sale. $2 and $3 are the key
 // of the last row already read. A sale's year is not stored, so it reads as
 // 0, not stated. The last column is the database's clock for the read
@@ -49,7 +50,7 @@ WHERE s.game = $1
        OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
        OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
        OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.matched_at < s.updated_at OR m.datastore_date < $7)))
+           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < s.updated_at))))
 ORDER BY s.source, s.sale_id
 LIMIT $6`
 
@@ -69,7 +70,7 @@ WHERE l.game = $1
        OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
        OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
        OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.matched_at < l.updated_at OR m.datastore_date < $7)))
+           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < l.updated_at))))
 ORDER BY l.source, l.lot_id
 LIMIT $6`
 
@@ -88,8 +89,9 @@ func pendingQuery(kind string) (string, error) {
 // $14, NULL where a verdict does not say), and the version ($15), datastore
 // date ($16) and matched_at ($17, the clock at the page's read) all share. A
 // stored verdict of a higher count of the same family ($18, $19: "pokemon"
-// and 10 of "pokemon-10") is kept; any other is replaced with the new date
-// and matched_at, so a re-match finding the same answer is no longer pending.
+// and 10 of "pokemon-10"), or of the same version made against a newer
+// datastore, is kept; any other is replaced with the new date and
+// matched_at, so a re-match finding the same answer is no longer pending.
 const saveQuery = `
 INSERT INTO auctionmatchmodel AS m (
   kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
@@ -118,7 +120,8 @@ ON CONFLICT (kind, source, item_id) DO UPDATE SET
   datastore_date = EXCLUDED.datastore_date,
   matched_at = EXCLUDED.matched_at
 WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
-   OR substring(m.matcher_version from '-([0-9]+)$')::numeric <= $19`
+   OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
+   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date)`
 
 // pruneLotsQuery removes a game's verdicts of lots no longer live, which the
 // pending query never reads again and whose lots leave their table some
@@ -214,7 +217,7 @@ func (s *pgStore) pending(ctx context.Context, kind, game, version string, all b
 // save writes a batch of verdicts in one statement: all of it or none. Each
 // verdict's matched_at is readAt, the time of the page's read, not the
 // statement's. The rows the statement did not write are the stored verdicts
-// of a higher version.
+// of a higher version, or of the same version on a newer datastore.
 func (s *pgStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
 	datastoreDate, readAt time.Time) (int, error) {
 	args, err := saveArgs(rows, verdicts, version, datastoreDate, readAt)

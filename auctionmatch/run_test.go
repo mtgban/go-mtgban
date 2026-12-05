@@ -729,8 +729,8 @@ func TestVerdictsAHigherVersionHoldsAreCountedAsSkipped(t *testing.T) {
 		t.Errorf("result %+v, want 5 read and 3 skipped", result)
 	}
 	for _, want := range []string{
-		"Pokemon: 3 sales matched with pokemon-", "(1 saved, 2 not saved: a higher matcher version holds them)",
-		"Pokemon: 2 lots matched with pokemon-", "(1 saved, 1 not saved: a higher matcher version holds them)",
+		"Pokemon: 3 sales matched with pokemon-", "(1 saved, 2 not saved: a higher matcher version or a newer datastore holds them)",
+		"Pokemon: 2 lots matched with pokemon-", "(1 saved, 1 not saved: a higher matcher version or a newer datastore holds them)",
 	} {
 		if !strings.Contains(log, want) {
 			t.Errorf("the log lacks %q: %s", want, log)
