@@ -304,17 +304,20 @@ go test ./slabtitle/ -run TestYuGiOhGolden    -update-yugioh
 ```
 
 The regeneration matches every row again, logs each changed row, and
-rewrites only the verdict columns of those rows and the version line; row
+rewrites only the verdict columns of those rows (status, product, printing,
+reason and the slab read, "PSA 10 gemMint") and the version line; row
 order, the inputs and the comments stay as they are. A row that moves
 between `matched` and any other status, or stays `matched` on another
 product or printing, fails the test and leaves the table untouched, unless
-its title is a line of `slabtitle/testdata/<game>_flips.txt`, the allow
-file for that run; a title there covers every row with that title. A
-refused run logs every change, refused or not, so the whole plan is in
-view. Any other change (`ambiguous` to `rejected`, a new reason) is logged
-and written without one. A title in the allow file that allowed no move
-fails the run once the table is written. Git ignores the allow file;
-delete it once the table is written.
+`slabtitle/testdata/<game>_flips.txt`, the allow file for that run, holds
+its allowance: the title, status, product id and printing it moves to, tab
+separated, as the refused run logs it. An allowance covers every row of
+that title moving to that verdict and no other. A refused run logs every
+change, refused or not, so the whole plan is in view. Any other change
+(`ambiguous` to `rejected`, a new reason, another slab) is logged and
+written without one. An allowance that allowed no move fails the run once
+the table is written. Git ignores the allow file; delete it once the table
+is written.
 
 ## Conventions
 
