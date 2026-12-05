@@ -68,6 +68,17 @@ func matchSheet(b *matcher.Backend, card Product, foil bool) string {
 	return magic.MatchTokenPairingByUUIDs(b, uuidA, uuidB, foil)
 }
 
+// treatedTwice reports whether a sheet's faces pair in a product whose foil
+// is printed in two treatments, which a foil row does not tell apart.
+func treatedTwice(b *matcher.Backend, card Product) bool {
+	id, err := b.MatchID(matchSheet(b, card, false))
+	if err != nil {
+		return false
+	}
+	co, err := b.GetUUID(id)
+	return err == nil && strings.Contains(co.Identifiers["tokenPairFoilTreatments"], ",")
+}
+
 // cardKey names the scryfall ids a row is matched by, for the log: a sheet's
 // faces where it has none of its own.
 func cardKey(card Product) string {
@@ -94,6 +105,9 @@ func (mp *Manapool) price(pricelist []Product) {
 		etched := card.FinishID == "EF"
 
 		inputID := cmp.Or(card.ScryfallID, matchSheet(mp.backend, card, foil))
+		if inputID == "" && foil && treatedTwice(mp.backend, card) {
+			continue
+		}
 		cardID, err := mp.backend.MatchID(inputID, foil, etched)
 		if err != nil {
 			if !isUnindexed(mp.backend, card) {

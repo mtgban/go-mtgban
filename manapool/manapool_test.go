@@ -212,6 +212,31 @@ func TestPriceRefusesSheetWithNoPairing(t *testing.T) {
 	}
 }
 
+// TestSheetTreatedTwiceIsSkipped pins that a foil Eldrazi // Spirit sheet,
+// whose foil is printed in two ripple treatments, goes unpriced and unlogged.
+func TestSheetTreatedTwiceIsSkipped(t *testing.T) {
+	b := withMagic(t)
+
+	row := Product{URL: "https://manapool.com/card/tm3c/1-5/eldrazi-spirit",
+		ProductID: "90fd2150-b825-4b0b-80e2-d277ebaabc3a", SetCode: "TM3C", Number: "1-5",
+		Name: "Eldrazi // Spirit", TcgplayerProductID: 554384,
+		ScryfallIDs: []string{"209a3cfb-2c5a-4a9f-87f8-f9f6e290a88b", "3df8b9f6-f500-4bd5-b53e-c457c6cf0052"},
+		LanguageID:  "EN", ConditionID: "NM", FinishID: "FO", LowPrice: 200, AvailableQuantity: 3,
+		PriceMarketFoil: 250}
+
+	var logged []string
+	logf := func(format string, a ...any) { logged = append(logged, fmt.Sprintf(format, a...)) }
+	mp := NewScraper(b)
+	mp.logCallback = logf
+	mp.price([]Product{row})
+	index := NewScraperIndex(b)
+	index.logCallback = logf
+	index.price([]Product{row})
+	if len(mp.Inventory()) != 0 || len(index.Inventory()) != 0 || len(logged) != 0 {
+		t.Errorf("priced %d and %d printings, logged %q; want none", len(mp.Inventory()), len(index.Inventory()), logged)
+	}
+}
+
 // TestPriceRefusesUnresolvedTokenPairing pins the reverse: a Human // Food
 // row whose own scryfall_id names the Human alone, with no pairing in the
 // datastore, is not priced as a plain Human.

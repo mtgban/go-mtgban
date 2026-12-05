@@ -70,6 +70,9 @@ func (mp *Index) price(singles []Product) {
 
 			uuid := cmp.Or(mp.backend.ConvertID(matcher.IDSpaceScryfall, card.ScryfallID),
 				matchSheet(mp.backend, card, finish.foil))
+			if uuid == "" && finish.foil && treatedTwice(mp.backend, card) {
+				continue
+			}
 			// A printing sold etched only quotes its market in the foil
 			// field, and its foil flag would route to the other number.
 			etchedOnly := false
