@@ -123,7 +123,7 @@ func (mint *MTGMintCard) sheetOf(cardID, cardName, finish, setCode string) strin
 		return cardID
 	}
 	foil := strings.Contains(finish, "Foil")
-	theCard := &matcher.InputCard{}
+	theCard := &matcher.InputCard{Foil: foil}
 	pairID := magic.MatchTokenPairing(mint.backend, co.Identifiers["scryfallId"], sheetName(cardName), foil)
 	if pairID != "" {
 		theCard.ID, err = mint.backend.MatchID(pairID, foil)
