@@ -81,12 +81,12 @@ wording the houses do not use. The project
 owner decided this exception on that evidence. Finish words ("Holo",
 "Reverse Holo") follow P1 as for every game.
 
-**P2. A serial-numbered copy is never matched.** A title that would match, or
-leaves only its printing open, ends `ambiguous / variant`, listing the
-products the rest of the title names (Gundam and One Piece, keyed by number,
-list every copy of the number). A serial is a fraction whose number is no
-larger than its run ("23/50"), or a run alone ("/500"), unless the game reads
-the fraction as something else:
+**P2. A serial-numbered copy is never matched.** A title that would match,
+or leaves only its printing open, ends `ambiguous / variant`: a title that
+would match lists the one product it would have matched, and one left open
+between printings keeps the products it was left between. A serial is a
+fraction whose number is no larger than its run ("23/50"), or a run alone
+("/500"), unless the game reads the fraction as something else:
 
 - a set fraction: a number over the total the named set prints beside its
   numbers ("12/204" in Lorcana, a run of a named set in Riftbound) is the
