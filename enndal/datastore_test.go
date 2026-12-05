@@ -98,14 +98,17 @@ func TestBuylistCard(t *testing.T) {
 	for _, tc := range []struct {
 		sku, name   string
 		set, number string
-		foil        bool
+		finish      string
 	}{
-		{"MSC-UW-0130-EN-NM-normal", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130", false},
-		{"MSC-UW-0130-EN-NM-surgefoil", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130★", true},
-		{"TMC-UA-0059-EN-NM-surgefoil", "(TMC-UA)Sol Ring/太陽の指輪【英語】", "TMC", "59★", true},
-		{"SOS-MU-0306-EN-NM-double_rainbow_foil", "(SOS-MU)Emeritus of Ideation/観念の名誉教授 + Ancestral Recall/Ancestral Recall【英語】", "SOS", "306", true},
-		{"FRA-MB-0402-EN-NM-doublerainbowfoil", "(FRA-MB)Bloodline Recollector/血統の回顧者 + Ancestral Craving/祖先の渇望【英語】", "FRA", "402", true},
-		{"PZA-MA-0017-EN-NM-normal", "【ソース・マテリアル】(PZA-MA)『ドナテロの六尺棒』Shadowspear/影槍【No.0017】【英語】", "PZA", "17", false},
+		{"MSC-UW-0130-EN-NM-normal", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130", matcher.FinishNonfoil},
+		{"MSC-UW-0130-EN-NM-surgefoil", "(MSC-UW)Dispatch/急送【英語】", "MSC", "130★", matcher.FinishFoil},
+		{"TMC-UA-0059-EN-NM-surgefoil", "(TMC-UA)Sol Ring/太陽の指輪【英語】", "TMC", "59★", matcher.FinishFoil},
+		{"SOS-MU-0306-EN-NM-double_rainbow_foil", "(SOS-MU)Emeritus of Ideation/観念の名誉教授 + Ancestral Recall/Ancestral Recall【英語】", "SOS", "306", matcher.FinishFoil},
+		{"FRA-MB-0402-EN-NM-doublerainbowfoil", "(FRA-MB)Bloodline Recollector/血統の回顧者 + Ancestral Craving/祖先の渇望【英語】", "FRA", "402", matcher.FinishFoil},
+		{"PZA-MA-0017-EN-NM-normal", "【ソース・マテリアル】(PZA-MA)『ドナテロの六尺棒』Shadowspear/影槍【No.0017】【英語】", "PZA", "17", matcher.FinishNonfoil},
+		// One uuid sold nonfoil and etched.
+		{"STA-UB-0035-EN-NM-etched", "(STA-UB)Village Rites/村の儀式【英語】", "STA", "35", matcher.FinishEtched},
+		{"STA-UB-0035-EN-NM-normal", "(STA-UB)Village Rites/村の儀式【英語】", "STA", "35", matcher.FinishNonfoil},
 	} {
 		theCard, err := buylistCard(b, tc.name, tc.sku)
 		if err != nil {
@@ -121,8 +124,14 @@ func TestBuylistCard(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if co.SetCode != tc.set || co.Number != tc.number || co.Foil != tc.foil {
-			t.Errorf("%s landed on %s %s foil=%v, want %s %s foil=%v", tc.sku, co.SetCode, co.Number, co.Foil, tc.set, tc.number, tc.foil)
+		finish := matcher.FinishNonfoil
+		if co.Etched {
+			finish = matcher.FinishEtched
+		} else if co.Foil {
+			finish = matcher.FinishFoil
+		}
+		if co.SetCode != tc.set || co.Number != tc.number || finish != tc.finish {
+			t.Errorf("%s landed on %s %s %s, want %s %s %s", tc.sku, co.SetCode, co.Number, finish, tc.set, tc.number, tc.finish)
 		}
 	}
 
@@ -183,6 +192,10 @@ func TestStoreCard(t *testing.T) {
 		{"BFZ-CL-260b-JP-NM-normal", "(BFZ-CL)Swamp/沼【No.260, Regular Art】", "English NM", "BFZ", "260a", matcher.FinishNonfoil},
 		// The title says etched where the code says foil.
 		{"CMR-MM-516-JP-NM-foil", "【エッチング仕様】(CMR-MM)Brago, King Eternal/永遠王、ブレイゴ", "English NM", "CMR", "516", matcher.FinishEtched},
+		// One uuid sold nonfoil and etched.
+		{"STA-UB-035-EN-NM-etched", "(STA-UB)Village Rites/村の儀式", "English NM", "STA", "35", matcher.FinishEtched},
+		{"STA-UB-035-EN-NM-normal", "(STA-UB)Village Rites/村の儀式", "English NM", "STA", "35", matcher.FinishNonfoil},
+		{"MH2-RG-410-EN-NM-etched", "(MH2-RG)Chatterfang, Squirrel General/リス将軍、チャターファング", "English NM", "MH2", "410", matcher.FinishEtched},
 		{"UMA-Box_Topper-MC-002-EN-NM-foil", "(UMA-Box_Topper-MC)Karn Liberated/解放された者、カーン", "English NM", "PUMA", "U2", matcher.FinishFoil},
 		// Sold under its flavor name.
 		{"IKO-Godzilla_Series-370-JP-NM-normal", "(IKO-Godzilla)King Caesar, Ancient Guardian/古代の守護神、キングシーサー", "English NM", "IKO", "370", matcher.FinishNonfoil},
