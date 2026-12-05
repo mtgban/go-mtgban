@@ -111,17 +111,20 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 
 // idLands reports, as an error naming the check that failed, where the
 // printing an id names is not the one a product's title and sku describe: it
-// is the card the title names, under its own name or a flavor name, in the
-// set the title ends on, and the sku's number names no other printing of it
-// there. The store numbers some printings its own way, so a plain number
-// alone that differs is no evidence.
+// is the card the title names, under its own name, a flavor or printed name,
+// or as a token, in the set the title ends on, and the sku's number names no
+// other printing of it there. The store numbers some printings its own way,
+// so a plain number alone that differs is no evidence.
 func (g *Games401) idLands(cardID, display, name, code, number string) error {
 	co, err := g.backend.GetUUID(cardID)
 	if err != nil {
 		return err
 	}
 	named := storepass.NamesCard(g.backend, cardID, display, name) ||
-		(co.FlavorName != "" && storepass.ContainsWords(display, co.FlavorName))
+		slices.ContainsFunc([]string{co.FlavorName, co.PrintedName, co.FacePrintedName}, func(alias string) bool {
+			return alias != "" && storepass.ContainsWords(display, alias)
+		}) ||
+		namesToken(co.Name, name)
 	if !named {
 		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
 	}
@@ -142,6 +145,23 @@ func (g *Games401) idLands(cardID, display, name, code, number string) error {
 		}
 	}
 	return nil
+}
+
+// namesToken reports whether every token a title names, "Dog Token // Cat
+// Token", is a face of the card, "Dog // Cat", which the catalog spells
+// without the word.
+func namesToken(cardName, title string) bool {
+	faces := strings.Split(cardName, " // ")
+	for side := range strings.SplitSeq(title, " // ") {
+		token, found := strings.CutSuffix(side, " Token")
+		if !found {
+			return false
+		}
+		if !slices.ContainsFunc(faces, func(face string) bool { return matcher.Equals(face, token) }) {
+			return false
+		}
+	}
+	return true
 }
 
 // setAgrees reports whether a printing's set is the one a title ends on, or
@@ -166,7 +186,8 @@ func (g *Games401) setAgrees(landed, code string) bool {
 
 // numbersAgree compares collector numbers the way the store and the catalog
 // both write them, leading zeros, case and the marks the catalog adds aside:
-// 0341 is 341, 115★ is 115 and 267† is 267, but The List's SNC-51 is not 51.
+// 0341 is 341, 115★ is 115, 267† is 267 and 681Φ is 681, but The List's
+// SNC-51 is not 51.
 // A double-faced token agrees with either of its numbers, 148//153 with 153.
 func numbersAgree(catalog, store string) bool {
 	want := canonicalNumber(store)
@@ -180,6 +201,10 @@ func numbersAgree(catalog, store string) bool {
 
 func canonicalNumber(number string) string {
 	number = strings.Map(func(r rune) rune {
+		// Φ marks a Step-and-Compleat foil; the sku spells it as a suffix.
+		if r == 'Φ' {
+			return -1
+		}
 		if r == '-' || unicode.IsLetter(r) || unicode.IsDigit(r) {
 			return unicode.ToUpper(r)
 		}

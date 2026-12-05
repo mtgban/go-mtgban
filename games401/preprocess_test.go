@@ -114,6 +114,7 @@ func TestNumbersAgree(t *testing.T) {
 		{"115★", "115", true},
 		{"267†", "267", true},
 		{"148//153", "0153", true},
+		{"681Φ", "0681", true},
 		{"SNC-51", "SNC-51", true},
 		{"SNC-51", "51", false},
 		{"DD1-33", "EVG-33", false},
@@ -230,6 +231,31 @@ func TestResolveMagic(t *testing.T) {
 			row("Drogskol Cavalry - Intro Pack (Foil) (SOI)", "foil", "MTGF-F070-PSOI-015", "TCG_115403"),
 			"PSOI", "15", matcher.FinishFoil,
 		},
+		{
+			"a Secret Lair card the title calls by its printed name",
+			row("Hawkins National Laboratory // The Upside Down - Stranger Things (SLD)", "nonfoil", "MTGN-000-SLD-0609", "TCG_252008"),
+			"SLD", "609", matcher.FinishNonfoil,
+		},
+		{
+			"a double-faced card the title calls by its printed names",
+			row("Doric, Nature's Warden // Doric, Owlbear Avenger - D&D: Honor Among Thieves (SLD)", "nonfoil", "MTGN-000-SLD-1241", "TCG_490223"),
+			"SLD", "1241", matcher.FinishNonfoil,
+		},
+		{
+			"one face of a double-faced token",
+			row("Treasure Token - The Walking Dead (Foil) (SLD)", "foil", "MTGF-F000-SLD-0153", "TCG_224146"),
+			"SLD", "148//153", matcher.FinishFoil,
+		},
+		{
+			"both faces of a double-faced token",
+			row("Dog Token // Cat Token (Foil) (SLD)", "foil", "MTGF-F000-SLD-1516", "TCG_533867"),
+			"SLD", "1516//1517", matcher.FinishFoil,
+		},
+		{
+			"a Step-and-Compleat foil the sku numbers without its mark",
+			row("Shadowborn Apostle - (Step-and-compleat Foil) (SLD)", "foil", "MTGF-F000-SLD-0681_COMPLEAT", "TCG_493751"),
+			"SLD", "681Φ", matcher.FinishFoil,
+		},
 	} {
 		cardID, err := g.resolve(tt.product)
 		if err != nil {
@@ -258,6 +284,12 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	_, err = g.resolve(row("Savannah Lions - DMR Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24", "TCG_203299"))
 	if err == nil || !strings.Contains(err.Error(), "not the sku's number DMR-24") {
 		t.Errorf("a tag naming another List reprint than the sku: %v", err)
+	}
+
+	// The store swaps the two promo packs' tags.
+	_, err = g.resolve(row("Darklight Phoenix - Promo Pack (Foil) (PFRA)", "foil", "MTGF-F115-PFRA-053", "TCG_719580"))
+	if err == nil {
+		t.Error("a tag naming another card than the title was kept")
 	}
 
 	// A prerelease listing tagged with the plain card's id.
