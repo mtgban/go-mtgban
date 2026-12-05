@@ -149,7 +149,7 @@ func gameRow(display, finish, productType string, tags ...string) storepass.Prod
 
 // Rows whose id names another printing than the title, or a printing the
 // datastore does not keep, are refused, and a language copy it does not
-// carry is unsupported.
+// carry, or a treatment it names no finish for, is unsupported.
 func TestResolveTCGTitleRefusals(t *testing.T) {
 	for _, tt := range []struct {
 		desc        string
@@ -168,7 +168,7 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			"a starter deck rainbow foil the datastore does not keep",
 			matcher.GameLorcana,
 			gameRow("Judy Hopps (Uncovering Clues) - 156/204 - Super Rare (Whispers in the Well Starter Deck Rainbow Foil)", "Normal", "Disney Lorcana Singles", "TCG_653916"),
-			false,
+			true,
 		},
 		{
 			// The datastore keeps this promo as a plain printing alone.

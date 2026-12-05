@@ -71,8 +71,8 @@ The finish is read from the title first: its print run ("1st Edition",
 "Holo", "(Foil)", "Non-Holo"), since two listings the feed tags and
 finishes alike, "Energy Removal - ... - 1st Edition" and "- Shadowless", are
 told apart only there. A title naming a treatment is held to it, so a
-Lorcana starter deck rainbow foil the datastore does not keep is refused
-rather than priced as the plain card. Otherwise the feed's finish follows,
+Lorcana starter deck rainbow foil the datastore names no finish for is
+unsupported rather than priced as the plain card. Otherwise the feed's finish follows,
 without a Reverse Holofoil the title does not name, and a title naming
 nothing is last read as Normal: the feed calls Pokemon commons Holofoil.
 Where none of these is sold, a printing sold in one finish alone is kept,
