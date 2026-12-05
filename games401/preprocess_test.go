@@ -232,6 +232,16 @@ func TestResolveMagic(t *testing.T) {
 			"PSOI", "15", matcher.FinishFoil,
 		},
 		{
+			"a Game Day promo the title files under its expansion",
+			row("Memnite - Game Day Promo (SOM)", "nonfoil", "MTGN-053-PSOM-174", "TCG_48126"),
+			"DCI", "61", matcher.FinishNonfoil,
+		},
+		{
+			"a Game Day promo the title files under the store's promo code",
+			row("Dungrove Elder - Game Day Promo (Foil) (PM12)", "foil", "MTGF-FCS_014-PM12-171", "TCG_48133"),
+			"DCI", "80", matcher.FinishFoil,
+		},
+		{
 			"a Secret Lair card the title calls by its printed name",
 			row("Hawkins National Laboratory // The Upside Down - Stranger Things (SLD)", "nonfoil", "MTGN-000-SLD-0609", "TCG_252008"),
 			"SLD", "609", matcher.FinishNonfoil,
@@ -290,6 +300,12 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	_, err = g.resolve(row("Savannah Lions - DMR Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24", "TCG_203299"))
 	if err == nil || !strings.Contains(err.Error(), "not the sku's number DMR-24") {
 		t.Errorf("a tag naming another List reprint than the sku: %v", err)
+	}
+
+	// A plain listing tagged with a Game Day promo's id.
+	_, err = g.resolve(row("Memnite (SOM)", "nonfoil", "MTGN-053-PSOM-174", "TCG_48126"))
+	if err == nil {
+		t.Error("a plain listing landed on the Game Day promo its tag names")
 	}
 
 	// The store swaps the two promo packs' tags.
