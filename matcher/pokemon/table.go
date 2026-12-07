@@ -77,6 +77,7 @@ var editionAliases = map[string]string{
 	"McDonald's Match Battle 2022":           "McDonald's Promos 2022",
 	"McDonald's Match Battle 2023":           "McDonald's Promos 2023",
 	"McDonald's Dragon Discovery":            "McDonald's Promos 2024",
+	"McDonald's Collection 2026":             "McDonald's Promos 2026",
 
 	// The wordplay the storefronts drop.
 	"Trick or Trade":      "Trick or Trade BOOster Bundle",
