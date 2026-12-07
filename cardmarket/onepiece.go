@@ -69,8 +69,9 @@ var onePieceNonEnglish = map[int]bool{
 
 // onePieceEventLinks names, by Cardmarket product id, the TCGplayer product
 // of the event promos CardTrader links with an id of 0: the datastore
-// labels each with its event, and neither the wording nor the bridge says
-// which one a product sells. The bridge answers first.
+// labels each with its event, or files it on another shelf than the one
+// Cardmarket sells it on, and neither the wording nor the bridge says which
+// one a product sells. The bridge answers first.
 var onePieceEventLinks = map[int]int{
 	776930: 552131, 780212: 552138, 787474: 580043, 787493: 580052, 787496: 580053,
 	792749: 552131, 794716: 584365, 794717: 583773, 794718: 584366,
@@ -101,7 +102,7 @@ var onePieceEventLinks = map[int]int{
 	904418: 710729, 904421: 710730, 904424: 710731, 912181: 710271,
 	912182: 710270, 914111: 722631, 914113: 722640, 914116: 722634,
 	914117: 722637, 708380: 509460, 762653: 539175, 867186: 672377,
-	902492: 714352,
+	902492: 714352, 780210: 552137, 867223: 552137, 911351: 712746,
 }
 
 // tcgLink answers the TCGplayer id a One Piece product is known by: the
