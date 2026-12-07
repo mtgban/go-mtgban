@@ -415,7 +415,7 @@ func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		if !g.titleNamesCard(cardID, product.DisplayName) {
+		if !g.titleNamesCard(cardID, product.DisplayName) && !g.respelledAs(co, product.DisplayName) {
 			refused = fmt.Errorf("id %s names %q", id, co.Name)
 			continue
 		}
@@ -662,6 +662,33 @@ func (g *Games401) titleNamesCard(cardID, display string) bool {
 		}
 	}
 	return false
+}
+
+// respelledAs reports whether the game's own respellings read the title's
+// name as the printing an id names: TCGplayer's "Drowsee" is the datastore's
+// Drowzee. Only a title that writes the id's own number is probed, so a title
+// naming a neighbouring card at its own number is never read as this one, and
+// the probe has to land on that very name, set and number.
+func (g *Games401) respelledAs(co *matcher.CardObject, display string) bool {
+	writes := false
+	for _, written := range titleNumbers(display) {
+		writes = writes || numbersAgree(co.Number, written)
+	}
+	if !writes {
+		return false
+	}
+	set, err := g.backend.GetSet(co.SetCode)
+	if err != nil {
+		return false
+	}
+	head, _, _ := strings.Cut(bracketed.ReplaceAllString(display, ""), " - ")
+	probe := &matcher.InputCard{Name: strings.TrimSpace(head), Edition: set.Name, Variation: co.Number}
+	id, err := g.backend.Match(probe)
+	if err != nil {
+		return false
+	}
+	landed, err := g.backend.GetUUID(id)
+	return err == nil && landed.Name == co.Name && landed.SetCode == co.SetCode && landed.Number == co.Number
 }
 
 // titleNumberLands reports whether a printing's number is one a title

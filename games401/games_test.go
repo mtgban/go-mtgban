@@ -49,6 +49,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"075", "Holofoil",
 		},
 		{
+			"a name TCGplayer spells its own way",
+			matcher.GamePokemon,
+			gameRow("Drowsee - 32/112 - Uncommon", "Normal", "Pokemon Singles", "TCG_84973"),
+			"32", "Normal",
+		},
+		{
 			"a foil the feed calls Normal, which Lorcana prints as Cold Foil",
 			matcher.GameLorcana,
 			gameRow("99 Puppies - 24/204 - Uncommon (Foil)", "Normal", "Disney Lorcana Singles", "TCG_534480"),
@@ -184,6 +190,13 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			"a set-coded number of a dashed name the datastore holds",
 			matcher.GameYuGiOh,
 			gameRow("\"Infernoble Arms - Durendal\" - MP21-EN136 - Common - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_218949"),
+			false,
+		},
+		{
+			// The id is Charizard VSTAR's BRS 018; the title writes 017.
+			"a title naming the neighbouring card at its own number",
+			matcher.GamePokemon,
+			gameRow("Charizard V - 017/172 - Ultra Rare", "Holofoil", "Pokemon Singles", "TCG_257293"),
 			false,
 		},
 		{
