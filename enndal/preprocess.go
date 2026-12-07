@@ -141,10 +141,16 @@ var titleFinishes = map[string]string{
 	"ステップ・アンド・コンプリート": magic.PromoTypeStepAndCompleat,
 }
 
+// nonFoilTag reports whether a tag says the card is not foil.
+func nonFoilTag(tag string) bool {
+	lower := strings.ToLower(tag)
+	return strings.Contains(lower, "non-foil") || strings.Contains(lower, "nonfoil")
+}
+
 // foilTag reports whether a tag says the card is foil, not that it is not.
 func foilTag(tag string) bool {
 	lower := strings.ToLower(tag)
-	if strings.Contains(lower, "non-foil") || strings.Contains(lower, "nonfoil") {
+	if nonFoilTag(tag) {
 		return false
 	}
 	return strings.Contains(lower, "foil") || strings.Contains(tag, "フォイル") || strings.Contains(tag, "ネオンインク")
@@ -235,6 +241,10 @@ type finish struct {
 
 	// BlackBorder is a foreign black-bordered copy of a white-bordered set.
 	BlackBorder bool
+
+	// FoilOnly lets a nonfoil row take the foil of a printing made in foil
+	// alone.
+	FoilOnly bool
 }
 
 func special(promos ...string) finish {
@@ -422,6 +432,14 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		cards, err = marked(b, t, set, number, language, f)
 		if err != nil {
 			return nil, err
+		}
+	}
+	if len(cards) == 0 && f.FoilOnly && !f.Foil && !f.Etched {
+		cards = slices.DeleteFunc(inLang, func(card matcher.Card) bool {
+			return !card.HasFinish(matcher.FinishFoil) || card.HasFinish(matcher.FinishNonfoil) || card.HasFinish(matcher.FinishEtched)
+		})
+		if len(cards) > 0 {
+			f = finish{Foil: true}
 		}
 	}
 	// A foil SKU of a printing made in etched alone is the etched one.
@@ -696,11 +714,16 @@ func readPrinting(name, sku string) (printing, error) {
 	return printing{title: t, code: c, finish: t.apply(f)}, nil
 }
 
+// promo reports whether the printing is a store promo, named by its code.
+func (p printing) promo() bool {
+	return p.title.Set == "Promo" || p.code.Set == "Promo"
+}
+
 // card finds the card a printing stands for in the language: a store promo by
 // name among its kind unless its code names a set and number, anything else
 // by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
-	if p.title.Set == "Promo" || p.code.Set == "Promo" {
+	if p.promo() {
 		t, c, found := promoSet(b, p.title, p.code, p.finish)
 		if !found {
 			return promoCard(p.title, p.code, language, p.finish), nil
@@ -795,6 +818,11 @@ func storeCard(b *matcher.Backend, l Listing, label string) (*matcher.InputCard,
 	}
 
 	t, f := p.title, p.finish
+	// A store row of a foil-only printing is the foil, unless the title says it
+	// is not; a promo's own finish is refused.
+	if !p.promo() && !slices.ContainsFunc(slices.Concat(t.Tags, t.Trailing), nonFoilTag) {
+		p.finish.FoilOnly = true
+	}
 	switch {
 	case r.Printing != "":
 		variation := "Prerelease"
