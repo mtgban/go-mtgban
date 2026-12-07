@@ -67,6 +67,13 @@ var setCodes = map[string]string{
 	"_BR": "BRB",
 }
 
+// queryNames are the cards the site spells otherwise than the catalog does,
+// by the name to ask for.
+var queryNames = map[string]string{
+	"Ratonhnhaké꞉ton": "Ratonhnhake:ton",
+	"_____ Goblin":    "________ Goblin",
+}
+
 // wgCondition reads a row's grade on the site's scale, NM, EX+, EX, VG, GD,
 // PR.
 func wgCondition(grade string) (mtgban.Condition, error) {
@@ -125,10 +132,10 @@ func (wg *WisdomGuild) targets(siteSets []string, prices map[string]float64) []t
 		// A card of two faces is asked for by its front, as a full name
 		// whose back is a card of its own answers with that card; a split
 		// card is asked for whole, as the site has no page for a half.
-		query := name
+		query := cmp.Or(queryNames[name], name)
 		layout := layouts[name]
 		if layout != "split" && layout != "aftermath" {
-			query, _, _ = strings.Cut(name, " // ")
+			query, _, _ = strings.Cut(query, " // ")
 		}
 		out = append(out, target{name: name, query: query, sets: slices.Sorted(maps.Keys(byName[name]))})
 	}
