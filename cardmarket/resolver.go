@@ -124,6 +124,14 @@ var productLinks = map[int]int{
 	910869: 729853, // Lorcana Hades - Dark Usurper, Challenge Top 8 serialized
 	910870: 729854, // Lorcana Hades - Dark Usurper, Challenge Winner serialized
 	608027: 729995, // Flesh and Blood Arcane Lantern, Everfest Extended Art Cold Foil
+	920105: 732651, // Riftbound Ahri, Nine-Tailed Fox, K/DA Couture Collection
+	920108: 732653, // Riftbound Evelynn, Agony's Embrace, K/DA Couture Collection
+	920109: 732652, // Riftbound Kai'Sa, Daughter of the Void, K/DA Couture Collection
+	920110: 732654, // Riftbound Akali, Rogue Assassin, K/DA Couture Collection
+	920112: 732655, // Riftbound Packed Amphitheater, K/DA Couture Collection
+	890094: 735277, // Flesh and Blood Take Aim (Red) Marvel, TCGplayer's TPN049
+	890095: 735278, // Flesh and Blood Take Aim (Yellow) Marvel, TCGplayer's TPN050
+	890096: 735279, // Flesh and Blood Take Aim (Blue) Marvel, TCGplayer's TPN051
 }
 
 // errNoPrinting marks a product no route named a printing of ours for. It
