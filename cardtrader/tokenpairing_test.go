@@ -444,8 +444,7 @@ func TestTokenSheetOnFaceReadsCardTraderSpacing(t *testing.T) {
 
 // TestProcessProductsLandsRippleOnItsFirstFace pins the Collectors token
 // blueprints, "Ripple Foil Front": a listing is the pairing rippled on the
-// face named first, a pairing rippled on either face included, and is
-// refused where the datastore has no such printing.
+// face named first, a pairing rippled on either face included.
 func TestProcessProductsLandsRippleOnItsFirstFace(t *testing.T) {
 	b := realDatastore(t)
 
@@ -458,8 +457,7 @@ func TestProcessProductsLandsRippleOnItsFirstFace(t *testing.T) {
 		{291190, "Ape // Plant", "T 14/26", "b9e07d10-e219-5b6a-9227-6883b436a806"},
 		{291204, "Eldrazi // Spirit", "T 01/05", "18420df5-ffb7-556d-b515-9d1859275d28"},
 		{291238, "Spirit // Eldrazi", "T 05/01", "d3b721e5-61af-58c6-8e5b-5e5377e87d25"},
-		// TCGplayer 555150 carries no rippled face in the datastore
-		{290367, "Phyrexian Myr // Servo", "T 07/33", ""},
+		{290367, "Phyrexian Myr // Servo", "T 07/33", "6f284ab0-cee9-55fe-a9dd-ddd62658cbec"},
 	} {
 		bp := tokenBlueprint(tt.id, tt.name, "Commander: Modern Horizons 3 Collectors", tt.number, "")
 		bp.GameID = GameMagic
