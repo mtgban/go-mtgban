@@ -165,9 +165,12 @@ func crackedOut(product Product) bool {
 // ctSlab reads a graded listing's slab and its condition off its
 // description. A score between two half steps, or past the 10, is the one
 // below. A slab it cannot read is NM, an UnreadSlab, with its wording returned
-// to log; that is "" for any other.
+// to log; that is "" for any other, and for a listing with no description.
 func ctSlab(description string) (slab *mtgban.Slab, grade mtgban.Condition, unread string) {
 	description = strings.Join(strings.Fields(description), " ")
+	if description == "" {
+		return mtgban.UnreadSlab("", "Graded"), mtgban.NM, ""
+	}
 	slab = &mtgban.Slab{}
 	slab.Grader, slab.Score = slabGrade(description)
 	if slab.Score == 10 {
@@ -186,7 +189,7 @@ func ctSlab(description string) (slab *mtgban.Slab, grade mtgban.Condition, unre
 		return slab, mtgban.NM, ""
 	}
 	if !found {
-		unread = cmp.Or(description, "Graded")
+		unread = description
 		tag := reSlabTag.FindStringSubmatch(description)
 		if tag != nil {
 			unread = tag[1]

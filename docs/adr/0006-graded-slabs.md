@@ -119,6 +119,8 @@ read one wording as one slab, each in its own helper:
   with a score keeps its grader, score and label and is published as NM
   without a log line: there is nothing in it left to read. One with no
   score is unread.
+- A CardTrader graded listing with an empty description is an unread slab
+  published as NM without a log line: there is no wording to read.
 - A grader outside the list is an unread slab, also at ABU, where a slab that
   names no grader at all is graded by its shelf condition.
 

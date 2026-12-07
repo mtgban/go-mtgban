@@ -70,7 +70,6 @@ func TestCTSlab(t *testing.T) {
 		{"AUTHENTIC ALTERED BGS 0012345678", "BGS", 0, "AUTHENTIC ALTERED BGS 0012345678", ""},
 		{"GRADED CGC (undergraded) EXC-", "CGC", 0, "GRADED CGC (undergraded) EXC-", ""},
 		{"CGC1O PRISTINE", "CGC", 0, "CGC1O PRISTINE", ""},
-		{"", "", 0, "Graded", ""},
 		// A grader with no grades to fold by is NM, whoever it compares itself to
 		{"[TAG 9.0]", "TAG", 9, "", mtgban.NM},
 		{"[GRAAD 9.5]", "GRAAD", 9.5, "", mtgban.NM},
@@ -131,6 +130,12 @@ func TestCTSlab(t *testing.T) {
 		if grade != wantGrade || unread != wantUnread {
 			t.Errorf("%q: got %s, %q; want %s, %q", tt.description, grade, unread, wantGrade, wantUnread)
 		}
+	}
+
+	// An empty description is an unread slab with nothing to log.
+	slab, grade, unread := ctSlab(" ")
+	if slab.Label != "Graded" || grade != mtgban.NM || unread != "" {
+		t.Errorf("empty: got %+v, %s, %q", *slab, grade, unread)
 	}
 }
 
