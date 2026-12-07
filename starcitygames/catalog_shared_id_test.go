@@ -138,6 +138,18 @@ func TestSharedIdentifierPairs(t *testing.T) {
 			},
 			wantSet: "PVOW", wantNumber: "118p",
 		},
+		{
+			desc: "a List reprint is the unfoiled card, not the foil original",
+			p: CatalogProduct{
+				SKU: "SGL-MTG-CLB-652-ENN", Name: "Zellix, Sanity Flayer",
+				Game: "Magic: The Gathering", Set: "Commander Legends: Battle for Baldur's Gate", Rarity: "Mythic Rare",
+				Finish: "Non-foil", FinishGroup: "Non-foil",
+				Language: "English", CollectorNumber: "652",
+				ScryfallID: "a5d57db6-0aa5-4e28-b156-e97b74af2cee", TCGPlayerID: "273531",
+				ProductType: ProductTypeSingles,
+			},
+			wantSet: "PLST", wantNumber: "CLB-652",
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			id, err := resolveProduct(b, GameMagic, tt.p)
