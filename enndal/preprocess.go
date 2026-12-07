@@ -297,6 +297,13 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 	}
 
 	printed := atNumber(b, t.Name, set, number)
+	// The set the code names wins over the title's, which is a parent's for
+	// "BRR" and "BOT" under "BRO", or another set's (ALA 250 under an SNC title).
+	codeSet := setCode(c.Set)
+	if codeSet != set && len(atNumber(b, t.Name, codeSet, number)) > 0 {
+		set = codeSet
+		printed = atNumber(b, t.Name, set, number)
+	}
 	inLang := inLanguage(b, printed, language)
 	// A copy in a language the printing was not made in is not priced.
 	if len(printed) > 0 && len(inLang) == 0 {
