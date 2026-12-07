@@ -25,6 +25,7 @@ const offShelfDatastore = `{"data": {
   "OP02-PRE": {"name": "Paramount War Pre-Release Cards", "releaseDate": "2023-03-03"},
   "OP12": {"name": "Legacy of the Master", "releaseDate": "2025-08-22"},
   "OP12-RE": {"name": "Legacy of the Master Release Event Cards", "releaseDate": "2025-08-15"},
+  "OP-DD": {"name": "One Piece Demo Deck Cards", "releaseDate": "2024-12-05"},
   "OP-PR": {"name": "One Piece Promotion Cards", "releaseDate": "2022-09-30"},
   "ST-33": {"name": "Starter Deck 33: BLUE Kuzan", "releaseDate": "2026-07-31"}
  },
@@ -38,6 +39,8 @@ const offShelfDatastore = `{"data": {
   {"color": "Blue", "colors": ["Blue"], "externalLinks": {"tcgPlayerId": 649276}, "finish": "Normal", "id": "op12-046_649276", "name": "Zephyr (Navy)", "number": "OP12-046", "rarity": "C", "setCode": "OP12-RE", "type": "Character"},
   {"color": "Blue", "colors": ["Blue"], "externalLinks": {"tcgPlayerId": 643782}, "finish": "Foil", "id": "op12-047_643782_foil", "name": "Sengoku", "number": "OP12-047", "rarity": "R", "setCode": "OP12", "type": "Character"},
   {"color": "Blue", "colors": ["Blue"], "externalLinks": {"tcgPlayerId": 706331}, "finish": "Normal", "id": "op12-047_706331", "name": "Sengoku", "number": "OP12-047", "rarity": "R", "setCode": "ST-33", "type": "Character"},
+  {"color": "Red", "colors": ["Red"], "externalLinks": {"tcgPlayerId": 580056}, "finish": "Normal", "id": "p-080_580056", "name": "Monkey.D.Luffy", "number": "P-080", "promoTypes": ["bandaicardgamesfest"], "rarity": "Promo", "setCode": "OP-PR", "type": "Character", "variant": "Bandai Card Games Fest 24-25"},
+  {"color": "Red", "colors": ["Red"], "externalLinks": {"tcgPlayerId": 705727}, "finish": "Normal", "id": "p-080_705727", "name": "Monkey.D.Luffy", "number": "P-080", "rarity": "Promo", "setCode": "OP-DD", "type": "Character"},
   {"color": "", "externalLinks": {"tcgPlayerId": 719668}, "finish": "Foil", "id": "719668_foil", "name": "Flame-Flame Fruit Trophy Card", "promoTypes": ["flameflamefruitcoliseum"], "rarity": "None", "setCode": "OP-PR", "type": "", "variant": "Flame-Flame Fruit Coliseum"}
  ]
 }}`
@@ -50,6 +53,7 @@ var opShelves = []cm.Expansion{
 	{Name: "Legacy of the Master"},
 	{Name: "Special Tournament Promos"},
 	{Name: "Starter Deck: Blue Kuzan"},
+	{Name: "Demo Decks"},
 }
 
 // TestOffShelf pins two products that would otherwise resolve onto a printing
@@ -119,6 +123,24 @@ func TestOffShelf(t *testing.T) {
 			},
 			bridge: 719668,
 			want:   "719668_foil",
+		},
+		{
+			what: "a promo the datastore files in a deck set keeps the price a link lists",
+			product: cm.Product{
+				IDProduct: 895479, Name: "Monkey.D.Luffy (P-080) (V.2)",
+				Number: "080", ExpansionName: "Promos",
+			},
+			want: "p-080_705727",
+		},
+		{
+			// The product above, once CardTrader links it.
+			what: "a promo the bridge links as the table lists it keeps its price",
+			product: cm.Product{
+				IDProduct: 895479, Name: "Monkey.D.Luffy (P-080) (V.2)",
+				Number: "080", ExpansionName: "Promos",
+			},
+			bridge: 705727,
+			want:   "p-080_705727",
 		},
 		{
 			what: "the booster's own shelf keeps the booster card",
@@ -206,6 +228,7 @@ func TestShelvedSets(t *testing.T) {
 		"OP02":  "Paramount War",
 		"OP12":  "Legacy of the Master",
 		"ST-33": "Starter Deck: Blue Kuzan",
+		"OP-DD": "Demo Decks",
 	}
 	if len(shelved) != len(want) {
 		t.Fatalf("shelvedSets = %v, want %v", shelved, want)
