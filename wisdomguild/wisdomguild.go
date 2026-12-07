@@ -251,6 +251,7 @@ func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKe
 
 	cheapest := map[offerKey]offer{}
 	var pages, failed int
+	var absent []string
 	start := time.Now()
 	reported := start
 	for i, t := range targets {
@@ -265,6 +266,10 @@ func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKe
 		if ctx.Err() != nil {
 			return nil, ctx.Err()
 		}
+		if errors.Is(err, ErrNotCarried) {
+			absent = append(absent, t.name)
+			continue
+		}
 		if err != nil {
 			failed++
 			wg.printf("%s: %v", t.name, err)
@@ -273,8 +278,12 @@ func (wg *WisdomGuild) crawl(ctx context.Context, targets []target) (map[offerKe
 		// A card's printings are its own, so no two cards share a key.
 		maps.Copy(cheapest, offers)
 	}
-	if len(targets) > 0 && failed == len(targets) {
-		return nil, fmt.Errorf("all %d cards failed", failed)
+	if len(targets) > 0 && failed+len(absent) == len(targets) {
+		return nil, fmt.Errorf("all %d cards failed, %d not on the site", len(targets), len(absent))
+	}
+	slices.Sort(absent)
+	if len(absent) > 0 {
+		wg.printf("%d cards not on the site: %s", len(absent), strings.Join(absent, ", "))
 	}
 	wg.printf("Read %d pages, %d cards failed", pages, failed)
 	return cheapest, nil
