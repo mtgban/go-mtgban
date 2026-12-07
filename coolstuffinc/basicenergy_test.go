@@ -97,3 +97,29 @@ func TestPokemonBasicEnergyPlainPathChecksSet(t *testing.T) {
 		})
 	}
 }
+
+// TestPokemonTypedEnergyName pins that a special energy is lettered only
+// where the listing's own set holds the lettered name, and keeps the
+// spelled name where the set holds that.
+func TestPokemonTypedEnergyName(t *testing.T) {
+	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	for _, tt := range []struct {
+		name, edition, wantID string
+	}{
+		{"Growing Grass Energy - 086/088", "ME03: Perfect Order", "086-088_684375_holofoil"},
+		{"Growing Grass Energy (Full Art) - 133/103", "ME06: Delta Reign", "133-103_728058_holofoil"},
+		{"Magnetic Metal Energy - 085/086", "ME04: Chaos Rising", "085-086_693506_holofoil"},
+		{"Bubbly Water Energy - 084/086", "ME04: Chaos Rising", "084-086_693458_holofoil"},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			card := pokemonListing(b, tt.name, tt.edition, "", false)
+			id, err := b.Match(card)
+			if err != nil {
+				t.Fatalf("match(%q) = %v", card, err)
+			}
+			if id != tt.wantID {
+				t.Errorf("match(%q) = %q, want %q", card, id, tt.wantID)
+			}
+		})
+	}
+}
