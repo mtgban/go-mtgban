@@ -1,44 +1,12 @@
 package hareruya
 
-import (
-	"os"
-	"sync"
-	"testing"
-
-	"github.com/mtgban/go-mtgban/internal/datastore"
-	"github.com/mtgban/go-mtgban/matcher"
-	_ "github.com/mtgban/go-mtgban/matcher/magic"
-)
-
-var (
-	hareruyaDatastoreOnce sync.Once
-	hareruyaDatastore     *matcher.Backend
-	hareruyaDatastoreErr  error
-)
-
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	hareruyaDatastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		hareruyaDatastore, hareruyaDatastoreErr = datastore.Read("magic", path)
-	})
-	if hareruyaDatastoreErr != nil {
-		t.Fatal(hareruyaDatastoreErr)
-	}
-	if hareruyaDatastore == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return hareruyaDatastore
-}
+import "testing"
 
 // Hareruya's Secret Lair Commander Deck shelf uses the source set's number
 // with the edition label "SLD Commander Deck". Those printings are catalogued
 // under The List (PLST), not under the Secret Lair set itself.
 func TestSecretLairCommanderDeck(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 	for _, tt := range []struct {
 		name, rawNumber, number string
 	}{
@@ -84,7 +52,7 @@ func TestSecretLairCommanderDeck(t *testing.T) {
 // A List reprint can carry the plain [SLD] tag in the English line while the
 // Japanese line names the shelf, and Secret Lair holds a card of that name.
 func TestListReprintTaggedSLD(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 	product := Product{
 		ProductName:   "(GRN-123)《獣に囁く者/Beast Whisperer》[PWシンボル付き再版] 緑R",
 		ProductNameEN: "(GRN-123)《Beast Whisperer》[SLD]",
