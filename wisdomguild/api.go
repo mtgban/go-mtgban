@@ -59,6 +59,9 @@ type Page struct {
 	Unread []error
 }
 
+// ErrNotCarried is the site answering that it has no card by that name.
+var ErrNotCarried = errors.New("card not carried")
+
 // GetPage returns one page of the in-stock offers on English copies of
 // name, kept to the sets listed, or every set when none is.
 func GetPage(ctx context.Context, client *http.Client, name string, sets []string, page int) (*Page, error) {
@@ -75,6 +78,9 @@ func GetPage(ctx context.Context, client *http.Client, name string, sets []strin
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode == http.StatusNotFound {
+		return nil, fmt.Errorf("%s page %d: %w", name, page, ErrNotCarried)
+	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s page %d: %s", name, page, resp.Status)
 	}
