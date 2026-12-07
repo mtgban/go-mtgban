@@ -137,7 +137,7 @@ var conventionPrefixes = map[string]bool{
 // printing of a card to the set that shelf is, the collector number being the
 // card's place in that set rather than the sku's own count.
 var soleShelfSets = map[string]string{
-	"DM": "PMDA", "JSS": "PSUS", "30C": "P30T",
+	"DM": "PMDA", "JSS": "PSUS", "30C": "P30T", "MLF": "LMAR",
 }
 
 // isPlayPromoSet reports whether a set code is one of the Wizards Play Network /
