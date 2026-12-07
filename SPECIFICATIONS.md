@@ -1006,10 +1006,10 @@ private `mtgban-datastore` B2 bucket (built by `datastore-gen`) and caches it
 under a key built from the object's own metadata, since B2 serves no HTTP
 etag. Each
 `test-<game>` job then exports only its own game's `<GAME>_PATH`:
-`test-magic` runs `go test ./... -v` over the whole tree, and the other eight
-run a scoped list: their `matcher/<game>` suite, a few scraper packages
-and `internal/vocabulary`. A data-backed suite outside its game's list skips
-green in every job.
+`test-magic` runs `go test -v` over the whole tree, split by package across
+its shards, and the other eight run a scoped list: their `matcher/<game>`
+suite, a few scraper packages and `internal/vocabulary`. A data-backed suite
+outside its game's list skips green in every job.
 
 ### 2.8 Auction titles - `slabtitle`, `auctionmatch`, `cmd/auctionmatch`
 
@@ -1338,11 +1338,12 @@ own - **Check formatting** (`gofmt -s -l .`), **Vet** (`go vet ./...`),
 **revive**, **staticcheck**, and **govulncheck** - and a datastore-free
 `go test -race ./...`, split by package across the `test-nodatastore` shards,
 alongside nine per-game jobs that each restore their own datastore from cache
-(§2.7); Magic's job runs `go test ./... -v` over the whole tree, and the other
-eight each run a scoped list: their `matcher/<game>` suite, a few scraper
-packages and `internal/vocabulary`. Nightly, `race-magic` reruns the whole
-tree under `-race` with the Magic datastore, one package at a time, and writes
-each package's coverage to the run's summary. There are well past a hundred
+(§2.7); Magic's job runs `go test -v` over the whole tree, split by package
+across four shards, and the other eight each run a scoped list: their
+`matcher/<game>` suite, a few scraper packages and `internal/vocabulary`.
+Nightly, `race-magic` reruns the whole tree under `-race` with the Magic
+datastore, one package at a time, and writes each package's coverage to the
+run's summary. There are well past a hundred
 `bantool-<game>-<store>.yml` files, one per scraper target, such as
 `bantool-lorcana-cardmarket.yml` and `bantool-riftbound-tcg_market.yml`,
 each triggered by cron plus
