@@ -53,3 +53,33 @@ func matchBySKUNumber(b *matcher.Backend, card *Card, index int) (string, bool) 
 	}
 	return cardID, true
 }
+
+// matchByShelfCode answers a refused listing whose shelf resolved to no set by
+// the number its SKU's all-letter code prefixes, as the catalog files the
+// video game promos under one set, numbered PCK-001. Only a printing carrying
+// that very number, in the print run the listing states, is taken.
+func matchByShelfCode(b *matcher.Backend, card *Card, index int, input matcher.InputCard) (string, bool) {
+	_, err := b.GetSetByName(input.Edition)
+	loc := skuNumberRe.FindStringSubmatchIndex(card.SKU)
+	if err == nil || loc == nil {
+		return "", false
+	}
+	digits := card.SKU[loc[2]:loc[3]]
+	code := strings.TrimRight(card.SKU[:loc[2]], "0123456789")
+	if code == "" {
+		return "", false
+	}
+	name, _, _ := strings.Cut(input.Name, " (")
+	for _, number := range []string{code + "-" + digits, code + "-EN" + digits} {
+		probe := matcher.InputCard{Name: name, Variation: number, Finish: input.Finish}
+		id, err := b.Match(&probe)
+		if err != nil {
+			continue
+		}
+		co, err := b.GetUUID(id)
+		if err == nil && matcher.Equals(co.Number, number) {
+			return id, sameYuGiOhRun(card, index, co)
+		}
+	}
+	return "", false
+}

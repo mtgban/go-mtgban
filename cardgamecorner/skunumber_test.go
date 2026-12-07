@@ -94,3 +94,64 @@ func TestMatchBySKUNumber(t *testing.T) {
 		})
 	}
 }
+
+// A listing on a shelf naming no set is placed by the code its SKU opens
+// with, and the printing must carry the very number the SKU ends in.
+func TestMatchByShelfCode(t *testing.T) {
+	b := yugiohDatastore(t)
+	cgc, err := NewScraper(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tests := []struct {
+		desc  string
+		card  Card
+		print string
+		want  string
+	}{
+		{
+			"the shelf names no set",
+			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
+			"Unl.", "pck-001_91481_unlimited",
+		},
+		{
+			"a SKU carrying a version",
+			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001V2"},
+			"Unl.", "pck-001_91481_unlimited",
+		},
+		{
+			"another print run",
+			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
+			"First Edition", "",
+		},
+		{
+			"the match answers another number",
+			Card{Name: "Celtic Guardian", Edition: "Power of Chaos: Kaiba the Revenge", Number: "005", Rarity: "Special", SKU: "LOB0005"},
+			"Unl.", "",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.desc, func(t *testing.T) {
+			tt.card.Variants = []Variant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
+			input, err := preprocess(b, &tt.card, 0)
+			if err != nil {
+				t.Fatal(err)
+			}
+			id, found := matchByShelfCode(b, &tt.card, 0, *input)
+			if found != (tt.want != "") || (found && id != tt.want) {
+				t.Errorf("matchByShelfCode() = %q, %v, want %q", id, found, tt.want)
+			}
+		})
+	}
+
+	card := tests[0].card
+	card.Variants = []Variant{{Print: "Unl.", Foil: "Non Foil", Language: "EN"}}
+	input, err := preprocess(b, &card, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := matchYuGiOh(cgc, &card, 0, input)
+	if err != nil || id != "pck-001_91481_unlimited" {
+		t.Errorf("matchYuGiOh() = %q, %v, want pck-001_91481_unlimited", id, err)
+	}
+}

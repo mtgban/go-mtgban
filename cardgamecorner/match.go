@@ -52,7 +52,8 @@ func matchPokemon(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputCa
 // the product image names: it refines the answer to a printing of the same
 // set and rarity, the alt art or colour the store copied from Cardmarket,
 // and places what the wording refuses. A refusal the image cannot place is
-// retried on the image directory's card name. The image of a European copy
+// retried on the image directory's card name, then on the code its SKU opens
+// with where the shelf names no set. The image of a European copy
 // on an old shelf names the North American print, so it only places what
 // the wording refuses. A listing whose number field is wrong, as it is on a
 // few, is retried with the SKU's number while the SKU still ends in the
@@ -79,6 +80,10 @@ func matchYuGiOh(cgc *Cardgamecorner, card *Card, index int, input *matcher.Inpu
 			return id, nil
 		}
 		id, found = cgc.matchYuGiOhSlug(card, index, retry)
+		if found {
+			return id, nil
+		}
+		id, found = matchByShelfCode(cgc.backend, card, index, retry)
 		if found {
 			return id, nil
 		}
