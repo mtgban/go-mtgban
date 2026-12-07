@@ -110,7 +110,7 @@ func preprocess(b *matcher.Backend, cardName, edition, variant string) (*matcher
 		// unless it names it by a code the datastore does not use ("DVD").
 		number := plstNumber(b, cardName, variant)
 		if number == "" {
-			number = mb1PLSTNumber(b, cardName, isFoil)
+			number = sealed.MB1PLSTNumber(b, cardName, isFoil)
 		}
 		if number != "" {
 			edition = "PLST"
@@ -255,39 +255,6 @@ func plstNumber(b *matcher.Backend, cardName, code string) string {
 		if strings.HasPrefix(card.Number, code+"-") {
 			return card.Number
 		}
-	}
-	return ""
-}
-
-// mb1PLSTBooster is the Mystery Booster sealed product mb1PLSTNumber reads
-// booster contents from.
-const mb1PLSTBooster = "Mystery Booster Booster Pack (Retail Edition)"
-
-// mb1PLSTNumber answers which PLST printing Mystery Booster's own booster
-// bundles for cardName in the listing's finish, or "" when the booster names
-// none sold in that finish.
-func mb1PLSTNumber(b *matcher.Backend, cardName string, isFoil bool) string {
-	finish := matcher.FinishNonfoil
-	if isFoil {
-		finish = matcher.FinishFoil
-	}
-	for _, uuid := range b.GetSealedUUIDsInSet("MB1") {
-		co, err := b.GetUUID(uuid)
-		if err != nil || co.Name != mb1PLSTBooster {
-			continue
-		}
-
-		probs, err := sealed.ProductCounts(b, "MB1", uuid)
-		if err != nil {
-			return ""
-		}
-		for _, p := range probs {
-			card, err := b.GetUUID(p.UUID)
-			if err == nil && card.SetCode == "PLST" && card.Name == cardName && card.HasFinish(finish) {
-				return card.Number
-			}
-		}
-		return ""
 	}
 	return ""
 }

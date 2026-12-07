@@ -721,6 +721,39 @@ func SheetCounts(b *matcher.Backend, setCode, boosterType, sheetName string) ([]
 	return counts, nil
 }
 
+// mb1PLSTBooster is the Mystery Booster sealed product MB1PLSTNumber reads
+// booster contents from.
+const mb1PLSTBooster = "Mystery Booster Booster Pack (Retail Edition)"
+
+// MB1PLSTNumber answers which PLST printing Mystery Booster's own booster
+// bundles for cardName in the finish, or "" when the booster names none sold
+// in that finish.
+func MB1PLSTNumber(b *matcher.Backend, cardName string, isFoil bool) string {
+	finish := matcher.FinishNonfoil
+	if isFoil {
+		finish = matcher.FinishFoil
+	}
+	for _, uuid := range b.GetSealedUUIDsInSet("MB1") {
+		co, err := b.GetUUID(uuid)
+		if err != nil || co.Name != mb1PLSTBooster {
+			continue
+		}
+
+		probs, err := ProductCounts(b, "MB1", uuid)
+		if err != nil {
+			return ""
+		}
+		for _, p := range probs {
+			card, err := b.GetUUID(p.UUID)
+			if err == nil && card.SetCode == "PLST" && card.Name == cardName && card.HasFinish(finish) {
+				return card.Number
+			}
+		}
+		return ""
+	}
+	return ""
+}
+
 // ProductCounts returns how many copies of each card opening the product
 // yields on average, across every pack and deck it contains: per copy of the
 // product each entry comes from, held Copies times.
