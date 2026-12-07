@@ -62,6 +62,8 @@ var gundamUnmade = map[int]bool{
 var gundamNoRow = map[int]bool{
 	908683: true, // Char's Zaku II, ST03-006, a Special Tournament Promo
 	908594: true, // GD01-013 V.2, a fifth print no catalog names
+	922940: true, // Mutual Attraction, GD05-106, a Store Tournament Participation promo
+	922941: true, // Mutual Attraction, GD05-106, a Winner Pack 06 promo
 }
 
 // gundamPromoSet is the one set the datastore files every promotional
