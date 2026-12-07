@@ -282,8 +282,9 @@ var unmadeProducts = map[string]bool{
 // Store Championship Maleficent, The List's Aerial Responder written over
 // E01's 106 cards, a Foundations Burrog Befuddler whose tag names no set,
 // Timeshifts shelved as the plain Modern Horizons, a Beta card carrying a
-// Fourth Edition body and any other listing whose wording alone names several
-// printings.
+// Fourth Edition body, an Extra Booster whose every variant reads "(Alternate
+// Art)", the two Sun & Moon basic energies the wording lands on the numbered
+// row, and any other listing whose wording alone names several printings.
 var storefrontTCGIDs = map[string]int64{
 	"S22bO11LL8": 650187,
 	"zlv5Rh5Yws": 581243,
@@ -314,6 +315,19 @@ var storefrontTCGIDs = map[string]int64{
 	"a0eEd1FKyd": 240131,
 	"3Wy1FdhlBh": 450467,
 	"n32dnon8Vo": 8805,
+	"I0RTPoUm1H": 724620,
+	"xSf83IQ6Lt": 728077,
+	"sdFpeYMiM8": 722645,
+	"vf306vEQA2": 724683,
+	"Ptm5EncSAL": 724623,
+	"ufDa56Eeii": 722644,
+	"EDe1Uw6G4F": 723248,
+	"gtBuNszvoE": 723138,
+	"riQRKpppfW": 723376,
+	"DX8IQrIwxK": 724621,
+	"qDDiZhz6ye": 127387,
+	"C7WaBhkt8w": 127387,
+	"0HceS18MjX": 127388,
 }
 
 // resolveProduct names the printing a product is, by the way its game reads
