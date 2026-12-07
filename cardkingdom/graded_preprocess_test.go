@@ -63,11 +63,11 @@ func TestPreprocessGradedNested(t *testing.T) {
 	}
 }
 
-// TestPreprocessGradedEditions pins three title shapes that can leave
+// TestPreprocessGradedEditions pins four title shapes that can leave
 // the edition either wrong or cluttered with grade-tier noise: this
 // storefront's own "Breaking New" typo, the correctly-spelled showcase
-// variant of the same shelf, and a rules-status word that belongs on the
-// edition, not stripped from it.
+// variant of the same shelf, a rules-status word that belongs on the
+// edition, not stripped from it, and a language prefix on the edition.
 func TestPreprocessGradedEditions(t *testing.T) {
 	for _, tt := range []struct {
 		desc    string
@@ -94,6 +94,12 @@ func TestPreprocessGradedEditions(t *testing.T) {
 			title:   "Spider-Man, Miles Morales (Marvel's Spider-Man Eternal-Legal Foil CGC 9.5) #3066",
 			name:    "Spider-Man, Miles Morales",
 			edition: "Marvel's Spider-Man Eternal", foil: true,
+		},
+		{
+			desc:    "a Japanese prefix on the edition is the language",
+			title:   "Ephemerate (Japanese Strixhaven Mystical Archive Foil CGC 10) #8074",
+			name:    "Ephemerate",
+			edition: "Strixhaven Mystical Archive", variant: "Japanese", foil: true,
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {

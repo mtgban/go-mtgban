@@ -710,6 +710,13 @@ func preprocessGraded(title string) (*matcher.InputCard, error) {
 		edition = strings.TrimSpace(reOtherSlab.ReplaceAllString(edition, ""))
 	}
 
+	// "Japanese Strixhaven Mystical Archive": the language is a variation
+	japanese, found := strings.CutPrefix(edition, "Japanese ")
+	if found {
+		edition = japanese
+		variant = strings.TrimSpace(variant + " Japanese")
+	}
+
 	isFoil := strings.Contains(variant, "Foil") || strings.Contains(edition, "Foil")
 	edition = strings.TrimSuffix(edition, " Foil")
 	variant = strings.TrimSuffix(variant, " Foil")
