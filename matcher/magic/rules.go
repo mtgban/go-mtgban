@@ -1758,7 +1758,7 @@ func (Rules) FilterPrintings(b *matcher.Backend, inCard *matcher.InputCard, edit
 // upstream. An input tagged with one is unsupported until the resolved card
 // carries the tag too.
 func missingPromoTag(b *matcher.Backend, inCard *matcher.InputCard, co *matcher.CardObject) bool {
-	return (IsPrerelease(inCard) && !co.HasPromoType(PromoTypePrerelease)) ||
+	return (IsPrerelease(inCard) && !co.HasPromoType(PromoTypePrerelease) && co.Edition != "M15 Prerelease Challenge") ||
 		(IsPromoPack(inCard) && !co.HasPromoType(PromoTypePromoPack)) ||
 		(isSerialized(inCard) && !co.HasPromoType(PromoTypeSerialized))
 }
