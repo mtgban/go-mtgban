@@ -32,9 +32,9 @@ const (
 )
 
 // reAltered finds the note a storefront grade carries for a copy someone
-// signed or inked, or that ink, water or a chipped case has damaged, in
+// signed or inked, or that ink, water, sun or a chipped case has damaged, in
 // English or Japanese ("MP Signed", "BGS8 サイン9点", "Poor Water").
-var reAltered = regexp.MustCompile(`Singed|Signed|Ink|Water|サイン|欠け`)
+var reAltered = regexp.MustCompile(`Singed|Signed|Ink|Water|Sunbrun|Sunburn|サイン|欠け`)
 
 // reSlab reads a graded slab's label: the grader, and the score and words
 // after it ("BGS8.5", "CGC Pristine 10"). ARS is a grader no Slab names yet,
