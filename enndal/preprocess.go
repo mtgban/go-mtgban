@@ -11,6 +11,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
+	"github.com/mtgban/go-mtgban/matcher/sealed"
 )
 
 // code is a store code split into its parts: "ECL-MW-0004-EN-NM-normal" is
@@ -364,6 +365,13 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		number = strings.TrimSuffix(number, "b") + "a"
 	}
 
+	if set == "MB1" || set == "PLST" {
+		var err error
+		set, number, err = listPrinting(b, t, c, set, number, f)
+		if err != nil {
+			return nil, err
+		}
+	}
 	// PLS's alternate arts are the store's "b", the catalog's "★".
 	base, found := strings.CutSuffix(number, "b")
 	if found && len(atNumber(b, t.Name, set, number)) == 0 && len(atNumber(b, t.Name, set, base+"★")) > 0 {
@@ -452,6 +460,51 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		return nil, fmt.Errorf("no printing of %s at %s %s in %s", t.Name, set, c.Number, describe(f))
 	}
 	return &matcher.InputCard{Name: t.Name, Edition: set, Foil: f.Foil, Language: language}, nil
+}
+
+var reSymbolTag = regexp.MustCompile(`^([A-Za-z0-9]+)シンボル$`)
+
+// listPrinting reads a Mystery Booster or The List card as the PLST printing
+// it is: MB1's own booster names one per card, and a The List card names its
+// origin set by a title tag or by its code's qualifier. A card with several
+// PLST printings and no origin, only the store's own index, is unsupported.
+func listPrinting(b *matcher.Backend, t title, c code, set, number string, f finish) (string, string, error) {
+	if set == "MB1" {
+		plst := sealed.MB1PLSTNumber(b, t.Name, f.Foil)
+		if plst == "" {
+			return set, number, nil
+		}
+		return "PLST", plst, nil
+	}
+	origin := ""
+	for _, tag := range slices.Concat(t.Tags, t.Trailing) {
+		m := reSymbolTag.FindStringSubmatch(tag)
+		if m != nil {
+			origin = setCode(m[1])
+		}
+	}
+	for part := range strings.SplitSeq(c.Qualifier, "-") {
+		_, err := b.GetSet(setCode(part))
+		if origin == "" && err == nil {
+			origin = setCode(part)
+		}
+	}
+	// A dagger marks a twin of a printing, which the plain one wins.
+	cards := slices.DeleteFunc(inFinish(b.MatchInSet(t.Name, set), f), func(card matcher.Card) bool {
+		return strings.HasSuffix(card.Number, "†")
+	})
+	if origin != "" {
+		cards = slices.DeleteFunc(cards, func(card matcher.Card) bool {
+			return !strings.HasPrefix(card.Number, origin+"-")
+		})
+	}
+	if len(cards) > 1 && origin == "" {
+		return set, number, matcher.ErrUnsupported
+	}
+	if len(cards) == 1 {
+		return set, cards[0].Number, nil
+	}
+	return set, number, nil
 }
 
 // marked finds a special finish filed at its own number, "130★", "681Φ" or
