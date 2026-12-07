@@ -286,6 +286,32 @@ var codeLanguages = map[string]string{
 	"PH": "Phyrexian",
 }
 
+// tagLanguages reads the language a title's tag names.
+var tagLanguages = map[string]string{
+	"英語":       "English",
+	"日本語":      "Japanese",
+	"イタリア語":    "Italian",
+	"ドイツ語":     "German",
+	"フランス語":    "French",
+	"スペイン語":    "Spanish",
+	"ポルトガル語":   "Portuguese",
+	"中国語簡体字":   "Chinese Simplified",
+	"ファイレクシア語": "Phyrexian",
+	"ドワーフ語":    "Dwarvish",
+}
+
+// language is the language a title's tags state, or "".
+func (t title) language() string {
+	for _, tag := range slices.Concat(t.Tags, t.Trailing) {
+		for word, language := range tagLanguages {
+			if strings.Contains(tag, word) {
+				return language
+			}
+		}
+	}
+	return ""
+}
+
 // rowLanguages reads the language opening a store row's label.
 var rowLanguages = map[string]string{
 	"English":            "English",
@@ -309,7 +335,7 @@ var rowLanguages = map[string]string{
 func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*matcher.InputCard, error) {
 	set := setCode(t.Set)
 	// The matcher files a black-bordered copy by its language.
-	if f.BlackBorder {
+	if f.BlackBorder || strings.HasPrefix(c.Qualifier, "FBB") {
 		black, found := blackBorders[set]
 		if !found {
 			return nil, fmt.Errorf("no black-bordered %s for %s", set, t.Name)
@@ -345,6 +371,31 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		printed = atNumber(b, t.Name, set, number)
 	}
 	inLang := inLanguage(b, printed, language)
+	// A copy the set files under a child set of its own, Legends Italian's
+	// LEGITA. The black-bordered copy is reached by an FBB code alone.
+	if len(inLang) == 0 {
+		for _, child := range b.AllSets {
+			if b.Sets[child].ParentCode == set && child != blackBorders[set] {
+				inLang = inLanguage(b, atNumber(b, t.Name, child, number), language)
+			}
+			if len(inLang) > 0 {
+				break
+			}
+		}
+	}
+	// A printing made in one language alone, Phyrexian or Klingon, is that
+	// language's whatever the store calls it.
+	if len(inLang) == 0 && language == "English" && len(printed) > 0 {
+		inLang = printed
+		for _, card := range printed {
+			if card.Language != printed[0].Language {
+				inLang = nil
+			}
+		}
+		if len(inLang) > 0 {
+			language = printed[0].Language
+		}
+	}
 	// A copy in a language the printing was not made in is not priced.
 	if len(printed) > 0 && len(inLang) == 0 {
 		return nil, matcher.ErrUnsupported
@@ -633,7 +684,7 @@ func buylistCard(b *matcher.Backend, name, sku string) (*matcher.InputCard, erro
 	if !found {
 		return nil, matcher.ErrUnsupported
 	}
-	return p.card(b, language)
+	return p.card(b, cmp.Or(p.title.language(), language))
 }
 
 // row is a store row's label split into its parts: "English NM",
