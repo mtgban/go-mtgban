@@ -72,6 +72,9 @@ func (c code) token() bool {
 type title struct {
 	Tags []string
 
+	// Trailing are the tags after the name, "Vorpal Sword【Ampersand Foil】".
+	Trailing []string
+
 	// Group is the parenthesised code, "10E-RW", "Promo-Buy_a_Box".
 	Group string
 	Set   string
@@ -101,10 +104,14 @@ func parseTitle(s string) (title, bool) {
 	}
 	// A source-material card names its piece first: "『ドナテロの六尺棒』Shadowspear".
 	name := reQuoted.ReplaceAllString(m[3], "")
+	var trailing []string
 	for {
 		trimmed := reTrailing.ReplaceAllString(name, "")
 		if trimmed == name {
 			break
+		}
+		for _, tag := range reTag.FindAllStringSubmatch(name[len(trimmed):], -1) {
+			trailing = append(trailing, tag[1])
 		}
 		name = trimmed
 	}
@@ -116,24 +123,51 @@ func parseTitle(s string) (title, bool) {
 		set = head
 	}
 	return title{
-		Tags:  tags,
-		Group: m[2],
-		Set:   set,
-		Name:  englishName(name),
+		Tags:     tags,
+		Trailing: trailing,
+		Group:    m[2],
+		Set:      set,
+		Name:     englishName(name),
 	}, true
+}
+
+// titleFinishes are the special foils a title's tag names, which the code
+// only calls a foil.
+var titleFinishes = map[string]string{
+	"Surge Foil":     magic.PromoTypeSurgeFoil,
+	"サージ":            magic.PromoTypeSurgeFoil,
+	"Ampersand Foil": magic.PromoTypeEmbossed,
+	"ステップ・アンド・コンプリート": magic.PromoTypeStepAndCompleat,
+}
+
+// foilTag reports whether a tag says the card is foil, not that it is not.
+func foilTag(tag string) bool {
+	lower := strings.ToLower(tag)
+	if strings.Contains(lower, "non-foil") || strings.Contains(lower, "nonfoil") {
+		return false
+	}
+	return strings.Contains(lower, "foil") || strings.Contains(tag, "フォイル") || strings.Contains(tag, "ネオンインク")
 }
 
 // apply reads the finish a title's tags state over the code's: an etched
 // card's code often says foil, and a foil's code sometimes says normal.
 func (t title) apply(f finish) finish {
-	if slices.Contains(t.Tags, "エッチング仕様") {
+	tags := slices.Concat(t.Tags, t.Trailing)
+	if slices.ContainsFunc(tags, func(tag string) bool { return strings.Contains(tag, "エッチング仕様") }) {
 		return finish{Etched: true}
 	}
-	foil := slices.ContainsFunc(t.Tags, func(tag string) bool {
-		return strings.HasSuffix(tag, "Foil")
-	})
-	if foil && !f.Foil && !f.Etched {
+	if slices.ContainsFunc(tags, foilTag) && !f.Foil && !f.Etched {
 		f.Foil = true
+	}
+	if len(f.Promos) > 0 || !f.Foil {
+		return f
+	}
+	for _, tag := range tags {
+		for word, promo := range titleFinishes {
+			if strings.Contains(tag, word) {
+				f.Promos = []string{promo}
+			}
+		}
 	}
 	return f
 }
@@ -296,6 +330,12 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		number = strings.TrimSuffix(number, "b") + "a"
 	}
 
+	// PLS's alternate arts are the store's "b", the catalog's "★".
+	base, found := strings.CutSuffix(number, "b")
+	if found && len(atNumber(b, t.Name, set, number)) == 0 && len(atNumber(b, t.Name, set, base+"★")) > 0 {
+		number = base + "★"
+	}
+
 	printed := atNumber(b, t.Name, set, number)
 	// The set the code names wins over the title's, which is a parent's for
 	// "BRR" and "BOT" under "BRO", or another set's (ALA 250 under an SNC title).
@@ -310,9 +350,21 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		return nil, matcher.ErrUnsupported
 	}
 	cards := inFinish(inLang, f)
-	// A special foil filed at its own number, "130★".
-	if len(cards) == 0 && f.Foil {
-		cards = inFinish(inLanguage(b, atNumber(b, t.Name, set, number+"★"), language), f)
+	if len(cards) == 0 && (f.Foil || f.Etched) {
+		var err error
+		cards, err = marked(b, t, set, number, language, f)
+		if err != nil {
+			return nil, err
+		}
+	}
+	// A foil SKU of a printing made in etched alone is the etched one.
+	if len(cards) == 0 && f.Foil && len(f.Promos) == 0 {
+		cards = slices.DeleteFunc(inFinish(inLang, finish{Etched: true}), func(card matcher.Card) bool {
+			return card.HasFinish(matcher.FinishFoil) || card.HasFinish(matcher.FinishNonfoil)
+		})
+		if len(cards) > 0 {
+			f = finish{Etched: true}
+		}
 	}
 	if len(cards) == 1 {
 		// The matcher admits a token only by a name that says so.
@@ -341,6 +393,30 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		return nil, fmt.Errorf("no printing of %s at %s %s in %s", t.Name, set, c.Number, describe(f))
 	}
 	return &matcher.InputCard{Name: t.Name, Edition: set, Foil: f.Foil, Language: language}, nil
+}
+
+// marked finds a special finish filed at its own number, "130★", "681Φ" or
+// "748z". A plain foil never takes a surge foil's number, as it was not made.
+func marked(b *matcher.Backend, t title, set, number, language string, f finish) ([]matcher.Card, error) {
+	marks := []string{"★"}
+	if slices.Contains(f.Promos, magic.PromoTypeStepAndCompleat) {
+		// The store's "633p" is the catalog's "633Φ".
+		marks, number = append(marks, "Φ"), strings.TrimSuffix(number, "p")
+	}
+	if slices.Contains(f.Promos, magic.PromoTypeDoubleRainbow) || slices.Contains(f.Promos, magic.PromoTypeSerialized) {
+		marks = append(marks, "z")
+	}
+	for _, mark := range marks {
+		cards := inFinish(inLanguage(b, atNumber(b, t.Name, set, number+mark), language), f)
+		if len(cards) == 0 {
+			continue
+		}
+		if len(f.Promos) == 0 && !slices.ContainsFunc(cards, func(card matcher.Card) bool { return !card.HasPromoType(magic.PromoTypeSurgeFoil) }) {
+			return nil, matcher.ErrUnsupported
+		}
+		return cards, nil
+	}
+	return nil, nil
 }
 
 // blackBorders are the black-bordered printings of white-bordered sets.
