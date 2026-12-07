@@ -109,6 +109,17 @@ func TestBuylistCard(t *testing.T) {
 		// One uuid sold nonfoil and etched.
 		{"STA-UB-0035-EN-NM-etched", "(STA-UB)Village Rites/村の儀式【英語】", "STA", "35", matcher.FinishEtched},
 		{"STA-UB-0035-EN-NM-normal", "(STA-UB)Village Rites/村の儀式【英語】", "STA", "35", matcher.FinishNonfoil},
+		// The code's set, where the title names its parent.
+		{"BRR-RA-064-EN-NM-normal", "【レトロフレーム・設計図】(BRO-RA)Adaptive Automaton/順応する自動機械【英語】", "BRR", "64", matcher.FinishNonfoil},
+		// A copy in a child set of the code's own, and the black-bordered one by its code.
+		{"LEG-RW-008-IT-NM-normal", "(LEG-RW)Divine Intervention【イタリア語】", "LEGITA", "8", matcher.FinishNonfoil},
+		{"4ED-RW-034-JP-NM-fbb", "(4ED-RW-FBB)Land Tax/土地税【日本語】", "4BB", "34", matcher.FinishNonfoil},
+		{"FIC-UW-0253-EN-NM-surgefoil", "【Surge Foil】(FIC-UW)Secret Rendezvous/秘密のランデブー【ティファ、No.0253】【英語】", "FIC", "253★", matcher.FinishFoil},
+		{"Promo-PF25-0001-EN-NM-foil", "【Foil】(Promo-Command_Fest)Swords to Plowshares/剣を鍬に【英語】", "PF25", "12", matcher.FinishFoil},
+		{"Promo-PAFR-MG-197-EN-NM-foil", "(Promo-PAFR-MG)Old Gnawbone/年老いた骨齧り【Ampersand Foil】【英語】", "PAFR", "197a", matcher.FinishFoil},
+		{"MB1-MW-0016-EN-NM-normal", "(MB1-MW)Angelic Destiny/天使の運命【英語】", "PLST", "M12-3", matcher.FinishNonfoil},
+		// A title group headed by a table key is read whole, so its set is UGIN.
+		{"FRF_UGIN-MC-001-EN-NM-normal", "(FRF_UGIN-MC)Ugin, the Spirit Dragon/精霊龍、ウギン【英語】", "UGIN", "1", matcher.FinishNonfoil},
 	} {
 		theCard, err := buylistCard(b, tc.name, tc.sku)
 		if err != nil {
@@ -140,6 +151,10 @@ func TestBuylistCard(t *testing.T) {
 		{"MSC-RA-0430-EN-NM-foil", "(MSC-RA)Currency Converter/通貨変換機【英語】"},
 		// A play promo is not the set's own card 148.
 		{"TRK-PLAYPROMO-RR-0005-EN-NM-normal", "(TRK-PLAYPROMO-RR)Encounter the Unknown/未知との遭遇【英語】"},
+		// FIC 253 is made as a surge foil alone, so a plain foil was never made.
+		{"FIC-UW-0253-EN-NM-foil", "【Foil】(FIC-UW)Secret Rendezvous/秘密のランデブー【ティファ、No.0253】【英語】"},
+		// The white-bordered Japanese 4th Edition is not in the datastore.
+		{"4ED-RW-034-JP-NM-normal", "(4ED-RW)Land Tax/土地税【日本語】"},
 	} {
 		theCard, err := buylistCard(b, tc.name, tc.sku)
 		if err == nil {
@@ -149,8 +164,14 @@ func TestBuylistCard(t *testing.T) {
 		}
 	}
 
+	// SLD 1208 is made in nonfoil alone, a foil of it was never made.
+	_, err := buylistCard(b, "【Foil】(SLD-MG)Esika, God of the Tree/樹の神、エシカ【No.1208】【英語】", "SLD-MG-1208-EN-NM-foil")
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a foil SLD 1208 gave %v, want ErrUnsupported", err)
+	}
+
 	// A Japanese copy of a set printed in English alone is dropped quietly.
-	_, err := buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal")
+	_, err = buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal")
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a Japanese ECL copy gave %v, want ErrUnsupported", err)
 	}
@@ -217,6 +238,16 @@ func TestStoreCard(t *testing.T) {
 		{"4ED-RW-004-JP-NM-fbb", "(4ED-RW-FBB)Animate Wall/動く壁", "Japanese NM", "4BB", "4", matcher.FinishNonfoil},
 		{"3ED-RL-283-DE-NM-fbb", "(3ED-RL)Bayou【黒枠欧州言語】", "German NM", "FBBDE", "283", matcher.FinishNonfoil},
 		{"LTC-RW-0549-EN-NM-surgefoil", "【Surge Foil・ボーダーレス】(LTC-RW)Rammas Echor, Ancient Shield【No.0549】", "English NM", "LTC", "549", matcher.FinishFoil},
+		// The title names the surge foil, and a store's nonfoil row of a foil-only printing is that foil.
+		{"LTC-ML-395-JP-NM-normal", "【王国と遺物・サージFOIL】(LTC-ML)『緑竜館』Homeward Path/家路", "English NM", "LTC", "395", matcher.FinishFoil},
+		{"V09-MA-007-EN-NM-normal", "(V09-MA)Lotus Petal/水蓮の花びら", "English NM", "V09", "7", matcher.FinishFoil},
+		{"Promo-PF25-0001-JP-NM-foil", "【Foil】(Promo-Command_Fest)Swords to Plowshares/剣を鍬に", "English NM", "PF25", "12", matcher.FinishFoil},
+		{"MB1-MW-0016-JP-NM-normal", "(MB1-MW)Angelic Destiny/天使の運命", "English NM", "PLST", "M12-3", matcher.FinishNonfoil},
+		// A Mystery Booster card of several List printings takes the booster's own.
+		{"MB1-MR-0991-JP-NM-normal", "(MB1-MR)Kiki-Jiki, Mirror Breaker/鏡割りのキキジキ", "English NM", "PLST", "MM2-121", matcher.FinishNonfoil},
+		// The code names the set the title's tag does not.
+		{"ALA-MM-250-JP-NM-normal", "【黄金時代】(SNC-MM)Rafiq of the Many/数多のラフィーク", "English NM", "ALA", "250", matcher.FinishNonfoil},
+		{"Summer_Magic-CL-297-EN-NM-normal", "(Summer_Magic-CL)Island/島 (C)", "English NM", "SUM", "297", matcher.FinishNonfoil},
 	} {
 		l := Listing{Code: tc.code, Title: tc.title}
 		theCard, err := storeCard(b, l, tc.label)
@@ -242,6 +273,13 @@ func TestStoreCard(t *testing.T) {
 		if co.SetCode != tc.set || co.Number != tc.number || finish != tc.finish {
 			t.Errorf("%s %s landed on %s %s %s, want %s %s %s", tc.code, tc.label, co.SetCode, co.Number, finish, tc.set, tc.number, tc.finish)
 		}
+	}
+
+	// A bare List index names no printing of a card the List holds several times.
+	list := Listing{Code: "PLIST-CU-0065-EN-NM-normal", Title: "(PLIST-CU)Man-o'-War/大クラゲ"}
+	_, listErr := storeCard(b, list, "English NM")
+	if !errors.Is(listErr, matcher.ErrUnsupported) {
+		t.Errorf("a bare List index gave %v, want ErrUnsupported", listErr)
 	}
 
 	// A Japanese copy of a printing made in English alone is not sold.
