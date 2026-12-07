@@ -423,7 +423,8 @@ lists what is currently linked in. `internal/datastore.Read(game, path)` is
 `Open` over a path that may be a file, an `http(s)://` URL or a `b2://`
 object, `.xz` or not; a suite reads its game's file that way once, in a
 helper that hands the backend to each test. `ReadDated` is `Read` that also
-answers the envelope's `meta.date`, from the same single read;
+answers the envelope's `meta.date`, from the same single read, through
+`matcher.OpenDated`, which a caller holding its own reader uses directly;
 `cmd/auctionmatch` loads its `-datastore` that way, so any of those paths
 serves, and the date it stores on a verdict is the datastore's own.
 

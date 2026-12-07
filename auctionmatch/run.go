@@ -68,7 +68,7 @@ func StoredName(game matcher.Game) (string, bool) {
 
 // Run matches one game's rows in db with m and saves their verdicts under
 // slabtitle.Version(game); it opens and closes nothing. datastoreDate is the
-// datastore's own meta.date (datastore.ReadDated): it is stored on each
+// datastore's own meta.date (matcher.OpenDated): it is stored on each
 // verdict, and a row whose verdict carries an older one is pending again.
 // Sales are read first, then lots, each batch saved whole before the next is
 // read; a cancelled ctx stops Run between batches with the counts so far.

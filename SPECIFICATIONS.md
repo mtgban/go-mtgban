@@ -1113,8 +1113,8 @@ or of a lower count in the same family (`slabtitle.SplitVersion` splits
 same version, when the verdict was made against an older datastore than the
 run's, or on the same datastore when the row changed after its verdict
 (`updated_at` later than `matched_at`). The datastore's date is its own
-`meta.date`, read with the backend in one pass by
-`internal/datastore.ReadDated`, so `-datastore` takes a file, an
+`meta.date`, read with the backend in one pass by `matcher.OpenDated`
+(through `internal/datastore.ReadDated`), so `-datastore` takes a file, an
 `http(s)://` URL or a `b2://` object. A sale with `removed_at` set and a lot
 not live are never read. Each page is saved as one multi-row upsert
 (`unnest` over one array per column) on `(kind, source, item_id)`; a stored
