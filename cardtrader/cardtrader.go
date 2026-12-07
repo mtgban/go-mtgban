@@ -425,6 +425,11 @@ var tcgIDOverrides = map[int]int{
 	345022: 646743, // Shanks, 25-26 Offline Regionals Top 8
 	345023: 646742, // Benn.Beckman, 25-26 Regionals Top 16
 	345024: 646741, // Yasopp, 25-26 Regionals Top 16
+	413233: 722597, // Portgas.D.Ace OP13-002, Large Scale Extra Grand Battle 2026
+	414813: 722594, // Perona OP14-033, Large Scale Extra Grand Battle 2026 Gold
+	413234: 722598, // Monkey.D.Luffy OP11-040, Large Scale Extra Grand Battle 2026
+	// Riftbound: the Vendetta Regional Qualifier participation promo, none sent.
+	406631: 723239, // Jayce, Brilliant Inventor, OPP 068
 	// Riftbound tokens: none sent.
 	367443: 678186, // Mech // Buff, T01
 	408192: 713239, // Shadow Clone // Tentacle, Full Art
