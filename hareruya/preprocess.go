@@ -1306,6 +1306,7 @@ var promoMap = map[string]map[string]map[string]struct {
 				Edition: "PFDN",
 				Variant: "1",
 			},
+			"2022年": {Edition: "PLG22", Variant: "1"},
 		},
 		"Vengevine": {
 			"WMCQプロモ": {
@@ -1866,8 +1867,8 @@ var promoMap = map[string]map[string]map[string]struct {
 		},
 		"Sokka, Bold Boomeranger": {
 			"Extended Art MagicConプロモ": {
-				Edition: "PURL",
-				Variant: "2025-4",
+				Edition: "PF25",
+				Variant: "18",
 			},
 		},
 		"J. Jonah Jameson": {
@@ -1962,10 +1963,13 @@ var promoMap = map[string]map[string]map[string]struct {
 		"Forest":   {"ベータ版": {Edition: "PAL01", Variant: "11"}},
 	},
 	"USG": {
+		"Forest": {"アリーナFoilランド": {Edition: "PAL99", Variant: "1"}},
 		"Plains": {"アリーナFoilランド": {Edition: "PAL99", Variant: "7"}},
 		"Swamp":  {"アリーナFoilランド": {Edition: "PAL99", Variant: "9"}},
 	},
 	"Game Day Promos": {
+		"Electrolyze":              {"ゲームデー": {Edition: "PCMP", Variant: "1"}},
+		"Blood Knight":             {"ゲームデー": {Edition: "PCMP", Variant: "7"}},
 		"Niv-Mizzet, the Firemind": {"ゲームデー": {Edition: "PCMP", Variant: "2"}},
 		"Urza's Factory": {
 			"ゲームデー": {
