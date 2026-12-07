@@ -175,8 +175,9 @@ go build ./... && go vet ./... && ! "$(go env GOROOT)/bin/gofmt" -s -l . | grep 
   && go test -count=1 ./...
 ```
 
-This mirrors ci.yml's `style` job, which also runs `go test -race ./...` with
-no datastore set, so a new test that reads one must skip without it.
+This mirrors ci.yml's `style` job. Its `test-nodatastore` job also runs
+`go test -race ./...` with no datastore set, so a new test that reads one must
+skip without it.
 
 Commit matcher and scraper **separately**, subject and body wrapped at 80
 columns, the *why* in the message rather than in comments. Open the PR against

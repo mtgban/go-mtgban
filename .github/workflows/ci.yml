@@ -70,16 +70,41 @@ jobs:
       - name: Build
         run: go build ./...
 
-      # A test either does not read a datastore or asks for one and skips
-      # where the run carries none. With nothing configured the whole tree
-      # has to come back green, so a test that reads one without asking
-      # fails here - rather than passing because whichever job it landed in
-      # happened to load a datastore before it ran.
+  # A test either does not read a datastore or asks for one and skips where
+  # the run carries none. With nothing configured the whole tree has to come
+  # back green, so a test that reads one without asking fails here - rather
+  # than passing because whichever job it landed in happened to load a
+  # datastore before it ran. The race detector stays on: the scrapers fan out
+  # over goroutines that share one backend, and the fixture tests are where a
+  # data race on it shows without a datastore.
+  #
+  # Building the tree with -race is most of the time, so each shard takes
+  # every Nth package of `go list ./...`; together they cover all of it.
+  test-nodatastore:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install golang
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
       - name: Tests skip rather than fail without a datastore
-        # Keep the race detector on: the scrapers fan out over goroutines
-        # that share one backend, and the fixture tests are where a data
-        # race on it shows without a datastore.
-        run: go test -race ./...
+        env:
+          SHARD: ${{ strategy.job-index }}
+          SHARDS: ${{ strategy.job-total }}
+        run: |
+          all=$(go list ./...)
+          mapfile -t pkgs < <(awk -v n="$SHARDS" -v i="$SHARD" '(NR - 1) % n == i' <<< "$all")
+          test "${#pkgs[@]}" -gt 0
+          go test -race "${pkgs[@]}"
 
   cache-datastore:
     uses: ./.github/workflows/cache-file.yml
@@ -536,9 +561,9 @@ jobs:
   # because a required check that is merely skipped counts as passed and would
   # wave a broken tree through.
   mtgban-ci:
-    needs: [style, test-magic, test-lorcana, test-riftbound, test-onepiece,
-            test-yugioh, test-fleshandblood, test-pokemon, test-gundam,
-            test-palworld]
+    needs: [style, test-nodatastore, test-magic, test-lorcana,
+            test-riftbound, test-onepiece, test-yugioh, test-fleshandblood,
+            test-pokemon, test-gundam, test-palworld]
     if: always()
     runs-on: ubuntu-latest
 

@@ -1335,7 +1335,8 @@ embeds live credentials.
 
 **CI** (`.github/workflows/`). `ci.yml` runs a datastore-free style job on its
 own - **Check formatting** (`gofmt -s -l .`), **Vet** (`go vet ./...`),
-`go test -race ./...`, **revive**, **staticcheck**, and **govulncheck** -
+**revive**, **staticcheck**, and **govulncheck** - and a datastore-free
+`go test -race ./...`, split by package across the `test-nodatastore` shards,
 alongside nine per-game jobs that each restore their own datastore from cache
 (§2.7); Magic's job runs `go test ./... -v` over the whole tree, and the other
 eight each run a scoped list: their `matcher/<game>` suite, a few scraper
