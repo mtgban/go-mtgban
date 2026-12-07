@@ -164,10 +164,26 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 		unsupported bool
 	}{
 		{
-			// The id is the BPW2 printing's; the title writes WGRT's number.
-			"a set-coded number naming another set",
+			// The id is the BPW2 printing's; the title writes WGRT's number,
+			// a set TCGplayer never listed.
+			"a set-coded number naming a set the datastore never had",
 			matcher.GameYuGiOh,
 			gameRow("Playful Possum - WGRT-EN033 - Common - Limited Edition", "1st Edition", "Yugioh Singles", "TCG_78889"),
+			true,
+		},
+		{
+			// The id is Dark Magician's LOB printing; LCYW-EN001 is a number
+			// the datastore holds.
+			"a set-coded number of a set the datastore holds",
+			matcher.GameYuGiOh,
+			gameRow("Dark Magician - LCYW-EN001 - Secret Rare - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_21876"),
+			false,
+		},
+		{
+			// A name carrying a dash still finds its own printings.
+			"a set-coded number of a dashed name the datastore holds",
+			matcher.GameYuGiOh,
+			gameRow("\"Infernoble Arms - Durendal\" - MP21-EN136 - Common - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_218949"),
 			false,
 		},
 		{
