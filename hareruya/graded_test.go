@@ -32,7 +32,7 @@ func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // does not read, and a raw lot: every graded entry carries its Slab, the
 // unread one as NM, and no raw entry carries one.
 func TestGradedSellerCarriesSlab(t *testing.T) {
-	ha := NewScraper(realDatastore(t))
+	ha := NewScraper(withMagic(t))
 	ha.exchangeRate = 1
 	ha.client = &http.Client{Transport: fixtureTransport{
 		"/en/products/search/unisearch_api?page=1": "graded_search.json",

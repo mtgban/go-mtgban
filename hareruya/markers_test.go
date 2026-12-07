@@ -1,43 +1,6 @@
 package hareruya
 
-import (
-	"os"
-	"sync"
-	"testing"
-
-	"github.com/mtgban/go-mtgban/internal/datastore"
-	"github.com/mtgban/go-mtgban/matcher"
-
-	_ "github.com/mtgban/go-mtgban/matcher/magic"
-)
-
-// TestMain loads the datastore when one is configured; the rest of this
-// package's tests read no cards, so a checkout without it still runs them.
-var (
-	datastoreOnce sync.Once
-	datastoreErr  error
-	datastoreB    *matcher.Backend
-)
-
-// withMagic loads the Magic datastore the first time a test asks for it, and
-// skips where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		datastoreB, datastoreErr = datastore.Read("magic", path)
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreB == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreB
-}
+import "testing"
 
 // TestTitleMarkers pins the three markers that say a listing is not the
 // printing its set tag and number name. Each is announced in a different

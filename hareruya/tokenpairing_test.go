@@ -10,7 +10,7 @@ import "testing"
 // against real listings to agree with mtgjson's own token numbering
 // exactly.
 func TestPreprocessResolvesTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	product := Product{
 		Product:       "112148",
@@ -44,7 +44,7 @@ func TestPreprocessResolvesTokenPairing(t *testing.T) {
 // so it must refuse rather than assume the storefront's own wording and
 // mtgjson's own name are the same token.
 func TestPreprocessRefusesTokenPairingOnNameMismatch(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	product := Product{
 		Product:       "85429",
@@ -68,7 +68,7 @@ func TestPreprocessRefusesTokenPairingOnNameMismatch(t *testing.T) {
 // listing would be routed into preprocessTokenPair and refused outright
 // instead of resolving normally.
 func TestPreprocessIgnoresOrdinarySplitCardSlash(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	product := Product{
 		Product:       "34307",
@@ -92,7 +92,7 @@ func TestPreprocessIgnoresOrdinarySplitCardSlash(t *testing.T) {
 // pairs with Elemental #24, not the #37 this title row gives, so it is no
 // pairing of this listing.
 func TestPreprocessTitleSheetNeedsBothNumbers(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	product := Product{ProductName: "(036/037)《蜘蛛+エレメンタルトークン/Spider+Elemental Token》[CMM]", ProductNameEN: "(036/037)《Spider+Elemental Token》[CMM]", CardName: "Spider Token", Language: "2", FoilFlag: "0"}
 	out, err := Preprocess(b, product)
@@ -109,7 +109,7 @@ func TestPreprocessTitleSheetNeedsBothNumbers(t *testing.T) {
 // are title rows of the storefront's shape for sheets it stocks none of
 // today.
 func TestPreprocessReadsTokenSheetFromTitle(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	for _, tt := range []struct {
 		product Product
@@ -158,7 +158,7 @@ func TestPreprocessReadsTokenSheetFromTitle(t *testing.T) {
 // card ("Human // Wolf" of FNM) still is. The MOM row is a title row of
 // the storefront's shape for a sheet it stocks none of today.
 func TestUnpairedTitleSheetIsNotPricedOnAFace(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	for _, tt := range []struct {
 		product Product
@@ -191,7 +191,7 @@ func TestUnpairedTitleSheetIsNotPricedOnAFace(t *testing.T) {
 // TestFoilTokenPairingKeepsItsFinish pins a foil sheet landing on its
 // pairing's foil printing once matched, not on the nonfoil one.
 func TestFoilTokenPairingKeepsItsFinish(t *testing.T) {
-	b := realDatastore(t)
+	b := withMagic(t)
 
 	product := Product{
 		Product:       "179915",
