@@ -62,7 +62,7 @@ func TestHaCondition(t *testing.T) {
 		}
 	}
 
-	for _, label := range []string{"MP Signed", "Poor Ink", "Poor Water", "BGS9.5 ※ケースに欠けあり"} {
+	for _, label := range []string{"MP Signed", "Poor Ink", "Poor Water", "SP Sunbrun", "BGS9.5 ※ケースに欠けあり"} {
 		if !reAltered.MatchString(label) {
 			t.Errorf("%q is a damaged or altered copy, not a grade", label)
 		}
