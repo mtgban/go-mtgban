@@ -364,13 +364,15 @@ func pokemonListing(b *matcher.Backend, name, edition, variation string, foil bo
 			card.Name = invention
 		}
 	}
-	// The catalog letters the type in a special energy's name ("Bubbly W
-	// Energy") where the storefront spells it out, but not in every one
-	// ("Magnetic Metal Energy"), so the spelled name is kept where the
-	// catalog knows it.
-	if m := typedEnergy.FindStringSubmatch(card.Name); m != nil {
-		if _, err := b.SearchEquals(card.Name); err != nil {
-			card.Name = m[1] + " " + energyLetters[m[2]] + " Energy"
+	// The catalog letters the type in some special energies ("Bubbly W
+	// Energy") and spells it in others, so letter it only where the
+	// listing's own set holds the lettered name.
+	m = typedEnergy.FindStringSubmatch(card.Name)
+	if m != nil {
+		spelled := m[1] + " " + m[2] + " Energy"
+		lettered := m[1] + " " + energyLetters[m[2]] + " Energy"
+		if energyLettered(b, card.Edition, spelled, lettered) {
+			card.Name = lettered + m[3]
 		}
 	}
 	if name == "Nidoran" || name == "Nidoran?" {
@@ -503,6 +505,23 @@ func galacticInvention(b *matcher.Backend, name string) string {
 	return found
 }
 
+// energyLettered answers whether a special energy goes by its lettered name:
+// where the edition names a set, whether that set holds the lettered name,
+// and elsewhere, whether the spelled name is no card at all.
+func energyLettered(b *matcher.Backend, edition, spelled, lettered string) bool {
+	set, err := b.GetSetByName(edition)
+	if err != nil {
+		_, err = b.SearchEquals(spelled)
+		return err != nil
+	}
+	for _, card := range set.Cards {
+		if matcher.Equals(card.Name, lettered) {
+			return true
+		}
+	}
+	return false
+}
+
 var energyLetters = map[string]string{
 	"Grass": "G", "Fire": "R", "Water": "W", "Lightning": "L", "Psychic": "P",
 	"Fighting": "F", "Darkness": "D", "Metal": "M", "Fairy": "Y", "Dragon": "N",
@@ -510,7 +529,7 @@ var energyLetters = map[string]string{
 }
 
 var (
-	typedEnergy    = regexp.MustCompile(`^(\w+) (Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless) Energy$`)
+	typedEnergy    = regexp.MustCompile(`^(\w+) (Grass|Fire|Water|Lightning|Psychic|Fighting|Darkness|Metal|Fairy|Dragon|Colorless) Energy( \([^)]*\))?$`)
 	prefixedNumber = regexp.MustCompile(`\b(MEE|SVE|MEP|SVP|SWSH|SM)(\d{3})\b`)
 	classicNumber  = regexp.MustCompile(`Classic Collection (\d+)`)
 
