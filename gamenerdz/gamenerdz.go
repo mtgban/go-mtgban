@@ -404,6 +404,16 @@ func (gn *Gamenerdz) matchByID(product GNProduct, theCard *matcher.InputCard, tc
 	return cardID, false, err
 }
 
+// linkedElsewhere reports whether a product's TCGplayer id names a card its
+// display does not, and the number in its sku is not that card's.
+func (gn *Gamenerdz) linkedElsewhere(product GNProduct, theCard *matcher.InputCard, tcgID int64) bool {
+	if tcgID == 0 {
+		return false
+	}
+	found, err := gn.backend.MatchIDFinish(strconv.FormatInt(tcgID, 10), product.SelectedFinish)
+	return err == nil && !storepass.NamesCard(gn.backend, found, product.DisplayName, theCard.Name) && gn.skuConflicts(found, skuSetNumber(product))
+}
+
 // rescue places a product the wording turned down where the listing's finish
 // settles an aliasing refusal it alone tells apart.
 func (gn *Gamenerdz) rescue(product GNProduct, err error) (string, error) {
@@ -438,7 +448,7 @@ func resolveMagic(gn *Gamenerdz, mode string, product GNProduct, tcgID int64) (s
 		}
 		cardID, err := gn.backend.MatchID(idStr, foil, etched)
 		named := err == nil && storepass.NamesCard(gn.backend, cardID, product.DisplayName, magicName(gn.backend, product.DisplayName))
-		if err == nil && !named && gn.skuConflicts(cardID, product) {
+		if err == nil && !named && gn.skuConflicts(cardID, skuNumber(product)) {
 			if mode == modeRetail {
 				gn.printf("%s %q: dropped, its catalog link names another card", product.ID, product.DisplayName)
 			}
@@ -513,11 +523,19 @@ func resolveLorcana(gn *Gamenerdz, _ string, product GNProduct, tcgID int64) (st
 
 // resolvePokemon reads a product by its id where it names the card, and by
 // its wording otherwise, respelled where the storefront's own fails, and keeps
-// it only on the shelf and the printing it states.
-func resolvePokemon(gn *Gamenerdz, _ string, product GNProduct, tcgID int64) (string, error) {
+// it only on the shelf and the printing it states. A product linked to another
+// card's record, whose sku is not that card's, is dropped: the record's prices
+// are the other card's.
+func resolvePokemon(gn *Gamenerdz, mode string, product GNProduct, tcgID int64) (string, error) {
 	theCard, err := preprocessPokemon(gn.backend, product)
 	if err != nil {
 		return "", unread(product, err)
+	}
+	if gn.linkedElsewhere(product, theCard, tcgID) {
+		if mode == modeRetail {
+			gn.printf("%s %q: dropped, its catalog link names another card", product.ID, product.DisplayName)
+		}
+		return "", nil
 	}
 	cardID, _, err := gn.matchByID(product, theCard, tcgID)
 	if err != nil && !errors.Is(err, matcher.ErrUnsupported) {
@@ -679,17 +697,18 @@ func (gn *Gamenerdz) onTheList(cardID string) bool {
 	return err == nil && listCodes[co.SetCode]
 }
 
-// skuConflicts reports whether the collector number in a product's sku is not
-// the printing's own. Game Nerdz links some products to another card's catalog
-// record, and the id, body and price all come from that record; the sku is
-// the product's own. A product with no sku number says nothing.
-func (gn *Gamenerdz) skuConflicts(cardID string, product GNProduct) bool {
+// skuConflicts reports whether the collector number a product's sku wrote is
+// not the printing's own. Game Nerdz links some products to another card's
+// catalog record, and the id, body and price all come from that record; the
+// sku is the product's own. A sku with no number, or a printing with none,
+// says nothing.
+func (gn *Gamenerdz) skuConflicts(cardID, wrote string) bool {
 	co, err := gn.backend.GetUUID(cardID)
 	if err != nil {
 		return false
 	}
-	wrote := skuNumber(product)
-	return wrote != "" && wrote != storepass.NumberDigits(co.Number)
+	own := storepass.NumberDigits(co.Number)
+	return wrote != "" && own != "" && wrote != own
 }
 
 // pokemonMiscShelf is the shelf the storefront files its promos under, and
