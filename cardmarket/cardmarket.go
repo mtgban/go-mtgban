@@ -417,7 +417,7 @@ func foreignExpansion(gameID cm.Game, exp cm.Expansion) bool {
 	case cm.GameFleshAndBlood:
 		return fabForeignPrograms[exp.SetCode]
 	case cm.GameRiftbound:
-		return exp.SetCode == riftboundChineseShelf
+		return exp.IDExpansion == riftboundChineseShelf
 	}
 	return false
 }
