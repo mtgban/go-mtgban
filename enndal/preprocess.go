@@ -15,21 +15,42 @@ import (
 
 // code is a store code split into its parts: "ECL-MW-0004-EN-NM-normal" is
 // set ECL, a white mythic, number 0004, an English copy at NM, nonfoil. The
-// grade is missing from newer sets' codes. Between set and number most codes
-// carry the rarity and colour; others say what the card is instead:
-// "MH2-token-001", "Promo-Judge-1-001", "TRK-PLAYPROMO-RR-0005".
+// grade is missing from newer sets' codes and the language from some store
+// rows'. Between set and number most codes carry the rarity and colour;
+// others say what the card is instead: "MH2-token-001",
+// "Promo-Judge-1-001", "TRK-PLAYPROMO-RR-0005". A variant after the number
+// says where the copy came from: an alternate art is the number's "★", a
+// booster's origin is the plain SKU's printing.
 type code struct {
-	Set, Qualifier, Number, Language, Grade, Finish string
+	Set, Qualifier, Number, Variant, Language, Grade, Finish string
 }
 
-var reCode = regexp.MustCompile(`^([A-Za-z0-9_]+)(?:-(.+?))?-([0-9]+[a-z]?|[A-Z]+[0-9]+)-([A-Z]{2})(?:-([A-Z]{2}))?-([a-z_]+)$`)
+var (
+	reCode = regexp.MustCompile(`^([A-Za-z0-9_]+)(?:-(.+?))?-([0-9]+[a-z]?|[A-Z]+[0-9]+)(?:-(alternate_art|collector_booster))?(?:-([A-Za-z]{2}))?(?:-([A-Za-z]{2}))?-([A-Za-z_]+)$`)
+
+	// rePromoNumber is a promo code that glues its set and number,
+	// "promo-PLG21_003".
+	rePromoNumber = regexp.MustCompile(`^(?i:promo)-([A-Za-z0-9]+)_([0-9]+)-`)
+
+	codeNoise = strings.NewReplacer("+", "", " ", "")
+)
 
 func parseCode(s string) (code, bool) {
+	s = rePromoNumber.ReplaceAllString(codeNoise.Replace(s), "Promo-$1-$2-")
 	m := reCode.FindStringSubmatch(s)
 	if m == nil {
 		return code{}, false
 	}
-	return code{Set: m[1], Qualifier: m[2], Number: m[3], Language: m[4], Grade: m[5], Finish: m[6]}, true
+	c := code{Set: m[1], Qualifier: m[2], Number: m[3], Variant: m[4], Language: strings.ToUpper(m[5]), Grade: strings.ToUpper(m[6]), Finish: strings.ToLower(m[7])}
+	// A lone two-letter segment is the grade where it is one.
+	_, err := enndalCondition(c.Language)
+	if c.Grade == "" && err == nil {
+		c.Language, c.Grade = "", c.Language
+	}
+	if c.Variant == "alternate_art" {
+		c.Number += "★"
+	}
+	return c, true
 }
 
 var reRarityColour = regexp.MustCompile(`^[A-Z]{1,3}$`)
@@ -43,7 +64,7 @@ func (c code) plain() bool {
 // token reports whether the code is a token's or a sticker's, neither of which
 // the store numbers the catalog's way.
 func (c code) token() bool {
-	return strings.EqualFold(c.Qualifier, "token") || c.Qualifier == "Sticker"
+	return strings.EqualFold(c.Set, "token") || strings.EqualFold(c.Qualifier, "token") || strings.EqualFold(c.Qualifier, "sticker")
 }
 
 // title is a listing's name split into its parts:
@@ -63,6 +84,10 @@ var (
 	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|\([^)]*\)|\[[^\]]*\])\s*$`)
 	reSetPrefix = regexp.MustCompile(`^[A-Za-z0-9]+`)
 	reQuoted    = regexp.MustCompile(`^『[^』]*』\s*`)
+
+	// reFlavorFace is the other face's flavor name a Godzilla card carries,
+	// "Spacegodzilla, Death Corona[Spacegodzilla, Void Invader]".
+	reFlavorFace = regexp.MustCompile(`\[[^\]]*\]$`)
 )
 
 func parseTitle(s string) (title, bool) {
@@ -118,7 +143,8 @@ func (t title) apply(f finish) finish {
 func englishName(s string) string {
 	var halves []string
 	for half := range strings.SplitSeq(s, " + ") {
-		halves = append(halves, strings.TrimSpace(beforeSlash(half)))
+		half = reFlavorFace.ReplaceAllString(beforeSlash(half), "")
+		halves = append(halves, strings.TrimSpace(half))
 	}
 	return strings.Join(halves, " // ")
 }
