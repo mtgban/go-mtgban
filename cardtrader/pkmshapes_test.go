@@ -118,3 +118,26 @@ func TestLorcanaInserts(t *testing.T) {
 		t.Error("the Bucky errata reprint has a TCGplayer id and should be supported")
 	}
 }
+
+func TestOnePieceDemoDeck(t *testing.T) {
+	nami := Blueprint{ID: 399341, Name: "Nami"}
+	nami.Expansion.Name = "Demo Deck"
+	if !unsupportedBlueprint(GameOnePiece, &nami) {
+		t.Error("a Demo Deck blueprint with no ids should be unsupported")
+	}
+	cardmarketOnly := Blueprint{ID: 397311, Name: "Monkey.D.Luffy", CardMarketIDs: []int{895479}}
+	cardmarketOnly.Expansion.Name = "Demo Deck"
+	if unsupportedBlueprint(GameOnePiece, &cardmarketOnly) {
+		t.Error("a Demo Deck blueprint with a Cardmarket id should be supported")
+	}
+	linked := Blueprint{ID: 409176, Name: "Sanji", TCGplayerID: 602795}
+	linked.Expansion.Name = "Demo Deck"
+	if unsupportedBlueprint(GameOnePiece, &linked) {
+		t.Error("a Demo Deck blueprint with a TCGplayer id should be supported")
+	}
+	other := Blueprint{ID: 1, Name: "Nami"}
+	other.Expansion.Name = "Romance Dawn"
+	if unsupportedBlueprint(GameOnePiece, &other) {
+		t.Error("an id-less blueprint off the Demo Deck shelf should be supported")
+	}
+}
