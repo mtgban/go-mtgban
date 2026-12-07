@@ -80,12 +80,9 @@ holds; SGC is no longer outside it. Its example log line, `unsupported slab
 "SGC 10"`, is now one no scraper writes; ARS is the grader our stores name
 that remains outside the list.
 
-CardTrader's singles do not read SGC: its patterns name no SGC, so an SGC
-listing there stays an unread slab with an empty `Grader`. Its
-scored-without-a-fold-table line does ask `ScoredWithoutFoldTable`, and so
-accepts SGC, but that takes effect only once its patterns read SGC. Teaching
-them waits, as ADR-0006's CardTrader work did, for a raw record showing how
-its sellers write SGC.
+CardTrader's singles read SGC through their own patterns. A scored SGC slab
+is published as NM under its score without a log line, and one with no score
+is an unread slab that keeps Grader `SGC` and is logged.
 
 ## Alternatives
 
