@@ -140,8 +140,13 @@ func (ck *Graded) parsePage(doc *goquery.Document, page int) {
 			}
 			return
 		}
-		if scryfallID, found := gradedScryfallIDs[id]; found {
-			theCard.ID = scryfallID
+		if pin, found := gradedScryfallIDs[id]; found {
+			theCard.ID = pin
+			// A uuid names the finish too, where the title leaves it out
+			co, err := ck.backend.GetUUID(pin)
+			if err == nil {
+				theCard.Foil = co.Foil
+			}
 		}
 
 		cardID, err := matchGraded(ck.backend, theCard)
