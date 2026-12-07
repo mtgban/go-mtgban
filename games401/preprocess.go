@@ -89,6 +89,17 @@ func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
 		return "", refused
 	}
 
+	// A List number the set holds no printing at would alias every basic.
+	if strings.Contains(number, "-") {
+		held := g.backend.MatchInSet(name, code)
+		agreeing := slices.ContainsFunc(held, func(card matcher.Card) bool {
+			return numbersAgree(card.Number, number)
+		})
+		if len(held) > 0 && !agreeing {
+			return "", fmt.Errorf("%s has no %s %s", code, name, number)
+		}
+	}
+
 	theCard := &matcher.InputCard{
 		Name:      name,
 		Edition:   code,
