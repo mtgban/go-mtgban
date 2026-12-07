@@ -208,6 +208,22 @@ func TestPokemonStampLinks(t *testing.T) {
 		{921294, "Kommo-o", "114", "MEP Black Star Promos", "MEP", "114", ""},
 		{873099, "Ultra Ball", "MEG 131", "Promos", "PR-1539", "131", ""},
 		{873102, "Ultra Ball", "MEG 131", "Promos", "PR-1539", "131", ""},
+		{766656, "Grass Energy", "SVE 001", "Professor Program", "PPP", "001", ""},
+		{766657, "Fire Energy", "SVE 002", "Professor Program", "PPP", "002", ""},
+		{766658, "Water Energy", "SVE 003", "Professor Program", "PPP", "003", ""},
+		{766659, "Lightning Energy", "SVE 004", "Professor Program", "PPP", "004", ""},
+		{766660, "Psychic Energy", "SVE 005", "Professor Program", "PPP", "005", ""},
+		{766661, "Fighting Energy", "SVE 006", "Professor Program", "PPP", "006", ""},
+		{766662, "Darkness Energy", "SVE 007", "Professor Program", "PPP", "007", ""},
+		{766663, "Metal Energy", "SVE 008", "Professor Program", "PPP", "008", ""},
+		{805356, "Grass Energy", "SVE 009", "Professor Program", "PPP", "009", ""},
+		{805357, "Fire Energy", "SVE 010", "Professor Program", "PPP", "010", ""},
+		{805358, "Water Energy", "SVE 011", "Professor Program", "PPP", "011", ""},
+		{805359, "Lightning Energy", "SVE 012", "Professor Program", "PPP", "012", ""},
+		{805360, "Psychic Energy", "SVE 013", "Professor Program", "PPP", "013", ""},
+		{805361, "Fighting Energy", "SVE 014", "Professor Program", "PPP", "014", ""},
+		{805362, "Darkness Energy", "SVE 015", "Professor Program", "PPP", "015", ""},
+		{805363, "Metal Energy", "SVE 016", "Professor Program", "PPP", "016", ""},
 	})
 }
 
