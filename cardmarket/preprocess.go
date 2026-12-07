@@ -687,8 +687,11 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 		case "V.3":
 			edition = "MKM Standard Showdown"
 		default:
-			if len(b.MatchInSet(cardName, "PCBB")) == 1 {
-				edition = "PCBB"
+			for _, code := range []string{"PCBB", "PW26"} {
+				if len(b.MatchInSet(cardName, code)) == 1 {
+					edition = code
+					break
+				}
 			}
 		}
 
@@ -859,17 +862,19 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 
 		default:
 			for _, code := range []string{
-				"PMEI", "PPRO", "PEWK", "PNAT", "WMC", "PWCS",
+				"LMAR", "PMEI", "PPRO", "PEWK", "PNAT", "WMC", "PWCS",
 				"PF23", "PLG21", "PLG22", "PLG23", "PLG24",
 				"SLC", "SLP",
 				"PRCQ", "PRC23", "PRC24",
 				"PW21", "PW22", "PW23", "PW24",
 				"PL21", "PL22", "PL23", "PL24",
+				"PF26", "PW26",
 			} {
 				// number is often wrong, so
 				num, _ := strconv.Atoi(number)
 				results := b.MatchInSetNumber(cardName, code, number)
 				switch code {
+				case "LMAR":
 				case "PMEI", "PEWK", "PW21", "PW22", "PW23", "PW24":
 					results = b.MatchInSet(cardName, code)
 				default:
@@ -877,6 +882,8 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 						results = b.MatchInSet(cardName, code)
 					}
 				}
+				// a row with a Cardmarket id belongs to that product
+				results = slices.DeleteFunc(results, func(c matcher.Card) bool { return c.Identifiers["mcmId"] != "" })
 				if len(results) == 1 {
 					edition = code
 					variant = ""
