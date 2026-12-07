@@ -1342,9 +1342,10 @@ alongside nine per-game jobs that each restore their own datastore from cache
 across four shards, and the other eight each run a scoped list: their
 `matcher/<game>` suite, a few scraper packages and `internal/vocabulary`.
 Nightly, `race-magic` reruns the whole tree under `-race` with the Magic
-datastore, one package at a time, and writes each package's coverage to the
-run's summary. There are well past a hundred
-`bantool-<game>-<store>.yml` files, one per scraper target, such as
+datastore, one package at a time on each of four shards, and `race-coverage`
+joins their profiles and writes each package's coverage to the run's summary.
+There are well past a hundred `bantool-<game>-<store>.yml` files, one per
+scraper target, such as
 `bantool-lorcana-cardmarket.yml` and `bantool-riftbound-tcg_market.yml`,
 each triggered by cron plus
 `workflow_dispatch`/`repository_dispatch`, and each delegating to the reusable
