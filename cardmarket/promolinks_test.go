@@ -261,6 +261,13 @@ func TestPokemonStampLinks(t *testing.T) {
 		{842748, "Basic Darkness Energy", "SVE 015", "Play! Pokémon Prize Pack Series Seven", "G22880", "015", ""},
 		{842750, "Basic Metal Energy", "SVE 016", "Play! Pokémon Prize Pack Series Seven", "G22880", "016", ""},
 		{864381, "Lunatone", "MEG 074", "Play! Pokémon Prize Pack Series Eight", "G22880", "074", ""},
+		{371629, "Empoleon", "34", "Ultra Prism", "PR-1539", "034", ""},
+		{576682, "Darmanitan", "25", "Black & White", "PR-1407", "25", ""},
+		{671275, "Machamp", "59", "Evolutions", "PR-1451", "59", ""},
+		{769412, "Thwackey", "115", "SV Black Star Promos", "SVP", "115", ""},
+		{769414, "Infernape", "116", "SV Black Star Promos", "SVP", "116", ""},
+		{889722, "Fennekin", "080", "MEP Black Star Promos", "MEP", "080", ""},
+		{899735, "Psyduck", "199", "SM Black Star Promos", "SMP", "SM199", ""},
 	})
 }
 
