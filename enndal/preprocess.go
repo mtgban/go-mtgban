@@ -83,10 +83,17 @@ func parseTitle(s string) (title, bool) {
 		}
 		name = trimmed
 	}
+	// A set code with an underscore, "Summer_Magic", is read whole.
+	set := reSetPrefix.FindString(m[2])
+	head, _, _ := strings.Cut(m[2], "-")
+	_, found := setAliases[head]
+	if found {
+		set = head
+	}
 	return title{
 		Tags:  tags,
 		Group: m[2],
-		Set:   reSetPrefix.FindString(m[2]),
+		Set:   set,
 		Name:  englishName(name),
 	}, true
 }
@@ -140,6 +147,15 @@ var setAliases = map[string]string{
 	"MPS2":    "MP2",
 	"MPS_AKH": "MP2",
 	"MPS_HOU": "MP2",
+	// Vendor spellings of catalog sets.
+	"V08":          "DRB",
+	"FRF_UGIN":     "UGIN",
+	"EVG":          "DD1",
+	"DD3_EVG":      "EVG",
+	"DD3_GVL":      "GVL",
+	"DD3_DVD":      "DVD",
+	"DD3_JVC":      "JVC",
+	"Summer_Magic": "SUM",
 }
 
 // finish is how a code's finish reads: foil, etched or neither, and the promo
@@ -179,12 +195,18 @@ var finishes = map[string]finish{
 	"doublerainbowfoil": special(magic.PromoTypeDoubleRainbow, magic.PromoTypeRainbowFoil),
 	// A double rainbow foil is "rainbowfoil" in some sets.
 	"double_rainbow_foil": special(magic.PromoTypeDoubleRainbow, magic.PromoTypeRainbowFoil),
+	"raised_foil":         special(magic.PromoTypeRaisedFoil),
+	"silver_scroll_foil":  special(magic.PromoTypeSilverScroll),
+	// The matte Invention is the glossy SKU's printing, as sameNotes says of the store.
+	"mat": {Foil: true},
 }
 
 var finishTypos = map[string]string{
 	"nomal":         "normal",
 	"nromal":        "normal",
 	"fractured_foi": "fractured_foil",
+	"norma":         "normal",
+	"noraml":        "normal",
 }
 
 func readFinish(s string) (finish, bool) {
@@ -198,6 +220,10 @@ func readFinish(s string) (finish, bool) {
 var codeLanguages = map[string]string{
 	"EN": "English",
 	"JP": "Japanese",
+	"IT": "Italian",
+	"DE": "German",
+	"FR": "French",
+	"PH": "Phyrexian",
 }
 
 // rowLanguages reads the language opening a store row's label.
