@@ -76,9 +76,12 @@ card at the number the title writes with no TCGplayer product of its own
 lists with no tag, gets its id from `storefrontTCGIDs`. The id's printing is
 kept where it is the card the title names, read whole and without its
 brackets too, since a name can carry a dash ("Ahri - Alluring") or a bracket
-("Gundam (T-001) Token"). A number the title
-writes in no segment refuses it only where it names another printing of the
-card in that set: a Pokemon promo is written "MEP075" for its 075.
+("Gundam (T-001) Token"). TCGplayer's own spelling ("Drowsee" for the
+datastore's Drowzee) is read through `Match`, which holds the game's
+respellings, and only where the title writes the id's own number, so a
+title naming the next card of its set is never read as the id's. A number the
+title writes in no segment refuses it only where it names another printing of
+the card in that set: a Pokemon promo is written "MEP075" for its 075.
 
 The finish is read from the title first: its print run ("1st Edition",
 "Unlimited", "Limited Edition") joined to its treatment ("Reverse Holo",
