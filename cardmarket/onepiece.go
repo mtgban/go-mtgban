@@ -102,7 +102,7 @@ var onePieceEventLinks = map[int]int{
 	904418: 710729, 904421: 710730, 904424: 710731, 912181: 710271,
 	912182: 710270, 914111: 722631, 914113: 722640, 914116: 722634,
 	914117: 722637, 708380: 509460, 762653: 539175, 867186: 672377,
-	902492: 714352, 780210: 552137, 867223: 552137, 911351: 712746,
+	902492: 714352, 780210: 552137, 867223: 552137, 911351: 712746, 895479: 705727,
 }
 
 // tcgLink answers the TCGplayer id a One Piece product is known by: the
@@ -135,7 +135,14 @@ func (r *resolver) onePieceByID(product *cm.Product) (string, error) {
 	if err != nil || offCode(r.backend, product, id) {
 		return "", nil
 	}
-	if r.offShelf(product, id) || r.notPreErrata(product, id) {
+	// offShelf guards the bridge's links; a link the table lists is already
+	// the shelf's, whichever source answered it.
+	listed, found := onePieceEventLinks[product.IDProduct]
+	handListed := found && listed == tcgID
+	if !handListed && r.offShelf(product, id) {
+		return "", errNoPrinting
+	}
+	if r.notPreErrata(product, id) {
 		return "", errNoPrinting
 	}
 	return id, nil
