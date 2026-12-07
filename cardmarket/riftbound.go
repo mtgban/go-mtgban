@@ -35,21 +35,23 @@ func bridgeNamesCard(b *matcher.Backend, product *cm.Product, cardID string) boo
 	}
 }
 
-// riftboundChineseShelf is the code of Project K Promos, Riftbound's Chinese
-// release: its FND numbers follow no English set's, and CardTrader marks its
-// items Chinese Exclusive.
-const riftboundChineseShelf = "PROK"
+// riftboundChineseShelf is the expansion id of Project K (Cardmarket spells its
+// code FND), the Chinese demo prints. The shelf reuses Origins names and
+// numbers for prints the datastore does not carry, so walking it would price
+// them onto the Origins printings.
+const riftboundChineseShelf = 6480
 
 // riftboundNonEnglish holds the products Cardmarket shelves among the English
 // cards that were printed in another language alone: the Korean Ahri,
 // Nine-Tailed Fox showcases (303a), and the Chinese Exclusive Kennen and
-// Seraphine showcases.
+// Seraphine showcases and Master Yi, Tempered (113b).
 var riftboundNonEnglish = map[int]bool{
 	907588: true,
 	916878: true,
 	916943: true,
 	917605: true,
 	917606: true,
+	924950: true,
 }
 
 // riftboundFoilLinks names the TCGplayer product of the Vendetta: Promos

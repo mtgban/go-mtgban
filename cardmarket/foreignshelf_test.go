@@ -50,7 +50,7 @@ func TestForeignExpansion(t *testing.T) {
 		{"One Piece Japanese shelf", cm.GameOnePiece, cm.Expansion{Name: "Romance Dawn (Japanese)", SetCode: "OP01"}, true},
 		{"One Piece -JP code", cm.GameOnePiece, cm.Expansion{Name: "Romance Dawn", SetCode: "OP01-JP"}, true},
 		{"One Piece English set", cm.GameOnePiece, cm.Expansion{Name: "Romance Dawn", SetCode: "OP01"}, false},
-		{"Riftbound Project K", cm.GameRiftbound, cm.Expansion{Name: "Project K Promos", SetCode: "PROK"}, true},
+		{"Riftbound Project K", cm.GameRiftbound, cm.Expansion{IDExpansion: 6480, Name: "Project K", SetCode: "FND"}, true},
 		{"Riftbound English set", cm.GameRiftbound, cm.Expansion{Name: "Origins", SetCode: "OGN"}, false},
 		{"Pokemon is never filtered", cm.GamePokemon, cm.Expansion{Name: "Base Set (Japanese)", SetCode: "BS"}, false},
 	} {
@@ -74,6 +74,7 @@ func TestNonEnglishProduct(t *testing.T) {
 		{"Riftbound Chinese Kennen", cm.GameRiftbound, 916943},
 		{"Riftbound Chinese Seraphine", cm.GameRiftbound, 917605},
 		{"Riftbound Chinese signed Seraphine", cm.GameRiftbound, 917606},
+		{"Riftbound Chinese Master Yi", cm.GameRiftbound, 924950},
 		{"Lorcana Chinese Snow White", cm.GameLorcana, 895480},
 		{"Lorcana Chinese Stitch", cm.GameLorcana, 835454},
 		{"One Piece Japanese Thousand Sunny DON", cm.GameOnePiece, 901320},
