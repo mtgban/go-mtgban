@@ -797,9 +797,12 @@ func titleNumbers(display string) []string {
 }
 
 // storefrontTCGIDs are the TCGplayer ids of products the store lists with no
-// TCG_ tag: its Celebratory Fanfare, filed by TCGplayer under the MEP promos.
+// TCG_ tag, or one naming another printing: the Celebratory Fanfare, and the
+// fixed-text Luffy sold as "(Errata)", tagged with the pre-errata 288228 and
+// priced on the Revision Pack's 599769.
 var storefrontTCGIDs = map[string]int64{
 	"GAfaOb3urE": 681244, // Celebratory Fanfare (Ace Trainer)
+	"CMS6eT2fpI": 599769, // Monkey.D.Luffy (Foil) (Errata) ST01-001
 }
 
 // tcgIDs lists the TCGplayer ids a product carries, the tag first: the card
