@@ -166,7 +166,12 @@ func (g *Games401) idLands(cardID, display, name, code, sku, number string) erro
 	// The catalog files a Game Day promo in DCI, the store under the
 	// expansion it was given out with, Memnite (SOM).
 	gameDay := co.HasPromoType(magic.PromoTypeGameDay) && strings.Contains(display, "Game Day")
-	if !gameDay && !g.setAgrees(co.SetCode, code, sku) {
+	// A Launch Party or Release Event promo is filed in the expansion, its
+	// title and TCGplayer group naming the promo set, "(P2X2)" for 2X2.
+	// A sibling in P<set> stays refused: its sku writes the sibling's number.
+	eventPromo := strings.EqualFold(code, "P"+co.SetCode) &&
+		(co.HasPromoType(magic.PromoTypeRelease) || co.HasPromoType(magic.PromoTypeBuyABox))
+	if !gameDay && !eventPromo && !g.setAgrees(co.SetCode, code, sku) {
 		return fmt.Errorf("names %s %s, not the title's set %s", co.SetCode, co.Number, code)
 	}
 	// The sku drops the letter the catalog gives a promo, 164 for 164s. A
