@@ -55,14 +55,19 @@ func TestParseCode(t *testing.T) {
 		in   string
 		want code
 	}{
-		{"ECL-MW-0004-EN-NM-normal", code{"ECL", "MW", "0004", "EN", "NM", "normal"}},
-		{"TRK-MW-0007-JP-normal", code{"TRK", "MW", "0007", "JP", "", "normal"}},
-		{"FEM-CW-007b-EN-NM-normal", code{"FEM", "CW", "007b", "EN", "NM", "normal"}},
-		{"MPS_AKH-MM-0001-EN-NM-foil", code{"MPS_AKH", "MM", "0001", "EN", "NM", "foil"}},
-		{"Promo-Judge-1-001-EN-NM-foil", code{"Promo", "Judge-1", "001", "EN", "NM", "foil"}},
-		{"TRK-PLAYPROMO-RR-0005-EN-NM-normal", code{"TRK", "PLAYPROMO-RR", "0005", "EN", "NM", "normal"}},
-		{"MED-MM-GR1-EN-NM-foil", code{"MED", "MM", "GR1", "EN", "NM", "foil"}},
-		{"POR-CL-196s-CS-NM-normal", code{"POR", "CL", "196s", "CS", "NM", "normal"}},
+		{"ECL-MW-0004-EN-NM-normal", code{"ECL", "MW", "0004", "", "EN", "NM", "normal"}},
+		{"TRK-MW-0007-JP-normal", code{"TRK", "MW", "0007", "", "JP", "", "normal"}},
+		{"FEM-CW-007b-EN-NM-normal", code{"FEM", "CW", "007b", "", "EN", "NM", "normal"}},
+		{"MPS_AKH-MM-0001-EN-NM-foil", code{"MPS_AKH", "MM", "0001", "", "EN", "NM", "foil"}},
+		{"Promo-Judge-1-001-EN-NM-foil", code{"Promo", "Judge-1", "001", "", "EN", "NM", "foil"}},
+		{"TRK-PLAYPROMO-RR-0005-EN-NM-normal", code{"TRK", "PLAYPROMO-RR", "0005", "", "EN", "NM", "normal"}},
+		{"MED-MM-GR1-EN-NM-foil", code{"MED", "MM", "GR1", "", "EN", "NM", "foil"}},
+		{"POR-CL-196s-CS-NM-normal", code{"POR", "CL", "196s", "", "CS", "NM", "normal"}},
+		{"WAR-RC-002-alternate_art+-NM-foil", code{"WAR", "RC", "002★", "alternate_art", "", "NM", "foil"}},
+		{"NEO-MW-303-collector_booster-JP-NM-foil", code{"NEO", "MW", "303", "collector_booster", "JP", "NM", "foil"}},
+		{"ONS-RL-321-en-NM-foil", code{"ONS", "RL", "321", "", "EN", "NM", "foil"}},
+		{"SLC-RW-0056-normal", code{"SLC", "RW", "0056", "", "", "", "normal"}},
+		{"promo-PLG21_003-EN-NM-foil", code{"Promo", "PLG21", "003", "", "EN", "NM", "foil"}},
 	} {
 		got, ok := parseCode(tc.in)
 		if !ok || got != tc.want {
