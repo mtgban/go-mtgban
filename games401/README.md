@@ -104,6 +104,11 @@ datastore does not hold yet reads the same way. A title
 bracketing a language (`(Chinese)`) lands on that copy or is skipped, and a
 misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
 
+The store tags its fixed-text Luffy (`Monkey.D.Luffy (Foil) (Errata)`) with
+the pre-errata product's id, 288228, which would price it on the original
+ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
+`(Pre-Errata)` product keeps 288228.
+
 ## Feed facts
 
 - An unknown product line answers with rows of other games rather than an
@@ -131,6 +136,6 @@ misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
 
 - Pokemon listings TCGplayer sells as one product the store lists twice
   (staff, sealed and retailer-exclusive stamps, Cosmos and Starlight holo)
-  land on one printing, and One Piece's pre- and post-errata Luffys do too.
+  land on one printing.
 
 - List reprints whose tag names another origin than the SKU are refused.
