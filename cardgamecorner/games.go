@@ -108,6 +108,7 @@ var gameNames = map[matcher.Game]map[string]string{
 		"K9-ØØ Lupis":                           "K9-00 Lupis",
 		"Majespecter Orthus - Nue":              "Majespecter Orthrus - Nue",
 		"Maliss Q HEARTS OF CRYPTER":            "Maliss Q Hearts Crypter",
+		"Nervado the Shadebeast Power Patron":   "Nervedo the Shadebeast Power Patron",
 		"Outer Entity Azathoth":                 "Outer Entity Azathot",
 		"Raffica di Vento":                      "Gust",
 		"Reincarnation Unvealing Mail":          "Reincarnation Unveiling Mail",
