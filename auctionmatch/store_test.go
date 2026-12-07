@@ -25,7 +25,7 @@ func TestQueriesNameTheContractColumns(t *testing.T) {
 		"substring(m.matcher_version from '" + familyPattern + "') IS DISTINCT FROM $5",
 		"substring(m.matcher_version from '" + countPattern + "')::numeric < $8",
 		"(substring(m.matcher_version from '" + countPattern + "')::numeric = $8",
-		"AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < s.updated_at))))",
+		"AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < s.updated_at))))",
 		"ORDER BY s.source, s.sale_id",
 		"LIMIT $6",
 		"coalesce(s.card_number, ''), 0, statement_timestamp()",
@@ -83,7 +83,7 @@ ON CONFLICT (kind, source, item_id) DO UPDATE SET
   matched_at = EXCLUDED.matched_at
 WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
    OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
-   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date)`
+   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date + 1)`
 	if saveQuery != want {
 		t.Errorf("saveQuery =\n%s\nwant\n%s", saveQuery, want)
 	}
@@ -175,7 +175,7 @@ func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 		"substring(m.matcher_version from '" + familyPattern + "') IS DISTINCT FROM $5",
 		"substring(m.matcher_version from '" + countPattern + "')::numeric < $8",
 		"(substring(m.matcher_version from '" + countPattern + "')::numeric = $8",
-		"AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < l.updated_at))))",
+		"AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < l.updated_at))))",
 		"ORDER BY l.source, l.lot_id",
 		"LIMIT $6",
 		"coalesce(l.year, 0), statement_timestamp()",

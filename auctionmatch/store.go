@@ -28,9 +28,11 @@ const (
 // same family, or, from the same version, with one made against an older
 // datastore than $7 (a new set or a re-keyed product may change it) or, on
 // the same datastore, older than the sale's last change (the house rewrote
-// the title or stated a card number). A verdict from a higher count, or from
-// the same version on a newer datastore, is never pending: that runner's
-// verdict stands (see saveQuery). $4 reads every sale. $2 and $3 are the key
+// the title or stated a card number). A datastore dated the day after $7
+// counts as the same one: a caller dating it by when it loaded can land a day
+// late. A verdict from a higher count, or from the same version on a datastore
+// dated two or more days later, is never pending: that runner's verdict stands
+// (see saveQuery). $4 reads every sale. $2 and $3 are the key
 // of the last row already read. A sale's year is not stored, so it reads as
 // 0, not stated. The last column is the database's clock for the read
 // (statement_timestamp(), see readAt).
@@ -46,7 +48,7 @@ WHERE s.game = $1
        OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
        OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
        OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < s.updated_at))))
+           AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < s.updated_at))))
 ORDER BY s.source, s.sale_id
 LIMIT $6`
 
@@ -66,7 +68,7 @@ WHERE l.game = $1
        OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
        OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
        OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < l.updated_at))))
+           AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < l.updated_at))))
 ORDER BY l.source, l.lot_id
 LIMIT $6`
 
@@ -85,9 +87,10 @@ func pendingQuery(kind string) (string, error) {
 // $14, NULL where a verdict does not say), and the version ($15), datastore
 // date ($16) and matched_at ($17, the clock at the page's read) all share. A
 // stored verdict of a higher count of the same family ($18, $19: "pokemon"
-// and 10 of "pokemon-10"), or of the same version made against a newer
-// datastore, is kept; any other is replaced with the new date and
-// matched_at, so a re-match finding the same answer is no longer pending.
+// and 10 of "pokemon-10"), or of the same version made against a datastore
+// dated two or more days later, is kept; any other is replaced with the new
+// date and matched_at, so a re-match finding the same answer is no longer
+// pending.
 const saveQuery = `
 INSERT INTO auctionmatchmodel AS m (
   kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
@@ -117,7 +120,7 @@ ON CONFLICT (kind, source, item_id) DO UPDATE SET
   matched_at = EXCLUDED.matched_at
 WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
    OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
-   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date)`
+   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date + 1)`
 
 // pruneLotsQuery removes a game's verdicts of lots no longer live, which the
 // pending query never reads again and whose lots leave their table some
