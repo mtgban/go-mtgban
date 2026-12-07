@@ -401,6 +401,9 @@ func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
 		}
 		if !g.titleNumberLands(co, product.DisplayName) {
 			refused = fmt.Errorf("id %s names %s %s", id, co.SetCode, co.Number)
+			if g.namesUnheldNumber(co, product.DisplayName) {
+				refused = fmt.Errorf("%w: %w", matcher.ErrUnsupported, refused)
+			}
 			continue
 		}
 		// One Piece titles name a label only in part, "Signature" for
@@ -675,6 +678,37 @@ func (g *Games401) titleNumberLands(co *matcher.CardObject, display string) bool
 		}
 	}
 	return true
+}
+
+// namesUnheldNumber reports whether a title writes a set-coded number that
+// neither the id's printing nor any printing of the title's card carries:
+// WGRT-EN033 names a set TCGplayer never listed, as matcher/yugioh's
+// unsupported editions say, while LCYW-EN001 is a number the datastore holds.
+// A set the datastore does not hold yet reads the same way.
+func (g *Games401) namesUnheldNumber(co *matcher.CardObject, display string) bool {
+	ids, err := g.backend.SearchEquals(co.Name)
+	if err != nil {
+		return false
+	}
+	for _, written := range titleNumbers(display) {
+		if !setCoded(written) {
+			continue
+		}
+		code, _, _ := strings.Cut(written, "-")
+		prefix := strings.ToUpper(code) + "-"
+		held := strings.HasPrefix(strings.ToUpper(co.Number), prefix)
+		for _, id := range ids {
+			printing, err := g.backend.GetUUID(id)
+			if err == nil && strings.HasPrefix(strings.ToUpper(printing.Number), prefix) {
+				held = true
+				break
+			}
+		}
+		if !held {
+			return true
+		}
+	}
+	return false
 }
 
 // titleNamesSibling reports whether a title describes another printing of
