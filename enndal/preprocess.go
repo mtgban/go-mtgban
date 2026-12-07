@@ -245,6 +245,10 @@ type finish struct {
 	// FoilOnly lets a nonfoil row take the foil of a printing made in foil
 	// alone.
 	FoilOnly bool
+
+	// Offer is a buylist SKU, whose template offers foils of printings never
+	// made in foil.
+	Offer bool
 }
 
 func special(promos ...string) finish {
@@ -473,6 +477,9 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		if strings.Contains(c.Qualifier, word) && len(printed) == 0 {
 			return &matcher.InputCard{Name: t.Name, Edition: set, Variation: variation, Foil: f.Foil, Language: language}, nil
 		}
+	}
+	if f.Offer && f.Foil && len(f.Promos) == 0 && len(printed) > 0 && !slices.ContainsFunc(printed, func(card matcher.Card) bool { return card.HasFinish(matcher.FinishFoil) }) {
+		return nil, matcher.ErrUnsupported
 	}
 	if len(f.Promos) > 0 || !c.plain() || len(printed) > 0 {
 		return nil, fmt.Errorf("no printing of %s at %s %s in %s", t.Name, set, c.Number, describe(f))
@@ -777,6 +784,7 @@ func buylistCard(b *matcher.Backend, name, sku string) (*matcher.InputCard, erro
 	if !found {
 		return nil, matcher.ErrUnsupported
 	}
+	p.finish.Offer = true
 	return p.card(b, cmp.Or(p.title.language(), language))
 }
 
