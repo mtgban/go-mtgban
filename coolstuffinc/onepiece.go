@@ -139,6 +139,7 @@ var onePieceSpellings = strings.NewReplacer(
 	"(Jolly Roger)", "(Jolly Roger Foil)",
 	"(Jolly Roger Art)", "(Jolly Roger Foil)",
 	"(Alternate Art Promo)", "(Premium Card Collection)",
+	" Kentaro Yabuki (", " (Kentaro Yabuki) (",
 )
 
 // onePieceSpelling spells One Piece wording the way the catalog does.
