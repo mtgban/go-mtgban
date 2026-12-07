@@ -26,6 +26,8 @@ func TestSplitParensKeepsAZeroPower(t *testing.T) {
 		{"《Card》(0.0.2)", "0.0.2"},
 		// And a two-spelling promo code still keeps its first side.
 		{"《Card》(PRM-001/ABC)", "PRM-001"},
+		// A List code with no slash loses its padding too.
+		{"《Card》(E01-002)", "E01-2"},
 	} {
 		if got, _, _ := splitParens(&matcher.Backend{}, tt.title); got != tt.want {
 			t.Errorf("splitParens(%q) = %q, want %q", tt.title, got, tt.want)

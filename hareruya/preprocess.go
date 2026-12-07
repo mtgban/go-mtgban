@@ -21,7 +21,8 @@ var reJapanese = regexp.MustCompile(`[\p{Hiragana}\p{Katakana}\p{Han}]`)
 var reCardName = regexp.MustCompile(`《([^》]+)》`)
 var reThick = regexp.MustCompile(`【([^】]+)】`)
 
-// rePLSTCode matches a "The List" reprint's own set-and-number after a slash.
+// rePLSTCode matches a "The List" reprint's own set-and-number, whether it
+// stands alone or is the second side of a slash.
 var rePLSTCode = regexp.MustCompile(`^[A-Z0-9]{2,5}-\d+$`)
 
 // reTrailingNumber reads a collector number the English product line states
@@ -165,13 +166,16 @@ func splitParens(b *matcher.Backend, title string) (number, series, treatment st
 			// first is the one the catalog files - except where both sides
 			// are numbers, which is a power and toughness rather than a
 			// code, and the only thing telling one variant of an Unstable
-			// card from another, and except where the second side spells a
-			// The List reprint's own number, which is the one the catalog
-			// files under.
+			// card from another, and except where the group, or its second
+			// side, spells a The List reprint's own number, which is the one
+			// the catalog files under.
 			number = group
 			if !powerToughness.MatchString(group) {
 				before, after, found := strings.Cut(group, "/")
-				if found && rePLSTCode.MatchString(after) {
+				if !found {
+					after = group
+				}
+				if rePLSTCode.MatchString(after) {
 					code, num, _ := strings.Cut(after, "-")
 					number = code + "-" + strings.TrimLeft(num, "0")
 				} else {
@@ -1607,8 +1611,8 @@ var promoMap = map[string]map[string]map[string]struct {
 	// foil is the marked product, the plain foil and nonfoil the other.
 	"SLD": {
 		"Deadly Dispute": {
-			"2XM-080":            {Edition: "SLD", Variant: "IFIYW-1"},
-			"Pool Party 2XM-080": {Edition: "SLD", Variant: "IFIYW-6"},
+			"2XM-80":            {Edition: "SLD", Variant: "IFIYW-1"},
+			"Pool Party 2XM-80": {Edition: "SLD", Variant: "IFIYW-6"},
 		},
 		"Thrill of Possibility": {
 			"J22-615":            {Edition: "SLD", Variant: "IFIYW-3"},
@@ -1623,8 +1627,8 @@ var promoMap = map[string]map[string]map[string]struct {
 			"Pool Party SCD-288": {Edition: "SLD", Variant: "IFIYW-10"},
 		},
 		"Lightning Bolt": {
-			"GN2-042":            {Edition: "SLD", Variant: "IFIYW-2"},
-			"Pool Party GN2-042": {Edition: "SLD", Variant: "IFIYW-7"},
+			"GN2-42":            {Edition: "SLD", Variant: "IFIYW-2"},
+			"Pool Party GN2-42": {Edition: "SLD", Variant: "IFIYW-7"},
 		},
 	},
 	"IKO": {
