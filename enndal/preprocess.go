@@ -216,6 +216,14 @@ var setAliases = map[string]string{
 	"DD3_DVD":      "DVD",
 	"DD3_JVC":      "JVC",
 	"Summer_Magic": "SUM",
+	// Promo kinds the store names, filed in a catalog set of their own.
+	"GURULand":               "PGRU",
+	"Champs":                 "PCMP",
+	"Standard_Showdown_2017": "PSS2",
+	"GP":                     "PGPX",
+	"JSS":                    "PSUS",
+	"APACLand":               "PALP",
+	"EUROLand":               "PELP",
 }
 
 // finish is how a code's finish reads: foil, etched or neither, and the promo
@@ -640,7 +648,7 @@ func readPrinting(name, sku string) (printing, error) {
 // by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
 	if p.title.Set == "Promo" || p.code.Set == "Promo" {
-		t, c, found := promoSet(b, p.title, p.code)
+		t, c, found := promoSet(b, p.title, p.code, p.finish)
 		if !found {
 			return promoCard(p.title, p.code, language, p.finish), nil
 		}
@@ -649,13 +657,11 @@ func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard,
 	return resolve(b, p.title, p.code, language, p.finish)
 }
 
-var reYearNumber = regexp.MustCompile(`^[0-9]{4}-[0-9]+$`)
-
 // promoSet reads a promo code that names a catalog set and its number,
 // "promo-SLP-0020", as that set's printing where the card is at the number.
-// A set numbered by year, "PPRO 2025-1", is counted the store's own way, so
-// there the card's one printing in the set is taken.
-func promoSet(b *matcher.Backend, t title, c code) (title, code, bool) {
+// Where the number is the store's own, "Promo-PF25-0001", the card's one
+// printing in the set is taken, among those with the finish's promo type.
+func promoSet(b *matcher.Backend, t title, c code, f finish) (title, code, bool) {
 	set, rest, _ := strings.Cut(c.Qualifier, "-")
 	set = setCode(set)
 	_, err := b.GetSet(set)
@@ -663,14 +669,25 @@ func promoSet(b *matcher.Backend, t title, c code) (title, code, bool) {
 		return t, c, false
 	}
 	if len(atNumber(b, t.Name, set, strings.TrimLeft(c.Number, "0"))) == 0 {
-		cards := b.MatchInSet(t.Name, set)
-		if len(cards) != 1 || !reYearNumber.MatchString(cards[0].Number) {
+		cards := inPromo(b.MatchInSet(t.Name, set), f)
+		if len(cards) != 1 {
 			return t, c, false
 		}
 		c.Number = cards[0].Number
 	}
 	t.Set, c.Qualifier = set, rest
 	return t, c, true
+}
+
+// inPromo keeps the printings carrying one of the finish's promo types, all
+// of them where it names none.
+func inPromo(cards []matcher.Card, f finish) []matcher.Card {
+	if len(f.Promos) == 0 {
+		return cards
+	}
+	return slices.DeleteFunc(slices.Clone(cards), func(card matcher.Card) bool {
+		return !slices.ContainsFunc(f.Promos, card.HasPromoType)
+	})
 }
 
 // buylistCard reads a buylist product's title and its variant's code into the
