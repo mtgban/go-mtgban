@@ -96,6 +96,19 @@ func skuNumber(product GNProduct) string {
 	return ""
 }
 
+// skuSetNumber is the digits of the segment right after the set code, the
+// collector number of a sku like PKM-J-049-1E-FWGMUCZ1IW, whose later
+// segments are an edition and a finish.
+func skuSetNumber(product GNProduct) string {
+	for _, variant := range product.RetailVariants {
+		fields := strings.Split(variant.SKU, "-")
+		if len(fields) > 2 {
+			return storepass.NumberDigits(fields[2])
+		}
+	}
+	return ""
+}
+
 // doubtfulFoil reports a product whose selectedFinish is the only thing
 // saying foil: its sku carries no finish segment and its name no Foil tail.
 // The field is wrong on some of these - a ninth edition land sold plain is
