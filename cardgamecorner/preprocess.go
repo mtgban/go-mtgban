@@ -63,6 +63,7 @@ var cardTable = map[string]string{
 	"Inscriptiom of Abundance":          "Inscription of Abundance",
 	"Ral, Caller of Storm":              "Ral, Caller of Storms",
 	"Tradewind Rider - DCI":             "Tradewind Rider (Judge)",
+	"O, Your Illustrious Host":          "Q, Your Illustrious Host",
 }
 
 var editionTable = map[string]string{
