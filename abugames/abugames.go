@@ -49,6 +49,9 @@ type resultChan struct {
 	invEntry   *mtgban.InventoryEntry
 	buyEntry   *mtgban.BuylistEntry
 	tradeEntry *mtgban.BuylistEntry
+
+	// err is a page that failed, counted where results are consumed
+	err error
 }
 
 func (abu *ABUGames) printf(format string, a ...any) {
@@ -340,16 +343,22 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 		pageNums = append(pageNums, i)
 	}
 
+	var failed int
 	mtgban.WorkerPool(ctx, abu.maxConcurrency, pageNums,
 		func(ctx context.Context, page int, results chan<- resultChan) error {
 			abu.printf("Processing page %d/%d", page/maxEntryPerRequest, count/maxEntryPerRequest)
 			err := abu.processEntry(ctx, filter, results, page)
 			if err != nil {
-				abu.printf("%v", err)
+				results <- resultChan{err: err}
 			}
 			return nil
 		},
 		func(result resultChan) {
+			if result.err != nil {
+				abu.printf("%v", result.err)
+				failed++
+				return
+			}
 			if result.invEntry != nil {
 				err := abu.inventory.AddRelaxed(result.cardID, result.invEntry)
 				if err != nil {
@@ -374,6 +383,15 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 		},
 		abu.printf,
 	)
+
+	// A walk missing pages would publish part of the catalog as all of it
+	err = ctx.Err()
+	if err != nil {
+		return err
+	}
+	if failed > 0 {
+		return fmt.Errorf("%d of %d pages failed, so the catalog is incomplete", failed, len(pageNums))
+	}
 
 	abu.floorGrades()
 	abu.inventoryDate = time.Now()

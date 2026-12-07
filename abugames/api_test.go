@@ -2,6 +2,7 @@ package abugames
 
 import (
 	"context"
+	"errors"
 	"io"
 	"net/http"
 	"slices"
@@ -43,5 +44,20 @@ func TestGetProductReadsIdentifiers(t *testing.T) {
 	}
 	if len(docs[1].ScryfallIDs) != 0 || len(docs[1].TCGplayerIDs) != 0 || len(docs[1].MultiverseIDs) != 0 {
 		t.Fatal("missing fields should decode empty")
+	}
+}
+
+func TestLoadRefusesAWalkMissingAPage(t *testing.T) {
+	abu := NewScraper(nil)
+	abu.client = &ABUClient{client: &http.Client{Transport: catalogTransport(func(r *http.Request) (*http.Response, error) {
+		body := `{"grouped":{"product_id":{"ngroups":2000,"groups":[]}}}`
+		if r.URL.Query().Get("start") == "1000" {
+			return nil, errors.New("giving up after 5 attempt(s)")
+		}
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
+	})}}
+	err := abu.Load(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "1 of 2 pages failed") {
+		t.Fatalf("Load answered %v", err)
 	}
 }
