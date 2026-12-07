@@ -226,6 +226,10 @@ jobs:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
 
     steps:
       - name: Checkout repository
@@ -251,18 +255,58 @@ jobs:
       # One package at a time: a test binary holding AllPrintings under -race
       # takes 8 to 11GB, and the runner has 16GB. The default 10m -timeout is
       # shorter than coolstuffinc, which parses the datastore once per test.
+      # Serially the tree took over an hour, so the shards split it by
+      # `go list` position as test-magic does.
       - name: Test with the race detector
         env:
           ALLPRINTINGS5_PATH: "${{ github.workspace }}/datastore/allprintings5.json"
+          SHARD: ${{ strategy.job-index }}
+          SHARDS: ${{ strategy.job-total }}
         run: |
           set -o pipefail
           xz -dc ${{ needs.cache-datastore.outputs.filepath }} > datastore/allprintings5.json
-          go test -race -p 1 -timeout 2h -coverprofile=coverage.out ./... | tee race.out
+          all=$(go list ./...)
+          mapfile -t pkgs < <(awk -v n="$SHARDS" -v i="$SHARD" '(NR - 1) % n == i' <<< "$all")
+          test "${#pkgs[@]}" -gt 0
+          go test -race -p 1 -timeout 2h -coverprofile=coverage.out "${pkgs[@]}" | tee race.out
 
-      # A package's figure counts only what its own tests reach.
-      - name: Coverage summary
+      - name: Upload this shard's coverage
         if: ${{ !cancelled() && hashFiles('coverage.out') != '' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: race-${{ strategy.job-index }}
+          path: |
+            coverage.out
+            race.out
+
+  # Joins the shards' profiles back into one, so the summary and the coverage
+  # artifact still cover the whole tree. A package's figure counts only what
+  # its own tests reach.
+  race-coverage:
+    needs: race-magic
+    if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Install golang
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Download the shards' coverage
+        uses: actions/download-artifact@v8
+        with:
+          pattern: race-*
+          path: shards
+
+      - name: Coverage summary
+        if: ${{ hashFiles('shards/*/coverage.out') != '' }}
         run: |
+          # One mode line, then every shard's blocks.
+          awk 'FNR > 1 || NR == 1' shards/*/coverage.out > coverage.out
           {
             echo "| Package | Coverage |"
             echo "|---|---|"
@@ -271,13 +315,13 @@ jobs:
               sub(/^coverage: /, "", $NF)
               sub(/ of statements$/, "", $NF)
               print "| " $2 " | " $NF " |"
-            }' race.out
+            }' shards/*/race.out | sort
             echo
             go tool cover -func=coverage.out | tail -n 1 | awk '{print "Total: " $NF}'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload coverage profile
-        if: ${{ !cancelled() && hashFiles('coverage.out') != '' }}
+        if: ${{ hashFiles('coverage.out') != '' }}
         uses: actions/upload-artifact@v7
         with:
           name: coverage
