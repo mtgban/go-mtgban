@@ -867,8 +867,10 @@ var gradedEditions = map[string]string{
 }
 
 // gradedScryfallIDs names the printing of a slab whose title leaves several
-// candidates, keyed by the storefront's product id.
+// candidates, keyed by the storefront's product id. A Scryfall id leaves the
+// finish to the title; a matcher uuid fixes it as well.
 var gradedScryfallIDs = map[string]string{
+	"307392": "328fc009-d9c1-472d-8e07-778f60947642", // SLD 1474★
 	"312820": "2e97dadd-0849-4c18-9523-4775d09fca9a", // SNC 279
 	"314659": "07eb0e22-1e19-46e0-913e-94ccbf858bb9", // M10 249
 	"315977": "013612b4-fed9-4112-8018-9267ae608fd7", // MOM 287
@@ -879,6 +881,7 @@ var gradedScryfallIDs = map[string]string{
 	"321125": "ed878350-ebc3-419b-9dd9-384e44906569", // EOS 35
 	"321128": "010abd40-3f9c-44bc-8570-d539750c3cd7", // EOS 14
 	"321786": "6f9c1419-aa54-4dd3-8d7d-4e2f60e7f581", // SLD 115
+	"321882": "dd6f76d4-a2b3-40e5-b6a7-b27c42caf615", // SLD 399
 	"321922": "651f1740-1a79-42c5-bc0b-33a79a00621e", // SLD 687
 	"323183": "f76d6ecc-a774-44d5-8c16-e2ba4bf7d283", // SLD 1514
 	"323411": "59bdb4a0-0f2d-4018-ad74-3970a5cd71ab", // SPM 237
@@ -907,10 +910,14 @@ var gradedScryfallIDs = map[string]string{
 	"335269": "7a85467d-5693-4cf7-b38d-d42c57242f48", // MSH 350
 	"335272": "58bf75bd-83c9-4281-a108-bf5aa31d70e5", // MSH 363
 	"335273": "824e1378-b09e-4de1-ae48-4fc026220ab6", // MSH 354
+	// SLD 1932★, a foil the title does not name
+	"337309": "d7b4fc33-0560-5631-9d8b-5270cbbac3e3_f",
 	"337375": "a6675d55-5960-4da4-a31c-45654ab9974d", // LCI 410a
 	"337378": "83c82209-47d5-4c4c-b8ec-96ab907e15d3", // FIN 317
 	"337440": "bfb1fba6-8eb3-4338-9249-cec888c892dc", // IKO 379
 	"337445": "2c7ea1c6-30b2-4612-8911-03fde5ecbb2a", // SLD 1451
+	"337513": "e12857ca-54af-453a-a2ad-b5622e7c9b0c", // SLD 2464
+	"337515": "8f69a74a-778c-4a1d-99ad-6ca04771fb23", // SLD 2467
 }
 
 var supportedScores = []string{
