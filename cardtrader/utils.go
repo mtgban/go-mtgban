@@ -792,6 +792,8 @@ func unsupportedBlueprint(gameID int, bp *Blueprint) bool {
 		return ygoInserts[bp.Name] || ygoForeignShelves[bp.Expansion.Name]
 	case GameGundam:
 		return gundamInserts[bp.Name]
+	case GameOnePiece:
+		return bp.Expansion.Name == opDemoDeckShelf && bp.TCGplayerProductID() == 0 && len(bp.CardMarketIDs) == 0
 	default:
 		return false
 	}

@@ -33,6 +33,12 @@ var opPromoShelves = map[string]bool{
 	"Premium Bandai Products":  true,
 }
 
+// opDemoDeckShelf is where Card Trader sells the Demo Deck cards. Its 2026
+// stamped blueprints carry no TCGplayer or Cardmarket id and neither the
+// datastore nor TCGplayer has a row for them, while the 2022 deck's
+// same-numbered card would answer.
+const opDemoDeckShelf = "Demo Deck"
+
 // opBlueprintEditions are the One Piece blueprints Card Trader shelves under
 // an edition the card's own wording cannot reach otherwise: ST-17's reprints
 // of two ST-03 cards carry TCGplayer ids the catalog has since dropped, so
