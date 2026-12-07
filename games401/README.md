@@ -117,8 +117,9 @@ misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
   and DMG, Pokemon's MP, Yu-Gi-Oh's HP. The page offers only the product
   line's `possible_conditions` from the store's configuration, so offers in
   any other condition are skipped.
-- World Championship biography, decklist and advertisement cards are not
-  cards and are skipped.
+- World Championship biography, decklist and advertisement cards, and Ultra
+  Pro Puzzle Quest pieces (`Black Lotus (1 of 9)`, accessories TCGplayer files
+  under Media Promos), are not cards and are skipped.
 - Most of a line's buylist offers are zero: on 2026-12-04, 2,950 of
   Lorcana's 3,310 singles carried no offer above zero, which is why its
   buylist priced 351 cards to the retail's 2,291. Each mode closes with a
@@ -133,5 +134,3 @@ misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
   land on one printing, and One Piece's pre- and post-errata Luffys do too.
 
 - List reprints whose tag names another origin than the SKU are refused.
-- The Ultra Pro puzzle Black Lotus pieces carry ids the datastore does not
-  know, and their wording names no printing.
