@@ -66,12 +66,17 @@ under the title's, Legends Italian (`LEGITA`) for an `Italian (LEG)`.
 Every other game's titles read the way TCGplayer writes them, "Name -
 Number - Rarity" with the finish in a bracket or a closing segment, and
 name no set. So only the TCGplayer id places a row, and a row whose ids the
-datastore does not know is refused rather than read by wording. The id's
-printing is kept where it is the card the title names, read whole and
-without its brackets too, since a name can carry a dash ("Ahri -
-Alluring") or a bracket ("Gundam (T-001) Token"). A number the title writes
-in no segment refuses it only where it names another printing of the card
-in that set: a Pokemon promo is written "MEP075" for its 075.
+datastore does not know is refused rather than read by wording. A row with
+no TCG_ tag has no id to place it by and is skipped (stamped promos,
+Japanese editions, Bandai rows), unless the datastore holds a printing of the
+card at the number the title writes with no TCGplayer product of its own
+(`DL1-E002`): that one stays refused. The Celebratory Fanfare, which the store
+lists with no tag, gets its id from `storefrontTCGIDs`. The id's printing is
+kept where it is the card the title names, read whole and without its
+brackets too, since a name can carry a dash ("Ahri - Alluring") or a bracket
+("Gundam (T-001) Token"). A number the title
+writes in no segment refuses it only where it names another printing of the
+card in that set: a Pokemon promo is written "MEP075" for its 075.
 
 The finish is read from the title first: its print run ("1st Edition",
 "Unlimited", "Limited Edition") joined to its treatment ("Reverse Holo",

@@ -374,8 +374,16 @@ func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
 		return "", matcher.ErrUnsupported
 	}
 	language := titleLanguage(product.DisplayName)
+	ids := tcgIDs(product)
+	if len(ids) == 0 {
+		// A printing the datastore holds with no id of its own stays loud.
+		if g.holdsTitleNumber(product.DisplayName) {
+			return "", errors.New("no TCGplayer id, and the datastore holds the printing without one")
+		}
+		return "", fmt.Errorf("%w: no TCGplayer id", matcher.ErrUnsupported)
+	}
 	var refused error
-	for _, id := range tcgIDs(product) {
+	for _, id := range ids {
 		cardID, err := g.matchTitleFinish(id, product)
 		if err != nil {
 			if !errors.Is(err, matcher.ErrCardUnknownID) {
@@ -410,6 +418,39 @@ func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
 		return "", refused
 	}
 	return "", errors.New("no TCGplayer id the datastore knows")
+}
+
+// titlePrintings lists the printings of the card a title names, by its name
+// before the first dash and outside its brackets.
+func (g *Games401) titlePrintings(display string) []string {
+	head, _, _ := strings.Cut(display, " - ")
+	ids, err := g.backend.SearchEquals(strings.TrimSpace(bracketed.ReplaceAllString(head, "")))
+	if err != nil {
+		return nil
+	}
+	return ids
+}
+
+// holdsTitleNumber reports whether the datastore holds a printing of the card
+// a title names at a promo number the title writes (one with letters, "DL1-E002"
+// or "DP54", not a "8/102" every reprint shares), with no TCGplayer product of
+// its own: the row is that printing, which wants an id rather than a skip.
+// A plain number is not read, so a different finish of a printing without an
+// id ("8/102") skips quietly.
+func (g *Games401) holdsTitleNumber(display string) bool {
+	ids := g.titlePrintings(display)
+	for _, written := range titleNumbers(display) {
+		if !strings.ContainsFunc(written, unicode.IsLetter) {
+			continue
+		}
+		for _, id := range ids {
+			co, err := g.backend.GetUUID(id)
+			if err == nil && co.Identifiers["tcgplayerProductId"] == "" && numbersAgree(co.Number, written) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // languageCopy is the printing of a card in another language than English,
@@ -701,10 +742,21 @@ func titleNumbers(display string) []string {
 	return numbers
 }
 
+// storefrontTCGIDs are the TCGplayer ids of products the store lists with no
+// TCG_ tag: its Celebratory Fanfare, filed by TCGplayer under the MEP promos.
+var storefrontTCGIDs = map[string]int64{
+	"GAfaOb3urE": 681244, // Celebratory Fanfare (Ace Trainer)
+}
+
 // tcgIDs lists the TCGplayer ids a product carries, the tag first: the card
 // record names the plain printing where the store sells another finish of it
-// under a product of its own, such as a Secret Lair rainbow foil.
+// under a product of its own, such as a Secret Lair rainbow foil. A product
+// the table names is read by that id alone.
 func tcgIDs(product storepass.Product) []string {
+	fixed, found := storefrontTCGIDs[product.ID]
+	if found {
+		return []string{strconv.FormatInt(fixed, 10)}
+	}
 	var ids []string
 	for _, tag := range product.Tags {
 		id, found := strings.CutPrefix(tag, tcgTag)

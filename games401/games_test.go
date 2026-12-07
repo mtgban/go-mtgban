@@ -201,6 +201,12 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			gameRow("EX Resource (EXRP-014) (GAMA Expo 2026) (Chinese) - EXRP-014 - Promo", "Holofoil", "Gundam Card Game Singles", "TCG_681981"),
 			true,
 		},
+		{
+			"an untagged row the datastore holds without a TCGplayer id",
+			matcher.GameYuGiOh,
+			gameRow("Barrel Dragon - DL1-E002 - Super Rare", "Unlimited", "Yugioh Singles"),
+			false,
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			b := gametest.Backend(t, tt.game)
