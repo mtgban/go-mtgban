@@ -264,6 +264,23 @@ func resolveProduct(b *matcher.Backend, game int, p CatalogProduct) (string, err
 	return id, nil
 }
 
+// listReprint answers the printing a Non-foil product stands for when its ids
+// name a foil-only printing. SCG files the 2026 List reprints under the
+// original's set and number but copies the original's identifiers, while the
+// datastore holds the unfoiled card as PLST <set>-<number>.
+func listReprint(b *matcher.Backend, p CatalogProduct, id string) (string, bool) {
+	co, err := b.GetUUID(id)
+	if err != nil || co.HasFinish(matcher.FinishNonfoil) {
+		return "", false
+	}
+	number := skuSetCode(p.SKU) + "-" + strings.TrimLeft(skuNumber(p.SKU), "0")
+	reprint := b.MatchWithNumber(p.Name, "PLST", number)
+	if len(reprint) != 1 {
+		return "", false
+	}
+	return reprint[0].UUID, true
+}
+
 // catalogLanguageTag turns the language a product is sold in into the tag the
 // matcher files a printing under, which is empty for English. The catalog
 // spells the two-part languages with a dash mtgjson does not use, so the name
@@ -1065,6 +1082,12 @@ func resolveMagic(b *matcher.Backend, p CatalogProduct, foil bool) (string, erro
 	}
 
 	out, found := vendorPrinting(b, GameMagic, p, foil, etched)
+	if found && !foil && !etched {
+		reprint, ok := listReprint(b, p, out)
+		if ok {
+			return b.MatchID(reprint, false, false)
+		}
+	}
 	if found && !idContradictsProduct(b, p, out) {
 		return resalePrinting(b, out, p, foil, etched), nil
 	}
