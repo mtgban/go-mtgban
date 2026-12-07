@@ -62,7 +62,9 @@ var onePieceNonEnglish = map[int]bool{
 	916712: true, 792758: true, 845697: true, 845698: true, 847934: true,
 	818112: true, 818114: true, 707719: true, 707720: true, 722776: true, 722779: true,
 	818077: true, 818110: true, 866414: true, 916701: true, 916705: true, 916707: true,
-	916744: true, 912173: true,
+	916744: true, 912173: true, 895114: true, 911350: true, 916704: true, 916706: true,
+	916708: true, 916709: true, 916710: true, 916711: true, 703710: true, 722781: true,
+	732337: true, 732342: true,
 }
 
 // onePieceEventLinks names, by Cardmarket product id, the TCGplayer product
