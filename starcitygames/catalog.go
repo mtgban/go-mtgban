@@ -1290,7 +1290,7 @@ var promoShelfPrintings = map[string]struct{ set, number string }{
 	// identical uuid rather than leaving it unresolved.
 	"CLB_T20": {"TCLB", "20"},
 
-	// Nine more shelves carry another printing's identifier, or none at all
+	// Ten more shelves carry another printing's identifier, or none at all
 	// and spell their printing only in the sku. No guard general enough to
 	// catch the id collisions without also catching a correct id elsewhere
 	// was found, so this is closed rather than derived.
@@ -1303,6 +1303,7 @@ var promoShelfPrintings = map[string]struct{ set, number string }{
 	"RC_LTR_301":     {"LTR", "301"},
 	"GBUN_MSH_432":   {"MSH", "432"},
 	"DD3_048":        {"PLST", "GVL-48"},
+	"SECRET_SLC_083": {"SLC", "83"},
 
 	// Game Edition Cloud carries the Pro Tour product's identifiers, and
 	// the MagicCon Tifa has none and reads as the Final Fantasy prerelease.
