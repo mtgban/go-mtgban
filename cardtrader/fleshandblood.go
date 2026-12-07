@@ -238,6 +238,7 @@ func fabTreatment(product Product) string {
 // fabListingID names the printing a Flesh and Blood listing lands on, or ""
 // where it lands nowhere. The listing keeps the printing it resolved to when
 // its treatment, whatever its print run, is the one that printing is sold in.
+// A golden printing is sold as Cold Foil, which Card Trader flags Gold Foil.
 // A treatment no printing at that number is sold in names nothing, so the
 // blueprint's product stands: the printing named by tcgID, or one carrying no
 // promo type. A promo printing reached by name alone keeps the strict rule.
@@ -257,6 +258,9 @@ func fabListingID(b *matcher.Backend, siblings map[string][]*matcher.CardObject,
 	}
 	want := matcher.FinishSlug(fabTreatment(product))
 	if landed.Treatment == want {
+		return cardID
+	}
+	if want == "goldfoil" && landed.Treatment == "coldfoil" && slices.Contains(co.PromoTypes, "golden") {
 		return cardID
 	}
 	ownProduct := tcgID != 0 && co.Identifiers["tcgplayerProductId"] == fmt.Sprint(tcgID)
