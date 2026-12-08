@@ -3,6 +3,7 @@ package abugames
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"slices"
@@ -34,7 +35,7 @@ func TestGetProductReadsIdentifiers(t *testing.T) {
 		body := `{"grouped":{"product_id":{"groups":[{"groupValue":"8118507","doclist":{"docs":[{"id":"2655495","display_title":"Counterspell (NYCC 2024) - FOIL","scryfall_id":["f2a7042f-a6f0-4e77-86a2-5eb0d2587363"],"tcgplayer_id":[589737],"multiverseid":[74476]},{"id":"missing"}]}}]}}}`
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
 	})}}
-	product, err := client.GetProduct(context.Background(), singlesFilter(), 0)
+	product, err := client.GetProduct(context.Background(), singlesFilter(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -47,17 +48,56 @@ func TestGetProductReadsIdentifiers(t *testing.T) {
 	}
 }
 
+// catalogPage answers a page of n empty groups, numbered from first.
+func catalogPage(first, n int) *http.Response {
+	groups := make([]string, n)
+	for i := range groups {
+		groups[i] = fmt.Sprintf(`{"groupValue":"%d","doclist":{"docs":[]}}`, first+i)
+	}
+	body := fmt.Sprintf(`{"grouped":{"product_id":{"ngroups":1500,"groups":[%s]}}}`, strings.Join(groups, ","))
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}
+}
+
+func TestLoadWalksAfterTheLastProduct(t *testing.T) {
+	var cursors []string
+	abu := NewScraper(nil)
+	abu.client = &ABUClient{client: &http.Client{Transport: catalogTransport(func(r *http.Request) (*http.Response, error) {
+		q := r.URL.Query()
+		if q.Get("group.ngroups") == "true" {
+			return catalogPage(0, 0), nil
+		}
+		if q.Get("start") != "0" {
+			t.Errorf("page requested from offset %q", q.Get("start"))
+		}
+		filters := q["fq"]
+		cursor := filters[len(filters)-1]
+		cursors = append(cursors, cursor)
+		if cursor == `product_id:{"1000" TO *]` {
+			return catalogPage(1001, 500), nil
+		}
+		return catalogPage(1, 1000), nil
+	})}}
+	err := abu.Load(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []string{singlesFilter(), `product_id:{"1000" TO *]`}
+	if !slices.Equal(cursors, want) {
+		t.Fatalf("walk asked for %q, want %q", cursors, want)
+	}
+}
+
 func TestLoadRefusesAWalkMissingAPage(t *testing.T) {
 	abu := NewScraper(nil)
 	abu.client = &ABUClient{client: &http.Client{Transport: catalogTransport(func(r *http.Request) (*http.Response, error) {
-		body := `{"grouped":{"product_id":{"ngroups":2000,"groups":[]}}}`
-		if r.URL.Query().Get("start") == "1000" {
+		filters := r.URL.Query()["fq"]
+		if strings.HasPrefix(filters[len(filters)-1], "product_id:") {
 			return nil, errors.New("giving up after 5 attempt(s)")
 		}
-		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
+		return catalogPage(1, 1000), nil
 	})}}
 	err := abu.Load(context.Background())
-	if err == nil || !strings.Contains(err.Error(), "1 of 2 pages failed") {
+	if err == nil || !strings.Contains(err.Error(), "page 1, the catalog is incomplete") {
 		t.Fatalf("Load answered %v", err)
 	}
 }

@@ -205,8 +205,9 @@ func (abu *ABUClient) GetTotalSealedItems(ctx context.Context) (int, error) {
 	return response.Response.NumFound, nil
 }
 
-// GetProduct returns one page of the singles catalog filter selects.
-func (abu *ABUClient) GetProduct(ctx context.Context, filter string, pageStart int) (*ABUProduct, error) {
+// GetProduct returns one page of the singles catalog filter selects, the
+// products after the product id after, or from the first when it is empty.
+func (abu *ABUClient) GetProduct(ctx context.Context, filter, after string) (*ABUProduct, error) {
 	u, err := url.Parse(abuBaseURL)
 	if err != nil {
 		return nil, err
@@ -214,11 +215,12 @@ func (abu *ABUClient) GetProduct(ctx context.Context, filter string, pageStart i
 
 	q := u.Query()
 	q.Add("fq", filter)
-	// Unsorted, groups come in index order, which an update mid-walk
-	// reorders, so later pages skip groups.
+	if after != "" {
+		q.Add("fq", fmt.Sprintf(`product_id:{"%s" TO *]`, after))
+	}
+	// The walk resumes after a page's last product id, so pages follow that order.
 	q.Set("sort", "product_id asc")
 	q.Set("rows", fmt.Sprintf("%d", maxEntryPerRequest))
-	q.Set("start", fmt.Sprintf("%d", pageStart))
 	// fl trims each doc to the fields ABUCard decodes (~9x smaller payload).
 	// group.ngroups is deliberately absent from the base URL - only the count
 	// path (GetTotalItems) requests it, since per page it would make Solr

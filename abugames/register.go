@@ -13,9 +13,6 @@ func init() {
 func newScraper(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 	scraper := NewScraper(b)
 	scraper.logCallback = opts.LogCallback
-	if opts.MaxConcurrency != 0 {
-		scraper.maxConcurrency = opts.MaxConcurrency
-	}
 	return scraper, nil
 }
 
