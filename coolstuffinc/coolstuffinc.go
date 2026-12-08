@@ -25,6 +25,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "CSI"
+
 const (
 	defaultConcurrency = 8
 
@@ -1106,6 +1109,7 @@ func (csi *Coolstuffinc) InfoForScraper(name string) mtgban.ScraperInfo {
 func (csi *Coolstuffinc) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Cool Stuff Inc"
 	info.Shorthand = "CSI"
+	info.Family = family
 	info.InventoryTimestamp = &csi.inventoryDate
 	info.BuylistTimestamp = &csi.buylistDate
 	info.CreditMultiplier = 1.25

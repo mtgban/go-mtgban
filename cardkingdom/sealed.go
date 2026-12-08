@@ -192,6 +192,7 @@ func (ck *Sealed) Buylist() mtgban.BuylistRecord {
 func (ck *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Kingdom"
 	info.Shorthand = "CKSealed"
+	info.Family = family
 	info.InventoryTimestamp = &ck.inventoryDate
 	info.BuylistTimestamp = &ck.buylistDate
 	info.SealedMode = true

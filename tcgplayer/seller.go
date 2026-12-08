@@ -264,6 +264,7 @@ func (tcg *TCGSellerInventory) Info() (info mtgban.ScraperInfo) {
 		tag = "_" + tag
 	}
 	info.Shorthand = "TCGSI" + tag
+	info.Family = family
 	info.InventoryTimestamp = &tcg.inventoryDate
 	info.CountryFlag = "EU"
 	info.Game = tcg.backend.Game

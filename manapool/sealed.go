@@ -115,6 +115,7 @@ func (mp *Sealed) Inventory() mtgban.InventoryRecord {
 func (mp *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Manapool"
 	info.Shorthand = "MPSealed"
+	info.Family = family
 	info.InventoryTimestamp = &mp.inventoryDate
 	info.SealedMode = true
 	info.NoQuantityInventory = true

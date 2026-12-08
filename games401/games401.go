@@ -350,6 +350,7 @@ func (g *Games401) Buylist() mtgban.BuylistRecord {
 func (g *Games401) Info() (info mtgban.ScraperInfo) {
 	info.Name = "401 Games"
 	info.Shorthand = "401"
+	info.Family = "401"
 	info.CountryFlag = "CA"
 	info.InventoryTimestamp = &g.inventoryDate
 	info.BuylistTimestamp = &g.buylistDate

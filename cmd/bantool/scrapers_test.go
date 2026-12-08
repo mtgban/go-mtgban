@@ -1,6 +1,10 @@
 package main
 
 import (
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strings"
@@ -60,4 +64,77 @@ func TestCardmarketNeedsItsBridge(t *testing.T) {
 			}
 		}
 	}
+}
+
+// TestEveryScraperInfoSetsAFamily reads every scraper's Info in the tree, so
+// a store whose Info names no Family fails here rather than in NewScraper on
+// its first scheduled run.
+func TestEveryScraperInfoSetsAFamily(t *testing.T) {
+	fset := token.NewFileSet()
+	checked := 0
+	err := filepath.WalkDir("../..", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() && (strings.HasPrefix(d.Name(), ".") || d.Name() == "testdata") && path != "../.." {
+			return filepath.SkipDir
+		}
+		if d.IsDir() || !strings.HasSuffix(path, ".go") || strings.HasSuffix(path, "_test.go") {
+			return nil
+		}
+		file, err := parser.ParseFile(fset, path, nil, 0)
+		if err != nil {
+			return err
+		}
+		for _, decl := range file.Decls {
+			fn, ok := decl.(*ast.FuncDecl)
+			if !ok || fn.Recv == nil || fn.Name.Name != "Info" || !returnsScraperInfo(fn) {
+				continue
+			}
+			checked++
+			if !setsFamily(fn.Body) {
+				t.Errorf("%s: %s sets no Family", fset.Position(fn.Pos()), fn.Name.Name)
+			}
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if checked == 0 {
+		t.Fatal("found no scraper Info to check")
+	}
+}
+
+// returnsScraperInfo reports whether fn returns a mtgban.ScraperInfo alone.
+func returnsScraperInfo(fn *ast.FuncDecl) bool {
+	results := fn.Type.Results
+	if results == nil || len(results.List) != 1 {
+		return false
+	}
+	sel, ok := results.List[0].Type.(*ast.SelectorExpr)
+	if !ok {
+		return false
+	}
+	pkg, ok := sel.X.(*ast.Ident)
+	return ok && pkg.Name == "mtgban" && sel.Sel.Name == "ScraperInfo"
+}
+
+// setsFamily reports whether body assigns a Family field.
+func setsFamily(body *ast.BlockStmt) bool {
+	found := false
+	ast.Inspect(body, func(n ast.Node) bool {
+		assign, ok := n.(*ast.AssignStmt)
+		if !ok {
+			return !found
+		}
+		for _, lhs := range assign.Lhs {
+			sel, ok := lhs.(*ast.SelectorExpr)
+			if ok && sel.Sel.Name == "Family" {
+				found = true
+			}
+		}
+		return !found
+	})
+	return found
 }

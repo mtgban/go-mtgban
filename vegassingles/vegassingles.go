@@ -235,6 +235,7 @@ func (vs *Vegassingles) Buylist() mtgban.BuylistRecord {
 func (vs *Vegassingles) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Vegas Singles"
 	info.Shorthand = "VS"
+	info.Family = "VS"
 	info.BuylistTimestamp = &vs.buylistDate
 	info.Game = vs.backend.Game
 	return

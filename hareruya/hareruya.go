@@ -22,6 +22,9 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "HA"
+
 const (
 	defaultConcurrency = 8
 
@@ -930,6 +933,7 @@ func (ha *Hareruya) InfoForScraper(name string) mtgban.ScraperInfo {
 func (ha *Hareruya) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Hareruya"
 	info.Shorthand = "HA"
+	info.Family = family
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &ha.inventoryDate
 	info.BuylistTimestamp = &ha.buylistDate

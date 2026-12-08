@@ -544,6 +544,7 @@ func grading(b *matcher.Backend, cardID string, price float64) map[mtgban.Condit
 func (ms *MTGSeattle) Info() (info mtgban.ScraperInfo) {
 	info.Name = "MTGSeattle"
 	info.Shorthand = "MS"
+	info.Family = "MS"
 	info.InventoryTimestamp = &ms.inventoryDate
 	info.BuylistTimestamp = &ms.buylistDate
 	info.CreditMultiplier = 1.33

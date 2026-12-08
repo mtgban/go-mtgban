@@ -71,7 +71,8 @@ func Registered(game matcher.Game) []string {
 // ready for Load. The name is the one the scraper registered ("cardmarket",
 // "tcg_market"); the game is read off the datastore, which is what the
 // scraper will match against, so the two cannot disagree. A scraper that
-// asks for a secret is built with WithAuthenticator; most ask for none.
+// asks for a secret is built with WithAuthenticator; most ask for none. A
+// scraper whose Info names no Family is refused.
 func NewScraper(b *matcher.Backend, name string, opts ...Option) (Scraper, error) {
 	if b == nil {
 		return nil, errors.New("mtgban: NewScraper needs a datastore")
@@ -98,6 +99,9 @@ func NewScraper(b *matcher.Backend, name string, opts ...Option) (Scraper, error
 	scraper, err := reg.build(b, options)
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", name, err)
+	}
+	if scraper.Info().Family == "" {
+		return nil, fmt.Errorf("%s names no family in its Info", name)
 	}
 	if !options.DisableRetail && !options.DisableBuylist {
 		return scraper, nil

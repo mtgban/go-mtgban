@@ -425,6 +425,7 @@ func (wg *WisdomGuild) Inventory() mtgban.InventoryRecord {
 func (wg *WisdomGuild) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Wisdom Guild"
 	info.Shorthand = "WG"
+	info.Family = "WG"
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &wg.inventoryDate
 	info.Game = wg.backend.Game

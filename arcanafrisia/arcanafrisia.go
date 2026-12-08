@@ -108,6 +108,7 @@ func (af *Arcanafrisia) Buylist() mtgban.BuylistRecord {
 func (af *Arcanafrisia) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Arcana Frisia"
 	info.Shorthand = "AF"
+	info.Family = "AF"
 	info.CountryFlag = "EU"
 	info.BuylistTimestamp = &af.buylistDate
 	info.Game = af.backend.Game

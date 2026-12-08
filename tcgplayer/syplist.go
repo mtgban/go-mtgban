@@ -217,6 +217,7 @@ func (tcg *TCGSYPList) Buylist() mtgban.BuylistRecord {
 func (tcg *TCGSYPList) Info() (info mtgban.ScraperInfo) {
 	info.Name = "TCGplayer SYP"
 	info.Shorthand = "SYP"
+	info.Family = family
 	info.BuylistTimestamp = &tcg.buylistDate
 	info.MetadataOnly = true
 	info.QuantityPriority = true

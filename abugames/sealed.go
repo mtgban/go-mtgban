@@ -240,6 +240,7 @@ func (abu *Sealed) InfoForScraper(name string) mtgban.ScraperInfo {
 func (abu *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "ABU Games"
 	info.Shorthand = "ABUSealed"
+	info.Family = family
 	info.InventoryTimestamp = &abu.inventoryDate
 	info.BuylistTimestamp = &abu.buylistDate
 	info.SealedMode = true

@@ -375,6 +375,7 @@ func grading(b *matcher.Backend, cardID string, price float64) map[mtgban.Condit
 func (mint *MTGMintCard) Info() (info mtgban.ScraperInfo) {
 	info.Name = "MTG Mint Card"
 	info.Shorthand = "MMC"
+	info.Family = "MMC"
 	info.InventoryTimestamp = &mint.inventoryDate
 	info.BuylistTimestamp = &mint.buylistDate
 	info.CreditMultiplier = 1.1

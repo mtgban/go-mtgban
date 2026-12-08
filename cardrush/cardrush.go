@@ -300,6 +300,7 @@ func (cr *CardRush) Buylist() mtgban.BuylistRecord {
 func (cr *CardRush) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Rush"
 	info.Shorthand = "CR"
+	info.Family = "CR"
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &cr.inventoryDate
 	info.BuylistTimestamp = &cr.buylistDate

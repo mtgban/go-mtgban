@@ -240,6 +240,7 @@ func (ck *Graded) Inventory() mtgban.InventoryRecord {
 func (ck *Graded) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Kingdom"
 	info.Shorthand = "CKGraded"
+	info.Family = family
 	info.InventoryTimestamp = &ck.inventoryDate
 	info.Game = ck.backend.Game
 	info.GradedMode = true

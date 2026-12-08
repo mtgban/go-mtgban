@@ -661,6 +661,7 @@ func (mkm *Sealed) Inventory() mtgban.InventoryRecord {
 func (mkm *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Cardmarket"
 	info.Shorthand = "MKMSealed"
+	info.Family = family
 	info.CountryFlag = "EU"
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.SealedMode = true

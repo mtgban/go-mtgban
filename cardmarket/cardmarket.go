@@ -19,6 +19,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "MKM"
+
 const (
 	defaultConcurrency = 8
 )
@@ -730,7 +733,7 @@ func (mkm *Index) Info() (info mtgban.ScraperInfo) {
 	info.CountryFlag = "EU"
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.MetadataOnly = true
-	info.Family = "MKM"
+	info.Family = family
 	info.Game = mkm.backend.Game
 	return
 }

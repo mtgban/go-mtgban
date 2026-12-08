@@ -314,6 +314,7 @@ func (sdk *SecretDesKorrigans) Inventory() mtgban.InventoryRecord {
 func (sdk *SecretDesKorrigans) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Le Secret des Korrigans"
 	info.Shorthand = "SK"
+	info.Family = "SK"
 	info.InventoryTimestamp = &sdk.inventoryDate
 	info.Game = sdk.backend.Game
 	return

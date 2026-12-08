@@ -17,6 +17,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "SCG"
+
 // Starcitygames prices SCG's singles, both what they sell and what they buy.
 type Starcitygames struct {
 	logCallback   mtgban.LogCallbackFunc
@@ -372,6 +375,7 @@ func (scg *Starcitygames) Buylist() mtgban.BuylistRecord {
 func (scg *Starcitygames) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Star City Games"
 	info.Shorthand = "SCG"
+	info.Family = family
 	info.InventoryTimestamp = &scg.inventoryDate
 	info.BuylistTimestamp = &scg.buylistDate
 	info.CreditMultiplier = 1.3

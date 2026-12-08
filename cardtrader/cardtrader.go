@@ -20,6 +20,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "CT"
+
 const (
 	defaultConcurrency = 8
 )
@@ -1084,7 +1087,7 @@ func (ct *Market) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CTMarket"
 	info.InventoryTimestamp = &ct.inventoryDate
 	info.CountryFlag = "EU"
-	info.Family = "CT"
+	info.Family = family
 	info.Game = ct.backend.Game
 	return
 }
