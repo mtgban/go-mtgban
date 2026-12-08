@@ -213,6 +213,7 @@ func (cs *Cardsphere) Buylist() mtgban.BuylistRecord {
 func (cs *Cardsphere) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Cardsphere"
 	info.Shorthand = "CS"
+	info.Family = "CS"
 	// Rebuild the cash out fee
 	info.CreditMultiplier = 1.1
 	info.BuylistTimestamp = &cs.buylistDate

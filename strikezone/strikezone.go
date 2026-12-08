@@ -635,6 +635,7 @@ func (sz *Strikezone) Buylist() mtgban.BuylistRecord {
 func (sz *Strikezone) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Strike Zone"
 	info.Shorthand = "SZ"
+	info.Family = "SZ"
 	info.InventoryTimestamp = &sz.inventoryDate
 	info.BuylistTimestamp = &sz.buylistDate
 	info.Game = sz.backend.Game

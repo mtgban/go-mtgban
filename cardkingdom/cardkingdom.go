@@ -17,6 +17,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "CK"
+
 // Cardkingdom prices Card Kingdom's singles, both what they sell and what they
 // buy.
 type Cardkingdom struct {
@@ -362,6 +365,7 @@ func (ck *Cardkingdom) InfoForScraper(name string) mtgban.ScraperInfo {
 func (ck *Cardkingdom) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Kingdom"
 	info.Shorthand = "CK"
+	info.Family = family
 	info.InventoryTimestamp = &ck.inventoryDate
 	info.BuylistTimestamp = &ck.buylistDate
 	info.CreditMultiplier = 1.3

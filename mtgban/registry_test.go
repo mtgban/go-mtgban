@@ -19,7 +19,7 @@ type registryScraper struct {
 }
 
 func (registryScraper) Load(context.Context) error { return nil }
-func (registryScraper) Info() ScraperInfo          { return ScraperInfo{Name: "Registry Test"} }
+func (registryScraper) Info() ScraperInfo          { return ScraperInfo{Name: "Registry Test", Family: "RT"} }
 
 func (s *registryScraper) SetConfig(config ScraperOptions) {
 	s.config = config
@@ -29,7 +29,13 @@ func (s *registryScraper) SetConfig(config ScraperOptions) {
 type registryPlain struct{}
 
 func (registryPlain) Load(context.Context) error { return nil }
-func (registryPlain) Info() ScraperInfo          { return ScraperInfo{Name: "Plain"} }
+func (registryPlain) Info() ScraperInfo          { return ScraperInfo{Name: "Plain", Family: "RT"} }
+
+// registryNoFamily is a scraper whose Info names no family.
+type registryNoFamily struct{}
+
+func (registryNoFamily) Load(context.Context) error { return nil }
+func (registryNoFamily) Info() ScraperInfo          { return ScraperInfo{Name: "No Family"} }
 
 func init() {
 	Register("registry_test", []matcher.Game{matcher.GameMagic, matcher.GamePokemon},
@@ -43,6 +49,10 @@ func init() {
 	Register("registry_plain", []matcher.Game{matcher.GameMagic},
 		func(*matcher.Backend, Options) (Scraper, error) {
 			return registryPlain{}, nil
+		})
+	Register("registry_nofamily", []matcher.Game{matcher.GamePokemon},
+		func(*matcher.Backend, Options) (Scraper, error) {
+			return registryNoFamily{}, nil
 		})
 }
 
@@ -107,6 +117,7 @@ func TestNewScraperRefusesWhatItCannotBuild(t *testing.T) {
 		{"authenticator without the secret", magic, "registry_test", []Option{WithAuthenticator(MapAuthenticator{})}, "registry_test: missing secret: REGISTRY_TEST_SECRET"},
 		{"both halves", magic, "registry_test", []Option{auth, WithRetailOnly(), WithBuylistOnly()}, "leaves nothing to publish"},
 		{"half of a plain scraper", magic, "registry_plain", []Option{WithRetailOnly()}, "asked for its retail alone, but does not implement"},
+		{"no family", &matcher.Backend{Game: "pokemon"}, "registry_nofamily", nil, "registry_nofamily names no family"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

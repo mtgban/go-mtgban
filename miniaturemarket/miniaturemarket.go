@@ -794,6 +794,7 @@ func (mm *Miniaturemarket) Inventory() mtgban.InventoryRecord {
 func (mm *Miniaturemarket) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Miniature Market"
 	info.Shorthand = "MMSealed"
+	info.Family = "MM"
 	info.InventoryTimestamp = &mm.inventoryDate
 	info.SealedMode = true
 	info.NoQuantityInventory = true

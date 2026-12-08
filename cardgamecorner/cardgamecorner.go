@@ -365,6 +365,7 @@ func (cgc *Cardgamecorner) Inventory() mtgban.InventoryRecord {
 func (cgc *Cardgamecorner) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Game Corner"
 	info.Shorthand = "CGC"
+	info.Family = "CGC"
 	info.CountryFlag = "EU"
 	info.InventoryTimestamp = &cgc.inventoryDate
 	info.Game = cgc.backend.Game

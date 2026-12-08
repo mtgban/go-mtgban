@@ -247,6 +247,7 @@ func (ha *Sealed) Buylist() mtgban.BuylistRecord {
 func (ha *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Hareruya"
 	info.Shorthand = "HASealed"
+	info.Family = family
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &ha.inventoryDate
 	info.BuylistTimestamp = &ha.buylistDate

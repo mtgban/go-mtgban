@@ -177,6 +177,7 @@ func (stks *MTGStocks) Inventory() mtgban.InventoryRecord {
 func (stks *MTGStocks) Info() (info mtgban.ScraperInfo) {
 	info.Name = "MTGStocks"
 	info.Shorthand = "STKS"
+	info.Family = "STKS"
 	info.InventoryTimestamp = &stks.inventoryDate
 	info.MetadataOnly = true
 	info.Game = stks.backend.Game

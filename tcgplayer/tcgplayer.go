@@ -8,6 +8,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "TCG"
+
 type responseChan struct {
 	cardID string
 	entry  mtgban.InventoryEntry

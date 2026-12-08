@@ -949,6 +949,7 @@ func (mkm *Market) Inventory() mtgban.InventoryRecord {
 func (mkm *Market) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Cardmarket"
 	info.Shorthand = "MKM"
+	info.Family = family
 	info.CountryFlag = "EU"
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.Game = mkm.backend.Game

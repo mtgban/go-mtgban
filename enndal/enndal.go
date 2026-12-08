@@ -347,6 +347,7 @@ func (en *Enndal) Buylist() mtgban.BuylistRecord {
 func (en *Enndal) Info() (info mtgban.ScraperInfo) {
 	info.Name = "ENNDAL GAMES"
 	info.Shorthand = "ENN"
+	info.Family = "ENN"
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &en.inventoryDate
 	info.BuylistTimestamp = &en.buylistDate

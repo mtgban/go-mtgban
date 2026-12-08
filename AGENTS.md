@@ -559,7 +559,10 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
 5. Set the right `ScraperInfo` flags: `MetadataOnly`, `NoQuantityInventory`,
    `SealedMode`, `CreditMultiplier`, `Family`, and `Game` - every scraper sets
    `Game` explicitly, `matcher.GameMagic` included; nothing reads as Magic
-   by default.
+   by default. `Family` is the store's short code (`CK`, `TCG`), the same
+   on every scraper of that store and on every game; `mtgban.NewScraper`
+   refuses a scraper without one. A new store picks a code no other store
+   uses.
 6. The constructor takes the datastore first and nothing naming a game:
    `NewScraper(b *matcher.Backend, ...) (*T, error)`. A scraper that prices
    more than one game reads which one from `b.Game`, so it cannot be

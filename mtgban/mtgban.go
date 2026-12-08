@@ -172,7 +172,9 @@ type ScraperInfo struct {
 	// comparisons. See ADR-0007.
 	AuctionMode bool `json:"auction,omitempty"`
 
-	// Whether the prices can be coalesced in a single entity
+	// The store this scraper belongs to, as a short code ("CK", "TCG"):
+	// every scraper of one store carries the same one, singles, sealed,
+	// graded and index alike, on every game.
 	Family string `json:"family,omitempty"`
 
 	// Which game the scraper belongs to

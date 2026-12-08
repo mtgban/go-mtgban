@@ -932,6 +932,7 @@ func (gn *Gamenerdz) Buylist() mtgban.BuylistRecord {
 func (gn *Gamenerdz) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Game Nerdz"
 	info.Shorthand = "GN"
+	info.Family = "GN"
 	info.InventoryTimestamp = &gn.inventoryDate
 	info.BuylistTimestamp = &gn.buylistDate
 	// The storefront quotes its buylist in cash and pays 25% over it in

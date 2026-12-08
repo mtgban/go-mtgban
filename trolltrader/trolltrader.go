@@ -463,6 +463,7 @@ func (tt *TrollTrader) Inventory() mtgban.InventoryRecord {
 func (tt *TrollTrader) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Troll Trader Cards"
 	info.Shorthand = "TTC"
+	info.Family = "TTC"
 	info.Game = tt.backend.Game
 	info.CountryFlag = "GB"
 	info.NoQuantityInventory = true

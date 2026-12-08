@@ -288,6 +288,6 @@ func (tcg *TCGGameIndex) Info() (info mtgban.ScraperInfo) {
 	info.MetadataOnly = true
 	info.NoQuantityInventory = true
 	info.Game = tcg.backend.Game
-	info.Family = "TCG"
+	info.Family = family
 	return
 }

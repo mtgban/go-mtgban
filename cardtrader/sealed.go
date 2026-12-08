@@ -648,6 +648,7 @@ func (ct *Sealed) InfoForScraper(name string) mtgban.ScraperInfo {
 func (ct *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Trader Sealed"
 	info.Shorthand = "CTSealedWrapper"
+	info.Family = family
 	info.InventoryTimestamp = &ct.inventoryDate
 	info.CountryFlag = "EU"
 	info.SealedMode = true

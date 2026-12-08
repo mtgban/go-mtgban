@@ -166,7 +166,7 @@ func (mp *Index) Info() (info mtgban.ScraperInfo) {
 	info.InventoryTimestamp = &mp.inventoryDate
 	info.MetadataOnly = true
 	info.NoQuantityInventory = true
-	info.Family = "MP"
+	info.Family = family
 	info.Game = mp.backend.Game
 	return
 }

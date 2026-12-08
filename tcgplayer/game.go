@@ -434,6 +434,7 @@ func (tcg *TCGGame) InfoForScraper(name string) mtgban.ScraperInfo {
 func (tcg *TCGGame) Info() (info mtgban.ScraperInfo) {
 	info.Name = "TCGplayer"
 	info.Shorthand = "TCGPlayer"
+	info.Family = family
 	info.InventoryTimestamp = &tcg.inventoryDate
 	info.BuylistTimestamp = &tcg.buylistDate
 	info.NoQuantityInventory = true

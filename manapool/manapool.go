@@ -14,6 +14,9 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// family is the store every scraper in this package belongs to.
+const family = "MP"
+
 // Manapool prices Mana Pool's catalog.
 type Manapool struct {
 	logCallback mtgban.LogCallbackFunc
@@ -219,6 +222,7 @@ func (mp *Manapool) Inventory() mtgban.InventoryRecord {
 func (mp *Manapool) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Mana Pool"
 	info.Shorthand = "MP"
+	info.Family = family
 	info.InventoryTimestamp = &mp.inventoryDate
 	info.NoQuantityInventory = true
 	info.Game = mp.backend.Game

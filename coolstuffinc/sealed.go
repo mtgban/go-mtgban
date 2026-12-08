@@ -880,6 +880,7 @@ func (csi *Sealed) Buylist() mtgban.BuylistRecord {
 func (csi *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Cool Stuff Inc"
 	info.Shorthand = "CSISealed"
+	info.Family = family
 	info.Game = csi.backend.Game
 	info.InventoryTimestamp = &csi.inventoryDate
 	info.BuylistTimestamp = &csi.buylistDate

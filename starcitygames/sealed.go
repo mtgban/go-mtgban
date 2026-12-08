@@ -457,6 +457,7 @@ func (scg *Sealed) Buylist() mtgban.BuylistRecord {
 func (scg *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Star City Games"
 	info.Shorthand = "SCGSealed"
+	info.Family = family
 	info.InventoryTimestamp = &scg.inventoryDate
 	info.BuylistTimestamp = &scg.buylistDate
 	info.SealedMode = true
