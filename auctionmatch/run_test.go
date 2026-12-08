@@ -11,6 +11,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
@@ -603,8 +604,8 @@ func TestAPruneRunsUnderADeadlineTheCallersCancelDoesNotReach(t *testing.T) {
 }
 
 func TestTheTimeoutsAreBoundedAndDocumented(t *testing.T) {
-	if saveTimeout != 2*time.Minute || pruneTimeout != 5*time.Minute {
-		t.Errorf("timeouts %v and %v, want 2m and 5m", saveTimeout, pruneTimeout)
+	if matchrun.SaveTimeout != 2*time.Minute || matchrun.PruneTimeout != 5*time.Minute {
+		t.Errorf("timeouts %v and %v, want 2m and 5m", matchrun.SaveTimeout, matchrun.PruneTimeout)
 	}
 }
 

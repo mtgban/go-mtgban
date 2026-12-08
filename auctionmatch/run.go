@@ -8,23 +8,14 @@ import (
 	"slices"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
 // DefaultBatch is the number of rows read, matched and saved at a time when
 // Options.Batch is 0.
-const DefaultBatch = 1000
-
-// A save or a removal that has begun is not cut short by the caller's
-// cancellation, so that no half-written batch is left; each is given this
-// long to finish instead, so that a stuck database cannot hang a process that
-// is shutting down. A batch is saved by one statement, so one that times out
-// is cancelled whole: nothing of it is saved and it is pending for the next run.
-const (
-	saveTimeout  = 2 * time.Minute // one batch of verdicts
-	pruneTimeout = 5 * time.Minute // the removal of the verdicts of lots no longer live
-)
+const DefaultBatch = matchrun.DefaultBatch
 
 // plural names a kind's rows in the log.
 var plural = map[string]string{kindSale: "sales", kindLot: "lots"}
@@ -82,13 +73,24 @@ func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher
 	if m == nil {
 		return Result{}, errors.New("auctionmatch: no matcher")
 	}
-	return run(ctx, newStore(db), game, m.Match, datastoreDate, opts)
+	return runKinds(ctx, game, m.Match, opts,
+		func(ctx context.Context, kind matchrun.Kind[slabtitle.Row], stored, version string, kindOpts matchrun.Options,
+			into *matchrun.Result) error {
+			return matchrun.RunKind(ctx, db, kind, stored, version, datastoreDate, kindOpts, into)
+		})
 }
 
-// run is Run over a rowStore and a matching function, so tests can stand in
-// for the database and the matcher.
-func run(ctx context.Context, store rowStore, game matcher.Game, matchTitle func(slabtitle.Row) slabtitle.Verdict,
-	datastoreDate time.Time, opts Options) (Result, error) {
+// passFunc runs one kind's pass for a game, known by its stored name, under
+// its matcher version, adding to into: Run's goes to the database through
+// matchrun.RunKind, and the tests' to a stand-in through matchrun.RunStore.
+type passFunc func(ctx context.Context, kind matchrun.Kind[slabtitle.Row], stored, version string,
+	opts matchrun.Options, into *matchrun.Result) error
+
+// runKinds refuses what a run cannot run before it touches the database,
+// then makes one pass of each kind asked, sales before lots, matching with
+// matchTitle, and answers the counts so far.
+func runKinds(ctx context.Context, game matcher.Game, matchTitle func(slabtitle.Row) slabtitle.Verdict, opts Options,
+	pass passFunc) (Result, error) {
 	stored, known := StoredName(game)
 	if !known {
 		return Result{}, fmt.Errorf("auctionmatch: game %q has no title matcher", game)
@@ -104,27 +106,19 @@ func run(ctx context.Context, store rowStore, game matcher.Game, matchTitle func
 	case batch == 0:
 		batch = DefaultBatch
 	}
-	logf := opts.Log
-	if logf == nil {
-		logf = func(string, ...any) {}
-	}
-	r := &runner{
-		store: store, matchTitle: matchTitle, datastoreDate: datastoreDate, stored: stored, opts: opts, batch: batch,
-		version: slabtitle.Version(game), logf: logf,
-	}
-	for _, kind := range kinds {
-		err = r.matchKind(ctx, kind)
+	kindOpts := matchrun.Options{All: opts.All, DryRun: opts.DryRun, Batch: batch, Log: opts.Log}
+	var into matchrun.Result
+	for _, name := range kinds {
+		kind, err := describe(name, matchTitle)
 		if err != nil {
-			return r.result, err
+			return Result(into), err
 		}
-		if kind == kindLot && !opts.DryRun {
-			err = r.prune(ctx, slabtitle.VersionFamily(game))
-			if err != nil {
-				return r.result, err
-			}
+		err = pass(ctx, kind, stored, slabtitle.Version(game), kindOpts, &into)
+		if err != nil {
+			return Result(into), err
 		}
 	}
-	return r.result, nil
+	return Result(into), nil
 }
 
 // kindsRun answers the kinds a run reads, sales before lots, each once.
@@ -144,139 +138,4 @@ func kindsRun(asked []string) ([]string, error) {
 		}
 	}
 	return kinds, nil
-}
-
-// runner is one run's state.
-type runner struct {
-	store         rowStore
-	matchTitle    func(slabtitle.Row) slabtitle.Verdict
-	datastoreDate time.Time
-	stored        string // the game's name in the newspaper
-	version       string // the game's matcher version, read against and saved
-	opts          Options
-	batch         int
-	logf          func(format string, args ...any)
-	result        Result
-}
-
-// prune deletes the game's verdicts of the lots no longer live: the pending
-// query never reads them again, and their lots leave their table months
-// later. family is the game's matcher version family (pruneLotsQuery).
-func (r *runner) prune(ctx context.Context, family string) error {
-	err := ctx.Err()
-	if err != nil {
-		return fmt.Errorf("interrupted before removing the verdicts of lots no longer live: %w", err)
-	}
-	// Once begun, the prune finishes: a stop does not cut it short.
-	pruneCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), pruneTimeout)
-	defer cancel()
-	removed, err := r.store.prune(pruneCtx, r.stored, family)
-	if err != nil {
-		return fmt.Errorf("removing the verdicts of lots no longer live: %w", err)
-	}
-	r.result.Pruned += removed
-	r.logf("%s: %d verdicts of lots no longer live removed", r.stored, removed)
-	return nil
-}
-
-// matchKind pages through the pending rows of one kind, saving each batch
-// before reading the next, so a run that stops keeps what it saved and the
-// next run reads only what is left. A stop ends it between batches: a read
-// the stop cuts short is that same stop, and a matched batch is saved whole.
-func (r *runner) matchKind(ctx context.Context, kind string) error {
-	counts := map[string]int{}
-	total, kindSkipped := 0, 0
-	var after rowKey
-	interrupted := func() error {
-		kept := "all saved"
-		if r.opts.DryRun {
-			kept = "dry run, nothing saved"
-		}
-		return fmt.Errorf("interrupted after %d %s matched (%s): %w", total, plural[kind], kept, ctx.Err())
-	}
-	for {
-		// A stop lands here, between batches: what was saved is kept.
-		if ctx.Err() != nil {
-			return interrupted()
-		}
-		rows, readAt, err := r.store.pending(ctx, kind, r.stored, r.version, r.opts.All, after, r.batch,
-			r.datastoreDate)
-		if err != nil && ctx.Err() != nil {
-			// The read was cut short by the stop, not failed by the database.
-			return interrupted()
-		}
-		if err != nil {
-			return fmt.Errorf("reading %s after %d matched: %w", plural[kind], total, err)
-		}
-		if len(rows) == 0 {
-			break
-		}
-		verdicts := make([]slabtitle.Verdict, len(rows))
-		for i, row := range rows {
-			verdicts[i] = r.matchTitle(row)
-		}
-		if !r.opts.DryRun {
-			// A matched batch is saved whole, even when a stop lands meanwhile.
-			saveCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), saveTimeout)
-			skipped, err := r.store.save(saveCtx, rows, verdicts, r.version, r.datastoreDate, readAt)
-			cancel()
-			if err != nil {
-				return fmt.Errorf("saving verdicts for %s after %d saved: %w", plural[kind], total, err)
-			}
-			kindSkipped += skipped
-			r.result.Skipped += skipped
-		}
-		// Counted once saved (or matched, in a dry run): the counts are what
-		// is stored, but for the verdicts Result.Skipped counts.
-		for _, verdict := range verdicts {
-			counts[outcome(verdict)]++
-			r.result.add(verdict)
-		}
-		total += len(rows)
-		last := rows[len(rows)-1]
-		after = rowKey{last.Source, last.ID}
-	}
-
-	saved := "saved"
-	switch {
-	case r.opts.DryRun:
-		saved = "dry run, nothing saved"
-	case kindSkipped > 0:
-		saved = fmt.Sprintf("%d saved, %d not saved: a higher matcher version or a newer datastore holds them",
-			total-kindSkipped, kindSkipped)
-	}
-	r.logf("%s: %d %s matched with %s (%s)", r.stored, total, plural[kind], r.version, saved)
-	outcomes := make([]string, 0, len(counts))
-	for name := range counts {
-		outcomes = append(outcomes, name)
-	}
-	slices.Sort(outcomes)
-	for _, name := range outcomes {
-		r.logf("  %-28s %d", name, counts[name])
-	}
-	return nil
-}
-
-// add counts one verdict.
-func (r *Result) add(verdict slabtitle.Verdict) {
-	r.Read++
-	switch verdict.Status {
-	case slabtitle.Matched:
-		r.Matched++
-	case slabtitle.Ambiguous:
-		r.Ambiguous++
-	case slabtitle.Rejected:
-		r.Rejected++
-	case slabtitle.Unmatched:
-		r.Unmatched++
-	}
-}
-
-// outcome names a verdict for the counts: its status, and its reason when
-// it has one.
-func outcome(verdict slabtitle.Verdict) string {
-	if verdict.Reason == "" {
-		return string(verdict.Status)
-	}
-	return string(verdict.Status) + " " + verdict.Reason
 }
