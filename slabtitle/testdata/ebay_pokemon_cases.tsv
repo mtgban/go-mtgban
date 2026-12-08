@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-1
+# matcher version: ebay-pokemon-2
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -181,12 +181,13 @@ Charizard 4/100 EX Crystal Guardians Holo PSA 9 Very Clean Fresh Cert	matched	84
 Charizard 4/100 EX Crystal Guardians PSA 9	ambiguous	0		printing	PSA 9				
 Blastoise 2/132 Secret Wonders Rev Holo PSA 10	matched	83893	Reverse Holofoil		PSA 10				
 # two numbers
-Charizard 4/102 Blastoise 2/102 Base Set PSA 9 Fast Shipping	ambiguous	0		several_cards	PSA 9				
-Leafeon VMAX 205/203 Sylveon VMAX 212/203 Evolving Skies PSA 9 Invest	ambiguous	0		several_cards	PSA 9				
+Charizard 4/102 Blastoise 2/102 Base Set PSA 9 Fast Shipping	rejected	0		several_cards	PSA 9				
+Leafeon VMAX 205/203 Sylveon VMAX 212/203 Evolving Skies PSA 9 Invest	rejected	0		several_cards	PSA 9				
 Charizard 4/102 4/130 Base Set Holo PSA 9 Clean Slab Guard Included	ambiguous	0		several_cards	PSA 9				
-Pikachu 58/102 Raichu 14/102 Base Set PSA 8	ambiguous	0		several_cards	PSA 8				
+Charizard 4/102 4/130 Blastoise 2/102 Base Set PSA 9	rejected	0		several_cards	PSA 9				
+Pikachu 58/102 Raichu 14/102 Base Set PSA 8	rejected	0		several_cards	PSA 8				
 Espeon VMAX 270/264 #270 Fusion Strike PSA 9	matched	253265	Holofoil		PSA 9				
-Blastoise VMAX SWSH103 Blastoise 2/102 Promo PSA 10	ambiguous	0		several_cards	PSA 10				
+Blastoise VMAX SWSH103 Blastoise 2/102 Promo PSA 10	rejected	0		several_cards	PSA 10				
 Charizard 4/102 Base Set Shadowless #58 PSA 9	ambiguous	0		unexplained_words	PSA 9				
 M Venusaur EX 100/108 #108 Evolutions Full Art PSA 9	matched	124113	Holofoil		PSA 9				
 Kamado 187/189 SWSH10 Astral Radiance Full Art PSA 9	matched	272437	Holofoil		PSA 9				

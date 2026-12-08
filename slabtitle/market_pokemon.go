@@ -9,10 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-1 reads a seller's Pokemon title through the house
-// gates and the slab it states, then looks the card up by its collector
-// numbers, then its name, then its set and printing.
-const PokemonMarketVersion = "ebay-pokemon-1"
+// titles: ebay-pokemon-2 refuses a title whose numbers name cards of
+// different names ("Pikachu 58/102 Charizard 4/102") as several cards.
+const PokemonMarketVersion = "ebay-pokemon-2"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -567,7 +566,9 @@ func (m *PokemonMarket) readTitle(reading *titleReading) {
 // none) and where its slab stands; for a title with no number, its bare
 // numbers ("Paldea Evolved 231 Meowscarada ex") and what was taken out of it
 // besides (taken), which labelNumber reads; and the word codes it writes as a
-// label does (labelled).
+// label does (labelled). record marks a product record's reading, whose
+// numbers naming different cards are the record disagreeing with itself,
+// not a listing of several cards.
 type marketReading struct {
 	numbers  []titleNumber
 	parts    []string
@@ -576,6 +577,7 @@ type marketReading struct {
 	bare     [][]int
 	taken    [][]int
 	labelled []string
+	record   bool
 }
 
 // reBareNumber is a number of one to three digits standing alone.
@@ -687,8 +689,10 @@ func (m *PokemonMarket) houseReading(reading *titleReading, read marketReading) 
 
 // byNumbers looks the title's collector numbers up, the plain or widened way:
 // each finds the cards of its number (and total) whose name the title spells,
-// longest name first. Numbers naming different cards are several cards; a
-// number naming none ("N/M", or "#N" restating no other's number or total)
+// longest name first. In a title, numbers naming cards of different names are
+// several cards, refused; numbers naming one card's reprints ("4/102 4/130"),
+// or a record's numbers disagreeing, leave it ambiguous among them. A number
+// naming none ("N/M", or "#N" restating no other's number or total)
 // beside one naming a card leaves a would-be match a word unexplained; a
 // promo's letters naming none are a set's code ("SWSH11"). The set is the one
 // the title names, else the one the
@@ -708,7 +712,7 @@ func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, wid
 
 	var cards []*pokemonCard
 	var naming *titleNumber
-	stray, qualified := false, false
+	stray, qualified, reprints := false, false, false
 	for i, number := range read.numbers {
 		found := m.numberCards(number, plain, read.parts, widened)
 		if len(found) > 0 {
@@ -725,13 +729,23 @@ func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, wid
 		shared := slices.DeleteFunc(slices.Clone(cards), func(candidate *pokemonCard) bool {
 			return !slices.Contains(productsOf(found), candidate.product)
 		})
-		if len(shared) == 0 {
+		switch {
+		case len(shared) == 0 && !read.record && !sharesName(cards, found):
+			return refusal(slab, ReasonSeveralCards)
+		case len(shared) == 0 && read.record:
 			return ambiguous(slab, ReasonSeveralCards, productsOf(slices.Concat(cards, found)))
+		case len(shared) == 0:
+			// One card's reprints: a number after them may still name another card.
+			reprints, cards = true, slices.Concat(cards, found)
+		case !reprints:
+			cards = shared
 		}
-		cards = shared
 	}
 	if naming == nil {
 		return answer(slab, Unmatched, ReasonNoCard)
+	}
+	if reprints {
+		return ambiguous(slab, ReasonSeveralCards, productsOf(cards))
 	}
 
 	inSet := p.inNamedSet(cards, plain)
@@ -783,6 +797,14 @@ func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, wid
 		return ambiguous(verdict, ReasonUnexplained, []int64{product})
 	}
 	return verdict
+}
+
+// sharesName reports whether a card of one group has the name of a card of
+// the other.
+func sharesName(cards, others []*pokemonCard) bool {
+	return slices.ContainsFunc(cards, func(card *pokemonCard) bool {
+		return slices.ContainsFunc(others, func(other *pokemonCard) bool { return other.name == card.name })
+	})
 }
 
 // exShared answers a title's words with an EX-era set's "ex" written in where

@@ -173,7 +173,7 @@ func (m *PokemonMarketProduct) read(row ProductRow) marketReading {
 	// The title's words go between the set and the finish, so a set and its
 	// Shadowless read as one name ("Base Set Shadowless").
 	parts := slices.Concat([]string{name, set}, fromTitle, []string{finish})
-	return marketReading{numbers: numbers, parts: parts}
+	return marketReading{numbers: numbers, parts: parts, record: true}
 }
 
 // namesACard reports whether one of the numbers names a card of the stated
