@@ -31,4 +31,13 @@
 // a plausible print year (1995 to the year after the catalog's latest set),
 // but only where the title opened with no year or the word is the house's
 // stated year.
+//
+// A game may have a second reading, for the titles sellers write on a
+// marketplace, where nothing is stated beside the title (market.go):
+// NewMarketplace builds its matcher for listings and NewMarketplaceProduct
+// makes, from that matcher, the one for the marketplace's own product records
+// (ProductRow), reading through the same index.
+// MarketplaceGames answers the games with one. Its version,
+// MarketplaceVersion, is ebay-<game>-<n>, a family apart from the house
+// reading's, and it keeps golden tables of its own.
 package slabtitle

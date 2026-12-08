@@ -1,0 +1,284 @@
+# matcher version: ebay-pokemon-1
+# slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
+# title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
+# listing states nothing beside its title, so its last four columns are empty. Every title here was written for
+# these tests in the shapes sellers use on a marketplace (the name before the set, "4/102", sales words); none is
+# a real listing. Every product id and printing was looked up in the Pokemon datastore.
+# slab
+Charizard 4/102 Base Set Holo PSA 9 MINT Vintage WOTC Grail Very Clean Fresh Cert	matched	42382	Holofoil		PSA 9				
+PSA 10 GEM MINT Pikachu 58/102 Base Set NEW CERT Slab Guard Included	matched	42402	Normal		PSA 10 gemMint				
+BGS 10 PRISTINE Umbreon VMAX 215/203 Evolving Skies Alt Art	matched	246723	Holofoil		BGS 10 pristine				
+CGC 9.5 Mint+ Mewtwo 10/102 Base Set Holo Unlimited Fresh Cert	matched	42347	Holofoil		CGC 9.5				
+Regidrago V 184/195 Silver Tempest Alt Art SGC 10 Gem Mint	matched	451832	Holofoil		SGC 10 gemMint				
+Blastoise 2/102 Base Set Shadowless Holo PSA 8 NM-MT Stackable	matched	106997	Unlimited Holofoil		PSA 8				
+Rayquaza VMAX 218/203 Evolving Skies Alternate Art CGC 10 Pristine	matched	246733	Holofoil		CGC 10 pristine				
+BGS 9.5 Gem Mint Charizard ex 223/197 Obsidian Flames	matched	509980	Holofoil		BGS 9.5 gemMint				
+Mew ex 232/091 Paldean Fates BGS 10 Black Label	matched	534919	Holofoil		BGS 10 blackLabel				
+TAG 10 Gengar 94/165 151 Special Illustration Rare	ambiguous	0		printing	TAG 10				
+# not graded
+Charizard 4/102 Base Set Holo Near Mint ungraded	rejected	0		not_graded					
+Umbreon VMAX 215/203 Evolving Skies Alt Art Raw NM Pack Fresh	rejected	0		not_graded					
+Pikachu 58/102 Base Set Raw Fresh Grade Candidate	rejected	0		not_graded					
+# no grade
+Mewtwo 10/102 Base Set Holo PSA Authentic	rejected	0		no_grade	PSA				
+Venusaur 15/102 Base Set Holo SGC Authentic Fast Shipping	rejected	0		no_grade	SGC				
+# qualified
+Base Set Clefairy 5/102 Holo Rare PSA 6 (OC) Pokemon Very Clean Fresh Cert	rejected	0		qualified_grade	PSA				
+Blastoise 2/102 Base Set Holo PSA 9 OC Slab Guard Included	rejected	0		qualified_grade	PSA				
+Zapdos 16/102 Holo Unlimited PSA 5 (MC) Vintage Base	rejected	0		qualified_grade	PSA				
+# language
+Japanese Charizard 006/087 CP6 1st Edition PSA 10	rejected	0		language	PSA 10				
+Japanese Pikachu 025/165 151 Master Ball PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint				
+Korean Umbreon VMAX 095/069 PSA 10	rejected	0		language	PSA 10				
+Japanese Charizard ex 201/165 SAR Raw	rejected	0		language					
+# lot
+Lot of 5 PSA 9 Pokemon cards Charizard Blastoise Venusaur	rejected	0		several_cards					
+PSA 10 Bundle Pikachu Eevee Snorlax 3 cards	rejected	0		several_cards					
+Charizard #4 and Blastoise #2 Base Set PSA 8 Very Clean	rejected	0		several_cards					
+# not a card
+Evolving Skies Booster Box Factory Sealed	rejected	0		non_set_product					
+Charizard Jumbo Oversized Promo Card PSA 9	rejected	0		non_set_product					
+Pikachu Sticker 1999 Topps PSA 10	rejected	0		non_set_product					
+# altered
+Altered Art Mewtwo Holo 10/102 Base Set PSA 7	rejected	0		variant	PSA 7				
+Pikachu 58/102 Base Set Signed Autographed PSA 9	rejected	0		variant					
+Machamp 8/102 Base Set 1st Edition Error Misprint PSA 9	rejected	0		variant					
+Pikachu Serialized Promo PSA 10	rejected	0		variant	PSA 10				
+# sales words
+Raichu 14/102 Holo Base Set PSA 9🔥🔥🔥 Clean Slab Guard Included	matched	42354	Holofoil		PSA 9				
+Blastoise 2/102 Base Set Holo PSA 9!!! Clean Slab Guard Included	matched	42360	Holofoil		PSA 9				
+🔥🔥 Charizard 4/102 Base Set Holo PSA 7 NM 🔥🔥 LOW POP!!! Fast Shipping	matched	42382	Holofoil		PSA 7				
+*** Rare Candy 100/111 Neo Genesis PSA 10 GEM MINT Iconic ***	unmatched	0		no_card	PSA 10 gemMint				
+Pikachu 58/102 Base Set PSA 9 MINT Pop 3 Invest Free Shipping	matched	42402	Normal		PSA 9				
+Hot! Ultra Rare Lugia 9/111 Neo Genesis Holo PSA 8 Fresh Cert	matched	86903	Unlimited Holofoil		PSA 8				
+Ninetales 12/102 Base Set Holo Swirl ~~ PSA 10 Gem Mint ~~ Fast Shipping	matched	42352	Holofoil		PSA 10 gemMint				
+Gem Mint Charizard 4/102 Base Set Holo PSA 9 Secret Rare Vintage	matched	42382	Holofoil		PSA 9				
+# two graders
+PSA 9 Charizard 4/102 Base Set crossover from CGC 9.5	rejected	0		grade_mismatch					
+PSA 10 BGS 9.5 Charizard 4/102 Base Set Stackable	rejected	0		grade_mismatch					
+Charizard 4/102 Base Set PSA 9 Mint not PSA 10 Fast Shipping	rejected	0		grade_mismatch					
+PSA 10 Pikachu 58/102 Base Set not BGS	rejected	0		grade_mismatch					
+PSA 10 Blastoise 2/102 Base Set Holo PSA 10 GEM MINT	matched	42360	Holofoil		PSA 10 gemMint				
+Prime Catcher ACE SPEC 157/162 Temporal Forces PSA 10	matched	542674	Holofoil		PSA 10				
+Tag Switch 209/236 Unified Minds Reverse Holo PSA 9	matched	195266	Reverse Holofoil		PSA 9				
+PSA10 Gengar 94/165 Scarlet Violet 151	ambiguous	0		printing	PSA 10				
+Mew ex 232/091 Paldean Fates Illustration Rare ACE 10 Fresh Cert	matched	534919	Holofoil		ACE 10				
+Rayquaza 128/124 Dragons Exalted Rare ACE PSA 10	ambiguous	0		unexplained_words	PSA 10				
+Base Set 2 Venusaur 18/130 Holo Rare Ace NM-MT 8 Clean Slab Guard Included	matched	42462	Holofoil		ACE 8				
+Ampharos 1/111 1st Edition Neo Genesis Holo BGS 9.5 Gem Mint 10 Surface Invest	ambiguous	0		unexplained_words	BGS 9.5 gemMint				
+# grade beside the grader
+PSA Authentic Charizard Base Set 2	rejected	0		no_grade	PSA				
+PSA Authentic Pikachu Black Star Promo 9	rejected	0		no_grade	PSA				
+PSA Pikachu 58/102 Base Set 9	rejected	0		no_grade	PSA				
+CGC 9.5/10 Charizard Base Set 2	unmatched	0		no_card	CGC 9.5				
+PSA Gem Mint 10 Mewtwo 10/102 Base Set Holo	matched	42347	Holofoil		PSA 10 gemMint				
+GEM MINT 10 PSA Venusaur 15/102 Base Set Holo Original Owner	matched	42355	Holofoil		PSA 10 gemMint				
+10 PSA Gyarados 6/102 Base Set Holo Stackable	matched	42404	Holofoil		PSA 10				
+Raichu Holo 16/130 Base Set 2 PSA	rejected	0		no_grade	PSA				
+Mewtwo Base Set Holo #10 PSA	rejected	0		no_grade	PSA				
+Charizard Base Set Holo #4 PSA Authentic Clean Slab Guard Included	rejected	0		no_grade	PSA				
+Pikachu Base Set No. 9 PSA	rejected	0		no_grade	PSA				
+Lapras Fossil Holo No 10 PSA	rejected	0		no_grade	PSA				
+Ninetales Holo 12/102 Base Set 8 PSA Authentic Clean Slab Guard Included	rejected	0		no_grade	PSA				
+Charizard 4/102 Base Set Shadowless Holo PSA 6 Gem Mint Fresh Cert	rejected	0		grade_mismatch					
+Blastoise 2/102 Base Set Holo PSA 10 Mint 9 Original Owner	rejected	0		grade_mismatch					
+Blastoise 2/102 Base Set Holo PSA 8 NM	matched	42360	Holofoil		PSA 8				
+Blastoise 2/102 Base Set Holo PSA 10 NM	matched	42360	Holofoil		PSA 10				
+Holo Exploud ex 92/100 PSA 8 EX Crystal Guardians	matched	85375	Holofoil		PSA 8				
+Chansey 3/102 Holo Base Set BGS 9.5 Gem Mint #3	matched	42371	Holofoil		BGS 9.5 gemMint				
+Delta Species Pinsir Holo 9/101 PSA 6 EX Dragon Frontiers Very Clean Fresh Cert	matched	88141	Holofoil		PSA 6				
+Fossil Moltres Holo 12/62 CGC 6.5 Near Mint	matched	44421	Unlimited Holofoil		CGC 6.5				
+Espeon 1/17 POP Series 5 PSA 9 Mint 3 Available	unmatched	0		no_card	PSA 9				
+Feraligatr 4/111 Neo Genesis Holo 1st Edition BGS 9.5 Gem Mint 10 Subgrade	ambiguous	0		unexplained_words	BGS 9.5 gemMint				
+# grade labels
+Gem Mint Ampharos 1/111 Neo Genesis Holo PSA 8	rejected	0		grade_mismatch					
+Holo Feraligatr 4/111 Gem Mint Neo Genesis PSA 6 Fast Shipping	rejected	0		grade_mismatch					
+Meganium 10/111 Neo Genesis Holo PSA 4 Mint	rejected	0		grade_mismatch					
+Ampharos 1/111 Neo Genesis Holo PSA 7 MINT	rejected	0		grade_mismatch					
+Mint PSA 7 Chansey 3/102 Base Set Holo Very Clean Fresh Cert	rejected	0		grade_mismatch					
+NM-MT PSA 6 Clefairy 5/102 Base Set Holo	rejected	0		grade_mismatch					
+NM-MT PSA 8 Clefairy 5/102 Base Set Holo	matched	42393	Holofoil		PSA 8				
+Zapdos 16/102 Base Set Holo PSA 8 Mint	matched	42356	Holofoil		PSA 8				
+Gem Mint Raichu 14/102 Base Set Holo PSA 9 Original Owner	matched	42354	Holofoil		PSA 9				
+Dark Dugtrio 6/82 Team Rocket Holo PSA 5 Near Mint	matched	84588	Unlimited Holofoil		PSA 5				
+Dark Machamp 10/82 Team Rocket Holo NM PSA 9	matched	84619	Unlimited Holofoil		PSA 9				
+Black Label PSA 10 Rayquaza VMAX 218/203 Evolving Skies	ambiguous	0		unexplained_words	PSA 10				
+Leafeon VMAX 205/203 Evolving Skies Pristine PSA 10	ambiguous	0		unexplained_words	PSA 10				
+PSA 10 Perfect Order Decidueye ex 100/088	matched	684371	Holofoil		PSA 10				
+Rayquaza VMAX 218/203 Evolving Skies TAG 10 Pristine	ambiguous	0		unexplained_words	TAG 10				
+Pristine CGC 10 Leafeon VMAX 205/203 Evolving Skies	matched	246696	Holofoil		CGC 10 pristine				
+Perfect CGC 10 Decidueye ex 100/088 Perfect Order	matched	684371	Holofoil		CGC 10 perfect				
+# symbols
+Nidoran♀ 57/64 Jungle 1st Edition PSA 9	matched	45160	1st Edition		PSA 9				
+Nidoran ♂ 55/102 Base Set PSA 8 Invest	matched	42399	Normal		PSA 8				
+Rayquaza ★ 107/107 EX Deoxys Holo PSA 9 Fast Shipping	matched	88636	Holofoil		PSA 9				
+Celebi ◇ 19/214 Lost Thunder PSA 10	matched	178818	Holofoil		PSA 10				
+EX Holon Phantoms Pikachu Gold Star ★ 104/110 CGC 7	matched	88111	Holofoil		CGC 7				
+# fractions
+Charizard Base Set Holo PSA 9 Pop 73/102	unmatched	0		no_card	PSA 9				
+Pikachu 58 /102 Base Set PSA 9	matched	42402	Normal		PSA 9				
+Mewtwo Base Set Holo /500 PSA 9	rejected	0		variant	PSA 9				
+# n/m
+Umbreon VMAX 215/203 PSA 10 GEM MINT	matched	246723	Holofoil		PSA 10 gemMint				
+Magikarp 203/193 Paldea Evolved Illustration Rare PSA 10 Clean Slab Guard Included	matched	497606	Holofoil		PSA 10				
+Paldean Fates SIR Penny 239 / 091 PSA 9	matched	535108	Holofoil		PSA 9				
+Charizard VMAX 020/189 Darkness Ablaze Holo PSA 9	matched	219233	Holofoil		PSA 9				
+Gengar 094/165 Scarlet & Violet 151 Reverse Holo PSA 10 Slab Guard Included	matched	516663	Reverse Holofoil		PSA 10				
+Gengar 094/165 Scarlet & Violet 151 PSA 10	ambiguous	0		printing	PSA 10				
+Charizard 4/102 PSA 8	ambiguous	0		no_set_overlap	PSA 8				
+# hash number
+Team Rocket Holo Dark Gyarados #8/82 PSA 8	matched	84606	Unlimited Holofoil		PSA 8				
+Rayquaza VMAX #218 Evolving Skies PSA 10	matched	246733	Holofoil		PSA 10				
+Mewtwo #10 Base Set Holo PSA 7	matched	42347	Holofoil		PSA 7				
+Raichu #14 Holo PSA 9	ambiguous	0		no_set_overlap	PSA 9				
+Rayquaza VMAX #218 PSA 10	ambiguous	0		no_set_overlap	PSA 10				
+# promo code
+Charizard ex XY17 Black Star Promo PSA 10	matched	96379	Holofoil		PSA 10				
+Blastoise VMAX SWSH103 Promo PSA 10	matched	234299	Holofoil		PSA 10				
+Blastoise VMAX SWSH103 PSA 10	ambiguous	0		no_set_overlap	PSA 10				
+Shining Lugia SM 82 Black Star Promo PSA 9	matched	148428	Holofoil		PSA 9				
+Wobbuffet HGSS04 Black Star Promo PSA 10	matched	90622	Holofoil		PSA 10				
+Lucario ex SVP 017 Black Star Promo PSA 10	matched	484396	Holofoil		PSA 10				
+2023 Pokemon Black Star Promos #027 Pikachu PSA 10	ambiguous	0		year	PSA 10				
+2025 Black Star Promo #50 Celebi PSA 9 Very Clean Fresh Cert	ambiguous	0		year	PSA 9				
+Black Star Promo #027 Pikachu PSA 10 Slab Guard Included	ambiguous	0		no_set_overlap	PSA 10				
+1999 Black Star Promo #27 Pikachu PSA 9	matched	88069	Normal		PSA 9				
+SM Black Star Promo Kingdra GX #SM155 2018 Holo CGC 8	matched	178693	Holofoil		CGC 8				
+Xerneas EX XY149 XY Black Star Promo 2018 PSA 9	matched	121952	Holofoil		PSA 9				
+# gallery number
+Trainer Gallery TG09/TG30 Astral Radiance Mightyena PSA 9	matched	272480	Holofoil		PSA 9				
+Ice Rider Calyrex VMAX TG15/TG30 PSA 10	matched	272486	Holofoil		PSA 10				
+Charizard GX SV49/SV94 Hidden Fates Shiny PSA 10 Clean Slab Guard Included	matched	197780	Holofoil		PSA 10				
+Deoxys VMAX GG45/GG70 Crown Zenith Galarian Gallery PSA 10	matched	477354	Holofoil		PSA 10				
+Charizard RC5/RC32 Generations Radiant Collection PSA 10	matched	113746	Holofoil		PSA 10				
+Crobat H5/H32 Skyridge Holo PSA 8	matched	84483	Holofoil		PSA 8				
+# name before set
+Glaceon VMAX Evolving Skies 209/203 Alternate Art PSA 9 Original Owner	matched	246756	Holofoil		PSA 9				
+Lugia V Silver Tempest 186/195 PSA 9	matched	451834	Holofoil		PSA 9				
+Pikachu Base Set 58/102 PSA 8	matched	42402	Normal		PSA 8				
+# longest name
+Team Rocket Dark Machamp 10/82 Holo PSA 8	matched	84619	Unlimited Holofoil		PSA 8				
+Dark Charizard 4/102 Base Set PSA 9 Very Clean Fresh Cert	unmatched	0		no_card	PSA 9				
+Charizard ex 006/165 Scarlet & Violet 151 PSA 10	matched	502558	Holofoil		PSA 10				
+Charizard 006/165 Scarlet & Violet 151 PSA 10	ambiguous	0		unexplained_words	PSA 10				
+Lugia 105/115 Unseen Forces Holo CGC 7	unmatched	0		no_card	CGC 7				
+Lugia ex Holo 105/115 Unseen Forces CGC 7 Slab Guard Included	matched	86912	Holofoil		CGC 7				
+Kyogre 95/100 Crystal Guardians Holo BGS 8.5	unmatched	0		no_card	BGS 8.5				
+Gardevoir 93/101 Dragon Frontiers Holo PSA 6	unmatched	0		no_card	PSA 6				
+PSA 7 Charizard 105/112 FireRed and LeafGreen Holo	unmatched	0		no_card	PSA 7				
+# first edition
+Team Rocket 1st Edition Dark Vileplume 13/82 Holo PSA 7 Very Clean Fresh Cert	matched	84667	1st Edition Holofoil		PSA 7				
+Charizard 4/102 Base Set 1st Edition Holo PSA 9 Slab Guard Included	matched	106999	1st Edition Holofoil		PSA 9				
+Dark Dugtrio 6/82 Holo Team Rocket PSA 8	matched	84588	Unlimited Holofoil		PSA 8				
+First Edition Neo Genesis Meganium 10/111 Holo PSA 7	matched	87286	1st Edition Holofoil		PSA 7				
+# shadowless
+Shadowless Base Set Nidoking 11/102 Holo PSA 7 Fast Shipping	matched	107006	Unlimited Holofoil		PSA 7				
+Blastoise 2/102 Shadowless Holo PSA 9 Invest	matched	106997	Unlimited Holofoil		PSA 9				
+1st Edition Shadowless Hitmonchan 7/102 Holo Base Set PSA 6 Fast Shipping	matched	107002	1st Edition Holofoil		PSA 6				
+# reverse holo
+Reverse Holo Ludicolo 6/100 EX Crystal Guardians PSA 9 Very Clean Fresh Cert	matched	86902	Reverse Holofoil		PSA 9				
+Charizard 4/100 EX Crystal Guardians Holo PSA 9 Very Clean Fresh Cert	matched	84195	Holofoil		PSA 9				
+Charizard 4/100 EX Crystal Guardians PSA 9	ambiguous	0		printing	PSA 9				
+Blastoise 2/132 Secret Wonders Rev Holo PSA 10	matched	83893	Reverse Holofoil		PSA 10				
+# two numbers
+Charizard 4/102 Blastoise 2/102 Base Set PSA 9 Fast Shipping	ambiguous	0		several_cards	PSA 9				
+Leafeon VMAX 205/203 Sylveon VMAX 212/203 Evolving Skies PSA 9 Invest	ambiguous	0		several_cards	PSA 9				
+Charizard 4/102 4/130 Base Set Holo PSA 9 Clean Slab Guard Included	ambiguous	0		several_cards	PSA 9				
+Pikachu 58/102 Raichu 14/102 Base Set PSA 8	ambiguous	0		several_cards	PSA 8				
+Espeon VMAX 270/264 #270 Fusion Strike PSA 9	matched	253265	Holofoil		PSA 9				
+Blastoise VMAX SWSH103 Blastoise 2/102 Promo PSA 10	ambiguous	0		several_cards	PSA 10				
+Charizard 4/102 Base Set Shadowless #58 PSA 9	ambiguous	0		unexplained_words	PSA 9				
+M Venusaur EX 100/108 #108 Evolutions Full Art PSA 9	matched	124113	Holofoil		PSA 9				
+Kamado 187/189 SWSH10 Astral Radiance Full Art PSA 9	matched	272437	Holofoil		PSA 9				
+# not a number
+Base Set Holo Blastoise PSA 5	unmatched	0		no_card	PSA 5				
+Pikachu Base Set 1999 PSA 9	unmatched	0		no_card	PSA 9				
+1999/2000 Charizard Base Set Holo PSA 8 Clean Slab Guard Included	unmatched	0		no_card	PSA 8				
+Pikachu Base Set PSA 9 POP 58	unmatched	0		no_card	PSA 9				
+Evolving Skies Leafeon VMAX 205/203 PSA 10 Cert #81234567	matched	246696	Holofoil		PSA 10				
+Rayquaza VMAX 218/203 Evolving Skies PSA 10 cert 0081234567	matched	246733	Holofoil		PSA 10				
+Hisuian Typhlosion VSTAR 193/189 Astral Radiance PSA 10 10/10	ambiguous	0		unexplained_words	PSA 10				
+Espeon VMAX 270/264 Fusion Strike PSA 10 1/1	ambiguous	0		unexplained_words	PSA 10				
+Umbreon VMAX 1 of 1 Evolving Skies PSA 10	unmatched	0		no_card	PSA 10				
+Pikachu Serialized 025/100 PSA 10	rejected	0		variant	PSA 10				
+Mewtwo 10/102 Base Set Holo 2016 PSA 9 Fast Shipping	ambiguous	0		year	PSA 9				
+Charizard Base Set PSA 9 Pop 4/102 Clean Slab Guard Included	unmatched	0		no_card	PSA 9				
+# number, no such card
+Pikachu 4/102 Base Set PSA 9	unmatched	0		no_card	PSA 9				
+Charizard 58/102 Base Set Holo PSA 9 Very Clean	unmatched	0		no_card	PSA 9				
+Umbreon VMAX 215/198 Evolving Skies PSA 10 Clean Slab Guard Included	unmatched	0		no_card	PSA 10				
+Charizard 006/087 CP6 Holo PSA 10	unmatched	0		no_card	PSA 10				
+# no number
+Charizard Base Set Holo PSA 9	unmatched	0		no_card	PSA 9				
+GEM MINT 10 PSA Pikachu Base Set Fast Shipping	unmatched	0		no_card	PSA 10 gemMint				
+Mewtwo WoTC Black Star Promo 3 PSA 9	unmatched	0		no_card	PSA 9				
+# leftover word
+Moonbreon Umbreon V 189/203 Evolving Skies PSA 10	ambiguous	0		unexplained_words	PSA 10				
+Rayquaza VMAX 218/203 Evolving Skies Lightly Played PSA 9	ambiguous	0		unexplained_words	PSA 9				
+Charizard ex 223/197 Obsidian Flames Graded English Card PSA 10 Fresh Cert	matched	509980	Holofoil		PSA 10				
+Ceruledge 040/091 Paldean Fates Promo Holo PSA 10	ambiguous	0		variant	PSA 10				
+# grader names
+Blastoise 2/102 Base Set Holo Beckett 8.5 Fast Shipping	matched	42360	Holofoil		BGS 8.5				
+Blastoise 2/102 Base Set Holo BECKETT Gem Mint 9.5	matched	42360	Holofoil		BGS 9.5 gemMint				
+Blastoise 2/102 Base Set Holo Graded 10 Clean Slab Guard Included	rejected	0		not_graded					
+# label words
+Clamperl 195/182 Illustration Rare DRI EN Destined Rivals PSA 9	matched	632995	Holofoil		PSA 9				
+Ethan's Typhlosion Holo Rare PSA 10 #034 DRI EN-Destined Rivals	matched	630809	Holofoil		PSA 10				
+Rotom 197/182 Destined Rivals PAL PSA 10	ambiguous	0		unexplained_words	PSA 10				
+Kakuna 33/102 Base Set Uncommon Stage 1 80 HP Regular 1999 PSA 7	matched	42375	Normal		PSA 7				
+Bulbasaur 44/102 Base Set Common Wizards of the Coast 1999 PSA 8	matched	42387	Normal		PSA 8				
+Meowscarada ex 231/193 Paldea Evolved The Pokemon Company PSA 10	matched	497636	Holofoil		PSA 10				
+Electrike 196/182 Illus. Rare Destined Rivals PSA 8	matched	632996	Holofoil		PSA 8				
+Charizard ex #6 PSA 10	ambiguous	0		no_set_overlap	PSA 10				
+Reverse Holo MEW EN-151 Spearow 021 PSA 9	ambiguous	0		unexplained_words	PSA 9				
+Charmander #9 Evo Reverse Holo PSA 10	ambiguous	0		no_set_overlap	PSA 10				
+Tinkatink #216 Pal Illustration Rare PSA 10	ambiguous	0		no_set_overlap	PSA 10				
+Tinkatink PAL EN #216 Illustration Rare PSA 10	matched	497619	Holofoil		PSA 10				
+# label number
+PALDEA EVOLVED 231 MEOWSCARADA EX PSA 10	matched	497636	Holofoil		PSA 10				
+Destined Rivals Team Rocket's Weezing 199 IR 2025 PSA 9	matched	632999	Holofoil		PSA 9				
+Dark Golbat Team Rocket 7 1st Edition Holo PSA 6	matched	84601	1st Edition Holofoil		PSA 6				
+Scarlet Violet 151 Mew ex PSA 10 Clean Slab Guard Included	unmatched	0		no_card	PSA 10				
+Paldea Evolved Meowscarada ex Special Art 231 PSA 10	unmatched	0		no_card	PSA 10				
+Base Set 2 Charizard Holo PSA 9 Slab Guard Included	unmatched	0		no_card	PSA 9				
+Destined Rivals Misty's Psyduck 2025 PSA 9	unmatched	0		no_card	PSA 9				
+Arceus V Alt Art Brilliant Stars CGC 10 Pristine 166	unmatched	0		no_card	CGC 10 pristine				
+# name ex
+Blastoise ex 2/100 Crystal Guardians Holo PSA 9 Fast Shipping	unmatched	0		no_card	PSA 9				
+Charizard ex 4/100 EX Crystal Guardians Holo PSA 9 Very Clean Fresh Cert	unmatched	0		no_card	PSA 9				
+Blastoise EX Crystal Guardians 2/100 Holo PSA 9 Fast Shipping	matched	83899	Holofoil		PSA 9				
+Aerodactyl ex Legend Maker 1/92 Holo Rare BGS 7	unmatched	0		no_card	BGS 7				
+Charizard Ex Crystal Guardians 4/100 Holo BGS 7	unmatched	0		no_card	BGS 7				
+Holo Kingdra ex 94/101 Dragon Frontiers BGS 8	matched	86452	Holofoil		BGS 8				
+Delcatty ex Crystal Guardians 91/100 PSA 9	matched	84744	Holofoil		PSA 9				
+# A copy the catalog sells apart for a printing error is the copy only where the title names the error.
+Charizard Holo 4/102 SGC 7 Base Set Iconic Grail Original Owner	matched	42382	Holofoil		SGC 7				
+BGS 6 Charizard 4/102 Base Set Holo Black Dot Stackable	ambiguous	0		several_cards	BGS 6				
+# A sales word with its accent: "The Pokémon Company".
+CGC 8.5 The Pokémon Company Noivern GX 99/147 Burning Shadows Holo	matched	138593	Holofoil		CGC 8.5				
+Noivern Break 113/162 BREAKthrough Holo Pokémon Company PSA 9	matched	107232	Holofoil		PSA 9				
+# Sellers' words about the slab, and eras written with "&" between their letters.
+Tinkaton ex 240/193 S&V Paldea Evolved PSA 9 Stackable	matched	497649	Holofoil		PSA 9				
+B&W Dark Explorers Darkrai EX 107/108 Full Art CGC 8.5 Blue Label	matched	84709	Holofoil		CGC 8.5				
+D&P Majestic Dawn Glaceon Lv.X 98/100 BGS 8 Slab	matched	85750	Holofoil		BGS 8				
+Gardevoir ex 245/198 Scarlet & Violet FA PSA 10 Very Clean	matched	486623	Holofoil		PSA 10				
+Leafeon VMAX 205/203 Evolving Skies PSA 10 Guard Included Stackable	matched	246696	Holofoil		PSA 10				
+Leafeon VMAX 205/203 Evolving Skies PSA 10 Cracked Slab	ambiguous	0		unexplained_words	PSA 10				
+# The month and year a slab was certified are no year of the card.
+Gholdengo ex 252/182 Paradox Rift PSA 10 New Cert 10/2026	matched	523933	Holofoil		PSA 10				
+Iron Valiant ex 249/182 Paradox Rift Original Owner CGC 9.5	matched	523930	Holofoil		CGC 9.5				
+# "Pokemon Game" is what a grader's label writes for Wizards-era cards.
+Dark Blastoise 3/82 Holo Team Rocket Pokémon Game BGS 7.5	matched	84568	Unlimited Holofoil		BGS 7.5				
+Iron Valiant ex 249/182 Paradox Rift Pokemon Card Game BGS 9	matched	523930	Holofoil		BGS 9				
+PSA 6 Pidgeot Holo #14 2000 Pokemon Game Base 2 Original Owner	matched	42458	Holofoil		PSA 6				
+# An EX-era set written without its "EX".
+Relicanth Reverse Holo 30/110 Holon Phantoms CGC 8	matched	88686	Reverse Holofoil		CGC 8				
+PSA 9 Kabutops 10/108 Power Keepers Holo	matched	86398	Holofoil		PSA 9				
+Masquerain 20/101 Hidden Legends Reverse Foil BGS 8.5	matched	87244	Reverse Holofoil		BGS 8.5				
+Absol Legend Maker 15/92 Reverse Holo PSA 10	matched	83451	Reverse Holofoil		PSA 10				
+Charizard EX 4/100 Crystal Guardians Holo PSA 9 Very Clean Fresh Cert	unmatched	0		no_card	PSA 9				
+# A bare "151" is the set Scarlet & Violet 151; a collector number or total of 151 is not.
+Alakazam ex 065/165 151 Holo PSA 9	matched	516381	Holofoil		PSA 9				
+Alakazam ex 065/151 Holo PSA 9	unmatched	0		no_card	PSA 9				
+Mew ex #151 Holo PSA 9	unmatched	0		no_card	PSA 9				
+Holo Mew ex 151/165 PSA 9	ambiguous	0		no_set_overlap	PSA 9				

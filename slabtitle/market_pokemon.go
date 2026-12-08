@@ -1,0 +1,937 @@
+package slabtitle
+
+import (
+	"maps"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+)
+
+// PokemonMarketVersion is the version of the marketplace reading of Pokemon
+// titles: ebay-pokemon-1 reads a seller's Pokemon title through the house
+// gates and the slab it states, then looks the card up by its collector
+// numbers, then its name, then its set and printing.
+const PokemonMarketVersion = "ebay-pokemon-1"
+
+// marketData is the marketplace readings' own word list (marketFile).
+const marketData = "data/market.json"
+
+// marketFile is data/market.json: what sellers write in a title that the
+// houses do not.
+type marketFile struct {
+	// SalesWords carry no card information ("new cert", "grail") and are taken
+	// out of a title, as whole words, before anything is read. A grade word
+	// beside the grade ("PSA 10 GEM MINT") is the slab's, and a word inside a
+	// phrase the reading knows ("Rare Candy", "WoTC Promo") the card's: both
+	// stay.
+	SalesWords []string `json:"sales_words"`
+	// GradeLabels are the grade words that are a grade's label wherever a
+	// seller writes them ("Mint" is a 9's), so that one naming a grade well
+	// off the title's contradicts it ("PSA 7 Mint"). The grade words sellers
+	// write for the card itself are none: "NM" and "Near Mint" stand beside
+	// every grade, and "Good", "Excellent", "Perfect", "Pristine" describe
+	// ("Good Subgrades", "Pristine Condition"); "EX" is an era's too. Each must
+	// be a grade word.
+	GradeLabels []string `json:"grade_labels"`
+	// GraderLabels are, by grade label key, the graders whose slabs print
+	// that label, as the houses list them (a Black Label is BGS's, a Pristine
+	// BGS's or CGC's, a Perfect CGC's). A label word counts for no other
+	// grader ("Black Label PSA 10" gives PSA no label): beside its grade it
+	// is an ordinary word. A key with no entry ("gemMint") is every grader's;
+	// a key the grade data does not know, or a grader no title names, is an
+	// error.
+	GraderLabels map[string][]string `json:"grader_labels"`
+	// SalesPatterns are regular expressions, read without regard to case, for
+	// the sales marks taken out as the words are: a population count, emoji,
+	// runs of "*", "!" or "~".
+	SalesPatterns []string `json:"sales_patterns"`
+	// Lots are regular expressions, read without regard to case, for a listing
+	// of several cards (ReasonSeveralCards), read outside the phrases the
+	// reading knows ("Iron Bundle" is a card).
+	Lots []string `json:"lots"`
+	// GraderWordsInNames are phrases holding a grader's name that name no
+	// grader ("ACE SPEC"); the catalog's names holding one are read so too.
+	GraderWordsInNames []string `json:"grader_words_in_names"`
+	// Symbols maps a symbol a seller writes in a card's name to the catalog's
+	// words for it ("♀" is the "F" of "Nidoran F"), written in before the
+	// sales marks are taken out.
+	Symbols map[string]string `json:"symbols"`
+	// Spellings map a word as sellers write it to the word the readings know,
+	// written in first: a grader's name spelled out ("Beckett" is BGS), an
+	// abbreviation ("Illus." is "Illustration").
+	Spellings map[string]string `json:"spellings"`
+}
+
+// marketWords is data/market.json compiled against one game's reading.
+type marketWords struct {
+	// cuts are the sales words, longest first, then the sales patterns.
+	cuts []*regexp.Regexp
+	// slab finds the graders, their grades and grade words (slabReader).
+	slab slabReader
+	// known finds the phrases the reading knows that hold a sales word or a
+	// lot's words; nil for none.
+	known *regexp.Regexp
+	lots  []*regexp.Regexp
+	// spelled finds the words sellers write their own way (Spellings), by
+	// their words in spellings; nil for none.
+	spelled   *regexp.Regexp
+	spellings map[string]string
+}
+
+// newMarketWords compiles the file's words with the slab reader and, of the
+// phrases the reading knows (spelled by words), those holding a sales word or
+// a lot's words, which are kept whole.
+func newMarketWords(file marketFile, known []string, slab slabReader) (marketWords, error) {
+	out := marketWords{slab: slab, spellings: map[string]string{}}
+	for written, known := range file.Spellings {
+		out.spellings[words(written)] = known
+	}
+	out.spelled = phrasesPattern(slices.Collect(maps.Keys(out.spellings)))
+	sales := slices.DeleteFunc(phrases(file.SalesWords), func(phrase string) bool { return phrase == "" })
+	for _, phrase := range sales {
+		out.cuts = append(out.cuts, regexp.MustCompile(`(?i)\b`+phrasePattern(phrase, `[\s-]+`)+`\b`))
+	}
+	patterns, err := compileAll(marketData, file.SalesPatterns)
+	if err != nil {
+		return out, err
+	}
+	out.cuts = append(out.cuts, patterns...)
+	out.lots, err = compileAll(marketData, file.Lots)
+	if err != nil {
+		return out, err
+	}
+
+	// A known phrase that is itself a sales word ("ultra rare") sells.
+	holds := func(phrase string) bool {
+		if slices.Contains(sales, phrase) {
+			return false
+		}
+		return slices.ContainsFunc(sales, func(word string) bool { return hasPhrase(phrase, word) }) ||
+			slices.ContainsFunc(slices.Concat(patterns, out.lots), func(pattern *regexp.Regexp) bool {
+				return pattern.MatchString(phrase)
+			})
+	}
+	var kept []string
+	for _, phrase := range known {
+		if phrase != "" && holds(phrase) && !slices.Contains(kept, phrase) {
+			kept = append(kept, phrase)
+		}
+	}
+	if len(kept) > 0 {
+		alternatives := make([]string, 0, len(kept))
+		for _, phrase := range longestFirst(kept) {
+			alternatives = append(alternatives, phrasePattern(phrase, `[^\p{L}\p{N}]+`))
+		}
+		out.known = regexp.MustCompile(`(?i)\b(?:` + strings.Join(alternatives, "|") + `)\b`)
+	}
+	return out, nil
+}
+
+// phrasePattern answers a pattern finding a phrase spelled by words in a title
+// as written: its words with the marks between given, an apostrophe anywhere
+// in a word, "&" for "and", "é" for "e".
+func phrasePattern(phrase, between string) string {
+	var spelled []string
+	for _, word := range strings.Fields(phrase) {
+		if word == "and" {
+			spelled = append(spelled, `(?:and|&)`)
+			continue
+		}
+		letters := make([]string, 0, len(word))
+		for _, letter := range word {
+			// An "e" is written with its accent too ("Pokémon").
+			if letter == 'e' {
+				letters = append(letters, `[eé]`)
+				continue
+			}
+			letters = append(letters, regexp.QuoteMeta(string(letter)))
+		}
+		spelled = append(spelled, strings.Join(letters, `['’]?`))
+	}
+	return strings.Join(spelled, between)
+}
+
+// keptSpans answers where in a title the slab read from it and the known
+// phrases stand.
+func (w marketWords) keptSpans(title string, slab sellerSlab) [][]int {
+	kept := slab.spans()
+	if w.known != nil {
+		kept = append(kept, w.known.FindAllStringIndex(title, -1)...)
+	}
+	return kept
+}
+
+// overlaps reports whether a span overlaps any of the spans given.
+func overlaps(span []int, spans [][]int) bool {
+	return slices.ContainsFunc(spans, func(other []int) bool { return span[0] < other[1] && other[0] < span[1] })
+}
+
+// respelled answers a title with the words sellers write their own way
+// written as the readings know them ("Beckett 9.5" is "BGS 9.5").
+func (w marketWords) respelled(title string) string {
+	if w.spelled == nil {
+		return title
+	}
+	return w.spelled.ReplaceAllStringFunc(title, func(written string) string { return w.spellings[words(written)] })
+}
+
+// cutRead answers a title without its sales words and marks, its spaces made
+// single (a title with none is answered as written), with the slab read from
+// the title as written and whether that is the title answered (nothing was
+// cut), so that the slab is not read from it again.
+func (w marketWords) cutRead(title string) (string, sellerSlab, bool) {
+	slab := w.slab.read(title)
+	kept := w.keptSpans(title, slab)
+	removed := make([]bool, len(title))
+	cutAny := false
+	for _, pattern := range w.cuts {
+		for _, found := range pattern.FindAllStringIndex(title, -1) {
+			if overlaps(found, kept) {
+				continue
+			}
+			cutAny = true
+			for at := found[0]; at < found[1]; at++ {
+				removed[at] = true
+			}
+		}
+	}
+	if !cutAny {
+		return title, slab, true
+	}
+	var out strings.Builder
+	for at := range len(title) {
+		switch {
+		case !removed[at]:
+			out.WriteByte(title[at])
+		case at == 0 || !removed[at-1]:
+			out.WriteByte(' ')
+		}
+	}
+	return strings.Join(strings.Fields(out.String()), " "), slab, false
+}
+
+// severalCards reports whether a title, outside the phrases the reading
+// knows, lists several cards (Lots).
+func (w marketWords) severalCards(title string) bool {
+	if w.known != nil {
+		title = w.known.ReplaceAllString(title, " "+gap+" ")
+	}
+	return slices.ContainsFunc(w.lots, func(lot *regexp.Regexp) bool { return lot.MatchString(title) })
+}
+
+// PokemonMarket matches the titles sellers give graded Pokemon cards on a
+// marketplace. It reads through the Pokemon matcher's catalog index, its
+// vocabulary and its gates, which it shares, with rules of its own.
+type PokemonMarket struct {
+	pokemon *Pokemon
+	// settings are the Pokemon matcher's defaults with keepsSlab and
+	// refusesLanguage set: a refusal after the slab keeps it, and a language
+	// is refused once the slab is read, so the refusal carries it.
+	settings titleDefaults
+	words    marketWords
+	// symbols are the symbols sellers put in names and the catalog's words
+	// for them (symbolsWritten).
+	symbols map[string]string
+	// numbers finds a title's collector numbers and what is none.
+	numbers titleNumbers
+	// aliases rewrite a seller's set and era wordings and the "FA" of a full
+	// art into the catalog's words, after the house's
+	// (data/market_pokemon.json).
+	aliases []alias
+	// promoEras are the years each Black Star promo set was printed.
+	promoEras map[string]promoEra
+	// setCodes are the codes a grader's label writes for a set ("DRI", the
+	// "SV10" of "SV10: Destined Rivals"), lower case, by set as titles spell
+	// it; codeSets are the sets by code.
+	setCodes map[string][]string
+	codeSets map[string][]string
+	// labelled finds the set codes that are words too ("Gen", "Evo", "Pal";
+	// marketPokemonFile.WordCodes) written the way a grader's label writes a
+	// code, right before a language ("PAL EN"); nil for none. Elsewhere such a code
+	// is no set evidence (wordCodes).
+	labelled  *regexp.Regexp
+	wordCodes map[string]bool
+	// errorPrints are the words naming each error copy the catalog sells
+	// apart from its card (marketPokemonFile.ErrorPrints), by product.
+	errorPrints map[int64][]string
+	// exNames are the names of the cards another card's name is with "ex"
+	// after it ("blastoise" of "blastoise ex").
+	exNames map[string]bool
+}
+
+// wordEx is the word of an ex card's name and of the EX era.
+const wordEx = "ex"
+
+// newExNames answers the names another card's name is with "ex" after it.
+func newExNames(p *Pokemon) map[string]bool {
+	names := map[string]bool{}
+	for _, cards := range p.byNumber {
+		for _, candidate := range cards {
+			names[candidate.name] = true
+		}
+	}
+	out := map[string]bool{}
+	for name := range names {
+		if plain, ok := strings.CutSuffix(name, " "+wordEx); ok && names[plain] {
+			out[plain] = true
+		}
+	}
+	return out
+}
+
+// NewPokemonMarket builds the marketplace reading of Pokemon titles around a
+// Pokemon matcher (NewPokemon), whose index it reads through. The product
+// reading is made from it (NewPokemonMarketProduct), so that the two share
+// that index.
+func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
+	var file marketFile
+	err := readData(marketData, &file)
+	if err != nil {
+		return nil, err
+	}
+	known := pokemonKnownPhrases(p)
+	notGraders := phrases(file.GraderWordsInNames)
+	for _, phrase := range known {
+		if slices.ContainsFunc(strings.Fields(phrase), reIsGrader.MatchString) {
+			notGraders = append(notGraders, phrase)
+		}
+	}
+	slab, err := newSlabReader(p.grades, notGraders, p.numbered).withCardWords(known).
+		withLabels(phrases(file.GradeLabels))
+	if err != nil {
+		return nil, err
+	}
+	slab, err = slab.withGraderLabels(file.GraderLabels)
+	if err != nil {
+		return nil, err
+	}
+	var own marketPokemonFile
+	err = readData(marketPokemonData, &own)
+	if err != nil {
+		return nil, err
+	}
+	// The grader's words in names and the wordings the aliases rewrite are
+	// kept whole, so that no sales word is cut from one ("Rare ACE",
+	// "Pokemon Game Base 2").
+	keep := phrases(file.GraderWordsInNames)
+	for _, rewrite := range own.Aliases {
+		keep = append(keep, words(rewrite.From))
+	}
+	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
+	if err != nil {
+		return nil, err
+	}
+	settings := p.titleDefaults
+	settings.keepsSlab, settings.refusesLanguage = true, true
+	numbers, err := newTitleNumbers(p, own.PromoCodes)
+	if err != nil {
+		return nil, err
+	}
+	eras, err := newPromoEras(p, own.PromoEras)
+	if err != nil {
+		return nil, err
+	}
+	setCodes, codeSets := newSetCodes(p, known)
+	labelled, wordCodes, err := newWordCodes(own.WordCodes, codeSets)
+	if err != nil {
+		return nil, err
+	}
+	errorPrints, err := newErrorPrints(p, own.ErrorPrints)
+	if err != nil {
+		return nil, err
+	}
+	aliases := make([]alias, 0, len(own.Aliases))
+	for _, rewrite := range own.Aliases {
+		aliases = append(aliases, alias{From: words(rewrite.From), To: words(rewrite.To)})
+	}
+	return &PokemonMarket{pokemon: p, settings: settings, words: sold, symbols: file.Symbols,
+		numbers: numbers, aliases: aliases, promoEras: eras, setCodes: setCodes, codeSets: codeSets,
+		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p)}, nil
+}
+
+// pokemonKnownPhrases answers the phrases, spelled by words, that the Pokemon
+// reading knows as a card's: the catalog's card and set names and the
+// vocabulary's descriptions, packaging and variant words.
+func pokemonKnownPhrases(p *Pokemon) []string {
+	known := map[string]bool{}
+	add := func(list ...string) {
+		for _, phrase := range list {
+			known[phrase] = true
+		}
+	}
+	for _, cards := range p.byNumber {
+		for _, card := range cards {
+			add(card.name, card.set)
+		}
+	}
+	add(p.harmless...)
+	add(p.eras...)
+	add(p.descriptions...)
+	add(p.packaging...)
+	add(p.boxNames...)
+	for _, list := range []map[string][]string{p.variants, p.traits, p.setWordings} {
+		for _, named := range list {
+			add(named...)
+		}
+	}
+	return slices.Sorted(maps.Keys(known))
+}
+
+// reSpacedFraction is a collector number written with spaces about its slash
+// ("58 / 102", "58 /102"), which the serial patterns would read as a run.
+var reSpacedFraction = regexp.MustCompile(`\b([A-Za-z]{0,3}[0-9]+)\s*/\s*([A-Za-z]{0,3}[0-9]+)\b`)
+
+// Match finds the card and printing a seller's title names. The symbols of
+// names are written as words and a number's slash closed up; sales words go
+// next; then the house gates, the slab and the language, as run reads them.
+func (m *PokemonMarket) Match(row Row) Verdict {
+	var call marketCall
+	call.labelled = m.labelledCodes(row.Title)
+	row.Title, call.slab, call.read = m.prepareRead(row.Title)
+	call.PokemonMarket, call.title = m, row.Title
+	verdict := run(&call, row)
+	if !m.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
+		// The house reads a label word after any grade; it is the label only
+		// of a grader that prints it (GraderLabels).
+		verdict.GradeLabel = ""
+	}
+	return verdict
+}
+
+// marketCall is the marketplace reading of one title: the slab prepare read
+// from the title it answered (read), which screen takes rather than read it
+// again, and the word codes the title as written writes as a label does
+// (labelledCodes), which the sales cut may not leave readable ("EN").
+type marketCall struct {
+	*PokemonMarket
+	title    string
+	slab     sellerSlab
+	read     bool
+	labelled []string
+}
+
+// screen is the reading's screen, with the slab prepare read where the house
+// left the title as prepare answered it.
+func (c *marketCall) screen(row Row) screening {
+	var s screening
+	if c.read {
+		s = c.screenWith(row, func(title string) sellerSlab {
+			if title == c.title {
+				return c.slab
+			}
+			return c.words.slab.read(title)
+		})
+	} else {
+		s = c.PokemonMarket.screen(row)
+	}
+	carried := marketScreenOf(s)
+	carried.labelled = c.labelled
+	s.extra = carried
+	return s
+}
+
+// prepare answers a title with its symbols written as words, its numbers'
+// slashes closed up and its sales words taken out.
+func (m *PokemonMarket) prepare(title string) string {
+	out, _, _ := m.prepareRead(title)
+	return out
+}
+
+// prepareRead is prepare, with the slab read from the title answered when
+// nothing was cut from it (read), so that it is read once.
+func (m *PokemonMarket) prepareRead(title string) (string, sellerSlab, bool) {
+	title = m.symbolsWritten(m.words.respelled(title))
+	return m.words.cutRead(reSpacedFraction.ReplaceAllString(title, "$1/$2"))
+}
+
+// symbolsNear is how many words on either side of a symbol may already spell
+// its words ("★ Gold Star").
+const symbolsNear = 2
+
+// symbolsWritten answers a title with its symbols written as the catalog's
+// words, but where the words within symbolsNear of the symbol already spell
+// them, as the title then writes them twice; there the symbol is a gap.
+func (m *PokemonMarket) symbolsWritten(title string) string {
+	var spaced strings.Builder
+	for _, r := range title {
+		if _, ok := m.symbols[string(r)]; ok {
+			spaced.WriteString(" " + string(r) + " ")
+			continue
+		}
+		spaced.WriteRune(r)
+	}
+	fields := strings.Fields(spaced.String())
+	out := make([]string, 0, len(fields))
+	for at, field := range fields {
+		said, ok := m.symbols[field]
+		if !ok {
+			out = append(out, field)
+			continue
+		}
+		near := words(strings.Join(fields[max(0, at-symbolsNear):min(len(fields), at+symbolsNear+1)], " "))
+		if !hasPhrase(near, words(said)) {
+			out = append(out, said)
+		}
+	}
+	return strings.Join(out, " ")
+}
+
+func (m *PokemonMarket) defaults() *titleDefaults {
+	return &m.settings
+}
+
+// screen is Pokemon's screen with the slab a seller's title states
+// (slabReader) in place of the house's reading of its last grader.
+func (m *PokemonMarket) screen(row Row) screening {
+	return m.screenWith(row, m.words.slab.read)
+}
+
+// screenWith is screen, reading the slab with the function given. What is no
+// collector number in the screened title is found here too, once.
+func (m *PokemonMarket) screenWith(row Row, read func(string) sellerSlab) screening {
+	s := m.pokemon.screen(row)
+	slab := read(s.title)
+	parsed := slab.parsed(s.title, *s.parsed)
+	s.parsed = &parsed
+	notNumbers, year := m.numbers.notNumbers(s.title)
+	s.extra = marketScreen{slab: slab, title: s.title, notNumbers: notNumbers, year: year}
+	return s
+}
+
+// marketScreen is what the marketplace reading carries from its screening:
+// the slab the title states, in the screened title (title) what is no
+// collector number and its first year (titleNumbers.notNumbers), and the
+// word codes the title writes as a label does (marketCall).
+type marketScreen struct {
+	slab       sellerSlab
+	title      string
+	notNumbers [][]int
+	year       int
+	labelled   []string
+}
+
+// marketScreenOf answers what screen carried.
+func marketScreenOf(s screening) marketScreen {
+	carried, ok := s.extra.(marketScreen)
+	if !ok {
+		return marketScreen{}
+	}
+	return carried
+}
+
+// refused refuses a listing of several cards (Lots, or several "#" numbers),
+// then what the Pokemon matcher refuses but a language, which waits for the
+// slab (refusesLanguage), then a title stating two slabs (grade_mismatch).
+// A "#" number that is none (a cert's, a year) is no card listed either.
+func (m *PokemonMarket) refused(row Row, s screening) string {
+	carried := marketScreenOf(s)
+	if row.Title == carried.title {
+		row.Title = cutSpans(row.Title, carried.notNumbers, " ")
+	} else {
+		row.Title = m.numbers.withoutNotNumbers(row.Title)
+	}
+	if m.words.severalCards(row.Title) || m.pokemon.listsCards(row.Title) {
+		return ReasonSeveralCards
+	}
+	slab := carried.slab
+	s.language = ""
+	reason := m.pokemon.refused(row, s)
+	if reason == "" && slab.several {
+		// Two slabs stated: neither is taken, and no slab is kept.
+		return ReasonGradeMismatch
+	}
+	return reason
+}
+
+// readTitle reads the title's collector numbers, its year and, from what is
+// neither nor the slab, its words (marketReading).
+func (m *PokemonMarket) readTitle(reading *titleReading) {
+	carried := marketScreenOf(reading.screening)
+	slabs := carried.slab.spans()
+	notNumbers, year := carried.notNumbers, carried.year
+	if reading.title != carried.title {
+		notNumbers, year = m.numbers.notNumbers(reading.title)
+	}
+	numbers, parts, year := m.numbers.readWith(reading.title, slabs, notNumbers, year)
+	read := marketReading{numbers: numbers, parts: parts, year: year, slabs: slabs, labelled: carried.labelled}
+	if len(numbers) == 0 {
+		read.taken = slices.Concat(slabs, notNumbers, spansOf(m.words.slab.numbered, reading.title))
+		read.bare = standingNumbers(reading.title, read.taken)
+	}
+	reading.extra = read
+}
+
+// marketReading is what readTitle carries to the lookups: the collector
+// numbers, the title's parts between what was read out of it, its year (0 for
+// none) and where its slab stands; for a title with no number, its bare
+// numbers ("Paldea Evolved 231 Meowscarada ex") and what was taken out of it
+// besides (taken), which labelNumber reads; and the word codes it writes as a
+// label does (labelled).
+type marketReading struct {
+	numbers  []titleNumber
+	parts    []string
+	year     int
+	slabs    [][]int
+	bare     [][]int
+	taken    [][]int
+	labelled []string
+}
+
+// reBareNumber is a number of one to three digits standing alone.
+var reBareNumber = regexp.MustCompile(`\b[0-9]{1,3}\b`)
+
+// standingNumbers answers where a title writes a number standing alone outside
+// what was taken out of it: not part of a grade ("9.5"), a decimal or a
+// fraction.
+func standingNumbers(title string, taken [][]int) [][]int {
+	var out [][]int
+	for _, found := range reBareNumber.FindAllStringIndex(title, -1) {
+		before, after := byte(' '), byte(' ')
+		if found[0] > 0 {
+			before = title[found[0]-1]
+		}
+		if found[1] < len(title) {
+			after = title[found[1]]
+		}
+		if strings.ContainsRune("./,#", rune(before)) || strings.ContainsRune("./,", rune(after)) || overlaps(found, taken) {
+			continue
+		}
+		out = append(out, found)
+	}
+	return out
+}
+
+// labelNumber reads a title with no collector number the way a grader's label
+// writes one, bare ("PALDEA EVOLVED 231 MEOWSCARADA EX"): one bare number
+// that is a card's of a set the title spells, whose name the title spells,
+// written right after the set's name or right before or after the card's
+// name. A number inside the set's name ("151"), or more than one such, is
+// none; ok is false then.
+func (m *PokemonMarket) labelNumber(reading *titleReading, read marketReading) (marketReading, bool) {
+	p := m.pokemon
+	plain, _ := p.readPieces(read.parts, false)
+	plain = aliased(plain, m.aliases)
+	// Side by side within one part: nothing read out of the title (a slab, a
+	// year) stands between.
+	parts := aliased(p.respell(apart(read.parts), false), m.aliases)
+	var chosen []int
+	for _, span := range read.bare {
+		written := reading.title[span[0]:span[1]]
+		beside := slices.ContainsFunc(p.inNamedSet(p.named(written, plain, false), plain), func(card *pokemonCard) bool {
+			if hasPhrase(card.set, written) || hasPhrase(card.name, written) {
+				return false
+			}
+			return hasPhrase(parts, card.set+" "+written) || hasPhrase(parts, written+" "+card.name) ||
+				hasPhrase(parts, card.name+" "+written)
+		})
+		if !beside {
+			continue
+		}
+		if chosen != nil {
+			return read, false
+		}
+		chosen = span
+	}
+	if chosen == nil {
+		return read, false
+	}
+	read.numbers = []titleNumber{{number: numberKey(reading.title[chosen[0]:chosen[1]])}}
+	read.parts = partsBetween(reading.title, append(slices.Clone(read.taken), chosen))
+	return read, true
+}
+
+// marketReadingOf answers what readTitle carried.
+func marketReadingOf(reading *titleReading) marketReading {
+	carried, ok := reading.extra.(marketReading)
+	if !ok {
+		return marketReading{}
+	}
+	return carried
+}
+
+// pickNumber settles the row: a title with no collector number is the house's
+// reading, one with numbers is looked up by them, plainly and widened.
+func (m *PokemonMarket) pickNumber(reading *titleReading) numberPick {
+	read := marketReadingOf(reading)
+	if len(read.numbers) == 0 {
+		labeled, ok := m.labelNumber(reading, read)
+		if !ok {
+			return settledAs(m.houseReading(reading, read))
+		}
+		read = labeled
+	}
+	return settledAs(eitherPass(m.byNumbers(reading, read, false), func() Verdict {
+		return m.byNumbers(reading, read, true)
+	}))
+}
+
+// resolveNumber is never reached: pickNumber settles every title.
+func (m *PokemonMarket) resolveNumber(_ string, _ bool, reading *titleReading) Verdict {
+	return answer(reading.slab, Unmatched, ReasonNoCard)
+}
+
+// houseReading answers a title with no collector number as the house reads
+// it, with the slab this reading read: the title is given without its slab
+// and with the grader and grade written after it, as a house writes them, and
+// with nothing stated beside it.
+func (m *PokemonMarket) houseReading(reading *titleReading, read marketReading) Verdict {
+	title := cutSpans(reading.title, read.slabs, " ")
+	slab := reading.slab
+	title += " " + slab.Grader + " " + strconv.FormatFloat(slab.Grade, 'f', -1, 64)
+	row := reading.row
+	verdict := m.pokemon.Match(Row{Kind: row.Kind, Source: row.Source, ID: row.ID, Game: row.Game, Title: title})
+	verdict.Grader, verdict.Grade, verdict.GradeLabel = slab.Grader, slab.Grade, slab.GradeLabel
+	return verdict
+}
+
+// byNumbers looks the title's collector numbers up, the plain or widened way:
+// each finds the cards of its number (and total) whose name the title spells,
+// longest name first. Numbers naming different cards are several cards; a
+// number naming none ("N/M", or "#N" restating no other's number or total)
+// beside one naming a card leaves a would-be match a word unexplained; a
+// promo's letters naming none are a set's code ("SWSH11"). The set is the one
+// the title names, else the one the
+// cards found are all of where a number carried more than its digits, else
+// the promo set the house reads from the number;
+// the printing and the leftover words are the house's (chooseAmong).
+func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, widened bool) Verdict {
+	p := m.pokemon
+	slab := reading.slab
+	plain, seamed := p.readPieces(read.parts, widened)
+	plain, seamed = aliased(plain, m.aliases), aliased(seamed, m.aliases)
+	for _, number := range read.numbers {
+		if number.set != "" && !hasPhrase(plain, number.set) {
+			plain, seamed = plain+" "+number.set, seamed+" "+seam+" "+number.set
+		}
+	}
+
+	var cards []*pokemonCard
+	var naming *titleNumber
+	stray, qualified := false, false
+	for i, number := range read.numbers {
+		found := m.numberCards(number, plain, read.parts, widened)
+		if len(found) > 0 {
+			qualified = qualified || number.qualified()
+		}
+		switch {
+		case len(found) == 0:
+			stray = stray || number.fraction || (number.hashed && !restates(number, read.numbers))
+			continue
+		case naming == nil:
+			cards, naming = found, &read.numbers[i]
+			continue
+		}
+		shared := slices.DeleteFunc(slices.Clone(cards), func(candidate *pokemonCard) bool {
+			return !slices.Contains(productsOf(found), candidate.product)
+		})
+		if len(shared) == 0 {
+			return ambiguous(slab, ReasonSeveralCards, productsOf(slices.Concat(cards, found)))
+		}
+		cards = shared
+	}
+	if naming == nil {
+		return answer(slab, Unmatched, ReasonNoCard)
+	}
+
+	inSet := p.inNamedSet(cards, plain)
+	// A set code the title writes is the set where none is spelled.
+	if coded := m.codedSets(plain, read.labelled); len(inSet) == 0 && len(coded) == 1 {
+		inSet = slices.DeleteFunc(slices.Clone(cards), func(candidate *pokemonCard) bool {
+			return candidate.set != coded[0]
+		})
+	}
+	// A bare "#218" with no set named may be a card of a set the catalog
+	// does not hold yet: the cards' one set is taken only for a number
+	// written with a total or a promo's or subset's letters.
+	if len(inSet) == 0 && len(setsOf(cards)) == 1 && qualified {
+		inSet = cards
+	}
+	if len(inSet) == 0 {
+		promos := p.promoSetOf(cards, naming.number, plain, seamed, read.year)
+		if len(setsOf(promos)) == 1 {
+			inSet = promos
+		}
+	}
+	if len(inSet) == 0 {
+		return ambiguousAmong(slab, ReasonNoSetOverlap, productsOf(cards))
+	}
+	if !naming.qualified() && m.outOfEra(inSet, read.year) {
+		promos := slices.DeleteFunc(slices.Clone(cards), func(candidate *pokemonCard) bool { return !candidate.promoSet })
+		return ambiguousAmong(slab, ReasonYear, productsOf(promos))
+	}
+	if sets := setsOf(inSet); len(sets) == 1 {
+		// The set's codes are its words; another set's are left over.
+		plain, seamed = m.withoutCodes(plain, sets[0]), m.withoutCodes(seamed, sets[0])
+		written := apart(read.parts)
+		plain, seamed = exShared(plain, written, inSet), exShared(seamed, written, inSet)
+	}
+	inSet = m.withoutErrorPrints(inSet, plain)
+	verdict := p.chooseAmong(slab, inSet, plain, seamed, read.year)
+	if verdict.Status != Matched {
+		return verdict
+	}
+	product := verdict.ProductID
+	copies := m.promoCopies(inSet, product, plain)
+	if stray || len(copies) > 0 {
+		verdict.ProductID, verdict.Printing, verdict.CardID = 0, "", ""
+	}
+	switch {
+	case len(copies) > 0:
+		return ambiguous(verdict, ReasonVariant, productsOf(slices.Concat(copies, cardsOf(inSet, product))))
+	case stray:
+		return ambiguous(verdict, ReasonUnexplained, []int64{product})
+	}
+	return verdict
+}
+
+// exShared answers a title's words with an EX-era set's "ex" written in where
+// the title spells the set without it and its only "ex" is an ex card's
+// name's ("Exploud ex 92/100 Crystal Guardians" is the ex card of EX Crystal
+// Guardians): there one word serves the name and the set. The title as
+// written (written, apart) must give the name's "ex" itself (writesEx). A
+// plain card's title gets nothing: its "ex" is the set's only beside the set
+// (calledEx).
+func exShared(text, written string, cards []*pokemonCard) string {
+	for _, card := range cards {
+		rest, era := strings.CutPrefix(card.set, wordEx+" ")
+		if !era || !strings.HasSuffix(card.name, " "+wordEx) || !writesEx(card, written) {
+			continue
+		}
+		left := without(text, card.name)
+		if hasPhrase(left, card.set) || !hasPhrase(left, rest) {
+			continue
+		}
+		padded := " " + text + " "
+		if at := strings.Index(padded, " "+rest+" "); at >= 0 {
+			return strings.TrimSpace(padded[:at] + " " + wordEx + padded[at:])
+		}
+	}
+	return text
+}
+
+// writesEx reports whether a title's words as written (apart: before any
+// alias) give an ex card's "ex" right after its Pokemon's name, across what
+// was read out between them ("Rayquaza XY69 EX"), so that the title spells
+// the card's full name itself: an "ex" an alias writes in ("Unseen Forces"
+// read as "EX Unseen Forces") never completes a name, and "Lugia 105/115
+// Unseen Forces" is no Lugia ex. A card whose name ends in no "ex" is not
+// asked.
+func writesEx(card *pokemonCard, written string) bool {
+	plain, isEx := strings.CutSuffix(card.name, " "+wordEx)
+	fields := strings.Fields(plain)
+	if !isEx || len(fields) == 0 {
+		return true
+	}
+	joined := strings.Join(slices.DeleteFunc(strings.Fields(written), func(word string) bool { return word == gap }), " ")
+	return hasPhrase(joined, fields[len(fields)-1]+" "+wordEx)
+}
+
+// restates reports whether a "#" number is another number's digits or total
+// written again ("102/108 #108").
+func restates(number titleNumber, numbers []titleNumber) bool {
+	return slices.ContainsFunc(numbers, func(other titleNumber) bool {
+		return other != number && (other.number == number.number || numberKey(other.total) == number.number)
+	})
+}
+
+// cardsOf answers the cards given sold under the product.
+func cardsOf(cards []*pokemonCard, product int64) []*pokemonCard {
+	return slices.DeleteFunc(slices.Clone(cards), func(candidate *pokemonCard) bool { return candidate.product != product })
+}
+
+// promoCopies answers, for a title calling its card a promo that matched a
+// set's card, the catalog's promo copies of that card (copyOf: a Pokemon Day
+// stamp, a cosmos holo), which the title may mean; none for a promo set's card
+// or a title with no promo word.
+func (m *PokemonMarket) promoCopies(inSet []*pokemonCard, product int64, body string) []*pokemonCard {
+	if !slices.ContainsFunc(promoWords, func(phrase string) bool { return hasPhrase(body, phrase) }) {
+		return nil
+	}
+	var copies []*pokemonCard
+	for _, card := range cardsOf(inSet, product) {
+		if card.promoSet {
+			return nil
+		}
+		for _, other := range m.pokemon.byNumber[card.number] {
+			if copyOf(other, card) && (other.promoSet || len(other.card.PromoTypes) > 0) {
+				copies = append(copies, other)
+			}
+		}
+	}
+	return copies
+}
+
+// calledEx reports whether a title's parts call a card by another card's
+// name, its name and "ex" ("Blastoise ex" for the 2/100 Blastoise), where the
+// "ex" is not the era's: an upper-case "EX" right before the card's set in
+// one part (eraApart: "Blastoise EX Crystal Guardians 2/100"; not "Blastoise
+// ex Crystal Guardians 2/100", whose lower-case "ex" is the name's, nor
+// "Blastoise EX 2/100 Crystal Guardians").
+func (m *PokemonMarket) calledEx(card *pokemonCard, parts []string) bool {
+	return m.exNames[card.name] && hasPhrase(apart(parts), card.name+" "+wordEx) &&
+		!hasPhrase(eraApart(parts), card.name+" "+card.set)
+}
+
+// reNameEx is an "ex" written other than upper case ("ex", "Ex"): a card's
+// name's, never an EX-era set's.
+var reNameEx = regexp.MustCompile(`\b(?:ex|Ex|eX)\b`)
+
+// nameEx stands in eraApart for an "ex" that is a name's.
+const nameEx = "exname"
+
+// eraApart is apart with every "ex" not written upper case (reNameEx) read
+// as no set's word, so that only an upper-case "EX" spells an EX-era set.
+func eraApart(parts []string) string {
+	written := make([]string, 0, len(parts))
+	for _, part := range parts {
+		written = append(written, reNameEx.ReplaceAllString(part, nameEx))
+	}
+	return apart(written)
+}
+
+// apart answers a title's parts spelled by words, a gap between each.
+func apart(parts []string) string {
+	spelled := make([]string, 0, len(parts))
+	for _, part := range parts {
+		if part = words(part); part != "" {
+			spelled = append(spelled, part)
+		}
+	}
+	return strings.Join(spelled, " "+gap+" ")
+}
+
+// numberCards answers the cards of a number whose name the title spells (named),
+// of its total where the title writes one; a "#" number without a promo set's
+// letters may be a promo's of the set the title spells (namedWithoutPrefix).
+// An ex card's name is spelled only where the title's parts as written give
+// its "ex" (writesEx).
+func (m *PokemonMarket) numberCards(number titleNumber, body string, parts []string, widened bool) []*pokemonCard {
+	p := m.pokemon
+	found := p.named(number.number, body, widened)
+	if len(found) == 0 && !number.fraction {
+		found = p.inNamedSet(p.namedWithoutPrefix(number.number, body, widened), body)
+	}
+	found = slices.DeleteFunc(found, func(candidate *pokemonCard) bool {
+		return m.calledEx(candidate, parts) || !writesEx(candidate, apart(parts))
+	})
+	if number.total == "" {
+		return found
+	}
+	return slices.DeleteFunc(found, func(candidate *pokemonCard) bool {
+		total := numberKey(candidate.card.SetTotal)
+		if total == "" && candidate.setSize != 0 {
+			total = strconv.Itoa(candidate.setSize)
+		}
+		return total != numberKey(number.total)
+	})
+}
+
+// final refuses a serial copy (a serial number, or "Serialized") that did
+// not match, keeping its slab: the catalog sells none.
+func (m *PokemonMarket) final(verdict Verdict, reading *titleReading) Verdict {
+	if reading.serial && verdict.Status != Matched {
+		return refusal(verdict, ReasonVariant)
+	}
+	return verdict
+}

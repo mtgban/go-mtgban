@@ -1,0 +1,42 @@
+{
+  "aliases": [
+    {"from": "scarlet violet 151", "to": "scarlet and violet 151"},
+    {"from": "sv 151", "to": "scarlet and violet 151"},
+    {"from": "151", "to": "scarlet and violet 151"},
+    {"from": "pokemon game base 2", "to": "base set 2"},
+    {"from": "ruby and sapphire", "to": "ex ruby and sapphire"},
+    {"from": "sandstorm", "to": "ex sandstorm"},
+    {"from": "team magma vs team aqua", "to": "ex team magma vs team aqua"},
+    {"from": "hidden legends", "to": "ex hidden legends"},
+    {"from": "firered and leafgreen", "to": "ex firered and leafgreen"},
+    {"from": "legend maker", "to": "ex legend maker"},
+    {"from": "holon phantoms", "to": "ex holon phantoms"},
+    {"from": "crystal guardians", "to": "ex crystal guardians"},
+    {"from": "dragon frontiers", "to": "ex dragon frontiers"},
+    {"from": "power keepers", "to": "ex power keepers"},
+    {"from": "s and v", "to": "scarlet and violet"},
+    {"from": "b and w", "to": "black and white"},
+    {"from": "d and p", "to": "diamond and pearl"},
+    {"from": "fa", "to": "full art"}
+  ],
+  "promo_codes": {
+    "svp": "Scarlet & Violet Promo Cards",
+    "mep": "Mega Evolution Promo"
+  },
+  "promo_eras": [
+    "WoTC Promo",
+    "Nintendo Promos",
+    "Diamond and Pearl Promos",
+    "HGSS Promos",
+    "Black and White Promos",
+    "XY Promos",
+    "SM Promos",
+    "Sword and Shield Promo Cards",
+    "Scarlet & Violet Promo Cards",
+    "Mega Evolution Promo"
+  ],
+  "word_codes": ["pop", "gen", "evo", "sea", "dex", "sample", "ros", "rum", "pal", "ble", "par", "pre"],
+  "error_prints": {
+    "657516": ["black dot"]
+  }
+}

@@ -623,11 +623,17 @@ func resolvePokemonAliases(file pokemonAliases) ([]alias, error) {
 // the widened verdict, except that a plain verdict open only on its printing
 // stands unless the widened one matches.
 func (p *Pokemon) Match(row Row) Verdict {
-	verdict := run(pokemonPass{p, false}, row)
+	return eitherPass(run(pokemonPass{p, false}, row), func() Verdict { return run(pokemonPass{p, true}, row) })
+}
+
+// eitherPass answers a plain reading's verdict where it matched, else the
+// widened one's (widen), except that a plain verdict open only on its printing
+// stands unless the widened one matches.
+func eitherPass(verdict Verdict, widen func() Verdict) Verdict {
 	if verdict.Status == Matched {
 		return verdict
 	}
-	widened := run(pokemonPass{p, true}, row)
+	widened := widen()
 	if widened.Status != Matched && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
 		return verdict
 	}
@@ -813,9 +819,15 @@ func (p *Pokemon) marksACopy(whole, phrase string, numbers ...string) bool {
 // kit and aliases applied (widened, also "/" as "&" and LabelOpenings), plain for
 // the name gates and seamed for finishes, a seam stopping a finish ("Holo + Reverse").
 func (p *Pokemon) readBody(raw, tail string, widened bool) (plain, seamed string) {
+	return p.readPieces(append(reNumber.Split(raw, -1), tail), widened)
+}
+
+// readPieces spells the parts of a title kept apart (by a "#number", the grade)
+// as readBody does, each part's "+" a seam too.
+func (p *Pokemon) readPieces(parts []string, widened bool) (plain, seamed string) {
 	var pieces []string
-	for _, number := range append(reNumber.Split(raw, -1), tail) {
-		for _, piece := range strings.Split(number, "+") {
+	for _, part := range parts {
+		for _, piece := range strings.Split(part, "+") {
 			if widened {
 				piece = reNameSlash.ReplaceAllString(piece, "$1 & $2")
 			}
@@ -847,7 +859,6 @@ func (p *Pokemon) respell(body string, widened bool) string {
 // resolve finds the card and printing a number and body name through the
 // name, set, year, variant, printing (from seamed) and leftover-words gates.
 func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int, widened bool) Verdict {
-	finishes := parseFinishes(seamed)
 	named := p.named(number, body, widened)
 	unprefixed := p.namedWithoutPrefix(number, body, widened)
 	if len(named) == 0 && len(unprefixed) == 0 {
@@ -868,6 +879,14 @@ func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int
 	if len(inSet) == 0 {
 		return answer(verdict, Rejected, ReasonNoSetOverlap)
 	}
+	return p.chooseAmong(verdict, inSet, body, seamed, year)
+}
+
+// chooseAmong finds the card and printing among the cards of the sets a title
+// names through the year, variant, printing (from seamed) and leftover-words
+// gates.
+func (p *Pokemon) chooseAmong(verdict Verdict, inSet []*pokemonCard, body, seamed string, year int) Verdict {
+	finishes := parseFinishes(seamed)
 	verdict.Method, verdict.Score = methodNumberNameSet, 1
 	ofYear := nearYear(inSet, year)
 	if len(ofYear) == 0 {
