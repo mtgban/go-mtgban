@@ -353,7 +353,7 @@ jobs:
         env:
           GUNDAM_PATH: "${{ github.workspace }}/${{ needs.cache-gundam.outputs.filepath }}"
         run: |
-          go test ./matcher/gundam/... ./slabtitle/... ./cmd/auctionmatch/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/gundam/... ./slabtitle/... ./cmd/auctionmatch/... ./ebaymatch/... ./cmd/ebaymatch/... ./internal/matchrun/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./internal/vocabulary/... -v
 
   test-palworld:
     needs: cache-palworld
