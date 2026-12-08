@@ -694,7 +694,7 @@ func (mkm *Sealed) resolveSealedName(name string) (string, error) {
 
 // pruneSubsumed drops the products that reached a product another entry of the
 // catalog names in fewer words, and returns how many it dropped. Which names
-// those are is matcher.SealedNameSubsumed's question; this walks the
+// those are is what Backend.SealedNameSubsumed answers; this walks the
 // products that reached each one and asks it.
 //
 // A product the bridge or the print-run index answered for is asked about but
@@ -718,7 +718,7 @@ func (mkm *Sealed) pruneSubsumed(names map[int]string, productMap map[int][]stri
 			}
 		}
 		for _, id := range ids {
-			if !matcher.SealedNameSubsumed(names[id], beside, co.Edition) {
+			if !mkm.backend.SealedNameSubsumed(names[id], beside, co.Edition) {
 				continue
 			}
 			mkm.printf("%q (%d): names a product built on %s", names[id], id, uuid)

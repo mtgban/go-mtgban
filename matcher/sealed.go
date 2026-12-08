@@ -84,7 +84,8 @@ func sealedQuantityTokens(name string) map[string]bool {
 }
 
 // sealedFiller are the words that carry no product identity: articles and
-// the game's own name, which storefronts prepend freely.
+// the game's own name, which storefronts prepend freely. A game whose set
+// is named with nothing else reads them through sealedGameFiller instead.
 var sealedFiller = map[string]bool{
 	"the": true, "a": true, "an": true, "of": true, "and": true,
 	"disney": true, "lorcana": true, "riftbound": true, "league": true,
@@ -114,11 +115,32 @@ func sealedFold(tok string) string {
 	return tok
 }
 
+// sealedGameFiller is sealedFiller less the words a set of the given ones is
+// named with and nothing else. "Legends" is filler where it is the tail of
+// League of Legends, but it is the whole name of a Magic set, and dropped there
+// it leaves that set's Booster Box a bare box any set's name can reach.
+func sealedGameFiller(sets map[string]*Set) map[string]bool {
+	var named []string
+	for _, set := range sets {
+		if len(sealedTokens(set.Name, sealedFiller)) == 0 {
+			named = append(named, sealedTokenRe.FindAllString(asciiLower(set.Name), -1)...)
+		}
+	}
+	if len(named) == 0 {
+		return sealedFiller
+	}
+	filler := maps.Clone(sealedFiller)
+	for _, word := range named {
+		delete(filler, word)
+	}
+	return filler
+}
+
 // sealedTokens reduces a product name to its canonical identity tokens:
 // lowercased, deduplicated, sorted, with the filler dropped and the
 // marketplace vocabularies folded together - TCGplayer's "Booster Display"
 // is everyone else's "Booster Box", and a bare "Booster" is a pack.
-func sealedTokens(name string) []string {
+func sealedTokens(name string, filler map[string]bool) []string {
 	set := map[string]bool{}
 	// The token pattern is plain ASCII, so an accented letter reads as a
 	// separator rather than a letter: "Pokémon" splits into "pok" and "mon"
@@ -126,7 +148,7 @@ func sealedTokens(name string) []string {
 	// are folded the same way before they are looked up.
 	name = asciiLower(name)
 	for _, tok := range sealedTokenRe.FindAllString(name, -1) {
-		if sealedFiller[tok] {
+		if filler[tok] {
 			continue
 		}
 		set[sealedFold(tok)] = true
@@ -195,10 +217,10 @@ func sealedNamesBoxOnly(name string) bool {
 
 // sealedTokenCounts is sealedTokens without the deduplication: how many times
 // a name says each of its words.
-func sealedTokenCounts(name string) map[string]int {
+func sealedTokenCounts(name string, filler map[string]bool) map[string]int {
 	out := map[string]int{}
 	for _, tok := range sealedTokenRe.FindAllString(asciiLower(name), -1) {
-		if sealedFiller[tok] {
+		if filler[tok] {
 			continue
 		}
 		out[sealedFold(tok)]++
@@ -298,7 +320,7 @@ var sealedPrintRunWords = map[string]bool{
 // a year - is not one of these: the rest of it is identity we cannot forgive
 // without knowing what it means.
 func sealedPrintRunBracket(inner string) bool {
-	toks := sealedTokens(inner)
+	toks := sealedTokens(inner, sealedFiller)
 	if len(toks) == 0 {
 		return false
 	}
@@ -342,7 +364,7 @@ func sealedPrintRunBracket(inner string) bool {
 // of a product are equally unsaid whether the catalog spells one `[Unlimited]`
 // and the other `[1st Edition]`, and counting words would hand the tie to
 // whichever the catalog spelled shorter.
-func (b *Backend) sealedQualifierGroups(name string) []map[string]bool {
+func (b *Backend) sealedQualifierGroups(name string, filler map[string]bool) []map[string]bool {
 	var inners []string
 	for _, match := range bracketRe.FindAllStringSubmatch(name, -1) {
 		// Everything else a bracket holds is the product's identity - the
@@ -363,14 +385,14 @@ func (b *Backend) sealedQualifierGroups(name string) []map[string]bool {
 
 	outside := map[string]bool{}
 	bare := sealedExclusiveRe.ReplaceAllString(bracketRe.ReplaceAllString(name, " "), " ")
-	for _, tok := range sealedTokens(bare) {
+	for _, tok := range sealedTokens(bare, filler) {
 		outside[tok] = true
 	}
 
 	var groups []map[string]bool
 	for _, inner := range inners {
 		inside := map[string]bool{}
-		for _, tok := range sealedTokens(inner) {
+		for _, tok := range sealedTokens(inner, filler) {
 			if outside[tok] {
 				continue
 			}
@@ -521,23 +543,24 @@ type sealedEntry struct {
 // resolution walk every product of every set again - a scraper asks for
 // thousands of names against tens of thousands of products.
 type sealedIndex struct {
+	filler  map[string]bool
 	pooled  map[string]bool
 	entries []*sealedEntry
 }
 
 // buildSealedIndex reads the sealed namespace once.
 func (b *Backend) buildSealedIndex() *sealedIndex {
-	idx := &sealedIndex{pooled: map[string]bool{}}
+	idx := &sealedIndex{filler: sealedGameFiller(b.Sets), pooled: map[string]bool{}}
 	setWords := map[string]map[string]bool{}
 	setCounts := map[string]map[string]int{}
 	for code, set := range b.Sets {
 		own := map[string]bool{}
-		for _, tok := range sealedTokens(set.Name) {
+		for _, tok := range sealedTokens(set.Name, idx.filler) {
 			idx.pooled[tok] = true
 			own[tok] = true
 		}
 		setWords[code] = own
-		setCounts[code] = sealedTokenCounts(set.Name)
+		setCounts[code] = sealedTokenCounts(set.Name, idx.filler)
 	}
 
 	shelves := map[string][]*sealedEntry{}
@@ -548,10 +571,10 @@ func (b *Backend) buildSealedIndex() *sealedIndex {
 		}
 		entry := &sealedEntry{
 			uuid:     uuid,
-			tokens:   sealedTokens(co.Name),
+			tokens:   sealedTokens(co.Name, idx.filler),
 			said:     map[string]bool{},
-			account:  sealedTokenCounts(co.Name),
-			groups:   b.sealedQualifierGroups(co.Name),
+			account:  sealedTokenCounts(co.Name, idx.filler),
+			groups:   b.sealedQualifierGroups(co.Name, idx.filler),
 			setWords: setWords[co.SetCode],
 			boxOnly:  sealedNamesBoxOnly(co.Name),
 			dispOnly: sealedNamesDisplayOnly(co.Name),
@@ -569,7 +592,7 @@ func (b *Backend) buildSealedIndex() *sealedIndex {
 			}
 			var items [][]string
 			for _, item := range sealedListedRe.Split(match[1], -1) {
-				if toks := sealedTokens(item); len(toks) > 0 {
+				if toks := sealedTokens(item, idx.filler); len(toks) > 0 {
 					items = append(items, toks)
 				}
 			}
@@ -611,8 +634,8 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 	idx := b.sealedLookup()
 
 	counts := sealedQuantityTokens(name)
-	vendor := sealedTokens(name)
-	vendorCounts := sealedTokenCounts(name)
+	vendor := sealedTokens(name, idx.filler)
+	vendorCounts := sealedTokenCounts(name, idx.filler)
 	displayOnly := sealedNamesDisplayOnly(name)
 	said := map[string]bool{}
 	for _, tok := range vendor {
@@ -701,7 +724,7 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 			unsaid[contained[0]] < unsaid[contained[1]] {
 			answer = contained[0]
 		} else {
-			answer, _ = sealedHintBreaksTie(hint, contained, unexplained, shared, unsaid, qualifiers)
+			answer, _ = sealedHintBreaksTie(hint, idx.filler, contained, unexplained, shared, unsaid, qualifiers)
 		}
 		// Forgiveness runs one way. A candidate the vendor did not say in
 		// full is reachable only because the catalog's own brackets were
@@ -724,12 +747,12 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 // loud - CardTrader shelves `Crucible of War Booster Box` under `Crucible of
 // War - Unlimited`, which names the run the product name omits. A hint that
 // speaks for none of them, or for more than one, leaves the tie standing.
-func sealedHintBreaksTie(hint string, contained []string, unexplained, shared, unsaid map[string]int, qualifiers map[string]map[string]bool) (string, bool) {
+func sealedHintBreaksTie(hint string, filler map[string]bool, contained []string, unexplained, shared, unsaid map[string]int, qualifiers map[string]map[string]bool) (string, bool) {
 	if hint == "" {
 		return "", false
 	}
 	hintTokens := map[string]bool{}
-	for _, tok := range sealedTokens(hint) {
+	for _, tok := range sealedTokens(hint, filler) {
 		hintTokens[sealedPrintRunSynonym(tok)] = true
 	}
 
@@ -870,20 +893,22 @@ func unexplainedTokens(vendor []string, candSet, setTokens, counts map[string]bo
 // Vol.1" and "Vol.2", say nothing about which of them is the product either,
 // and guessing between them is not this question.
 //
-// The names are split the way the resolver splits them, since a caller reading
-// them any other way reads a difference the resolver never saw.
-func SealedNameSubsumed(name string, beside []string, shelf string) bool {
+// The names are split the way the resolver splits them, the game's filler
+// included, since a caller reading them any other way reads a difference the
+// resolver never saw.
+func (b *Backend) SealedNameSubsumed(name string, beside []string, shelf string) bool {
+	filler := b.sealedLookup().filler
 	shelved := map[string]bool{}
-	for _, word := range sealedTokens(shelf) {
+	for _, word := range sealedTokens(shelf, filler) {
 		shelved[word] = true
 	}
-	words := sealedTokens(name)
+	words := sealedTokens(name, filler)
 	said := map[string]bool{}
 	for _, word := range words {
 		said[word] = true
 	}
 	for _, other := range beside {
-		shorter := sealedTokens(other)
+		shorter := sealedTokens(other, filler)
 		// A name left saying nothing says nothing about this one either.
 		if len(shorter) == 0 || len(shorter) >= len(words) {
 			continue
