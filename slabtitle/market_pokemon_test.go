@@ -185,14 +185,19 @@ func TestAMarketVerdictNamesItsRuleAndCandidates(t *testing.T) {
 		got.Method != methodNumberNameSet {
 		t.Errorf("a match: %s by %q, want matched by %q", got.Status, got.Method, methodNumberNameSet)
 	}
+	// Two numbers naming two cards are a listing of several cards.
+	lot := match("Umbreon VMAX 215/203 Rayquaza VMAX 218/203 Evolving Skies PSA 10")
+	if lot.Status != Rejected || lot.Reason != ReasonSeveralCards || len(lot.Candidates) > 0 {
+		t.Errorf("two cards: %s %q %v, want rejected %q", lot.Status, lot.Reason, lot.Candidates, ReasonSeveralCards)
+	}
 	for _, tc := range []struct {
 		title  string
 		reason string
 		want   []int64
 	}{
-		// Two numbers naming two cards list both.
-		{"Umbreon VMAX 215/203 Rayquaza VMAX 218/203 Evolving Skies PSA 10", ReasonSeveralCards,
-			[]int64{246723, 246733}},
+		// Two numbers naming one card's reprints list both.
+		{"Charizard 4/102 4/130 Base Set Holo PSA 9", ReasonSeveralCards,
+			[]int64{42382, 42479, 106999, 179079, 250320, 252517, 657516, 714372}},
 		// A number in several sets with no set named lists each set's product.
 		{"Raichu #14 Holo PSA 9", ReasonNoSetOverlap, []int64{42354, 44423, 107009}},
 		// A stray "N/M" keeps the product it would have matched.

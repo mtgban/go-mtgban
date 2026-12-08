@@ -1226,8 +1226,10 @@ decides before the next reads:
    set or name.
 5. The card: by its number (and total), else by its name, else by its set and
    printing, as the house reading chooses (`chooseAmong`), read plainly and
-   then widened. Numbers naming different cards are `several_cards`; a
-   number naming nothing beside one naming a card leaves a word unexplained.
+   then widened. Numbers naming cards of different names are a listing of
+   several cards, rejected `several_cards`; numbers naming one card's reprints
+   ("4/102 4/130") leave it ambiguous among them. A number naming nothing
+   beside one naming a card leaves a word unexplained.
    The title must spell the card's whole name itself: an ex card's "ex" is
    the title's own, after the Pokemon's name, and an "ex" an alias writes in
    ("Unseen Forces" read as "EX Unseen Forces") never completes a name, so
