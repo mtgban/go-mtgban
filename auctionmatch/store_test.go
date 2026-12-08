@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 	"github.com/mtgban/go-mtgban/slabtitle"
@@ -119,7 +120,7 @@ func TestSaveArgsSpellABatchAsColumnArraysWithNulls(t *testing.T) {
 		{Status: slabtitle.Rejected, Reason: "language"},
 		{Status: slabtitle.Ambiguous, Candidates: []int64{42382, 657516}, Reason: "several_cards"},
 	}
-	args, err := saveArgs(rows, verdicts, "pokemon-jp-10", day, read)
+	args, err := matchrun.SaveArgs(kindSale, keysOf(rows), verdicts, "pokemon-jp-10", day, read)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -156,9 +157,9 @@ func TestSaveArgsSpellABatchAsColumnArraysWithNulls(t *testing.T) {
 }
 
 func TestSaveArgsRefuseAVersionWithoutACount(t *testing.T) {
-	_, err := saveArgs(nil, nil, "pokemon", day, day)
+	_, err := matchrun.SaveArgs(kindSale, nil, nil, "pokemon", day, day)
 	if err == nil {
-		t.Error("saveArgs took a version with no count")
+		t.Error("SaveArgs took a version with no count")
 	}
 }
 
@@ -209,7 +210,7 @@ func TestEachKindReadsItsOwnQuery(t *testing.T) {
 
 func TestALotsVerdictIsSavedUnderKindLot(t *testing.T) {
 	day := time.Date(2026, 11, 29, 0, 0, 0, 0, time.UTC)
-	args, err := saveArgs([]slabtitle.Row{{Kind: kindLot, Source: "fanatics", ID: "LOT9"}},
+	args, err := matchrun.SaveArgs(kindLot, []matchrun.Key{{Source: "fanatics", ID: "LOT9"}},
 		[]slabtitle.Verdict{{Status: slabtitle.Unmatched, Reason: "no_card"}}, "onepiece-1", day, day)
 	if err != nil {
 		t.Fatal(err)
@@ -269,7 +270,7 @@ func TestThePruneIsScopedToTheGamesOwnVerdicts(t *testing.T) {
 	}
 	for _, game := range slabtitle.Games() {
 		stored, _ := StoredName(game)
-		args := pruneArgs(stored, slabtitle.VersionFamily(game))
+		args := matchrun.PruneArgs(stored, slabtitle.VersionFamily(game))
 		if len(args) != 2 || args[0] != stored {
 			t.Fatalf("%s: prune args %v, want its stored name %q first", game, args, stored)
 		}

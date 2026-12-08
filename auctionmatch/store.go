@@ -1,15 +1,11 @@
 package auctionmatch
 
 import (
-	"context"
 	"database/sql"
-	"encoding/json"
 	"fmt"
-	"regexp"
 	"time"
 
-	"github.com/lib/pq"
-
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
@@ -128,9 +124,9 @@ WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
 // months after they end. auctionmatchmodel has no game column and a source
 // holds lots of several games, so a verdict is the game's ($1) when its lot
 // is, and, once its lot has left the table, when its matcher version is of
-// the game's family ($2, versionPattern: "pokemon-" and digits, so not a
-// "pokemon-jp-1"). Another game's verdict is never removed, nor one whose
-// lot is live.
+// the game's family ($2, matchrun.VersionPattern: "pokemon-" and digits, so
+// not a "pokemon-jp-1"). Another game's verdict is never removed, nor one
+// whose lot is live.
 const pruneLotsQuery = `
 DELETE FROM auctionmatchmodel m
 WHERE m.kind = 'lot'
@@ -145,157 +141,43 @@ WHERE m.kind = 'lot'
     SELECT 1 FROM auctionlotmodel l
     WHERE l.source = m.source AND l.lot_id = m.item_id AND l.status = 'live' AND l.ends_at > now())`
 
-// rowKey orders rows the way the pending query pages them.
-type rowKey struct{ source, id string }
-
-// rowStore is what a run needs of the database.
-type rowStore interface {
-	// pending reads a page of the rows of one kind that need a verdict
-	// (see pendingSalesQuery) under the game's matcher version. Beside
-	// the rows it answers readAt, the database's clock at the read, which
-	// save stamps the verdicts of those rows with; a page with no rows
-	// answers the zero time and is not saved.
-	pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int,
-		datastoreDate time.Time) (rows []slabtitle.Row, readAt time.Time, err error)
-	// save writes a batch of verdicts under the game's matcher version,
-	// each matched_at readAt: the time pending answered for the page. It
-	// answers how many it left alone because a higher version holds them.
-	save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
-		datastoreDate, readAt time.Time) (skipped int, err error)
-	// prune removes the game's verdicts of the lots no longer live, the
-	// game known by its stored name and its version family (see
-	// pruneLotsQuery), and answers how many it removed.
-	prune(ctx context.Context, game, family string) (int64, error)
+// describe answers the kind of row named, matched with match, for
+// matchrun: its pending query, the save every kind shares, and for lots the
+// removal of the verdicts of lots no longer live.
+func describe(name string, match func(slabtitle.Row) slabtitle.Verdict) (matchrun.Kind[slabtitle.Row], error) {
+	pending, err := pendingQuery(name)
+	if err != nil {
+		return matchrun.Kind[slabtitle.Row]{}, err
+	}
+	kind := matchrun.Kind[slabtitle.Row]{
+		Name: name, Plural: plural[name], Pending: pending, Scan: scanRow(name), Key: rowKeyOf, Match: match,
+		Save: saveQuery,
+	}
+	if name == kindLot {
+		kind.Prune = pruneLotsQuery
+	}
+	return kind, nil
 }
 
-type pgStore struct {
-	db *sql.DB
-}
+// rowKeyOf names a row as the pending queries page it and its verdict is stored.
+func rowKeyOf(row slabtitle.Row) matchrun.Key { return matchrun.Key{Source: row.Source, ID: row.ID} }
 
-// newStore answers a rowStore over the caller's database, which it neither opens nor closes.
-func newStore(db *sql.DB) rowStore { return &pgStore{db: db} }
-
-// pending reads a page. Each row carries statement_timestamp() as its last
-// column: the database's clock when the statement arrived, within the
-// statement's own latency of the snapshot its rows were read from. now()
-// would be the start of the transaction and clock_timestamp() the moment each
-// row is produced; the three differ here only by that latency. The read time
-// is taken from the rows, one value for the page. updated_at (the crawl
-// stamps it with the database's now()) and matched_at come from the same
-// server's clock, so clock skew cannot arise. A crawl transaction that began
-// before the read and commits after it keeps an updated_at earlier than the
-// read and is not caught; that window is one upsert batch's duration.
-func (s *pgStore) pending(ctx context.Context, kind, game, version string, all bool, after rowKey, limit int,
-	datastoreDate time.Time) ([]slabtitle.Row, time.Time, error) {
-	query, err := pendingQuery(kind)
-	if err != nil {
-		return nil, time.Time{}, err
-	}
-	family, count, err := slabtitle.SplitVersion(version)
-	if err != nil {
-		return nil, time.Time{}, err
-	}
-	found, err := s.db.QueryContext(ctx, query,
-		game, after.source, after.id, all, family, limit, datastoreDate, count)
-	if err != nil {
-		return nil, time.Time{}, err
-	}
-	defer found.Close()
-	var out []slabtitle.Row
-	var readAt time.Time
-	for found.Next() {
+// scanRow answers the reader of a pending query's row of the kind given. Each
+// row carries statement_timestamp() as its last column: the database's clock
+// when the statement arrived, within the statement's own latency of the
+// snapshot its rows were read from. now() would be the start of the
+// transaction and clock_timestamp() the moment each row is produced; the
+// three differ here only by that latency. The read time is taken from the
+// rows, one value for the page. updated_at (the crawl stamps it with the
+// database's now()) and matched_at come from the same server's clock, so
+// clock skew cannot arise. A crawl transaction that began before the read and
+// commits after it keeps an updated_at earlier than the read and is not
+// caught; that window is one upsert batch's duration.
+func scanRow(kind string) func(*sql.Rows, string) (slabtitle.Row, time.Time, error) {
+	return func(found *sql.Rows, game string) (slabtitle.Row, time.Time, error) {
 		row := slabtitle.Row{Kind: kind, Game: game}
-		err = found.Scan(&row.Source, &row.ID, &row.Title, &row.Grader, &row.Grade, &row.Number, &row.Year, &readAt)
-		if err != nil {
-			return nil, time.Time{}, err
-		}
-		out = append(out, row)
+		var readAt time.Time
+		err := found.Scan(&row.Source, &row.ID, &row.Title, &row.Grader, &row.Grade, &row.Number, &row.Year, &readAt)
+		return row, readAt, err
 	}
-	return out, readAt, found.Err()
-}
-
-// save writes a batch of verdicts in one statement: all of it or none. Each
-// verdict's matched_at is readAt, the time of the page's read, not the
-// statement's. The rows the statement did not write are the stored verdicts
-// of a higher version, or of the same version on a newer datastore.
-func (s *pgStore) save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
-	datastoreDate, readAt time.Time) (int, error) {
-	args, err := saveArgs(rows, verdicts, version, datastoreDate, readAt)
-	if err != nil {
-		return 0, err
-	}
-	result, err := s.db.ExecContext(ctx, saveQuery, args...)
-	if err != nil {
-		return 0, err
-	}
-	written, err := result.RowsAffected()
-	if err != nil {
-		return 0, err
-	}
-	return len(rows) - int(written), nil
-}
-
-// saveArgs spells a batch of verdicts, matched with the matcher version
-// given, as saveQuery's arguments: one array per column, then the version,
-// the datastore's date, matched_at, and the version's family and count. What
-// a verdict does not say is an array's NULL, never zero or an empty string.
-func saveArgs(rows []slabtitle.Row, verdicts []slabtitle.Verdict, version string,
-	datastoreDate, readAt time.Time) ([]any, error) {
-	family, count, err := slabtitle.SplitVersion(version)
-	if err != nil {
-		return nil, err
-	}
-	text := func(value string) sql.NullString {
-		return sql.NullString{String: value, Valid: value != ""}
-	}
-	n := len(rows)
-	kinds, sources, ids, statuses := make([]string, n), make([]string, n), make([]string, n), make([]string, n)
-	products := make([]sql.NullInt64, n)
-	printings, cardIDs, graders := make([]sql.NullString, n), make([]sql.NullString, n), make([]sql.NullString, n)
-	grades := make([]sql.NullFloat64, n)
-	labels, methods, reasons := make([]sql.NullString, n), make([]sql.NullString, n), make([]sql.NullString, n)
-	scores := make([]sql.NullFloat64, n)
-	candidates := make([]sql.NullString, n)
-	for i, row := range rows {
-		verdict := verdicts[i]
-		kinds[i], sources[i], ids[i], statuses[i] = row.Kind, row.Source, row.ID, string(verdict.Status)
-		products[i] = sql.NullInt64{Int64: verdict.ProductID, Valid: verdict.ProductID != 0}
-		printings[i], cardIDs[i], graders[i] = text(verdict.Printing), text(verdict.CardID), text(verdict.Grader)
-		grades[i] = sql.NullFloat64{Float64: verdict.Grade, Valid: verdict.Grade != 0}
-		labels[i], methods[i], reasons[i] = text(verdict.GradeLabel), text(verdict.Method), text(verdict.Reason)
-		scores[i] = sql.NullFloat64{Float64: verdict.Score, Valid: verdict.Method != ""}
-		if len(verdict.Candidates) > 0 {
-			encoded, err := json.Marshal(verdict.Candidates)
-			if err != nil {
-				return nil, err
-			}
-			candidates[i] = text(string(encoded))
-		}
-	}
-	return []any{
-		pq.Array(kinds), pq.Array(sources), pq.Array(ids), pq.Array(statuses), pq.Array(products),
-		pq.Array(printings), pq.Array(cardIDs), pq.Array(graders), pq.Array(grades), pq.Array(labels),
-		pq.Array(methods), pq.Array(reasons), pq.Array(scores), pq.Array(candidates),
-		version, datastoreDate, readAt, family, count,
-	}, nil
-}
-
-func (s *pgStore) prune(ctx context.Context, game, family string) (int64, error) {
-	result, err := s.db.ExecContext(ctx, pruneLotsQuery, pruneArgs(game, family)...)
-	if err != nil {
-		return 0, err
-	}
-	return result.RowsAffected()
-}
-
-// pruneArgs answers pruneLotsQuery's arguments for a game: its stored name
-// and the pattern of its matcher versions.
-func pruneArgs(game, family string) []any {
-	return []any{game, versionPattern(family)}
-}
-
-// versionPattern answers the regular expression a game's matcher versions
-// match exactly: its family, a dash and a count ("pokemon-5").
-func versionPattern(family string) string {
-	return "^" + regexp.QuoteMeta(family) + "-[0-9]+$"
 }

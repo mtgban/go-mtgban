@@ -132,7 +132,7 @@ func openRecorder(t *testing.T, written int64) (*sql.DB, *recorder) {
 	return db, rec
 }
 
-// The real pgStore, through database/sql: the pending query, the one-statement
+// The real queries, through database/sql: the pending query, the one-statement
 // save (no transaction around it) and the lot prune come in this order with
 // these arguments, and a run needs only one connection at a time.
 func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
