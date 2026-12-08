@@ -254,6 +254,74 @@ func sealedSaysTwice(vendorCounts, account map[string]int, setWords map[string]b
 	return false
 }
 
+// sealedWiderSets returns the names of the sets holding sealed product that
+// say every word of own and more: Commander Legends for Legends. A set selling
+// nothing sealed names nothing a storefront sells.
+func sealedWiderSets(own map[string]bool, setWords map[string]map[string]bool, shelves map[string][]*sealedEntry) []map[string]bool {
+	if len(own) == 0 {
+		return nil
+	}
+	var out []map[string]bool
+	for code := range shelves {
+		other := setWords[code]
+		if len(other) <= len(own) {
+			continue
+		}
+		covers := true
+		for tok := range own {
+			if !other[tok] {
+				covers = false
+				break
+			}
+		}
+		if covers {
+			out = append(out, other)
+		}
+	}
+	return out
+}
+
+// sealedSaidSetWords returns the words of its set's name a product's own name
+// says, or the whole set name when it says none: "Ravnica Booster Box" says
+// only Ravnica of Ravnica: City of Guilds, so Ravnica: Clue Edition is wider.
+func sealedSaidSetWords(entry *sealedEntry) map[string]bool {
+	own := map[string]bool{}
+	for tok := range entry.setWords {
+		if entry.said[tok] {
+			own[tok] = true
+		}
+	}
+	if len(own) == 0 {
+		return entry.setWords
+	}
+	return own
+}
+
+// sealedNamesWiderSet reports whether the vendor said the whole name of one of
+// those wider sets, with a word of it the candidate does not say.
+// The words a set name frees against every candidate are there because a
+// storefront files a product under its set; said together as a set's whole
+// name, they file it under that set. "Commander Legends Booster Box" names a
+// box of Commander Legends, and the Legends box is not it.
+func sealedNamesWiderSet(wider []map[string]bool, said, candSaid, ownSet map[string]bool) bool {
+	for _, set := range wider {
+		named, beyond := true, false
+		for tok := range set {
+			if !said[tok] {
+				named = false
+				break
+			}
+			if !candSaid[tok] && !ownSet[tok] {
+				beyond = true
+			}
+		}
+		if named && beyond {
+			return true
+		}
+	}
+	return false
+}
+
 // sealedExtrasSafe reports whether every vendor token missing from the
 // candidate is harmless: a count, a set-name word (storefronts file
 // products under the set they belong to), or noise. Anything else means
@@ -533,6 +601,7 @@ type sealedEntry struct {
 	free     map[string]bool
 	listed   [][][]string
 	setWords map[string]bool
+	wider    []map[string]bool
 	narrower map[string]bool
 	boxOnly  bool
 	dispOnly bool
@@ -610,6 +679,7 @@ func (b *Backend) buildSealedIndex() *sealedIndex {
 	for _, shelf := range shelves {
 		for _, entry := range shelf {
 			entry.narrower = sealedNarrowerWords(shelf, entry)
+			entry.wider = sealedWiderSets(sealedSaidSetWords(entry), setWords, shelves)
 		}
 	}
 	return idx
@@ -661,6 +731,9 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 			continue
 		}
 		if sealedSaysTwice(vendorCounts, entry.account, entry.setWords) {
+			continue
+		}
+		if sealedNamesWiderSet(entry.wider, said, entry.said, entry.setWords) {
 			continue
 		}
 		subset, matched := tokensSubsetModulo(entry.tokens, vendor, entry.free)
