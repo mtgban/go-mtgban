@@ -347,8 +347,8 @@ func TestSealedTokensFoldAccents(t *testing.T) {
 		// A storefront that shouts its names carries the accent up with it.
 		{"POKÉMON GO ELITE TRAINER BOX", "Pokemon GO Elite Trainer Box"},
 	} {
-		got := sealedTokens(tt.accented)
-		want := sealedTokens(tt.plain)
+		got := sealedTokens(tt.accented, sealedFiller)
+		want := sealedTokens(tt.plain, sealedFiller)
 		if !tokensEqual(got, want) {
 			t.Errorf("sealedTokens(%q) = %v, want the same as %q = %v", tt.accented, got, tt.plain, want)
 		}
@@ -392,7 +392,7 @@ func TestSealedQualifierTokens(t *testing.T) {
 		// Nothing bracketed, nothing forgiven.
 		{"XY Phantom Forces Booster Pack", nil},
 	} {
-		got := sealedQualifierTokens(sealedResolveBackend().sealedQualifierGroups(tt.name))
+		got := sealedQualifierTokens(sealedResolveBackend().sealedQualifierGroups(tt.name, sealedFiller))
 		if len(got) != len(tt.want) {
 			t.Errorf("sealedQualifierTokens(%q) = %v, want %v", tt.name, got, tt.want)
 			continue
@@ -865,6 +865,7 @@ func TestResolveSealedOuterBox(t *testing.T) {
 // TestSealedNameSubsumed pins the question a scraper asks of a catalog that
 // reached one product under several of its own names.
 func TestSealedNameSubsumed(t *testing.T) {
+	b := sealedResolveBackend()
 	for _, tt := range []struct {
 		desc   string
 		name   string
@@ -919,7 +920,7 @@ func TestSealedNameSubsumed(t *testing.T) {
 			"Structure Deck: Marik", true,
 		},
 	} {
-		if got := SealedNameSubsumed(tt.name, tt.beside, tt.shelf); got != tt.want {
+		if got := b.SealedNameSubsumed(tt.name, tt.beside, tt.shelf); got != tt.want {
 			t.Errorf("%s: SealedNameSubsumed(%q, %v, %q) = %v, want %v",
 				tt.desc, tt.name, tt.beside, tt.shelf, got, tt.want)
 		}
@@ -931,8 +932,8 @@ func TestSealedNameSubsumed(t *testing.T) {
 // prepend it to half the catalog - "Pokémon TCG: Battle Academy" is the
 // Battle Academy - and read as identity it costs the match.
 func TestSealedTokensDropGameName(t *testing.T) {
-	got := sealedTokens("Pokémon TCG: Battle Academy")
-	want := sealedTokens("Battle Academy")
+	got := sealedTokens("Pokémon TCG: Battle Academy", sealedFiller)
+	want := sealedTokens("Battle Academy", sealedFiller)
 	if !tokensEqual(got, want) {
 		t.Errorf("sealedTokens with the game name = %v, want %v", got, want)
 	}
