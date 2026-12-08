@@ -99,8 +99,14 @@ slabtitle/                 auction slab titles read against a game's backend,
                            through b.Match (ADR-0009)
 auctionmatch/              matches the auction rows stored in the newspaper
                            database with slabtitle and upserts their verdicts
+ebaymatch/                 matches the eBay listings and products stored in the
+                           newspaper database with slabtitle's marketplace reading
+                           and upserts their verdicts (ADR-0010)
+internal/matchrun/         the paging, saving and pruning loop auctionmatch and
+                           ebaymatch share
 cmd/                       tools; cmd/bantool is the production orchestrator,
-                           cmd/auctionmatch runs auctionmatch
+                           cmd/auctionmatch runs auctionmatch, cmd/ebaymatch runs
+                           ebaymatch
 ```
 
 `slabtitle` keeps the shared run in `runner.go` (`run`, `titleRules`,
@@ -112,7 +118,8 @@ game is one file (`gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`,
 (`onepiece_set_names_test.go`, `pokemon_variants_test.go`,
 `riftbound_numbers_test.go`); `golden_test.go` holds the golden runner and
 `matchers_test.go` builds each game's matcher once per test binary.
-SPECIFICATIONS.md §2.8 describes the three auction packages.
+SPECIFICATIONS.md §2.8 describes the three auction packages, and §2.9 the marketplace reading
+and `ebaymatch`.
 
 Magic's edition aliases, variants, replay corpus and promo dates live in
 `matcher/magic`. Its `CandidateSets` hook owns promo sibling expansion,

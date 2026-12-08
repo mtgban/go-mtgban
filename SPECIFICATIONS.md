@@ -22,6 +22,7 @@ cmd/* tools, GitHub Actions                          orchestration & ops
 ─────────────────────────────────────────────
 scraper packages (tcgplayer/, cardkingdom/, ...)     one package per store
 slabtitle/, auctionmatch/                            auction titles → cards (§2.8)
+ebaymatch/, internal/matchrun/                       eBay listings → cards (§2.9)
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules
@@ -1062,7 +1063,10 @@ rejects, oddities, lot and serial patterns, grader words) and answers
 `pickNumber` and `resolveNumber`, and overrides `refused` (Magic, Pokemon)
 and `final` (Magic, Pokemon, Riftbound) where its catalog needs it. `run`
 calls every stage through the interface, the way `Match` calls `GameRules`,
-so an override is always reached.
+so an override is always reached. The loop that pages, matches and saves the
+stored rows, and the verdict writer, live in `internal/matchrun`; a package
+such as `auctionmatch` describes each kind of row to it by data; `ebaymatch`
+(§2.9) is its second caller.
 
 What stays per game is how a title names a card: `named` (the cards a body
 spells), `inNamedSet` (the sets it names), `unexplained` (the words a product
@@ -1129,8 +1133,8 @@ database's clock at the page's read, not the save's: the crawl stamps
 the save is later than its verdict and pending on the next run. `Run` holds
 at most one pooled connection, and none while it matches. A cancelled run
 stops between batches and keeps what it saved; a save or removal already
-begun finishes within `saveTimeout` (2 minutes) per batch and `pruneTimeout`
-(5 minutes) for the removal. A save can, rarely, meet another run's removal
+begun finishes within `matchrun.SaveTimeout` (2 minutes) per batch and
+`matchrun.PruneTimeout` (5 minutes) for the removal. A save can, rarely, meet another run's removal
 of the same just-ended lot's verdict: PostgreSQL aborts one with a deadlock
 error, `Run` returns it, and the next run recovers. `Run` checks only that
 its matcher is not a nil interface; a typed nil pointer inside it is the
@@ -1148,6 +1152,264 @@ Known limits:
   again, so a daily datastore means a daily full re-match. This is
   deliberate: a re-keyed product or a newly added sibling corrects a stale
   match on the next run.
+
+### 2.9 Marketplace titles - `slabtitle` marketplace reading, `ebaymatch`, `cmd/ebaymatch`
+
+The newspaper's eBay job stores every live eBay listing raw (its title and its
+eBay product id, the epid) and, for some products, the record eBay keeps of
+the card (its number, name, set, finish and language). The packages below turn
+those rows into verdicts the site reads (ADR-0010). The first game is
+Pokemon; a game joins by entering `marketMatchers` in `slabtitle/market.go`
+with its version and its two constructors.
+
+| Package | Role |
+|---|---|
+| `slabtitle/` (`market*.go`) | reads a seller's title, and a product record, against one game's backend; pure, no I/O |
+| `ebaymatch/` | the run (`Run`): reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `ebaymatchmodel`, prunes; and what the match job and the website share: `Verdict` and `Effective` |
+| `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, calls `ebaymatch.Run`, prints counts and the `report` worklist |
+| `internal/matchrun/` | the loop `auctionmatch` and `ebaymatch` share: page by key, match, save a batch, prune |
+
+**Why a second reading.** The house reading of §2.8 expects what an auction
+house writes: a title that ends with the grader and grade, and the grader,
+grade, number and year often stated beside it. A seller on a marketplace
+writes the card first and the slab anywhere ("PSA10", "Gem Mint 10 PSA",
+"10 PSA"), adds words that say nothing about the card ("new cert", "grail"),
+writes a collector number as "4/102", "#4/102" or a promo's code, or none at
+all, and states nothing beside the title. The marketplace reading is a second
+reading inside `slabtitle`, built on the first: it reuses the house gates
+(`run`, `titleRules`), the catalog index, the finish and edition words and
+`settle`'s confirmation through `b.Match`, and replaces how the slab and the
+number are found. Its version family is its own (`ebay-pokemon-<n>`, family
+`ebay-pokemon`), so a change to either reading never makes the other's rows
+pending. `slabtitle.MarketplaceVersion` answers a game's version,
+`MarketplaceGames` lists the games, `NewMarketplace` builds the listing
+matcher from a backend, and `NewMarketplaceProduct` makes the product matcher
+from that listing matcher, so the two read through one index of the catalog
+and the caller decides how long it is kept; a game with no marketplace
+reading, or a listing matcher of another sort, is an error, never the house
+reading.
+
+**The order of evidence for a title** (`PokemonMarket.Match`). Each step
+decides before the next reads:
+
+1. The title is prepared: symbols written as the catalog's words, a number's
+   slash closed up ("58 / 102" is "58/102"), the sales words taken out. A
+   grade word beside the grade is the slab's, and a word the reading knows
+   from a card's name or set is the card's, so neither is lost.
+2. The refusals that need no catalog: a listing of several cards (a lot, or
+   several `#` numbers), and what the house reading refuses before the slab.
+   A language other than English waits for the slab.
+3. The slab the title states: a grader and a grade on either side of each
+   other. A title naming two graders, or two slabs, is rejected
+   (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary
+   are read: a title naming another grader ends not graded. A grade the
+   title's own grade label puts more than a grade away is not taken, wherever
+   the label stands ("PSA 7 Mint", "Gem Mint ... PSA 6"); the words sellers
+   write for the card's condition ("NM", "Near Mint") contradict nothing, and
+   a number after "#" or "No" is no grade. A label word counts only for the
+   graders whose slabs print it, as the houses list them: Black Label for
+   BGS, Pristine for BGS and CGC, Perfect for CGC (`grader_labels` in
+   `data/market.json`). For any other grader it is an ordinary word of the
+   title, before the grader or after the grade ("Black Label PSA 10",
+   "TAG 10 Pristine"), and the verdict carries no label. A slab with no
+   numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
+   title with no grader is `not_graded`. A month and year of certification
+   ("New Cert 10/2026"), "original owner" and words about the slab
+   ("stackable", "slab guard", "blue label") are sales words, and a
+   certification date is no year of the card.
+4. The collector numbers. What is no card's number is read out first (a
+   grade, a year, a cert or serial, a population count, a long run of digits,
+   a set's code before a colon). What is left is read as "N/M", "#N" or a
+   promo's code, and for a title with none, a bare number standing beside its
+   set or name.
+5. The card: by its number (and total), else by its name, else by its set and
+   printing, as the house reading chooses (`chooseAmong`), read plainly and
+   then widened. Numbers naming different cards are `several_cards`; a
+   number naming nothing beside one naming a card leaves a word unexplained.
+   The title must spell the card's whole name itself: an ex card's "ex" is
+   the title's own, after the Pokemon's name, and an "ex" an alias writes in
+   ("Unseen Forces" read as "EX Unseen Forces") never completes a name, so
+   "Lugia 105/115 Unseen Forces" is no card. An upper-case "EX" right before
+   an EX-era set's name is the set's; a lower-case "ex" is the name's, so a
+   title calling a plain card by its name and "ex" names no card. An ex card's
+   title that spells its EX-era set without "EX" is read with the one word
+   serving both ("Exploud ex 92/100 Crystal Guardians"), and ten distinctive
+   EX-era set names written alone are aliases of their sets
+   (`data/market_pokemon.json`). A set's code from a grader's label ("DRI",
+   the "SV10" of "SV10: Destined Rivals") is set evidence where no set is
+   spelled; a code that is also a word ("Pal", "Evo", `word_codes`) counts
+   only written as a label writes it, right before a language ("PAL EN").
+   A bare "151" is the set Scarlet & Violet 151; a collector number or total
+   of 151 is read out before the aliases and is none. An error copy the
+   catalog sells apart from its card (`error_prints`, Base Set's Black Dot
+   Charizard) is dropped where the title does not name the error.
+6. The printing and the leftover words are the house reading's. A serial copy
+   that did not match is `variant`.
+
+The case file (`slabtitle/testdata/ebay_pokemon_cases.tsv`) is the reference
+for the wordings each step reads: every rule above has rows there.
+
+A seller's title keeps the house default for what it leaves out: a Pokemon
+title naming no edition is read as the Unlimited printing where the product
+also sells a 1st Edition one (ADR-0009, P1's exception).
+
+**Product records.** `PokemonMarketProduct.Match(ProductRow)` reads eBay's
+own record of a card the way the title reading reads a title, with no graded
+gate and no slab: a record is a card, not a copy. A language other than
+English, or none stated, is `language`. The stated number, name, set and
+finish are read as fields. Every verdict names the method `product_record`
+and carries no grader. Unlike a seller's title, a record never defaults what
+it does not state: it has no edition field and no Shadowless field, so a card
+sold as both a Base Set and a Base Set Shadowless product, with neither
+named, is `ambiguous / no_set_overlap`, and a product sold as 1st Edition and
+Unlimited with neither named is `ambiguous / printing`.
+
+**The two golden files.** The reading is pinned by one verdict per title, as
+the houses' are (AGENTS.md, "The golden suites"), in two tables:
+`slabtitle/testdata/ebay_pokemon_cases.tsv`, of titles written for these
+tests in the shapes sellers use, which runs everywhere; and
+`ebay_pokemon_golden.tsv`, of real listing titles. Real marketplace titles
+are not committed to this public repository: that table lives in the private
+newspaper repository, and the test reads it from the directory named by
+`EBAY_GOLDEN_DIR`, skipping where the variable is unset. `-update-ebay-<game>`
+rewrites both from the matcher's present answers; a person runs it and
+reviews the diff. A change to what a marketplace title matches bumps the
+version in `slabtitle/market_<game>.go`.
+
+**Product verdicts.** `ebayproductmodel` holds one row per epid. A product's
+verdict (kind `product`, keyed by epid) comes from its record when it has one
+(`card_number` not null). A product with no record has one worked out from
+its live listings (`fromListings`): it is `matched` (method `listings_agree`)
+only when at least three live listings have a fresh `matched` verdict naming
+the same product and printing, from at least two different titles, so that
+one seller's copies of one wrong title cannot decide it. A listing's verdict
+counts only when it is current: made since the listing's title last changed,
+by the run's matcher version and on the run's datastore or a newer one.
+Fewer listings or titles, or none matched, is `unmatched / no_card`; listings
+naming two products or two printings are `ambiguous`, each product a
+candidate (`several_cards` where the products differ, `printing` where only
+the printings do). A product verdict never carries a slab.
+
+**`Effective`.** A listing is shown under a product and printing only through
+`ebaymatch.Effective(listing, product *Verdict)`, the one rule the report and
+the site share. It is pure: it returns the match, or the reason for none
+(`unmatched`, `epid_mismatch`, `no_slab` or `refused`). The slab is always
+the listing's (a listing has one when it carries a grader and a grade); the
+product and printing come from the table below. The caller gives the
+listing's verdict (kind `listing`) as the first and its product's (kind
+`product`) as the second; `Effective` does not check the kinds.
+
+| Listing verdict | Product verdict | Result |
+|---|---|---|
+| none | any | `unmatched` |
+| matched, no product id | any | `unmatched` |
+| matched | matched, another product | `epid_mismatch`, with a slab or not |
+| matched | ambiguous, with candidates that leave the listing's product out | `epid_mismatch` |
+| matched | none, unmatched, rejected, or ambiguous with the listing's product among its candidates (or with none) | the listing's own match; `no_slab` if it has no slab |
+| ambiguous, no candidates | any | `unmatched` |
+| ambiguous | matched | the product's, if it is one of the listing's candidates (else `epid_mismatch`); `no_slab` if it has no slab |
+| ambiguous | anything else | `unmatched` |
+| unmatched or rejected, with candidates | any | `unmatched` |
+| unmatched or rejected, a refusing reason | any | `refused` |
+| unmatched or rejected, a deferring reason | matched | the product's; `no_slab` if it has no slab |
+| unmatched or rejected, a deferring reason | anything else | `unmatched` |
+
+The eight refusing reasons say the listing is not a card to show whatever its
+product says: `language`, `not_graded`, `no_grade`, `qualified_grade`,
+`grade_mismatch`, `non_set_product`, `variant` and `several_cards`. The
+deferring reasons let the product's verdict decide: `no_card`,
+`no_set_overlap`, `printing`, `unexplained_words`, `year`, `number_mismatch`
+and no reason. A test reads `slabtitle/verdict.go` and fails a `Reason*`
+constant that is in neither set or in both, so a new reason is a decision.
+
+For importers: `Effective` does not check staleness, so the caller drops
+stale verdicts before it calls it (the report reads only verdicts made since
+the title's or the record's last change). `Run` takes a non-nil database
+and a matcher for each kind it is asked to run; the matcher of a kind it is
+not asked to run may be nil, and is never called.
+`Run`'s `Log` lines carry no prefix of their own; the caller adds one. The
+read of the products without a record is unpaged: it holds every such
+product of the game in memory for the run.
+
+**When a row is matched again.** §2.8's rule, with the change that makes a
+verdict stale measured from the listing's title or epid (`title_changed_at`)
+and, for a product, from its record (`record_changed_at`). A row is pending
+when it has no verdict; when its verdict is of another family than the run's
+or of a lower count in the same family; or, at the same version, when it was
+made against an older datastore than the run's, or on the same datastore
+before that change. A listing seen again or repriced is not read again. A
+stored verdict of a higher count of the same family, or of the same version
+made against a newer datastore, is never overwritten. The products without a
+record are not paged by staleness: they are worked out from their listings on
+every run, since a listing's new verdict can change theirs.
+
+**What `Run` does, in order.**
+
+1. Checks its arguments (a game the newspaper stores and that has a
+   marketplace version; the kinds asked) and orders the kinds: listings, then
+   products. The batch is `matchrun`'s to check and default: below 0 is an
+   error, 0 is `matchrun.DefaultBatch`.
+2. Listings: reads the pending live listings page by page on the primary key
+   (`item_id` after the last read, in order), matches each by its title alone,
+   and saves each batch whole in one multi-row upsert on `(kind, item_id)`
+   before reading the next. `matched_at` is the database's clock at the
+   page's read, set five minutes back. The crawl's upsert sets
+   `title_changed_at` to its statement's start and commits later, so a read
+   beginning in between still sees the old title; five minutes is longer
+   than any crawl statement runs, so that read's verdict is never stamped
+   after the change it missed. The cost: a title changed less than five
+   minutes before a run is matched again on the next run. Every read of the
+   run (the listings, the products with a record, the groups) uses that
+   clock. A gone listing is not read, and keeps its verdict for as long as
+   its row stays.
+3. Unless a dry run, prunes the listing verdicts of the game's version family
+   whose listing row the crawl has deleted.
+4. Products with a record: the same loop over `ebayproductmodel`, by epid, for
+   the products with a live listing, matched by the record alone.
+5. Products without a record: one unpaged read of their live listings grouped
+   by the product and printing the listings' current verdicts name, held in
+   memory (so it reads what step 2 has just written), worked out by
+   `fromListings` and saved through the same loop.
+6. Unless a dry run, prunes the product verdicts of the game's version family
+   whose product no live listing names; the product's own row stays.
+
+A cancelled context stops the run between batches and between these steps,
+with the counts so far; a save or removal that has begun finishes within
+`matchrun.SaveTimeout` or `matchrun.PruneTimeout`. `Run` stops at the first
+error, a prune's included, and returns what ran before it. A dry run matches
+and counts everything and saves and prunes nothing. The prunes are scoped by
+the version family, not by the game, because a deleted listing's game is not
+known; a run of one game never removes another game's verdicts. `Run` writes
+only `ebaymatchmodel`: its role needs `SELECT` on `ebaylistingmodel` and
+`ebayproductmodel`, and `SELECT`, `INSERT`, `UPDATE` and `DELETE` on
+`ebaymatchmodel`.
+
+**`cmd/ebaymatch`.** `ebaymatch match -game G -datastore PATH [-kind
+listing|product|both] [-all] [-dry-run] [-batch N]` runs `Run` and prints
+the counts. `ebaymatch report -game G` writes nothing: it prints
+the verdicts by kind, status and reason, the share of live listings with an
+effective match (`Effective` over each listing and its product), why the
+others have none, and the titles that most often end without a card, the
+worklist for new aliases and reject phrases. The report holds real titles and
+is for the terminal only; never paste it into a pull request, an issue or a
+fixture. The connection string is `AUCTION_DSN`. Exit codes: 0 for success;
+1 for a failure (the datastore, the database, a missing `AUCTION_DSN`, a
+run's error, an interrupted run included); 2 for a usage error (no command,
+an unknown command, flag, game or kind, a match without `-datastore` or with
+a batch under 1). The command never prints the DSN: the database's own
+errors are replaced by one fixed message each, and any other error text that
+contains the string has it replaced by `<dsn>`.
+
+Known limits:
+
+- A product with no record needs three live listings from two titles to
+  agree; a rare card with fewer stays unmatched, and its listings then stand
+  on their own verdicts.
+- Only Pokemon has a marketplace reading; the other games' listings are not
+  matched.
+- The reading follows sellers' habits, which move; new phrases are found
+  through `report`, and each fix is a version bump and a re-match of the
+  game's rows.
 
 ---
 
@@ -1280,7 +1542,7 @@ no site behind it, synthesizing prices from TCG/CK/SCG, `MetadataOnly`) and
 ## 4. Tooling - `cmd/` and CI
 
 Committed tools: **bantool** (the production orchestrator), **auctionmatch**
-(auction verdicts, §2.8), **boosterGen**, **boosterList**, **manapoolOrders**,
+(auction verdicts, §2.8), **ebaymatch** (eBay verdicts, §2.9), **boosterGen**, **boosterList**, **manapoolOrders**,
 and **tcgid4scryfall** (TCG id → Scryfall id export). A long tail of further
 tools exists only as untracked working-tree WIP (`manapoolSeller`,
 `mkmhtml2csv`, `mp2ckbl`,
@@ -1329,6 +1591,10 @@ embeds live credentials.
 - **auctionmatch** - `match` writes the verdicts of one game's stored
   auction sales and live lots, `report` prints their counts and the titles
   that most often end without a card (§2.8).
+- **ebaymatch** - `match` writes the verdicts of one game's stored eBay
+  listings and products, `report` prints their counts, the share of listings
+  with an effective match and the titles that most often end without a card
+  (§2.9).
 - **manapoolOrders** - Mana Pool buyer-order CSV dumps.
 - **boosterGen / boosterList** - booster simulation and sealed introspection
   over the matcher sealed API.
