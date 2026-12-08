@@ -1,0 +1,176 @@
+package slabtitle
+
+import (
+	"fmt"
+	"slices"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/matcher"
+)
+
+// fakeMarketMatcher answers one verdict for every row and every product.
+type fakeMarketMatcher struct{ verdict Verdict }
+
+func (f fakeMarketMatcher) Match(Row) Verdict { return f.verdict }
+
+type fakeProductMatcher struct{ verdict Verdict }
+
+func (f fakeProductMatcher) Match(ProductRow) Verdict { return f.verdict }
+
+// registerMarketplace gives a game a marketplace reading of the version for
+// the length of the test, its matchers answering verdict; the registry is
+// restored after.
+func registerMarketplace(t *testing.T, game matcher.Game, version string, verdict Verdict) {
+	t.Helper()
+	old, had := marketMatchers[game]
+	marketMatchers[game] = marketMatcher{
+		gameMatcher: gameMatcher{version, func(*matcher.Backend) (Matcher, error) {
+			return fakeMarketMatcher{verdict}, nil
+		}},
+		product: func(Matcher) (ProductMatcher, bool) { return fakeProductMatcher{verdict}, true },
+	}
+	t.Cleanup(func() {
+		if had {
+			marketMatchers[game] = old
+		} else {
+			delete(marketMatchers, game)
+		}
+	})
+}
+
+// marketVersionProblems answers, for every marketplace game, what is wrong
+// with its version: it must be ebay-<game>-<n>, a family of its own beside the
+// game's house family.
+func marketVersionProblems() []string {
+	var problems []string
+	for _, game := range MarketplaceGames() {
+		version := MarketplaceVersion(game)
+		family, _, err := SplitVersion(version)
+		switch {
+		case err != nil:
+			problems = append(problems, err.Error())
+		case family == VersionFamily(game):
+			problems = append(problems, fmt.Sprintf("%s: %s shares the house family %s", game, version, family))
+		case family != "ebay-"+string(game):
+			problems = append(problems, fmt.Sprintf("%s: %s is not ebay-%s-<n>", game, version, game))
+		}
+	}
+	return problems
+}
+
+func TestMarketplaceVersionsHaveTheirOwnFamily(t *testing.T) {
+	if problems := marketVersionProblems(); len(problems) > 0 {
+		t.Errorf("the registry: %q", problems)
+	}
+
+	registerMarketplace(t, matcher.GamePokemon, "ebay-pokemon-1", Verdict{})
+	if problems := marketVersionProblems(); len(problems) > 0 {
+		t.Errorf("with ebay-pokemon-1: %q", problems)
+	}
+	for _, bad := range []string{"pokemon-1", "ebay-onepiece-1", "ebay-pokemon", "pokemon-ebay-1"} {
+		registerMarketplace(t, matcher.GamePokemon, bad, Verdict{})
+		if problems := marketVersionProblems(); len(problems) != 1 {
+			t.Errorf("with %s: problems = %q, want one", bad, problems)
+		}
+	}
+}
+
+func TestAGameWithoutAMarketplaceReadingIsAnError(t *testing.T) {
+	var without []matcher.Game
+	for _, game := range Games() {
+		if !slices.Contains(MarketplaceGames(), game) {
+			without = append(without, game)
+		}
+	}
+	if len(without) == 0 {
+		t.Fatal("every game has a marketplace reading: pick another game for this test")
+	}
+	game := without[0]
+	if version := MarketplaceVersion(game); version != "" {
+		t.Errorf("MarketplaceVersion(%s) = %q, want \"\"", game, version)
+	}
+	if _, err := NewMarketplace(game, nil); err == nil {
+		t.Errorf("NewMarketplace(%s) built a matcher", game)
+	}
+	if _, err := NewMarketplaceProduct(game, nil); err == nil {
+		t.Errorf("NewMarketplaceProduct(%s) built a matcher", game)
+	}
+
+	want := Verdict{Status: Rejected, Reason: "x"}
+	registerMarketplace(t, game, "ebay-"+string(game)+"-1", want)
+	if !slices.Contains(MarketplaceGames(), game) || MarketplaceVersion(game) != "ebay-"+string(game)+"-1" {
+		t.Fatalf("the registered %s is not answered: %v %q", game, MarketplaceGames(), MarketplaceVersion(game))
+	}
+	listings, err := NewMarketplace(game, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := listings.Match(Row{}); got.Status != want.Status || got.Reason != want.Reason {
+		t.Errorf("the listing matcher answered %+v, want the registered one's", got)
+	}
+	products, err := NewMarketplaceProduct(game, listings)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := products.Match(ProductRow{}); got.Status != want.Status || got.Reason != want.Reason {
+		t.Errorf("the product matcher answered %+v, want the registered one's", got)
+	}
+}
+
+// marketGamesWithoutTitleMatcher answers the marketplace games with no
+// house title matcher.
+func marketGamesWithoutTitleMatcher() []matcher.Game {
+	var lonely []matcher.Game
+	for _, game := range MarketplaceGames() {
+		if Version(game) == "" {
+			lonely = append(lonely, game)
+		}
+	}
+	return lonely
+}
+
+func TestEveryMarketplaceGameHasATitleMatcherToo(t *testing.T) {
+	if lonely := marketGamesWithoutTitleMatcher(); len(lonely) > 0 {
+		t.Errorf("marketplace games without a title matcher: %v", lonely)
+	}
+
+	registerMarketplace(t, matcher.GamePalworld, "ebay-palworld-1", Verdict{})
+	if lonely := marketGamesWithoutTitleMatcher(); !slices.Equal(lonely, []matcher.Game{matcher.GamePalworld}) {
+		t.Errorf("with a palworld reading: %v, want palworld alone", lonely)
+	}
+}
+
+func TestMarketplaceGamesAreSorted(t *testing.T) {
+	registerMarketplace(t, matcher.GamePokemon, "ebay-pokemon-1", Verdict{})
+	registerMarketplace(t, matcher.GameGundam, "ebay-gundam-1", Verdict{})
+	got := MarketplaceGames()
+	if !slices.IsSorted(got) || !slices.Contains(got, matcher.GamePokemon) || !slices.Contains(got, matcher.GameGundam) {
+		t.Errorf("MarketplaceGames() = %v, want both registered games, sorted", got)
+	}
+}
+
+func TestALabelCountsOnlyForItsGraders(t *testing.T) {
+	reader, err := slabReader{}.withGraderLabels(map[string][]string{"pristine": {"BGS", "CGC"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		key, grader string
+		want        bool
+	}{
+		{"pristine", "CGC", true},
+		{"pristine", "PSA", false},
+		{"pristine", "PSA/DNA", false},
+		{"gemMint", "PSA", true},
+		{"", "TAG", true},
+	} {
+		if got := reader.ownsLabel(c.key, c.grader); got != c.want {
+			t.Errorf("ownsLabel(%q, %q) = %v, want %v", c.key, c.grader, got, c.want)
+		}
+	}
+	for _, bad := range []map[string][]string{{"shiny": {"BGS"}}, {"pristine": {"Bob"}}} {
+		if _, err := (slabReader{}).withGraderLabels(bad); err == nil {
+			t.Errorf("withGraderLabels(%v): no error", bad)
+		}
+	}
+}

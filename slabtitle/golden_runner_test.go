@@ -1,8 +1,10 @@
 package slabtitle
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -368,4 +370,184 @@ func TestGoldenPinsTheSlab(t *testing.T) {
 	if sameVerdict(got, golden) {
 		t.Error("a verdict without the pinned grade label passed")
 	}
+}
+
+// marketSample is a marketplace golden table of two rows, with a stale
+// version line: its rows state no grader, grade, number or year.
+const marketSample = "# matcher version: ebay-gundam-1\r\n" +
+	"# title\tstatus\tproduct id\tprinting\treason\tslab\tgrader\tgrade\tstated number\tstated year\r\n" +
+	"Card A #1 PSA 10\tmatched\t11\tNormal\t\tPSA 10\t\t\t\t\r\n" +
+	"Card C #3 lot\trejected\t0\t\tnot_graded\t\t\t\t\t\r\n"
+
+// recordingT is a goldenT that keeps what a run reports instead of failing
+// the test running it; Fatal ends the goroutine it is called on, as
+// testing.T's does.
+type recordingT struct {
+	*testing.T
+	logs, errors, fatals []string
+}
+
+func (r *recordingT) Helper() {}
+
+func (r *recordingT) Log(args ...any) {
+	r.logs = append(r.logs, fmt.Sprint(args...))
+}
+
+func (r *recordingT) Logf(format string, args ...any) {
+	r.logs = append(r.logs, fmt.Sprintf(format, args...))
+}
+
+func (r *recordingT) Error(args ...any) {
+	r.errors = append(r.errors, fmt.Sprint(args...))
+}
+
+func (r *recordingT) Errorf(format string, args ...any) {
+	r.errors = append(r.errors, fmt.Sprintf(format, args...))
+}
+
+func (r *recordingT) Fatal(args ...any) {
+	r.fatals = append(r.fatals, fmt.Sprint(args...))
+	runtime.Goexit()
+}
+
+func (r *recordingT) Fatalf(format string, args ...any) {
+	r.fatals = append(r.fatals, fmt.Sprintf(format, args...))
+	runtime.Goexit()
+}
+
+func (r *recordingT) Run(name string, _ func(*testing.T)) bool {
+	r.errors = append(r.errors, "a recorded run asked for a subtest: "+name)
+	return false
+}
+
+// recordGoldenFile runs runGoldenFile on its own goroutine, answering what it
+// reported.
+func recordGoldenFile(t *testing.T, file goldenFile, match func(Row) Verdict) *recordingT {
+	t.Helper()
+	rec := &recordingT{T: t}
+	done := make(chan struct{})
+	go func() {
+		defer close(done)
+		runGoldenFile(rec, file, match)
+	}()
+	<-done
+	return rec
+}
+
+func TestRunGoldenFileRefusesAFlipInAMarketplaceFile(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "ebay_gundam_cases.tsv")
+	err := os.WriteFile(path, []byte(marketSample), 0o644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	update := true
+	file := goldenFile{path: path, flips: filepath.Join(dir, "ebay_gundam_flips.txt"), version: "ebay-gundam-2",
+		update: &update, game: matcher.GameGundam, marketplace: true}
+	verdicts := map[string]Verdict{
+		"Card A #1 PSA 10": {Status: Matched, ProductID: 11, Printing: "Normal", Grader: "PSA", Grade: 10},
+		"Card C #3 lot":    {Status: Matched, ProductID: 33, Printing: "Normal"},
+	}
+
+	rec := recordGoldenFile(t, file, fakeMatch(verdicts))
+	if len(rec.fatals) != 1 || !strings.Contains(rec.fatals[0], "move between matched and not matched") {
+		t.Errorf("fatals = %q, want the flip guard's refusal", rec.fatals)
+	}
+	if !slices.Contains(rec.logs, "refused, its allowance: Card C #3 lot\tmatched\t33\tNormal") {
+		t.Errorf("logs = %q, want Card C #3 lot's allowance", rec.logs)
+	}
+	if got := readFile(t, path); got != marketSample {
+		t.Errorf("table was changed:\n%q", got)
+	}
+
+	writeAllow(t, file.flips, "Card C #3 lot\tmatched\t33\tNormal")
+	rec = recordGoldenFile(t, file, fakeMatch(verdicts))
+	if len(rec.fatals) != 0 || len(rec.errors) != 0 {
+		t.Fatalf("fatals = %q, errors = %q, want an allowed move written", rec.fatals, rec.errors)
+	}
+	want := strings.NewReplacer(
+		"ebay-gundam-1", "ebay-gundam-2",
+		"Card C #3 lot\trejected\t0\t\tnot_graded\t", "Card C #3 lot\tmatched\t33\tNormal\t\t",
+	).Replace(marketSample)
+	if got := readFile(t, path); got != want {
+		t.Errorf("table =\n%q\nwant\n%q", got, want)
+	}
+
+	update = false
+	file.version = "ebay-gundam-3"
+	rec = recordGoldenFile(t, file, fakeMatch(verdicts))
+	if len(rec.fatals) != 1 || !strings.Contains(rec.fatals[0], "-update-ebay-gundam") {
+		t.Errorf("fatals = %q, want a stale version naming -update-ebay-gundam", rec.fatals)
+	}
+}
+
+func TestMarketplaceRowsCarryNoStatedFields(t *testing.T) {
+	file := goldenFile{version: "ebay-riftbound-1", game: matcher.GameRiftbound, marketplace: true}
+	table, err := parseGoldenFile(file, []byte("# matcher version: ebay-riftbound-1\n"+
+		"Galio #003 PSA 10\tmatched\t1\tNormal\t\tPSA 10\t\t\t\t\n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := Row{Kind: KindListing, Source: "ebay", ID: "x", Game: "riftbound", Title: "Galio #003 PSA 10"}
+	if got := table.lines[1].row.in; got != want {
+		t.Errorf("row = %+v, want %+v", got, want)
+	}
+
+	for _, stated := range []string{"PSA\t\t\t", "\t10\t\t", "\t\t003\t", "\t\t\t2024", "\t0\t\t0"} {
+		_, err := parseGoldenFile(file, []byte("# matcher version: ebay-riftbound-1\n"+
+			"Galio #003\tmatched\t1\tNormal\t\t\t"+stated+"\n"))
+		if err == nil {
+			t.Errorf("a marketplace row stating %q was read", stated)
+		}
+	}
+	_, err = parseGoldenFile(file, []byte("# matcher version: ebay-riftbound-1\n"+
+		"Galio #003\tmatched\t1\tNormal\t\t\t\t\t\t\talt\n"))
+	if err == nil {
+		t.Error("a marketplace row naming a house was read")
+	}
+}
+
+func TestRunMarketGoldenReadsTheRealTitlesOnlyFromEbayGoldenDir(t *testing.T) {
+	registerMarketplace(t, matcher.GameGundam, "ebay-gundam-1", Verdict{})
+	cases, realDir := t.TempDir(), t.TempDir()
+	old := marketCasesDir
+	marketCasesDir = cases
+	t.Cleanup(func() { marketCasesDir = old })
+	for path, table := range map[string]string{
+		filepath.Join(cases, "ebay_gundam_cases.tsv"): "# matcher version: ebay-gundam-1\n" +
+			"Case #1\trejected\t0\t\tnot_graded\t\t\t\t\t\n",
+		filepath.Join(realDir, "ebay_gundam_golden.tsv"): "# matcher version: ebay-gundam-1\n" +
+			"Real #2\tunmatched\t0\t\tno_card\t\t\t\t\t\n",
+	} {
+		err := os.WriteFile(path, []byte(table), 0o644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	verdicts := map[string]Verdict{
+		"Case #1": {Status: Rejected, Reason: "not_graded"},
+		"Real #2": {Status: Unmatched, Reason: "no_card"},
+	}
+	var seen []string
+	match := func(row Row) Verdict {
+		seen = append(seen, row.Title)
+		return verdicts[row.Title]
+	}
+
+	t.Run("unset", func(t *testing.T) {
+		seen = nil
+		t.Setenv(ebayGoldenDirVariable, "")
+		runMarketGolden(t, matcher.GameGundam, match)
+		if !slices.Equal(seen, []string{"Case #1"}) {
+			t.Errorf("matched %q, want the cases alone", seen)
+		}
+	})
+	t.Run("set", func(t *testing.T) {
+		seen = nil
+		t.Setenv(ebayGoldenDirVariable, realDir)
+		runMarketGolden(t, matcher.GameGundam, match)
+		if !slices.Equal(seen, []string{"Case #1", "Real #2"}) {
+			t.Errorf("matched %q, want the cases and the real titles", seen)
+		}
+	})
 }

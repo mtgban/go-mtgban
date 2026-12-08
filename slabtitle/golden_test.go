@@ -27,6 +27,68 @@ func goldenFlags() map[matcher.Game]*bool {
 	return flags
 }
 
+// updateMarketGolden holds a -update-ebay-<game> flag per game with a
+// marketplace reading: with it set, the game's marketplace golden test
+// rewrites its tables.
+var updateMarketGolden = marketGoldenFlags()
+
+func marketGoldenFlags() map[matcher.Game]*bool {
+	flags := map[matcher.Game]*bool{}
+	for _, game := range MarketplaceGames() {
+		name := "ebay_" + string(game)
+		flags[game] = flag.Bool("update-ebay-"+string(game), false,
+			"rewrite testdata/"+name+"_cases.tsv and, with "+ebayGoldenDirVariable+" set, its "+name+
+				"_golden.tsv with the verdicts the marketplace matcher now gives")
+	}
+	return flags
+}
+
+// ebayGoldenDirVariable names the directory holding the marketplace golden
+// tables of real titles, which are kept out of this repository.
+const ebayGoldenDirVariable = "EBAY_GOLDEN_DIR"
+
+// marketCasesDir holds the marketplace golden tables of titles written for
+// the tests.
+var marketCasesDir = "testdata"
+
+// goldenFile is a golden table: its path, the allow file beside it (see
+// allowance), the matcher version its verdicts must be of, its update flag
+// (nil for none) and its game. A marketplace table's rows are listings with
+// nothing stated beside the title.
+type goldenFile struct {
+	path, flips, version string
+	update               *bool
+	game                 matcher.Game
+	marketplace          bool
+}
+
+// houseGolden is a game's golden table of house titles.
+func houseGolden(game matcher.Game) goldenFile {
+	return goldenFile{path: filepath.Join("testdata", string(game)+"_golden.tsv"),
+		flips: filepath.Join("testdata", string(game)+"_flips.txt"), version: Version(game),
+		update: updateGolden[game], game: game}
+}
+
+// marketGolden is a game's marketplace golden table named file in dir, with
+// the allow file beside it.
+func marketGolden(game matcher.Game, dir, file string) goldenFile {
+	return goldenFile{path: filepath.Join(dir, file), flips: filepath.Join(dir, "ebay_"+string(game)+"_flips.txt"),
+		version: MarketplaceVersion(game), update: updateMarketGolden[game], game: game, marketplace: true}
+}
+
+// updateFlag names the flag that rewrites the table.
+func (f goldenFile) updateFlag() string {
+	if f.marketplace {
+		return "update-ebay-" + string(f.game)
+	}
+	return "update-" + string(f.game)
+}
+
+// updating reports whether the table's update flag is set.
+func (f goldenFile) updating() bool {
+	return f.update != nil && *f.update
+}
+
 // goldenVersionPrefix opens the table's comment line naming the matcher
 // version its verdicts are from.
 const goldenVersionPrefix = "# matcher version: "
@@ -49,9 +111,10 @@ const (
 	colHouse
 )
 
-// goldenColumns answers how many columns a game's golden rows carry.
-func goldenColumns(game matcher.Game) int {
-	if game == matcher.GameRiftbound {
+// columns answers how many columns the table's rows carry: a marketplace
+// table names no house.
+func (f goldenFile) columns() int {
+	if f.game == matcher.GameRiftbound && !f.marketplace {
 		return colHouse + 1
 	}
 	return colHouse
@@ -80,10 +143,14 @@ type goldenTable struct {
 	version int
 }
 
-// parseGolden reads a golden table of a game.
+// parseGolden reads a golden table of a game's house titles.
 func parseGolden(game matcher.Game, data []byte) (goldenTable, error) {
+	return parseGoldenFile(goldenFile{game: game}, data)
+}
+
+// parseGoldenFile reads a golden table.
+func parseGoldenFile(file goldenFile, data []byte) (goldenTable, error) {
 	table := goldenTable{version: -1}
-	columns := goldenColumns(game)
 	for _, raw := range strings.SplitAfter(string(data), "\n") {
 		if raw == "" {
 			continue
@@ -97,7 +164,7 @@ func parseGolden(game matcher.Game, data []byte) (goldenTable, error) {
 			}
 			table.version = len(table.lines)
 		case text != "" && !strings.HasPrefix(text, "#"):
-			row, err := parseGoldenRow(game, text, columns)
+			row, err := parseGoldenRow(file, text)
 			if err != nil {
 				return table, err
 			}
@@ -111,31 +178,49 @@ func parseGolden(game matcher.Game, data []byte) (goldenTable, error) {
 	return table, nil
 }
 
-func parseGoldenRow(game matcher.Game, text string, columns int) (*goldenRow, error) {
+func parseGoldenRow(file goldenFile, text string) (*goldenRow, error) {
 	fields := strings.Split(text, "\t")
-	if len(fields) != columns {
-		return nil, fmt.Errorf("golden row has %d fields, want %d: %q", len(fields), columns, text)
+	if len(fields) != file.columns() {
+		return nil, fmt.Errorf("golden row has %d fields, want %d: %q", len(fields), file.columns(), text)
 	}
 	product, err := strconv.ParseInt(fields[colProduct], 10, 64)
 	if err != nil {
 		return nil, fmt.Errorf("product of %q: %w", text, err)
 	}
+	want := Verdict{Status: Status(fields[colStatus]), ProductID: product, Printing: fields[colPrinting],
+		Reason: fields[colReason]}
+	in, err := goldenInput(file, fields, text)
+	if err != nil {
+		return nil, err
+	}
+	return &goldenRow{fields: fields, in: in, want: want, slab: fields[colSlab]}, nil
+}
+
+// goldenInput is the row a golden row gives the matcher: a house's sale with
+// what the house states beside its title, or a marketplace listing, which
+// states nothing.
+func goldenInput(file goldenFile, fields []string, text string) (Row, error) {
+	game := file.game
+	if file.marketplace {
+		if strings.Join(fields[colGrader:colHouse], "") != "" {
+			return Row{}, fmt.Errorf("marketplace row states a grader, grade, number or year: %q", text)
+		}
+		return Row{Kind: KindListing, Source: "ebay", ID: "x", Game: string(game), Title: fields[colTitle]}, nil
+	}
 	grade, err := strconv.ParseFloat(fields[colGrade], 64)
 	if err != nil {
-		return nil, fmt.Errorf("grade of %q: %w", text, err)
+		return Row{}, fmt.Errorf("grade of %q: %w", text, err)
 	}
 	year, err := strconv.Atoi(fields[colYear])
 	if err != nil {
-		return nil, fmt.Errorf("year of %q: %w", text, err)
+		return Row{}, fmt.Errorf("year of %q: %w", text, err)
 	}
 	in := Row{Kind: "sale", Source: "fanatics", ID: "x", Game: string(game), Title: fields[colTitle],
 		Grader: fields[colGrader], Grade: grade, Number: fields[colNumber], Year: year}
-	if columns > colHouse {
+	if len(fields) > colHouse {
 		in.Source = fields[colHouse]
 	}
-	want := Verdict{Status: Status(fields[colStatus]), ProductID: product, Printing: fields[colPrinting],
-		Reason: fields[colReason]}
-	return &goldenRow{fields: fields, in: in, want: want, slab: fields[colSlab]}, nil
+	return in, nil
 }
 
 // slabOf spells the slab a verdict reads as a golden row's slab column: its
@@ -167,10 +252,45 @@ func sameVerdict(got Verdict, golden *goldenRow) bool {
 // the table instead.
 func runGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 	t.Helper()
-	path := filepath.Join("testdata", string(game)+"_golden.tsv")
-	if *updateGolden[game] {
-		allow := filepath.Join("testdata", string(game)+"_flips.txt")
-		regen, err := regenerateGolden(path, allow, game, match)
+	runGoldenFile(t, houseGolden(game), match)
+}
+
+// runMarketGolden runs runGoldenFile on the game's marketplace golden tables:
+// ebay_<game>_cases.tsv in testdata, of titles written for the tests, and,
+// with EBAY_GOLDEN_DIR set, ebay_<game>_golden.tsv there, of real titles.
+// With -update-ebay-<game> set it rewrites both.
+func runMarketGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
+	t.Helper()
+	if MarketplaceVersion(game) == "" {
+		t.Fatalf("%s has no marketplace reading", game)
+	}
+	name := "ebay_" + string(game)
+	t.Run("cases", func(t *testing.T) {
+		runGoldenFile(t, marketGolden(game, marketCasesDir, name+"_cases.tsv"), match)
+	})
+	t.Run("real titles", func(t *testing.T) {
+		dir := os.Getenv(ebayGoldenDirVariable)
+		if dir == "" {
+			t.Skipf("%s is not set: the real titles are kept outside this repository", ebayGoldenDirVariable)
+		}
+		runGoldenFile(t, marketGolden(game, dir, name+"_golden.tsv"), match)
+	})
+}
+
+// goldenT is what runGoldenFile reports through; *testing.T is one.
+type goldenT interface {
+	testing.TB
+	Run(name string, f func(*testing.T)) bool
+}
+
+// runGoldenFile matches every row of a golden table and fails each whose
+// verdict is not the one pinned; with the table's update flag set it
+// rewrites the table instead.
+func runGoldenFile(t goldenT, file goldenFile, match func(Row) Verdict) {
+	t.Helper()
+	path, allow := file.path, file.flips
+	if file.updating() {
+		regen, err := regenerateGoldenFile(file, match)
 		for _, change := range regen.changes {
 			t.Log(change)
 		}
@@ -191,7 +311,7 @@ func runGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 		return
 	}
 
-	table, err := readGolden(path, game)
+	table, err := readGoldenFile(file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -217,21 +337,28 @@ func runGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 	}
 }
 
-// readGolden reads the game's golden table at path and refuses one whose
-// version line is not the game's current Version.
+// readGolden reads the game's golden table of house titles at path and
+// refuses one whose version line is not the game's current Version.
 func readGolden(path string, game matcher.Game) (goldenTable, error) {
+	return readGoldenFile(goldenFile{path: path, version: Version(game), game: game})
+}
+
+// readGoldenFile reads a golden table and refuses one whose version line is
+// not the table's version.
+func readGoldenFile(file goldenFile) (goldenTable, error) {
+	path := file.path
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return goldenTable{}, err
 	}
-	table, err := parseGolden(game, data)
+	table, err := parseGoldenFile(file, data)
 	if err != nil {
 		return table, fmt.Errorf("%s: %w", path, err)
 	}
 	stated := strings.TrimPrefix(table.lines[table.version].text, goldenVersionPrefix)
-	if stated != Version(game) {
-		return table, fmt.Errorf("%s holds verdicts of %s, the matcher is %s: regenerate it with -update-%s",
-			path, stated, Version(game), game)
+	if stated != file.version {
+		return table, fmt.Errorf("%s holds verdicts of %s, the matcher is %s: regenerate it with -%s",
+			path, stated, file.version, file.updateFlag())
 	}
 	return table, nil
 }
@@ -260,16 +387,22 @@ func allowance(title string, got Verdict) string {
 	return strings.Join([]string{title, string(got.Status), strconv.FormatInt(got.ProductID, 10), got.Printing}, "\t")
 }
 
-// regenerateGolden matches every row of the table at path again and rewrites the verdicts that changed and the
-// version line, keeping every other byte. A guarded move (see guardedMove) is refused unless the allow file holds
-// its allowance (see allowance); with any move refused nothing is written.
+// regenerateGolden is regenerateGoldenFile on the game's table of house titles at path, with the allow file allow.
 func regenerateGolden(path, allow string, game matcher.Game, match func(Row) Verdict) (goldenRegen, error) {
+	return regenerateGoldenFile(goldenFile{path: path, flips: allow, version: Version(game), game: game}, match)
+}
+
+// regenerateGoldenFile matches every row of a table again and rewrites the verdicts that changed and the version
+// line, keeping every other byte. A guarded move (see guardedMove) is refused unless the allow file holds its
+// allowance (see allowance); with any move refused nothing is written.
+func regenerateGoldenFile(file goldenFile, match func(Row) Verdict) (goldenRegen, error) {
 	var regen goldenRegen
+	path, allow := file.path, file.flips
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return regen, err
 	}
-	table, err := parseGolden(game, data)
+	table, err := parseGoldenFile(file, data)
 	if err != nil {
 		return regen, fmt.Errorf("%s: %w", path, err)
 	}
@@ -319,7 +452,7 @@ func regenerateGolden(path, allow string, game matcher.Game, match func(Row) Ver
 			"or printing; %s left untouched (add a refused move's allowance to %s to allow it)", len(regen.refused), path, allow)
 	}
 
-	table.lines[table.version].text = goldenVersionPrefix + Version(game)
+	table.lines[table.version].text = goldenVersionPrefix + file.version
 	var out strings.Builder
 	for _, line := range table.lines {
 		out.WriteString(line.text)
