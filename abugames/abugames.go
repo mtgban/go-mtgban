@@ -23,10 +23,9 @@ const (
 
 // ABUGames prices ABU Games' singles, both what they sell and what they buy.
 type ABUGames struct {
-	logCallback    mtgban.LogCallbackFunc
-	inventoryDate  time.Time
-	buylistDate    time.Time
-	maxConcurrency int
+	logCallback   mtgban.LogCallbackFunc
+	inventoryDate time.Time
+	buylistDate   time.Time
 
 	client  *ABUClient
 	backend *matcher.Backend
@@ -42,7 +41,6 @@ func NewScraper(b *matcher.Backend) *ABUGames {
 	abu.buylist = mtgban.BuylistRecord{}
 	abu.client = NewABUClient()
 	abu.backend = b
-	abu.maxConcurrency = defaultConcurrency
 	return &abu
 }
 
@@ -63,12 +61,7 @@ func (abu *ABUGames) printf(format string, a ...any) {
 	}
 }
 
-func (abu *ABUGames) processEntry(ctx context.Context, filter string, channel chan<- resultChan, page int) error {
-	product, err := abu.client.GetProduct(ctx, filter, page)
-	if err != nil {
-		return err
-	}
-
+func (abu *ABUGames) processEntry(product *ABUProduct, add func(resultChan)) error {
 	for _, group := range product.Grouped.ProductID.Groups {
 		// hasMintGrade4Retail feeds abuRetailCondition; buylist ignores it.
 		var hasMintGrade4Retail bool
@@ -175,7 +168,7 @@ func (abu *ABUGames) processEntry(ctx context.Context, filter string, channel ch
 				v.Set("magic_features", `[["Graded"]]`)
 				u.RawQuery = v.Encode()
 
-				channel <- resultChan{
+				add(resultChan{
 					theCard: *theCard,
 					cardID:  cardID,
 					invEntry: &mtgban.InventoryEntry{
@@ -188,7 +181,7 @@ func (abu *ABUGames) processEntry(ctx context.Context, filter string, channel ch
 						SellerName: availableMarketNames[2],
 						Slab:       slab,
 					},
-				}
+				})
 				continue
 			}
 
@@ -272,13 +265,13 @@ func (abu *ABUGames) processEntry(ctx context.Context, filter string, channel ch
 			}
 
 			if invEntry != nil || buyEntry != nil {
-				channel <- resultChan{
+				add(resultChan{
 					theCard:    *theCard,
 					cardID:     cardID,
 					invEntry:   invEntry,
 					buyEntry:   buyEntry,
 					tradeEntry: tradeEntry,
-				}
+				})
 			}
 		}
 	}
@@ -341,59 +334,53 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 	}
 	abu.printf("Parsing %d entries", count)
 
-	pageNums := make([]int, 0, count/maxEntryPerRequest+1)
-	for i := 0; i < count; i += maxEntryPerRequest {
-		pageNums = append(pageNums, i)
-	}
-
-	var failed int
-	mtgban.WorkerPool(ctx, abu.maxConcurrency, pageNums,
-		func(ctx context.Context, page int, results chan<- resultChan) error {
-			abu.printf("Processing page %d/%d", page/maxEntryPerRequest, count/maxEntryPerRequest)
-			err := abu.processEntry(ctx, filter, results, page)
+	add := func(result resultChan) {
+		if result.invEntry != nil {
+			err := abu.inventory.AddRelaxed(result.cardID, result.invEntry)
 			if err != nil {
-				results <- resultChan{err: err}
+				abu.printf("%s", &result.theCard)
+				abu.printf("%s", err.Error())
 			}
-			return nil
-		},
-		func(result resultChan) {
-			if result.err != nil {
-				abu.printf("%v", result.err)
-				failed++
-				return
+		}
+		if result.buyEntry != nil {
+			err := abu.buylist.AddRelaxed(result.cardID, result.buyEntry)
+			if err != nil {
+				abu.printf("%s", &result.theCard)
+				abu.printf("%s", err.Error())
 			}
-			if result.invEntry != nil {
-				err := abu.inventory.AddRelaxed(result.cardID, result.invEntry)
-				if err != nil {
-					abu.printf("%s", &result.theCard)
-					abu.printf("%s", err.Error())
-				}
+		}
+		if result.tradeEntry != nil {
+			err := abu.buylist.AddRelaxed(result.cardID, result.tradeEntry)
+			if err != nil {
+				abu.printf("%s", &result.theCard)
+				abu.printf("%s", err.Error())
 			}
-			if result.buyEntry != nil {
-				err := abu.buylist.AddRelaxed(result.cardID, result.buyEntry)
-				if err != nil {
-					abu.printf("%s", &result.theCard)
-					abu.printf("%s", err.Error())
-				}
-			}
-			if result.tradeEntry != nil {
-				err := abu.buylist.AddRelaxed(result.cardID, result.tradeEntry)
-				if err != nil {
-					abu.printf("%s", &result.theCard)
-					abu.printf("%s", err.Error())
-				}
-			}
-		},
-		abu.printf,
-	)
-
-	// A walk missing pages would publish part of the catalog as all of it
-	err = ctx.Err()
-	if err != nil {
-		return err
+		}
 	}
-	if failed > 0 {
-		return fmt.Errorf("%d of %d pages failed, so the catalog is incomplete", failed, len(pageNums))
+
+	// Each page starts after the last product of the one before: Solr's
+	// cost for a start offset grows with it, past the 30s ABU's proxy allows.
+	var after string
+	for page := 0; ; page++ {
+		abu.printf("Processing page %d/%d", page, count/maxEntryPerRequest)
+		product, err := abu.client.GetProduct(ctx, filter, after)
+		if err != nil {
+			return fmt.Errorf("page %d, the catalog is incomplete: %w", page, err)
+		}
+		err = abu.processEntry(product, add)
+		if err != nil {
+			return err
+		}
+
+		groups := product.Grouped.ProductID.Groups
+		if len(groups) < maxEntryPerRequest {
+			break
+		}
+		last := groups[len(groups)-1].GroupValue
+		if last == after {
+			return fmt.Errorf("page %d did not move past product %s", page, after)
+		}
+		after = last
 	}
 
 	abu.floorGrades()
