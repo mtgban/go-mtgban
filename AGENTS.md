@@ -157,9 +157,12 @@ in `mtgban/`, in `matcher/`, every one of its nine `matcher/<game>`
 sub-packages and `matcher/sealed`, in `slabtitle/`, `auctionmatch/` and
 `cmd/auctionmatch/`, and in most of the scraper packages
 (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
-A subset run can pass while CI fails. `matcher/magic` carries the largest
-test suite of any package in the repo, fifty `*_test.go` files with
-the Magic replay suite among them (see "The golden suites" below).
+A subset run can pass while CI fails. CI's sharded jobs (`test-magic`,
+`test-nodatastore`, `race-magic`) each take every Nth package of
+`go list ./...`, and `internal/testrules` fails one that names packages of
+its own, so a new package is never left out of them. `matcher/magic` carries
+the largest test suite of any package in the repo, fifty `*_test.go` files
+with the Magic replay suite among them (see "The golden suites" below).
 
 ### Datastores
 
