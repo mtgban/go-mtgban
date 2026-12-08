@@ -84,11 +84,12 @@ const (
 		"magic_features"
 
 	// abuBaseURL keeps every singles walk inside the singles catalog, whatever
-	// filter it is given.
-	abuBaseURL = `https://data.abugames.com/solr/nodes/select?q=*:*&group=true&group.field=product_id&group.limit=10&start=0&rows=0&wt=json&fq=%2Bcategory%3A%22Magic%20the%20Gathering%20Singles%22`
+	// filter it is given. Solr indents by default, deeper on every group, so
+	// an indented page of 1000 groups is 87 MB where the compact one is 2 MB.
+	abuBaseURL = `https://data.abugames.com/solr/nodes/select?q=*:*&group=true&group.field=product_id&group.limit=10&start=0&rows=0&wt=json&indent=false&fq=%2Bcategory%3A%22Magic%20the%20Gathering%20Singles%22`
 
 	// id breaks ties between sealed listings sharing a title.
-	abuBaseSealedURL = `https://data.abugames.com/solr/nodes/select?q=*:*&fq=%2Bcategory%3A%22Magic%20the%20Gathering%20Sealed%20Product%22%20-offline_item%3Atrue%20OR%20-title%3A%22STORE%22%20OR%20-title%3A%22AUCTION%22%20OR%20-title%3A%22OVERSTOCK%22%20%2Blanguage_magic_sealed_product%3A(%22English%22)&sort=display_title%20asc%2C%20id%20asc&wt=json&start=0&rows=0`
+	abuBaseSealedURL = `https://data.abugames.com/solr/nodes/select?q=*:*&fq=%2Bcategory%3A%22Magic%20the%20Gathering%20Sealed%20Product%22%20-offline_item%3Atrue%20OR%20-title%3A%22STORE%22%20OR%20-title%3A%22AUCTION%22%20OR%20-title%3A%22OVERSTOCK%22%20%2Blanguage_magic_sealed_product%3A(%22English%22)&sort=display_title%20asc%2C%20id%20asc&wt=json&indent=false&start=0&rows=0`
 )
 
 // ABUClient reads ABU's own catalog API.
