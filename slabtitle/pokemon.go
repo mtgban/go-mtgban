@@ -634,14 +634,16 @@ func (p *Pokemon) Match(row Row) Verdict {
 }
 
 // eitherPass answers a plain reading's verdict where it matched, else the
-// widened one's (widen), except that a plain verdict open only on its printing
-// stands unless the widened one matches.
+// widened one's (widen), except that a plain verdict open only on its printing,
+// or open among cards where the widened one finds none, stands unless the
+// widened one matches.
 func eitherPass(verdict Verdict, widen func() Verdict) Verdict {
 	if verdict.Status == Matched {
 		return verdict
 	}
 	widened := widen()
-	if widened.Status != Matched && verdict.Status == Ambiguous && verdict.Reason == ReasonPrinting {
+	if widened.Status != Matched && verdict.Status == Ambiguous &&
+		(verdict.Reason == ReasonPrinting || widened.Reason == ReasonNoCard) {
 		return verdict
 	}
 	return widened

@@ -9,9 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-5 reads a whole grade written with its decimal ("BGS
-// 9.0") and a grade written again after its label ("PSA 10 Gem Mint 10").
-const PokemonMarketVersion = "ebay-pokemon-5"
+// titles: ebay-pokemon-6 keeps a title open among the cards its number names
+// ("Mew ex 151/165", printed in three sets) where widening finds no card.
+const PokemonMarketVersion = "ebay-pokemon-6"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
