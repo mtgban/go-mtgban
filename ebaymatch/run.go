@@ -53,8 +53,9 @@ type Result struct {
 // unless DryRun, the removal of the verdicts of products no live listing
 // names. A run of the products alone leaves those without a record as they
 // are: the listing verdicts they are read from may be of an older version or
-// datastore, which would leave each of them unmatched. A dry run still counts
-// everything. A cancelled ctx stops Run between batches and between these
+// datastore, which would leave each of them unmatched. A dry run counts
+// everything else, but not those: they are read from the listing verdicts it
+// did not save. A cancelled ctx stops Run between batches and between these
 // steps with the counts so far; a save or removal that has begun finishes.
 // Run stops at the first error, a prune's included: the steps after it did
 // not run, and the Result counts what ran before it.
@@ -135,8 +136,8 @@ func (r *runner) listings(ctx context.Context, m slabtitle.Matcher) error {
 }
 
 // products matches the pending products with a record, then, where the run
-// matched the listings (listed), works out those without one, and, unless a
-// dry run, prunes the verdicts of products no live listing names.
+// matched the listings (listed) and is not a dry run, works out those without
+// one, and, unless a dry run, prunes the verdicts of products no live listing names.
 func (r *runner) products(ctx context.Context, pm slabtitle.ProductMatcher, listed bool) error {
 	kind := productKind(pm.Match)
 	if !listed {
@@ -152,6 +153,10 @@ func (r *runner) products(ctx context.Context, pm slabtitle.ProductMatcher, list
 	}
 	if !listed {
 		r.logf("%s: products without a record left as they are: this run matched no listings", r.stored)
+		return nil
+	}
+	if r.kindOpts.DryRun {
+		r.logf("%s: products without a record not counted: a dry run saved no listing verdicts", r.stored)
 		return nil
 	}
 	if ctx.Err() != nil {
