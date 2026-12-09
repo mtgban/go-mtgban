@@ -88,6 +88,11 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 	if refused != nil {
 		return "", refused
 	}
+	// numbersAgree refuses wherever wording lands without the sku's number,
+	// as on a hand-written slab title: "Island (A) - Summer Magic - PSA".
+	if number == "" {
+		return "", errors.New("no sku number to place the title by")
+	}
 
 	// A List number the set holds no printing at would alias every basic.
 	if strings.Contains(number, "-") {

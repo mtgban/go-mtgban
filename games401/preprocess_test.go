@@ -359,6 +359,12 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 		t.Errorf("a decklist card was not unsupported: %v", err)
 	}
 
+	// Without the sku's number "Island" would alias every printing.
+	_, err = g.resolve(row("Island (A) - Summer Magic - PSA Graded 8 101370270", "Normal", "MTG-999-540"))
+	if err == nil || !strings.Contains(err.Error(), "no sku number") {
+		t.Errorf("a slab title with no sku number: %v", err)
+	}
+
 	_, err = g.resolve(row("Ojer Taq, Deepest Foundation (004) - Art Series (Gold-Stamped Signature) (ALCI)", "Normal", "MTGA-099-ALCI-004", "TCG_526463"))
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("an art series card was not unsupported: %v", err)
