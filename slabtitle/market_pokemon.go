@@ -10,9 +10,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-12 reads subgrades listed after the grade ("BGS 9.5
-// Gem Mint 10 9.5 9.5 10") as the slab's, not as another grade.
-const PokemonMarketVersion = "ebay-pokemon-12"
+// titles: ebay-pokemon-13 takes "Grade" out as a sales word, so that "PSA
+// Grade 9" is a PSA 9.
+const PokemonMarketVersion = "ebay-pokemon-13"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
