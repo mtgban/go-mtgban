@@ -192,6 +192,10 @@ func run(ctx context.Context, args []string, d *deps) int {
 	if err != nil {
 		return 1
 	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(d.out, "unexpected %q: flags go before any other word\n", flags.Arg(0))
+		return 1
+	}
 	stored, known := auctionmatch.StoredName(matcher.Game(*game))
 	if !known {
 		fmt.Fprintf(d.out, "-game %q has no title matcher; games with one: %v\n", *game, gamesWithMatcher())
