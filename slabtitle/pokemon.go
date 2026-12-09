@@ -627,8 +627,9 @@ func resolvePokemonAliases(file pokemonAliases) ([]alias, error) {
 // Match finds the card and printing a row's title names. It reads the title
 // plainly and, unless that matched, widened (a label's opening word, a slash
 // between names, a name outside its set's name: readBody, named), answering
-// the widened verdict, except that a plain verdict open only on its printing
-// stands unless the widened one matches.
+// the widened verdict, except that a plain verdict open only on its printing,
+// or open among cards where the widened one finds none, stands unless the
+// widened one matches (eitherPass).
 func (p *Pokemon) Match(row Row) Verdict {
 	return eitherPass(run(pokemonPass{p, false}, row), func() Verdict { return run(pokemonPass{p, true}, row) })
 }
