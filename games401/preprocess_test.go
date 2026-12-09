@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/datastore"
-	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
@@ -43,13 +42,13 @@ func realDatastore(t *testing.T) *matcher.Backend {
 }
 
 // row is a product as the feed sends it, reduced to what resolution reads.
-func row(display, finish, sku string, tags ...string) storepass.Product {
-	return storepass.Product{
-		DisplayName:    display,
-		SelectedFinish: finish,
-		Tags:           tags,
-		ProductType:    "Magic: The Gathering Singles",
-		RetailVariants: []storepass.RetailVariant{{Title: "NM", SKU: sku}},
+func row(display, finish, sku string, tags ...string) product {
+	return product{
+		DisplayName: display,
+		Finish:      finish,
+		Tags:        tags,
+		ProductType: "Magic: The Gathering Singles",
+		Variants:    []variant{{Title: "NM", SKU: sku}},
 	}
 }
 
@@ -161,21 +160,15 @@ func TestMagicLanguage(t *testing.T) {
 
 func TestTCGIDs(t *testing.T) {
 	product := row("x", "", "", "Rarity_Rare", "TCG_632127")
-	product.ProductData.TCGProductID = 632126
 	got := tcgIDs(product)
-	if !slices.Equal(got, []string{"632127", "632126"}) {
-		t.Errorf("got %v, want the tag first, then the record", got)
-	}
-	product.ProductData.TCGProductID = 632127
-	got = tcgIDs(product)
 	if !slices.Equal(got, []string{"632127"}) {
-		t.Errorf("got %v, want the shared id once", got)
+		t.Errorf("got %v, want the tag's id", got)
 	}
-}
-
-func withRecord(product storepass.Product, tcgID int64) storepass.Product {
-	product.ProductData.TCGProductID = tcgID
-	return product
+	product.ID = 7701989261499
+	got = tcgIDs(product)
+	if !slices.Equal(got, []string{"599769"}) {
+		t.Errorf("got %v, want the table's id alone", got)
+	}
 }
 
 // Rows read off the live feed, each landing where its title and sku say.
@@ -187,7 +180,7 @@ func TestResolveMagic(t *testing.T) {
 	}
 	for _, tt := range []struct {
 		desc    string
-		product storepass.Product
+		product product
 		set     string
 		number  string
 		finish  string
@@ -219,10 +212,10 @@ func TestResolveMagic(t *testing.T) {
 			"PKTK", "164s", matcher.FinishFoil,
 		},
 		{
-			// The card record names the plain card, 632126.
-			"a rainbow foil the feed calls nonfoil",
-			withRecord(row("Aerith's Curaga Magic // Heroic Intervention - Secret Lair x FINAL FANTASY: Grimoire (Rainbow Foil) (SLD)",
-				"nonfoil", "MTGF-F000-SLD-1872", "TCG_632127"), 632126),
+			// The tag names a foil-only product the datastore does not know.
+			"a rainbow foil read by its wording",
+			row("Aerith's Curaga Magic // Heroic Intervention - Secret Lair x FINAL FANTASY: Grimoire (Rainbow Foil) (SLD)",
+				"Foil", "MTGF-F000-SLD-1872", "TCG_632127"),
 			"SLD", "1872★", matcher.FinishFoil,
 		},
 		{
@@ -351,92 +344,49 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	}
 }
 
-// The buylist carries no language code of its own, so a copy has to land
-// where the retail row's code puts it from its title and sku alone.
-func TestResolveMagicLanguageBothModes(t *testing.T) {
+// A copy lands where its title and sku put it.
+func TestResolveMagicLanguage(t *testing.T) {
 	b := realDatastore(t)
 	g, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, tt := range []struct {
-		display, finish, sku, tag, lang string
-		set, number, language           string
+		display, finish, sku, tag string
+		set, number, language     string
 	}{
 		{
-			"Vorstclaw - M20 Reprint Spanish (PLST)", "nonfoil", "MTGN-SEA_000-PLST-M20-201", "TCG_583319", "es",
+			"Vorstclaw - M20 Reprint Spanish (PLST)", "Normal", "MTGN-SEA_000-PLST-M20-201_SPANISH", "TCG_583319",
 			"PLST", "M20-201", "Spanish",
 		},
 		{
-			"Chord of Calling - 30th Anniversary Promo - Portuguese (Foil) (P30A)", "foil", "MTGF-F000-P30A-013", "TCG_453555", "pt",
+			"Chord of Calling - 30th Anniversary Promo - Portuguese (Foil) (P30A)", "Foil", "MTGF-F000-P30A-013", "TCG_453555",
 			"P30A", "13", "Portuguese (Brazil)",
 		},
 		{
-			"Grizzled Leotau - ARB Reprint (Only in Portuguese) (PLST)", "nonfoil", "MTGN-SEA_000-PLST-ARB-69", "TCG_582940", "pt",
+			"Grizzled Leotau - ARB Reprint (Only in Portuguese) (PLST)", "Normal", "MTGN-SEA_000-PLST-ARB-69", "TCG_582940",
 			"PLST", "ARB-69", "Portuguese (Brazil)",
 		},
 	} {
-		buylist := row(tt.display, tt.finish, tt.sku, tt.tag)
-		retail := row(tt.display, tt.finish, tt.sku, tt.tag)
-		retail.ProductData.Lang = tt.lang
-		for mode, product := range map[string]storepass.Product{"buylist": buylist, "retail": retail} {
-			cardID, err := g.resolve(product)
-			if err != nil {
-				t.Errorf("%s %s: %v", mode, tt.display, err)
-				continue
-			}
-			co, err := b.GetUUID(cardID)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if co.SetCode != tt.set || co.Number != tt.number || co.Language != tt.language {
-				t.Errorf("%s %s: landed %s %s in %s, want %s %s in %s", mode, tt.display,
-					co.SetCode, co.Number, co.Language, tt.set, tt.number, tt.language)
-			}
-		}
-	}
-}
-
-// Only the retail row codes this List reprint Japanese, and the datastore
-// files the copy as M19-185j, which the English card's id does not lead to.
-func TestProcessProductRetailLanguage(t *testing.T) {
-	b := realDatastore(t)
-	g, err := NewScraper(b)
-	if err != nil {
-		t.Fatal(err)
-	}
-	product := row("Gigantosaurus - M19 Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-M19-185", "TCG_222411")
-	product.ID = "BuztcaRyeg"
-	product.RetailVariants[0].Price = 4
-	product.RetailVariants[0].InventoryQuantity = 2
-	product.BuyVariants = []storepass.BuyVariant{{ID: 1, Title: "NM", OfferPrice: 2}}
-	g.buys = map[string]bool{"NM": true}
-	retail := product
-	retail.ProductData.Lang = "ja"
-	g.processProduct(storepass.ModeRetail, retail)
-	g.processProduct(storepass.ModeBuylist, product)
-
-	for mode, ids := range map[string][]string{
-		"retail":  slices.Collect(maps.Keys(g.inventory)),
-		"buylist": slices.Collect(maps.Keys(g.buylist)),
-	} {
-		if len(ids) != 1 {
-			t.Errorf("%s priced %d cards, want 1", mode, len(ids))
+		cardID, err := g.resolve(row(tt.display, tt.finish, tt.sku, tt.tag))
+		if err != nil {
+			t.Errorf("%s: %v", tt.display, err)
 			continue
 		}
-		co, err := b.GetUUID(ids[0])
+		co, err := b.GetUUID(cardID)
 		if err != nil {
 			t.Fatal(err)
 		}
-		if co.SetCode != "PLST" || co.Number != "M19-185j" || co.Language != "Japanese" {
-			t.Errorf("%s landed %s %s in %s, want PLST M19-185j in Japanese", mode, co.SetCode, co.Number, co.Language)
+		if co.SetCode != tt.set || co.Number != tt.number || co.Language != tt.language {
+			t.Errorf("%s: landed %s %s in %s, want %s %s in %s", tt.display,
+				co.SetCode, co.Number, co.Language, tt.set, tt.number, tt.language)
 		}
 	}
 }
 
 // processProduct keeps only the game's singles, prices retail variants in
-// stock and offers the store shows in a condition it buys, in dollars, and
-// measures each offer against the retail price of its own condition.
+// stock and offers in a condition the store buys, in dollars, and measures
+// each offer against the retail price of its own condition.
 func TestProcessProduct(t *testing.T) {
 	g, err := NewScraper(realDatastore(t))
 	if err != nil {
@@ -445,31 +395,30 @@ func TestProcessProduct(t *testing.T) {
 	g.rate = 0.5
 	g.buys = map[string]bool{"NM": true, "SP": true, "MP": true}
 
-	product := row("Abstruse Appropriation (Foil) (MH3)", "foil", "MTGF-FNR_009-MH3-177", "TCG_552854")
-	product.ProductID = 7950617739451
+	product := row("Abstruse Appropriation (Foil) (MH3)", "Foil", "MTGF-FNR_009-MH3-177", "TCG_552854")
+	product.ID = 7950617739451
 	product.Handle = "abstruse-appropriation-foil-mh3"
-	product.RetailVariants = []storepass.RetailVariant{
-		{Title: "NM", SKU: "MTGF-FNR_009-MH3-177", Price: 20, InventoryQuantity: 2},
+	product.Variants = []variant{
+		{Title: "NM", SKU: "MTGF-FNR_009-MH3-177", Price: 20, Available: true},
 		{Title: "SP", SKU: "MTGF-FNR_009-MH3-177SP", Price: 18},
 	}
-	product.BuyVariants = []storepass.BuyVariant{
-		{ID: 1, Title: "NM", OfferPrice: 10},
-		{ID: 2, Title: "SP", OfferPrice: 8, OfferHidden: true},
-		{ID: 3, Title: "MP", OfferPrice: 0},
-		{ID: 4, Title: "HP", OfferPrice: 4},
+	product.Offers = []offer{
+		{Title: "NM", Price: 10},
+		{Title: "MP", Price: 0},
+		{Title: "HP", Price: 4},
 	}
 	other := product
 	other.ProductType = "Pokemon Singles"
-	other.ProductID = 1
+	other.ID = 1
 
 	// Fed alone, since the copy would otherwise merge into the real row.
-	for _, mode := range []string{storepass.ModeRetail, storepass.ModeBuylist} {
+	for _, mode := range []string{modeRetail, modeBuylist} {
 		g.processProduct(mode, other)
 	}
 	if len(g.inventory) != 0 || len(g.buylist) != 0 {
 		t.Fatalf("another game's row priced %d retail and %d buylist cards", len(g.inventory), len(g.buylist))
 	}
-	for _, mode := range []string{storepass.ModeRetail, storepass.ModeBuylist} {
+	for _, mode := range []string{modeRetail, modeBuylist} {
 		g.processProduct(mode, product)
 	}
 
@@ -481,17 +430,18 @@ func TestProcessProduct(t *testing.T) {
 			t.Fatalf("retail entries %v, want the NM variant in stock alone", entries)
 		}
 		e := entries[0]
-		if e.Conditions != "NM" || e.Price != 10 || e.Quantity != 2 || e.OriginalID != "7950617739451" ||
+		if e.Conditions != "NM" || e.Price != 10 || e.Quantity != 1 || e.OriginalID != "7950617739451" ||
 			e.URL != "https://store.401games.ca/products/abstruse-appropriation-foil-mh3" {
 			t.Errorf("retail entry %+v", e)
 		}
 	}
 	for _, entries := range g.buylist {
 		if len(entries) != 1 {
-			t.Fatalf("buylist entries %v, want the shown NM offer alone", entries)
+			t.Fatalf("buylist entries %v, want the NM offer alone", entries)
 		}
 		e := entries[0]
-		if e.Conditions != "NM" || e.BuyPrice != 5 || e.PriceRatio != 50 || e.InstanceID != "1" {
+		if e.Conditions != "NM" || e.BuyPrice != 5 || e.PriceRatio != 50 || e.InstanceID != "MTGF-FNR_009-MH3-177" ||
+			e.URL != "https://buylist.401games.ca/magic?q=Abstruse+Appropriation+%28Foil%29+%28MH3%29" {
 			t.Errorf("buylist entry %+v", e)
 		}
 	}
@@ -499,7 +449,6 @@ func TestProcessProduct(t *testing.T) {
 	want := map[string]int{
 		"products of another type":         2,
 		"variants out of stock":            1,
-		"hidden offers":                    1,
 		"offers at no price":               1,
 		"offers in a condition not bought": 1,
 	}

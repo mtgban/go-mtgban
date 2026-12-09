@@ -28,7 +28,7 @@ var conditionSuffixes = []string{"DMG", "HP+", "HP", "MP", "SP", "NM-"}
 var bracketed = regexp.MustCompile(`\(([^()]*)\)`)
 
 // resolve names the printing a product is, the way its game's titles read.
-func (g *Games401) resolve(product storepass.Product) (string, error) {
+func (g *Games401) resolve(product product) (string, error) {
 	if g.backend.Game == matcher.GameMagic {
 		return g.resolveMagic(product)
 	}
@@ -39,7 +39,7 @@ func (g *Games401) resolve(product storepass.Product) (string, error) {
 // by the card record's id where the tag's does not land, and by its wording
 // where neither does. A language copy is the English printing's, since
 // TCGplayer sells it under the English product.
-func (g *Games401) resolveMagic(product storepass.Product) (string, error) {
+func (g *Games401) resolveMagic(product product) (string, error) {
 	if notACard(product.DisplayName) {
 		return "", matcher.ErrUnsupported
 	}
@@ -281,18 +281,10 @@ func canonicalNumber(number string) string {
 }
 
 // magicLanguage is the language a product is printed in, empty for English:
-// a retail row's own code, a title naming it in a bracket or any word past
-// the card's name, "(Japanese)" or "M20 Reprint Spanish", or the sku's
-// suffix, MTGN-SEA_000-PLST-VIS-152_ITALIAN.
-func magicLanguage(product storepass.Product) string {
-	lang := product.ProductData.Lang
-	if lang != "" && lang != "en" {
-		tag, found := matcher.LanguageCode2LanguageTag[lang]
-		if found {
-			return tag
-		}
-		return lang
-	}
+// a title naming it in a bracket or any word past the card's name,
+// "(Japanese)" or "M20 Reprint Spanish", or the sku's suffix,
+// MTGN-SEA_000-PLST-VIS-152_ITALIAN.
+func magicLanguage(product product) string {
 	for _, group := range bracketed.FindAllStringSubmatch(product.DisplayName, -1) {
 		tag := languageName(group[1])
 		if tag != "" {
@@ -316,7 +308,7 @@ func magicLanguage(product storepass.Product) string {
 			}
 		}
 	}
-	for _, variant := range product.RetailVariants {
+	for _, variant := range product.Variants {
 		// The suffix closes the sku, MTGN-000-SLD-1112_JP, where an
 		// underscore inside the sku's batch, SEA_000, is not one.
 		idx := strings.LastIndex(variant.SKU, "_")
@@ -387,7 +379,7 @@ func notACard(display string) bool {
 // "99 Puppies - 24/204 - Uncommon (Foil)", "Abaddon - JUSH-EN040 - Starlight
 // Rare - 1st Edition". These titles name no set, so only an id places one:
 // a row whose ids the datastore does not know is refused.
-func (g *Games401) resolveTCGTitle(product storepass.Product) (string, error) {
+func (g *Games401) resolveTCGTitle(product product) (string, error) {
 	// A misprint the store lists beside its card shares the card's id, and
 	// no datastore keeps it apart.
 	if strings.Contains(product.DisplayName, "Misprint") {
@@ -509,8 +501,8 @@ func titleLanguage(display string) string {
 // can name different editions of a card printed in one. A title naming a
 // foil treatment lands that way only on a foil, so a rainbow foil or a
 // reverse holo is never priced as a plain-only printing.
-func (g *Games401) matchTitleFinish(id string, product storepass.Product) (string, error) {
-	finishes, held := titleFinishes(product.DisplayName, product.SelectedFinish)
+func (g *Games401) matchTitleFinish(id string, product product) (string, error) {
+	finishes, held := titleFinishes(product.DisplayName, product.Finish)
 	// A finish the game does not name at all, Normal for Yu-Gi-Oh, is
 	// skipped rather than reported.
 	var err error
@@ -823,20 +815,16 @@ func titleNumbers(display string) []string {
 	return numbers
 }
 
-// storefrontTCGIDs are the TCGplayer ids of products the store lists with no
-// TCG_ tag, or one naming another printing: the Celebratory Fanfare, and the
-// fixed-text Luffy sold as "(Errata)", tagged with the pre-errata 288228 and
-// priced on the Revision Pack's 599769.
-var storefrontTCGIDs = map[string]int64{
-	"GAfaOb3urE": 681244, // Celebratory Fanfare (Ace Trainer)
-	"CMS6eT2fpI": 599769, // Monkey.D.Luffy (Foil) (Errata) ST01-001
+// storefrontTCGIDs are the TCGplayer ids of products whose TCG_ tag names
+// another printing: the fixed-text Luffy sold as "(Errata)", tagged with the
+// pre-errata 288228 and priced on the Revision Pack's 599769.
+var storefrontTCGIDs = map[int64]int64{
+	7701989261499: 599769, // Monkey.D.Luffy (Foil) (Errata) ST01-001
 }
 
-// tcgIDs lists the TCGplayer ids a product carries, the tag first: the card
-// record names the plain printing where the store sells another finish of it
-// under a product of its own, such as a Secret Lair rainbow foil. A product
-// the table names is read by that id alone.
-func tcgIDs(product storepass.Product) []string {
+// tcgIDs lists the TCGplayer ids a product's tags carry. A product the table
+// names is read by that id alone.
+func tcgIDs(product product) []string {
 	fixed, found := storefrontTCGIDs[product.ID]
 	if found {
 		return []string{strconv.FormatInt(fixed, 10)}
@@ -848,21 +836,14 @@ func tcgIDs(product storepass.Product) []string {
 			ids = append(ids, id)
 		}
 	}
-	record := product.ProductData.TCGProductID
-	if record != 0 {
-		id := strconv.FormatInt(record, 10)
-		if len(ids) == 0 || ids[0] != id {
-			ids = append(ids, id)
-		}
-	}
 	return ids
 }
 
 // magicFinish reads the finish a title brackets, "(Foil)", "(Etched)" or
 // "(Rainbow Foil)", folded to the three the datastore sells; where it
 // brackets none, the letter closing the sku's MTGN, MTGF or MTGE, and only
-// then the feed's own finish, which can disagree with both.
-func magicFinish(product storepass.Product) string {
+// then the storefront's Finish_ tag.
+func magicFinish(product product) string {
 	for _, group := range bracketed.FindAllStringSubmatch(product.DisplayName, -1) {
 		words := strings.ToLower(group[1])
 		switch {
@@ -874,7 +855,7 @@ func magicFinish(product storepass.Product) string {
 			return matcher.FinishFoil
 		}
 	}
-	for _, variant := range product.RetailVariants {
+	for _, variant := range product.Variants {
 		marker, _, _ := strings.Cut(variant.SKU, "-")
 		if !strings.HasPrefix(marker, "MTG") || len(marker) < 4 {
 			continue
@@ -889,7 +870,7 @@ func magicFinish(product storepass.Product) string {
 		}
 		break
 	}
-	switch strings.ToLower(product.SelectedFinish) {
+	switch strings.ToLower(product.Finish) {
 	case "foil":
 		return matcher.FinishFoil
 	case "etched":
@@ -907,12 +888,12 @@ var setTag = regexp.MustCompile(`\(([0-9A-Z]{2,6})\)$`)
 // the number, MTGN-SEA_000-PLST-SNC-51. The sku's set code stands in for the
 // title's only where the title ends on none, since it is the store's
 // spelling: prerelease promos are PREFIN where the title says PFIN.
-func magicPrinting(product storepass.Product) (code, sku, number string) {
+func magicPrinting(product product) (code, sku, number string) {
 	match := setTag.FindStringSubmatch(strings.TrimSpace(product.DisplayName))
 	if match != nil {
 		code = match[1]
 	}
-	for _, variant := range product.RetailVariants {
+	for _, variant := range product.Variants {
 		fields := strings.Split(variant.SKU, "-")
 		if len(fields) < 4 || !strings.HasPrefix(fields[0], "MTG") {
 			continue

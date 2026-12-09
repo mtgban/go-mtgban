@@ -1,27 +1,41 @@
 # 401 Games
 
-401 Games sells on Shopify and runs its buylist on StorePass, the platform
-`gamenerdz` reads too; both read it through `internal/storepass`. One search
-endpoint serves retail and buylist, and both modes carry the Shopify product:
-its tags, its variants with their SKUs, prices and stock, and its product
-page. Prices are Canadian dollars, converted once per run.
+401 Games sells on Shopify and runs its buylist on a site of its own,
+`buylist.401games.ca`. Both modes read the Shopify product: its tags, its
+variants with their SKUs and prices, and its product page. Prices are
+Canadian dollars, converted once per run.
+
+Retail reads the storefront's Storefront API without a token
+(`/api/2025-01/graphql.json`): every product of the game's singles type
+that is available for sale. That access answers whether a variant is in
+stock but not how many, so every entry is one copy and the scraper sets
+`NoQuantityInventory`. One query serves 25,000 products at most, so the
+walk goes oldest first and starts a new query from the creation time it
+reached.
+
+The buylist page embeds its configuration as a `site-data` JSON: each game's
+key, the conditions it buys and its singles' product type. `/api/cards`
+lists the cards one game's buylist offers on, 24 a page, a cash price per
+condition bought; `/api/filters` lists its sets. A listing stops at page
+1,000, so the crawl walks each set on its own. A card names its storefront
+product by id alone, so the buylist reads its tags, SKUs and sell prices
+from the Storefront API, 250 products a request. Past about a hundred pages
+a minute the buylist answers 429 with a `Retry-After`, which the client
+waits out.
 
 ## Games
 
 Magic, Pokemon, Yu-Gi-Oh, One Piece, Lorcana, Gundam and Riftbound, under
-the product lines the buylist's own configuration
-(`/retailer/store-info?store_id=USYSFNJ9bg`) names. Its Flesh and Blood line
-holds nothing, and its Japanese Pokemon line is sold under TCGplayer's
-Japanese catalog, which the Pokemon datastore does not load.
+the keys the buylist's `site-data` names. Its Japanese Pokemon is a game of
+its own there, and on the storefront shares the Pokemon singles type under
+a `Language_Japanese` tag, which the retail search leaves out: it is sold
+under TCGplayer's Japanese catalog, which the Pokemon datastore does not
+load.
 
 ## How a Magic product is placed
 
-Every row carries its TCGplayer id as a `TCG_<id>` Shopify tag, in both
-modes, so the buylist needs no id from the retail crawl. A retail row also
-carries the catalog card StorePass joined it to, whose
-`tcgplayer_productId` is tried after the tag: the record names the plain
-card where the store sells a Secret Lair rainbow foil under the foil-only
-product of its own.
+Every product carries its TCGplayer id as a `TCG_<id>` Shopify tag, which
+both modes read.
 
 An id's printing is kept only where it is the card the title names, under
 its own name or a flavor name, and agrees with the set the title ends on
@@ -49,12 +63,10 @@ printing the id disagrees with, so the row is refused.
 
 The finish comes from the title's bracket, folded to the three the
 datastore sells, then the letter closing the SKU's `MTGN`, `MTGF` or `MTGE`,
-and only then the feed's own finish, which disagrees with both on some rows.
-A language copy is named by the retail row's `lang`, a title (`(Japanese)`,
-or any word past the card's name, `M20 Reprint Spanish`) or a SKU suffix
-(`_JP`, `_ITALIAN`). The buylist carries no `lang`, so a buylist row reads
-the one its product's retail row carries, retail being crawled first, and
-otherwise its title and SKU alone. Phyrexian is read only as a segment of its
+and only then the storefront's `Finish_` tag.
+A language copy is named by a title (`(Japanese)`, or any word past the
+card's name, `M20 Reprint Spanish`) or a SKU suffix (`_JP`, `_ITALIAN`).
+Phyrexian is read only as a segment of its
 own (`- Phyrexian`), since it also names drops and frames (`Phyrexian
 Faves`). A copy lands where the id leads, when that is already the named
 language (`Portuguese (Brazil)` for Portuguese), or on the copy the English
@@ -72,8 +84,7 @@ datastore does not know is refused rather than read by wording. A row with
 no TCG_ tag has no id to place it by and is skipped (stamped promos,
 Japanese editions, Bandai rows), unless the datastore holds a printing of the
 card at the number the title writes with no TCGplayer product of its own
-(`DL1-E002`): that one stays refused. The Celebratory Fanfare, which the store
-lists with no tag, gets its id from `storefrontTCGIDs`. The id's printing is
+(`DL1-E002`): that one stays refused. The id's printing is
 kept where it is the card the title names, read whole and without its
 brackets too, since a name can carry a dash ("Ahri - Alluring") or a bracket
 ("Gundam (T-001) Token"). TCGplayer's own spelling ("Drowsee" for the
@@ -89,9 +100,12 @@ The finish is read from the title first: its print run ("1st Edition",
 finishes alike, "Energy Removal - ... - 1st Edition" and "- Shadowless", are
 told apart only there. A title naming a treatment is held to it, so a
 Lorcana starter deck rainbow foil the datastore names no finish for is
-unsupported rather than priced as the plain card. Otherwise the feed's finish follows,
-without a Reverse Holofoil the title does not name, and a title naming
-nothing is last read as Normal: the feed calls Pokemon commons Holofoil.
+unsupported rather than priced as the plain card. Otherwise the storefront's
+`Finish_` tag follows, every reverse holo pattern (`Reverse Holo Poke Ball`)
+read as one, without a Reverse Holofoil the title does not name, and a title
+naming nothing is last read as Normal. Yu-Gi-Oh is tagged no finish, so its
+print run is read from its SKU instead: `YGO-N-1ST-099-BP03-EN006` is 1st
+Edition and `YGO-N-UNL-013-DB1-EN128` Unlimited.
 Where none of these is sold, a printing sold in one finish alone is kept,
 unless the title named a foil and that finish is plain: "Keldeo - BW60 -
 Holo Promo" is refused where the datastore keeps the promo plain only.
@@ -114,26 +128,26 @@ ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
 
 ## Feed facts
 
-- An unknown product line answers with rows of other games rather than an
-  error, so a row whose `productType` is not the game's singles is skipped.
+- A product whose `productType` is not the game's singles is skipped, and so
+  is one tagged `Sealed Product`: the storefront files sealed Secret Lairs
+  as Magic singles.
 - Store credit is 130% of the cash offer on every offer of a dollar or
-  more; smaller ones differ only by rounding. `CreditMultiplier` is 1.3.
-- The feed states no buylist quantity cap, so entries carry none.
-- Offers marked `offer_hidden` are kept off the store's own buylist page
-  and are skipped.
-- The feed prices conditions the buylist page does not take: Magic's HP
-  and DMG, Pokemon's MP, Yu-Gi-Oh's HP. The page offers only the product
-  line's `possible_conditions` from the store's configuration, so offers in
-  any other condition are skipped.
+  more; smaller ones differ only by rounding. `CreditMultiplier` is 1.3,
+  the `credit_bonus` of `site-data`.
+- The buylist states no quantity cap, so entries carry none.
+- `/api/cards` lists only cards with an offer, and only in the conditions
+  `site-data` names for the game; an offer in any other condition would be
+  skipped.
+- A buylist card whose storefront product the Storefront API does not
+  answer (Pro Tour decks, sealed Secret Lairs) carries no tags to place it
+  by, and is skipped.
 - World Championship biography, decklist and advertisement cards, and Ultra
   Pro Puzzle Quest pieces (`Black Lotus (1 of 9)`, accessories TCGplayer files
   under Media Promos), are not cards and are skipped.
-- Most of a line's buylist offers are zero: on 2026-12-04, 2,950 of
-  Lorcana's 3,310 singles carried no offer above zero, which is why its
-  buylist priced 351 cards to the retail's 2,291. Each mode closes with a
-  line counting what it skipped and why: rows of another type, unsupported
-  products, variants out of stock or at no price, hidden offers, and
-  products left with nothing to price.
+- Each mode closes with a line counting what it skipped and why: products
+  of another type, unsupported products, variants out of stock or at no
+  price, offers at no price or in a condition not bought, products the
+  storefront does not publish, and products left with nothing to price.
 
 ## Known remaining
 
