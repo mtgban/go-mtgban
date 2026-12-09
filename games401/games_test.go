@@ -132,6 +132,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"11", "Holofoil",
 		},
 		{
+			"a reverse holo of a product sold in one holo",
+			matcher.GamePokemon,
+			gameRow("Croagunk - 13/17 - Shattered Reverse Holo", "Normal", "Pokemon Singles", "TCG_84475"),
+			"13", "Holofoil",
+		},
+		{
 			"an energy's type spelled out where the datastore letters it",
 			matcher.GamePokemon,
 			gameRow("Bubbly Water Energy - 084/086 - Rare - Reverse Holo", "Normal", "Pokemon Singles", "TCG_693458"),
