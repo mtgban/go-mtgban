@@ -568,6 +568,16 @@ func (g *Games401) matchTitleFinish(id string, product product) (string, error) 
 	if err != nil && !errors.Is(err, matcher.ErrCardWrongFinish) && !errors.Is(err, matcher.ErrCardUnnamedFinish) {
 		return "", err
 	}
+	// A product sold in Normal and Holofoil alone has one holo, the reverse
+	// holo a title names: POP Series' shattered holos, the numbered Scarlet
+	// & Violet basic energies.
+	if held && errors.Is(err, matcher.ErrCardWrongFinish) && slices.Contains(finishes, "Reverse Holofoil") {
+		holoID, holoErr := g.backend.MatchIDFinish(id, "Holofoil")
+		_, normalErr := g.backend.MatchIDFinish(id, "Normal")
+		if holoErr == nil && normalErr == nil {
+			return holoID, nil
+		}
+	}
 	// A treatment the game names no finish for, a starter deck's rainbow
 	// foil, is one the datastore does not sell.
 	if held && errors.Is(err, matcher.ErrCardUnnamedFinish) {
