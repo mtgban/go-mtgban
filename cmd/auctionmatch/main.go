@@ -25,17 +25,19 @@
 // match reads the rows that need a verdict: those with none, with one from
 // another family of matcher versions or a lower version of the game's own
 // (never one from a higher version, which stands), with one older than the
-// row's last change, and with one made against an older datastore than the
-// one given, whose date is its own meta.date: when that date moves, every
-// verdict of the game is matched again. Of sales it reads only those not
-// removed, of lots only those still live. -kind picks sales, lots or both
-// (the default: sales first, then lots); -all reads every row of the kinds
-// picked; -dry-run matches and prints the counts without saving or deleting.
-// An interrupt or SIGTERM stops a pass between batches: a batch already
-// matched is saved whole, a removal already begun finishes, and the command
-// exits 1 saying how far it got. report prints the counts of the kinds
-// picked by kind, source and outcome, and the titles that most often end
-// without a card: the worklist for new aliases and reject phrases.
+// row's last change, and with one made against an older datastore than the one
+// given, whose date is its own meta.date: when that date moves, every verdict
+// of the game is matched again. A datastore dated the day after the one given
+// counts as the same one; a verdict made against one dated two or more days
+// later stands, even after its row changes. Of sales it reads only those not
+// removed, of lots only those still live. -kind picks sales, lots or both (the
+// default: sales first, then lots); -all reads every row of the kinds picked;
+// -dry-run matches and prints the counts without saving or deleting. An
+// interrupt or SIGTERM stops a pass between batches: a batch already matched
+// is saved whole, a removal already begun finishes, and the command exits 1
+// saying how far it got. report prints the counts of the kinds picked by kind,
+// source and outcome, and the titles that most often end without a card: the
+// worklist for new aliases and reject phrases.
 //
 // The run itself is package auctionmatch, which the website also calls: this
 // command opens the database, loads the datastore, and prints.

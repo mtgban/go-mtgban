@@ -22,7 +22,8 @@ cmd/* tools, GitHub Actions                          orchestration & ops
 ─────────────────────────────────────────────
 scraper packages (tcgplayer/, cardkingdom/, ...)     one package per store
 slabtitle/, auctionmatch/                            auction titles → cards (§2.8)
-ebaymatch/, internal/matchrun/                       eBay listings → cards (§2.9)
+ebaymatch/                                           eBay listings → cards (§2.9)
+internal/matchrun/                                   the loop both share
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules

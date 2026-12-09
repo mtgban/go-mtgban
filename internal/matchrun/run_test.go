@@ -325,7 +325,8 @@ func TestPruneRunsOnlyWhenTheKindHasOneAndNotInADryRun(t *testing.T) {
 		if err != nil {
 			t.Fatalf("%s: %v", name, err)
 		}
-		if got := slices.Contains(f.events, "prune"); got != tt.pruned || f.events[len(f.events)-1] != "prune" && tt.pruned {
+		pruned := slices.Contains(f.events, "prune")
+		if pruned != tt.pruned || f.events[len(f.events)-1] != "prune" && tt.pruned {
 			t.Errorf("%s: events %q, want a prune last: %v", name, f.events, tt.pruned)
 		}
 		if !tt.pruned {
