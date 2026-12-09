@@ -125,7 +125,7 @@ func TestAProductWithARecordIsNotJudgedByItsListings(t *testing.T) {
 	rec := &recorder{}
 	rec.products = [][]driver.Value{productRow("100")}
 	rec.groups = [][]driver.Value{groupRow("200", 42, "Holofoil", 3, 2)}
-	result, err := run(context.Background(), t, rec, Options{Kinds: []string{KindProduct}})
+	result, err := run(context.Background(), t, rec, Options{})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -152,8 +152,8 @@ func TestProductsWithoutARecordAreWorkedOutEveryRun(t *testing.T) {
 	for range 2 {
 		rec := &recorder{}
 		fullData(rec)
-		rec.products = nil
-		result, err := run(context.Background(), t, rec, Options{Kinds: []string{KindProduct}})
+		rec.listings, rec.products = nil, nil
+		result, err := run(context.Background(), t, rec, Options{})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -233,13 +233,15 @@ func TestKindsRestrictTheRun(t *testing.T) {
 	listings := []string{"pending listing", "save {\"listing\",\"listing\"}", "pending listing", "prune listing"}
 	products := []string{"pending product", "save {\"product\"}", "pending product", "groups product",
 		"save {\"product\",\"product\"}", "prune product"}
+	// Products alone leave those without a record: the prune follows the others.
+	productsAlone := []string{"pending product", "save {\"product\"}", "pending product", "prune product"}
 	for _, tt := range []struct {
 		kinds []string
 		want  []string
 	}{
 		{nil, append(slices.Clone(listings), products...)},
 		{[]string{KindListing}, listings},
-		{[]string{KindProduct}, products},
+		{[]string{KindProduct}, productsAlone},
 		{[]string{KindProduct, KindListing}, append(slices.Clone(listings), products...)},
 	} {
 		rec := &recorder{}
@@ -326,8 +328,8 @@ func TestACancelledRunStopsBetweenThePasses(t *testing.T) {
 func TestProductsFromListingsAreSavedInBatchesAndStopBetweenThem(t *testing.T) {
 	rec := &recorder{}
 	fullData(rec)
-	rec.products = nil
-	if _, err := run(context.Background(), t, rec, Options{Kinds: []string{KindProduct}, Batch: 1}); err != nil {
+	rec.listings, rec.products = nil, nil
+	if _, err := run(context.Background(), t, rec, Options{Batch: 1}); err != nil {
 		t.Fatal(err)
 	}
 	if saves := rec.saves(); len(saves) != 2 || !strings.Contains(saves[0], `ids {"200"}`) ||
@@ -339,17 +341,17 @@ func TestProductsFromListingsAreSavedInBatchesAndStopBetweenThem(t *testing.T) {
 	defer cancel()
 	rec = &recorder{}
 	fullData(rec)
-	rec.products = nil
+	rec.listings, rec.products = nil, nil
 	rec.onEvent = func(event string) {
 		if strings.HasPrefix(event, `save {"product"}`) {
 			cancel()
 		}
 	}
-	result, err := run(ctx, t, rec, Options{Kinds: []string{KindProduct}, Batch: 1})
+	result, err := run(ctx, t, rec, Options{Batch: 1})
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("err %v, want the cancel", err)
 	}
-	if saves := rec.saves(); len(saves) != 1 || position(rec.events, "prune") >= 0 {
+	if saves := rec.saves(); len(saves) != 1 || position(rec.events, "prune product") >= 0 {
 		t.Errorf("events after the stop: %q", rec.events)
 	}
 	if result.ProductsFromListings != 1 || result.Products.Read != 1 {
@@ -357,12 +359,12 @@ func TestProductsFromListingsAreSavedInBatchesAndStopBetweenThem(t *testing.T) {
 	}
 }
 
-// After a version bump, a product-only run does not match a product from
-// listing verdicts of the old version, nor from verdicts made on an older
-// datastore: only fresh ones count. The recorder answers the groups read
-// as the statement's join would, from the version and date it is given: the
-// product's three agreeing listing verdicts are of the old version (or an
-// older datastore), so the read finds them stale and gives a row of NULLs.
+// A product is not matched from listing verdicts of another version than the
+// run's, nor from verdicts made on an older datastore: only fresh ones count.
+// The recorder answers the groups read as the statement's join would, from
+// the version and date it is given: the product's three agreeing listing
+// verdicts are of the old version (or an older datastore), so the read finds
+// them stale and gives a row of NULLs.
 func TestOldListingVerdictsDoNotMakeAProductsVerdict(t *testing.T) {
 	version := slabtitle.MarketplaceVersion(matcher.GamePokemon)
 	family, count, err := slabtitle.SplitVersion(version)
@@ -384,8 +386,8 @@ func TestOldListingVerdictsDoNotMakeAProductsVerdict(t *testing.T) {
 			}
 			return [][]driver.Value{groupRow("200", 0, "", 3, 0)}
 		}
-		result, err := Run(context.Background(), db, matcher.GamePokemon, nil, recordMatcher{}, datastoreDay,
-			Options{Kinds: []string{KindProduct}})
+		result, err := Run(context.Background(), db, matcher.GamePokemon, listingMatcher{}, recordMatcher{},
+			datastoreDay, Options{})
 		if err != nil {
 			t.Fatal(err)
 		}
