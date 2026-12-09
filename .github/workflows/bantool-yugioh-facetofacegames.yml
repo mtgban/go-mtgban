@@ -1,0 +1,27 @@
+name: yugioh / facetofacegames
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-facetofacegames, yugioh-all]
+  schedule:
+    - cron: "50 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-facetofacegames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: facetofacegames
+      game: "yugioh"
+      affiliate: ${{ vars.F2F_PARTNER }}
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

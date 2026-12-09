@@ -1,0 +1,27 @@
+name: riftbound / facetofacegames
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-facetofacegames, riftbound-all]
+  schedule:
+    - cron: "5 12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-facetofacegames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: facetofacegames
+      game: "riftbound"
+      affiliate: ${{ vars.F2F_PARTNER }}
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

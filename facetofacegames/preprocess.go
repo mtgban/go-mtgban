@@ -1,0 +1,261 @@
+package facetofacegames
+
+import (
+	"errors"
+	"slices"
+	"strings"
+
+	"github.com/mtgban/go-mtgban/matcher"
+)
+
+// errNoID is a row naming no identifier the datastore could hold.
+var errNoID = errors.New("row carries no identifier")
+
+// resolve answers the uuid of the printing a singles row prices.
+func resolve(b *matcher.Backend, row Row) (string, error) {
+	if b.Game == matcher.GameMagic {
+		return resolveMagic(b, row)
+	}
+	if row.TCGplayerID == "" {
+		return "", errNoID
+	}
+	cardID, err := b.MatchIDFinish(row.TCGplayerID, finishName(b.Game, row))
+	if b.Game != matcher.GamePokemon || !errors.Is(err, matcher.ErrCardWrongFinish) {
+		return cardID, err
+	}
+	// Base Set's unlimited print run is a product of its own, sold plain.
+	treatment := pokemonTreatment(row.Finish)
+	if pokemonRun(row.DisplayTitle) == matcher.RunUnlimited {
+		cardID, err = b.MatchIDFinish(row.TCGplayerID, treatment)
+		if err == nil {
+			return cardID, nil
+		}
+	}
+	// A Poke Ball or Master Ball pattern is sold as a product of its own in
+	// Holofoil, and so are a POP Series common's and a numbered energy's
+	// holos: the reverse holo the store names is that holo.
+	if treatment == "Reverse Holofoil" {
+		holoID, holoErr := b.MatchIDFinish(row.TCGplayerID, "Holofoil")
+		if holoErr == nil {
+			return holoID, nil
+		}
+	}
+	return cardID, err
+}
+
+// resolveMagic answers the printing a Magic row prices, in the row's own
+// finish and language, or errNotHeld where the datastore carries neither.
+func resolveMagic(b *matcher.Backend, row Row) (string, error) {
+	// A retired listing still carries the ids of the one replacing it.
+	if strings.HasPrefix(row.DisplayTitle, "[Deprecated]") {
+		return "", errNotHeld
+	}
+	cardID, err := magicID(b, row)
+	if err != nil {
+		return "", err
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	// The flags land on a finish the printing is sold in even when the row's
+	// is not, which would price one finish as another.
+	foil, etched := magicFinish(row.Finish)
+	if co.Foil != foil || co.Etched != etched {
+		return "", errNotHeld
+	}
+	// An oversized card is filed under the regular one's ids, and a token
+	// sheet can land on one of its faces.
+	if strings.Contains(row.DisplayTitle, "OVERSIZED") && !co.IsOversized {
+		return "", errNotHeld
+	}
+	set, err := b.GetSet(co.SetCode)
+	if err == nil && set.Type == "token" && strings.Contains(row.CardName, " // ") &&
+		!namesCard(b, cardID, row.CardName) {
+		return "", errNotHeld
+	}
+	// A foreign copy carries the English printing's ids, or the ids of
+	// another language's copy where the datastore holds one.
+	lang := magicLanguage(row.DisplayTitle)
+	if lang != "" && !strings.Contains(co.Language, lang) {
+		cardID, err = b.MatchIDLanguage(cardID, lang)
+		if err != nil {
+			return "", errNotHeld
+		}
+	}
+	return cardID, nil
+}
+
+// errNotHeld is a row whose printing the datastore does not carry.
+var errNotHeld = errors.New("printing not in the datastore")
+
+// languages are the languages a title names after the card's name.
+var languages = []string{
+	"Chinese", "French", "German", "Italian", "Japanese", "Korean",
+	"Phyrexian", "Portuguese", "Russian", "Spanish",
+}
+
+// magicLanguage reads the language a title names before its first bracket:
+// "Fellwar Stone - Korean [319] [Fourth Edition Black Border: Korean]",
+// "Burrowing - Spanish - (Strip Mine Misprint) [180]".
+func magicLanguage(title string) string {
+	head, _, _ := strings.Cut(title, " [")
+	parts := strings.Split(head, " - ")
+	for _, part := range parts[1:] {
+		if part == "Portugese" {
+			return "Portuguese"
+		}
+		if slices.Contains(languages, part) {
+			return part
+		}
+	}
+	return ""
+}
+
+// magicID answers the uuid the row's ids name. The scryfall id names the
+// printing in its language, and the TCGplayer product stands in where a row
+// has none. Where the two land on different cards, the one the row's name
+// agrees with wins: the scryfall id can name another token, or one face of a
+// two-sided token the product pairs.
+func magicID(b *matcher.Backend, row Row) (string, error) {
+	foil, etched := magicFinish(row.Finish)
+	finish := matcher.FinishNonfoil
+	if foil || etched {
+		finish = matcher.FinishFoil
+	}
+	if row.ScryfallID == "" {
+		if row.TCGplayerID == "" {
+			return "", errNoID
+		}
+		return b.MatchIDFinish(row.TCGplayerID, finish)
+	}
+
+	cardID, err := b.MatchID(b.ConvertID(matcher.IDSpaceScryfall, row.ScryfallID), foil, etched)
+	if row.TCGplayerID == "" {
+		return cardID, err
+	}
+	tcgID, tcgErr := b.MatchIDFinish(row.TCGplayerID, finish)
+	if err != nil || tcgErr != nil {
+		if err != nil && tcgErr == nil && namesCard(b, tcgID, row.CardName) {
+			return tcgID, nil
+		}
+		return cardID, err
+	}
+	if sameCard(b, cardID, tcgID) {
+		return cardID, nil
+	}
+	if namesCard(b, cardID, row.CardName) {
+		return cardID, nil
+	}
+	if namesCard(b, tcgID, row.CardName) {
+		return tcgID, nil
+	}
+	return "", errIDsDisagree
+}
+
+// errIDsDisagree is a row whose two ids land on different cards, neither of
+// them the one it names.
+var errIDsDisagree = errors.New("scryfall and tcgplayer ids name different cards")
+
+// sameCard reports whether two uuids are printings of one card.
+func sameCard(b *matcher.Backend, a, c string) bool {
+	coA, errA := b.GetUUID(a)
+	coC, errC := b.GetUUID(c)
+	return errA == nil && errC == nil && coA.Name == coC.Name
+}
+
+// namesCard reports whether every face a row names is a face of the card
+// cardID prints, by name or by flavor name: "Eldrazi Token (01) // Human
+// Soldier Token (02)" names both faces of a token pairing, and "Zombie Token
+// (11) // Zombie Token (12)" is not a lone Zombie. A reversible card names
+// one face twice without numbering them, and is one card.
+func namesCard(b *matcher.Backend, cardID, name string) bool {
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return false
+	}
+	named := strings.Split(name, " // ")
+	if strings.Contains(name, " (") && strings.Count(co.Name, " // ")+1 != len(named) {
+		return false
+	}
+	faces := map[string]bool{}
+	for _, face := range strings.Split(co.Name+" // "+co.FlavorName, " // ") {
+		faces[faceKey(face)] = true
+	}
+	for _, face := range named {
+		if !faces[faceKey(face)] {
+			return false
+		}
+	}
+	return true
+}
+
+// faceKey spells a face without its position on a sheet or the word that
+// calls it a token or an emblem.
+func faceKey(face string) string {
+	face, _, _ = strings.Cut(face, " (")
+	face = strings.TrimSuffix(strings.TrimSpace(face), " Token")
+	face = strings.TrimSuffix(face, " Emblem")
+	return matcher.Normalize(face)
+}
+
+// magicFinish reads the foil and etched flags off a Magic finish. Every
+// treatment the store names ("Surge Foil", "Invisible Ink") is a foil, and an
+// Art Series card's stamp is no finish at all.
+func magicFinish(finish string) (foil, etched bool) {
+	switch finish {
+	case "Non-Foil", "Gold-Stamped", "Non-Stamped":
+		return false, false
+	case "Etched Foil":
+		return false, true
+	}
+	return true, false
+}
+
+// finishName names the printing a row prices in TCGplayer's words.
+func finishName(game matcher.Game, row Row) string {
+	switch game {
+	case matcher.GamePokemon:
+		run := pokemonRun(row.DisplayTitle)
+		treatment := pokemonTreatment(row.Finish)
+		// A print run's plain printing is called by the run alone.
+		if run != "" && treatment == "Normal" {
+			return run
+		}
+		return matcher.PrintingFinish(run, treatment)
+	case matcher.GameYuGiOh:
+		// The finish is the print run, and TCGplayer sells Duel Terminal
+		// cards as Limited.
+		if row.Finish == "Duel Terminal" {
+			return matcher.RunLimited
+		}
+		return row.Finish
+	}
+	if row.Finish == "Non-Foil" {
+		return "Normal"
+	}
+	return row.Finish
+}
+
+// pokemonTreatment reads the store's finish, which mixes in the rarity:
+// "Ultra", "Secret" and "BREAK" are all sold as Holofoil.
+func pokemonTreatment(finish string) string {
+	switch finish {
+	case "Non-Holo":
+		return "Normal"
+	case "Reverse Holo":
+		return "Reverse Holofoil"
+	}
+	return "Holofoil"
+}
+
+// pokemonRun reads the print run a title names after its rarity: "Vileplume
+// - 15/64 - Rare Holo - 1st Edition [base2-15]".
+func pokemonRun(title string) string {
+	for _, run := range []string{matcher.Run1stEdition, matcher.RunUnlimited} {
+		if strings.Contains(title, " - "+run) {
+			return run
+		}
+	}
+	return ""
+}
