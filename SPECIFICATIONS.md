@@ -1378,7 +1378,8 @@ every run, since a listing's new verdict can change theirs.
    whose listing row the crawl has deleted.
 4. Products with a record: the same loop over `ebayproductmodel`, by epid, for
    the products with a live listing, matched by the record alone.
-5. Products without a record, only in a run that matched the listings: one
+5. Products without a record, only in a run that matched the listings and
+   is not a dry run: one
    unpaged read of their live listings grouped by the product and printing
    the listings' current verdicts name, held in memory (so it reads what
    step 2 has just written), worked out by `fromListings` and saved through
@@ -1392,7 +1393,9 @@ A cancelled context stops the run between batches and between these steps,
 with the counts so far; a save or removal that has begun finishes within
 `matchrun.SaveTimeout` or `matchrun.PruneTimeout`. `Run` stops at the first
 error, a prune's included, and returns what ran before it. A dry run matches
-and counts everything and saves and prunes nothing. The prunes are scoped by
+and counts the listings and the products with a record, and saves and prunes
+nothing; it skips the products without a record, which are read from listing
+verdicts it did not save. The prunes are scoped by
 the version family, not by the game, because a deleted listing's game is not
 known; a run of one game never removes another game's verdicts. `Run` writes
 only `ebaymatchmodel`: its role needs `SELECT` on `ebaylistingmodel` and

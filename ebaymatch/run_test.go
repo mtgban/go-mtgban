@@ -82,7 +82,7 @@ func TestTheLogSaysWhatEachStepDid(t *testing.T) {
 	if _, err := run(context.Background(), t, rec, Options{Log: logf, DryRun: true}); err != nil {
 		t.Fatal(err)
 	}
-	want := "Pokemon: 2 products without a record matched with " + version + " (dry run, nothing saved)"
+	want := "Pokemon: products without a record not counted: a dry run saved no listing verdicts"
 	if !slices.Contains(lines, want) || slices.ContainsFunc(lines, func(line string) bool {
 		return strings.Contains(line, "removed")
 	}) {
@@ -204,15 +204,15 @@ func TestDryRunSavesAndPrunesNothing(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"pending listing", "pending listing", "pending product", "pending product", "groups product"}
-	if got := kindsOf(rec.events); !slices.Equal(got, want) {
+	want := []string{"pending listing", "pending listing", "pending product", "pending product"}
+	got := kindsOf(rec.events)
+	if !slices.Equal(got, want) {
 		t.Errorf("events %q, want %q", got, want)
 	}
 	wantResult := Result{
-		Listings:             Counts{Read: 2, Matched: 2},
-		Products:             Counts{Read: 3, Matched: 1, Unmatched: 2},
-		ProductsFromRecord:   1,
-		ProductsFromListings: 2,
+		Listings:           Counts{Read: 2, Matched: 2},
+		Products:           Counts{Read: 1, Unmatched: 1},
+		ProductsFromRecord: 1,
 	}
 	if result != wantResult {
 		t.Errorf("result %+v, want %+v", result, wantResult)
