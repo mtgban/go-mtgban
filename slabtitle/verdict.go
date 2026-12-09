@@ -41,6 +41,9 @@ const (
 	ReasonVariant      = "variant"
 	ReasonNoSetOverlap = "no_set_overlap"
 	ReasonNoCard       = "no_card"
+	// ReasonSeveralCards: Ambiguous, more than one product fits the title,
+	// each a candidate; or Rejected, a marketplace title lists several cards
+	// (a lot, or numbers naming different cards). Read it with its status.
 	ReasonSeveralCards = "several_cards"
 	ReasonPrinting     = "printing"
 	// ReasonGradeMismatch: Rejected where the title's grader or grade is not

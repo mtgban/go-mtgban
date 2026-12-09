@@ -1220,7 +1220,7 @@ decides before the next reads:
    BGS, Pristine for BGS and CGC, Perfect for CGC (`grader_labels` in
    `data/market.json`). For any other grader it is an ordinary word of the
    title, before the grader or after the grade ("Black Label PSA 10",
-   "TAG 10 Pristine"), and the verdict carries no label. A slab with no
+   "PSA 10 Pristine"), and the verdict carries no label. A slab with no
    numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
    title with no grader is `not_graded`. A month and year of certification
    ("New Cert 10/2026"), "original owner" and words about the slab
@@ -1246,7 +1246,7 @@ decides before the next reads:
    an EX-era set's name is the set's; a lower-case "ex" is the name's, so a
    title calling a plain card by its name and "ex" names no card. An ex card's
    title that spells its EX-era set without "EX" is read with the one word
-   serving both ("Exploud ex 92/100 Crystal Guardians"), and ten distinctive
+   serving both ("Exploud ex 92/100 Crystal Guardians"), and the distinctive
    EX-era set names written alone are aliases of their sets
    (`data/market_pokemon.json`). A set's code from a grader's label ("DRI",
    the "SV10" of "SV10: Destined Rivals") is set evidence where no set is
