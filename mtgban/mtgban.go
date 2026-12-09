@@ -174,7 +174,9 @@ type ScraperInfo struct {
 
 	// The store this scraper belongs to, as a short code ("CK", "TCG"):
 	// every scraper of one store carries the same one, singles, sealed,
-	// graded and index alike, on every game.
+	// graded and index alike, on every game. Never rename one: lowercased,
+	// it is the store's key in the site's API plans, which subscriptions
+	// store and the price list's bundled_store names.
 	Family string `json:"family,omitempty"`
 
 	// Which game the scraper belongs to
