@@ -155,6 +155,10 @@ func TestBuylistCard(t *testing.T) {
 		{"FIC-UW-0253-EN-NM-foil", "【Foil】(FIC-UW)Secret Rendezvous/秘密のランデブー【ティファ、No.0253】【英語】"},
 		// The white-bordered Japanese 4th Edition is not in the datastore.
 		{"4ED-RW-034-JP-NM-normal", "(4ED-RW)Land Tax/土地税【日本語】"},
+		// A number with a letter, or an etched copy, the set does not hold is
+		// not its plain printing (LTR 158, STA 35).
+		{"LTR-RG-402b-EN-NM-normal", "(LTR-RG)Delighted Halfling/陽気なハーフリング【英語】"},
+		{"STA-RB-0999-EN-NM-etched", "(STA-RB)Village Rites/村の儀式【英語】"},
 	} {
 		theCard, err := buylistCard(b, tc.name, tc.sku)
 		if err == nil {
