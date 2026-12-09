@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
-	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
@@ -32,7 +31,7 @@ func TestResolveTCGTitle(t *testing.T) {
 	for _, tt := range []struct {
 		desc    string
 		game    matcher.Game
-		product storepass.Product
+		product product
 		number  string
 		finish  string
 	}{
@@ -150,12 +149,12 @@ func TestResolveTCGTitle(t *testing.T) {
 	}
 }
 
-func gameRow(display, finish, productType string, tags ...string) storepass.Product {
-	return storepass.Product{
-		DisplayName:    display,
-		SelectedFinish: finish,
-		Tags:           tags,
-		ProductType:    productType,
+func gameRow(display, finish, productType string, tags ...string) product {
+	return product{
+		DisplayName: display,
+		Finish:      finish,
+		Tags:        tags,
+		ProductType: productType,
 	}
 }
 
@@ -166,7 +165,7 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 	for _, tt := range []struct {
 		desc        string
 		game        matcher.Game
-		product     storepass.Product
+		product     product
 		unsupported bool
 	}{
 		{
