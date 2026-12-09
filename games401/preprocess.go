@@ -580,13 +580,23 @@ func (g *Games401) matchTitleFinish(id string, product product) (string, error) 
 	if idErr != nil {
 		return "", idErr
 	}
-	if len(finishes) > 0 && len(co.Finishes) != 1 {
+	if len(finishes) > 0 && !soldOnce(co) {
 		return "", err
 	}
 	if held && !matcher.IsFoilFinish(co.Finish) {
 		return "", err
 	}
 	return cardID, nil
+}
+
+// soldOnce reports a printing sold as one uuid alone. Its Finishes are
+// the flags it answers, which Yu-Gi-Oh files under both whatever its runs.
+func soldOnce(co *matcher.CardObject) bool {
+	uuids := map[string]bool{co.UUID: true}
+	for _, uuid := range co.FoilUUIDs {
+		uuids[uuid] = true
+	}
+	return len(uuids) == 1
 }
 
 // titleFinishes are the finishes to ask an id for, most trusted first. The

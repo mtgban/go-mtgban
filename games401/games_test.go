@@ -102,6 +102,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"SP13-EN006", "1st Edition",
 		},
 		{
+			"a print run the store writes for a box set printed in one run",
+			matcher.GameYuGiOh,
+			gameRow("Merlin - NKRT-EN001 - Platinum Rare - 1st Edition", "1st Edition", "Yugioh Singles", "TCG_94985"),
+			"NKRT-EN001", "Limited",
+		},
+		{
 			"a note bracketed after the number",
 			matcher.GameOnePiece,
 			gameRow("Ice Block Pheasant Peck - OP12-057 (OP12 Release Event) - Common", "Normal", "One Piece Singles", "TCG_649272"),
