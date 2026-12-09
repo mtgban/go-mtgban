@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-8
+# matcher version: ebay-pokemon-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -139,6 +139,8 @@ Blastoise VMAX SWSH103 PSA 10	ambiguous	0		no_set_overlap	PSA 10
 Shining Lugia SM 82 Black Star Promo PSA 9	matched	148428	Holofoil		PSA 9				
 Wobbuffet HGSS04 Black Star Promo PSA 10	matched	90622	Holofoil		PSA 10				
 Lucario ex SVP 017 Black Star Promo PSA 10	matched	484396	Holofoil		PSA 10				
+Mega Charizard X ex MEP 125 Black Star Promo PSA 10	unmatched	0		no_card	PSA 10				
+Charizard ex SVP 223 Black Star Promo PSA 10	unmatched	0		no_card	PSA 10				
 2023 Pokemon Black Star Promos #027 Pikachu PSA 10	ambiguous	0		year	PSA 10				
 2025 Black Star Promo #50 Celebi PSA 9 Very Clean Fresh Cert	ambiguous	0		year	PSA 9				
 Black Star Promo #027 Pikachu PSA 10 Slab Guard Included	ambiguous	0		no_set_overlap	PSA 10				
