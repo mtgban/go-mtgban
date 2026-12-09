@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-9
+# matcher version: ebay-pokemon-10
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -79,6 +79,9 @@ Mewtwo Base Set Holo #10 PSA	rejected	0		no_grade	PSA
 Charizard Base Set Holo #4 PSA Authentic Clean Slab Guard Included	rejected	0		no_grade	PSA				
 Pikachu Base Set No. 9 PSA	rejected	0		no_grade	PSA				
 Lapras Fossil Holo No 10 PSA	rejected	0		no_grade	PSA				
+Mewtwo 10/102 Base Set Holo PSA #10	rejected	0		no_grade	PSA				
+Charizard Base Set Holo PSA #4	rejected	0		no_grade	PSA				
+Pikachu 58/102 Base Set PSA No. 9	rejected	0		no_grade	PSA				
 Ninetales Holo 12/102 Base Set 8 PSA Authentic Clean Slab Guard Included	rejected	0		no_grade	PSA				
 Charizard 4/102 Base Set Shadowless Holo PSA 6 Gem Mint Fresh Cert	rejected	0		grade_mismatch					
 Blastoise 2/102 Base Set Holo PSA 10 Mint 9 Original Owner	rejected	0		grade_mismatch					
