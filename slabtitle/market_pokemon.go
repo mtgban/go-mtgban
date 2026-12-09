@@ -9,9 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-7 reads a number written after "No." as one written
-// after "#" ("Charizard No. 4 Base Set").
-const PokemonMarketVersion = "ebay-pokemon-7"
+// titles: ebay-pokemon-8 refuses a card a title writes "JPN" or "Jap" of as
+// Japanese.
+const PokemonMarketVersion = "ebay-pokemon-8"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -272,6 +272,9 @@ type PokemonMarket struct {
 	// errorPrints are the words naming each error copy the catalog sells
 	// apart from its card (marketPokemonFile.ErrorPrints), by product.
 	errorPrints map[int64][]string
+	// languages finds the words sellers write for a language the house does
+	// not read (marketPokemonFile.Languages); nil for none.
+	languages *regexp.Regexp
 	// exNames are the names of the cards another card's name is with "ex"
 	// after it ("blastoise" of "blastoise ex").
 	exNames map[string]bool
@@ -364,7 +367,8 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	}
 	return &PokemonMarket{pokemon: p, settings: settings, words: sold, symbols: file.Symbols,
 		numbers: numbers, aliases: aliases, promoEras: eras, setCodes: setCodes, codeSets: codeSets,
-		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p)}, nil
+		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p),
+		languages: phrasesPattern(own.Languages)}, nil
 }
 
 // pokemonKnownPhrases answers the phrases, spelled by words, that the Pokemon
@@ -446,10 +450,22 @@ func (c *marketCall) screen(row Row) screening {
 	} else {
 		s = c.PokemonMarket.screen(row)
 	}
+	if s.language == "" {
+		s.language = spokenIn(c.languages, row.Title)
+	}
 	carried := marketScreenOf(s)
 	carried.labelled, carried.ungraded = c.labelled, c.ungraded
 	s.extra = carried
 	return s
+}
+
+// spokenIn answers the language word a title writes that languages finds, ""
+// for none.
+func spokenIn(languages *regexp.Regexp, title string) string {
+	if languages == nil {
+		return ""
+	}
+	return languages.FindString(title)
 }
 
 // prepare answers a title with its symbols written as words, its numbers'
