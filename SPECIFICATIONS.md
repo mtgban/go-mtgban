@@ -1199,7 +1199,9 @@ decides before the next reads:
    grade word beside the grade is the slab's, and a word the reading knows
    from a card's name or set is the card's, so neither is lost.
 2. The refusals that need no catalog: a listing of several cards (a lot, or
-   several `#` numbers), and what the house reading refuses before the slab.
+   several `#` numbers), a raw card the title hopes will grade ("Raw", "PSA 10
+   Candidate", `not_graded`, whatever slab it names), and what the house
+   reading refuses before the slab.
    A language other than English waits for the slab.
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected

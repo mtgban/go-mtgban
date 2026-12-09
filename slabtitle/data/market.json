@@ -76,6 +76,16 @@
     "\\b[0-9]+\\s*cards\\b",
     "\\bset of [0-9]+\\b"
   ],
+  "raw": [
+    "\\braw\\b",
+    "\\bungraded\\b",
+    "\\bnot\\s+graded\\b",
+    "\\bunslabbed\\b",
+    "\\bshould\\s+grade\\b",
+    "\\bgrad(?:e|ing)\\s+(?:candidate|worthy)\\b",
+    "\\b(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\s*(?:(?:10|9\\.5|9)(?:\\s+gem(?:\\s+mi?n?t)?)?|gem(?:\\s+mi?n?t)?)\\s+(?:candidate|worthy|potential)\\b",
+    "\\b(?:potential|possible|future)\\s+(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\b"
+  ],
   "grader_words_in_names": [
     "ace spec",
     "rare ace",
