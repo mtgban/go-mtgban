@@ -233,7 +233,9 @@ func (r slabReader) gradedAfter(all []slabWord, at int) bool {
 // words fitting it ("PSA Gem Mint 10"), else right before it, with the grade
 // words fitting it before that ("GEM MINT 10 PSA"); a grade inside a phrase
 // holding a digit ("Base Set 2 PSA") or written as a collector number ("PSA
-// #4"; numbered) is none.
+// #4"; numbered) is none. A label between the two is passed over, the
+// grader's own or not ("PSA Pristine 10" is a PSA 10); the verdict keeps only
+// a label the grader prints.
 func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention {
 	word := all[at]
 	mention := slabMention{grader: strings.ToUpper(word.text), start: word.start, end: word.end}
