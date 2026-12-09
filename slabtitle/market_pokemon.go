@@ -10,9 +10,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-9 takes a promo code's number ("MEP 125") only in the
-// set the code names.
-const PokemonMarketVersion = "ebay-pokemon-9"
+// titles: ebay-pokemon-10 reads a number written as a collector number right
+// after the grader ("PSA #4") as no grade.
+const PokemonMarketVersion = "ebay-pokemon-10"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"

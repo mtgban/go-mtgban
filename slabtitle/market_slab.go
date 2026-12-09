@@ -232,7 +232,8 @@ func (r slabReader) gradedAfter(all []slabWord, at int) bool {
 // beside reads the grade beside the grader at a word: after it, past grade
 // words fitting it ("PSA Gem Mint 10"), else right before it, with the grade
 // words fitting it before that ("GEM MINT 10 PSA"); a grade inside a phrase
-// holding a digit ("Base Set 2 PSA") is none.
+// holding a digit ("Base Set 2 PSA") or written as a collector number ("PSA
+// #4"; numbered) is none.
 func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention {
 	word := all[at]
 	mention := slabMention{grader: strings.ToUpper(word.text), start: word.start, end: word.end}
@@ -242,7 +243,8 @@ func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention
 		score := reSlabScore.FindStringSubmatch(all[next].text)
 		if score != nil {
 			grade, _ := strconv.ParseFloat(score[1], 64)
-			if !slices.ContainsFunc(between, func(phrase []string) bool { return !r.fits(phrase, grade) }) {
+			asNumber := overlaps([]int{all[next].start, all[next].end}, numbered)
+			if !asNumber && !slices.ContainsFunc(between, func(phrase []string) bool { return !r.fits(phrase, grade) }) {
 				mention.score, mention.end = grade, all[next].end
 				r.past(all, next+1, &mention, numbered)
 				r.prior(all, at, &mention)
