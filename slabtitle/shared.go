@@ -133,6 +133,23 @@ func readData(name string, into any) error {
 	return nil
 }
 
+// readStrictData is readData refusing a key the value does not hold, so that a
+// misspelled one is an error rather than a list left empty.
+func readStrictData(name string, into any) error {
+	file, err := dataFiles.Open(name)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	decoder := json.NewDecoder(file)
+	decoder.DisallowUnknownFields()
+	err = decoder.Decode(into)
+	if err != nil {
+		return fmt.Errorf("%s: %w", name, err)
+	}
+	return nil
+}
+
 // compileAll compiles a data file's patterns, read without regard to case.
 func compileAll(file string, patterns []string) ([]*regexp.Regexp, error) {
 	var out []*regexp.Regexp
