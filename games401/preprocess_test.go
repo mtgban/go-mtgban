@@ -455,13 +455,17 @@ func TestProcessProduct(t *testing.T) {
 	other := product
 	other.ProductType = "Pokemon Singles"
 	other.ID = 1
+	easyBuy := row("Easy-Buy Buylist Submission (Magic: The Gathering)", "", "mtgezbuy", "Easy-Buy Submissions")
+	easyBuy.Offers = []offer{{Title: "NM", Price: 0.01}}
 
-	// Fed alone, since the copy would otherwise merge into the real row.
+	// The rows skipped as another type are fed alone, since the copy would
+	// otherwise merge into the real row.
 	for _, mode := range []string{modeRetail, modeBuylist} {
 		g.processProduct(mode, other)
+		g.processProduct(mode, easyBuy)
 	}
 	if len(g.inventory) != 0 || len(g.buylist) != 0 {
-		t.Fatalf("another game's row priced %d retail and %d buylist cards", len(g.inventory), len(g.buylist))
+		t.Fatalf("another game's row and the Easy-Buy lot priced %d retail and %d buylist cards", len(g.inventory), len(g.buylist))
 	}
 	for _, mode := range []string{modeRetail, modeBuylist} {
 		g.processProduct(mode, product)
@@ -492,7 +496,7 @@ func TestProcessProduct(t *testing.T) {
 	}
 
 	want := map[string]int{
-		"products of another type":         2,
+		"products of another type":         4,
 		"variants out of stock":            1,
 		"offers at no price":               1,
 		"offers in a condition not bought": 1,

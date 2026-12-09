@@ -139,7 +139,8 @@ promo pack Dark Matter Manipulator and Darklight Phoenix carry each other's.
 
 - A product whose `productType` is not the game's singles is skipped, and so
   is one tagged `Sealed Product`: the storefront files sealed Secret Lairs
-  as Magic singles.
+  as Magic singles. So is the buylist's `Easy-Buy Submissions` product, a
+  lot sent in unsorted.
 - Store credit is 130% of the cash offer on every offer of a dollar or
   more; smaller ones differ only by rounding. `CreditMultiplier` is 1.3,
   the `credit_bonus` of `site-data`.
