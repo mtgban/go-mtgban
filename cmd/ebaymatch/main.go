@@ -17,7 +17,7 @@
 // match reads the rows that need a verdict (package ebaymatch says which).
 // -kind picks listings, products or both (the default: listings first, as the
 // products without an eBay record read the listing verdicts, and a run of
-// products alone leaves those as they are); -all reads every row of the kinds
+// either alone leaves those as they are); -all reads every row of the kinds
 // picked; -dry-run matches and prints the counts without saving or deleting,
 // and skips the products without a record, read from saved listing verdicts.
 // An interrupt or SIGTERM stops a pass between batches. report prints the
