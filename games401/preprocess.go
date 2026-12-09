@@ -909,9 +909,14 @@ func titleNumbers(display string) []string {
 
 // storefrontTCGIDs are the TCGplayer ids of products whose TCG_ tag names
 // another printing: the fixed-text Luffy sold as "(Errata)", tagged with the
-// pre-errata 288228 and priced on the Revision Pack's 599769.
+// pre-errata 288228 and priced on the Revision Pack's 599769, and Pokemon
+// products tagged with another card's id.
 var storefrontTCGIDs = map[int64]int64{
 	7701989261499: 599769, // Monkey.D.Luffy (Foil) (Errata) ST01-001
+	6950382436539: 599734, // Metal Energy - 94/109 - Holo Rare - Promo, tagged 87356
+	7774294671547: 279155, // Boss's Orders - 132/172 - Theme Deck Exclusive, tagged Pikachu
+	7801740394683: 88335,  // Potion (Latias) - 08/10, tagged Energy Search
+	7801740656827: 88336,  // Potion (Latios) - 08/10, tagged Energy Search
 }
 
 // tcgIDs lists the TCGplayer ids a product's tags carry. A product the table

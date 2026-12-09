@@ -132,6 +132,18 @@ func TestResolveTCGTitle(t *testing.T) {
 			"11", "Holofoil",
 		},
 		{
+			"a product tagged with another card's id",
+			matcher.GamePokemon,
+			product{
+				ID:          7801740394683,
+				DisplayName: "Potion (Latias) - 08/10 - Common",
+				Finish:      "Normal",
+				Tags:        []string{"TCG_85239"},
+				ProductType: "Pokemon Singles",
+			},
+			"8", "Normal",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
