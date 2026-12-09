@@ -1226,8 +1226,8 @@ decides before the next reads:
    numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
    title with no grader is `not_graded`. A month and year of certification
    ("New Cert 10/2026"), "original owner" and words about the slab
-   ("stackable", "slab guard", "blue label") are sales words, and a
-   certification date is no year of the card. A whole grade is read with its
+   ("stackable", "slab guard", "blue label", the "Grade" of "PSA Grade 9")
+   are sales words, and a certification date is no year of the card. A whole grade is read with its
    decimal or without ("BGS 9.0"), and a grade written again after its label
    is one grade ("PSA 10 Gem Mint 10"). Subgrades listed after the grade, two
    scores or more in a row or three or more joined by "/" ("BGS 9.5 Gem Mint
