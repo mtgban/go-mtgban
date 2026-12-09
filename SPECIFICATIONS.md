@@ -1319,6 +1319,7 @@ listing's verdict (kind `listing`) as the first and its product's (kind
 | none | any | `unmatched` |
 | matched, no product id | any | `unmatched` |
 | matched | matched, another product | `epid_mismatch`, with a slab or not |
+| matched | matched, the same product | the listing's own match, its printing included; `no_slab` if it has no slab |
 | matched | ambiguous, with candidates that leave the listing's product out | `epid_mismatch` |
 | matched | none, unmatched, rejected, or ambiguous with the listing's product among its candidates (or with none) | the listing's own match; `no_slab` if it has no slab |
 | ambiguous, no candidates | any | `unmatched` |
@@ -1339,7 +1340,10 @@ constant that is in neither set or in both, so a new reason is a decision.
 
 For importers: `Effective` does not check staleness, so the caller drops
 stale verdicts before it calls it (the report reads only verdicts made since
-the title's or the record's last change). `Run` takes a non-nil database
+the title's or the record's last change). A product without a record is
+worked out from its listings only by a run of both kinds, so after a run of
+the listings alone its verdict is still the last full run's, even where its
+listings' verdicts have since changed. `Run` takes a non-nil database
 and a matcher for each kind it is asked to run; the matcher of a kind it is
 not asked to run may be nil, and is never called.
 `Run`'s `Log` lines carry no prefix of their own; the caller adds one. The
