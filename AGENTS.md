@@ -185,10 +185,10 @@ environment variables:
   suite and `matcher/magic`, both of which load it through `magic.Load`, as
   well as every scraper suite that needs a real Magic datastore to test its
   `preprocess.go` (abugames, cardgamecorner, cardkingdom, cardmarket,
-  cardrush, cardtrader, coolstuffinc, enndal, gamenerdz, games401, hareruya,
-  manaleak, manapool, mintcard, mtgseattle, sealedev, starcitygames,
-  strikezone, tcgplayer, toamagic, trolltrader, vegassingles, and
-  wisdomguild), and `slabtitle`'s Magic tests (grep a
+  cardrush, cardtrader, coolstuffinc, enndal, facetofacegames, gamenerdz,
+  games401, hareruya, manaleak, manapool, mintcard, mtgseattle, sealedev,
+  starcitygames, strikezone, tcgplayer, toamagic, trolltrader, vegassingles,
+  and wisdomguild), and `slabtitle`'s Magic tests (grep a
   package's tests for `ALLPRINTINGS5_PATH` rather than for a skip message,
   which is not worded the same everywhere). Magic is the one game whose
   datastore is not built by `datastore-gen`.
