@@ -201,6 +201,25 @@ func TestPokemonReadsANumberWithoutItsLetterAsTheUnletteredCard(t *testing.T) {
 	}
 }
 
+func TestPokemonReadsANameHoldingItsSetsName(t *testing.T) {
+	p := pokemon(t)
+	for title, want := range map[string]int64{
+		"2000 Pokemon Team Rocket Holo Here Comes Team Rocket! #15 PSA 9": 86073,
+		"2008 Pokemon Platinum Arceus Arceus Lv.X #94 PSA 10":             83602,
+	} {
+		got := p.Match(row(title))
+		if got.Status != Matched || got.ProductID != want {
+			t.Errorf("%q: got %s %d (%s %v), want matched %d", title, got.Status, got.ProductID, got.Reason,
+				got.Candidates, want)
+		}
+	}
+	// The set's name inside the card's name names no set.
+	got := p.Match(row("2000 Pokemon Holo Here Comes Team Rocket! #15 PSA 9"))
+	if got.Status != Rejected || got.Reason != ReasonNoSetOverlap {
+		t.Errorf("got %s %s, want rejected no_set_overlap", got.Status, got.Reason)
+	}
+}
+
 func TestPokemonPrefersTheSetNamedInFull(t *testing.T) {
 	// "Base Set" is inside "Base Set 2": the longer name wins, it is not a tie.
 	got := pokemon(t).Match(row("2000 Pokemon Base Set 2 Holo Charizard #4 PSA 9 MINT"))

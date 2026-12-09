@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-2
+# matcher version: ebay-pokemon-3
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -283,3 +283,9 @@ Alakazam ex 065/165 151 Holo PSA 9	matched	516381	Holofoil		PSA 9
 Alakazam ex 065/151 Holo PSA 9	unmatched	0		no_card	PSA 9				
 Mew ex #151 Holo PSA 9	unmatched	0		no_card	PSA 9				
 Holo Mew ex 151/165 PSA 9	ambiguous	0		no_set_overlap	PSA 9				
+# A card's name holding its set's name: the set named apart, or only inside the name.
+Here Comes Team Rocket 15/82 Team Rocket Holo PSA 9	matched	86073	Unlimited Holofoil		PSA 9				
+Here Comes Team Rocket 15/82 Holo PSA 9	ambiguous	0		no_set_overlap	PSA 9				
+Here Comes Team Rocket 15/82 Celebrations Classic Collection PSA 10	matched	250323	Holofoil		PSA 10				
+Arceus Lv.X 94/99 Platinum Arceus Holo PSA 10	matched	83602	Holofoil		PSA 10				
+Mysterious Fossil 62/62 Fossil 1st Edition PSA 9	matched	44464	1st Edition		PSA 9				
