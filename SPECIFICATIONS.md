@@ -1373,10 +1373,13 @@ every run, since a listing's new verdict can change theirs.
    whose listing row the crawl has deleted.
 4. Products with a record: the same loop over `ebayproductmodel`, by epid, for
    the products with a live listing, matched by the record alone.
-5. Products without a record: one unpaged read of their live listings grouped
-   by the product and printing the listings' current verdicts name, held in
-   memory (so it reads what step 2 has just written), worked out by
-   `fromListings` and saved through the same loop.
+5. Products without a record, only in a run that matched the listings: one
+   unpaged read of their live listings grouped by the product and printing
+   the listings' current verdicts name, held in memory (so it reads what
+   step 2 has just written), worked out by `fromListings` and saved through
+   the same loop. A run of the products alone leaves them as they are: the
+   listing verdicts may be of an older version or datastore, which would
+   leave every one of them unmatched until the next full run.
 6. Unless a dry run, prunes the product verdicts of the game's version family
    whose product no live listing names; the product's own row stays.
 

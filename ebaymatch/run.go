@@ -47,10 +47,13 @@ type Result struct {
 // unless DryRun, the removal of the verdicts of listings the crawl deleted.
 // Then the products, which read the listing verdicts just written: those with
 // a record through matchrun, matched by pm alone; those without, worked out
-// from their live listings' fresh verdicts (fromListings) on every run, in one
-// unpaged read held in memory, and saved through matchrun's loop Batch at a
-// time, each stamped with that read's clock; then, unless DryRun, the removal
-// of the verdicts of products no live listing names. A dry run still counts
+// from their live listings' fresh verdicts (fromListings) on every run that
+// matched the listings, in one unpaged read held in memory, and saved through
+// matchrun's loop Batch at a time, each stamped with that read's clock; then,
+// unless DryRun, the removal of the verdicts of products no live listing
+// names. A run of the products alone leaves those without a record as they
+// are: the listing verdicts they are read from may be of an older version or
+// datastore, which would leave each of them unmatched. A dry run still counts
 // everything. A cancelled ctx stops Run between batches and between these
 // steps with the counts so far; a save or removal that has begun finishes.
 // Run stops at the first error, a prune's included: the steps after it did
@@ -87,7 +90,7 @@ func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher
 		}
 	}
 	if products {
-		err := r.products(ctx, pm)
+		err := r.products(ctx, pm, listings)
 		if err != nil {
 			return r.result, err
 		}
@@ -131,16 +134,25 @@ func (r *runner) listings(ctx context.Context, m slabtitle.Matcher) error {
 		&r.result.Listings)
 }
 
-// products matches the pending products with a record, then works out those
-// without one and, unless a dry run, prunes the verdicts of products no live
-// listing names.
-func (r *runner) products(ctx context.Context, pm slabtitle.ProductMatcher) error {
+// products matches the pending products with a record, then, where the run
+// matched the listings (listed), works out those without one, and, unless a
+// dry run, prunes the verdicts of products no live listing names.
+func (r *runner) products(ctx context.Context, pm slabtitle.ProductMatcher, listed bool) error {
+	kind := productKind(pm.Match)
+	if !listed {
+		// The prune follows the products with a record instead.
+		prune := fromListingsKind()
+		kind.Prune, kind.PruneOf = prune.Prune, prune.PruneOf
+	}
 	before := r.result.Products.Read
-	err := matchrun.RunKind(ctx, r.db, productKind(pm.Match), r.stored, r.version, r.datastoreDate, r.kindOpts,
-		&r.result.Products)
+	err := matchrun.RunKind(ctx, r.db, kind, r.stored, r.version, r.datastoreDate, r.kindOpts, &r.result.Products)
 	r.result.ProductsFromRecord += r.result.Products.Read - before
 	if err != nil {
 		return err
+	}
+	if !listed {
+		r.logf("%s: products without a record left as they are: this run matched no listings", r.stored)
+		return nil
 	}
 	if ctx.Err() != nil {
 		return fmt.Errorf("interrupted before reading the products without a record: %w", ctx.Err())

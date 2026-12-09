@@ -85,14 +85,13 @@ LIMIT $6`
 // printing their verdicts name: only a matched verdict that is not stale
 // counts, made since the listing's title last changed, by the run's matcher
 // version ($2) and on the run's datastore ($3) or a newer one
-// (SPECIFICATIONS.md §2.9, "Product verdicts"). The listing pass of the same
-// run has just brought the rest up to date; a run of the products alone after
-// a version bump finds the old listing verdicts stale. Each group counts its
-// listings and their distinct titles; card_id, kept for inspection only, is
-// the least of the group's. The live listings with no such verdict make one
-// group of NULLs, so a product none of whose listings is matched still has a
-// row. The products' own verdicts are not read: theirs are worked out every
-// run.
+// (SPECIFICATIONS.md §2.9, "Product verdicts"). It runs only after the
+// listing pass of the same run, which has just brought the rest up to date
+// (Run). Each group counts its listings and their distinct titles; card_id,
+// kept for inspection only, is the least of the group's. The live listings
+// with no such verdict make one group of NULLs, so a product none of whose
+// listings is matched still has a row. The products' own verdicts are not
+// read: theirs are worked out every run.
 // The last column is the database's clock for the read (readClock).
 const productGroupsQuery = `
 SELECT p.epid, m.tcgplayer_product_id, m.printing, min(m.card_id), count(*), count(DISTINCT l.title),
@@ -180,7 +179,7 @@ func listingKind(match func(slabtitle.Row) slabtitle.Verdict) matchrun.Kind[slab
 
 // productKind describes the products with a record for matchrun, matched
 // with match. It has no Prune: the product prune follows the products
-// without a record (fromListingsKind).
+// without a record (fromListingsKind), or these where a run works none out.
 func productKind(match func(slabtitle.ProductRow) slabtitle.Verdict) matchrun.Kind[slabtitle.ProductRow] {
 	return matchrun.Kind[slabtitle.ProductRow]{
 		Name: KindProduct, Plural: "products with a record", Pending: pendingProductsQuery, Scan: scanProduct,
