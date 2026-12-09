@@ -161,6 +161,12 @@ var nameRespellings = map[string]string{
 	"Fairy Charm Psychic":   "Fairy Charm P",
 	"Fairy Charm Fighting":  "Fairy Charm F",
 	"Fairy Charm Lightning": "Fairy Charm L",
+
+	// TCGplayer letters ME04's Bubbly and Nitro energies by the type they
+	// provide, where it spells ME03's Growing Grass Energy out, and
+	// storefronts spell all three out.
+	"Bubbly Water Energy": "Bubbly W Energy",
+	"Nitro Fire Energy":   "Nitro R Energy",
 }
 
 // normalizedRespellings indexes that table the way a name arrives, so the

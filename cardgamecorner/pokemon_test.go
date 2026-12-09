@@ -65,12 +65,14 @@ func TestPokemonFirstEdition(t *testing.T) {
 }
 
 // TestEnergyName pins an energy's type letter to the spelling the catalog
-// gives that energy: spelled out where that names a card, kept where not.
+// gives that energy: spelled out where that names a card, as it does for
+// the lettered energies the matcher reads spelled out, and kept where not.
 func TestEnergyName(t *testing.T) {
 	b := pokemonDatastore(t)
 	for _, tt := range []struct{ in, want string }{
 		{"Wash [W] Energy", "Wash Water Energy"},
-		{"Bubbly [W] Energy", "Bubbly [W] Energy"},
+		{"Bubbly [W] Energy", "Bubbly Water Energy"},
+		{"Heat [R] Energy", "Heat [R] Energy"},
 		{"Unown [A] Lv.15", "Unown [A] Lv.15"},
 	} {
 		got := energyName(b, tt.in)

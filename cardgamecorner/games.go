@@ -172,7 +172,7 @@ var energyLetters = strings.NewReplacer(
 
 // energyName spells out the type letter of an energy where the catalog
 // does ("Wash Water Energy"), and keeps it where the catalog keeps the
-// letter ("Bubbly W Energy").
+// letter ("Heat R Energy").
 func energyName(b *matcher.Backend, name string) string {
 	if !strings.HasSuffix(name, " Energy") {
 		return name
