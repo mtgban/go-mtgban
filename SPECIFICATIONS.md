@@ -1223,7 +1223,9 @@ decides before the next reads:
    BGS, Pristine for BGS, CGC and SGC, Perfect for CGC (`grader_labels` in
    `data/market.json`). For any other grader it is an ordinary word of the
    title, before the grader or after the grade ("Black Label PSA 10",
-   "PSA 10 Pristine"), and the verdict carries no label. A slab with no
+   "PSA 10 Pristine"), and the verdict carries no label; between the grader
+   and the grade it is passed over, a seller's praise of the slab ("PSA
+   Pristine 10" is a PSA 10 with no label). A slab with no
    numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
    title with no grader is `not_graded`. A month and year of certification
    ("New Cert 10/2026"), "original owner" and words about the slab
