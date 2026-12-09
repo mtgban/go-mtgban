@@ -204,6 +204,19 @@ func TestAMarketVerdictNamesItsRuleAndCandidates(t *testing.T) {
 		{"Raichu #14 Holo PSA 9", ReasonNoSetOverlap, []int64{42354, 44423, 107009}},
 		// A stray "N/M" keeps the product it would have matched.
 		{"Umbreon VMAX 215/203 Evolving Skies PSA 10 10/10", ReasonUnexplained, []int64{246723}},
+		// A number several sets print, kept open where widening finds no card.
+		{"Mew ex 151/165 Holo PSA 10", ReasonNoSetOverlap, []int64{516566, 565479, 637592, 637593}},
+		// One product whose printing the title leaves open.
+		{"Gengar 094/165 Scarlet & Violet 151 PSA 10", ReasonPrinting, []int64{516663}},
+		// A card and the copy sold apart for it, the title not telling which.
+		{"Ceruledge 040/091 Paldean Fates Promo Holo PSA 10", ReasonVariant, []int64{534186, 542095}},
+		// An error copy titled: the card and the copy both stay.
+		{"BGS 6 Charizard 4/102 Base Set Holo Black Dot", ReasonSeveralCards, []int64{42382, 657516}},
+		// A year that settles nothing keeps what it was read among: the card,
+		// or the Black Star promo sets printing the number.
+		{"Mewtwo 10/102 Base Set Holo 2016 PSA 9", ReasonYear, []int64{42347}},
+		{"2023 Pokemon Black Star Promos #027 Pikachu PSA 10", ReasonYear,
+			[]int64{88069, 161747, 500263, 500264}},
 	} {
 		got := match(tc.title)
 		if got.Status != Ambiguous || got.Reason != tc.reason || !slices.Equal(got.Candidates, tc.want) ||
