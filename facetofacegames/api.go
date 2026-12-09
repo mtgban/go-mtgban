@@ -36,6 +36,7 @@ type Row struct {
 	Condition    string   `json:"condition"`
 	Buy          *float64 `json:"f2f_buy"`
 	Sell         *float64 `json:"f2f_sell"`
+	Qty          int      `json:"qty"`
 	ShopifyURL   string   `json:"shopify_url"`
 	TCGplayerID  string   `json:"tcg_player_id"`
 	ScryfallID   string   `json:"scryfall_id"`

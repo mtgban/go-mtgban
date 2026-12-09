@@ -99,7 +99,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		total++
 		buy := quoted(row.Buy)
 		sell := quoted(row.Sell)
-		if row.TCGplayerID == "" || ((s.disableRetail || sell == 0) && (s.disableBuylist || buy == 0)) {
+		if row.TCGplayerID == "" || ((s.disableRetail || sell == 0 || row.Qty == 0) && (s.disableBuylist || buy == 0)) {
 			continue
 		}
 		tcgID, err := strconv.Atoi(row.TCGplayerID)
@@ -110,8 +110,9 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		found++
 		link := affiliateLink(row.ShopifyURL, s.partner)
 
-		if !s.disableRetail && sell > 0 {
+		if !s.disableRetail && sell > 0 && row.Qty > 0 {
 			err := s.inventory.AddUnique(uuid, &mtgban.InventoryEntry{
+				Quantity:   row.Qty,
 				Price:      sell * rate,
 				URL:        link,
 				OriginalID: row.TCGplayerID,
@@ -160,7 +161,6 @@ func (s *Sealed) Info() (info mtgban.ScraperInfo) {
 	// Store credit is 30% more than the cash offer.
 	info.CreditMultiplier = 1.3
 	info.SealedMode = true
-	info.NoQuantityInventory = true
 	info.Game = s.backend.Game
 	return
 }
