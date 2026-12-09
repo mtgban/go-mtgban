@@ -9,9 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-6 keeps a title open among the cards its number names
-// ("Mew ex 151/165", printed in three sets) where widening finds no card.
-const PokemonMarketVersion = "ebay-pokemon-6"
+// titles: ebay-pokemon-7 reads a number written after "No." as one written
+// after "#" ("Charizard No. 4 Base Set").
+const PokemonMarketVersion = "ebay-pokemon-7"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"

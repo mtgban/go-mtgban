@@ -11,10 +11,11 @@ import (
 
 // How the Pokemon marketplace reading finds a seller's collector numbers.
 // Sellers write a number with its set's total ("4/102", "#4/102", "TG15/TG30"),
-// after "#", or as a promo's code ("SWSH103", "SM 82", "SVP 045"); a bare
-// number is none. A grade, a year, a cert or serial number, a population count,
-// a run of seven or more digits and a set's code before a colon ("SV06:") are
-// read out first, so none of them is taken for a card's number.
+// after "#" or "No." ("No. 4"), or as a promo's code ("SWSH103", "SM 82", "SVP
+// 045"); a bare number is none. A grade, a year, a cert or serial number, a
+// population count, a run of seven or more digits and a set's code before a
+// colon ("SV06:") are read out first, so none of them is taken for a card's
+// number.
 
 var (
 	// reCertNumber is a cert or serial number with the words before it.
@@ -33,6 +34,8 @@ var (
 	reFraction = regexp.MustCompile(`(?i)#?\b([a-z]{0,4}[0-9]{1,3}[a-z]?)/([a-z]{0,4}[0-9]{1,3})\b`)
 	// reHashNumber is a number after "#".
 	reHashNumber = regexp.MustCompile(`#\s?([A-Za-z]{0,5}[0-9]{1,3}[A-Za-z]?)\b`)
+	// reNoNumber is a number after "No", with its period or without.
+	reNoNumber = regexp.MustCompile(`(?i)\bno\.?\s?([0-9]{1,3})\b`)
 	// reGalleryCode is a gallery number written without its total ("TG15").
 	reGalleryCode = regexp.MustCompile(`(?i)\b(tg|gg|rc)\s?([0-9]{1,2})\b`)
 )
@@ -40,7 +43,7 @@ var (
 // titleNumber is one collector number a title writes: as looked up (numberKey),
 // the total written with it ("" for none), whether it was written "N/M", and
 // the set its promo code names, spelled by words ("" for none), and whether
-// it was written after "#" alone (hashed).
+// it was written after "#" or "No" alone (hashed).
 type titleNumber struct {
 	number, total    string
 	fraction, hashed bool
@@ -177,6 +180,9 @@ func (n titleNumbers) readWith(title string, slabs, notNumbers [][]int, year int
 		add(found[:2], titleNumber{number: numberKey(title[found[2]:found[3]] + title[found[4]:found[5]])})
 	}
 	for _, found := range reHashNumber.FindAllStringSubmatchIndex(title, -1) {
+		add(found[:2], titleNumber{number: numberKey(title[found[2]:found[3]]), hashed: true})
+	}
+	for _, found := range reNoNumber.FindAllStringSubmatchIndex(title, -1) {
 		add(found[:2], titleNumber{number: numberKey(title[found[2]:found[3]]), hashed: true})
 	}
 	return numbers, partsBetween(title, taken), year
