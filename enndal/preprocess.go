@@ -481,7 +481,10 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 	if f.Offer && f.Foil && len(f.Promos) == 0 && len(printed) > 0 && !slices.ContainsFunc(printed, func(card matcher.Card) bool { return card.HasFinish(matcher.FinishFoil) }) {
 		return nil, matcher.ErrUnsupported
 	}
-	if len(f.Promos) > 0 || !c.plain() || len(printed) > 0 {
+	// The name alone would land on the set's plain printing, so a number with a
+	// letter ("402b") or an etched copy, which name another, is refused.
+	if len(f.Promos) > 0 || !c.plain() || len(printed) > 0 ||
+		f.Etched || strings.ContainsFunc(number, unicode.IsLetter) {
 		return nil, fmt.Errorf("no printing of %s at %s %s in %s", t.Name, set, c.Number, describe(f))
 	}
 	return &matcher.InputCard{Name: t.Name, Edition: set, Foil: f.Foil, Language: language}, nil
