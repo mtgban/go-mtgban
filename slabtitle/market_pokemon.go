@@ -333,12 +333,12 @@ func newExNames(p *Pokemon) map[string]bool {
 // that index.
 func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	var shared marketFile
-	err := readData(marketData, &shared)
+	err := readStrictData(marketData, &shared)
 	if err != nil {
 		return nil, err
 	}
 	var own marketPokemonFile
-	err = readData(marketPokemonData, &own)
+	err = readStrictData(marketPokemonData, &own)
 	if err != nil {
 		return nil, err
 	}

@@ -94,7 +94,7 @@ func TestSalesWordsAreWholeWords(t *testing.T) {
 		t.Fatal(err)
 	}
 	var file marketFile
-	err = readData(marketData, &file)
+	err = readStrictData(marketData, &file)
 	if err != nil {
 		t.Fatal(err)
 	}
