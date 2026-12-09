@@ -161,7 +161,8 @@ with its `Slab`; it is named for its store, so the flag and the shorthand
 are what tell it apart), `AuctionMode` (a live auction house: every price is a
 bid, not an ask, so it stays out of price comparisons; ADR-0007), `CreditMultiplier`
 (store-credit ratio), `Family` (the store's short code, shared by all its
-scrapers and required by `NewScraper`), plus
+scrapers and required by `NewScraper`; lowercased, it is the store's key in
+the site's API plans, so it never changes), plus
 `InventoryTimestamp`/`BuylistTimestamp` (`*time.Time`; **nil = never
 loaded** - used as the load-completion sentinel).
 

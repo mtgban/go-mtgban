@@ -569,7 +569,8 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
    by default. `Family` is the store's short code (`CK`, `TCG`), the same
    on every scraper of that store and on every game; `mtgban.NewScraper`
    refuses a scraper without one. A new store picks a code no other store
-   uses.
+   uses, and keeps it: lowercased, it is the store's key in mtgban-website's
+   API plans, which subscriptions store, so a rename strands them.
 6. The constructor takes the datastore first and nothing naming a game:
    `NewScraper(b *matcher.Backend, ...) (*T, error)`. A scraper that prices
    more than one game reads which one from `b.Game`, so it cannot be
