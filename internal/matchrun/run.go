@@ -1,7 +1,7 @@
 // Package matchrun is the loop that matches the pending rows of one kind
 // stored in the newspaper database and writes one verdict per row back to
 // it, shared by the packages that match a source's rows (auctionmatch for
-// auction lots, ebaymatch for eBay listings and products).
+// auction sales and lots, ebaymatch for eBay listings and products).
 // A kind is described by data: its statements and how its rows are read,
 // keyed and matched. The loop pages the pending rows by key, saves each
 // batch whole before it reads the next, and stops between batches when its

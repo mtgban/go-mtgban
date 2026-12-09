@@ -9,14 +9,14 @@
 // auctionmatchmodel, and after the lot pass deletes from that table the
 // verdicts of lots no longer live.
 //
-// A row is pending when it has no verdict, when its verdict comes from a
-// lower count of the game's matcher version or another family of versions,
-// or, from the same version, when the verdict was made against an older
-// datastore than the run's or, on the same datastore, the row changed after
-// it. The datastore's date is its own meta.date, so when it moves every
-// stored verdict of that game is matched again, found or not: a re-keyed
-// product or a newly added sibling then corrects a stale match. A sale the
-// house removed is never read.
+// A row is pending when it has no verdict, when its verdict comes from a lower
+// count of the game's matcher version or another family of versions, or, from
+// the same version, when the verdict was made against an older datastore than
+// the run's or, on the same datastore, the row changed after it. A datastore
+// dated the day after the run's counts as the same one. The datastore's date
+// is its own meta.date, so when it moves every stored verdict of that game is
+// matched again, found or not: a re-keyed product or a newly added sibling
+// then corrects a stale match. A sale the house removed is never read.
 //
 // Each page of rows is read with the database's clock at the read
 // (statement_timestamp()), and its verdicts are saved with that time as their
@@ -28,12 +28,12 @@
 // Each batch is one multi-row upsert on (kind, source, item_id), so two runs
 // at once leave the table as one run would. A verdict from a higher count of
 // the same family ("pokemon-10" over "pokemon-9", counts compared as numbers)
-// is never overwritten, nor one of the same version made against a newer
-// datastore, and a runner does not read those rows: while two runners hold
-// different versions or datastores, the newer one's verdicts stand and the
-// other's skipped saves (with -all) are counted (Result.Skipped). A verdict
-// from another family is overwritten. One caveat:
-// a save can, rarely, conflict with another run's removal of the same
+// is never overwritten, nor one of the same version made against a datastore
+// dated two or more days later, and a runner does not read those rows: while
+// two runners hold different versions, or datastores two or more days apart,
+// the newer one's verdicts stand and the other's skipped saves (with -all) are
+// counted (Result.Skipped). A verdict from another family is overwritten. One
+// caveat: a save can, rarely, conflict with another run's removal of the same
 // just-ended lot's verdict, in which case PostgreSQL aborts one of them with a
 // deadlock error, Run returns it, and the next run recovers. A Run holds at
 // most one pooled connection at a time, and none while it is matching.
