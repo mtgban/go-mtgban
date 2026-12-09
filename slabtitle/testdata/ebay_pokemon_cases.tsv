@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-4
+# matcher version: ebay-pokemon-5
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -300,3 +300,9 @@ Charizard 4/102 Base Set Holo Not Graded PSA 10	rejected	0		not_graded
 Charizard 4/102 Base Set Holo Unslabbed PSA 10	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo PSA 10 Grading Candidate	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo BGS 9.5 Black Label Candidate	ambiguous	0		unexplained_words	BGS 9.5 blackLabel				
+# A whole grade written with its decimal, and a grade written again after its label.
+Blastoise 2/102 Base Set Holo BGS 9.0	matched	42360	Holofoil		BGS 9				
+Blastoise 2/102 Base Set Holo CGC 10.0 Pristine	matched	42360	Holofoil		CGC 10 pristine				
+Charizard 4/102 Base Set Holo 9.0 PSA	matched	42382	Holofoil		PSA 9				
+Blastoise 2/102 Base Set Holo PSA 10 GEM MINT 10	matched	42360	Holofoil		PSA 10 gemMint				
+Charizard 4/102 Base Set Holo PSA 9 MINT 9	matched	42382	Holofoil		PSA 9				

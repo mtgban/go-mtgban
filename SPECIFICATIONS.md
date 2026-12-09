@@ -1223,7 +1223,9 @@ decides before the next reads:
    title with no grader is `not_graded`. A month and year of certification
    ("New Cert 10/2026"), "original owner" and words about the slab
    ("stackable", "slab guard", "blue label") are sales words, and a
-   certification date is no year of the card.
+   certification date is no year of the card. A whole grade is read with its
+   decimal or without ("BGS 9.0"), and a grade written again after its label
+   is one grade ("PSA 10 Gem Mint 10").
 4. The collector numbers. What is no card's number is read out first (a
    grade, a year, a cert or serial, a population count, a long run of digits,
    a set's code before a colon). What is left is read as "N/M", "#N" or a

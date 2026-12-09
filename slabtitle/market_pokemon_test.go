@@ -150,6 +150,7 @@ func TestASellerStatesOneSlab(t *testing.T) {
 		{"Pikachu PSA Gem Mint 10", "PSA", 10, false},
 		{"GEM MINT 10 PSA Pikachu", "PSA", 10, false},
 		{"Pikachu psa10", "PSA", 10, false},
+		{"Pikachu psa9.0", "PSA", 9, false},
 		{"Pikachu CGC 9.5/10", "CGC", 9.5, false},
 		{"PSA Authentic Pikachu 9", "PSA", 0, false},
 		{"Charizard Base Set 2 PSA", "PSA", 0, false},
