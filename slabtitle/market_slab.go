@@ -19,11 +19,12 @@ var (
 	// "/10" ("9.5/10") and "PSA/DNA" kept whole.
 	reSlabWord = regexp.MustCompile(`[A-Za-z0-9]+(?:[./][A-Za-z0-9]+)*`)
 	// reGluedGrade is a grader and its grade written as one word ("PSA10").
-	reGluedGrade = regexp.MustCompile(`(?i)^(` + graderNames + `)(10|[1-9](?:\.5)?)$`)
-	// reSlabScore is a grade beside a grader, out of ten or not ("9.5/10").
-	reSlabScore = regexp.MustCompile(`^(10|[1-9](?:\.5)?)(?:/10)?$`)
+	reGluedGrade = regexp.MustCompile(`(?i)^(` + graderNames + `)(10(?:\.0)?|[1-9](?:\.[05])?)$`)
+	// reSlabScore is a grade beside a grader, out of ten or not, whole or
+	// not ("9.5/10", "9.0").
+	reSlabScore = regexp.MustCompile(`^(10(?:\.0)?|[1-9](?:\.[05])?)(?:/10)?$`)
 	// reBareScore is a grade written before its grader ("10 PSA").
-	reBareScore = regexp.MustCompile(`^(?:10|[1-9](?:\.5)?)$`)
+	reBareScore = regexp.MustCompile(`^(?:10(?:\.0)?|[1-9](?:\.[05])?)$`)
 )
 
 // slabMention is one grader a title names: as written, upper-cased, the
@@ -267,9 +268,10 @@ func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention
 // grade's label naming a grade well off it ("PSA 6 Gem Mint", "PSA 7 Mint";
 // labelOff), or another grade the grade words before it fit ("PSA 10 Mint
 // 9"), contradicts it, and the mention takes that in too, so that no sales
-// word is cut from it. Any other word ends it: a seller's condition or count
-// ("PSA 9 Mint 4 Available", "PSA 5 Near Mint"), a subgrade ("Gem Mint 10
-// Subgrade"), the card's own words, another grader's label ("TAG 10
+// word is cut from it; the grade itself written again after them ("PSA 10
+// Gem Mint 10") is taken in too. Any other word ends it: a seller's condition
+// or count ("PSA 9 Mint 4 Available", "PSA 5 Near Mint"), a subgrade ("Gem
+// Mint 10 Subgrade"), the card's own words, another grader's label ("TAG 10
 // Pristine"; owns). A number written as a collector number (numbered) is
 // none.
 func (r slabReader) past(all []slabWord, from int, mention *slabMention, numbered [][]int) {
@@ -277,8 +279,12 @@ func (r slabReader) past(all []slabWord, from int, mention *slabMention, numbere
 	for from < len(all) {
 		phrase := r.phraseAt(all, from)
 		if phrase == nil {
-			if last != nil && r.anotherGrade(all, from, last, mention.score, numbered) {
-				mention.contradicted, mention.end = true, all[from].end
+			if last == nil {
+				return
+			}
+			other, ok := r.gradeAfter(all, from, last, numbered)
+			if ok {
+				mention.contradicted, mention.end = other != mention.score, all[from].end
 			}
 			return
 		}
@@ -432,21 +438,28 @@ func (r slabReader) phraseBefore(all []slabWord, at int) []string {
 }
 
 // anotherGrade reports whether the word at is a grade other than the one
-// given that the grade word before it fits, and no subgrade ("Mint 9", not
-// "Mint 4 Available" nor "Gem Mint 10 Subgrade").
+// given that the grade word before it fits (gradeAfter).
 func (r slabReader) anotherGrade(all []slabWord, at int, phrase []string, grade float64, numbered [][]int) bool {
+	other, ok := r.gradeAfter(all, at, phrase, numbered)
+	return ok && other != grade
+}
+
+// gradeAfter answers the grade the word at writes where the grade word before
+// it fits it and it is no subgrade ("Mint 9", not "Mint 4 Available" nor "Gem
+// Mint 10 Subgrade"); ok is false for none.
+func (r slabReader) gradeAfter(all []slabWord, at int, phrase []string, numbered [][]int) (float64, bool) {
 	if at >= len(all) || overlaps([]int{all[at].start, all[at].end}, numbered) {
-		return false
+		return 0, false
 	}
 	score := reSlabScore.FindStringSubmatch(all[at].text)
 	if score == nil {
-		return false
+		return 0, false
 	}
 	other, _ := strconv.ParseFloat(score[1], 64)
 	subgrade := at+1 < len(all) && slices.ContainsFunc(subgradeWords, func(word string) bool {
 		return strings.HasPrefix(all[at+1].text, word)
 	})
-	return other != grade && r.fits(phrase, other) && !subgrade
+	return other, r.fits(phrase, other) && !subgrade
 }
 
 // graded answers the mention with a grade stated beside "Authentic" taken
