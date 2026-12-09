@@ -38,5 +38,6 @@
   "word_codes": ["pop", "gen", "evo", "sea", "dex", "sample", "ros", "rum", "pal", "ble", "par", "pre"],
   "error_prints": {
     "657516": ["black dot"]
-  }
+  },
+  "languages": ["jpn", "jap"]
 }

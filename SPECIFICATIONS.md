@@ -1205,7 +1205,9 @@ decides before the next reads:
    several `#` numbers), a raw card the title hopes will grade ("Raw", "PSA 10
    Candidate", `not_graded`, whatever slab it names), and what the house
    reading refuses before the slab.
-   A language other than English waits for the slab.
+   A language other than English waits for the slab; besides the house's
+   words, "JPN" and "Jap" name Japanese (`languages` in
+   `data/market_pokemon.json`).
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected
    (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary

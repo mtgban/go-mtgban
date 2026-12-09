@@ -116,6 +116,9 @@ type marketPokemonFile struct {
 	// words a seller names the error by; a title naming none is the card. A
 	// product of no such card is an error.
 	ErrorPrints map[string][]string `json:"error_prints"`
+	// Languages are the words sellers write for a language other than
+	// English that the house does not ("JPN"), spelled by words.
+	Languages []string `json:"languages"`
 }
 
 // newErrorPrints answers the error copies of ErrorPrints by product, their
