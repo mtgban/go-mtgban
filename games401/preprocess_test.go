@@ -225,6 +225,12 @@ func TestResolveMagic(t *testing.T) {
 			"PSOI", "15", matcher.FinishFoil,
 		},
 		{
+			// The row carries no tag, and its sku drops the promo's letter.
+			"a promo pack card read by its wording",
+			row("Oltec Matterweaver - Promo Pack (PBIG)", "Normal", "MTGN-SEB_000-PBIG-003"),
+			"PBIG", "3p", matcher.FinishNonfoil,
+		},
+		{
 			"a Game Day promo the title files under its expansion",
 			row("Memnite - Game Day Promo (SOM)", "nonfoil", "MTGN-053-PSOM-174", "TCG_48126"),
 			"DCI", "61", matcher.FinishNonfoil,
