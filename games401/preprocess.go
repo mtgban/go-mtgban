@@ -123,7 +123,9 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	if !g.copyOfSet(co, code, language) || !numbersAgree(co.Number, number) {
+	// The sku drops a promo's letter here too: PBIG 3p is MTGN-115-PBIG-003.
+	if !g.copyOfSet(co, code, language) ||
+		!numbersAgree(co.Number, number) && !numbersAgree(strings.TrimRight(co.Number, promoLetters), number) {
 		return "", fmt.Errorf("wording landed %s %s, not %s %s", co.SetCode, co.Number, code, number)
 	}
 	return cardID, nil
