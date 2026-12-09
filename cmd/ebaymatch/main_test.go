@@ -301,6 +301,7 @@ func TestReportPrintsCountsTheShareAndTheTitles(t *testing.T) {
 		lines:     []reportLine{{"listing", "matched", "", 7}, {"listing", "rejected", "language", 3}, {"product", "matched", "", 2}},
 		live:      10,
 		effective: 6,
+		routes:    []reasonCount{{"own title; product matched", 5}, {"product product_record; listing unmatched no_card", 1}},
 		none:      []reasonCount{{"unmatched", 3}, {"refused", 1}},
 		titles:    []titleCount{{"Invented Dragon 4/102 PSA 9", 2}},
 	}}
@@ -313,6 +314,8 @@ func TestReportPrintsCountsTheShareAndTheTitles(t *testing.T) {
 		"[EBAYMATCH] Pokemon verdicts by kind, status and reason",
 		"listing  rejected         language             3",
 		"[EBAYMATCH] live listings with an effective match: 6 of 10 (60.0%)",
+		"       5  own title; product matched",
+		"[EBAYMATCH] live listings with none, by why",
 		"  unmatched        3",
 		"[EBAYMATCH] titles that most often end without a card",
 		"     2  Invented Dragon 4/102 PSA 9",

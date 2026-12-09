@@ -1403,8 +1403,10 @@ only `ebaymatchmodel`: its role needs `SELECT` on `ebaylistingmodel` and
 listing|product|both] [-all] [-dry-run] [-batch N]` runs `Run` and prints
 the counts. `ebaymatch report -game G` writes nothing: it prints
 the verdicts by kind, status and reason, the share of live listings with an
-effective match (`Effective` over each listing and its product), why the
-others have none, and the titles that most often end without a card, the
+effective match (`Effective` over each listing and its product), how each
+was made (on the listing's own title, beside what its product's verdict
+says, or through the product's verdict, by its method), why the others have
+none, and the titles that most often end without a card, the
 worklist for new aliases and reject phrases. The report holds real titles and
 is for the terminal only; never paste it into a pull request, an issue or a
 fixture. The connection string is `AUCTION_DSN`. Exit codes: 0 for success;

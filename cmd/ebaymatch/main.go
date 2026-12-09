@@ -22,7 +22,8 @@
 // An interrupt or SIGTERM stops a pass between batches. report prints the
 // verdicts of the game's live listings and of their products by kind, status
 // and reason, the share of live listings with an effective match (a listing's
-// verdict combined with its product's), why the others have none, and the
+// verdict combined with its product's) and the route of each (its own title,
+// or its product's verdict by method), why the others have none, and the
 // titles that most often end without a card: the worklist for new aliases and
 // reject phrases. Its output holds real titles and is for the terminal only.
 //
