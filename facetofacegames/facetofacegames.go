@@ -99,7 +99,7 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 	for _, row := range rows {
 		buy := quoted(row.Buy)
 		sell := quoted(row.Sell)
-		if (f.disableRetail || sell == 0) && (f.disableBuylist || buy == 0) {
+		if (f.disableRetail || sell == 0 || row.Qty == 0) && (f.disableBuylist || buy == 0) {
 			continue
 		}
 
@@ -122,18 +122,20 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 		}
 		link := affiliateLink(row.ShopifyURL, f.partner)
 
-		for _, grade := range grades {
-			if !f.disableRetail && sell > 0 {
-				err := f.inventory.AddUnique(cardID, &mtgban.InventoryEntry{
-					Conditions: grade,
-					Price:      sell * rate,
-					URL:        link,
-					OriginalID: row.TCGplayerID,
-				})
-				if err != nil {
-					f.printf("%v", err)
-				}
+		// A copy on sale is listed once, at the best grade its row spans.
+		if !f.disableRetail && sell > 0 && row.Qty > 0 {
+			err := f.inventory.AddUnique(cardID, &mtgban.InventoryEntry{
+				Conditions: grades[0],
+				Quantity:   row.Qty,
+				Price:      sell * rate,
+				URL:        link,
+				OriginalID: row.TCGplayerID,
+			})
+			if err != nil {
+				f.printf("%v", err)
 			}
+		}
+		for _, grade := range grades {
 			if !f.disableBuylist && buy > 0 {
 				var ratio float64
 				if sell > 0 {
@@ -154,8 +156,8 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 	}
 }
 
-// f2fConditions reads the store's grade. Its Played spans SP and MP, as
-// ABU's PLD does, except on a foil, which is graded more strictly.
+// f2fConditions reads the store's grade, best first. Its Played spans SP
+// and MP, except on a foil, which is graded more strictly.
 func f2fConditions(condition string, foil bool) ([]mtgban.Condition, error) {
 	if condition == "Played" {
 		if foil {
@@ -250,7 +252,6 @@ func (f *FaceToFace) Info() (info mtgban.ScraperInfo) {
 	info.BuylistTimestamp = &f.buylistDate
 	// Store credit is 30% more than the cash offer.
 	info.CreditMultiplier = 1.3
-	info.NoQuantityInventory = true
 	info.Game = f.backend.Game
 	return
 }
