@@ -64,7 +64,9 @@ names its origin (`EVG-33`) and has to agree outright.
 
 Wording is read only for a row whose ids the datastore does not know. Where
 an id is known and lands elsewhere, wording would only file the price on a
-printing the id disagrees with, so the row is refused.
+printing the id disagrees with, so the row is refused. So is a row whose
+SKU writes no number, a hand-written slab title such as "Island (A) -
+Summer Magic - PSA Graded 8": wording landing there could not be checked.
 
 The finish comes from the title's bracket, folded to the three the
 datastore sells, then the letter closing the SKU's `MTGN`, `MTGF` or `MTGE`,
