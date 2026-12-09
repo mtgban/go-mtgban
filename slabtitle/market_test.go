@@ -59,17 +59,20 @@ func marketVersionProblems() []string {
 }
 
 func TestMarketplaceVersionsHaveTheirOwnFamily(t *testing.T) {
-	if problems := marketVersionProblems(); len(problems) > 0 {
+	problems := marketVersionProblems()
+	if len(problems) > 0 {
 		t.Errorf("the registry: %q", problems)
 	}
 
 	registerMarketplace(t, matcher.GamePokemon, "ebay-pokemon-1", Verdict{})
-	if problems := marketVersionProblems(); len(problems) > 0 {
+	problems = marketVersionProblems()
+	if len(problems) > 0 {
 		t.Errorf("with ebay-pokemon-1: %q", problems)
 	}
 	for _, bad := range []string{"pokemon-1", "ebay-onepiece-1", "ebay-pokemon", "pokemon-ebay-1"} {
 		registerMarketplace(t, matcher.GamePokemon, bad, Verdict{})
-		if problems := marketVersionProblems(); len(problems) != 1 {
+		problems := marketVersionProblems()
+		if len(problems) != 1 {
 			t.Errorf("with %s: problems = %q, want one", bad, problems)
 		}
 	}
@@ -86,13 +89,16 @@ func TestAGameWithoutAMarketplaceReadingIsAnError(t *testing.T) {
 		t.Fatal("every game has a marketplace reading: pick another game for this test")
 	}
 	game := without[0]
-	if version := MarketplaceVersion(game); version != "" {
+	version := MarketplaceVersion(game)
+	if version != "" {
 		t.Errorf("MarketplaceVersion(%s) = %q, want \"\"", game, version)
 	}
-	if _, err := NewMarketplace(game, nil); err == nil {
+	_, err := NewMarketplace(game, nil)
+	if err == nil {
 		t.Errorf("NewMarketplace(%s) built a matcher", game)
 	}
-	if _, err := NewMarketplaceProduct(game, nil); err == nil {
+	_, err = NewMarketplaceProduct(game, nil)
+	if err == nil {
 		t.Errorf("NewMarketplaceProduct(%s) built a matcher", game)
 	}
 
@@ -105,14 +111,16 @@ func TestAGameWithoutAMarketplaceReadingIsAnError(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := listings.Match(Row{}); got.Status != want.Status || got.Reason != want.Reason {
+	got := listings.Match(Row{})
+	if got.Status != want.Status || got.Reason != want.Reason {
 		t.Errorf("the listing matcher answered %+v, want the registered one's", got)
 	}
 	products, err := NewMarketplaceProduct(game, listings)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := products.Match(ProductRow{}); got.Status != want.Status || got.Reason != want.Reason {
+	got = products.Match(ProductRow{})
+	if got.Status != want.Status || got.Reason != want.Reason {
 		t.Errorf("the product matcher answered %+v, want the registered one's", got)
 	}
 }
@@ -130,12 +138,14 @@ func marketGamesWithoutTitleMatcher() []matcher.Game {
 }
 
 func TestEveryMarketplaceGameHasATitleMatcherToo(t *testing.T) {
-	if lonely := marketGamesWithoutTitleMatcher(); len(lonely) > 0 {
+	lonely := marketGamesWithoutTitleMatcher()
+	if len(lonely) > 0 {
 		t.Errorf("marketplace games without a title matcher: %v", lonely)
 	}
 
 	registerMarketplace(t, matcher.GamePalworld, "ebay-palworld-1", Verdict{})
-	if lonely := marketGamesWithoutTitleMatcher(); !slices.Equal(lonely, []matcher.Game{matcher.GamePalworld}) {
+	lonely = marketGamesWithoutTitleMatcher()
+	if !slices.Equal(lonely, []matcher.Game{matcher.GamePalworld}) {
 		t.Errorf("with a palworld reading: %v, want palworld alone", lonely)
 	}
 }
@@ -164,12 +174,14 @@ func TestALabelCountsOnlyForItsGraders(t *testing.T) {
 		{"gemMint", "PSA", true},
 		{"", "TAG", true},
 	} {
-		if got := reader.ownsLabel(c.key, c.grader); got != c.want {
+		got := reader.ownsLabel(c.key, c.grader)
+		if got != c.want {
 			t.Errorf("ownsLabel(%q, %q) = %v, want %v", c.key, c.grader, got, c.want)
 		}
 	}
 	for _, bad := range []map[string][]string{{"shiny": {"BGS"}}, {"pristine": {"Bob"}}} {
-		if _, err := (slabReader{}).withGraderLabels(bad); err == nil {
+		_, err := (slabReader{}).withGraderLabels(bad)
+		if err == nil {
 			t.Errorf("withGraderLabels(%v): no error", bad)
 		}
 	}
