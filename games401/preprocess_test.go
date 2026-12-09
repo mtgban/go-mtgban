@@ -255,6 +255,22 @@ func TestResolveMagic(t *testing.T) {
 			"SLD", "1516//1517", matcher.FinishFoil,
 		},
 		{
+			"a token sheet the title names in the other order",
+			row("Beast // Human Soldier (004) Token (Foil) (TIKO)", "Foil", "MTGTF-F084-TIKO-010B", "TCG_214090"),
+			"TIKO", "4//10", matcher.FinishFoil,
+		},
+		{
+			"a token sheet whose emblem the title names first",
+			row("Wolf // Emblem - Lolth, Spider Queen Token (Foil) (TAFR)", "Foil", "MTGTF-F089-TAFR-017b", "TCG_245102"),
+			"TAFR", "14//17", matcher.FinishFoil,
+		},
+		{
+			// Human Soldier is TFIC 1, Hero TFIN 8.
+			"a token sheet filed under its other face's set",
+			row("Human Soldier // Hero (008) Token (TFIC)", "Normal", "MTGTN-CM_037-TFIC-001a", "TCG_637428"),
+			"TFIN", "1//8", matcher.FinishNonfoil,
+		},
+		{
 			"a Step-and-Compleat foil the sku numbers without its mark",
 			row("Shadowborn Apostle - (Step-and-compleat Foil) (SLD)", "foil", "MTGF-F000-SLD-0681_COMPLEAT", "TCG_493751"),
 			"SLD", "681Φ", matcher.FinishFoil,

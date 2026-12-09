@@ -39,7 +39,12 @@ both modes read.
 
 An id's printing is kept only where it is the card the title names, under
 its own name or a flavor name, and agrees with the set the title ends on
-(`(MH3)`, `(PLST)`). A title code the datastore does not know (`RMH1` for
+(`(MH3)`, `(PLST)`). A two-sided token sheet names its faces in either
+order, "Beast // Human Soldier (004) Token" for the datastore's "Human
+Soldier // Beast", writes an emblem "Emblem - Lolth, Spider Queen" for
+"Lolth, Spider Queen Emblem", and agrees with the set of either face: a
+Commander sheet backed by its expansion's token lands `TFIN` under
+"(TFIC)". A title code the datastore does not know (`RMH1` for
 its `H1R`) says nothing, but a promo code over the landed set does: a promo
 pack or prerelease listing tagged with the plain card's id writes `(PECL)`
 or `(PLCI)` and lands `ECL` or `LCI`, and is refused. The reverse, a promo

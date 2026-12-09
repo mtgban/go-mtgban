@@ -158,8 +158,9 @@ func (g *Games401) lettered(co *matcher.CardObject, language, finish string) (st
 // idLands reports, as an error naming the check that failed, where the
 // printing an id names is not the one a product's title and sku describe: it
 // is the card the title names, under its own name, a flavor or printed name,
-// or as a token, in the set the title ends on or the sku names, and the sku's
-// number names no other printing of it there. The store numbers some
+// or as a token or both faces of a token sheet in either order, in the set
+// the title ends on, the sku names or a face of the sheet is in, and the
+// sku's number names no other printing of it there. The store numbers some
 // printings its own way, so a plain number alone that differs is no evidence.
 func (g *Games401) idLands(cardID, display, name, code, sku, number string) error {
 	co, err := g.backend.GetUUID(cardID)
@@ -170,7 +171,8 @@ func (g *Games401) idLands(cardID, display, name, code, sku, number string) erro
 		slices.ContainsFunc([]string{co.FlavorName, co.PrintedName, co.FacePrintedName}, func(alias string) bool {
 			return alias != "" && storepass.ContainsWords(display, alias)
 		}) ||
-		namesToken(co.Name, name)
+		namesToken(co.Name, name) ||
+		magic.TokenPairAgrees(g.backend, cardID, emblemsLast(display))
 	if !named {
 		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
 	}
@@ -182,7 +184,19 @@ func (g *Games401) idLands(cardID, display, name, code, sku, number string) erro
 	// A sibling in P<set> stays refused: its sku writes the sibling's number.
 	eventPromo := strings.EqualFold(code, "P"+co.SetCode) &&
 		(co.HasPromoType(magic.PromoTypeRelease) || co.HasPromoType(magic.PromoTypeBuyABox))
-	if !gameDay && !eventPromo && !g.setAgrees(co.SetCode, code, sku) {
+	// A sheet pairing two sets' tokens is filed under one of them: "(TFIC)"
+	// for a Commander token backed by its expansion's, which lands TFIN.
+	sets := []string{co.SetCode}
+	for _, part := range []string{"tokenPairPartA", "tokenPairPartB"} {
+		face, err := g.backend.GetUUID(co.Identifiers[part])
+		if err == nil {
+			sets = append(sets, face.SetCode)
+		}
+	}
+	agrees := slices.ContainsFunc(sets, func(set string) bool {
+		return g.setAgrees(set, code, sku)
+	})
+	if !gameDay && !eventPromo && !agrees {
 		return fmt.Errorf("names %s %s, not the title's set %s", co.SetCode, co.Number, code)
 	}
 	// The sku drops the letter the catalog gives a promo, 164 for 164s. A
@@ -216,6 +230,28 @@ func namesToken(cardName, title string) bool {
 		}
 	}
 	return true
+}
+
+// emblemsLast respells each face a title writes "Emblem - Lolth, Spider
+// Queen" the way the datastore names it, "Lolth, Spider Queen Emblem".
+func emblemsLast(display string) string {
+	sides := strings.Split(display, " // ")
+	for i, side := range sides {
+		name, found := strings.CutPrefix(side, "Emblem - ")
+		if !found {
+			continue
+		}
+		rest := ""
+		idx := strings.Index(name, " Token")
+		if idx == -1 {
+			idx = strings.Index(name, " (")
+		}
+		if idx != -1 {
+			name, rest = name[:idx], name[idx:]
+		}
+		sides[i] = name + " Emblem" + rest
+	}
+	return strings.Join(sides, " // ")
 }
 
 // setAgrees reports whether a printing's set is the one a title ends on, or
