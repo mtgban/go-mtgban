@@ -153,13 +153,15 @@ func TestEffectiveNeedsASlab(t *testing.T) {
 	for _, grader := range []string{"", "PSA"} {
 		l := listing(slabtitle.Matched, 7, "")
 		l.Grader, l.Grade = grader, 0
-		if _, why, ok := Effective(l, nil); ok || why != NoMatchNoSlab {
+		_, why, ok := Effective(l, nil)
+		if ok || why != NoMatchNoSlab {
 			t.Errorf("grader %q, grade 0: got %q, %v; want %q, false", grader, why, ok, NoMatchNoSlab)
 		}
 	}
 	l := listing(slabtitle.Matched, 7, "")
 	l.Grader = ""
-	if _, why, ok := Effective(l, nil); ok || why != NoMatchNoSlab {
+	_, why, ok := Effective(l, nil)
+	if ok || why != NoMatchNoSlab {
 		t.Errorf("no grader, grade 9: got %q, %v; want %q, false", why, ok, NoMatchNoSlab)
 	}
 }
@@ -263,14 +265,17 @@ func valuesOf(m map[string]string) []string {
 }
 
 func TestVerdictColumns(t *testing.T) {
-	if got := VerdictColumns("m"); !strings.HasPrefix(got, "m.kind, m.item_id, m.status, ") || !strings.HasSuffix(got, ", m.matched_at") {
+	got := VerdictColumns("m")
+	if !strings.HasPrefix(got, "m.kind, m.item_id, m.status, ") || !strings.HasSuffix(got, ", m.matched_at") {
 		t.Errorf("VerdictColumns(m) = %q", got)
 	}
-	if got := VerdictColumns(""); !strings.HasPrefix(got, "kind, item_id, ") || strings.Contains(got, ".") {
+	got = VerdictColumns("")
+	if !strings.HasPrefix(got, "kind, item_id, ") || strings.Contains(got, ".") {
 		t.Errorf("VerdictColumns(\"\") = %q", got)
 	}
-	if got, want := strings.Count(VerdictColumns("m"), ","), len((&Verdict{}).targetsForTest())-1; got != want {
-		t.Errorf("%d separators for %d targets", got, want+1)
+	commas, want := strings.Count(VerdictColumns("m"), ","), len((&Verdict{}).targetsForTest())-1
+	if commas != want {
+		t.Errorf("%d separators for %d targets", commas, want+1)
 	}
 }
 
@@ -340,7 +345,8 @@ func scanRow(t *testing.T, row []driver.Value) (Verdict, bool, error) {
 	var v Verdict
 	v.ItemID = "untouched"
 	targets, finish := Scan(&v)
-	if err := rows.Scan(targets...); err != nil {
+	err = rows.Scan(targets...)
+	if err != nil {
 		t.Fatal(err)
 	}
 	found, err := finish()
@@ -417,7 +423,8 @@ func TestScanDecodesCandidates(t *testing.T) {
 		})
 	}
 	row := []driver.Value{"listing", "x", "ambiguous", nil, nil, nil, nil, nil, nil, "m", nil, nil, []byte("not json"), "pokemon-3", at, at}
-	if _, _, err := scanRow(t, row); err == nil {
+	_, _, err := scanRow(t, row)
+	if err == nil {
 		t.Error("malformed candidates gave no error")
 	}
 }
