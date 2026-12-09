@@ -10,8 +10,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-11 reads SGC's Pristine label ("SGC 10 Pristine").
-const PokemonMarketVersion = "ebay-pokemon-11"
+// titles: ebay-pokemon-12 reads subgrades listed after the grade ("BGS 9.5
+// Gem Mint 10 9.5 9.5 10") as the slab's, not as another grade.
+const PokemonMarketVersion = "ebay-pokemon-12"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
