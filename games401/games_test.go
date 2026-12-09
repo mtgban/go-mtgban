@@ -78,6 +78,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"T6", "Normal",
 		},
 		{
+			"a token naming its back face, numbered where its name brackets a region",
+			matcher.GameRiftbound,
+			gameRow("Recruit (272) // Buff - 272/298 - Common", "Normal", "Riftbound: League of Legends Singles", "TCG_660170"),
+			"272", "Normal",
+		},
+		{
 			"a plain common the feed calls Holofoil",
 			matcher.GamePokemon,
 			gameRow("Victini - 007/073 - Uncommon", "Holofoil", "Pokemon Singles", "TCG_223003"),
