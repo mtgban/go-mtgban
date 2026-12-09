@@ -118,6 +118,12 @@ game is one file (`gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`,
 (`onepiece_set_names_test.go`, `pokemon_variants_test.go`,
 `riftbound_numbers_test.go`); `golden_test.go` holds the golden runner and
 `matchers_test.go` builds each game's matcher once per test binary.
+The marketplace reading keeps its registry in `market.go`, the slab a
+seller's title states in `market_slab.go` and its collector numbers in
+`market_numbers.go`; Pokemon's reading is `market_pokemon.go`, with its
+product records in `market_pokemon_product.go` and its set evidence beyond a
+set's name in `market_pokemon_sets.go`, and its words in `data/market.json`
+(every game's) and `data/market_pokemon.json`.
 SPECIFICATIONS.md §2.8 describes the three auction packages, and §2.9 the marketplace reading
 and `ebaymatch`.
 
@@ -327,6 +333,18 @@ change, refused or not, so the whole plan is in view. Any other change
 written without one. An allowance that allowed no move fails the run once
 the table is written. Git ignores the allow file; delete it once the table
 is written.
+
+The marketplace reading has tables of its own, run the same way by
+`runMarketGolden`: `slabtitle/testdata/ebay_<game>_cases.tsv`, of titles
+written for the tests, and, from the directory `EBAY_GOLDEN_DIR` names,
+`ebay_<game>_golden.tsv` of real titles, skipped where the variable is
+unset. Their version line is the game's `MarketplaceVersion`, and
+`-update-ebay-<game>` rewrites both, with `ebay_<game>_flips.txt` beside
+each as its allow file:
+
+```sh
+go test ./slabtitle/ -run TestPokemonMarketGolden -update-ebay-pokemon
+```
 
 ## Conventions
 
