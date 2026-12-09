@@ -10,9 +10,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-8 refuses a card a title writes "JPN" or "Jap" of as
-// Japanese.
-const PokemonMarketVersion = "ebay-pokemon-8"
+// titles: ebay-pokemon-9 takes a promo code's number ("MEP 125") only in the
+// set the code names.
+const PokemonMarketVersion = "ebay-pokemon-9"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -1000,10 +1000,10 @@ func apart(parts []string) string {
 }
 
 // numberCards answers the cards of a number whose name the title spells (named),
-// of its total where the title writes one; a "#" number without a promo set's
-// letters may be a promo's of the set the title spells (namedWithoutPrefix).
-// An ex card's name is spelled only where the title's parts as written give
-// its "ex" (writesEx).
+// of its total where the title writes one, and of the set its promo code names
+// ("MEP 125"); a "#" number without a promo set's letters may be a promo's of
+// the set the title spells (namedWithoutPrefix). An ex card's name is spelled
+// only where the title's parts as written give its "ex" (writesEx).
 func (m *PokemonMarket) numberCards(number titleNumber, body string, parts []string, widened bool) []*pokemonCard {
 	p := m.pokemon
 	found := p.named(number.number, body, widened)
@@ -1011,7 +1011,8 @@ func (m *PokemonMarket) numberCards(number titleNumber, body string, parts []str
 		found = p.inNamedSet(p.namedWithoutPrefix(number.number, body, widened), body)
 	}
 	found = slices.DeleteFunc(found, func(candidate *pokemonCard) bool {
-		return m.calledEx(candidate, parts) || !writesEx(candidate, apart(parts))
+		return number.set != "" && candidate.set != number.set ||
+			m.calledEx(candidate, parts) || !writesEx(candidate, apart(parts))
 	})
 	if number.total == "" {
 		return found
