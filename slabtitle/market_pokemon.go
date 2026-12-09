@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -16,8 +17,8 @@ const PokemonMarketVersion = "ebay-pokemon-8"
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
 
-// marketFile is data/market.json: what sellers write in a title that the
-// houses do not.
+// marketFile is data/market.json: what sellers of every game write in a title
+// that the houses do not. A game's own file adds its words to it (with).
 type marketFile struct {
 	// SalesWords carry no card information ("new cert", "grail") and are taken
 	// out of a title, as whole words, before anything is read. A grade word
@@ -41,10 +42,17 @@ type marketFile struct {
 	// a key the grade data does not know, or a grader no title names, is an
 	// error.
 	GraderLabels map[string][]string `json:"grader_labels"`
+	// SubgradeWords begin the words naming a subgrade after its grade ("10
+	// Surface", "10 Subgrade").
+	SubgradeWords []string `json:"subgrade_words"`
 	// SalesPatterns are regular expressions, read without regard to case, for
 	// the sales marks taken out as the words are: a population count, emoji,
 	// runs of "*", "!" or "~".
 	SalesPatterns []string `json:"sales_patterns"`
+	// NotNumbers are regular expressions, read without regard to case, for
+	// what a title writes with digits that is no collector number: a cert or
+	// serial number, a population count, a run of seven or more digits.
+	NotNumbers []string `json:"not_numbers"`
 	// Lots are regular expressions, read without regard to case, for a listing
 	// of several cards (ReasonSeveralCards), read outside the phrases the
 	// reading knows ("Iron Bundle" is a card).
@@ -64,9 +72,38 @@ type marketFile struct {
 	// written in first: a grader's name spelled out ("Beckett" is BGS), an
 	// abbreviation ("Illus." is "Illustration").
 	Spellings map[string]string `json:"spellings"`
+	// from names the files the words were read from, for their errors.
+	from string
 }
 
-// marketWords is data/market.json compiled against one game's reading.
+// with answers the file with a game's own words added: its lists after the
+// file's, its entries over the file's.
+func (f marketFile) with(own marketFile) marketFile {
+	f.from = f.from + " + " + own.from
+	f.SalesWords = slices.Concat(f.SalesWords, own.SalesWords)
+	f.GradeLabels = slices.Concat(f.GradeLabels, own.GradeLabels)
+	f.SubgradeWords = slices.Concat(f.SubgradeWords, own.SubgradeWords)
+	f.SalesPatterns = slices.Concat(f.SalesPatterns, own.SalesPatterns)
+	f.NotNumbers = slices.Concat(f.NotNumbers, own.NotNumbers)
+	f.Lots = slices.Concat(f.Lots, own.Lots)
+	f.Raw = slices.Concat(f.Raw, own.Raw)
+	f.GraderWordsInNames = slices.Concat(f.GraderWordsInNames, own.GraderWordsInNames)
+	f.GraderLabels = withEntries(f.GraderLabels, own.GraderLabels)
+	f.Symbols = withEntries(f.Symbols, own.Symbols)
+	f.Spellings = withEntries(f.Spellings, own.Spellings)
+	return f
+}
+
+// withEntries answers base's entries with own's over them.
+func withEntries[V any](base, own map[string]V) map[string]V {
+	out := map[string]V{}
+	maps.Copy(out, base)
+	maps.Copy(out, own)
+	return out
+}
+
+// marketWords is a game's market words (marketFile.with) compiled against its
+// reading.
 type marketWords struct {
 	// cuts are the sales words, longest first, then the sales patterns.
 	cuts []*regexp.Regexp
@@ -96,16 +133,16 @@ func newMarketWords(file marketFile, known []string, slab slabReader) (marketWor
 	for _, phrase := range sales {
 		out.cuts = append(out.cuts, regexp.MustCompile(`(?i)\b`+phrasePattern(phrase, `[\s-]+`)+`\b`))
 	}
-	patterns, err := compileAll(marketData, file.SalesPatterns)
+	patterns, err := compileAll(file.from, file.SalesPatterns)
 	if err != nil {
 		return out, err
 	}
 	out.cuts = append(out.cuts, patterns...)
-	out.lots, err = compileAll(marketData, file.Lots)
+	out.lots, err = compileAll(file.from, file.Lots)
 	if err != nil {
 		return out, err
 	}
-	out.raw, err = compileAll(marketData, file.Raw)
+	out.raw, err = compileAll(file.from, file.Raw)
 	if err != nil {
 		return out, err
 	}
@@ -120,19 +157,9 @@ func newMarketWords(file marketFile, known []string, slab slabReader) (marketWor
 				return pattern.MatchString(phrase)
 			})
 	}
-	var kept []string
-	for _, phrase := range known {
-		if phrase != "" && holds(phrase) && !slices.Contains(kept, phrase) {
-			kept = append(kept, phrase)
-		}
-	}
-	if len(kept) > 0 {
-		alternatives := make([]string, 0, len(kept))
-		for _, phrase := range longestFirst(kept) {
-			alternatives = append(alternatives, phrasePattern(phrase, `[^\p{L}\p{N}]+`))
-		}
-		out.known = regexp.MustCompile(`(?i)\b(?:` + strings.Join(alternatives, "|") + `)\b`)
-	}
+	out.known = phrasesPattern(slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
+		return !holds(phrase)
+	}))
 	return out, nil
 }
 
@@ -305,11 +332,18 @@ func newExNames(p *Pokemon) map[string]bool {
 // reading is made from it (NewPokemonMarketProduct), so that the two share
 // that index.
 func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
-	var file marketFile
-	err := readData(marketData, &file)
+	var shared marketFile
+	err := readData(marketData, &shared)
 	if err != nil {
 		return nil, err
 	}
+	var own marketPokemonFile
+	err = readData(marketPokemonData, &own)
+	if err != nil {
+		return nil, err
+	}
+	shared.from, own.from = marketData, marketPokemonData
+	file := shared.with(own.marketFile)
 	known := pokemonKnownPhrases(p)
 	notGraders := phrases(file.GraderWordsInNames)
 	for _, phrase := range known {
@@ -320,20 +354,17 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	slab, err := newSlabReader(p.grades, notGraders, p.numbered).withCardWords(known).
 		withLabels(phrases(file.GradeLabels))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
 	slab, err = slab.withGraderLabels(file.GraderLabels)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
-	var own marketPokemonFile
-	err = readData(marketPokemonData, &own)
-	if err != nil {
-		return nil, err
-	}
+	slab.subgrades = file.SubgradeWords
 	// The grader's words in names and the wordings the aliases rewrite are
 	// kept whole, so that no sales word is cut from one ("Rare ACE",
-	// "Pokemon Game Base 2").
+	// "Pokemon Game Base 2"); one that is a sales word itself ("ACE SPEC") is
+	// cut whole (newMarketWords).
 	keep := phrases(file.GraderWordsInNames)
 	for _, rewrite := range own.Aliases {
 		keep = append(keep, words(rewrite.From))
@@ -344,7 +375,11 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	}
 	settings := p.titleDefaults
 	settings.keepsSlab, settings.refusesLanguage = true, true
-	numbers, err := newTitleNumbers(p, own.PromoCodes)
+	others, err := compileAll(file.from, file.NotNumbers)
+	if err != nil {
+		return nil, err
+	}
+	numbers, err := newTitleNumbers(p, own.PromoCodes, others)
 	if err != nil {
 		return nil, err
 	}
@@ -592,11 +627,8 @@ func (m *PokemonMarket) refused(row Row, s screening) string {
 func (m *PokemonMarket) readTitle(reading *titleReading) {
 	carried := marketScreenOf(reading.screening)
 	slabs := carried.slab.spans()
-	notNumbers, year := carried.notNumbers, carried.year
-	if reading.title != carried.title {
-		notNumbers, year = m.numbers.notNumbers(reading.title)
-	}
-	numbers, parts, year := m.numbers.readWith(reading.title, slabs, notNumbers, year)
+	notNumbers := carried.notNumbers
+	numbers, parts, year := m.numbers.readWith(reading.title, slabs, notNumbers, carried.year)
 	read := marketReading{numbers: numbers, parts: parts, year: year, slabs: slabs, labelled: carried.labelled}
 	if len(numbers) == 0 {
 		read.taken = slices.Concat(slabs, notNumbers, spansOf(m.words.slab.numbered, reading.title))

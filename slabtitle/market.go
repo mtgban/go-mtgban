@@ -8,9 +8,6 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-// KindListing is the row kind a marketplace listing is matched under.
-const KindListing = "listing"
-
 // ProductRow is a marketplace's own record of a card: no copy, so no slab.
 type ProductRow struct {
 	ID                                         string // the marketplace's product id

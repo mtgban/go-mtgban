@@ -83,6 +83,9 @@ type slabReader struct {
 	// owners are, by grade label key, the graders printing that label
 	// (withGraderLabels); a key with none is every grader's.
 	owners map[string][]string
+	// subgrades begin the words naming a subgrade after its grade
+	// (marketFile.SubgradeWords).
+	subgrades []string
 }
 
 // newSlabReader builds the reader from the grade words and the phrases, spelled
@@ -312,10 +315,6 @@ func (r slabReader) past(all []slabWord, from int, mention *slabMention, numbere
 // gradeLoose is how far off its grade a seller's grade word may be.
 const gradeLoose = 1
 
-// subgradeWords begin the words naming a subgrade after its grade ("10
-// Surface", "10 Subgrade").
-var subgradeWords = []string{"sub", "surface", "centering", "corners", "edges"}
-
 // labelGemMint is the grade label key of the Gem Mint words.
 const labelGemMint = "gemMint"
 
@@ -326,7 +325,7 @@ func (r slabReader) withLabels(labels []string) (slabReader, error) {
 	r.labels = map[string]bool{}
 	for _, phrase := range labels {
 		if len(r.fitsOf(strings.Fields(phrase))) == 0 {
-			return r, fmt.Errorf("%s: grade label %q is no grade word", marketData, phrase)
+			return r, fmt.Errorf("grade label %q is no grade word", phrase)
 		}
 		r.labels[phrase] = true
 	}
@@ -340,11 +339,11 @@ func (r slabReader) withGraderLabels(owners map[string][]string) (slabReader, er
 	r.owners = map[string][]string{}
 	for key, graders := range owners {
 		if !slices.Contains(labelOrder, key) {
-			return r, fmt.Errorf("%s: grader label %q is no grade label", marketData, key)
+			return r, fmt.Errorf("grader label %q is no grade label", key)
 		}
 		for _, grader := range graders {
 			if !reIsGrader.MatchString(strings.ToLower(grader)) {
-				return r, fmt.Errorf("%s: grader label %q names %q, no grader", marketData, key, grader)
+				return r, fmt.Errorf("grader label %q names %q, no grader", key, grader)
 			}
 		}
 		r.owners[key] = graders
@@ -456,7 +455,7 @@ func (r slabReader) gradeAfter(all []slabWord, at int, phrase []string, numbered
 		return 0, false
 	}
 	other, _ := strconv.ParseFloat(score[1], 64)
-	subgrade := at+1 < len(all) && slices.ContainsFunc(subgradeWords, func(word string) bool {
+	subgrade := at+1 < len(all) && slices.ContainsFunc(r.subgrades, func(word string) bool {
 		return strings.HasPrefix(all[at+1].text, word)
 	})
 	return other, r.fits(phrase, other) && !subgrade

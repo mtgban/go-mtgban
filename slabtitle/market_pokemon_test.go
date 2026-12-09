@@ -49,7 +49,7 @@ func TestAnUnmatchedListingKeepsItsSlab(t *testing.T) {
 		{"Japanese Charizard 006/087 CP6 1st Edition PSA 10 GEM MINT", Rejected, ReasonLanguage},
 		{"Charizard 4/102 Base Set Holo Altered PSA 10 Gem Mint", Rejected, ReasonVariant},
 	} {
-		got := market.Match(Row{Kind: KindListing, Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+		got := market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
 			Title: tc.title})
 		if got.Status != tc.status || got.Reason != tc.reason {
 			t.Errorf("%q: %s %q, want %s %q", tc.title, got.Status, got.Reason, tc.status, tc.reason)
@@ -98,6 +98,7 @@ func TestSalesWordsAreWholeWords(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	file.from = marketData
 	words, err := newMarketWords(file, []string{"mint berry"}, newSlabReader(grades, nil, nil))
 	if err != nil {
 		t.Fatal(err)
@@ -179,7 +180,7 @@ func TestASellerStatesOneSlab(t *testing.T) {
 func TestAMarketVerdictNamesItsRuleAndCandidates(t *testing.T) {
 	market := pokemonMarket(t)
 	match := func(title string) Verdict {
-		return market.Match(Row{Kind: KindListing, Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+		return market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
 			Title: title})
 	}
 	if got := match("Umbreon VMAX 215/203 Evolving Skies PSA 10"); got.Status != Matched ||
