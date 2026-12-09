@@ -358,10 +358,12 @@ func languageName(word string) string {
 }
 
 // notACard reports a World Championship deck's biography, decklist or
-// advertisement card, sold with the deck but never played, or an Ultra Pro
-// accessory puzzle piece, which no Magic datastore carries.
+// advertisement card, sold with the deck but never played, an Ultra Pro
+// accessory puzzle piece, which no Magic datastore carries, or an art card,
+// which the Magic loader does not load.
 func notACard(display string) bool {
-	if strings.Contains(display, "(Ultra Pro Puzzle Quest)") {
+	if strings.Contains(display, "(Ultra Pro Puzzle Quest)") ||
+		strings.Contains(display, "Art Series") || strings.Contains(display, "Art Card") {
 		return true
 	}
 	head := strings.TrimSpace(bracketed.ReplaceAllString(display, ""))

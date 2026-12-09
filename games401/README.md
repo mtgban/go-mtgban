@@ -143,7 +143,8 @@ ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
   by, and is skipped.
 - World Championship biography, decklist and advertisement cards, and Ultra
   Pro Puzzle Quest pieces (`Black Lotus (1 of 9)`, accessories TCGplayer files
-  under Media Promos), are not cards and are skipped.
+  under Media Promos), are not cards and are skipped. So are art series
+  cards and art card sets, which the Magic loader does not load.
 - Each mode closes with a line counting what it skipped and why: products
   of another type, unsupported products, variants out of stock or at no
   price, offers at no price or in a condition not bought, products the

@@ -342,6 +342,11 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a decklist card was not unsupported: %v", err)
 	}
+
+	_, err = g.resolve(row("Ojer Taq, Deepest Foundation (004) - Art Series (Gold-Stamped Signature) (ALCI)", "Normal", "MTGA-099-ALCI-004", "TCG_526463"))
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("an art series card was not unsupported: %v", err)
+	}
 }
 
 // A copy lands where its title and sku put it.
