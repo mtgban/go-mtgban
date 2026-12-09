@@ -131,7 +131,9 @@ misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
 The store tags its fixed-text Luffy (`Monkey.D.Luffy (Foil) (Errata)`) with
 the pre-errata product's id, 288228, which would price it on the original
 ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
-`(Pre-Errata)` product keeps 288228.
+`(Pre-Errata)` product keeps 288228. The table also reads by their own ids
+the products tagged with another card's, any game's: Reality Fracture's
+promo pack Dark Matter Manipulator and Darklight Phoenix carry each other's.
 
 ## Feed facts
 

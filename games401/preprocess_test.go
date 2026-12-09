@@ -225,6 +225,18 @@ func TestResolveMagic(t *testing.T) {
 			"PSOI", "15", matcher.FinishFoil,
 		},
 		{
+			"a promo pack card tagged with its neighbour's id",
+			product{
+				ID:          15459619078331,
+				DisplayName: "Dark Matter Manipulator - Promo Pack (PFRA)",
+				Finish:      "Normal",
+				Tags:        []string{"TCG_719581"},
+				ProductType: "Magic: The Gathering Singles",
+				Variants:    []variant{{Title: "NM", SKU: "MTGN-115-PFRA-052"}},
+			},
+			"PFRA", "52p", matcher.FinishNonfoil,
+		},
+		{
 			// The row carries no tag, and its sku drops the promo's letter.
 			"a promo pack card read by its wording",
 			row("Oltec Matterweaver - Promo Pack (PBIG)", "Normal", "MTGN-SEB_000-PBIG-003"),
