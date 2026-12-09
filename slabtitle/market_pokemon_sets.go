@@ -93,6 +93,9 @@ const marketPokemonData = "data/market_pokemon.json"
 
 // marketPokemonFile is data/market_pokemon.json.
 type marketPokemonFile struct {
+	// marketFile holds the words Pokemon sellers write that the shared file
+	// does not ("WoTC", "ACE SPEC", "♀"), which it adds to (marketFile.with).
+	marketFile
 	// Aliases rewrite how sellers name a set ("151") or an era ("S&V") into
 	// the catalog's name, and "FA" into "full art", spelled by words; the
 	// house's aliases apply first.

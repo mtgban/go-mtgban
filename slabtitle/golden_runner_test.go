@@ -488,7 +488,7 @@ func TestMarketplaceRowsCarryNoStatedFields(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := Row{Kind: KindListing, Source: "ebay", ID: "x", Game: "riftbound", Title: "Galio #003 PSA 10"}
+	want := Row{Kind: "listing", Source: "ebay", ID: "x", Game: "riftbound", Title: "Galio #003 PSA 10"}
 	if got := table.lines[1].row.in; got != want {
 		t.Errorf("row = %+v, want %+v", got, want)
 	}

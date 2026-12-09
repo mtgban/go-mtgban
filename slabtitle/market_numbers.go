@@ -18,16 +18,6 @@ import (
 // number.
 
 var (
-	// reCertNumber is a cert or serial number with the words before it.
-	reCertNumber = regexp.MustCompile(`(?i)\b(?:cert(?:ificate)?|serial|s/n)\s*(?:no\.?|number|#)?\s*[:#]?\s*` +
-		`[A-Za-z]{0,2}[0-9]+\b`)
-	// rePopCount is a population count, a fraction after "pop" included.
-	rePopCount = regexp.MustCompile(`(?i)\bpop(?:ulation)?\s*[:#-]?\s*[0-9]+(?:/[0-9]+)?\b`)
-	// reLongDigits is a run of seven or more digits, a cert's, with up to two
-	// letters before it.
-	reLongDigits = regexp.MustCompile(`\b[A-Za-z]{0,2}[0-9]{7,}\b`)
-	// reSetCodeColon is a set's code before a colon ("SV06:", "SWSH05:").
-	reSetCodeColon = regexp.MustCompile(`(?i)\b[a-z]{2,5}[0-9]{1,2}(?:pt[0-9])?[a-z]?\s*:`)
 	// reTitleYear is a year, or a span of two ("1999-2000", "1999/2000").
 	reTitleYear = regexp.MustCompile(`\b((?:19|20)[0-9]{2})(?:\s*[-/]\s*((?:19|20)?[0-9]{2}))?\b`)
 	// reFraction is a number with its set's total, a subset's letters on both.
@@ -63,16 +53,20 @@ type titleNumbers struct {
 	// ("SWSH103"), coded one with letters it does not ("SVP 045").
 	promo, coded *regexp.Regexp
 	codes        map[string]string
+	// others find what a title writes with digits that is no collector
+	// number (marketFile.NotNumbers).
+	others []*regexp.Regexp
 	// lastYear is the latest year a title's year can be (Pokemon's
 	// lastPrintYear).
 	lastYear int
 }
 
-// newTitleNumbers builds the number reading from the Pokemon matcher and the
-// promo codes (marketPokemonFile.PromoCodes); a code naming no promo set is an
+// newTitleNumbers builds the number reading from the Pokemon matcher, the
+// promo codes (marketPokemonFile.PromoCodes) and the patterns of what is no
+// collector number (marketFile.NotNumbers); a code naming no promo set is an
 // error.
-func newTitleNumbers(p *Pokemon, codes map[string]string) (titleNumbers, error) {
-	out := titleNumbers{codes: map[string]string{}, lastYear: p.lastPrintYear}
+func newTitleNumbers(p *Pokemon, codes map[string]string, others []*regexp.Regexp) (titleNumbers, error) {
+	out := titleNumbers{codes: map[string]string{}, others: others, lastYear: p.lastPrintYear}
 	promoSets := map[string]bool{}
 	for _, cards := range p.byNumber {
 		for _, candidate := range cards {
@@ -104,7 +98,7 @@ func newTitleNumbers(p *Pokemon, codes map[string]string) (titleNumbers, error) 
 // it holds digits, and the year it writes first (0 for none).
 func (n titleNumbers) notNumbers(title string) ([][]int, int) {
 	var spans [][]int
-	for _, pattern := range []*regexp.Regexp{reCertNumber, rePopCount, reLongDigits, reSetCodeColon} {
+	for _, pattern := range n.others {
 		spans = append(spans, pattern.FindAllStringIndex(title, -1)...)
 	}
 	year := 0

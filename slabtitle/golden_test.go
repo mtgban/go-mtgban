@@ -205,7 +205,7 @@ func goldenInput(file goldenFile, fields []string, text string) (Row, error) {
 		if strings.Join(fields[colGrader:colHouse], "") != "" {
 			return Row{}, fmt.Errorf("marketplace row states a grader, grade, number or year: %q", text)
 		}
-		return Row{Kind: KindListing, Source: "ebay", ID: "x", Game: string(game), Title: fields[colTitle]}, nil
+		return Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(game), Title: fields[colTitle]}, nil
 	}
 	grade, err := strconv.ParseFloat(fields[colGrade], 64)
 	if err != nil {

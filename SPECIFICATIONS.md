@@ -1198,9 +1198,11 @@ reading.
 decides before the next reads:
 
 1. The title is prepared: symbols written as the catalog's words, a number's
-   slash closed up ("58 / 102" is "58/102"), the sales words taken out. A
-   grade word beside the grade is the slab's, and a word the reading knows
-   from a card's name or set is the card's, so neither is lost.
+   slash closed up ("58 / 102" is "58/102"), the sales words taken out
+   (`data/market.json` for every game, and Pokemon's own in
+   `data/market_pokemon.json`). A grade word beside the grade is the slab's,
+   and a word the reading knows from a card's name or set is the card's, so
+   neither is lost.
 2. The refusals that need no catalog: a listing of several cards (a lot, or
    several `#` numbers), a raw card the title hopes will grade ("Raw", "PSA 10
    Candidate", `not_graded`, whatever slab it names), and what the house

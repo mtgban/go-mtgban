@@ -4,8 +4,6 @@
     "fresh cert",
     "fresh grade",
     "original owner",
-    "pokemon game",
-    "pokemon card game",
     "stackable",
     "blue label",
     "slab guard",
@@ -17,7 +15,6 @@
     "invest",
     "grail",
     "vintage",
-    "wotc",
     "rare",
     "ultra rare",
     "secret rare",
@@ -28,9 +25,7 @@
     "hot",
     "nm",
     "near mint",
-    "swirl",
     "iconic",
-    "ace spec",
     "graded",
     "card",
     "english",
@@ -39,9 +34,6 @@
     "regular",
     "common",
     "uncommon",
-    "wizards of the coast",
-    "the pokemon company",
-    "pokemon company",
     "trading card game"
   ],
   "grade_labels": [
@@ -57,6 +49,7 @@
     "vgex",
     "vg"
   ],
+  "subgrade_words": ["sub", "surface", "centering", "corners", "edges"],
   "grader_labels": {
     "blackLabel": ["BGS"],
     "pristine": ["BGS", "CGC"],
@@ -66,9 +59,12 @@
     "\\b(?:new|fresh)[\\s-]+cert(?:ified)?\\s+[0-9]{1,2}/(?:19|20)[0-9]{2}\\b",
     "\\bpop(?:ulation)?\\s*[:#-]?\\s*[0-9]+(?:$|[^\\w/.])",
     "[\\p{So}\\x{FE0F}\\x{200D}]+",
-    "[*!~]+",
-    "\\b[0-9]{2,3}\\s?hp\\b",
-    "\\bstage\\s?[12]\\b"
+    "[*!~]+"
+  ],
+  "not_numbers": [
+    "\\b(?:cert(?:ificate)?|serial|s/n)\\s*(?:no\\.?|number|#)?\\s*[:#]?\\s*[A-Za-z]{0,2}[0-9]+\\b",
+    "\\bpop(?:ulation)?\\s*[:#-]?\\s*[0-9]+(?:/[0-9]+)?\\b",
+    "\\b[A-Za-z]{0,2}[0-9]{7,}\\b"
   ],
   "lots": [
     "\\blot\\b",
@@ -86,19 +82,6 @@
     "\\b(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\s*(?:(?:10|9\\.5|9)(?:\\s+gem(?:\\s+mi?n?t)?)?|gem(?:\\s+mi?n?t)?)\\s+(?:candidate|worthy|potential)\\b",
     "\\b(?:potential|possible|future)\\s+(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\b"
   ],
-  "grader_words_in_names": [
-    "ace spec",
-    "rare ace",
-    "tag team"
-  ],
-  "symbols": {
-    "♀": "F",
-    "♂": "M",
-    "★": "Star",
-    "☆": "Star",
-    "◇": "Prism Star",
-    "◆": "Prism Star"
-  },
   "spellings": {
     "beckett": "BGS",
     "excellent mint": "EX-MT",
