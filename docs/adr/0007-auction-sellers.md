@@ -1,6 +1,6 @@
 # ADR-0007: An auction house is a graded seller flagged `AuctionMode`
 
-**Status:** Proposed. It becomes Accepted when the feature is merged upstream.
+**Status:** Accepted
 **Date:** 2026-11-29
 
 ## Context

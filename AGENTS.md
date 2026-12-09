@@ -161,8 +161,10 @@ review comment. The tree is gofmt-clean today; keep it that way.
 
 Do not narrow the test or vet invocation to a subset of packages. Tests live
 in `mtgban/`, in `matcher/`, every one of its nine `matcher/<game>`
-sub-packages and `matcher/sealed`, in `slabtitle/`, `auctionmatch/` and
-`cmd/auctionmatch/`, and in most of the scraper packages
+sub-packages and `matcher/sealed`, in `slabtitle/`, `auctionmatch/`,
+`ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and `cmd/bantool/`, in
+`internal/` (`datastore`, `matchrun`, `storepass`, `testrules`, `vocabulary`
+and `workflowgen`), and in most of the scraper packages
 (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic` carries the largest
 test suite of any package in the repo, fifty `*_test.go` files with

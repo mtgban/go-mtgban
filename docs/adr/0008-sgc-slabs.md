@@ -1,6 +1,6 @@
 # ADR-0008: SGC is a grader, read the way TAG is
 
-**Status:** Proposed. It becomes Accepted when the feature is merged upstream.
+**Status:** Accepted
 **Date:** 2026-11-29
 
 Amends [ADR-0006](0006-graded-slabs.md):

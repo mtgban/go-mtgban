@@ -1,6 +1,6 @@
 # ADR-0009: Slab titles are read by hand, and a silent title is left open
 
-**Status:** Proposed. It becomes Accepted when the feature is merged upstream.
+**Status:** Accepted
 **Date:** 2026-12-04
 
 ## Context

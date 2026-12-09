@@ -1,6 +1,6 @@
 # ADR-0010: Sellers' titles are read number-first, and a product's verdict needs its record or three agreeing listings
 
-**Status:** Proposed. It becomes Accepted when the feature is merged upstream.
+**Status:** Accepted
 **Date:** 2026-12-07
 
 ## Context
