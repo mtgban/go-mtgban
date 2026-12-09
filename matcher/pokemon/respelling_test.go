@@ -38,6 +38,12 @@ func TestNameRespelling(t *testing.T) {
 		{"and so does the Pokemon's own",
 			matcher.InputCard{Name: "Drowzee", Edition: "EX FireRed & LeafGreen", Variation: "32 32/112"},
 			"32-112_84973"},
+		{"an energy's type spelled out reaches the lettered name",
+			matcher.InputCard{Name: "Nitro Fire Energy", Edition: "ME04: Chaos Rising", Variation: "086 086/086"},
+			"086-086_693527_holofoil"},
+		{"and so does the letter",
+			matcher.InputCard{Name: "Nitro R Energy", Edition: "ME04: Chaos Rising", Variation: "086 086/086"},
+			"086-086_693527_holofoil"},
 		// Impostor Professor Oak is not a respelling and must not become
 		// one: Wizards printed the Base Set card "Impostor" and the Base
 		// Set 2 and Celebrations reprints "Imposter", so both spellings
