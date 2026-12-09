@@ -198,8 +198,8 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 		}
 	}
 
-	// A round asks for no more pages than a few per worker: 401 Games
-	// reports 4,354 pages for a feed whose window serves 417.
+	// A round asks for no more pages than a few per worker, since a feed
+	// can report ten times the pages its window serves.
 	round := min(hint, 4*max(cr.MaxConcurrency, 1))
 	for start := 1; !sawEmpty && start <= maxPages; start += round {
 		pageNums := make([]int, 0, round)

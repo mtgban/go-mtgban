@@ -51,11 +51,6 @@ type Product struct {
 	ProductData    ProductData     `json:"product_data"`
 	BuyVariants    []BuyVariant    `json:"store_pass_variant_info"`
 	RetailVariants []RetailVariant `json:"variant_info"`
-	// The storefront's own record, where the store runs on Shopify: its
-	// tags, its product page and the product type it files the row under.
-	Tags        []string `json:"tags"`
-	Handle      string   `json:"handle"`
-	ProductType string   `json:"productType"`
 }
 
 // ProductData is the body of a product, apart from the envelope it arrives
@@ -101,9 +96,6 @@ type RetailVariant struct {
 	Price              float64 `json:"price"`
 	InventoryLevel     int     `json:"inventory_level"`
 	PurchasingDisabled bool    `json:"purchasing_disabled"`
-	// A Shopify variant names its condition and counts its stock here.
-	Title             string `json:"title"`
-	InventoryQuantity int    `json:"inventory_quantity"`
 }
 
 // Client reads one store's StorePass feed, one product line at a time.
@@ -113,9 +105,8 @@ type Client struct {
 	storeID     string
 	// The endpoints, held rather than built per call so a test can point
 	// the client at a server it controls.
-	searchURL    string
-	setsURL      string
-	storeInfoURL string
+	searchURL string
+	setsURL   string
 }
 
 // NewClient returns a client for one product line of the store StorePass
@@ -127,7 +118,6 @@ func NewClient(host, storeID, productLine string) *Client {
 	c.storeID = storeID
 	c.searchURL = host + "/saas/search"
 	c.setsURL = host + "/saas/filters/sets"
-	c.storeInfoURL = host + "/retailer/store-info"
 	return &c
 }
 
@@ -250,48 +240,4 @@ func (c *Client) sets(ctx context.Context) ([]string, error) {
 	}
 	sort.Strings(names)
 	return names, nil
-}
-
-// Conditions lists the conditions the store's buylist page takes for the
-// client's product line, as its own configuration names them ("NM", "SP").
-// The feed can carry offers in others, which the page never shows.
-func (c *Client) Conditions(ctx context.Context) ([]string, error) {
-	u, _ := url.Parse(c.storeInfoURL)
-	q := u.Query()
-	q.Set("store_id", c.storeID)
-	u.RawQuery = q.Encode()
-
-	data, err := c.get(ctx, u.String())
-	if err != nil {
-		return nil, err
-	}
-
-	var response struct {
-		Store struct {
-			BuylistSettings struct {
-				ProductLines []struct {
-					Name               string `json:"name"`
-					PossibleConditions []struct {
-						Label string `json:"label"`
-					} `json:"possible_conditions"`
-				} `json:"product_lines"`
-			} `json:"buylist_settings"`
-		} `json:"store"`
-	}
-	err = json.Unmarshal(data, &response)
-	if err != nil {
-		return nil, err
-	}
-
-	for _, line := range response.Store.BuylistSettings.ProductLines {
-		if line.Name != c.productLine {
-			continue
-		}
-		labels := make([]string, 0, len(line.PossibleConditions))
-		for _, cond := range line.PossibleConditions {
-			labels = append(labels, cond.Label)
-		}
-		return labels, nil
-	}
-	return nil, fmt.Errorf("store configuration names no %q product line", c.productLine)
 }

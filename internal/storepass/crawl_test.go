@@ -170,9 +170,9 @@ func TestCrawlReachesEveryProduct(t *testing.T) {
 	}
 }
 
-// A feed reporting far more pages than its window serves, as 401 Games's
-// does, is still read whole, and no ordering asks for many more pages than
-// the window plus one round.
+// A feed reporting far more pages than its window serves is still read
+// whole, and no ordering asks for many more pages than the window plus one
+// round.
 func TestCrawlRoundsAreCapped(t *testing.T) {
 	products := feedFixture()
 	fake := &fakeFeed{
