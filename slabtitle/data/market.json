@@ -52,7 +52,7 @@
   "subgrade_words": ["sub", "surface", "centering", "corners", "edges"],
   "grader_labels": {
     "blackLabel": ["BGS"],
-    "pristine": ["BGS", "CGC"],
+    "pristine": ["BGS", "CGC", "SGC"],
     "perfect": ["CGC"]
   },
   "sales_patterns": [

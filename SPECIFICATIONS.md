@@ -1220,7 +1220,7 @@ decides before the next reads:
    write for the card's condition ("NM", "Near Mint") contradict nothing, and
    a number after "#" or "No" is no grade. A label word counts only for the
    graders whose slabs print it, as the houses list them: Black Label for
-   BGS, Pristine for BGS and CGC, Perfect for CGC (`grader_labels` in
+   BGS, Pristine for BGS, CGC and SGC, Perfect for CGC (`grader_labels` in
    `data/market.json`). For any other grader it is an ordinary word of the
    title, before the grader or after the grade ("Black Label PSA 10",
    "PSA 10 Pristine"), and the verdict carries no label. A slab with no
