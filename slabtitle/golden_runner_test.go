@@ -456,7 +456,8 @@ func TestRunGoldenFileRefusesAFlipInAMarketplaceFile(t *testing.T) {
 	if !slices.Contains(rec.logs, "refused, its allowance: Card C #3 lot\tmatched\t33\tNormal") {
 		t.Errorf("logs = %q, want Card C #3 lot's allowance", rec.logs)
 	}
-	if got := readFile(t, path); got != marketSample {
+	got := readFile(t, path)
+	if got != marketSample {
 		t.Errorf("table was changed:\n%q", got)
 	}
 
@@ -469,7 +470,8 @@ func TestRunGoldenFileRefusesAFlipInAMarketplaceFile(t *testing.T) {
 		"ebay-gundam-1", "ebay-gundam-2",
 		"Card C #3 lot\trejected\t0\t\tnot_graded\t", "Card C #3 lot\tmatched\t33\tNormal\t\t",
 	).Replace(marketSample)
-	if got := readFile(t, path); got != want {
+	got = readFile(t, path)
+	if got != want {
 		t.Errorf("table =\n%q\nwant\n%q", got, want)
 	}
 

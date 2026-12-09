@@ -147,7 +147,8 @@ func (r slabReader) read(title string) sellerSlab {
 		if overlaps([]int{word.start, word.end}, inNames) {
 			continue
 		}
-		if glued := reGluedGrade.FindStringSubmatch(word.text); glued != nil {
+		glued := reGluedGrade.FindStringSubmatch(word.text)
+		if glued != nil {
 			score, _ := strconv.ParseFloat(glued[2], 64)
 			mention := slabMention{grader: strings.ToUpper(glued[1]), score: score, start: word.start, end: word.end}
 			r.past(all, at+1, &mention, numbered)
@@ -213,7 +214,8 @@ func (r slabReader) namesWithout(title string, all []slabWord) [][]int {
 func (r slabReader) gradedAfter(all []slabWord, at int) bool {
 	var between [][]string
 	for next := at + 1; next < len(all); {
-		if score := reSlabScore.FindStringSubmatch(all[next].text); score != nil {
+		score := reSlabScore.FindStringSubmatch(all[next].text)
+		if score != nil {
 			grade, _ := strconv.ParseFloat(score[1], 64)
 			return !slices.ContainsFunc(between, func(phrase []string) bool { return !r.fits(phrase, grade) })
 		}
@@ -237,7 +239,8 @@ func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention
 	var between [][]string
 	next := at + 1
 	for next < len(all) {
-		if score := reSlabScore.FindStringSubmatch(all[next].text); score != nil {
+		score := reSlabScore.FindStringSubmatch(all[next].text)
+		if score != nil {
 			grade, _ := strconv.ParseFloat(score[1], 64)
 			if !slices.ContainsFunc(between, func(phrase []string) bool { return !r.fits(phrase, grade) }) {
 				mention.score, mention.end = grade, all[next].end
