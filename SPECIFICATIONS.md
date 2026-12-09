@@ -1120,7 +1120,9 @@ same version, when the verdict was made against an older datastore than the
 run's, or on the same datastore when the row changed after its verdict
 (`updated_at` later than `matched_at`). A datastore dated the day after the
 run's counts as the same one, since a caller dating its datastore by when it
-loaded it can land a day late. The datastore's date is its own
+loaded it can land a day late. `internal/matchrun` spells this rule once, for
+every package that matches stored rows: `PendingCondition` for the pending
+reads and `SaveCondition` for the save. The datastore's date is its own
 `meta.date`, read with the backend in one pass by
 `internal/datastore.ReadDated`, so `-datastore` takes a file, an
 `http(s)://` URL or a `b2://` object. A sale with `removed_at` set and a lot
@@ -1338,15 +1340,12 @@ not asked to run may be nil, and is never called.
 read of the products without a record is unpaged: it holds every such
 product of the game in memory for the run.
 
-**When a row is matched again.** §2.8's rule, with the change that makes a
-verdict stale measured from the listing's title or epid (`title_changed_at`)
-and, for a product, from its record (`record_changed_at`). A row is pending
-when it has no verdict; when its verdict is of another family than the run's
-or of a lower count in the same family; or, at the same version, when it was
-made against an older datastore than the run's, or on the same datastore
-before that change. A listing seen again or repriced is not read again. A
-stored verdict of a higher count of the same family, or of the same version
-made against a newer datastore, is never overwritten. The products without a
+**When a row is matched again.** §2.8's rule, through the same
+`matchrun.PendingCondition` and `SaveCondition`, a datastore dated a day late
+included, with the change that makes a verdict stale measured from the
+listing's title or epid (`title_changed_at`) and, for a product, from its
+record (`record_changed_at`). A listing seen again or repriced is not read
+again. The products without a
 record are not paged by staleness: they are worked out from their listings on
 every run, since a listing's new verdict can change theirs.
 

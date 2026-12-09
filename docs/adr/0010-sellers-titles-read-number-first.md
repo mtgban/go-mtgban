@@ -75,18 +75,11 @@ The loop lives in `internal/matchrun`: paging by primary key, matching, one
 multi-row save per batch, the arguments each statement takes, and the
 timeouts of a save and a prune. `auctionmatch` and `ebaymatch` each describe
 their kinds of row to it by data (statements, scan, key, matcher). The
-version-order staleness rule and the prunes are SQL, and each package keeps
-its own text: `auctionmatch/store.go` for the auction tables and
-`ebaymatch/kinds.go` for the eBay ones. The two copies of the rule are pinned
-by tests on the statements' text, `auctionmatch/store_test.go`
-(`TestTheLotQueryReadsLiveLotsByTheSalesRules`,
-`TestTheVersionOrderGuardsTheSaveAndThePendingRead`,
-`TestTheSaveIsOneStatementOverColumnArrays`) and `ebaymatch/kinds_test.go`
-(`TestListingPendingReadsLiveListingsOfTheGame`,
-`TestProductPendingNeedsARecordAndALiveListing`,
-`TestSaveWritesNoSourceColumnAndConflictsOnKindAndItem`); a change to one copy
-is made to the other in the same change. `auctionmatch`'s exported API and SQL
-do not change.
+version-order staleness rule is spelled once, in `internal/matchrun`
+(`PendingCondition`, `SaveCondition`), and each package's statements embed it:
+`auctionmatch/store.go` for the auction tables and `ebaymatch/kinds.go` for
+the eBay ones, each keeping its own prunes. `auctionmatch`'s exported API and
+SQL do not change.
 
 ### 4. Real marketplace titles stay out of this repository
 
@@ -103,7 +96,7 @@ document.
 | A separate package for the marketplace reading | No change to the house reading's package; a reader's files stay apart | It needs `run`, the catalog index, the finish and edition words and `settle`, all unexported in `slabtitle`; exporting them widens the package's contract, and copying them forks the rules |
 | Product records only, no listing agreement | Simple; the only evidence eBay states itself | Not every product has a record, so every listing of such a product is matched alone, by a title that may be poor |
 | Read a seller's title as the house reads an auction's | One reading | Misses the slab where the seller does not write it last, and takes a number for a year or a cert |
-| One copy of the loop in each package | No shared package | The two copies of the loop would drift on paging, batching and timeouts; the staleness rule's SQL is still kept twice, pinned by both packages' tests |
+| One copy of the loop in each package | No shared package | The two copies of the loop, and of the staleness rule's SQL, would drift on paging, batching, timeouts and the rule itself |
 | Real titles in the golden table in this repository | The whole suite runs in CI | Publishes sellers' listings in a public repository |
 
 ## Consequences
