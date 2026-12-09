@@ -222,8 +222,10 @@ func (g *Games401) logSkips(mode string) {
 }
 
 func (g *Games401) processProduct(mode string, product product) {
-	// The storefront files sealed Secret Lairs as Magic singles.
-	if product.ProductType != g.singles || slices.Contains(product.Tags, "Sealed Product") {
+	// The storefront files sealed Secret Lairs as Magic singles, and the
+	// buylist a lot sent in unsorted, an "Easy-Buy Buylist Submission".
+	if product.ProductType != g.singles || slices.Contains(product.Tags, "Sealed Product") ||
+		slices.Contains(product.Tags, "Easy-Buy Submissions") {
 		g.skip("products of another type")
 		return
 	}
