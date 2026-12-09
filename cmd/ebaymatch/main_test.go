@@ -423,7 +423,8 @@ func TestAFailedConnectionPrintsNoDriverText(t *testing.T) {
 
 func TestEveryMarketplaceGameIsStored(t *testing.T) {
 	for _, game := range slabtitle.MarketplaceGames() {
-		if _, known := auctionmatch.StoredName(game); !known {
+		_, known := auctionmatch.StoredName(game)
+		if !known {
 			t.Errorf("%s has a marketplace reading but no stored name", game)
 		}
 	}

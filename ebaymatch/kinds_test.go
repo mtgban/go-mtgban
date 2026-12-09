@@ -79,7 +79,8 @@ func TestEveryReadClockIsFiveMinutesBack(t *testing.T) {
 		"pendingListingsQuery": pendingListingsQuery, "pendingProductsQuery": pendingProductsQuery,
 		"productGroupsQuery": productGroupsQuery,
 	} {
-		if got := strings.Count(query, "statement_timestamp() - interval '5 minutes'\nFROM"); got != 1 {
+		got := strings.Count(query, "statement_timestamp() - interval '5 minutes'\nFROM")
+		if got != 1 {
 			t.Errorf("%s selects the clock five minutes back %d times, want once as its last column", name, got)
 		}
 		if strings.Count(query, "statement_timestamp()") != 1 || strings.Contains(query, "now()") {
@@ -131,7 +132,8 @@ WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := placeholders(saveQuery); !slices.Equal(got, numbered(len(args))) {
+	got := placeholders(saveQuery)
+	if !slices.Equal(got, numbered(len(args))) {
 		t.Errorf("the save references %v, want $1 to $%d", got, len(args))
 	}
 }
@@ -250,7 +252,8 @@ func TestEveryStatementNamesEachOfItsArguments(t *testing.T) {
 		"pruneProductsQuery":   {pruneProductsQuery, len(matchrun.PruneArgs("Pokemon", "ebay-pokemon"))},
 		"productGroupsQuery":   {productGroupsQuery, 3},
 	} {
-		if got := placeholders(tt.query); !slices.Equal(got, numbered(tt.args)) {
+		got := placeholders(tt.query)
+		if !slices.Equal(got, numbered(tt.args)) {
 			t.Errorf("%s names %v, want $1 to $%d", name, got, tt.args)
 		}
 	}

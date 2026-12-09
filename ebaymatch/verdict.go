@@ -77,7 +77,8 @@ func Scan(dest *Verdict) (targets []any, finish func() (found bool, err error)) 
 		}
 		var ids []int64
 		if candidates.Valid && candidates.String != "" {
-			if err := json.Unmarshal([]byte(candidates.String), &ids); err != nil {
+			err := json.Unmarshal([]byte(candidates.String), &ids)
+			if err != nil {
 				return false, fmt.Errorf("candidates of %s %s: %w", kind.String, itemID.String, err)
 			}
 		}

@@ -47,7 +47,8 @@ func TestTheLogSaysWhatEachStepDid(t *testing.T) {
 	logf := func(format string, args ...any) { lines = append(lines, fmt.Sprintf(format, args...)) }
 	rec := &recorder{}
 	fullData(rec)
-	if _, err := run(context.Background(), t, rec, Options{Log: logf}); err != nil {
+	_, err := run(context.Background(), t, rec, Options{Log: logf})
+	if err != nil {
 		t.Fatal(err)
 	}
 	version := slabtitle.MarketplaceVersion(matcher.GamePokemon)
@@ -79,7 +80,8 @@ func TestTheLogSaysWhatEachStepDid(t *testing.T) {
 	lines = nil
 	rec = &recorder{}
 	fullData(rec)
-	if _, err := run(context.Background(), t, rec, Options{Log: logf, DryRun: true}); err != nil {
+	_, err = run(context.Background(), t, rec, Options{Log: logf, DryRun: true})
+	if err != nil {
 		t.Fatal(err)
 	}
 	want := "Pokemon: 2 products without a record matched with " + version + " (dry run, nothing saved)"
@@ -98,7 +100,8 @@ func position(events []string, prefix string) int {
 func TestRunMatchesListingsBeforeProducts(t *testing.T) {
 	rec := &recorder{}
 	fullData(rec)
-	if _, err := run(context.Background(), t, rec, Options{}); err != nil {
+	_, err := run(context.Background(), t, rec, Options{})
+	if err != nil {
 		t.Fatal(err)
 	}
 	lastListing, firstProduct := -1, len(rec.events)
@@ -246,15 +249,18 @@ func TestKindsRestrictTheRun(t *testing.T) {
 	} {
 		rec := &recorder{}
 		fullData(rec)
-		if _, err := run(context.Background(), t, rec, Options{Kinds: tt.kinds}); err != nil {
+		_, err := run(context.Background(), t, rec, Options{Kinds: tt.kinds})
+		if err != nil {
 			t.Fatal(err)
 		}
-		if got := kindsOf(rec.events); !slices.Equal(got, tt.want) {
+		got := kindsOf(rec.events)
+		if !slices.Equal(got, tt.want) {
 			t.Errorf("kinds %v: events %q, want %q", tt.kinds, got, tt.want)
 		}
 	}
 	rec := &recorder{}
-	if _, err := run(context.Background(), t, rec, Options{Kinds: []string{"both"}}); err == nil || len(rec.events) > 0 {
+	_, err := run(context.Background(), t, rec, Options{Kinds: []string{"both"}})
+	if err == nil || len(rec.events) > 0 {
 		t.Errorf("kind both: err %v, events %q; want a refusal before the database", err, rec.events)
 	}
 }
@@ -329,10 +335,12 @@ func TestProductsFromListingsAreSavedInBatchesAndStopBetweenThem(t *testing.T) {
 	rec := &recorder{}
 	fullData(rec)
 	rec.listings, rec.products = nil, nil
-	if _, err := run(context.Background(), t, rec, Options{Batch: 1}); err != nil {
+	_, err := run(context.Background(), t, rec, Options{Batch: 1})
+	if err != nil {
 		t.Fatal(err)
 	}
-	if saves := rec.saves(); len(saves) != 2 || !strings.Contains(saves[0], `ids {"200"}`) ||
+	saves := rec.saves()
+	if len(saves) != 2 || !strings.Contains(saves[0], `ids {"200"}`) ||
 		!strings.Contains(saves[1], `ids {"300"}`) {
 		t.Errorf("saves:\n%s\nwant 200 then 300, one per batch", strings.Join(saves, "\n"))
 	}
@@ -351,7 +359,8 @@ func TestProductsFromListingsAreSavedInBatchesAndStopBetweenThem(t *testing.T) {
 	if !errors.Is(err, context.Canceled) {
 		t.Fatalf("err %v, want the cancel", err)
 	}
-	if saves := rec.saves(); len(saves) != 1 || position(rec.events, "prune product") >= 0 {
+	saves = rec.saves()
+	if len(saves) != 1 || position(rec.events, "prune product") >= 0 {
 		t.Errorf("events after the stop: %q", rec.events)
 	}
 	if result.ProductsFromListings != 1 || result.Products.Read != 1 {
