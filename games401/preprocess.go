@@ -713,7 +713,9 @@ func (g *Games401) titleNamesCard(cardID, display string) bool {
 // name as the printing an id names: TCGplayer's "Drowsee" is the datastore's
 // Drowzee. Only a title that writes the id's own number is probed, so a title
 // naming a neighbouring card at its own number is never read as this one, and
-// the probe has to land on that very name, set and number.
+// the probe has to land on that very name, set and number. A two-faced title
+// is also probed a face at a time: "Recruit (272) // Buff" is Riftbound's
+// Recruit (NX) at 272.
 func (g *Games401) respelledAs(co *matcher.CardObject, display string) bool {
 	writes := false
 	for _, written := range titleNumbers(display) {
@@ -727,13 +729,22 @@ func (g *Games401) respelledAs(co *matcher.CardObject, display string) bool {
 		return false
 	}
 	head, _, _ := strings.Cut(bracketed.ReplaceAllString(display, ""), " - ")
-	probe := &matcher.InputCard{Name: strings.TrimSpace(head), Edition: set.Name, Variation: co.Number}
-	id, err := g.backend.Match(probe)
-	if err != nil {
-		return false
+	names := []string{head}
+	if strings.Contains(head, "//") {
+		names = append(names, strings.Split(head, "//")...)
 	}
-	landed, err := g.backend.GetUUID(id)
-	return err == nil && landed.Name == co.Name && landed.SetCode == co.SetCode && landed.Number == co.Number
+	for _, name := range names {
+		probe := &matcher.InputCard{Name: strings.TrimSpace(name), Edition: set.Name, Variation: co.Number}
+		id, err := g.backend.Match(probe)
+		if err != nil {
+			continue
+		}
+		landed, err := g.backend.GetUUID(id)
+		if err == nil && landed.Name == co.Name && landed.SetCode == co.SetCode && landed.Number == co.Number {
+			return true
+		}
+	}
+	return false
 }
 
 // titleNumberLands reports whether a printing's number is one a title
