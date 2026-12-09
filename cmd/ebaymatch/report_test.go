@@ -102,7 +102,8 @@ func slab(id string, status slabtitle.Status, product int64, reason string) *eba
 }
 
 func productVerdict(epid string, id int64) *ebaymatch.Verdict {
-	return &ebaymatch.Verdict{Kind: "product", ItemID: epid, Status: slabtitle.Matched, ProductID: id}
+	return &ebaymatch.Verdict{Kind: "product", ItemID: epid, Status: slabtitle.Matched, ProductID: id,
+		Method: "product_record"}
 }
 
 func TestReportCountsEffectiveMatches(t *testing.T) {
@@ -119,6 +120,13 @@ func TestReportCountsEffectiveMatches(t *testing.T) {
 		effectiveRow("Invented Raw Card 4/102", noSlab, nil),
 		// Refused whatever the product says.
 		effectiveRow("Invented Spanish Card PSA 9", slab("5", slabtitle.Rejected, 0, "language"), productVerdict("e3", 13)),
+		// Matched on its own title beside a record refused as Japanese.
+		effectiveRow("Invented Japanese Record 6/102 PSA 9", slab("6", slabtitle.Matched, 10, ""),
+			&ebaymatch.Verdict{Kind: "product", ItemID: "e4", Status: slabtitle.Rejected, Reason: "language"}),
+		// Title unreadable, settled by listings that agree.
+		effectiveRow("Invented Agreed PSA 9", slab("7", slabtitle.Unmatched, 0, "no_card"),
+			&ebaymatch.Verdict{Kind: "product", ItemID: "e5", Status: slabtitle.Matched, ProductID: 14,
+				Method: "listings_agree"}),
 		// No verdict at all, twice the same title.
 		effectiveRow("Invented Unknown Lot", nil, nil),
 		effectiveRow("Invented Unknown Lot", nil, nil),
@@ -130,8 +138,13 @@ func TestReportCountsEffectiveMatches(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if data.live != 7 || data.effective != 2 {
-		t.Errorf("live %d effective %d, want 7 and 2", data.live, data.effective)
+	if data.live != 9 || data.effective != 4 {
+		t.Errorf("live %d effective %d, want 9 and 4", data.live, data.effective)
+	}
+	wantRoutes := []reasonCount{{"own title; no product verdict", 1}, {"own title; product rejected language", 1},
+		{"product listings_agree; listing unmatched no_card", 1}, {"product product_record; listing unmatched no_card", 1}}
+	if fmt.Sprint(data.routes) != fmt.Sprint(wantRoutes) {
+		t.Errorf("routes %v, want %v", data.routes, wantRoutes)
 	}
 	wantNone := []reasonCount{{ebaymatch.NoMatchUnmatched, 2}, {ebaymatch.NoMatchMismatch, 1},
 		{ebaymatch.NoMatchNoSlab, 1}, {ebaymatch.NoMatchRefused, 1}}

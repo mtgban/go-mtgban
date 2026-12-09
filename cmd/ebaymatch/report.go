@@ -5,8 +5,10 @@ import (
 	"database/sql"
 	"fmt"
 	"slices"
+	"strings"
 
 	"github.com/mtgban/go-mtgban/ebaymatch"
+	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
 // The report reads ebaylistingmodel, ebayproductmodel and ebaymatchmodel and writes nothing.
@@ -66,7 +68,8 @@ type titleCount struct {
 	count int
 }
 
-// reasonCount is a reason a listing has no effective match, and how many.
+// reasonCount is a reason a listing has no effective match, or the route of
+// one it has (route), and how many.
 type reasonCount struct {
 	why   string
 	count int
@@ -76,9 +79,10 @@ type reasonCount struct {
 type reportData struct {
 	lines []reportLine
 	// live is the live listings read; effective those with an effective
-	// match; none the others, by why, most frequent first.
+	// match, and routes them by route; none the others, by why. Both most
+	// frequent first.
 	live, effective int
-	none            []reasonCount
+	routes, none    []reasonCount
 	titles          []titleCount // the commonest titles of listings with none, most frequent first
 }
 
@@ -124,7 +128,7 @@ type rowReader interface {
 // listing's two verdicts with ebaymatch.Effective, and adds the counts to
 // data. Only the distinct titles of listings with no match are kept.
 func tally(rows rowReader, data reportData) (reportData, error) {
-	none := map[string]int{}
+	none, routes := map[string]int{}, map[string]int{}
 	titles := map[string]int{}
 	for rows.Next() {
 		var (
@@ -160,6 +164,7 @@ func tally(rows rowReader, data reportData) (reportData, error) {
 		_, why, ok := ebaymatch.Effective(lp, pp)
 		if ok {
 			data.effective++
+			routes[route(listing, pp)]++
 			continue
 		}
 		none[why]++
@@ -169,15 +174,7 @@ func tally(rows rowReader, data reportData) (reportData, error) {
 	if err != nil {
 		return data, err
 	}
-	for why, n := range none {
-		data.none = append(data.none, reasonCount{why, n})
-	}
-	slices.SortFunc(data.none, func(a, b reasonCount) int {
-		if a.count != b.count {
-			return b.count - a.count
-		}
-		return compareStrings(a.why, b.why)
-	})
+	data.none, data.routes = byCount(none), byCount(routes)
 	for title, n := range titles {
 		data.titles = append(data.titles, titleCount{title, n})
 	}
@@ -191,6 +188,40 @@ func tally(rows rowReader, data reportData) (reportData, error) {
 		data.titles = data.titles[:reportTitles]
 	}
 	return data, nil
+}
+
+// route answers how an effective match was made: on the listing's own title,
+// with what its product's verdict says beside it ("product rejected
+// language"), or through the product's verdict, by its method, with why the
+// title alone did not.
+func route(listing ebaymatch.Verdict, product *ebaymatch.Verdict) string {
+	if listing.Status == slabtitle.Matched {
+		if product == nil {
+			return "own title; no product verdict"
+		}
+		return "own title; product " + said(*product)
+	}
+	return "product " + product.Method + "; listing " + said(listing)
+}
+
+// said is a verdict's status and reason.
+func said(v ebaymatch.Verdict) string {
+	return strings.TrimSpace(string(v.Status) + " " + v.Reason)
+}
+
+// byCount answers the counts, most frequent first.
+func byCount(counts map[string]int) []reasonCount {
+	out := make([]reasonCount, 0, len(counts))
+	for why, n := range counts {
+		out = append(out, reasonCount{why, n})
+	}
+	slices.SortFunc(out, func(a, b reasonCount) int {
+		if a.count != b.count {
+			return b.count - a.count
+		}
+		return compareStrings(a.why, b.why)
+	})
+	return out
 }
 
 func compareStrings(a, b string) int {
@@ -227,6 +258,10 @@ func report(ctx context.Context, d *deps, dsn, stored string) error {
 	}
 	fmt.Fprintf(d.out, "%slive listings with an effective match: %d of %d (%.1f%%)\n", logPrefix,
 		data.effective, data.live, share)
+	for _, route := range data.routes {
+		fmt.Fprintf(d.out, "  %6d  %s\n", route.count, route.why)
+	}
+	fmt.Fprintf(d.out, "%slive listings with none, by why\n", logPrefix)
 	for _, none := range data.none {
 		fmt.Fprintf(d.out, "  %-16s %d\n", none.why, none.count)
 	}
