@@ -186,6 +186,13 @@ type pokemonCard struct {
 	number string
 }
 
+// holdsSet reports whether the card's name holds its set's name and more
+// ("Here Comes Team Rocket!" of Team Rocket, not "Detective Pikachu" of
+// Detective Pikachu).
+func (c *pokemonCard) holdsSet() bool {
+	return c.name != c.set && hasPhrase(c.name, c.set)
+}
+
 // productID answers the TCGplayer product the card is sold under (sold).
 func (c *pokemonCard) productID() int64 { return c.product }
 
@@ -935,7 +942,7 @@ func (p *Pokemon) named(number, body string, widened bool) []*pokemonCard {
 	var named []*pokemonCard
 	for _, candidate := range p.byNumber[key] {
 		read := body
-		if widened {
+		if widened && !candidate.holdsSet() {
 			read = without(body, candidate.set)
 		}
 		if spellsName(read, candidate.name) {
@@ -978,7 +985,12 @@ func goldStarOf(name string) (string, bool) {
 func (p *Pokemon) inNamedSet(named []*pokemonCard, body string) []*pokemonCard {
 	var spelled []*pokemonCard
 	for _, candidate := range named {
-		if hasPhrase(body, candidate.set) || p.namedByEra(body, candidate.set) {
+		// A set named only inside the card's name is not named.
+		read := body
+		if candidate.holdsSet() {
+			read = without(body, candidate.name)
+		}
+		if hasPhrase(read, candidate.set) || p.namedByEra(read, candidate.set) {
 			spelled = append(spelled, candidate)
 		}
 	}
@@ -1434,15 +1446,22 @@ func (p *Pokemon) options(cards []*pokemonCard, finishWords []string) []option {
 // set, variant, finishes, era, harmless words and promo words leave: any word
 // left is how a stamped, league or store copy differs, so it is never matched.
 func (p *Pokemon) unexplained(body, seamed string, card *pokemonCard) []string {
-	rest := without(seamed, card.set)
+	// A name holding its set's name goes first: "Here Comes Team Rocket!" of
+	// Team Rocket.
+	nameFirst := card.holdsSet()
+	rest := seamed
+	if !nameFirst {
+		rest = without(rest, card.set)
+	}
 	pokemon, star := goldStarOf(card.name)
 	if star && !hasPhrase(rest, card.name) {
 		rest = without(without(rest, goldStar), pokemon)
 	} else {
 		rest = without(rest, card.name)
 	}
-	// The card's own name goes first: "Here Comes Team Rocket!" holds the
-	// name of the set it reprints.
+	if nameFirst {
+		rest = without(rest, card.set)
+	}
 	for _, half := range p.kitHalves[card.set] {
 		// A kit's card is named by its half deck as well as its own name.
 		rest = without(rest, half)

@@ -332,6 +332,13 @@ func TestProductRecordWithTwoPrintingsLeftIsAmbiguous(t *testing.T) {
 		{name: "no set", row: ProductRow{ID: "4", Number: "2/102", Name: "Blastoise", Finish: "Holo",
 			Language: "English"},
 			status: Ambiguous, reason: ReasonNoSetOverlap, candidates: []int64{42360, 106997, 250319}},
+		// A name holding its set's name: the set stated, or only the name.
+		{name: "name holds the set", row: ProductRow{ID: "6", Number: "15/82", Set: "Team Rocket",
+			Name: "Here Comes Team Rocket!", Language: "English"},
+			status: Ambiguous, reason: ReasonPrinting, candidates: []int64{86073}},
+		{name: "only the name holds the set", row: ProductRow{ID: "7", Number: "15/82",
+			Name: "Here Comes Team Rocket!", Language: "English"},
+			status: Ambiguous, reason: ReasonNoSetOverlap, candidates: []int64{86073, 250323}},
 	})
 }
 

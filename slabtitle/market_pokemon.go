@@ -9,9 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-2 refuses a title whose numbers name cards of
-// different names ("Pikachu 58/102 Charizard 4/102") as several cards.
-const PokemonMarketVersion = "ebay-pokemon-2"
+// titles: ebay-pokemon-3 reads a card whose name holds its set's name ("Here
+// Comes Team Rocket!") with the set named only where the title names it apart.
+const PokemonMarketVersion = "ebay-pokemon-3"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
