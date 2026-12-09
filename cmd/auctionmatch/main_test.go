@@ -201,6 +201,7 @@ func TestUnknownGameAndCommandAreRefused(t *testing.T) {
 	for _, args := range [][]string{
 		{"match", "-game", "chess", "-datastore", "p.json"},
 		{"match", "-game", "pokemon"},
+		{"match", "-game", "pokemon", "-datastore", "p.json", "lot", "-dry-run"},
 		{"polish"},
 		{},
 	} {

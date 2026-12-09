@@ -285,6 +285,7 @@ func TestUsageErrorsExitTwoAndHelpExitsZero(t *testing.T) {
 		{[]string{"match", "-game", "pokemon"}, 2},
 		{[]string{"match", "-game", "pokemon", "-datastore", "p.json", "-batch", "0"}, 2},
 		{[]string{"match", "-nonsense"}, 2},
+		{[]string{"match", "-game", "pokemon", "-datastore", "p.json", "listing", "-dry-run"}, 2},
 		{[]string{"match", "-h"}, 0},
 	} {
 		f := &fake{}

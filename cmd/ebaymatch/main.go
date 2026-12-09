@@ -211,6 +211,10 @@ func run(ctx context.Context, args []string, d *deps) int {
 	if err != nil {
 		return exitUsage
 	}
+	if flags.NArg() > 0 {
+		fmt.Fprintf(d.out, "unexpected %q: flags go before any other word\n", flags.Arg(0))
+		return exitUsage
+	}
 	if slabtitle.MarketplaceVersion(matcher.Game(*game)) == "" {
 		fmt.Fprintf(d.out, "-game %q has no marketplace reading; games with one: %v\n", *game, marketplaceGames())
 		return exitUsage

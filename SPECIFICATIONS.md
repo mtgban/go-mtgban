@@ -1419,8 +1419,8 @@ is for the terminal only; never paste it into a pull request, an issue or a
 fixture. The connection string is `AUCTION_DSN`. Exit codes: 0 for success;
 1 for a failure (the datastore, the database, a missing `AUCTION_DSN`, a
 run's error, an interrupted run included); 2 for a usage error (no command,
-an unknown command, flag, game or kind, a match without `-datastore` or with
-a batch under 1). The command never prints the DSN: the database's own
+an unknown command, flag, game or kind, a word left after the flags, a
+match without `-datastore` or with a batch under 1). The command never prints the DSN: the database's own
 errors are replaced by one fixed message each, and any other error text that
 contains the string has it replaced by `<dsn>`.
 
