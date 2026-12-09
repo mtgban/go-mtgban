@@ -9,9 +9,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-3 reads a card whose name holds its set's name ("Here
-// Comes Team Rocket!") with the set named only where the title names it apart.
-const PokemonMarketVersion = "ebay-pokemon-3"
+// titles: ebay-pokemon-4 refuses a raw card a title hopes will grade ("Raw",
+// "PSA 10 Candidate") as not graded, whatever slab it names.
+const PokemonMarketVersion = "ebay-pokemon-4"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -49,6 +49,10 @@ type marketFile struct {
 	// of several cards (ReasonSeveralCards), read outside the phrases the
 	// reading knows ("Iron Bundle" is a card).
 	Lots []string `json:"lots"`
+	// Raw are regular expressions, read without regard to case, for a listing
+	// of a card no grader has slabbed, whatever grade it hopes for ("Raw",
+	// "PSA 10 Candidate"), read outside the phrases the reading knows.
+	Raw []string `json:"raw"`
 	// GraderWordsInNames are phrases holding a grader's name that name no
 	// grader ("ACE SPEC"); the catalog's names holding one are read so too.
 	GraderWordsInNames []string `json:"grader_words_in_names"`
@@ -68,10 +72,11 @@ type marketWords struct {
 	cuts []*regexp.Regexp
 	// slab finds the graders, their grades and grade words (slabReader).
 	slab slabReader
-	// known finds the phrases the reading knows that hold a sales word or a
-	// lot's words; nil for none.
+	// known finds the phrases the reading knows that hold a sales word, a
+	// lot's words or a raw card's; nil for none.
 	known *regexp.Regexp
 	lots  []*regexp.Regexp
+	raw   []*regexp.Regexp
 	// spelled finds the words sellers write their own way (Spellings), by
 	// their words in spellings; nil for none.
 	spelled   *regexp.Regexp
@@ -79,8 +84,8 @@ type marketWords struct {
 }
 
 // newMarketWords compiles the file's words with the slab reader and, of the
-// phrases the reading knows (spelled by words), those holding a sales word or
-// a lot's words, which are kept whole.
+// phrases the reading knows (spelled by words), those holding a sales word, a
+// lot's words or a raw card's, which are kept whole.
 func newMarketWords(file marketFile, known []string, slab slabReader) (marketWords, error) {
 	out := marketWords{slab: slab, spellings: map[string]string{}}
 	for written, known := range file.Spellings {
@@ -100,6 +105,10 @@ func newMarketWords(file marketFile, known []string, slab slabReader) (marketWor
 	if err != nil {
 		return out, err
 	}
+	out.raw, err = compileAll(marketData, file.Raw)
+	if err != nil {
+		return out, err
+	}
 
 	// A known phrase that is itself a sales word ("ultra rare") sells.
 	holds := func(phrase string) bool {
@@ -107,7 +116,7 @@ func newMarketWords(file marketFile, known []string, slab slabReader) (marketWor
 			return false
 		}
 		return slices.ContainsFunc(sales, func(word string) bool { return hasPhrase(phrase, word) }) ||
-			slices.ContainsFunc(slices.Concat(patterns, out.lots), func(pattern *regexp.Regexp) bool {
+			slices.ContainsFunc(slices.Concat(patterns, out.lots, out.raw), func(pattern *regexp.Regexp) bool {
 				return pattern.MatchString(phrase)
 			})
 	}
@@ -217,6 +226,15 @@ func (w marketWords) severalCards(title string) bool {
 		title = w.known.ReplaceAllString(title, " "+gap+" ")
 	}
 	return slices.ContainsFunc(w.lots, func(lot *regexp.Regexp) bool { return lot.MatchString(title) })
+}
+
+// ungraded reports whether a title, outside the phrases the reading knows,
+// lists a card no grader has slabbed (Raw).
+func (w marketWords) ungraded(title string) bool {
+	if w.known != nil {
+		title = w.known.ReplaceAllString(title, " "+gap+" ")
+	}
+	return slices.ContainsFunc(w.raw, func(raw *regexp.Regexp) bool { return raw.MatchString(title) })
 }
 
 // PokemonMarket matches the titles sellers give graded Pokemon cards on a
@@ -387,6 +405,7 @@ var reSpacedFraction = regexp.MustCompile(`\b([A-Za-z]{0,3}[0-9]+)\s*/\s*([A-Za-
 func (m *PokemonMarket) Match(row Row) Verdict {
 	var call marketCall
 	call.labelled = m.labelledCodes(row.Title)
+	call.ungraded = m.words.ungraded(row.Title)
 	row.Title, call.slab, call.read = m.prepareRead(row.Title)
 	call.PokemonMarket, call.title = m, row.Title
 	verdict := run(&call, row)
@@ -401,13 +420,16 @@ func (m *PokemonMarket) Match(row Row) Verdict {
 // marketCall is the marketplace reading of one title: the slab prepare read
 // from the title it answered (read), which screen takes rather than read it
 // again, and the word codes the title as written writes as a label does
-// (labelledCodes), which the sales cut may not leave readable ("EN").
+// (labelledCodes), which the sales cut may not leave readable ("EN"), and
+// whether it lists a raw card (Raw), which the cut may not leave readable
+// either ("Not Graded").
 type marketCall struct {
 	*PokemonMarket
 	title    string
 	slab     sellerSlab
 	read     bool
 	labelled []string
+	ungraded bool
 }
 
 // screen is the reading's screen, with the slab prepare read where the house
@@ -425,7 +447,7 @@ func (c *marketCall) screen(row Row) screening {
 		s = c.PokemonMarket.screen(row)
 	}
 	carried := marketScreenOf(s)
-	carried.labelled = c.labelled
+	carried.labelled, carried.ungraded = c.labelled, c.ungraded
 	s.extra = carried
 	return s
 }
@@ -500,14 +522,16 @@ func (m *PokemonMarket) screenWith(row Row, read func(string) sellerSlab) screen
 
 // marketScreen is what the marketplace reading carries from its screening:
 // the slab the title states, in the screened title (title) what is no
-// collector number and its first year (titleNumbers.notNumbers), and the
-// word codes the title writes as a label does (marketCall).
+// collector number and its first year (titleNumbers.notNumbers), the word
+// codes the title writes as a label does and whether it lists a raw card
+// (marketCall).
 type marketScreen struct {
 	slab       sellerSlab
 	title      string
 	notNumbers [][]int
 	year       int
 	labelled   []string
+	ungraded   bool
 }
 
 // marketScreenOf answers what screen carried.
@@ -520,9 +544,10 @@ func marketScreenOf(s screening) marketScreen {
 }
 
 // refused refuses a listing of several cards (Lots, or several "#" numbers),
-// then what the Pokemon matcher refuses but a language, which waits for the
-// slab (refusesLanguage), then a title stating two slabs (grade_mismatch).
-// A "#" number that is none (a cert's, a year) is no card listed either.
+// then of a card no grader has slabbed (Raw), then what the Pokemon matcher
+// refuses but a language, which waits for the slab (refusesLanguage), then a
+// title stating two slabs (grade_mismatch). A "#" number that is none (a
+// cert's, a year) is no card listed either.
 func (m *PokemonMarket) refused(row Row, s screening) string {
 	carried := marketScreenOf(s)
 	if row.Title == carried.title {
@@ -532,6 +557,9 @@ func (m *PokemonMarket) refused(row Row, s screening) string {
 	}
 	if m.words.severalCards(row.Title) || m.pokemon.listsCards(row.Title) {
 		return ReasonSeveralCards
+	}
+	if carried.ungraded {
+		return ReasonNotGraded
 	}
 	slab := carried.slab
 	s.language = ""

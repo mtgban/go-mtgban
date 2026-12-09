@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-3
+# matcher version: ebay-pokemon-4
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -289,3 +289,14 @@ Here Comes Team Rocket 15/82 Holo PSA 9	ambiguous	0		no_set_overlap	PSA 9
 Here Comes Team Rocket 15/82 Celebrations Classic Collection PSA 10	matched	250323	Holofoil		PSA 10				
 Arceus Lv.X 94/99 Platinum Arceus Holo PSA 10	matched	83602	Holofoil		PSA 10				
 Mysterious Fossil 62/62 Fossil 1st Edition PSA 9	matched	44464	1st Edition		PSA 9				
+# A raw card a title hopes will grade, whatever slab it names, and a slab whose seller hopes for a better one.
+Charizard 4/102 Base Set Holo Raw PSA 10 Candidate	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 10 Candidate	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo Potential PSA 10	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo Should Grade PSA 10	rejected	0		not_graded					
+Umbreon VMAX 215/203 Evolving Skies PSA 10 Ungraded Pack Fresh	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 10 Gem Mint Candidate	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo Not Graded PSA 10	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo Unslabbed PSA 10	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 10 Grading Candidate	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo BGS 9.5 Black Label Candidate	ambiguous	0		unexplained_words	BGS 9.5 blackLabel				
