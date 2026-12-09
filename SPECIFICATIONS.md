@@ -1229,7 +1229,9 @@ decides before the next reads:
    ("stackable", "slab guard", "blue label") are sales words, and a
    certification date is no year of the card. A whole grade is read with its
    decimal or without ("BGS 9.0"), and a grade written again after its label
-   is one grade ("PSA 10 Gem Mint 10").
+   is one grade ("PSA 10 Gem Mint 10"). Subgrades listed after the grade, two
+   scores or more in a row or three or more joined by "/" ("BGS 9.5 Gem Mint
+   10 9.5 9.5 10", "10/9.5/9.5/10"), are the slab's and contradict nothing.
 4. The collector numbers. What is no card's number is read out first (a
    grade, a year, a cert or serial, a population count, a long run of digits,
    a set's code before a colon). What is left is read as "N/M", "#N" or a

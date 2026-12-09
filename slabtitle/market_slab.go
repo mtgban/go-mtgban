@@ -281,12 +281,17 @@ func (r slabReader) beside(all []slabWord, at int, numbered [][]int) slabMention
 // or count ("PSA 9 Mint 4 Available", "PSA 5 Near Mint"), a subgrade ("Gem
 // Mint 10 Subgrade"), the card's own words, another grader's label ("TAG 10
 // Pristine"; owns). A number written as a collector number (numbered) is
-// none.
+// none. A list of subgrades (subgradeRun) is taken in and ends it.
 func (r slabReader) past(all []slabWord, from int, mention *slabMention, numbered [][]int) {
 	var last []string
 	for from < len(all) {
 		phrase := r.phraseAt(all, from)
 		if phrase == nil {
+			run := subgradeRun(all, from, numbered)
+			if run > 0 {
+				mention.end = all[from+run-1].end
+				return
+			}
 			if last == nil {
 				return
 			}
@@ -315,6 +320,26 @@ func (r slabReader) past(all []slabWord, from int, mention *slabMention, numbere
 		}
 		return
 	}
+}
+
+// subgradeRun answers how many words from at on list a slab's subgrades: two
+// scores or more in a row ("10 9.5 9.5 10", "(10, 9.5, 9.5, 10)"), or one word
+// of three or more joined by "/" ("10/9.5/9.5/10"); 0 for none. A number
+// written as a collector number (numbered) is none.
+func subgradeRun(all []slabWord, at int, numbered [][]int) int {
+	joined := strings.Split(all[at].text, "/")
+	if len(joined) >= 3 && !slices.ContainsFunc(joined, func(part string) bool { return !reBareScore.MatchString(part) }) {
+		return 1
+	}
+	run := 0
+	for at+run < len(all) && reBareScore.MatchString(all[at+run].text) &&
+		!overlaps([]int{all[at+run].start, all[at+run].end}, numbered) {
+		run++
+	}
+	if run < 2 {
+		return 0
+	}
+	return run
 }
 
 // gradeLoose is how far off its grade a seller's grade word may be.

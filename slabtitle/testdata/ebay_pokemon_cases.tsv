@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-11
+# matcher version: ebay-pokemon-12
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -313,6 +313,11 @@ Blastoise 2/102 Base Set Holo CGC 10.0 Pristine	matched	42360	Holofoil		CGC 10 p
 Charizard 4/102 Base Set Holo 9.0 PSA	matched	42382	Holofoil		PSA 9				
 Blastoise 2/102 Base Set Holo PSA 10 GEM MINT 10	matched	42360	Holofoil		PSA 10 gemMint				
 Charizard 4/102 Base Set Holo PSA 9 MINT 9	matched	42382	Holofoil		PSA 9				
+# Subgrades listed after the grade are the slab's, written apart or joined by "/".
+Charizard 4/102 Base Set Holo BGS 9.5 Gem Mint 10 9.5 9.5 10	matched	42382	Holofoil		BGS 9.5 gemMint				
+Charizard 4/102 Base Set Holo BGS 9.5 Gem Mint (10, 9.5, 9.5, 10)	matched	42382	Holofoil		BGS 9.5 gemMint				
+Charizard 4/102 Base Set Holo BGS 9.5 Gem Mint 10/9.5/9.5/10	matched	42382	Holofoil		BGS 9.5 gemMint				
+Blastoise 2/102 Base Set Holo BGS 9.5 10 9.5 9.5 10	matched	42360	Holofoil		BGS 9.5				
 # A number several sets print, the title naming none of them, stays open among them.
 Mew ex 151/165 Holo PSA 10	ambiguous	0		no_set_overlap	PSA 10				
 # A number after "No.", with its period or without, reads as one after "#".
