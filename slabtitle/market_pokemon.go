@@ -10,9 +10,8 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-10 reads a number written as a collector number right
-// after the grader ("PSA #4") as no grade.
-const PokemonMarketVersion = "ebay-pokemon-10"
+// titles: ebay-pokemon-11 reads SGC's Pristine label ("SGC 10 Pristine").
+const PokemonMarketVersion = "ebay-pokemon-11"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -36,7 +35,7 @@ type marketFile struct {
 	GradeLabels []string `json:"grade_labels"`
 	// GraderLabels are, by grade label key, the graders whose slabs print
 	// that label, as the houses list them (a Black Label is BGS's, a Pristine
-	// BGS's or CGC's, a Perfect CGC's). A label word counts for no other
+	// BGS's, CGC's or SGC's, a Perfect CGC's). A label word counts for no other
 	// grader ("Black Label PSA 10" gives PSA no label): beside its grade it
 	// is an ordinary word. A key with no entry ("gemMint") is every grader's;
 	// a key the grade data does not know, or a grader no title names, is an
