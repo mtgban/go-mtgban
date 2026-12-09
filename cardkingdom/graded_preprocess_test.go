@@ -388,9 +388,17 @@ func TestGradedPageCarriesSlabs(t *testing.T) {
 		"326480": {Grader: "CGC", Label: "Authentic Altered"},
 		"270508": {Grader: "PSA", Label: "PSA Authentic"},
 		"330176": {Grader: "SGC", Score: 9},
+		"337309": {Grader: "CGC", Score: 10},
 	}
 	if !maps.Equal(slabs, want) {
 		t.Errorf("slabs = %v, want %v", slabs, want)
+	}
+	// A pinned uuid names the finish the title leaves out.
+	jodah := "d7b4fc33-0560-5631-9d8b-5270cbbac3e3_f"
+	if !slices.ContainsFunc(ck.inventory[jodah], func(entry mtgban.InventoryEntry) bool {
+		return entry.OriginalID == "337309"
+	}) {
+		t.Errorf("337309 is not on %s", jodah)
 	}
 	wantLogs := []string{
 		`[CKGraded] unsupported slab "PSA Authentic", published as NM`,
