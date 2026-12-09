@@ -30,30 +30,23 @@ const source = "ebay"
 const readClock = "statement_timestamp() - interval '5 minutes'"
 
 // pendingListingsQuery reads a page of a game's live listings that need a
-// verdict, by auctionmatch's version-order rules: no verdict, one from another
-// family of matcher versions than $5 or a lower count than $8, or, from the
-// same version, one made against an older datastore than $7 or, on the same
-// datastore, before the listing's title or epid last changed
-// (title_changed_at; SPECIFICATIONS.md §2.9, "When a row is matched again").
-// A listing seen again or repriced is not read again. A gone listing is not
-// read, and its verdict stays. $4 reads every live listing; $3 is the id of
-// the last row read, from which the page starts on the primary key ($2, its
-// source, is always ebay or "" and is named only so that the statement takes
-// matchrun's eight arguments). A listing is read as its title alone: no
+// verdict by matchrun.PendingCondition, its last change being its title's or
+// epid's (title_changed_at; SPECIFICATIONS.md §2.9, "When a row is matched
+// again"). A listing seen again or repriced is not read again. A gone listing
+// is not read, and its verdict stays. $4 reads every live listing; $3 is the
+// id of the last row read, from which the page starts on the primary key ($2,
+// its source, is always ebay or "" and is named only so that the statement
+// takes matchrun's eight arguments). A listing is read as its title alone: no
 // stated grader, grade, number or year. The last column is the database's
 // clock for the read (readClock).
-const pendingListingsQuery = `
+var pendingListingsQuery = `
 SELECT 'ebay', l.item_id, l.title, '', 0, '', 0, ` + readClock + `
 FROM ebaylistingmodel l
 LEFT JOIN ebaymatchmodel m ON m.kind = 'listing' AND m.item_id = l.item_id
 WHERE l.game = $1
   AND l.status = 'live'
   AND $2::text IS NOT NULL AND l.item_id > $3
-  AND ($4 OR m.item_id IS NULL
-       OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
-       OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
-       OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < l.title_changed_at))))
+  AND ` + matchrun.PendingCondition("l.title_changed_at") + `
 ORDER BY l.item_id
 LIMIT $6`
 
@@ -62,7 +55,7 @@ LIMIT $6`
 // listings' rules, with the record's last change (record_changed_at) in place
 // of the title's. Each field of the record reads as "" when eBay stated none.
 // The last column is the database's clock for the read (readClock).
-const pendingProductsQuery = `
+var pendingProductsQuery = `
 SELECT p.epid, coalesce(p.title, ''), coalesce(p.card_number, ''), coalesce(p.set_name, ''),
   coalesce(p.card_name, ''), coalesce(p.finish, ''), coalesce(p.language, ''),
   ` + readClock + `
@@ -72,11 +65,7 @@ WHERE p.game = $1
   AND p.card_number IS NOT NULL
   AND EXISTS (SELECT 1 FROM ebaylistingmodel l WHERE l.epid = p.epid AND l.status = 'live')
   AND $2::text IS NOT NULL AND p.epid > $3
-  AND ($4 OR m.item_id IS NULL
-       OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
-       OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
-       OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date = $7 AND m.matched_at < p.record_changed_at))))
+  AND ` + matchrun.PendingCondition("p.record_changed_at") + `
 ORDER BY p.epid
 LIMIT $6`
 
@@ -108,10 +97,8 @@ ORDER BY p.epid, m.tcgplayer_product_id, m.printing`
 
 // saveQuery is auctionmatch's save for ebaymatchmodel: one statement over one
 // array per column, the source array ($2) taken but not stored, so that it
-// takes matchrun.SaveArgs's 19 arguments. A stored verdict of a higher count
-// of the same family ($18, $19), or of the same version made against a newer
-// datastore, is kept; any other is replaced, the same version's included, so
-// a re-match finding the same answer is no longer pending.
+// takes matchrun.SaveArgs's 19 arguments. A stored verdict is replaced by
+// matchrun.SaveCondition.
 const saveQuery = `
 INSERT INTO ebaymatchmodel AS m (
   kind, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
@@ -139,9 +126,7 @@ ON CONFLICT (kind, item_id) DO UPDATE SET
   matcher_version = EXCLUDED.matcher_version,
   datastore_date = EXCLUDED.datastore_date,
   matched_at = EXCLUDED.matched_at
-WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
-   OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
-   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date)`
+WHERE ` + matchrun.SaveCondition
 
 // pruneListingsQuery removes the listing verdicts, of the game's family of
 // matcher versions ($2, matchrun.VersionPattern), whose listing row the crawl

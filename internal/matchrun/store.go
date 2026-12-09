@@ -152,6 +152,33 @@ func SaveArgs(kind string, keys []Key, verdicts []slabtitle.Verdict, version str
 	}, nil
 }
 
+// PendingCondition answers a pending statement's condition on a row's stored
+// verdict, the verdict table aliased m, in Kind.Pending's arguments: $4 takes
+// every row; otherwise a row is pending with no verdict, with one from another
+// family of matcher versions than $5 ("pokemon" of "pokemon-10") or a lower
+// count than $8, or, from the same version, with one made against an older
+// datastore than $7 or, on the same datastore, before the row last changed
+// (changedAt, a column). A datastore dated the day after $7 counts as the
+// same one: a caller dating it by when it loaded can land a day late. A
+// verdict SaveCondition keeps is never pending.
+func PendingCondition(changedAt string) string {
+	return `($4 OR m.item_id IS NULL
+       OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
+       OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
+       OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
+           AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < ` + changedAt + `))))`
+}
+
+// SaveCondition is a save statement's condition for replacing a stored
+// verdict, the verdict table aliased m, in SaveArgs's arguments: one of a
+// higher count of the same family ($18, $19), or of the same version made
+// against a datastore dated two or more days after $16, is kept; any other is
+// replaced, the same version's included, so a re-match finding the same
+// answer is no longer pending.
+const SaveCondition = `substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
+   OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
+   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date + 1)`
+
 // PruneArgs answers a prune statement's arguments for a game: its stored
 // name and the pattern of its matcher versions.
 func PruneArgs(game, family string) []any {

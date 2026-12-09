@@ -23,20 +23,13 @@ const (
 
 // pendingSalesQuery reads a page of a game's sales that need a verdict. A
 // sale the house removed (removed_at set) is never read. Of the rest a sale is
-// pending with no verdict, with one from another family of matcher versions
-// than $5 ("pokemon" of "pokemon-10") or from a lower count than $8 in the
-// same family, or, from the same version, with one made against an older
-// datastore than $7 (a new set or a re-keyed product may change it) or, on
-// the same datastore, older than the sale's last change (the house rewrote
-// the title or stated a card number). A datastore dated the day after $7
-// counts as the same one: a caller dating it by when it loaded can land a day
-// late. A verdict from a higher count, or from the same version on a datastore
-// dated two or more days later, is never pending: that runner's verdict stands
-// (see saveQuery). $4 reads every sale. $2 and $3 are the key
-// of the last row already read. A sale's year is not stored, so it reads as
-// 0, not stated. The last column is the database's clock for the read
-// (statement_timestamp(), see readAt).
-const pendingSalesQuery = `
+// pending by matchrun.PendingCondition, its last change being the house
+// rewriting the title or stating a card number (updated_at); a newer datastore
+// matters as a new set or a re-keyed product may change a verdict. $4 reads
+// every sale. $2 and $3 are the key of the last row already read. A sale's
+// year is not stored, so it reads as 0, not stated. The last column is the
+// database's clock for the read (statement_timestamp(), see readAt).
+var pendingSalesQuery = `
 SELECT s.source, s.sale_id, s.title,
   coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.card_number, ''), 0, statement_timestamp()
 FROM auctionsalemodel s
@@ -44,11 +37,7 @@ LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.i
 WHERE s.game = $1
   AND s.removed_at IS NULL
   AND (s.source, s.sale_id) > ($2, $3)
-  AND ($4 OR m.item_id IS NULL
-       OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
-       OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
-       OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < s.updated_at))))
+  AND ` + matchrun.PendingCondition("s.updated_at") + `
 ORDER BY s.source, s.sale_id
 LIMIT $6`
 
@@ -56,7 +45,7 @@ LIMIT $6`
 // by the sales' rules (a lot has no removed_at). Only a lot still open is
 // read: an ended lot is the sale's business. $4 reads every live lot; $2 and
 // $3 are the key of the last row already read.
-const pendingLotsQuery = `
+var pendingLotsQuery = `
 SELECT l.source, l.lot_id, l.title,
   coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
 FROM auctionlotmodel l
@@ -64,11 +53,7 @@ LEFT JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.it
 WHERE l.game = $1
   AND l.status = 'live' AND l.ends_at > now()
   AND (l.source, l.lot_id) > ($2, $3)
-  AND ($4 OR m.item_id IS NULL
-       OR substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $5
-       OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $8
-       OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $8
-           AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < l.updated_at))))
+  AND ` + matchrun.PendingCondition("l.updated_at") + `
 ORDER BY l.source, l.lot_id
 LIMIT $6`
 
@@ -86,11 +71,7 @@ func pendingQuery(kind string) (string, error) {
 // saveQuery upserts a batch in one statement: one array per column ($1 to
 // $14, NULL where a verdict does not say), and the version ($15), datastore
 // date ($16) and matched_at ($17, the clock at the page's read) all share. A
-// stored verdict of a higher count of the same family ($18, $19: "pokemon"
-// and 10 of "pokemon-10"), or of the same version made against a datastore
-// dated two or more days later, is kept; any other is replaced with the new
-// date and matched_at, so a re-match finding the same answer is no longer
-// pending.
+// stored verdict is replaced by matchrun.SaveCondition.
 const saveQuery = `
 INSERT INTO auctionmatchmodel AS m (
   kind, source, item_id, status, tcgplayer_product_id, printing, card_id, grader, grade, grade_label,
@@ -118,9 +99,7 @@ ON CONFLICT (kind, source, item_id) DO UPDATE SET
   matcher_version = EXCLUDED.matcher_version,
   datastore_date = EXCLUDED.datastore_date,
   matched_at = EXCLUDED.matched_at
-WHERE substring(m.matcher_version from '^(.*)-[0-9]+$') IS DISTINCT FROM $18
-   OR substring(m.matcher_version from '-([0-9]+)$')::numeric < $19
-   OR (substring(m.matcher_version from '-([0-9]+)$')::numeric = $19 AND m.datastore_date <= $16::date + 1)`
+WHERE ` + matchrun.SaveCondition
 
 // pruneLotsQuery removes a game's verdicts of lots no longer live, which the
 // pending query never reads again and whose lots leave their table some
