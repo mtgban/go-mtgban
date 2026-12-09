@@ -539,7 +539,8 @@ func titleLanguage(display string) string {
 
 // matchTitleFinish lands an id on the finish the title names, then on the
 // others titleFinishes lists. Where none is one the printing is sold in, it
-// lands where the id does if that printing is sold in one finish alone: the
+// lands where the id does if that printing is sold in one finish alone, and
+// no printing at its number is sold in a print run the title names: the
 // feed calls a holo-only promo Normal, and a Yu-Gi-Oh title and the feed
 // can name different editions of a card printed in one. A title naming a
 // foil treatment lands that way only on a foil, so a rainbow foil or a
@@ -580,13 +581,40 @@ func (g *Games401) matchTitleFinish(id string, product product) (string, error) 
 	if idErr != nil {
 		return "", idErr
 	}
-	if len(finishes) > 0 && !soldOnce(co) {
+	if len(finishes) > 0 && (!soldOnce(co) || g.runSoldAtNumber(co, finishes)) {
 		return "", err
 	}
 	if held && !matcher.IsFoilFinish(co.Finish) {
 		return "", err
 	}
 	return cardID, nil
+}
+
+// runSoldAtNumber reports whether a printing at the same set and number is
+// sold in a print run one of the finishes names: 401 tags an Unlimited MFC-105
+// with the 1st Edition Artwork's id, sold in 1st Edition alone, where the
+// reprint art sells Unlimited.
+func (g *Games401) runSoldAtNumber(co *matcher.CardObject, finishes []string) bool {
+	runs := map[string]bool{}
+	for _, finish := range finishes {
+		slug := matcher.FinishSlug(finish)
+		named, found := matcher.FinishOf(slug)
+		if found && named.Run != "" {
+			runs[slug] = true
+		}
+	}
+	if len(runs) == 0 {
+		return false
+	}
+	for _, card := range g.backend.MatchInSetNumber(co.Name, co.SetCode, co.Number) {
+		for _, uuid := range card.FoilUUIDs {
+			sibling, err := g.backend.GetUUID(uuid)
+			if err == nil && runs[sibling.Finish] {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // soldOnce reports a printing sold as one uuid alone. Its Finishes are

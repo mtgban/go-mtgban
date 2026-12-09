@@ -204,6 +204,14 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			false,
 		},
 		{
+			// The id's artwork is sold in 1st Edition alone; MFC-105 sells
+			// Unlimited as the reprint artwork.
+			"a print run another printing at the number is sold in",
+			matcher.GameYuGiOh,
+			gameRow("Dark Paladin (1st Edition Artwork) - MFC-105 - Ultra Rare - Unlimited", "Unlimited", "Yugioh Singles", "TCG_21879"),
+			false,
+		},
+		{
 			// The id is Charizard VSTAR's BRS 018; the title writes 017.
 			"a title naming the neighbouring card at its own number",
 			matcher.GamePokemon,
