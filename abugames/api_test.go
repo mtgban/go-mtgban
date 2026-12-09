@@ -9,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 type catalogTransport func(*http.Request) (*http.Response, error)
@@ -98,6 +100,22 @@ func TestLoadRefusesAWalkMissingAPage(t *testing.T) {
 	})}}
 	err := abu.Load(context.Background())
 	if err == nil || !strings.Contains(err.Error(), "page 1, the catalog is incomplete") {
+		t.Fatalf("Load answered %v", err)
+	}
+}
+
+func TestSealedLoadRefusesAMissingPage(t *testing.T) {
+	abu := &Sealed{maxConcurrency: defaultConcurrency, productMap: map[string]string{},
+		inventory: mtgban.InventoryRecord{}, buylist: mtgban.BuylistRecord{}}
+	abu.client = &ABUClient{client: &http.Client{Transport: catalogTransport(func(r *http.Request) (*http.Response, error) {
+		if r.URL.Query().Get("start") == "1000" {
+			return nil, errors.New("giving up after 5 attempt(s)")
+		}
+		body := `{"response":{"numFound":1500,"docs":[]}}`
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}, nil
+	})}}
+	err := abu.Load(context.Background())
+	if err == nil || !strings.Contains(err.Error(), "1 of 2 pages failed") {
 		t.Fatalf("Load answered %v", err)
 	}
 }
