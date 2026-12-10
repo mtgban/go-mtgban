@@ -89,6 +89,7 @@ func TestPreprocessShelves(t *testing.T) {
 		{"Beast Within (New Phyrexian)", "Mystery Booster/The List", "MYS", "English", "PLST", "NPH-103"},
 		{"Jhoira of the Ghitu (Duel Decks: Speed vs. Cunning)", "Mystery Booster/The List", "MYS", "English", "PLST", "DDS-1"},
 		{"Lightning Bolt (0002)", "Promo:\u00a0Unique and Miscellaneous", "PMSC", "English", "PW26", "5"},
+		{"Wood Elves (Play Promo)", "Promo:\u00a0Unique and Miscellaneous", "PMSC", "English", "PW26", "16"},
 		{"La Madre Tierra (Xenagos, God of Revels) (Spanish)", "Secret Lair", "SLD", "English", "SLD", "2061"},
 		{"Carnage, Crimson Chaos", "Promo: Standard Showdown", "PSSP", "English", "PW25", "13"},
 		{"Tropical Island (Ile tropicale) (French)", "3rd Edition (Revised Edition) (Foreign Black Border)", "FBB", "English", "FBBFR", "288"},

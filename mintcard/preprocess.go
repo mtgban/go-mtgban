@@ -37,6 +37,7 @@ var name2edition = map[string]map[string]string{
 		"Fiendish Duo":         "PKHM",
 		"Lightning Bolt":       "PW26",
 		"Ruby, Daring Tracker": "PWCS",
+		"Wood Elves":           "PW26",
 	},
 	"PWPN": {
 		"Saheeli, the Sun's Brilliance": "PWCS",
@@ -140,6 +141,9 @@ func preprocess(b *matcher.Backend, cardName, number, finish, langauge, edition,
 		fixup, found := name2edition[setCode][cardName]
 		if found {
 			edition = fixup
+			// The set is the printing; a variant saying "Promo" would
+			// have Match drop it and search every edition
+			variant = strings.TrimSpace(strings.ReplaceAll(variant, "Play Promo", ""))
 		}
 	case "PMF":
 		if magic.IsBasicLand(cardName) {
