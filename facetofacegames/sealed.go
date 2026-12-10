@@ -21,6 +21,12 @@ var sealedGames = map[matcher.Game]string{
 	matcher.GameRiftbound: "Riftbound",
 }
 
+// sealedIDs corrects the TCGplayer id of a product F2F files under another's.
+var sealedIDs = map[string]string{
+	"Secret Lair Drop Series - EVERYTHING IS ON FIRE - Foil Edition":        "632019",
+	"Secret Lair Drop Series - EVERYTHING IS ON FIRE - Raised Foil Edition": "632018",
+}
+
 // Sealed prices one game's sealed product.
 type Sealed struct {
 	logCallback    mtgban.LogCallbackFunc
@@ -97,6 +103,9 @@ func (s *Sealed) price(rows []Row, rate float64) {
 			continue
 		}
 		total++
+		if id, ok := sealedIDs[row.Name]; ok {
+			row.TCGplayerID = id
+		}
 		if row.TCGplayerID == "" || ((s.disableRetail || row.Sell == 0 || row.Qty == 0) && (s.disableBuylist || row.Buy == 0)) {
 			continue
 		}
