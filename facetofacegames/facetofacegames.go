@@ -97,9 +97,7 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 // price records every row of the export, at rate to USD.
 func (f *FaceToFace) price(rows []Row, rate float64) {
 	for _, row := range rows {
-		buy := quoted(row.Buy)
-		sell := quoted(row.Sell)
-		if (f.disableRetail || sell == 0 || row.Qty == 0) && (f.disableBuylist || buy == 0) {
+		if (f.disableRetail || row.Sell == 0 || row.Qty == 0) && (f.disableBuylist || row.Buy == 0) {
 			continue
 		}
 
@@ -123,11 +121,11 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 		link := affiliateLink(row.ShopifyURL, f.partner)
 
 		// A copy on sale is listed once, at the best grade its row spans.
-		if !f.disableRetail && sell > 0 && row.Qty > 0 {
+		if !f.disableRetail && row.Sell > 0 && row.Qty > 0 {
 			err := f.inventory.AddUnique(cardID, &mtgban.InventoryEntry{
 				Conditions: grades[0],
 				Quantity:   row.Qty,
-				Price:      sell * rate,
+				Price:      row.Sell * rate,
 				URL:        link,
 				OriginalID: row.TCGplayerID,
 			})
@@ -136,14 +134,14 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 			}
 		}
 		for _, grade := range grades {
-			if !f.disableBuylist && buy > 0 {
+			if !f.disableBuylist && row.Buy > 0 {
 				var ratio float64
-				if sell > 0 {
-					ratio = buy / sell * 100
+				if row.Sell > 0 {
+					ratio = row.Buy / row.Sell * 100
 				}
 				err := f.buylist.AddUnique(cardID, &mtgban.BuylistEntry{
 					Conditions: grade,
-					BuyPrice:   buy * rate,
+					BuyPrice:   row.Buy * rate,
 					PriceRatio: ratio,
 					URL:        link,
 					OriginalID: row.TCGplayerID,
@@ -212,14 +210,6 @@ func (f *FaceToFace) floorGrades() {
 			}
 		}
 	}
-}
-
-// quoted reads a price the export may leave null.
-func quoted(price *float64) float64 {
-	if price == nil {
-		return 0
-	}
-	return *price
 }
 
 // affiliateLink appends the partner's referral path to a product page:

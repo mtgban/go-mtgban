@@ -28,18 +28,18 @@ const (
 )
 
 // Row is one card, in one finish and condition, or one sealed product. Prices
-// are in Canadian dollars, and a nil price is one the store does not quote.
+// are in Canadian dollars, and 0 is a price the store does not quote.
 type Row struct {
-	DisplayTitle string   `json:"display_title"`
-	CardName     string   `json:"card_name"`
-	Finish       string   `json:"finish"`
-	Condition    string   `json:"condition"`
-	Buy          *float64 `json:"f2f_buy"`
-	Sell         *float64 `json:"f2f_sell"`
-	Qty          int      `json:"qty"`
-	ShopifyURL   string   `json:"shopify_url"`
-	TCGplayerID  string   `json:"tcg_player_id"`
-	ScryfallID   string   `json:"scryfall_id"`
+	DisplayTitle string  `json:"display_title"`
+	CardName     string  `json:"card_name"`
+	Finish       string  `json:"finish"`
+	Condition    string  `json:"condition"`
+	Buy          float64 `json:"f2f_buy"`
+	Sell         float64 `json:"f2f_sell"`
+	Qty          int     `json:"qty"`
+	ShopifyURL   string  `json:"shopify_url"`
+	TCGplayerID  string  `json:"tcg_player_id"`
+	ScryfallID   string  `json:"scryfall_id"`
 
 	// Name and Game are a sealed product's, in place of the card fields.
 	Name string `json:"name"`
