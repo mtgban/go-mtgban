@@ -96,12 +96,13 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 
 // price records every row of the export, at rate to USD.
 func (f *FaceToFace) price(rows []Row, rate float64) {
+	quoted := quotedFinishes(f.backend.Game, rows)
 	for _, row := range rows {
 		if (f.disableRetail || row.Sell == 0 || row.Qty == 0) && (f.disableBuylist || row.Buy == 0) {
 			continue
 		}
 
-		cardID, err := resolve(f.backend, row)
+		cardID, err := resolve(f.backend, row, quoted)
 		if errors.Is(err, errNoID) || errors.Is(err, errNotHeld) || errors.Is(err, matcher.ErrCardUnknownID) {
 			continue
 		}

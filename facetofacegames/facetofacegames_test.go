@@ -143,6 +143,31 @@ func TestMagicLanguage(t *testing.T) {
 	}
 }
 
+// A holo row stays off a printing sold plain alone: TCGplayer sells some holo
+// promos so, but the id can as well name a plain card of the holo's.
+func TestResolveKeepsAHoloOffAPlainPrinting(t *testing.T) {
+	b := testBackend(t, matcher.GamePokemon)
+	row := Row{DisplayTitle: "Bastiodon - 14/16 - Promo [ru1-14]", Finish: "Holo", TCGplayerID: "83737"}
+	cardID, err := resolve(b, row, nil)
+	if !errors.Is(err, matcher.ErrCardWrongFinish) {
+		t.Errorf("resolve = %s, %v, want %v", cardID, err, matcher.ErrCardWrongFinish)
+	}
+}
+
+// A plain row stays off a foil-only printing where the export prices that
+// foil under the same product too.
+func TestResolveKeepsARowOffAFinishTheExportQuotes(t *testing.T) {
+	b := testBackend(t, matcher.GameLorcana)
+	rows := []Row{
+		{DisplayTitle: "Pegasus - Gift for Hercules - 1/C2 [Disney Lorcana Promo Cards] [Holofoil]", Finish: "Holofoil", TCGplayerID: "655961"},
+		{DisplayTitle: "Pegasus - Gift for Hercules - 1/C2 [Disney Lorcana Promo Cards] [Non-Foil]", Finish: "Non-Foil", TCGplayerID: "655961"},
+	}
+	cardID, err := resolve(b, rows[1], quotedFinishes(b.Game, rows))
+	if !errors.Is(err, matcher.ErrCardWrongFinish) {
+		t.Errorf("resolve = %s, %v, want %v", cardID, err, matcher.ErrCardWrongFinish)
+	}
+}
+
 // Rows read off the live export, each landing where its ids and wording
 // agree, or refused where the datastore holds no such printing.
 func TestResolve(t *testing.T) {
@@ -232,6 +257,18 @@ func TestResolve(t *testing.T) {
 			"PRE", "003",
 		},
 		{
+			"a holo-only promo the store calls Non-Holo",
+			matcher.GamePokemon,
+			Row{DisplayTitle: "Alph Lithograph - ONE - Rare Holo [hgss1-ONE]", Finish: "Non-Holo", TCGplayerID: "83509"},
+			"HS", "ONE",
+		},
+		{
+			"a reverse-holo-only promo the store calls Holo",
+			matcher.GamePokemon,
+			Row{DisplayTitle: "Accelgor - 12/101 - Championships 2011 Promo", Finish: "Holo", TCGplayerID: "213060"},
+			"PR-1539", "012",
+		},
+		{
 			"a Duel Terminal card, sold as Limited",
 			matcher.GameYuGiOh,
 			Row{DisplayTitle: "Adhesion Trap Hole - DT01-EN098 - Duel Terminal Normal Parallel Rare", Finish: "Duel Terminal", TCGplayerID: "81000"},
@@ -240,7 +277,7 @@ func TestResolve(t *testing.T) {
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			b := testBackend(t, tt.game)
-			cardID, err := resolve(b, tt.row)
+			cardID, err := resolve(b, tt.row, nil)
 			if tt.set == "" {
 				if !errors.Is(err, errNotHeld) {
 					co, _ := b.GetUUID(cardID)
