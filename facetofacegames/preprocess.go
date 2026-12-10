@@ -11,8 +11,28 @@ import (
 // errNoID is a row naming no identifier the datastore could hold.
 var errNoID = errors.New("row carries no identifier")
 
-// resolve answers the uuid of the printing a singles row prices.
-func resolve(b *matcher.Backend, row Row) (string, error) {
+// quotedFinishes lists the finishes an export prices each TCGplayer product
+// in, by slug.
+func quotedFinishes(game matcher.Game, rows []Row) map[string]map[string]bool {
+	quoted := map[string]map[string]bool{}
+	if game == matcher.GameMagic {
+		return quoted
+	}
+	for _, row := range rows {
+		if row.TCGplayerID == "" {
+			continue
+		}
+		if quoted[row.TCGplayerID] == nil {
+			quoted[row.TCGplayerID] = map[string]bool{}
+		}
+		quoted[row.TCGplayerID][matcher.FinishSlug(finishName(game, row))] = true
+	}
+	return quoted
+}
+
+// resolve answers the uuid of the printing a singles row prices, given the
+// finishes the export quotes each product in.
+func resolve(b *matcher.Backend, row Row, quoted map[string]map[string]bool) (string, error) {
 	if b.Game == matcher.GameMagic {
 		return resolveMagic(b, row)
 	}
@@ -20,8 +40,11 @@ func resolve(b *matcher.Backend, row Row) (string, error) {
 		return "", errNoID
 	}
 	cardID, err := b.MatchIDFinish(row.TCGplayerID, finishName(b.Game, row))
-	if b.Game != matcher.GamePokemon || !errors.Is(err, matcher.ErrCardWrongFinish) {
+	if !errors.Is(err, matcher.ErrCardWrongFinish) {
 		return cardID, err
+	}
+	if b.Game != matcher.GamePokemon {
+		return soleFinish(b, row, quoted, err)
 	}
 	// Base Set's unlimited print run is a product of its own, sold plain.
 	treatment := pokemonTreatment(row.Finish)
@@ -40,7 +63,61 @@ func resolve(b *matcher.Backend, row Row) (string, error) {
 			return holoID, nil
 		}
 	}
-	return cardID, err
+	return soleFinish(b, row, quoted, err)
+}
+
+// soleFinish lands a row whose finish its printing is not sold in on that
+// printing where it is sold in one finish alone, or answers err: the store
+// calls a holo-only promo Non-Holo, and a Yu-Gi-Oh card's edition one it was
+// not printed in. It does not where the export quotes the printing's own
+// finish too, as it prices Pegasus 1/C2 both Holofoil and Non-Foil. A row
+// naming a foil stays off a plain-only printing, and a print run off a
+// printing where another at its number is sold in that run.
+func soleFinish(b *matcher.Backend, row Row, quoted map[string]map[string]bool, err error) (string, error) {
+	cardID, idErr := b.MatchID(row.TCGplayerID)
+	if idErr != nil {
+		return "", err
+	}
+	co, idErr := b.GetUUID(cardID)
+	if idErr != nil || !soldOnce(co) || quoted[row.TCGplayerID][co.Finish] {
+		return "", err
+	}
+	slug := matcher.FinishSlug(finishName(b.Game, row))
+	if matcher.IsFoilFinish(slug) && !matcher.IsFoilFinish(co.Finish) {
+		return "", err
+	}
+	if runSoldAtNumber(b, co, slug) {
+		return "", err
+	}
+	return cardID, nil
+}
+
+// soldOnce reports a printing sold as one uuid alone. Its Finishes are the
+// flags it answers, which Yu-Gi-Oh files under both whatever its runs.
+func soldOnce(co *matcher.CardObject) bool {
+	uuids := map[string]bool{co.UUID: true}
+	for _, uuid := range co.FoilUUIDs {
+		uuids[uuid] = true
+	}
+	return len(uuids) == 1
+}
+
+// runSoldAtNumber reports whether a finish names a print run that another
+// printing at the same set and number is sold in.
+func runSoldAtNumber(b *matcher.Backend, co *matcher.CardObject, slug string) bool {
+	named, found := matcher.FinishOf(slug)
+	if !found || named.Run == "" {
+		return false
+	}
+	for _, card := range b.MatchInSetNumber(co.Name, co.SetCode, co.Number) {
+		for _, uuid := range card.FoilUUIDs {
+			sibling, err := b.GetUUID(uuid)
+			if err == nil && sibling.Finish == slug {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // resolveMagic answers the printing a Magic row prices, in the row's own
