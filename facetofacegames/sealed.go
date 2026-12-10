@@ -97,9 +97,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 			continue
 		}
 		total++
-		buy := quoted(row.Buy)
-		sell := quoted(row.Sell)
-		if row.TCGplayerID == "" || ((s.disableRetail || sell == 0 || row.Qty == 0) && (s.disableBuylist || buy == 0)) {
+		if row.TCGplayerID == "" || ((s.disableRetail || row.Sell == 0 || row.Qty == 0) && (s.disableBuylist || row.Buy == 0)) {
 			continue
 		}
 		tcgID, err := strconv.Atoi(row.TCGplayerID)
@@ -110,10 +108,10 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		found++
 		link := affiliateLink(row.ShopifyURL, s.partner)
 
-		if !s.disableRetail && sell > 0 && row.Qty > 0 {
+		if !s.disableRetail && row.Sell > 0 && row.Qty > 0 {
 			err := s.inventory.AddUnique(uuid, &mtgban.InventoryEntry{
 				Quantity:   row.Qty,
-				Price:      sell * rate,
+				Price:      row.Sell * rate,
 				URL:        link,
 				OriginalID: row.TCGplayerID,
 			})
@@ -121,13 +119,13 @@ func (s *Sealed) price(rows []Row, rate float64) {
 				s.printf("%v", err)
 			}
 		}
-		if !s.disableBuylist && buy > 0 {
+		if !s.disableBuylist && row.Buy > 0 {
 			var ratio float64
-			if sell > 0 {
-				ratio = buy / sell * 100
+			if row.Sell > 0 {
+				ratio = row.Buy / row.Sell * 100
 			}
 			err := s.buylist.AddUnique(uuid, &mtgban.BuylistEntry{
-				BuyPrice:   buy * rate,
+				BuyPrice:   row.Buy * rate,
 				PriceRatio: ratio,
 				URL:        link,
 				OriginalID: row.TCGplayerID,
