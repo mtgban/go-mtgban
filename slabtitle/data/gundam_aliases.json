@@ -12,5 +12,6 @@
   {"from": "lk ver", "to": "link rare"},
   {"from": "lk", "to": "link rare"},
   {"from": "pk", "to": "pack"},
-  {"from": "participation", "to": "participant"}
+  {"from": "participation", "to": "participant"},
+  {"from": "newtype challenge 02", "to": "newtype challenge mission 2"}
 ]

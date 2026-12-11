@@ -156,10 +156,11 @@ func TestMagicFilesEtchedAndSurgeFoilsUnderTheirOwnProducts(t *testing.T) {
 }
 
 // Foil is a printing of the product. A title without "Foil" does not say
-// nonfoil: the houses leave the word out of some foils' titles.
+// nonfoil: the houses leave the word out of some foils' titles (a CGC slab's
+// Fanatics title aside: TestMagicReadsACGCFanaticsTitleNamingNoFinishAsTheRegularCard).
 func TestMagicReadsTheFoilWord(t *testing.T) {
 	checkMagic(t, magic(t), []magicCase{
-		{titled("2023 Magic The Gathering MTG Commander Masters Bribery #0077 CGC 10 GEM MINT"), Ambiguous, 0, "", ReasonPrinting},
+		{titled("2023 Magic The Gathering MTG Commander Masters Bribery #0077 PSA 10 GEM MINT"), Ambiguous, 0, "", ReasonPrinting},
 		{titled("2023 Magic The Gathering MTG Commander Masters Foil Bribery #0077 CGC 10 GEM MINT"), Matched, 504562, "Foil", ""},
 		{titled("2023 Magic The Gathering MTG Commander Masters Non-Foil Bribery #0077 CGC 10 GEM MINT"), Matched, 504562, "Normal", ""},
 		{titled("1993 Magic The Gathering MTG Alpha Foil Black Lotus BGS 9 MINT"), Ambiguous, 0, "", ReasonPrinting},

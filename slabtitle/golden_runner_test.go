@@ -14,7 +14,7 @@ import (
 
 // goldenSample is a golden table of three rows: a match, an ambiguous title
 // and a refusal, with a stale version line and CRLF line ends.
-const goldenSample = "# matcher version: gundam-1\r\n" +
+const goldenSample = "# matcher version: lorcana-1\r\n" +
 	"# title\tstatus\tproduct id\tprinting\treason\tslab\tgrader\tgrade\tstated number\tstated year\r\n" +
 	"# A section\r\n" +
 	"Card A #1\tmatched\t11\tNormal\t\tPSA 10 gemMint\tPSA\t10\t1\t0\r\n" +
@@ -36,12 +36,12 @@ func sampleVerdicts() map[string]Verdict {
 func writeSample(t *testing.T) (string, string) {
 	t.Helper()
 	dir := t.TempDir()
-	path := filepath.Join(dir, "gundam_golden.tsv")
+	path := filepath.Join(dir, "lorcana_golden.tsv")
 	err := os.WriteFile(path, []byte(goldenSample), 0o644)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return path, filepath.Join(dir, "gundam_flips.txt")
+	return path, filepath.Join(dir, "lorcana_flips.txt")
 }
 
 // fakeMatch answers the verdict verdicts holds for a row's title.
@@ -63,7 +63,7 @@ func readFile(t *testing.T, path string) string {
 // withCurrentVersion is goldenSample with the version line the matcher
 // writes.
 func withCurrentVersion(table string) string {
-	return strings.Replace(table, "gundam-1", Version(matcher.GameGundam), 1)
+	return strings.Replace(table, "lorcana-1", Version(matcher.GameLorcana), 1)
 }
 
 // writeAllow writes the allow file with the given lines.
@@ -77,7 +77,7 @@ func writeAllow(t *testing.T, allow string, lines ...string) {
 
 func TestRegenerateGoldenKeepsAnUnchangedTable(t *testing.T) {
 	path, allow := writeSample(t)
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(sampleVerdicts()))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(sampleVerdicts()))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -97,7 +97,7 @@ func TestRegenerateGoldenWritesAChangeOnTheSameSide(t *testing.T) {
 	verdicts["Card B #2"] = Verdict{Status: Rejected, Reason: "variant", Grader: "CGC", Grade: 9.5}
 	verdicts["Card A #1"] = Verdict{Status: Matched, ProductID: 11, Printing: "Normal", Reason: "x", Grader: "PSA",
 		Grade: 10, GradeLabel: "gemMint"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -119,7 +119,7 @@ func TestRegenerateGoldenRefusesAFlip(t *testing.T) {
 	verdicts := sampleVerdicts()
 	verdicts["Card B #2"] = Verdict{Status: Rejected, Reason: "variant"}
 	verdicts["Card C #3"] = Verdict{Status: Matched, ProductID: 33, Printing: "Normal"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err == nil {
 		t.Fatal("a row moving from rejected to matched was written")
 	}
@@ -144,7 +144,7 @@ func TestRegenerateGoldenRefusesAnotherProduct(t *testing.T) {
 			path, allow := writeSample(t)
 			verdicts := sampleVerdicts()
 			verdicts["Card A #1"] = moved
-			regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+			regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 			if err == nil {
 				t.Fatal("a row matched to another product or printing was written")
 			}
@@ -165,7 +165,7 @@ func TestRegenerateGoldenWritesAnAllowedProduct(t *testing.T) {
 	verdicts := sampleVerdicts()
 	verdicts["Card A #1"] = Verdict{Status: Matched, ProductID: 12, Printing: "Foil", Grader: "PSA", Grade: 10,
 		GradeLabel: "gemMint"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -185,7 +185,7 @@ func TestRegenerateGoldenWritesAnAllowedFlip(t *testing.T) {
 	writeAllow(t, allow, "Card A #1\tambiguous\t0\t")
 	verdicts := sampleVerdicts()
 	verdicts["Card A #1"] = Verdict{Status: Ambiguous, Reason: "printing", Grader: "PSA", Grade: 10, GradeLabel: "gemMint"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -206,7 +206,7 @@ func TestRegenerateGoldenReportsUnusedAllowances(t *testing.T) {
 	verdicts := sampleVerdicts()
 	verdicts["Card A #1"] = Verdict{Status: Ambiguous, Reason: "printing"}
 	verdicts["Card B #2"] = Verdict{Status: Rejected, Reason: "variant"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,9 +218,9 @@ func TestRegenerateGoldenReportsUnusedAllowances(t *testing.T) {
 
 func TestRegenerateGoldenAllowsEveryRowOfATitleTheSameVerdict(t *testing.T) {
 	dir := t.TempDir()
-	path := filepath.Join(dir, "gundam_golden.tsv")
-	allow := filepath.Join(dir, "gundam_flips.txt")
-	sample := "# matcher version: gundam-1\n" +
+	path := filepath.Join(dir, "lorcana_golden.tsv")
+	allow := filepath.Join(dir, "lorcana_flips.txt")
+	sample := "# matcher version: lorcana-1\n" +
 		"Card A #1\tmatched\t11\tNormal\t\t\tPSA\t10\t1\t0\n" +
 		"Card A #1\tmatched\t11\tNormal\t\t\tCGC\t9\t1\t0\n"
 	err := os.WriteFile(path, []byte(sample), 0o644)
@@ -228,12 +228,12 @@ func TestRegenerateGoldenAllowsEveryRowOfATitleTheSameVerdict(t *testing.T) {
 		t.Fatal(err)
 	}
 	verdicts := map[string]Verdict{"Card A #1": {Status: Ambiguous, Reason: "printing"}}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err == nil || len(regen.refused) != 2 {
 		t.Fatalf("err = %v, refused = %q, want both rows refused", err, regen.refused)
 	}
 	writeAllow(t, allow, "Card A #1\tambiguous\t0\t")
-	regen, err = regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err = regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -278,26 +278,26 @@ func TestRegenerateGoldenKeepsTheHouse(t *testing.T) {
 
 func TestReadGoldenRefusesAStaleVersion(t *testing.T) {
 	path, _ := writeSample(t)
-	_, err := readGolden(path, matcher.GameGundam)
+	_, err := readGolden(path, matcher.GameLorcana)
 	if err == nil {
-		t.Error("a table of gundam-1 was read")
+		t.Error("a table of lorcana-1 was read")
 	}
 	err = os.WriteFile(path, []byte(withCurrentVersion(goldenSample)), 0o644)
 	if err != nil {
 		t.Fatal(err)
 	}
-	_, err = readGolden(path, matcher.GameGundam)
+	_, err = readGolden(path, matcher.GameLorcana)
 	if err != nil {
 		t.Error(err)
 	}
 }
 
 func TestParseGoldenWantsOneVersionLine(t *testing.T) {
-	_, err := parseGolden(matcher.GameGundam, []byte("Card A #1\tmatched\t11\tNormal\t\t\tPSA\t10\t1\t0\n"))
+	_, err := parseGolden(matcher.GameLorcana, []byte("Card A #1\tmatched\t11\tNormal\t\t\tPSA\t10\t1\t0\n"))
 	if err == nil {
 		t.Error("a table with no version line was read")
 	}
-	_, err = parseGolden(matcher.GameGundam, []byte("# matcher version: a\n# matcher version: b\n"))
+	_, err = parseGolden(matcher.GameLorcana, []byte("# matcher version: a\n# matcher version: b\n"))
 	if err == nil {
 		t.Error("a table with two version lines was read")
 	}
@@ -324,7 +324,7 @@ func TestRegenerateGoldenRefusesAMoveItsTitleIsNotAllowed(t *testing.T) {
 	writeAllow(t, allow, "Card C #3\tambiguous\t0\t")
 	verdicts := sampleVerdicts()
 	verdicts["Card C #3"] = Verdict{Status: Matched, ProductID: 33, Printing: "Normal"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err == nil {
 		t.Fatal("an allowance to ambiguous let the row match")
 	}
@@ -342,7 +342,7 @@ func TestRegenerateGoldenWritesAnotherSlab(t *testing.T) {
 	verdicts := sampleVerdicts()
 	verdicts["Card B #2"] = Verdict{Status: Ambiguous, Reason: "several_cards", Grader: "CGC", Grade: 10,
 		GradeLabel: "pristine"}
-	regen, err := regenerateGolden(path, allow, matcher.GameGundam, fakeMatch(verdicts))
+	regen, err := regenerateGolden(path, allow, matcher.GameLorcana, fakeMatch(verdicts))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -357,7 +357,7 @@ func TestRegenerateGoldenWritesAnotherSlab(t *testing.T) {
 }
 
 func TestGoldenPinsTheSlab(t *testing.T) {
-	table, err := parseGolden(matcher.GameGundam, []byte(goldenSample))
+	table, err := parseGolden(matcher.GameLorcana, []byte(goldenSample))
 	if err != nil {
 		t.Fatal(err)
 	}

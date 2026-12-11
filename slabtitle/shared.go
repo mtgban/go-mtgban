@@ -46,6 +46,9 @@ const (
 )
 
 var (
+	// houses are the auction houses whose rows are matched, as the rows name
+	// them (Row.Source).
+	houses    = []string{"alt", "fanatics", "goldin"}
 	reNotWord = regexp.MustCompile(`[^a-z0-9]+`)
 	// wordSpelling folds what words spells apart from letters and digits.
 	wordSpelling = strings.NewReplacer("é", "e", "&", " and ", "'", "", "’", "")

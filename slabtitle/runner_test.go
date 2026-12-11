@@ -152,7 +152,7 @@ var riftboundRunCases = []runCase{
 	{"fanatics", riftboundBase + " #259 CGC 9 Pop #3", "", 0, "", 0,
 		"ambiguous|unexplained_words|0|||CGC|9||number_name_set|1|[653057]"},
 	{"fanatics", riftboundBase + " Sample #259 CGC 9", "CGC", 9, "", 0, "rejected|variant|0||||0|||0|[]"},
-	{"fanatics", riftboundBase + " Trial Deck #259 CGC 9", "", 0, "", 0, "rejected|variant|0||||0|||0|[]"},
+	{"fanatics", riftboundBase + " Trial Deck #259 CGC 9", "", 0, "", 0, "rejected|non_set_product|0||||0|||0|[]"},
 	{"fanatics", riftboundBase + " #259 12/50 CGC 9", "", 0, "", 0,
 		"ambiguous|variant|0|||CGC|9||number_name_set|1|[653057]"},
 	{"fanatics", riftboundBase + " #259/298 CGC 9", "", 0, "", 0,
@@ -244,7 +244,7 @@ var riftboundRunCases = []runCase{
 	{"fanatics", "2025 Riftbound League Of Legends LoL Origins Alt Art Lee Sin #078a PSA 10 GEM MINT",
 		"PSA", 10, "078a", 0, "matched||652857|Foil|ogn-078a-298_foil|PSA|10|gemMint|number_name_set|1|[]"},
 	{"fanatics", "2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Physical Rune #FND-135 CGC 10 GEM",
-		"CGC", 10, "FND-135", 0, "rejected|variant|0||||0|||0|[]"},
+		"CGC", 10, "FND-135", 0, "rejected|non_set_product|0||||0|||0|[]"},
 }
 
 const (

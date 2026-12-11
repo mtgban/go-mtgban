@@ -65,11 +65,14 @@ func TestGundamMatchesAProductAndItsPrinting(t *testing.T) {
 
 // An alternate art is sold under its number by rarity alone: its rarity, "+" and all, picks it, an alternate-art word
 // names the set's one alternate art (none of two), and a plain rarity names the plain card only where there is none.
+// Alt writes "++", so its "LR+" is the LR+ beside an LR++.
 func TestGundamReadsTheRarityAnAlternateArtIsSoldBy(t *testing.T) {
+	checkGundamHouses(t, []gundamHouseCase{
+		{"alt", "2025 Gundam Newtype Rising Gundam LR+ #GD01-001 BGS 10 PRISTINE", Matched, 645356, "", nil},
+		{"alt", "2025 Gundam Newtype Rising Legend Rare + Gundam #GD01-001 BGS 10", Matched, 645356, "", nil},
+	})
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2025 Gundam Card Game Newtype Rising Rare Gundam Aerial #GD01-070 CGC 10 PRISTINE", Matched, 643219, "Holofoil", "", ""},
-		{"2025 Gundam Newtype Rising Gundam LR+ #GD01-001 BGS 10 PRISTINE", Matched, 645356, "Holofoil", "", ""},
-		{"2025 Gundam Newtype Rising Legend Rare + Gundam #GD01-001 BGS 10", Matched, 645356, "Holofoil", "", ""},
 		{"2025 Gundam Newtype Rising Legend Rare++ Gundam #GD01-001 BGS 10", Matched, 645375, "Holofoil", "", ""},
 		{"2025 Gundam Newtype Rising Legend Rare ++ Gundam #GD01-001 BGS 10", Matched, 645375, "Holofoil", "", ""},
 		{"2026 Gundam Card Game Steel Requiem Alt Art Bertigo #GD03-037 CGC 10 GEM MINT", Matched, 675683, "Holofoil", "", ""},
@@ -177,7 +180,9 @@ func TestGundamReadsASerialNumber(t *testing.T) {
 		{"2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10 /100", Ambiguous, 0, "", ReasonVariant, ""},
 		{"2025 Gundam Newtype Rising Legend Rare+ Serialized Gundam #GD01-001 BGS 10", Ambiguous, 0, "", ReasonVariant, ""},
 	})
-	got := g.Match(row("2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 23/50 BGS 10"))
+	serial := row("2025 Gundam Newtype Rising Legend Rare+ Gundam #GD01-001 23/50 BGS 10")
+	serial.Source = "alt"
+	got := g.Match(serial)
 	if !slices.Equal(got.Candidates, []int64{645356}) {
 		t.Errorf("candidates %v, want the one product [645356]", got.Candidates)
 	}
@@ -273,14 +278,17 @@ func TestGundamAReprintIsToldByItsSet(t *testing.T) {
 }
 
 // The game's name opens the title and is taken off its start only: a card
-// named "Gundam" must be named again.
+// named "Gundam" must be named again. The titles naming the card are Alt's,
+// whose "LR+" is the LR+ beside an LR++.
 func TestGundamReadsTheGamesNameOnlyAtTheStart(t *testing.T) {
+	checkGundamHouses(t, []gundamHouseCase{
+		{"alt", "2025 Gundam Card Game Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10", Matched, 645356, "", nil},
+		// A title not opening with the game's name keeps the card's.
+		{"alt", "2025 Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10", Matched, 645356, "", nil},
+	})
 	checkGundam(t, gundam(t), []gundamCase{
 		{"2025 Gundam Newtype Rising Legend Rare #GD01-001 BGS 10", Unmatched, 0, "", ReasonNoCard, ""},
 		{"2025 Gundam Card Game Newtype Rising Legend Rare #GD01-001 BGS 10", Unmatched, 0, "", ReasonNoCard, ""},
-		{"2025 Gundam Card Game Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10", Matched, 645356, "Holofoil", "", ""},
-		// A title not opening with the game's name keeps the card's.
-		{"2025 Newtype Rising Legend Rare+ Gundam #GD01-001 BGS 10", Matched, 645356, "Holofoil", "", ""},
 		// Harmless words before the game's name are its opening too: no name
 		// is left for a card named "Gundam".
 		{"2025 Bandai Gundam Card Game Newtype Rising #GD01-013 CGC 10 PRISTINE", Unmatched, 0, "", ReasonNoCard, ""},

@@ -2,6 +2,7 @@ package slabtitle
 
 import (
 	"cmp"
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -102,8 +103,15 @@ type magicWords struct {
 	// read on a card of BasicSupertype only.
 	ArtDescriptions []string `json:"art_descriptions"`
 	BasicSupertype  string   `json:"basic_supertype"`
-	// PromoWords describe a card of a promotional set.
+	// PromoWords describe a card of a promotional set, or one carrying a
+	// promo type of PromoTags (a bundle's card).
 	PromoWords []string `json:"promo_words"`
+	PromoTags  []string `json:"promo_tags"`
+	// DropPrinting is the printing a title must state for the name of the
+	// Secret Lair drop the catalog files a card under to count as said: the
+	// drops' cards are sold foil and nonfoil. A title stating no finish that
+	// FinishOnLabel reads as the regular card says the name too.
+	DropPrinting string `json:"drop_printing"`
 	// Languages map a language word to the language the catalog states.
 	Languages map[string]string `json:"languages"`
 	// Printings map a finish word to the TCGplayer printing it names.
@@ -125,6 +133,21 @@ type magicWords struct {
 	// shared ones (data/grade_words.json), with the grades each fits: CGC's
 	// "EX/NM" 6, Goldin's "MT 9". They are read for Magic titles only.
 	GradeWords map[string][]float64 `json:"grade_words"`
+	// FinishOnLabel is where a title stating no finish names the regular
+	// card (finishOnLabel); nil for nowhere.
+	FinishOnLabel *finishOnLabel `json:"finish_on_label"`
+}
+
+// finishOnLabel is where a numbered card's title stating no finish names the
+// regular card: the graders whose labels were read naming a foil's finish and
+// no finish on a silent title's slab, as a slab is read (upper case), the
+// houses whose titles those were, as the rows name them (lower case), and the
+// words that state a finish or treatment wherever they stand ("Galaxy",
+// "Surge"), read or not. SPECIFICATIONS.md says what was measured.
+type finishOnLabel struct {
+	Graders     []string `json:"graders"`
+	Sources     []string `json:"sources"`
+	FinishWords []string `json:"finish_words"`
 }
 
 // labelColor is what a label's colour letter stands for: a colour, or a
@@ -176,6 +199,9 @@ type magicProduct struct {
 	numbers, plainNumbers []string
 	// tags are its treatment tags, the plain ones aside.
 	tags []string
+	// drops are the names of the Secret Lair drops its entries are of, as
+	// words, each also cut at a colon ("Masters of the Universe").
+	drops []string
 	// language is the language of its entries, languageMixed for several;
 	// ownLanguage is whether it is a product of its own in a language other
 	// than English (no entry in another language shares it).
@@ -248,8 +274,14 @@ type Magic struct {
 	rarityPhrases, typePhrases       []string
 	languagePhrases, printingPhrases []string
 	// arts are the grader's art descriptions of a basic land; promoWords
-	// describe a promotional card; harmless describe any card.
+	// describe a promotional card, or one with a promo type of promoTags;
+	// harmless describe any card.
 	arts, promoWords, harmless []string
+	promoTags                  []string
+	// dropPrinting is the printing a title states for a drop name to be said.
+	dropPrinting string
+	// labelGraders, labelSources and finishWords are FinishOnLabel's.
+	labelGraders, labelSources, finishWords []string
 	// rejectNames are the card and set names, spelled by words, whose reject,
 	// oddity or language word is the name's own (namesHoldingRejects).
 	rejectNames []string
@@ -300,6 +332,10 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		return nil, err
 	}
 	err = checkTags(&vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	err = checkFinishOnLabel(&vocabulary)
 	if err != nil {
 		return nil, err
 	}
@@ -429,13 +465,44 @@ func checkTags(vocabulary *magicWords) error {
 	known := slices.Concat(magicrules.PromoTypes(), magicrules.FrameEffects(),
 		[]string{vocabulary.OversizedTag, vocabulary.LanguageVariantTag})
 	borders := slices.Collect(maps.Values(vocabulary.BorderTags))
-	named := slices.Concat(vocabulary.PlainTags, vocabulary.NeverImplied, borders)
+	named := slices.Concat(vocabulary.PlainTags, vocabulary.NeverImplied, borders, vocabulary.PromoTags)
 	for _, treatment := range vocabulary.Treatments {
 		named = append(named, treatment.Tags...)
 	}
 	for _, tag := range named {
 		if !slices.Contains(known, tag) {
 			return fmt.Errorf("data/magic_words.json: %q is no promo type or frame effect of matcher/magic", tag)
+		}
+	}
+	if !slices.Contains(slices.Collect(maps.Values(vocabulary.Printings)), vocabulary.DropPrinting) {
+		return fmt.Errorf("data/magic_words.json: drop_printing %q is no printing of printings", vocabulary.DropPrinting)
+	}
+	return nil
+}
+
+// checkFinishOnLabel answers an error for a finish_on_label that names no
+// grader or no house, a grader that is no grader the titles name or is not
+// in the upper case a slab is read in, or a house not in the lower case the
+// rows name it in: such a block could never apply.
+func checkFinishOnLabel(vocabulary *magicWords) error {
+	label := vocabulary.FinishOnLabel
+	if label == nil {
+		return nil
+	}
+	if len(label.Graders) == 0 {
+		return errors.New("data/magic_words.json: finish_on_label names no grader")
+	}
+	if len(label.Sources) == 0 {
+		return errors.New("data/magic_words.json: finish_on_label names no house")
+	}
+	for _, grader := range label.Graders {
+		if !reIsGrader.MatchString(grader) || grader != strings.ToUpper(grader) {
+			return fmt.Errorf("data/magic_words.json: finish_on_label names %q, no grader as a slab is read", grader)
+		}
+	}
+	for _, source := range label.Sources {
+		if source == "" || source != strings.ToLower(strings.TrimSpace(source)) {
+			return fmt.Errorf("data/magic_words.json: finish_on_label names %q, no house as the rows name it", source)
 		}
 	}
 	return nil
@@ -478,6 +545,11 @@ func (m *Magic) loadWords(vocabulary *magicWords) {
 	m.languagePhrases, m.printingPhrases = longestKeys(m.languages), longestKeys(m.printings)
 	m.arts = phrases(vocabulary.ArtDescriptions)
 	m.promoWords = phrases(vocabulary.PromoWords)
+	m.promoTags, m.dropPrinting = vocabulary.PromoTags, vocabulary.DropPrinting
+	if vocabulary.FinishOnLabel != nil {
+		m.labelGraders, m.labelSources = vocabulary.FinishOnLabel.Graders, vocabulary.FinishOnLabel.Sources
+		m.finishWords = phrases(vocabulary.FinishOnLabel.FinishWords)
+	}
 	m.harmless = phrases(vocabulary.HarmlessWords)
 	m.oddities = phrases(vocabulary.NotThePlainCard)
 }
@@ -562,6 +634,9 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 		for _, tag := range slices.Concat(card.FrameEffects, card.PromoTypes) {
 			tags[tag] = true
 		}
+		for _, drop := range card.Subsets {
+			unit.drops = append(unit.drops, dropNames(drop)...)
+		}
 		if tag := m.borderTags[card.BorderColor]; tag != "" {
 			tags[tag] = true
 		}
@@ -596,6 +671,19 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 		}
 	}
 	slices.Sort(unit.tags)
+	unit.drops = longestFirst(slices.Compact(slices.Sorted(slices.Values(unit.drops))))
+}
+
+// dropNames answers a Secret Lair drop's name as words, and each part a
+// colon cuts it into from either end: "Stardew Valley: Life in Pelican
+// Town" is also "stardew valley" and "life in pelican town".
+func dropNames(drop string) []string {
+	out := []string{magicWordsOf(drop)}
+	parts := strings.Split(drop, ": ")
+	for i := 1; i < len(parts); i++ {
+		out = append(out, magicWordsOf(strings.Join(parts[:i], " ")), magicWordsOf(strings.Join(parts[i:], " ")))
+	}
+	return slices.DeleteFunc(out, func(name string) bool { return name == "" })
 }
 
 // setWideTags answers the tags every product of a set carries: the set's
@@ -755,7 +843,43 @@ func (m *Magic) pickNumber(reading *titleReading) numberPick {
 }
 
 func (m *Magic) resolveNumber(number string, fromHouse bool, reading *titleReading) Verdict {
-	return m.resolve(reading.slab, magicNumber{number, fromHouse}, reading.body, reading.years, reading.language)
+	return m.resolve(reading.slab, magicNumber{number, fromHouse}, reading.body, reading.years, reading.language,
+		m.labelOf(reading))
+}
+
+// onLabel is what a title says of its slab's label: whether the slab's
+// grader and the row's house are ones FinishOnLabel names, and the title's
+// words (whole).
+type onLabel struct {
+	finish bool
+	whole  string
+}
+
+// labelOf reads a title's label (onLabel).
+func (m *Magic) labelOf(reading *titleReading) onLabel {
+	finish := slices.Contains(m.labelGraders, reading.slab.Grader) && slices.Contains(m.labelSources, reading.row.Source)
+	return onLabel{finish: finish, whole: reading.whole}
+}
+
+// regularOnLabel reports whether a title names the product's regular card by
+// stating no finish (FinishOnLabel): its grader and house are named there,
+// the row states a collector number, the title's or the house's, that names
+// the product (a special foil is numbered apart from the regular card), its
+// words name no printing (read) and hold no finish word outside the card's
+// name, and the product, neither an etched nor an alternative foil's, sells
+// a nonfoil printing.
+func (m *Magic) regularOnLabel(unit *magicProduct, read reading, label onLabel, number magicNumber) bool {
+	if !label.finish || number.value == "" || !unit.namedByNumber(number.value) {
+		return false
+	}
+	if read.printing != "" || unit.etched || unit.splitFoil {
+		return false
+	}
+	words := without(label.whole, unit.nameIn(label.whole))
+	if slices.ContainsFunc(m.finishWords, func(phrase string) bool { return hasPhrase(words, phrase) }) {
+		return false
+	}
+	return len(unit.printingsFor(finishNormal)) > 0
 }
 
 func (m *Magic) final(verdict Verdict, reading *titleReading) Verdict {
@@ -980,8 +1104,9 @@ type reading struct {
 
 // resolve finds the product and printing a number and body name through the
 // name, number, set, year, language, tag, leftover-words and printing gates;
-// language is the title's, "" for none.
-func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years yearSpan, language string) Verdict {
+// language is the title's, "" for none, and label what it says of its label.
+func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years yearSpan, language string,
+	label onLabel) Verdict {
 	named := m.named(body)
 	if number.value != "" {
 		// A house's number for a set whose cards print none follows a
@@ -1069,8 +1194,15 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 	// The card is the one every word of the title fits: a word already
 	// read as a finish or a tag names no second card ("Foil" is a card).
 	explained := slices.DeleteFunc(slices.Clone(kept), func(unit *magicProduct) bool {
-		return len(m.unexplained(unit, m.rest(unit, body), number.value != "")) > 0
+		dropSaid := readings[unit].printing == m.dropPrinting
+		return len(m.unexplained(unit, m.rest(unit, body), number.value != "", dropSaid)) > 0
 	})
+	if len(explained) == 0 && len(kept) == 1 && m.regularOnLabel(kept[0], readings[kept[0]], label, number) &&
+		len(m.unexplained(kept[0], m.rest(kept[0], body), true, true)) == 0 {
+		// Silence explains a drop's name only on the one product left: it
+		// chooses between none.
+		explained = kept
+	}
 	if len(explained) == 0 {
 		return ambiguous(verdict, ReasonUnexplained, productsOf(kept))
 	}
@@ -1094,7 +1226,11 @@ func (m *Magic) resolve(verdict Verdict, number magicNumber, body string, years 
 		// does not state.
 		return ambiguous(verdict, ReasonVariant, []int64{chosen.product})
 	}
-	return m.printed(verdict, chosen, readings[chosen].printing)
+	printing := readings[chosen].printing
+	if m.regularOnLabel(chosen, readings[chosen], label, number) {
+		printing = finishNormal
+	}
+	return m.printed(verdict, chosen, printing)
 }
 
 // phrased reads rest (the body, name marked, set out) against a product and
@@ -1218,10 +1354,15 @@ func (unit *magicProduct) printingsFor(printing string) map[string]string {
 
 // unexplained answers the words of rest the product leaves: not its tags, a
 // printing word, its bare number (numbered aside), rarity, label letters,
-// type, a basic's art, language, promo word or the harmless words.
-func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []string {
+// type, a basic's art, language, promo word, its drop's name where the title
+// says it (dropSaid: beside DropPrinting, or as the regular card on a label
+// that prints the finish) or the harmless words.
+func (m *Magic) unexplained(unit *magicProduct, rest string, numbered, dropSaid bool) []string {
 	for _, treatment := range m.treatments {
 		rest = withoutAll(rest, treatment.phrase)
+	}
+	if dropSaid {
+		rest = withoutEach(rest, unit.drops)
 	}
 	rest = unlabelled(rest, unit.tags)
 	rest = withoutEach(rest, m.printingPhrases)
@@ -1246,7 +1387,10 @@ func (m *Magic) unexplained(unit *magicProduct, rest string, numbered bool) []st
 		rest = withoutEach(rest, m.arts)
 	}
 	rest = withoutWordsOf(rest, m.languagePhrases, m.languages, unit.language)
-	if unit.promoSet || unit.all(func(card *matcher.Card) bool { return card.IsPromo }) {
+	promoTagged := func(card *matcher.Card) bool {
+		return slices.ContainsFunc(card.PromoTypes, func(tag string) bool { return slices.Contains(m.promoTags, tag) })
+	}
+	if unit.promoSet || unit.all(func(card *matcher.Card) bool { return card.IsPromo || promoTagged(card) }) {
 		rest = withoutEach(rest, m.promoWords)
 	}
 	rest = withoutEach(rest, m.harmless)
@@ -1296,7 +1440,8 @@ func (unit *magicProduct) all(holds func(*matcher.Card) bool) bool {
 
 // printed answers the chosen product in its one printing or the one the words
 // name; silence on a product sold foil and nonfoil is refused, as the houses
-// leave "Foil" out of some foils' titles.
+// leave "Foil" out of some foils' titles, unless its label names the regular
+// card (regularOnLabel), which resolve passes as the printing named.
 func (m *Magic) printed(verdict Verdict, chosen *magicProduct, printing string) Verdict {
 	options := chosen.printingsFor(printing)
 	if len(options) != 1 || (printing == "" && chosen.splitFoil) {

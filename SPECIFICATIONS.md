@@ -1393,6 +1393,150 @@ the collection is the Premium Booster The Best's too and is not read. The
 catalog files no card under the 25th anniversary collection, nor under a
 World Tour edition at a leader's number, so neither wording is read.
 
+**Yu-Gi-Oh!** reads the houses' names of a set as its own. `yugioh_words.json`'s
+`set_words` spell one set's name their way ("Tin of the Pharoah's Gods", "BoL
+Armageddon", "Streets Battle City", "Pharaoh's Servant" for the worldwide and
+25th Anniversary prints alike, "Mega Pack" for both Legendary Collection
+Kaiba prints, each sold as Mega Packs); `set_families` give a wording every
+set whose catalog name holds one of a family's names ("Collector Tins" for
+each "Collectors Tin", "Starter Deck", "Legendary Collection", "DSOD" for each
+Dark Side of Dimensions Movie Pack), so the number says which, and a
+number without its set's letters naming cards of two sets is several cards.
+A set named only so, or by its name without the year it opens with
+("Collectors Tin"), is held to the title's year: no earlier than its release
+and at most a year after, so "2005 Collector Tins ... #BPT-009" names no
+2003 tin and stays `year`; a title with no year is read by its number, as
+any set named without a year is. `code_words` name the cards a number's
+letters open with where the catalog
+files them under another set's name ("Nike Collaboration" for NKC1 in
+Miscellaneous Promotional Cards). No wording is read from a code alone: a
+house's set words are left over unless one of these lists reads them, so a
+title naming a tin's wave ("Collectible Tins Wave 1") stays
+`unexplained_words`. The rarity and edition gates read as before: a
+product sold in two editions the title does not name stays `printing`.
+`reprint_words` ("Reprint", "Re-Print", "Reprinted") names, of twin prints the
+year does not tell apart, the one print of a reprint set (a set whose name
+holds a `reprint_floors` phrase) where the title's year is no earlier than
+that set's floor and release year and every other print is of no reprint set,
+and is explained on such a print only: "2025 LCKC Reprint Mega Pack" is the
+2020 Date Reprint, "2023 Pharaoh's Servant Reprint" the 25th Anniversary
+Edition, while "2023 LOB Reprint Red Eyes B Dragon #LOB-EN070", whose name
+only the worldwide print spells, and "2018 LCKC Reprint" stay ambiguous. A
+`set_words` set the catalog does not hold, a family no set's name holds and
+`code_words` letters no catalog number opens with fail the constructor.
+
+**Magic** reads the name of the Secret Lair drop the catalog files a card
+under (its `subsets`, whole or cut at a colon from either end: "Masters of
+the Universe", "Life in Pelican Town") as said where the title states the
+printing `drop_printing` names ("Foil"): a drop's cards are sold foil and
+nonfoil, so "SLD Masters Of The Universe Borderless Bone Throne" of a PSA
+slab stays `unexplained_words`, as does another drop's name on the card. A
+drop name is read beside "Foil", or on a title read as the regular card
+(below), and names the product that sells that printing; an etched or
+alternative foil is its own product. "Chocobo Mythic Track Foil"
+is a treatment phrase of the `chocobotrackfoil` tag, sold foil.
+`promo_words` are read on a card carrying a `promo_tags` promo type as on a
+promo set's: "bundle" is every card the catalog tags a bundle promotion (the
+Commander bundle's Paradise Chocobo, Kaldheim's and both Modern Horizons'
+bundle basics, Modern Horizons 3's #442-446). "Promo" is explained on such
+a card but does not pick it over the card's prerelease or promo pack copies:
+Piper of the Swarm and Ral are named by their numbers, and stay unmatched
+without one. A
+`promo_tags` tag that is no promo type of `matcher/magic`, or a
+`drop_printing` that is no printing of `printings`, fails the constructor.
+
+A Magic title naming no finish is read as the regular (Normal) card only
+where `magic_words.json`'s `finish_on_label` reaches, and only for a
+numbered card. The slab's grader must be one of its `graders` (CGC) and the
+row's house one of its `sources` (Fanatics Collect), and the row must state
+the card's collector number, on the title ("#179") or in the house's number
+field, a number that names the product; a title with no number is read as
+before ("Ixalan Carnage Tyrant" with none stays `printing`). What was
+measured: the grader's label was read on 39 Fanatics CGC slabs whose titles
+name no finish, and none of the 39 labels names a finish; on 6 slabs whose
+titles say "Foil" the label says Foil; and among 96 local Fanatics CGC rows
+of products sold foil only, 95 titles say "Foil". The one that does not,
+"The Hobbit Borderless Gandalf Goblins' Bane #0278", is of a slab whose
+label prints "Surge Foil": a Fanatics title can leave out the name of a
+special foil the label prints. That card is still matched right, as the
+catalog sells only the surge foil at its number, and the number is what
+guards against it: a special foil is numbered apart from the regular card,
+so the number that names a product sold foil and nonfoil is not the special
+foil's. What is accepted: a title that leaves "Foil" out for the plain foil
+of a numbered card sold foil and nonfoil would be read as the regular card;
+none was seen among the 96 and the 39. Nothing is known of PSA's or BGS's
+labels, nor of Goldin's or Alt's titles, so those stay `printing` as before.
+The title must name no printing (`printings`: "Non-Foil" is read as it was),
+no treatment that sells one, and no `finish_words` word ("Galaxy", "Surge",
+"Confetti", "Serialized", the catalog's foil-only treatments such as "First
+Place", "Embossed" or "Japan Showcase"...) outside the card's name, read or
+not; the product chosen must be neither an etched product nor one whose foil
+is sold as a product of its own, and must sell a nonfoil printing. Silence
+picks no product among several: it explains a drop's name only where one
+product is left. A product sold in one printing is that printing as before:
+a foil-only promo whose title leaves "Foil" out stays the foil, and a silent
+title names no foil-only drop card ("SLD The Hobbit Borderless Arcane Heist
+#2567" stays `unexplained_words`). A `finish_on_label` that names no grader
+or no house, a grader that is no grader the titles name or is not in upper
+case, as a slab is read, or a house not in lower case, as the rows name it,
+fails the constructor (`checkFinishOnLabel`).
+
+**Lorcana** names a promotion by the house's words for how it was handed out
+(`distributions`: "Zootopia 2 Purchase", "Movie Gift" for the Moana 2 release
+card, "Starter Set"), each explaining a word of the products listed for it
+only. An entry's `catalog_source` must be words of each product's catalog
+promotion source (the loader keeps it as `PromoSource`: "Movie Gift" is
+"'Moana 2' release"); its `source` states an outside source for a product the
+catalog sells as the only promotion of its name and version (the grader's
+label names Rapunzel, Ethereal Protector 2/PD1 "Collection Starter Set"). An
+entry stating neither is older than the check and is not held to it.
+`promo_source_tags` give a label's tag to the promotions whose catalog
+promotion source is the one given (the three prerelease packs), so
+"Prerelease" names those and no expansion card of the name; the expansion the
+source names is the only one a title may name beside it ("Hyperia City
+Prerelease" on an Attack of the Vine! pack card stays `unexplained_words`).
+"Attack Vine" and "AOTV" name Attack of the Vine!. A title silent on the
+printing of a card sold plain and in Cold Foil stays `printing`. A product
+`distributions`, `participation_copies` or `promo_source_tags` lists that is
+no promotion of the catalog, an entry its source does not bear out, and a
+source tag no label names, fail the constructor.
+
+**Riftbound** refuses a trial deck's sample ("Trial Deck") as
+`non_set_product`, a reject phrase: the catalog sells none. A reject phrase a
+set's name holds fails the constructor. "Release Event" and "Nexus Night"
+explain no product, as the catalog ties no copy to either.
+
+**Gundam** reads a prize copy `soleWinner` names (the catalog's one Newtype
+Challenge copy of its number, a Legend Rare) by its `winner_labels` words
+("Newtype Challenge") and a winner word ("Winner", "Winner Card"): the
+title may leave out the rest of its label but a year (the mission), and a
+mission it states must be the copy's ("Newtype Challenge Mission 3 Winner"
+on the Mission 2 copy stays `unexplained_words`). "Newtype Challenge 02" is
+an alias of "Newtype Challenge Mission 2", and a label's "Mission1" reads as
+"Mission 1". A Store Tournament winner pack's
+title, which does not say "Newtype Challenge", is not read so. A plain
+"Legend Rare" or "LR" still names no copy beside an LR+ or LR++: Alt's
+"Legend Rare Gundam #GD01-001" is the LR++ and a Fanatics "LR" slab of it
+reads "Legendary Rare+". A `winner_labels` type with no winner words, no
+product, or a product whose label lacks the words, fails the constructor.
+
+A Gundam title from a house `double_plus_unwritten` lists (Fanatics
+Collect) does not tell a card's LR+ copy from its LR++ one. What was
+measured: none of the 99 local Fanatics Gundam titles writes "++", 27 write
+"LR+", and of nine Fanatics "LR+" slabs whose labels were read, one ("Phantom
+Aria LR+ Zeong #GD04-017") reads "Legendary Rare++": it is the LR++. Alt
+writes "LR++" and "Legend Rare++", so its "LR+" stays the LR+. Where such a
+house's title reads as the LR+ by a rarity word ("LR+", "Legend Rare Plus",
+"Legendary Rare+"...) and the catalog sells an LR++ of the card's number and
+name, in any set (ST10-006's LR++ is sold in Eternal Nexus, its LR+ in the
+starter deck), the title stays `variant` with both products as candidates.
+16 card numbers have both. A card with no LR++ is matched to its LR+ as
+before, and a title that writes "++" reads as the LR++ from any house. A
+plain "LR" stays `variant` beside the plus copies, as above. A
+`double_plus_unwritten` block naming no house or no rarity, a house that is
+not one the rows name (`houses`: lower case), or a rarity the catalog does
+not hold fails the constructor.
+
 **What the catalog must bear out.** Data naming something the catalog or the
 data itself lacks entirely fails the constructor: a series with no wording or
 no run, a set the catalog does not hold (a promo set series', a house series',

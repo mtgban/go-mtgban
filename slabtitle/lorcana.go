@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -43,6 +44,21 @@ var (
 	reLeadingDigits = regexp.MustCompile(`^[0-9]+`)
 )
 
+// lorcanaDistribution is one Distributions entry: what bears it out is the
+// catalog's promotion source of each product (CatalogSource), or a source
+// outside the catalog (Source) for a product the catalog sells as the only
+// promotion of its name; an entry stating neither predates the check.
+type lorcanaDistribution struct {
+	// Phrases are the house's words for the distribution.
+	Phrases []string `json:"phrases"`
+	// Products are the TCGplayer products handed out so.
+	Products []int64 `json:"products"`
+	// CatalogSource are words each product's promotion source holds
+	// ("Collection Starter Set"); Source where an outside source says so.
+	CatalogSource string `json:"catalog_source,omitempty"`
+	Source        string `json:"source,omitempty"`
+}
+
 // lorcanaWords is data/lorcana_words.json.
 type lorcanaWords struct {
 	// GamePhrases are the game's words a set's name may open with ("Disney
@@ -69,12 +85,7 @@ type lorcanaWords struct {
 	// Distributions are the ways a promotion was handed out ("Box Topper",
 	// "Ticket Purchase"), which the catalog keeps no tag for: each names, and
 	// explains a word of, only the products listed for it.
-	Distributions []struct {
-		// Phrases are the house's words for the distribution.
-		Phrases []string `json:"phrases"`
-		// Products are the TCGplayer products handed out so.
-		Products []int64 `json:"products"`
-	} `json:"distributions"`
+	Distributions []lorcanaDistribution `json:"distributions"`
 	// ParticipantTag is the tag of a participation copy: the matcher adds it
 	// to a plain promotion whose prize copy is another product of its own
 	// run, and to the copies ParticipationCopies lists.
@@ -88,6 +99,18 @@ type lorcanaWords struct {
 		// Source is where the publisher says so.
 		Source string `json:"source"`
 	} `json:"participation_copies"`
+	// PromoSourceTags give a tag to the promotions the catalog's promotion
+	// source says were handed out so ("'Attack of the Vine!' Prerelease
+	// Pack") where their promo types leave it out. Each product's source must
+	// be the one given, and the expansion it names is the one a title may
+	// name beside the tag.
+	PromoSourceTags []struct {
+		// Tag is a label's tag; Source the catalog's words it is read from.
+		Tag    string `json:"tag"`
+		Source string `json:"source"`
+		// Products are the TCGplayer products of that source.
+		Products []int64 `json:"products"`
+	} `json:"promo_source_tags"`
 	// Labels are the houses' words for the catalog's promotion tags.
 	Labels []struct {
 		// Phrases are the words a title names the label by.
@@ -226,6 +249,9 @@ type lorcanaCard struct {
 	// tags are the card's tags, the participant tag added to a participation
 	// copy the catalog does not tag.
 	tags []string
+	// sourceSet is the expansion the promotion source of a PromoSourceTags
+	// product names ("Hyperia City"): the one expansion a title may name.
+	sourceSet string
 	// splitPrize is a promotion sold plain and in foil: its plain printing
 	// is the participation copy, its foil the prize. plainPromo is a
 	// promotion sold in no foil: no placing's prize.
@@ -329,8 +355,10 @@ type Lorcana struct {
 	// "#" number.
 	stars         []string
 	starredNumber *regexp.Regexp
-	// participation are the products ParticipationCopies lists.
+	// participation are the products ParticipationCopies lists, and
+	// sourceTags the tags PromoSourceTags gives each product.
 	participation map[int64]bool
+	sourceTags    map[int64][]string
 	// foils name any foil printing; harmless describe any card; promoWords
 	// describe any promotion.
 	foils, harmless, promoWords []string
@@ -371,6 +399,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		distributions:  map[int64][]string{},
 		printRuns:      map[string][]string{},
 		participation:  map[int64]bool{},
+		sourceTags:     map[int64][]string{},
 	}
 	l.cardKey = keyedBy(l.number)
 	var vocabulary lorcanaWords
@@ -423,6 +452,11 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	l.starredNumber = regexp.MustCompile(`#[0-9A-Za-z][0-9A-Za-z/_.-]*(?:` + strings.Join(marks, "|") + `)`)
 	for _, copied := range vocabulary.ParticipationCopies {
 		l.participation[copied.Product] = true
+	}
+	for _, source := range vocabulary.PromoSourceTags {
+		for _, product := range source.Products {
+			l.sourceTags[product] = append(l.sourceTags[product], source.Tag)
+		}
 	}
 	for _, label := range vocabulary.Labels {
 		for _, phrase := range label.Phrases {
@@ -512,13 +546,21 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		l.addSetWide(code, set.Cards)
 	}
 	l.addParticipation()
+	l.setCodes = slices.Sorted(maps.Keys(l.setPhrases))
+	err = l.checkListed(&vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	err = l.addSourceSets(&vocabulary)
+	if err != nil {
+		return nil, err
+	}
 	l.guarded = slices.Sorted(maps.Keys(guarded))
 	slices.SortStableFunc(l.guarded, func(a, b string) int { return len(b) - len(a) })
 	for _, phrase := range slices.Sorted(maps.Keys(graderWords)) {
 		pattern := `(?i)\b` + strings.Join(strings.Fields(phrase), `\W+`) + `\b`
 		l.graderWords = append(l.graderWords, regexp.MustCompile(pattern))
 	}
-	l.setCodes = slices.Sorted(maps.Keys(l.setPhrases))
 	l.rarityPhrases, l.languagePhrases = longestKeys(l.rarities), longestKeys(l.languages)
 	chase := maps.Clone(l.printings)
 	maps.Copy(chase, l.chasePrintings)
@@ -632,6 +674,13 @@ func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet
 		tags:      slices.Clone(card.PromoTypes),
 	}
 	if promoSet {
+		for _, tag := range l.sourceTags[product] {
+			if !slices.Contains(indexed.tags, tag) {
+				indexed.tags = append(indexed.tags, tag)
+			}
+		}
+	}
+	if promoSet {
 		printings := printingsOf(card)
 		indexed.splitPrize = slices.ContainsFunc(printings, func(f matcher.Finish) bool { return f.Foil }) &&
 			slices.ContainsFunc(printings, func(f matcher.Finish) bool { return !f.Foil })
@@ -649,6 +698,110 @@ func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet
 		l.byDigits[indexed.digits] = append(l.byDigits[indexed.digits], indexed)
 	}
 	return indexed
+}
+
+// checkListed answers an error for a product Distributions, PromoSourceTags
+// or ParticipationCopies lists that is no promotion the catalog sells, for a
+// PromoSourceTags tag no label names or product of another source, and for a
+// distribution its catalog source or outside source does not bear out
+// (bearsOut).
+func (l *Lorcana) checkListed(vocabulary *lorcanaWords) error {
+	sold := map[int64]*lorcanaCard{}
+	for _, indexed := range l.cards {
+		if indexed.promoSet && indexed.product != 0 {
+			sold[indexed.product] = indexed
+		}
+	}
+	var listed []int64
+	for _, distribution := range vocabulary.Distributions {
+		listed = append(listed, distribution.Products...)
+	}
+	for _, copied := range vocabulary.ParticipationCopies {
+		listed = append(listed, copied.Product)
+	}
+	for _, source := range vocabulary.PromoSourceTags {
+		listed = append(listed, source.Products...)
+		named := slices.ContainsFunc(l.labels,
+			func(label lorcanaLabel) bool { return slices.Contains(label.tags, source.Tag) })
+		if !named {
+			return fmt.Errorf("data/lorcana_words.json: no label names the promo source tag %q", source.Tag)
+		}
+	}
+	for _, product := range listed {
+		if sold[product] == nil {
+			return fmt.Errorf("data/lorcana_words.json: product %d is no promotion of the catalog", product)
+		}
+	}
+	for _, source := range vocabulary.PromoSourceTags {
+		for _, product := range source.Products {
+			if sold[product].card.PromoSource != source.Source {
+				return fmt.Errorf("data/lorcana_words.json: product %d's promotion source is %q, not %q",
+					product, sold[product].card.PromoSource, source.Source)
+			}
+		}
+	}
+	for _, distribution := range vocabulary.Distributions {
+		err := l.bearsOut(distribution, sold)
+		if err != nil {
+			return fmt.Errorf("data/lorcana_words.json: distribution %q: %w", distribution.Phrases, err)
+		}
+	}
+	return nil
+}
+
+// bearsOut answers an error for a distribution whose products' promotion
+// source does not hold its CatalogSource, or, where it states an outside
+// Source, a product that is not the catalog's one promotion of its name and
+// version; an entry stating both is refused.
+func (l *Lorcana) bearsOut(distribution lorcanaDistribution, sold map[int64]*lorcanaCard) error {
+	if distribution.CatalogSource != "" && distribution.Source != "" {
+		return errors.New("states both a catalog source and an outside one")
+	}
+	for _, product := range distribution.Products {
+		listed := sold[product]
+		switch {
+		case distribution.CatalogSource != "":
+			if !hasPhrase(l.spell(listed.card.PromoSource), l.spell(distribution.CatalogSource)) {
+				return fmt.Errorf("product %d's promotion source %q does not hold %q",
+					product, listed.card.PromoSource, distribution.CatalogSource)
+			}
+		case distribution.Source != "":
+			for other, indexed := range sold {
+				if other != product && indexed.card.Name == listed.card.Name {
+					return fmt.Errorf("product %d is not the only promotion of its name: %d is %q too",
+						product, other, listed.card.Name)
+				}
+			}
+		}
+	}
+	return nil
+}
+
+// addSourceSets gives each PromoSourceTags product the expansion its source
+// names, and answers an error for a source naming no expansion or several.
+func (l *Lorcana) addSourceSets(vocabulary *lorcanaWords) error {
+	expansions := map[int64]string{}
+	for _, source := range vocabulary.PromoSourceTags {
+		var named []string
+		for _, code := range l.setCodes {
+			if l.setPhrases.named(l.spell(source.Source), code) != "" {
+				named = append(named, code)
+			}
+		}
+		if len(named) != 1 {
+			return fmt.Errorf("data/lorcana_words.json: the promotion source %q names the expansions %q",
+				source.Source, named)
+		}
+		for _, product := range source.Products {
+			expansions[product] = named[0]
+		}
+	}
+	for _, indexed := range l.cards {
+		if indexed.promoSet {
+			indexed.sourceSet = expansions[indexed.product]
+		}
+	}
+	return nil
 }
 
 // addParticipation tags as participant the copies of ParticipationCopies and
@@ -1448,7 +1601,8 @@ func (l *Lorcana) unexplained(candidate *lorcanaCard, rest string, reading lorca
 
 // unpromoted takes out the promotion descriptions and the name of one
 // expansion of the run's years, none after the row's ("Fabled" of a Fabled
-// box topper).
+// box topper); of a product of a promotion source, only the expansion that
+// source names.
 func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan) string {
 	rest = withoutEach(rest, l.promoWords)
 	if candidate.runFrom == 0 {
@@ -1456,7 +1610,8 @@ func (l *Lorcana) unpromoted(candidate *lorcanaCard, rest string, years yearSpan
 	}
 	for _, code := range l.setCodes {
 		year := l.setYears[code]
-		if year < candidate.runFrom || year > candidate.runTo || years.from != 0 && year > years.to {
+		if year < candidate.runFrom || year > candidate.runTo || years.from != 0 && year > years.to ||
+			candidate.sourceSet != "" && code != candidate.sourceSet {
 			continue
 		}
 		phrase := l.setPhrases.named(rest, code)

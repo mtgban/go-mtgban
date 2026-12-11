@@ -333,6 +333,10 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 	r.addSubtitles()
 	r.markUnique()
 	r.namesWithRejects = r.rejectNames()
+	err = r.checkRejects()
+	if err != nil {
+		return nil, err
+	}
 	slices.SortStableFunc(r.seasonPhrases, func(a, b string) int { return len(b) - len(a) })
 	r.rarityPhrases, r.languagePhrases = longestKeys(r.rarities), longestKeys(r.languages)
 	r.printingPhrases = longestKeys(r.printings)
@@ -578,6 +582,23 @@ func (r *Riftbound) markUnique() {
 			})
 		}
 	}
+}
+
+// checkRejects answers an error for a reject phrase a set's name holds: a
+// title naming the set would be refused as no single card.
+func (r *Riftbound) checkRejects() error {
+	for _, code := range r.backend.GetAllSets() {
+		set, err := r.backend.GetSet(code)
+		if err != nil {
+			return fmt.Errorf("set %s: %w", code, err)
+		}
+		for _, phrase := range r.rejects {
+			if hasPhrase(words(set.Name), phrase) {
+				return fmt.Errorf("data/riftbound_rejects.json: set %s's name holds the reject %q", code, phrase)
+			}
+		}
+	}
+	return nil
 }
 
 // rejectNames answers the card names, spelled by words, that hold a reject

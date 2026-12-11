@@ -29,11 +29,17 @@
   "winner_words": {
     "newtypechallenge": [
       "winner prize",
+      "winner card",
       "winner",
       "prize"
     ]
   },
   "winner_rarity": "Legend Rare",
+  "winner_labels": {"newtypechallenge": "newtype challenge"},
+  "double_plus_unwritten": {
+    "sources": ["fanatics"],
+    "rarities": {"LR+": "LR++"}
+  },
   "game_phrases": [
     "gundam card game"
   ],
