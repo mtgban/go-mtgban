@@ -28,6 +28,7 @@ func TestQueriesNameTheContractColumns(t *testing.T) {
 		"AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < s.updated_at))))",
 		"ORDER BY s.source, s.sale_id",
 		"LIMIT $6",
+		"coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.grade_label, ''),\n",
 		"coalesce(s.card_number, ''), 0, statement_timestamp()",
 	} {
 		if !strings.Contains(pendingSalesQuery, want) {
@@ -165,7 +166,8 @@ func TestSaveArgsRefuseAVersionWithoutACount(t *testing.T) {
 
 func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 	for _, want := range []string{
-		"coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.card_number, ''), coalesce(l.year, 0)",
+		"coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.grade_label, ''),\n",
+		"coalesce(l.card_number, ''), coalesce(l.year, 0)",
 		"FROM auctionlotmodel l",
 		"LEFT JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.item_id = l.lot_id",
 		"l.game = $1",

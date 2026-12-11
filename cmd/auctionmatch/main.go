@@ -20,7 +20,10 @@
 //
 // Each game has its own matcher version (slabtitle.Version): a run for one
 // game reads, writes and removes only that game's verdicts, and compares
-// them against that game's version.
+// them against that game's version. A rule of the Pokemon matcher's data
+// that the datastore no longer bears out card by card (a series' run, the
+// cards a house word is read on) is not read, as before the rule was, and is
+// printed once before the run (slabtitle's Pokemon.CatalogProblems).
 //
 // match reads the rows that need a verdict: those with none, with one from
 // another family of matcher versions or a lower version of the game's own
@@ -120,6 +123,16 @@ func main() {
 	stop()
 	os.Exit(code)
 }
+
+// catalogProblems is a matcher that reports the parts of its data the
+// datastore does not bear out (slabtitle's Pokemon.CatalogProblems).
+type catalogProblems interface {
+	CatalogProblems() []string
+}
+
+// The Pokemon matcher reports them: a rename fails the build rather than
+// silently stopping the print.
+var _ catalogProblems = (*slabtitle.Pokemon)(nil)
 
 // notifyFunc is signal.NotifyContext's shape, so tests can stand in for it.
 type notifyFunc func(context.Context, ...os.Signal) (context.Context, context.CancelFunc)
@@ -249,6 +262,13 @@ func match(ctx context.Context, d *deps, dsn string, game matcher.Game, path str
 	m, datastoreDate, err := d.load(string(game), path)
 	if err != nil {
 		return fmt.Errorf("datastore: %w", err)
+	}
+	// A rule of the matcher's data the datastore does not bear out is not
+	// read; the run goes on, and says so once.
+	if troubled, ok := m.(catalogProblems); ok {
+		for _, problem := range troubled.CatalogProblems() {
+			fmt.Fprintf(d.out, "%s%s datastore: %s\n", logPrefix, game, problem)
+		}
 	}
 	db, err := d.open(dsn)
 	if err != nil {

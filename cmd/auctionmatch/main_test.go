@@ -141,6 +141,41 @@ func TestTheRunsLogIsPrintedWithThePrefixAndTheCountsIndented(t *testing.T) {
 	}
 }
 
+// troubledMatcher is a matcher whose catalog does not bear out some of its
+// data (slabtitle's Pokemon.CatalogProblems).
+type troubledMatcher struct{ problems []string }
+
+func (troubledMatcher) Match(slabtitle.Row) slabtitle.Verdict { return slabtitle.Verdict{} }
+
+func (m troubledMatcher) CatalogProblems() []string { return m.problems }
+
+func TestTheMatchersCatalogProblemsArePrintedOnceBeforeTheRun(t *testing.T) {
+	f := &fake{}
+	f.logLines = func(opts auctionmatch.Options) { opts.Log("Pokemon: 5 sales matched") }
+	d, out := harness(f, "postgres://x")
+	d.load = func(string, string) (slabtitle.Matcher, time.Time, error) {
+		return troubledMatcher{[]string{"a series is not read", "another is not"}}, datastoreDay, nil
+	}
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	want := "[AUCTIONMATCH] pokemon datastore: a series is not read\n" +
+		"[AUCTIONMATCH] pokemon datastore: another is not\n" +
+		"[AUCTIONMATCH] Pokemon: 5 sales matched\n"
+	if out.String() != want {
+		t.Errorf("output %q, want %q", out, want)
+	}
+	d, out = harness(&fake{}, "postgres://x")
+	d.load = func(string, string) (slabtitle.Matcher, time.Time, error) {
+		return troubledMatcher{}, datastoreDay, nil
+	}
+	code = run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 || out.Len() != 0 {
+		t.Errorf("no problems: exit %d, output %q; want 0 and nothing", code, out)
+	}
+}
+
 func TestAFailedRunExitsOneAndPrintsTheError(t *testing.T) {
 	f := &fake{matchErr: errors.New("interrupted after 2 sales matched (all saved): context canceled")}
 	d, out := harness(f, "postgres://x")

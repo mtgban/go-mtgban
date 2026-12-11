@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-13
+# matcher version: ebay-pokemon-14
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -53,6 +53,8 @@ Pikachu 58/102 Base Set PSA 9 MINT Pop 3 Invest Free Shipping	matched	42402	Norm
 Hot! Ultra Rare Lugia 9/111 Neo Genesis Holo PSA 8 Fresh Cert	matched	86903	Unlimited Holofoil		PSA 8				
 Ninetales 12/102 Base Set Holo Swirl ~~ PSA 10 Gem Mint ~~ Fast Shipping	matched	42352	Holofoil		PSA 10 gemMint				
 Gem Mint Charizard 4/102 Base Set Holo PSA 9 Secret Rare Vintage	matched	42382	Holofoil		PSA 9				
+# a grade its grader never issues: PSA has no 9.5
+Charizard 4/102 Base Set Holo PSA 9.5 Gem Mint Fresh Cert	rejected	0		grade_mismatch					
 # two graders
 PSA 9 Charizard 4/102 Base Set crossover from CGC 9.5	rejected	0		grade_mismatch					
 PSA 10 BGS 9.5 Charizard 4/102 Base Set Stackable	rejected	0		grade_mismatch					

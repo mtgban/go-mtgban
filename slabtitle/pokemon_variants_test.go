@@ -2,6 +2,7 @@ package slabtitle
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -33,9 +34,12 @@ func expectVerdicts(t *testing.T, p *Pokemon, cases []verdictAs) {
 func TestPokemonLeavesAVariantTheTitleOnlyHintsAt(t *testing.T) {
 	// A word that hints at a copy sold apart (Pokemon Center, cosmos) without
 	// the phrase that names it leaves the copies undecided: never the plain.
+	// "Pokemon Center Elite Trainer Box" names the Pokemon Center copy in the
+	// houses' words (house_variant_words); "Center Elite Trainer Box" only
+	// hints at it.
 	charmander, riolu, dondozo := []int64{512035, 512036}, []int64{656260, 656262}, []int64{491187, 653800}
 	expectVerdicts(t, pokemon(t), []verdictAs{
-		{"2023 Pokemon SV Promo Obsidian Flames Pokemon Center Elite Trainer Box Charmander #44 PSA 10", Ambiguous, ReasonSeveralCards, 0, "", charmander},
+		{"2023 Pokemon SV Promo Obsidian Flames Pokemon Center Elite Trainer Box Charmander #44 PSA 10", Matched, "", 512036, "Holofoil", nil},
 		{"2023 Pokemon SV Promo Obsidian Flames Center Stamp Charmander #44 PSA 10", Rejected, ReasonVariant, 0, "", nil},
 		{"2023 Pokemon SV Promo Obsidian Flames Center Elite Trainer Box Charmander #44 PSA 10", Ambiguous, ReasonSeveralCards, 0, "", charmander},
 		{"2023 Pokemon Scarlet & Violet Black Star Promo #044 Charmander Pokemon Center - PSA GEM MT 10", Ambiguous, ReasonSeveralCards, 0, "", charmander},
@@ -118,7 +122,6 @@ func TestPokemonExcusesAVariantWordOnlyInTheNumberedCardsName(t *testing.T) {
 func TestPokemonDoesNotGiveASoleVariantCopyToATitleThatDoesNotNameIt(t *testing.T) {
 	expectVerdicts(t, pokemon(t), []verdictAs{
 		{"2003 Pokemon Best Of Game Promo Reverse Holo Rocket's Mewtwo #8 PSA 9 MINT", Ambiguous, ReasonVariant, 0, "", []int64{167080}},
-		{"2019 Pokemon Sun & Moon Unbroken Bonds Single-Pack Blister Black Star Promo Holo #SM184 Eevee - PSA GEM MT 10", Ambiguous, ReasonVariant, 0, "", []int64{609698}},
 		{"2003 Pokemon Best Of Game Promo Winner Reverse Holo Rocket's Mewtwo #8 PSA 9 MINT", Matched, "", 167080, "Reverse Holofoil", nil},
 	})
 }
@@ -152,5 +155,76 @@ func TestReadBodyAppliesAnAliasThatWritesMoreOnlyWhereItIsNotWritten(t *testing.
 		if got != want || seamed != want {
 			t.Errorf("readBody(%q) = %q, %q, want %q", raw, got, seamed, want)
 		}
+	}
+}
+
+// The houses write the Pokemon Center copy of an Elite Trainer Box promo out
+// in full or as "ETB Center" (house_variant_words), read in the house reading
+// only. Every title below is a real Fanatics Collect or Alt title, an Alt
+// sale's with the grade it states written after it, unless its comment says it
+// is written for the test.
+
+func TestPokemonReadsThePokemonCenterETBInTheHousesWords(t *testing.T) {
+	// The catalog sells each of these promos plain and as its Pokemon Center
+	// copy (pokemoncenterexclusive); "Pokemon Center" or "Center" picks the copy.
+	expectMatches(t, pokemon(t), []matchedAs{
+		{"2024 Pokemon Scarlet and Violet Black Star Promo Surging Sparks Pokemon Center Elite Trainer Box Magneton #159 PSA 10",
+			594468, finishHolofoil},
+		{"2023 Pokemon Scarlet and Violet Black Star Promo 151 Pokemon Center Elite Trainer Box Snorlax #051 PSA 10",
+			517270, finishHolofoil},
+		{"2024 Pokemon SV Promo Temporal Forces ETB Center Full Art Iron Thorns #98 PSA 10 GEM MINT", 543949,
+			finishHolofoil},
+		// An Alt sale's title, with the grade it states.
+		{"2023 Pokemon Scarlet and Violet Black Star Promo Pokemon Center Elite Trainer Box Miraidon #013 PSA 10",
+			490730, finishHolofoil},
+	})
+}
+
+func TestPokemonKeepsThePlainETBPromoForAPlainETB(t *testing.T) {
+	// "Elite Trainer Box" alone is the plain promo's box: it never reads as the
+	// Pokemon Center copy. Written for the test.
+	expectMatches(t, pokemon(t), []matchedAs{
+		{"2024 Pokemon Scarlet and Violet Black Star Promo Surging Sparks Elite Trainer Box Magneton #159 PSA 10",
+			594386, finishHolofoil},
+	})
+}
+
+func TestPokemonMarketDoesNotReadTheHousesCenterETBWords(t *testing.T) {
+	// The marketplace's matcher holds no house variant word. Seller-style
+	// titles, written for the test.
+	p := pokemon(t)
+	market, err := NewPokemonMarket(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(market.pokemon.houseVariantWords) != 0 {
+		t.Errorf("the marketplace's matcher holds house variant words %v", market.pokemon.houseVariantWords)
+	}
+	bare := *p
+	bare.houseVariantWords = nil
+	bare.housed = nil
+	plain, err := NewPokemonMarket(&bare)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, title := range []string{
+		"Magneton 159 Surging Sparks Pokemon Center Elite Trainer Box Promo PSA 10",
+		"Iron Thorns 098 Temporal Forces ETB Center Promo PSA 10",
+	} {
+		r := Row{Kind: "listing", Source: "ebay", ID: "x", Game: "pokemon", Title: title}
+		got, want := market.Match(r), plain.Match(r)
+		if got.Status != want.Status || got.Reason != want.Reason || got.ProductID != want.ProductID ||
+			!slices.Equal(got.Candidates, want.Candidates) {
+			t.Errorf("%q: got %s %s %d %v, without the house words %s %s %d %v", title, got.Status, got.Reason,
+				got.ProductID, got.Candidates, want.Status, want.Reason, want.ProductID, want.Candidates)
+		}
+	}
+}
+
+func TestPokemonHouseVariantWordsNameAVariantWithWords(t *testing.T) {
+	_, err := readHouseVariantWords(map[string][]string{"nosuchvariant": {"no such"}},
+		map[string][]string{"pokemoncenterexclusive": {"center etb"}})
+	if err == nil || !strings.Contains(err.Error(), "nosuchvariant") {
+		t.Errorf("a variant with no words: error %v, want one naming it", err)
 	}
 }

@@ -14,27 +14,23 @@ import (
 // a title matches to, and stored verdicts of another version are matched
 // again. A version is the game's family, a dash and a count (SplitVersion).
 const (
-	// PokemonVersion: pokemon-15 keeps a reading open among the cards its
-	// numbers name where widening it finds no card.
-	PokemonVersion = "pokemon-15"
-	// OnePieceVersion: onepiece-12 reads digits alone among the products the
-	// title's labels leave, so "Manga #119 Luffy" of OP09 is OP09-119.
-	OnePieceVersion = "onepiece-12"
-	// YuGiOhVersion: yugioh-10 lets no sibling the edition named rules out
-	// leave a title ambiguous for its variant.
-	YuGiOhVersion = "yugioh-10"
-	// MagicVersion: magic-10 reads a Mystery Booster playtest set named with
-	// its year first, and "5th Edition" and "3rd Edition" as their sets.
-	MagicVersion = "magic-10"
-	// GundamVersion: gundam-8 leaves a serial on a product sold with none
-	// ambiguous for its variant, listing the product.
-	GundamVersion = "gundam-8"
-	// RiftboundVersion: riftbound-9 reads digits alone among the products the
-	// title's tags leave, so "Player Bundle Galio #003" is T1A003.
-	RiftboundVersion = "riftbound-9"
-	// LorcanaVersion: lorcana-9 stores the label a grade word names however
-	// the title spells it ("PRI", "BL"), and refuses a qualified grade in any case.
-	LorcanaVersion = "lorcana-9"
+	// PokemonVersion: pokemon-26 reads, in the houses' titles only, their
+	// Pokemon Center ETB wordings (house_variant_words), Alt's "Hs" for the
+	// HeartGold & SoulSilver era and "Celebrations" alone as Celebrations:
+	// Classic Collection too (house_aliases).
+	PokemonVersion = "pokemon-26"
+	// OnePieceVersion: onepiece-14 refuses a grade its grader never issues.
+	OnePieceVersion = "onepiece-14"
+	// YuGiOhVersion: yugioh-12 refuses a grade its grader never issues.
+	YuGiOhVersion = "yugioh-12"
+	// MagicVersion: magic-12 refuses a grade its grader never issues.
+	MagicVersion = "magic-12"
+	// GundamVersion: gundam-10 refuses a grade its grader never issues.
+	GundamVersion = "gundam-10"
+	// RiftboundVersion: riftbound-11 refuses a grade its grader never issues.
+	RiftboundVersion = "riftbound-11"
+	// LorcanaVersion: lorcana-11 refuses a grade its grader never issues.
+	LorcanaVersion = "lorcana-11"
 )
 
 // Matcher matches one game's titles.

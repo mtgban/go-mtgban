@@ -15,6 +15,10 @@
 //	AUCTION_DSN=postgres://... ebaymatch report -game pokemon
 //
 // match reads the rows that need a verdict (package ebaymatch says which).
+// A rule of the matcher's data the datastore no longer bears out (a Pokemon
+// promo set series, whose wordings the reading then does not know) is not
+// read, and is printed once before the run (slabtitle's
+// PokemonMarket.CatalogProblems).
 // -kind picks listings, products or both (the default: listings first, as the
 // products without an eBay record read the listing verdicts, and a run of
 // either alone leaves those as they are); -all reads every row of the kinds
@@ -262,12 +266,29 @@ func marketplaceGames() []string {
 	return out
 }
 
+// catalogProblems is a matcher that reports the parts of its data the
+// datastore does not bear out (slabtitle's PokemonMarket.CatalogProblems).
+type catalogProblems interface {
+	CatalogProblems() []string
+}
+
+// The Pokemon marketplace matcher reports them: a rename fails the build
+// rather than silently stopping the print.
+var _ catalogProblems = (*slabtitle.PokemonMarket)(nil)
+
 // match loads the game's matchers and runs the package's pass over the
 // verdicts asked for, printing what the run logs.
 func match(ctx context.Context, d *deps, dsn string, game matcher.Game, path string, opts ebaymatch.Options) error {
 	m, pm, datastoreDate, err := d.load(string(game), path, slices.Contains(opts.Kinds, ebaymatch.KindProduct))
 	if err != nil {
 		return fmt.Errorf("datastore: %w", err)
+	}
+	// A rule of the matcher's data the datastore does not bear out is not
+	// read; the run goes on, and says so once.
+	if troubled, ok := m.(catalogProblems); ok {
+		for _, problem := range troubled.CatalogProblems() {
+			fmt.Fprintf(d.out, "%s%s datastore: %s\n", logPrefix, game, problem)
+		}
 	}
 	db, err := d.open(dsn)
 	if err != nil {
