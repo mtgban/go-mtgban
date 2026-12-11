@@ -1,4 +1,4 @@
-# matcher version: pokemon-15
+# matcher version: pokemon-26
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, collector number and year beside its title (a sale's year is 0, as none is stored; a grade
@@ -48,7 +48,7 @@
 2020 Pokemon Sun & Moon Battle Academy Deck #30 Pikachu #19 CGC 10 GEM MINT	ambiguous	0		several_cards	CGC 10 gemMint		0		0
 2020 Pokemon Japanese Sword & Shield Shiny Star V Holo Gengar #71 CGC AUTH	rejected	0		language			0		0
 2022 Pokemon Korean Playing Cards Paper Safari Zapdos #10 CGC 10 PRISTINE	rejected	0		language			0		0
-2021 Pokemon SWSH Celebrations Ultra Premium Collection Gold Metal Charizard #4 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint		0		0
+2021 Pokemon SWSH Celebrations Ultra Premium Collection Gold Metal Charizard #4 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint		0		0
 1999 Topps Pokemon Series 1 Third Print Pikachu #25 CGC 5.5 EX+	rejected	0		non_set_product			0		0
 2026 Pokemon 30th Celebration Elite Trainer Box	rejected	0		not_graded			0		0
 2016 Pokemon XY Promo Ash-Greninja EX Sarah Natochenny AUTO DNA 10 #XY133 PSA AUTH	rejected	0		variant			0		0
@@ -203,7 +203,7 @@
 2019 Pokemon Sun & Moon Pale Moon GX Box Black Star Promo #SM217 Trevenant & Dusknoir GX - PSA GEM MT 10	matched	198534	Holofoil		PSA 10 gemMint		0		0
 2019 Pokemon Sun & Moon Promo Gold Rare Solgaleo GX #SM104a PSA 10 GEM MINT	matched	202637	Holofoil		PSA 10 gemMint		0		0
 2019 Pokemon Sun & Moon Team Up Single Pack Blister Black Star Holo Promo #SM162 Pikachu - TAG GEM MINT 10	matched	184483	Holofoil		TAG 10 gemMint		0		0
-2019 Pokemon Sun & Moon Unbroken Bonds Single-Pack Blister Black Star Promo Holo #SM184 Eevee - PSA GEM MT 10	ambiguous	0		variant	PSA 10 gemMint		0		0
+2019 Pokemon Sun & Moon Unbroken Bonds Single-Pack Blister Black Star Promo Holo #SM184 Eevee - PSA GEM MT 10	matched	609698	Holofoil		PSA 10 gemMint		0		0
 2020 Pokemon Sun & Moon Black Star Promo Premium Tag Team Powers Collection Box #SM241 Umbreon & Darkrai GX - PSA GEM MT 10	matched	211452	Holofoil		PSA 10 gemMint		0		0
 2020 Pokemon Sword & Shield Promo Figure Collection Full Art Pikachu #20 PSA 9 MINT	matched	214241	Holofoil		PSA 9		0		0
 2021 Pokemon Sword & Shield Promo Battle Styles Single-Pack Blister Holo Charmander #092 PSA 10	matched	234282	Holofoil		PSA 10		0		0
@@ -353,3 +353,99 @@ Oct. 1998 Pokemon Power #3 Gengar Cover (Newsstand) - CGC 4.5 - Included With Ni
 2025 Pokemon Scarlet and Violet Destined Rivals Pokemon Center Elite Trainer Box Team Rocket's Wobbuffet #203	rejected	0		no_set_overlap	PSA 9	PSA	9.0	203	0
 1999 Pokemon Game Holo 1st Edition Charizard #4	matched	106999	1st Edition Holofoil		PSA 9	PSA	9.0	4	0
 2004 Pokemon POP Series 1 Armaldo Ex #16 PSA 10 GEM MINT	ambiguous	0		printing	PSA 10 gemMint	PSA	10.0	16	2004
+# Fanatics Collect titles, December 2026, of the Mega Evolution Promo First Partner Illustration cards, whose
+# series word ("S1") pokemon-18 read as a collector number against the stated one; only the numberless Sprigatito
+# stays refused.
+2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S1 Full Art Piplup CGC 9	matched	684466	Holofoil		CGC 9	CGC	9.0	042	2026
+2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S2 Full Art Cyndaquil CGC 9	matched	699871	Holofoil		CGC 9	CGC	9.0	047	2026
+2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S2 Full Art Sobble CGC 9	matched	699878	Holofoil		CGC 9	CGC	9.0	054	2026
+2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S3 Full Art Mudkip CGC 10	matched	709971	Holofoil		CGC 10	CGC	10.0	057	2026
+2026 Pokemon Mega 30th Celebration Promo First Partner Illustration S3 Full Art Quaxly CGC 10	matched	709977	Holofoil		CGC 10	CGC	10.0	063	2026
+2026 Pokemon Mega Evolution Promo First Partner Illustration S1 Full Art Litten CGC 10 GEM MINT	matched	684468	Holofoil		CGC 10 gemMint	CGC	10.0	044	2026
+2026 Pokemon Mega 30th CelebrationPromo First Partner Illustration S3 Full Art Fuecoco CGC 10	matched	709976	Holofoil		CGC 10	CGC	10.0	062	2026
+2026 Pokemon Mega 30th Celebration First Partner Illustration S1 Full Art Charmander CGC 8.5	matched	684462	Holofoil		CGC 8.5	CGC	8.5	038	2026
+2026 Pokemon Mega 30th Celebration First Partner Illustration S3 Full Art Sprigatito CGC 8.5	unmatched	0		no_card	CGC 8.5	CGC	8.5		2026
+# Alt and Fanatics Collect titles, November and December 2026, naming the Mega Evolution Promo set in the houses'
+# own words ("Mega Evolution Black Star Promo", "Promo 30th Celebration"), which pokemon-19 read as no set; the
+# last six stay refused: a Cosmos-only card, a word or copy the title leaves open, a wording that is no promo set's.
+2026 Pokemon Mega Evolution Black Star Promo Tin Mega Charizard X EX #29 CGC 9 MINT	matched	680639	Holofoil		CGC 9	CGC	9.0	029	0
+2026 Pokemon Mega Evolution Black Star Promos First Partner Illustration Collection Series 2 Sobble #54 PSA 10	matched	699878	Holofoil		PSA 10	PSA	10.0	54	2026
+2025 Pokemon Mega Black Star Promo Ultra Premium Coll. MA Mega Charizard X EX #23 CGC 10 GEM	matched	659612	Holofoil		CGC 10 gemMint	CGC	10.0	023	2025
+2025 Pokemon Mega Evolution Black Star Promo Cosmos Holo Drifblim #6 CGC 10 GEM MINT	matched	656256	Holofoil		CGC 10 gemMint	CGC	10.0	006	2025
+2025 Pokemon Mega Evolution Black Star Promo Center ETB Full Art Alakazam #9 CGC 8 NM-MT	matched	656261	Holofoil		CGC 8	CGC	8.0	009	2025
+2025 Pokemon Mega Evolution Black Star Promo Mega Battle Deck Haunter #027 CGC 10	matched	659232	Holofoil		CGC 10	CGC	10.0	027	2025
+2026 Pokemon Mega 30th Celebration First Partner Illustration S3 Full Art Sprigatito #61 CGC 10	matched	709975	Holofoil		CGC 10	CGC	10.0	061	0
+2026 Pokemon Promo 30th Celebration Poster Collection Articuno #97 CGC 10 PRISTINE	matched	713265	Holofoil		CGC 10 pristine	CGC	10.0	097	2026
+2026 Pokemon Mega Evolution Black Star Promo Pitch Black Slowpoke #86 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10.0	086	2026
+2025 Pokemon Mega Evolution Black Star Promo 1 Pack Blister Drifloon #5 CGC 9 MINT	matched	656255	Holofoil		CGC 9	CGC	9.0	005	2025
+2026 Pokemon Mega Evolution Black Star Promo Worlds Celebration Pikachu #93 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9.0	093	2026
+2026 Pokemon Promo 30th Celebration ETB Full Art Nidorina #101 CGC 9 MINT	ambiguous	0		several_cards	CGC 9	CGC	9.0	101	2026
+2025 Pokemon Mega Evolution Mega Charizard X Ex Black Star Promo Ultra Premium Collection Oricorio Ex #024	rejected	0		no_set_overlap	PSA 10	PSA	10.0	024	0
+2026 Pokemon TCG 30th Celebration Shining Celebi #106	rejected	0		no_set_overlap	CGC 10	CGC	10.0	106	0
+# Alt, Fanatics Collect and Goldin titles, 2026, naming a set in the houses' own words ("Sword & Shield GO",
+# "Fire Red Leaf Green", "Celebrations Classic", "30th Celebration Classic", "Birthday Pikachu", the era alone for
+# its first set), which pokemon-20 read as no set; the refused ones leave a finish, a copy, a word or a second set
+# of the era open.
+2022 Pokemon Sword & Shield GO Holo Radiant Charizard #11 PSA 10 GEM MINT	matched	274467	Holofoil		PSA 10 gemMint	PSA	10.0	011	0
+2022 Pokemon Sword & Shield GO Reverse Holo Pikachu #27 CGC 9 MINT	matched	276946	Reverse Holofoil		CGC 9	CGC	9.0	027	0
+2023 Pokemon Sword & Shield GO Tin Pikachu #27 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9.0	027	0
+2004 Pokemon Ex Fire Red Leaf Green Reverse Holo Nidoking #8 PSA 7	matched	87696	Reverse Holofoil		PSA 7	PSA	7.0	8	2004
+2004 Pokemon Ex Fire Red Leaf Green Gastly #63 PSA 10	ambiguous	0		printing	PSA 10	PSA	10.0	63	2004
+2021 Pokemon Sword & Shield Celebrations Classic Holo Rocket's Zapdos #15 CGC 9 MINT	matched	250324	Holofoil		CGC 9	CGC	9.0	15	2021
+2021 Pokemon SWSH Celebrations Classic Team Rocket Holo Dark Gyarados #8 CGC 10 GEM MINT	matched	250294	Holofoil		CGC 10 gemMint	CGC	10.0	8	0
+2021 Pokemon SWSH Celebrations Classic Supreme Victors Holo Garchomp C LV.X CGC 10 PRISTINE	matched	250335	Holofoil		CGC 10 pristine	CGC	10.0	145	2021
+2021 Pokemon SWSH Promo Celebrations Classic Holo Birthday Pikachu #24 PSA 10 GEM MINT	matched	250325	Holofoil		PSA 10 gemMint	PSA	10.0	24	0
+2001 Pokemon Wizards of the Coast Black Star Promo Holo Birthday Pikachu #24 PSA 9	matched	90784	Holofoil		PSA 9	PSA	9.0	24	2001
+2000 Pokemon Black Star Promo Holo Birthday Pikachu #24 PSA 7 NRMT	matched	90784	Holofoil		PSA 7	PSA	7.0	24	0
+2000 Pokemon World Collection Birthday Pikachu #24 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10.0	24	2000
+2021 Pokemon Celebrations Black Star Promo Classic Collection Holo Birthday Pikachu #24 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10.0	24	2021
+2026 Pokemon 30th Celebration Classic Holo Darkrai & Cresselia LEGEND #99 CGC 8.5 NM-MT+	matched	716199	Holofoil		CGC 8.5	CGC	8.5	99	2026
+2017 Pokemon Sun and Moon Secret Rare Umbreon Gx #154 PSA 10	matched	127193	Holofoil		PSA 10	PSA	10.0	154	2017
+2017 Pokemon Sun & Moon Holo Arcanine #22 CGC 9 MINT	ambiguous	0		several_cards	CGC 9	CGC	9.0	22	0
+2017 Pokemon Sun & Moon Holo Kangaskhan #99 CGC 8.5 NM-MT+	matched	126971	Holofoil		CGC 8.5	CGC	8.5	99	2017
+2023 Pokemon Scarlet & Violet IR Drowzee #210 CGC 9 MINT	matched	490070	Holofoil		CGC 9	CGC	9.0	210	2023
+2023 Pokemon Scarlet and Violet Spidops Ex #19 CGC PRI	matched	487856	Holofoil		CGC 10 pristine	CGC	10.0	19	2023
+2023 Pokemon Scarlet & Violet Ampharos ex Battle Deck Miraidon #80 CGC 8.5 NM-MT+	rejected	0		no_set_overlap	CGC 8.5	CGC	8.5	080	2023
+# Alt and Fanatics Collect titles, 2026, carrying a word of the houses' own that tells no product apart ("English",
+# "FUR" or "Futuristic Rare" on a Futuristic Rare, the EX Collector's Window Tin or EX Series Value Pack a catalog
+# promo type names), which pokemon-21 left over, and Action Flipz and Artbox lenticulars, which it never matched
+# (it found no card or refused them for another reason); the refused ones leave a copy of the name, another word
+# or another language open.
+2026 Pokemon 30th Celebration FUR Mewtwo Ex #157 CGC 10 GEM MINT	matched	696687	Holofoil		CGC 10 gemMint	CGC	10.0	157	0
+2026 Pokemon 30th Celebration FUR Mew ex #158 CGC 10 PRISTINE	matched	696688	Holofoil		CGC 10 pristine	CGC	10.0	158	2026
+2026 Pokemon 30th Celebration Futuristic Rare Mewtwo Ex #157 PSA 9	matched	696687	Holofoil		PSA 9	PSA	9.0	157	2026
+2003 Ex Dragon English Reverse Holo Geodude #55 PSA 10	matched	85687	Reverse Holofoil		PSA 10	PSA	10.0	55	2003
+2005 Black Star Promos - Nintendo English Holo Celebi #029 PSA 9	matched	84145	Holofoil		PSA 9	PSA	9.0	029	2005
+2005 Pokemon Black Star Promo EX Collector's Window Tin Holo Moltres Ex #31 CGC 8.5 NM-MT+	matched	87567	Holofoil		CGC 8.5	CGC	8.5	031	0
+2005 Pokemon EX Black Star Promo Collector's Window Tin Articuno Ex #32 CGC 5.5 EX+	matched	83655	Holofoil		CGC 5.5	CGC	5.5	032	2005
+2004 Pokemon Black Star Promo EX Series Value Pack Ludicolo #20 CGC 9 MINT	matched	86896	Holofoil		CGC 9	CGC	9.0	020	2004
+2005 Pokemon Black Star Promo Ex Collector's Window Tin Zapdos Ex #33 CGC 8.5 NM-MT+	ambiguous	0		unexplained_words	CGC 8.5	CGC	8.5	033	0
+2024 Twilight Masquerade - Twm En English Buddy Buddy Poffin #223 PSA 9	ambiguous	0		unexplained_words	PSA 9	PSA	9.0	223	2024
+2002 Expedition English Dragonite #43 PSA 9	ambiguous	0		printing	PSA 9	PSA	9.0	43	2002
+2026 Pokemon Japanese 30th Celebration Futuristic Rare Mew Ex #135 TAG 10	rejected	0		language		TAG	10.0	135	2026
+1999 Pokemon Action Flipz Series 1 Artbox Seel Dewgong #37 CGC 5.5 EX+	rejected	0		non_set_product		CGC	5.5	37	0
+1999 Pokemon Artbox Action Flipz Series 1 Ditto #67 CGC 5.5 EX+	rejected	0		non_set_product		CGC	5.5	67	0
+# Alt and Fanatics Collect titles writing a series number of the house's own after a series' wording
+# ("30th Celebration Pikachu Rare #28 Pikachu #50", "Play! Prize Pack #7") or the Tech Sticker Collection as "Tech
+# Sticker", which pokemon-22 refused as several cards or a sticker; the refused ones leave a number the house states
+# apart, a second card number, a grade, a language, a printing, a copy or a word open, as the title without the
+# series number or with the collection's name does.
+2026 Pokemon 30th Celebration Pikachu Rare #28 Pikachu #50 CGC 10 GEM MINT	matched	712950	Holofoil		CGC 10 gemMint	CGC	10.0	050	2026
+2026 Pokemon 30th Celebration Pikachu Rare #3 Pikachu #25 CGC 9.5 MINT+	matched	712935	Holofoil		CGC 9.5	CGC	9.5	025	2026
+2026 Pokemon 30th Celebration Pikachu Rare #10 Holo Pikachu #32 CGC 10 GEM MINT	matched	712939	Holofoil		CGC 10 gemMint	CGC	10.0	032	2026
+2026 Pokemon 30th Celebration Pikachu Rare #24 Pikachu #046 CGC 10 GEM MINT	matched	716315	Holofoil		CGC 10 gemMint	CGC	10.0	046	2026
+2026 Pokemon 30th Celebration Pikachu Rare #27 Pikachu #049 CGC PRI	matched	712949	Holofoil		CGC 10 pristine	CGC	10.0	049	2026
+2026 Pokemon 30th Celebration Pikachu Rare Pikachu #42 CGC 9.5	matched	712946	Holofoil		CGC 9.5	CGC	9.5	42	2026
+2026 Pokemon 30th Celebration Pikachu Rare #19 Pikachu #41 CGC 10 GEM MINT	ambiguous	0		number_mismatch	CGC 10 gemMint	CGC	10.0	040	2026
+2026 Pokemon 30th Celebration Pikachu Rare #19 Pikachu #37 #41 CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10.0	041	2026
+2026 Pokemon 30th Celebration Pikachu Rare #28 Pikachu #50 CGC AUTH	rejected	0		no_grade		CGC	0	050	2026
+2026 Pokemon 30th Celebration Pikachu Rare #24 Pikachu #46	rejected	0		not_graded			0		2026
+2026 Pokemon Japanese 30th Celebration Pikachu Rare #22 Pikachu #38 CGC 10 PRISTINE	rejected	0		language		CGC	10.0	038	2026
+2025 Pokemon Scarlet & Violet Prismatic Evolutions Play! Prize Pack #7 Holo Budew #4 CGC 8.5	ambiguous	0		printing	CGC 8.5	CGC	8.5	004	2025
+2026 Pokemon Mega Evolution Ascended Heroes Play! Prize Pack #9 Psyduck #39 CGC 8 NM-MT	ambiguous	0		several_cards	CGC 8	CGC	8.0	039	2026
+2025 Pokemon SV Journey Together Play! Prize Pack #7 Hop's Snorlax #117 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9.0	117	2025
+2026 Pokemon Mega Evolution Play! Prize Pack #8 Holo Latios #101 CGC 10 GEM MINT	ambiguous	0		year	CGC 10 gemMint	CGC	10.0	101	2026
+2025 Pokemon SV Promo Black Bolt Tech Sticker Coll. Full Art Reuniclus #212 CGC 10 PRISTINE	matched	647309	Holofoil		CGC 10 pristine	CGC	10.0	212	2025
+2026 Pokemon 30th Celebration Promo Tech Sticker Alolan Exeggutor #94 CGC 10 PRISTINE	matched	713262	Holofoil		CGC 10 pristine	CGC	10.0	094	2026
+2026 Pokemon Mega Evolution Ascended Heroes Mega Gengar Tech Sticker Gastly #123 CGC 9 MINT	ambiguous	0		several_cards	CGC 9	CGC	9.0	123	2026
+2025 Pokemon SV Promo Prismatic Evolutions Tech Sticker Leafeon #170 CGC 10 PRISTINE	matched	611829	Holofoil		CGC 10 pristine	CGC	10.0	170	2025

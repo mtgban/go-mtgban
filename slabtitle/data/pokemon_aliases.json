@@ -66,5 +66,27 @@
     {"from": "ruby and shappire", "to": "ruby and sapphire"},
     {"from": "mega evolutions", "to": "mega evolution"},
     {"from": "expedition base set", "to": "expedition"}
+  ],
+  "house_aliases": [
+    {"from": "mega evolution black star promos", "to": "mega evolution promo"},
+    {"from": "mega evolution black star promo", "to": "mega evolution promo"},
+    {"from": "mega black star promo", "to": "mega evolution promo"},
+    {"from": "promo 30th celebration", "to": "mega evolution promo"},
+    {"from": "30th celebrationpromo", "to": "mega evolution promo"},
+    {"from": "30th celebration first partner illustration", "to": "mega evolution promo first partner illustration"},
+    {"from": "sword and shield go", "to": "pokemon go"},
+    {"from": "swsh go", "to": "pokemon go"},
+    {"from": "fire red leaf green", "to": "firered and leafgreen"},
+    {"from": "hs", "to": "hgss", "years": {"from": 2010, "to": 2011}},
+    {"from": "celebrations classic coll", "to": "celebrations classic collection"},
+    {"from": "celebrations classic", "to": "celebrations classic collection"},
+    {"from": "celebrations", "to": "celebrations classic collection"},
+    {"from": "sword and shield promo cards celebrations classic collection", "to": "sword and shield celebrations classic collection"},
+    {"from": "30th celebration classic", "to": "30th celebration classic collection"},
+    {"from": "birthday pikachu", "to": "______'s pikachu", "renames_card": true}
+  ],
+  "house_era_sets": [
+    {"era": "sun and moon", "set": "sm base set", "from": 2017, "to": 2019},
+    {"era": "scarlet and violet", "set": "scarlet and violet base set", "from": 2023, "to": 2025}
   ]
 }

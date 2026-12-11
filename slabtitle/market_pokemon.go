@@ -10,9 +10,9 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-13 takes "Grade" out as a sales word, so that "PSA
-// Grade 9" is a PSA 9.
-const PokemonMarketVersion = "ebay-pokemon-13"
+// titles: ebay-pokemon-14 refuses a grade its grader never issues ("PSA 9.5")
+// as grade_mismatch, with no slab, as the house reading does (readSlab).
+const PokemonMarketVersion = "ebay-pokemon-14"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -330,8 +330,12 @@ func newExNames(p *Pokemon) map[string]bool {
 // NewPokemonMarket builds the marketplace reading of Pokemon titles around a
 // Pokemon matcher (NewPokemon), whose index it reads through. The product
 // reading is made from it (NewPokemonMarketProduct), so that the two share
-// that index.
+// that index. It reads through a copy of the matcher holding nothing only
+// the house reading reads (withoutHouseReading): a seller's title, read the
+// house's way where it carries no collector number (houseReading), is never
+// read by a house's wording, word or rule.
 func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
+	p = p.withoutHouseReading()
 	var shared marketFile
 	err := readStrictData(marketData, &shared)
 	if err != nil {
@@ -437,6 +441,14 @@ func pokemonKnownPhrases(p *Pokemon) []string {
 // reSpacedFraction is a collector number written with spaces about its slash
 // ("58 / 102", "58 /102"), which the serial patterns would read as a run.
 var reSpacedFraction = regexp.MustCompile(`\b([A-Za-z]{0,3}[0-9]+)\s*/\s*([A-Za-z]{0,3}[0-9]+)\b`)
+
+// CatalogProblems answers the rules of the data the catalog does not bear out
+// that the marketplace reading reads (Pokemon.CatalogProblems: a promo set
+// series, whose wordings it then does not know), each switched off; the house
+// reading's own are not its. None when all is well.
+func (m *PokemonMarket) CatalogProblems() []string {
+	return m.pokemon.CatalogProblems()
+}
 
 // Match finds the card and printing a seller's title names. The symbols of
 // names are written as words and a number's slash closed up; sales words go

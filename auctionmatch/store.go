@@ -27,11 +27,14 @@ const (
 // rewriting the title or stating a card number (updated_at); a newer datastore
 // matters as a new set or a re-keyed product may change a verdict. $4 reads
 // every sale. $2 and $3 are the key of the last row already read. A sale's
-// year is not stored, so it reads as 0, not stated. The last column is the
-// database's clock for the read (statement_timestamp(), see readAt).
+// year is not stored, so it reads as 0, not stated. The grade label is the
+// house's own (Alt's sale titles carry none; see slabtitle.Row). The last
+// column is the database's clock for the read (statement_timestamp(), see
+// readAt).
 var pendingSalesQuery = `
 SELECT s.source, s.sale_id, s.title,
-  coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.card_number, ''), 0, statement_timestamp()
+  coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.grade_label, ''),
+  coalesce(s.card_number, ''), 0, statement_timestamp()
 FROM auctionsalemodel s
 LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
 WHERE s.game = $1
@@ -47,7 +50,8 @@ LIMIT $6`
 // $3 are the key of the last row already read.
 var pendingLotsQuery = `
 SELECT l.source, l.lot_id, l.title,
-  coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
+  coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.grade_label, ''),
+  coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
 FROM auctionlotmodel l
 LEFT JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.item_id = l.lot_id
 WHERE l.game = $1
@@ -159,7 +163,8 @@ func scanRow(kind string) func(*sql.Rows, string) (slabtitle.Row, time.Time, err
 	return func(found *sql.Rows, game string) (slabtitle.Row, time.Time, error) {
 		row := slabtitle.Row{Kind: kind, Game: game}
 		var readAt time.Time
-		err := found.Scan(&row.Source, &row.ID, &row.Title, &row.Grader, &row.Grade, &row.Number, &row.Year, &readAt)
+		err := found.Scan(&row.Source, &row.ID, &row.Title, &row.Grader, &row.Grade, &row.GradeLabel, &row.Number,
+			&row.Year, &readAt)
 		return row, readAt, err
 	}
 }

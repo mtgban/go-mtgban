@@ -156,10 +156,13 @@ func TestPokemonRejectsAProductThatIsNotASetCard(t *testing.T) {
 	}
 	// A box named in a single graded card's title is where the card came
 	// from. The metal Charizard is a copy the catalog files under no set the
-	// title names.
+	// title names; "Celebrations", which the house reading also reads as
+	// Celebrations: Classic Collection, reaches it as that set's metal copy,
+	// and the box's words stay left over.
 	got := p.Match(row("2021 Pokemon SWSH Celebrations Ultra Premium Collection Gold Metal Charizard #4 CGC 10 GEM MINT"))
-	if got.Status != Rejected || got.Reason != ReasonNoSetOverlap {
-		t.Errorf("metal Charizard: got %s %s %d, want rejected no_set_overlap", got.Status, got.Reason, got.ProductID)
+	if got.Status != Ambiguous || got.Reason != ReasonUnexplained || !slices.Equal(got.Candidates, []int64{252517}) {
+		t.Errorf("metal Charizard: got %s %s %d %v, want ambiguous %s [252517]", got.Status, got.Reason, got.ProductID,
+			got.Candidates, ReasonUnexplained)
 	}
 }
 

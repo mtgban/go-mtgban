@@ -280,7 +280,10 @@ var resolvedDisagreements = []gradeDisagreement{
 
 // readSlab reads the slab, the house's fields over the title's, and answers
 // why the row cannot be filed as a graded card ("" when it can): a grade or
-// grader that differs is ReasonGradeMismatch unless resolvedDisagreements has it.
+// grader that differs is ReasonGradeMismatch unless resolvedDisagreements has
+// it, so is a grade its grader never issued (notIssued), and so is a house
+// label that differs from the title's, is no label key, or is one the slab's
+// grader and grade cannot carry (carries).
 func (g gradeWords) readSlab(row Row, parsed Parsed) (Verdict, string) {
 	var out Verdict
 	house := strings.ToUpper(strings.TrimSpace(row.Grader))
@@ -318,7 +321,23 @@ func (g gradeWords) readSlab(row Row, parsed Parsed) (Verdict, string) {
 		// AUTH, ALTERED: a slab that says the card is real and no more.
 		return out, ReasonNoGrade
 	}
+	if slices.Contains(g.notIssued[strings.TrimSuffix(out.Grader, "/DNA")], out.Grade) {
+		// The grader never issued this grade (PSA has no 9.5), so the house or
+		// the title names the wrong grader or grade; no slab is handed back.
+		return Verdict{}, ReasonGradeMismatch
+	}
 	out.GradeLabel = g.label(parsed.Tail, parsed.Score, out.Grade)
+	if row.GradeLabel != "" {
+		// The house's label is read as its grade is: it fills in the title's
+		// silence, and one no verdict stores, or another than the title's, leaves
+		// the slab in doubt, as does one its grader does not print or its grade
+		// cannot carry; no slab is handed back.
+		if !slices.Contains(labelOrder, row.GradeLabel) || !g.carries(row.GradeLabel, out.Grader, out.Grade) ||
+			(out.GradeLabel != "" && out.GradeLabel != row.GradeLabel) {
+			return Verdict{}, ReasonGradeMismatch
+		}
+		out.GradeLabel = row.GradeLabel
+	}
 	if disagree {
 		// The house's field disagrees in a case the data resolves; the title's
 		// grade was taken above.
@@ -418,6 +437,16 @@ type gradeWords struct {
 	// labels are the grade label keys of the beside and anywhere phrases
 	// that name one, by phrase ("pri" is "pristine").
 	labels map[string]string
+	// labelGrades are, by grade label key, the grades its beside phrases fit
+	// ("bl" a 10, "gem mint" a 9.5 or a 10).
+	labelGrades map[string][]float64
+	// owners are, by grade label key, the graders whose slabs print it, as
+	// data/market.json's grader_labels lists them; a key with none is every
+	// grader's.
+	owners map[string][]string
+	// notIssued are, by grader, the grades it never issued (PSA's 9.5), whoever
+	// states them.
+	notIssued map[string][]float64
 }
 
 // gradePhrase is a grade word, spelled by words, and the grades it fits.
@@ -441,6 +470,7 @@ func readGradeWords() (gradeWords, error) {
 		NotTheCard []string             `json:"not_the_card"`
 		Patterns   []string             `json:"patterns"`
 		Labels     map[string][]string  `json:"labels"`
+		NotIssued  map[string][]float64 `json:"not_issued"`
 	}
 	err := readData("data/grade_words.json", &data)
 	if err != nil {
@@ -457,21 +487,69 @@ func readGradeWords() (gradeWords, error) {
 	slices.SortStableFunc(out.beside, func(a, b gradePhrase) int { return len(b.phrase) - len(a.phrase) })
 	out.anywhere = phrases(data.Anywhere)
 	out.notTheCard = phrases(data.NotTheCard)
-	out.labels = map[string]string{}
+	out.labels, out.labelGrades = map[string]string{}, map[string][]float64{}
 	for key, named := range data.Labels {
 		if !slices.Contains(labelOrder, key) {
 			return gradeWords{}, fmt.Errorf("data/grade_words.json: unknown grade label %q", key)
 		}
 		for _, phrase := range named {
 			phrase = words(phrase)
-			beside := slices.ContainsFunc(out.beside, func(known gradePhrase) bool { return known.phrase == phrase })
-			if !beside && !slices.Contains(out.anywhere, phrase) {
+			at := slices.IndexFunc(out.beside, func(known gradePhrase) bool { return known.phrase == phrase })
+			if at < 0 && !slices.Contains(out.anywhere, phrase) {
 				return gradeWords{}, fmt.Errorf("data/grade_words.json: label phrase %q is no grade word", phrase)
 			}
 			out.labels[phrase] = key
+			if at >= 0 {
+				out.labelGrades[key] = append(out.labelGrades[key], out.beside[at].grades...)
+			}
 		}
 	}
+	for grader := range data.NotIssued {
+		if !reIsGrader.MatchString(grader) {
+			return gradeWords{}, fmt.Errorf("data/grade_words.json: not_issued names %q, no grader", grader)
+		}
+	}
+	out.notIssued = data.NotIssued
+	out.owners, err = readLabelOwners()
+	if err != nil {
+		return gradeWords{}, err
+	}
 	return out, nil
+}
+
+// readLabelOwners reads the graders that print each grade label from
+// data/market.json's grader_labels, the table the marketplace reading holds
+// a seller's label to; a key no label, or a grader no grader, is an error.
+func readLabelOwners() (map[string][]string, error) {
+	var data struct {
+		GraderLabels map[string][]string `json:"grader_labels"`
+	}
+	err := readData(marketData, &data)
+	if err != nil {
+		return nil, err
+	}
+	for key, graders := range data.GraderLabels {
+		if !slices.Contains(labelOrder, key) {
+			return nil, fmt.Errorf("%s: grader label %q is no grade label", marketData, key)
+		}
+		for _, grader := range graders {
+			if !reIsGrader.MatchString(grader) {
+				return nil, fmt.Errorf("%s: grader label %q names %q, no grader", marketData, key, grader)
+			}
+		}
+	}
+	return data.GraderLabels, nil
+}
+
+// carries reports whether a slab of the grader and grade can carry the grade
+// label key: the grader prints it (owners) and a grade word naming it fits the
+// grade (labelGrades).
+func (g gradeWords) carries(key, grader string, grade float64) bool {
+	owners, limited := g.owners[key]
+	if limited && !slices.Contains(owners, strings.TrimSuffix(grader, "/DNA")) {
+		return false
+	}
+	return slices.Contains(g.labelGrades[key], grade)
 }
 
 // tailWords spells a title's tail without the population wordings, the

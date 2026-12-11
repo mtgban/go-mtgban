@@ -8,9 +8,9 @@
 ADR-0007 shows auction lots beside the graded stores. The lots and the sales
 are stored raw in the newspaper database, one row per lot with the house's
 title ("2002 Pokemon Legendary Collection Reverse Holo Slowpoke #93 CGC 9.5
-GEM MINT") and, where the house states them, a grader, a grade, a card number
-and a year. `auctionmatch` writes one verdict per row; package `slabtitle`
-decides it.
+GEM MINT") and, where the house states them, a grader, a grade, a grade
+label, a card number and a year. `auctionmatch` writes one verdict per row;
+package `slabtitle` decides it.
 
 The repository's rule is that every scraper matches through `b.Match` and no
 game has a separate search path (AGENTS.md, "Search API"). `b.Match` is built
@@ -54,12 +54,45 @@ product and printing, `b.Match(&matcher.InputCard{ID, Finish, Foil})`, gives
 the card the reader chose (`settle`). Anything else is `Ambiguous`, `Rejected`
 or `Unmatched`, with the reason kept.
 
-This is the one exception to "no game has a separate search path". It holds
-for slab titles only: stores, buylists and every scraper keep matching through
-`b.Match`. What a game's matcher already names (its edition aliases, promo
-type labels, set rewrites, slug runs) `slabtitle` reads from `matcher/<game>`
-rather than copying; what is a house's way of writing stays in
-`slabtitle/data`.
+This is the one exception to "no game has a separate search path". It holds for
+slab titles only: stores, buylists and every scraper keep matching through
+`b.Match`. What a game's matcher already names (its edition aliases, promo type
+labels, set rewrites, slug runs) `slabtitle` reads from `matcher/<game>` rather
+than copying; what is a house's way of writing stays in `slabtitle/data`. A
+wording only the houses write (Pokemon's `house_aliases` and `house_era_sets`:
+"Sword & Shield GO", "Celebrations Classic", "Hs" on a card of its era's years,
+"Sun & Moon" alone for its first set) is read in the house reading only, beside
+the plain reading of the same title, so it neither moves a seller's verdict
+(§2.9 of SPECIFICATIONS.md) nor costs a house title a match it has without it.
+Where only the plain reading is left open among cards, its cards stand; where
+both are, the house's reading answers. An era written alone reads
+exactly as the title naming the era's first set would, except that a card of
+the same name and number in another expansion of the era leaves it ambiguous: a
+title that says less never gets a more confident answer than one that says
+more. The houses' harmless words ("English", "FUR" on a Futuristic Rare), the
+tin or pack a catalog promo type names, their words for a variant ("Pokemon
+Center Elite Trainer Box") and their reject phrases ("Action Flipz") are
+house-only too; a box or tin word is explained only on a card the catalog sells
+as one product, with no jumbo, miscellaneous or stamped copy of its name. So
+are a series number a house writes after a series' wording ("30th Celebration
+Pikachu Rare #28 Pikachu #50", "Play! Prize Pack #7"), which is the series' and
+no second card's, held to the series' set and, where the series numbers its
+cards, to the card its number names; a range of numbers ("#1-30"), refused as
+several cards; and a promo box's shorter name ("Tech Sticker"), read as the
+box's full name. The title of the box a promo came in ("Paldea Adventure
+Chest"; `house_promo_box_titles`, each keyed by the sealed product of the
+catalog it names, though nothing holds it to that product's promos) is
+explained on any promo that is the one product of its set and number, with no
+other numbered product of its name and number in any set, and was not given out
+only at an event: the set, name and number fix the card, the only copy of them,
+so the box's title picks none. A title ending in the start of such a card's
+name is none, as it would take part of the name. A variant the title does not
+name refuses even the card's one product, as the houses write such a variant
+when they mean it; in the house reading only, a finish they leave unnamed
+(Cosmos Holo) does not, on a product sold only in foil printings that is the one
+of its set and number, with no other numbered product of its name and number in
+any set (a copy under another name, or with no number, is not seen), where the
+title names no promo set series the card is not of.
 
 ### 2. One policy for what a title does not say
 
@@ -114,6 +147,27 @@ over.** A program, prize or stamp word is explained only by a tag the
 candidate carries; a word nothing explains leaves the title `ambiguous /
 unexplained_words`. Riftbound's catalog tags no copy by its program, so its
 `program_words` explain no product.
+
+*Pokemon's stamped reissues.* The catalog files some cards' stamped reissue
+beside the plain card, under the same name and number, its one promo type
+`stamped` and its watermark the set it is stamped with ("Mega Evolution
+Stamped"). A title naming that set (outside the card's name) is the stamped
+copy only where it also says "Stamp" or "Stamped", not denied ("No Stamp",
+"Non-Stamped"), and the stamped copy is the card's one copy sold apart; with
+other copies sold apart, the row is `ambiguous / variant` among them all.
+"Promo" or "Black Star" on a plain card that is a set card proves neither
+copy: slab photos found the plain Mega Evolution Bulbasaur #133 under five
+"Mega Evolution Promo" titles and the stamped Journey Together Mimikyu ex
+under a "Journey Together Promo" one, so such a row is `ambiguous / variant`
+among the plain card, the stamped copy and any other copy sold apart. Where
+the plain card is itself a promo and the title names the set without a stamp
+word (Paldean Fates' Great Tusk ex, sold unstamped in 2024 and stamped in 2025
+in products of the same names), the title cannot tell the two, and the row is
+`ambiguous / variant` between them, whatever its year: the catalog dates no
+reissue. A set card's title naming its stamp set with neither word, and a
+title naming no stamp set, keep the plain card; a jumbo copy and a Battle
+Academy deck's mark, which is no set's name, are never read. The marketplace
+reading (§2.9) does not read stamped copies.
 
 **P4. Two numbers that disagree go through one `disagreement()`.** Where the
 house's stated number and the title's name different cards, the row is

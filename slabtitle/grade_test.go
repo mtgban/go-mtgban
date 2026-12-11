@@ -1,6 +1,9 @@
 package slabtitle
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 // A population count is not a grade: Parse reads no score from it.
 func TestParseDoesNotReadAPopulationCountAsTheScore(t *testing.T) {
@@ -143,5 +146,151 @@ func TestAGradeDisagreementRefusalStoresNoSlab(t *testing.T) {
 	verdict, refusal := grades.readSlab(Row{Grader: "PSA", Grade: 10}, parseTitle(t, "2023 Pokemon Mew #1 PSA 9 MINT"))
 	if refusal != ReasonGradeMismatch || verdict.Grader != "" || verdict.Grade != 0 || verdict.GradeLabel != "" {
 		t.Errorf("readSlab handed back %+v with %q, want empty and grade_mismatch", verdict, refusal)
+	}
+}
+
+// The house's grade label (Row.GradeLabel, the crawl's grade_label) is read as
+// its grader and grade are: it fills in a label the title does not state, and a
+// title stating another label, or a label no verdict stores, is refused with no
+// slab, so no row is filed under a label neither the title nor the house gives.
+func TestReadSlabReadsTheHousesGradeLabel(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name        string
+		title       string
+		grader      string
+		grade       float64
+		label       string
+		wantRefusal string
+		wantSlab    string
+	}{
+		// Alt's sale titles carry no grade words; its grade_label is the slab's.
+		{"black label stated by the house alone", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10,
+			"blackLabel", "", "BGS 10 blackLabel"},
+		{"pristine stated by the house alone", "1999 Pokemon Game Holo Venusaur #15", "CGC", 10,
+			"pristine", "", "CGC 10 pristine"},
+		{"gem mint stated by the house alone", "1999 Pokemon Game Holo Venusaur #15", "PSA", 10,
+			"gemMint", "", "PSA 10 gemMint"},
+		{"perfect stated by the house alone", "1999 Pokemon Game Holo Venusaur #15", "CGC", 10,
+			"perfect", "", "CGC 10 perfect"},
+		{"title and house agree on pristine", "1999 Pokemon Game Holo Venusaur #15 CGC PRI", "CGC", 10,
+			"pristine", "", "CGC 10 pristine"},
+		{"title and house agree on black label", "1999 Pokemon Game Holo Venusaur #15 BGS 10 Black Label", "BGS", 10,
+			"blackLabel", "", "BGS 10 blackLabel"},
+		{"title black label, house pristine", "1999 Pokemon Game Holo Venusaur #15 BGS 10 Black Label", "BGS", 10,
+			"pristine", ReasonGradeMismatch, ""},
+		{"title pristine, house black label", "1999 Pokemon Game Holo Venusaur #15 BGS 10 PRISTINE", "BGS", 10,
+			"blackLabel", ReasonGradeMismatch, ""},
+		{"title gem mint, house pristine", "1999 Pokemon Game Holo Venusaur #15 CGC 10 GEM MINT", "CGC", 10,
+			"pristine", ReasonGradeMismatch, ""},
+		// A label no verdict stores is not read as another one, nor dropped.
+		{"unknown house label", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10,
+			"goldLabel", ReasonGradeMismatch, ""},
+		{"house label in another spelling", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10,
+			"Black Label", ReasonGradeMismatch, ""},
+		{"unknown house label beside the title's own", "1999 Pokemon Game Holo Venusaur #15 CGC PRI", "CGC", 10,
+			"PRI", ReasonGradeMismatch, ""},
+		// A label the slab's grader does not print, or its grade cannot carry.
+		{"black label on a PSA", "1999 Pokemon Game Holo Venusaur #15", "PSA", 10,
+			"blackLabel", ReasonGradeMismatch, ""},
+		{"pristine on a CGC 9", "1999 Pokemon Game Holo Venusaur #15", "CGC", 9,
+			"pristine", ReasonGradeMismatch, ""},
+		{"black label on a BGS 9.5", "1999 Pokemon Game Holo Venusaur #15", "BGS", 9.5,
+			"blackLabel", ReasonGradeMismatch, ""},
+		{"perfect on a BGS", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10,
+			"perfect", ReasonGradeMismatch, ""},
+		{"pristine on a BGS 10", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10,
+			"pristine", "", "BGS 10 pristine"},
+		{"pristine on an SGC 10", "1999 Pokemon Game Holo Venusaur #15", "SGC", 10,
+			"pristine", "", "SGC 10 pristine"},
+		{"gem mint on a BGS 9.5", "1999 Pokemon Game Holo Venusaur #15", "BGS", 9.5,
+			"gemMint", "", "BGS 9.5 gemMint"},
+		{"gem mint on a PSA 9", "1999 Pokemon Game Holo Venusaur #15", "PSA", 9,
+			"gemMint", ReasonGradeMismatch, ""},
+		// No house label: the title's, as before.
+		{"no label anywhere", "1999 Pokemon Game Holo Venusaur #15", "BGS", 10, "", "", "BGS 10"},
+		{"the title's label alone", "1999 Pokemon Game Holo Venusaur #15 CGC 10 PRISTINE", "CGC", 10, "", "",
+			"CGC 10 pristine"},
+	} {
+		r := Row{Title: tc.title, Grader: tc.grader, Grade: tc.grade, GradeLabel: tc.label}
+		got, refusal := grades.readSlab(r, parseTitle(t, tc.title))
+		if refusal != tc.wantRefusal || slabOf(got) != tc.wantSlab || got.Reason != "" {
+			t.Errorf("%s: refusal %q slab %q reason %q, want %q %q no reason",
+				tc.name, refusal, slabOf(got), got.Reason, tc.wantRefusal, tc.wantSlab)
+		}
+	}
+}
+
+// The one disagreement readSlab resolves, an old-scale CGC "9.5 GEM MINT" slab
+// a house lists as 10, stays resolved for the title's grade where the house
+// states no label or the title's own (gemMint fits a 9.5); a house label the
+// title contradicts refuses it.
+func TestReadSlabResolvesTheOldScaleCGCWithTheHousesLabel(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
+	title := "2023 Pokemon Mew #1 CGC 9.5 GEM MINT"
+	for _, tc := range []struct {
+		label, wantRefusal, wantReason, wantSlab string
+	}{
+		{"", "", ReasonGradeMismatch, "CGC 9.5 gemMint"},
+		{"gemMint", "", ReasonGradeMismatch, "CGC 9.5 gemMint"},
+		{"pristine", ReasonGradeMismatch, "", ""},
+	} {
+		r := Row{Title: title, Grader: "CGC", Grade: 10, GradeLabel: tc.label}
+		got, refusal := grades.readSlab(r, parseTitle(t, title))
+		if refusal != tc.wantRefusal || got.Reason != tc.wantReason || slabOf(got) != tc.wantSlab {
+			t.Errorf("house label %q: refusal %q reason %q slab %q, want %q %q %q",
+				tc.label, refusal, got.Reason, slabOf(got), tc.wantRefusal, tc.wantReason, tc.wantSlab)
+		}
+	}
+}
+
+// A grader prints only the grades it issues: PSA has no 9.5 (its half grades
+// run 1.5 to 8.5, then 9 and 10), so a "PSA 9.5" is a house's wrong grader, in
+// the title or in its fields, and the row is refused with no slab. Every other
+// grader's half grades read as they did.
+func TestReadSlabRefusesAGradeItsGraderDoesNotIssue(t *testing.T) {
+	grades, err := parseGrades()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name, title, grader string
+		grade               float64
+		wantRefusal         string
+		wantSlab            string
+	}{
+		{"PSA 9.5 from the title", "2023 Pokemon Mew #1 PSA 9.5 GEM MINT", "", 0, ReasonGradeMismatch, ""},
+		{"PSA 9.5 from the title, house agrees", "2023 Pokemon Mew #1 PSA 9.5", "PSA", 9.5, ReasonGradeMismatch, ""},
+		{"PSA 9.5 from the house's fields", "2023 Pokemon Mew #1", "PSA", 9.5, ReasonGradeMismatch, ""},
+		{"PSA/DNA 9.5 from the title", "2023 Pokemon Mew #1 PSA/DNA 9.5", "", 0, ReasonGradeMismatch, ""},
+		{"PSA 8.5", "2023 Pokemon Mew #1 PSA 8.5 NM-MT+", "", 0, "", "PSA 8.5"},
+		{"PSA 9", "2023 Pokemon Mew #1 PSA 9 MINT", "", 0, "", "PSA 9"},
+		{"PSA 10", "2023 Pokemon Mew #1 PSA 10 GEM MINT", "", 0, "", "PSA 10 gemMint"},
+		{"PSA 9 from the house's fields", "2023 Pokemon Mew #1", "PSA", 9, "", "PSA 9"},
+		{"BGS 9.5", "2023 Pokemon Mew #1 BGS 9.5 GEM MINT", "", 0, "", "BGS 9.5 gemMint"},
+		{"CGC 9.5", "2023 Pokemon Mew #1 CGC 9.5 GEM MINT", "", 0, "", "CGC 9.5 gemMint"},
+		{"SGC 9.5", "2023 Pokemon Mew #1 SGC 9.5", "", 0, "", "SGC 9.5"},
+		{"TAG 9.5", "2023 Pokemon Mew #1 TAG 9.5", "", 0, "", "TAG 9.5"},
+	} {
+		r := Row{Title: tc.title, Grader: tc.grader, Grade: tc.grade}
+		got, refusal := grades.readSlab(r, parseTitle(t, tc.title))
+		if refusal != tc.wantRefusal || slabOf(got) != tc.wantSlab {
+			t.Errorf("%s: refusal %q slab %q, want %q %q", tc.name, refusal, slabOf(got), tc.wantRefusal, tc.wantSlab)
+		}
+		if tc.wantRefusal != "" && fmt.Sprintf("%#v", got) != fmt.Sprintf("%#v", Verdict{}) {
+			t.Errorf("%s: handed back %+v, want an empty verdict", tc.name, got)
+		}
+	}
+	// The old-scale CGC "9.5 GEM MINT" slab a house lists as 10 still resolves.
+	title := "2023 Pokemon Mew #1 CGC 9.5 GEM MINT"
+	got, refusal := grades.readSlab(Row{Title: title, Grader: "CGC", Grade: 10}, parseTitle(t, title))
+	if refusal != "" || got.Reason != ReasonGradeMismatch || slabOf(got) != "CGC 9.5 gemMint" {
+		t.Errorf("old-scale CGC: refusal %q reason %q slab %q", refusal, got.Reason, slabOf(got))
 	}
 }

@@ -84,7 +84,8 @@ func (c recConn) QueryContext(_ context.Context, query string, args []driver.Nam
 	rows := &recRows{}
 	// The third argument is the id of the last row read: empty on the first page.
 	if args[2].Value == "" {
-		rows.rows = [][]driver.Value{{"fanatics", kind + "-1", "a title", "PSA", int64(10), "25", int64(1999), pendingReadTime}}
+		rows.rows = [][]driver.Value{
+			{"alt", kind + "-1", "a title", "BGS", int64(10), "blackLabel", "25", int64(1999), pendingReadTime}}
 	}
 	return rows, nil
 }
@@ -95,7 +96,7 @@ type recRows struct {
 }
 
 func (*recRows) Columns() []string {
-	return []string{"source", "id", "title", "grader", "grade", "card_number", "year", "read_at"}
+	return []string{"source", "id", "title", "grader", "grade", "grade_label", "card_number", "year", "read_at"}
 }
 func (*recRows) Close() error { return nil }
 func (r *recRows) Next(dest []driver.Value) error {
@@ -149,7 +150,7 @@ func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
 	}
 	pending := fmt.Sprintf(" 8 args, family %s count %d", family, count)
 	save := func(kind string) string {
-		return fmt.Sprintf(`save 19 args: rows {"%s"} {"fanatics"} {"%s-1"}, version %s, matched_at %s, guard %s %d`,
+		return fmt.Sprintf(`save 19 args: rows {"%s"} {"alt"} {"%s-1"}, version %s, matched_at %s, guard %s %d`,
 			kind, kind, version, stamp, family, count)
 	}
 	want := []string{
@@ -175,5 +176,37 @@ func TestRowsTheSaveDidNotWriteAreSkipped(t *testing.T) {
 	}
 	if result != (Result{Read: 2, Matched: 2, Skipped: 2, Pruned: 3}) {
 		t.Errorf("result %+v, want 2 read, matched and skipped, 3 pruned", result)
+	}
+}
+
+// rowsMatcher matches every row and keeps the rows it was given.
+type rowsMatcher struct {
+	mu   sync.Mutex
+	rows []slabtitle.Row
+}
+
+func (m *rowsMatcher) Match(row slabtitle.Row) slabtitle.Verdict {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.rows = append(m.rows, row)
+	return stubMatcher{}.Match(row)
+}
+
+// What the house states beside its title, its grade label included, reaches
+// the matcher for sales and lots alike.
+func TestTheHousesFieldsReachTheMatcher(t *testing.T) {
+	db, _ := openRecorder(t, 1)
+	m := &rowsMatcher{}
+	_, err := Run(context.Background(), db, matcher.GamePokemon, m, day, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var want []slabtitle.Row
+	for _, kind := range []string{kindSale, kindLot} {
+		want = append(want, slabtitle.Row{Kind: kind, Source: "alt", ID: kind + "-1", Game: "Pokemon",
+			Title: "a title", Grader: "BGS", Grade: 10, GradeLabel: "blackLabel", Number: "25", Year: 1999})
+	}
+	if !slices.Equal(m.rows, want) {
+		t.Errorf("rows\n%+v\nwant\n%+v", m.rows, want)
 	}
 }

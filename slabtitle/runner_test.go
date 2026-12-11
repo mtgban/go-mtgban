@@ -993,7 +993,7 @@ var pokemonRunCases = []runCase{
 	{"fanatics", "2019 Pokemon Sun & Moon Promo League Staff Holo Pikachu #SM162 PSA 10", "", 0, "", 0,
 		"rejected|variant|0||||0|||0|[]"},
 	{"fanatics", "2023 Pokemon SV Promo Obsidian Flames Pokemon Center Elite Trainer Box Charmander #44 PSA 10",
-		"", 0, "", 0, "ambiguous|several_cards|0|||PSA|10||number_name_set|1|[512035 512036]"},
+		"", 0, "", 0, "matched||512036|Holofoil|044_512036_holofoil|PSA|10||number_name_set|1|[]"},
 	{"fanatics", pokemonUPC + " #SWSH260 PSA 10", "", 0, "", 0,
 		"matched||285384|Holofoil|swsh260_285384_holofoil|PSA|10||number_name_set|1|[]"},
 	{"fanatics", pokemonUPC + " PSA 10", "", 0, "", 0, "rejected|non_set_product|0||||0|||0|[]"},

@@ -73,6 +73,94 @@
     "tag team",
     "pokemon"
   ],
+  "house_harmless_words": [
+    "english"
+  ],
+  "house_rarity_words": {
+    "Futuristic Rare": [
+      "futuristic rare",
+      "fur"
+    ],
+    "Pikachu Rare": [
+      "pikachu rare"
+    ]
+  },
+  "house_trait_words": {
+    "excollectorswindowtins": [
+      "collectors window tin",
+      "collector window tin"
+    ],
+    "exseriesvaluepack": [
+      "ex series value pack",
+      "series value pack"
+    ]
+  },
+  "house_series_numbers": [
+    {"wording": "Pikachu Rare", "set": "30th Celebration", "from": 1, "to": 30, "rarity": "Pikachu Rare", "first_card": "023"},
+    {"wording": "Play! Prize Pack", "set": "Prize Pack Series Cards", "from": 1, "to": 9}
+  ],
+  "house_box_wordings": {
+    "tech sticker collection": [
+      "tech sticker coll",
+      "tech sticker"
+    ]
+  },
+  "house_box_event_types": [
+    "prerelease",
+    "staff",
+    "organizedplay",
+    "pokemonleague",
+    "leaguepromo",
+    "leaguechallenge",
+    "leaguecup",
+    "eleague",
+    "winner",
+    "participation",
+    "stadiumchallenge",
+    "poptournament",
+    "worldchampionships"
+  ],
+  "house_promo_box_titles": {
+    "BREAK Evolution Box [Arcanine]": ["arcanine break evolution box", "arcanine evolution box"],
+    "Celebrations Ultra-Premium Collection": ["celebration ultra premium"],
+    "Deoxys VMAX & VSTAR Battle Box": ["deoxys vmax vstar battle box", "deoxys vmax and vstar battle box"],
+    "Generations Elite Trainer Box": ["generations elite trainer box"],
+    "Hoopa EX Legendary Collection": ["hoopa ex legendary collection"],
+    "Lillie Premium Tournament Collection Box": ["lillie premium collection"],
+    "Mega Charizard Tin (Mega Charizard X)": ["mega charizard tin"],
+    "Mega Charizard Tin (Mega Charizard Y)": ["mega charizard tin"],
+    "Paldea Adventure Chest": ["paldea adventure chest"],
+    "Paldean Fates Premium Collection [Meowscarada ex]": ["meowscarada ex premium"],
+    "Paldean Fates Premium Collection [Quaquaval ex]": ["quaquaval ex premium collection"],
+    "Pokemon TCG: Trainer's Toolkit (2020)": ["trainers toolkit"],
+    "Pokemon TCG: Trainer's Toolkit (2021)": ["trainers toolkit"],
+    "Pokemon TCG: Trainer's Toolkit (2022)": ["trainers toolkit"],
+    "Pokemon TCG: Trainer's Toolkit (2023)": ["trainers toolkit"],
+    "Pokemon TCG: Trainer's Toolkit (2024)": ["trainers toolkit"],
+    "Pokemon TCG: Trainer's Toolkit (2025)": ["trainers toolkit"],
+    "Prismatic Evolutions Super-Premium Collection": ["prismatic evolution super premium collection"],
+    "Prismatic Evolutions Tech Sticker Collection [Glaceon]": ["prismatic evolution tech sticker collection"],
+    "Sea & Sky Premium Collection": ["sea and sky"],
+    "TAG TEAM Generations Premium Collection": ["tag team generations premium"],
+    "Terapagos ex Ultra-Premium Collection": ["terapagos ex premium collection", "terapagos ex premium"],
+    "V Battle Deck Bundle [Venusaur V/Blastoise V]": ["venusaur vs blastoise v battle deck"]
+  },
+  "house_variant_words": {
+    "pokemoncenterexclusive": [
+      "pokemon center elite trainer box",
+      "etb center"
+    ]
+  },
+  "house_finish_variants": {
+    "cosmosholo": [
+      "cosmos",
+      "cosmo holo"
+    ]
+  },
+  "house_copy_sets": [
+    "jumbo cards",
+    "miscellaneous cards and products"
+  ],
   "variant_words_besides_label": {
     "pokeballpattern": [
       "poke ball",
@@ -371,30 +459,51 @@
       "illustration contest 24 winner",
       "unova"
     ],
-    "mega evolution promo": [
-      "first partner illustration s1",
-      "first partner illustration series 1",
-      "first partner illustration collection s1",
-      "first partner illustration collection series 1",
-      "first partner illustration coll s1",
-      "first partner illustration coll series 1",
-      "first partner illustration s2",
-      "first partner illustration series 2",
-      "first partner illustration collection s2",
-      "first partner illustration collection series 2",
-      "first partner illustration coll s2",
-      "first partner illustration coll series 2",
-      "first partner illustration s3",
-      "first partner illustration series 3",
-      "first partner illustration collection s3",
-      "first partner illustration collection series 3",
-      "first partner illustration coll s3",
-      "first partner illustration coll series 3"
-    ],
     "diamond and pearl promos": [
       "blister exclusive"
     ]
   },
+  "promo_set_series": [
+    {
+      "set": "mega evolution promo",
+      "from": "037",
+      "to": "045",
+      "wordings": [
+        "first partner illustration s1",
+        "first partner illustration series 1",
+        "first partner illustration collection s1",
+        "first partner illustration collection series 1",
+        "first partner illustration coll s1",
+        "first partner illustration coll series 1"
+      ]
+    },
+    {
+      "set": "mega evolution promo",
+      "from": "046",
+      "to": "054",
+      "wordings": [
+        "first partner illustration s2",
+        "first partner illustration series 2",
+        "first partner illustration collection s2",
+        "first partner illustration collection series 2",
+        "first partner illustration coll s2",
+        "first partner illustration coll series 2"
+      ]
+    },
+    {
+      "set": "mega evolution promo",
+      "from": "055",
+      "to": "063",
+      "wordings": [
+        "first partner illustration s3",
+        "first partner illustration series 3",
+        "first partner illustration collection s3",
+        "first partner illustration collection series 3",
+        "first partner illustration coll s3",
+        "first partner illustration coll series 3"
+      ]
+    }
+  ],
   "grader_words_in_names": [
     "tag team"
   ],
@@ -449,6 +558,11 @@
     "state champions",
     "regional championships"
   ],
+  "stamped_copies": {
+    "promo_type": "stamped",
+    "words": ["stamped", "stamp"],
+    "negations": ["no", "non", "without", "missing"]
+  },
   "serial_patterns": [
     "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
   ],

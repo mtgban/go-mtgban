@@ -46,8 +46,9 @@ const (
 	// (a lot, or numbers naming different cards). Read it with its status.
 	ReasonSeveralCards = "several_cards"
 	ReasonPrinting     = "printing"
-	// ReasonGradeMismatch: Rejected where the title's grader or grade is not
-	// the house's; on a Matched verdict, the one disagreement readSlab
+	// ReasonGradeMismatch: Rejected where the title's grader, grade or label
+	// is not the house's, or the house's label is no label key or not the
+	// slab's to carry; on a Matched verdict, the one disagreement readSlab
 	// resolves (resolvedDisagreements) was settled by the title's grade.
 	ReasonGradeMismatch = "grade_mismatch"
 	// ReasonUnexplained: the title has words the card, its set and the
@@ -78,6 +79,10 @@ type Row struct {
 	// and any other disagreement is Rejected with ReasonGradeMismatch.
 	Grader string
 	Grade  float64
+	// GradeLabel is the house's label for the slab (mtgban.SlabLabel's key,
+	// "" for none), filling in one the title omits; a clashing, unknown or
+	// uncarriable one is Rejected with ReasonGradeMismatch.
+	GradeLabel string
 	// Number and Year are what the house states beside its title, "" and 0
 	// for none or unreadable; the package doc says how each is read, and the
 	// name, set, variant and leftover-words gates read the title either way.

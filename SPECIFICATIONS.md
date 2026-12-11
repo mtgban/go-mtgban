@@ -1019,14 +1019,15 @@ outside its game's list skips green in every job.
 
 Auction lots and sales are stored raw in the newspaper database by its
 auctions job, one row per lot with the house's title and, where the house
-states them, a grader, a grade, a card number and a year. Three packages turn
-those rows into verdicts the site reads (ADR-0007, ADR-0009):
+states them, a grader, a grade, a grade label, a card number and a year.
+Three packages turn those rows into verdicts the site reads (ADR-0007,
+ADR-0009):
 
 | Package | Role |
 |---|---|
 | `slabtitle/` | reads one title against one game's backend and answers a `Verdict`; pure, no I/O |
 | `auctionmatch/` | the run: reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `auctionmatchmodel`, prunes the verdicts of ended lots |
-| `cmd/auctionmatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, calls `auctionmatch.Run`, prints counts and the `report` worklist |
+| `cmd/auctionmatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, prints the matcher's `CatalogProblems` once, calls `auctionmatch.Run`, prints counts and the `report` worklist |
 
 **Why by hand.** Slab titles are the one place a game is matched outside
 `b.Match`. `b.Match` fills in what a storefront leaves out (it widens an
@@ -1054,11 +1055,17 @@ site's own call, `b.Match(&matcher.InputCard{ID, Finish, Foil})` (`settle` in
 **The shared run.** `run(rules titleRules, row Row)` owns the gates every game
 repeats, in order: the refusals before the slab (reject phrases, lot patterns,
 a title listing several `#` numbers, oddities), `readSlab` (the house's grader
-and grade over the title's), an altered card, a refused language, then the
-choice between the title's number and the house's stated one. Two numbers
-that disagree go through `disagreement`; every verdict a number lookup
-gives passes `serialCopy` (P2) before the game's `final`. `titleRules` has seven stages: `defaults`,
-`screen`, `refused`, `readTitle`, `pickNumber`, `resolveNumber` and `final`.
+and grade over the title's; the house's grade label fills in a title stating
+none, and one that differs from the title's, is no label key, or is one the
+slab's grader does not print (`data/market.json`'s `grader_labels`) or its
+grade cannot carry, refuses the row as `grade_mismatch` with no slab, as does
+a grade the grader never issued, `data/grade_words.json`'s `not_issued`:
+PSA's 9.5), an altered card, a refused language, then the choice between the
+title's number and the house's stated one. Two numbers that disagree go
+through `disagreement`; every verdict a number lookup gives passes
+`serialCopy` (P2) before the game's `final`. `titleRules` has seven stages:
+`defaults`, `screen`, `refused`, `readTitle`, `pickNumber`, `resolveNumber`
+and `final`.
 A game embeds `titleDefaults`, which holds the vocabulary the gates read (its
 rejects, oddities, lot and serial patterns, grader words) and answers
 `defaults`, `refused` and `final`; it writes `screen`, `readTitle`,
@@ -1084,6 +1091,26 @@ list that depends on the title or the card (Pokemon's packaging and box
 names beside a promo's variants, a card's own traits and set wordings) is
 built per title.
 
+Pokemon reads a stamped reissue filed beside the plain card (promo type
+`stamped`, watermark a set's name; `stamped_copies` in
+`data/pokemon_words.json`) in `stampedCopy`, called only from `choose` with
+`stamps` set, which `resolve` passes where the matcher reads stamps
+(`readsStamps`; `stampNamed` and `final`'s check below ask it too). Only the
+house reading's matcher does: the marketplace's copy holds nothing of
+`houseOnly`, the flag and the stamp words among it, so neither its own
+choosing (`chooseAmong`)
+nor its reading of a title with no collector number the house's way
+(`houseReading`) ever reads a stamp. It reads the stamped copy where the title
+names its set and says "Stamp" or "Stamped" undenied (`negations`),
+`ambiguous / variant` where it calls a set card a promo (slab photos found
+both copies under such titles) or cannot tell a promo from its stamped copy,
+and the plain card where a set card's title says neither (ADR-0009, P3). A
+stamp word the oddity gate would refuse is let through only beside such a
+set, and `final` refuses it again unless the reading matched the title's own
+stamped copy (`titlesStamp`: a copy of the card its number and name name, in
+the family it names), or left an `ambiguous / variant` verdict with that copy
+among the candidates.
+
 **Vocabulary ownership.** What a game's matcher already names, `slabtitle`
 reads from it instead of copying:
 
@@ -1099,7 +1126,245 @@ a tag that is no promo type or frame effect of `matcher/magic`, fails the
 constructor (`resolveMagicAliases`, `checkTags`, `resolvePokemonAliases`),
 so a matcher change that drops it fails the game's tests. A house's own
 wording ("SWSH Black Star Promo" for Sword & Shield's promos, "Fire Red and
-Leaf Green", a box name) stays in `slabtitle/data`.
+Leaf Green", a box name) stays in `slabtitle/data`. Pokemon's aliases reach
+the marketplace reading too (§2.9); those under `house_aliases` in
+`data/pokemon_aliases.json` do not: the marketplace reads through a copy of
+the matcher that holds nothing only the house reading reads
+(`withoutHouseReading` clears `houseOnly`, the house aliases among it), so a
+house's wording can be taught without moving a seller's verdict. They name
+the Mega Evolution Promo set in the houses' words ("Mega Evolution Black Star
+Promo", "Promo 30th Celebration", "30th Celebration First Partner
+Illustration"), where "30th
+Celebration" alone stays the 30th Celebration set's and its Classic
+Collection's name. A house title they rewrite is read with them and without
+them (`eitherReading`): the reading that matches is taken, two readings
+matching different cards leave the title ambiguous (`several_cards`), and two
+matching one card in different printings leave it open on its printing
+(`printing`). So a house alias never turns the plain title's match into a
+refusal, as "Promo 30th Celebration Pikachu #25" of the 30th Celebration set
+shows; it can only leave it ambiguous beside a match of its own, which
+`TestPokemonNoMegaPromoCardIsA30thCelebrationCard` guards the catalog against.
+Where neither reading matches, the aliased one answers, unless only the plain
+one is left open among cards (`openAmong`): then the plain reading's
+candidates stand ("Celebrations Collecion Dark Sylveon V #134" stays
+ambiguous among the Sword & Shield promo). Where both are open among cards,
+the aliased reading, which read the house's wording, answers with its own.
+
+The house aliases also name sets the houses write in words of their own:
+"Sword & Shield GO" and "SWSH GO" for Pokemon GO, "Fire Red Leaf Green" for
+EX FireRed & LeafGreen, Alt's "Hs" for the HeartGold & SoulSilver era
+("2010 Pokemon Hs Triumphant", read as "HGSS" is, but only on a card whose set
+came out within the alias's `years`, 2010 to 2011: elsewhere the match is
+left `ambiguous / unexplained_words` on its card, `offEra`), "Celebrations
+Classic (Coll.)" for Celebrations: Classic Collection (also after "SWSH
+Promo"), "Celebrations" alone for it too, beside the plain reading of
+Celebrations (no card of the two sets shares a name and number:
+`TestPokemonNoCelebrationsCardIsAClassicCollectionCard`; as for the set's
+name in full, "Metal" then reaches the metal copy of a Classic Collection
+card, which the catalog files in Miscellaneous Cards & Products: "Celebrations
+Metal Charizard #4"), "30th Celebration Classic" for
+ME: 30th Celebration Classic Collection, and "Birthday Pikachu" for the card
+the catalog names "______'s Pikachu" (the WotC promo #24, the Pikachu World
+Collection promo #24 and the Classic Collection reprint #24, which the
+title's set words and year tell apart). A title naming a Classic Collection
+and the set it reprints is the reprint, as before (`originals`). Under
+`house_era_sets`, an era written alone names the era's first set in the house
+reading only ("Sun & Moon" for SM Base Set, "Scarlet & Violet" for Scarlet &
+Violet Base Set; the shared `era_sets` already read "XY", "Sword & Shield" and
+"HeartGold & SoulSilver" so for every source): the house reading reads through
+a copy of the matcher holding them (`housed`), and a title holding one is read
+the plain way too (`eitherReading`). Such an era names its first set only
+where the title, the card's name and the era taken out, spells no other set's
+name, no other era, no promo word and no promo box (`namesOtherSet`). A title
+naming the era alone then reads exactly as the same title would with the
+first set's name in place of the era, with one refusal added: a card of the
+same name and number in another expansion of the era leaves the row
+`ambiguous / several_cards` among them all (`eraTwins`). An expansion is a set
+`expansionNames` holds (no promo set, no reprint, a known base run), out
+within the era's `from` and `to`, the first and last years the era's
+expansions came out in as released (`copyYear`, never a set's placeholder
+year); a copy in a set that is no expansion (a Prize Pack's, a deck's, a
+blister's, an oversized card) is decided by the copy and variant rules as it
+is for a title naming the first set, whatever the title's year.
+`TestPokemonAHouseEraReadsAsItsFirstSetsName` holds every card of both first
+sets to this. A match of a promo whose set the title does not spell (the
+"Black Star Promo" reading), made by a house alias marked `renames_card` (one
+rewriting a card's name, today "Birthday Pikachu" only), is refused as
+`ambiguous / year` where the set came out more than two years from the
+title's year (`housedPromoYear`): "2021 Black Star Promo Birthday Pikachu #24"
+is no WotC promo of 1999. A set's wording or an era never triggers it, since a
+promo set runs for years: "2022 SWSH GO Black Star Promo Mewtwo V #SWSH223" is
+SWSH223.
+
+The houses also write words beside a card that tell no product apart, read in
+the house reading only (`pokemon_words.json`'s `house_harmless_words`,
+`house_rarity_words` and `house_trait_words`; the marketplace's copy of the
+matcher holds none). "English" is harmless; a title naming another language is
+still refused for it first, and the "Non" of "Non-English" stays a word left
+over. "FUR" and "Futuristic Rare" are explained only on a card the catalog
+calls a Futuristic Rare and sells as the one product of its name and number in
+its set (`soleInSet`): 30th Celebration Mewtwo ex #157 and Mew ex #158, and
+the Mega Evolution Energies' eight Futuristic Rare energies (#9 to #16). That
+check is weaker than the one for a tin's words below, and the energies have
+copies of the same name and number in other sets that are no Futuristic Rare
+(Scarlet & Violet Energies and the Prize Pack Series Cards for each, 2024
+World Championship Decks for four). It suffices for a rarity word because the
+word is explained only on a card of its rarity, so it stays left over on every
+such copy, and because the set gate refuses a title whose set it cannot read
+(`no_set_overlap`) before the leftover-word check reads the word on one card:
+without that refusal, "2026 Pokemon FUR Basic Fire Energy #10" would match the
+Mega Evolution Energies' Fire Energy. A tin or pack a promo came from is
+explained only on a card whose catalog promo type names that product
+("Collector's Window Tin" on an `excollectorswindowtins` promo, "EX Series
+Value Pack" on an `exseriesvaluepack` one), and only where the catalog sells
+the card as one product (`loneProduct`): no other product of its name and
+number in any set, oversized ones included, none of its name in Jumbo Cards or
+Miscellaneous Cards & Products (`house_copy_sets`), and no stamped copy of its
+name (the `stamped` promo type, which the catalog files in many sets) in any
+set, since a box's or tin's card is so often a jumbo or stamped copy. The EX
+Collector's Window Tin's Zapdos ex stays refused: the catalog sells a Zapdos
+ex in Jumbo Cards (#049, a Scarlet & Violet-era jumbo, not the tin's card), so
+the rule, stricter than the tin's card's own copies, costs that match by
+design.
+`pokemon_rejects.json`'s `house_phrases` ("Flipz", "Artbox") refuse the
+houses' Action Flipz and Artbox lenticulars as `non_set_product`, in the house
+reading only; no catalog card or set holds them.
+
+The houses number some cards in a series of their own beside the collector
+number, and a title writing both was refused as listing two cards. A `#` number
+right after a series' wording in `pokemon_words.json`'s `house_series_numbers`,
+within the series' run, is the series' and not a card's (`seriesNumbersOut`,
+house reading only): "30th Celebration Pikachu Rare #28 Pikachu #50" is the
+28th of the set's Pikachu Rares, "Pikachu Rare #03 Pikachu #25" the third, and
+"Play! Prize Pack #7" the seventh Prize Pack series. A number of three digits
+("Pikachu Rare #028") is a card's, written as a collector number is. Any
+other second `#` number is still a second card (`non_set_product`), as is one
+past the run ("Pikachu Rare #31"), and so is a range of two numbers ("#1-30",
+"#1 to 30"; "#25/128" is a card and its total), whatever number the house
+states (`listsARange`, house reading only). A range is two plain numbers
+joined by a dash with no space around it or by "to", the second the greater
+and followed by no letter, decimal, total or "of": the dash Goldin writes
+before a slab ("#123 - 10", "#4 - 1st Edition") is no range, nor are "#4-1st",
+"#11-2" and "#5-10 of 10", and such a title reads as it would without the
+rule. A series names its set, and a match to a card of another set is
+refused as `number_mismatch` (`offHouseSeries`). The Pikachu Rare series also
+names its cards: numbers 1 to 30 are the 30th Celebration Pikachu Rares #023
+to #052 in order, and a series number naming another card than the title's or
+the house's number is `number_mismatch` too; with no card number anywhere the
+series number alone picks no card. So a title "Pikachu Rare #23" to "#30" with
+no other card number, which named card #023 to #030 before series were read,
+now names series number 23 to 30 (cards #045 to #052): it picks no card, or is
+`number_mismatch` where the house states #023 to #030. "Pikachu Rare" is a
+house rarity word, read on a Pikachu Rare only, and the house words a card may
+carry are taken out before its set and name, since this one holds the name. A
+Prize Pack series names no card, so its title reads as "Play! Prize Pack"
+without the number does, held to the Prize Pack set. `house_box_wordings`
+gives a promo box's shorter names in the houses' titles ("Tech Sticker", "Tech
+Sticker Coll."), each written as the box's name (`boxesNamed`) before anything
+else reads the title, so it reads exactly as the title naming the Tech Sticker
+Collection in full; a box it names must be one of `promo_boxes`. Unlike a
+house alias, a box wording is not read twice: the title is read only as
+rewritten, with no plain reading beside it (`eitherReading` never sees it), so
+it could cost a match the title written by the house would make. The
+marketplace's copy of the matcher holds neither list and refuses no range.
+
+A product carrying a variant the title does not name is refused as
+`ambiguous / variant` (`unnamedVariant`), even where it is the one product of
+the card. The house reading excepts a finish the houses leave unnamed
+(`pokemon_words.json`'s `house_finish_variants`, today Cosmos Holo only;
+`soleFinishCopy`): "2025 Scarlet & Violet Promo Destined Rivals 1 Pack Blister
+Eevee #200" is the Scarlet & Violet Promo Eevee #200 the catalog sells only as
+its Cosmos Holo copy. Every variant the title leaves unnamed must be such a
+finish; every printing the product sells a foil one (Porygon2 #138, Cosmos Holo
+but sold only as Normal, stays refused); the product the one of its set and
+number; no other numbered product of its name and number in any set, letters
+the number opens with and padding dropped (`nameNumberKey`: an Eevee #184 of
+any set would be a twin of the SM Promos' Eevee SM184); the title naming no
+`promo_set_series` the card is not of, by the wording its series' wordings
+open with ("First Partner Illustration", with or without a series number: the
+Cosmos Holo Chikorita #069 is no First Partner Illustration card); and the
+title naming, or hinting at, no variant the product does not carry ("Cracked
+Ice", "Target"). The twin check sees only the numbered English products the
+reading indexes, matched by name and number: a copy sold under another name,
+or with no number, is not seen. So the Scarlet & Violet Promo Bulbasaur #046,
+whose name and number EX Crystal Guardians' #46 shares, and the SM Promos'
+Cosmos Holo Regice #28, Regirock #53 and Registeel #68 stay refused. On such a
+product the houses' own words for the finish (`house_finish_variants`' list:
+"Cosmos", "Cosmo Holo") are explained too, so that "Cosmos Squirtle #48" fares
+as "Holo Squirtle #48" does; elsewhere they explain nothing. The printing is
+still chosen as for any card, and the other words still explained as before.
+The marketplace's copy of the matcher holds no finish variant. The family's
+wording holds any card the house reading matches to the family's numbers, as
+a series' own wording does (`offSeries`): "First Partner Illustration Cosmos
+Holo Charmeleon #79" is `ambiguous / number_mismatch`.
+
+A variant's words are its label's and `variant_words_besides_label`'s, read
+by every source. `pokemon_words.json`'s `house_variant_words` adds the words
+the houses name a variant by, read in the house reading only, as the shared
+ones are (`variantWords`): "Pokemon Center Elite Trainer Box" and "ETB
+Center" for the Pokemon Center copy of an Elite Trainer Box promo
+(`pokemoncenterexclusive`), so that "Surging Sparks Pokemon Center Elite
+Trainer Box Magneton #159" is that copy, where "Elite Trainer Box" alone stays
+the plain promo's box. A promo type the list names that has no
+`variant_words_besides_label` entry fails the constructor; an empty list of
+the houses' words passes. The marketplace's copy of the matcher holds none of
+them.
+
+The houses also name the box a promo came in by its title ("Hoopa EX
+Legendary Collection Full Art White Kyurem #XY81", "Arcanine Evolution Box
+Holo Mandibuzz BREAK #XY182", "Paldea Adventure Chest Pikachu #88").
+`pokemon_words.json`'s
+`house_promo_box_titles` maps a sealed product of the catalog to the houses'
+titles of it, each written out in full ("mega charizard tin", "hoopa ex
+legendary collection"), none a card's or a set's name, and none ending in the
+start of the name of a card it may be read on or opening with the end of one,
+as read first it would take part of that name ("Shiny M Gyarados" and "Shiny
+Mega Gyarados" end in the start of "Gyarados EX", and are not read). The key
+only says which product the houses mean (both Mega Charizard Tins for "mega
+charizard tin", each year's Trainer's Toolkit for "trainers toolkit"): nothing
+holds a title to the promos that product held. The house reading explains a
+title, as a house word taken out first (`houseWordsOf`), on any card of a
+promo set that is the one product of its set and number, with no other
+numbered product of its name and number in any set (`soleNamedPromo`, the
+twin check `soleFinishCopy` makes, with the same blind spot for a copy under
+another name or with no number), and not given out only at an event (every
+promo type of it one of `house_box_event_types`: prerelease, staff, league,
+winner and the like), as no box held such a promo. The title then picks no
+card: the set, name and number fix it, and it is the only copy of them, so the
+box's words add nothing a title without them does not already say, even on a
+promo the box never held ("Terapagos Ex Premium Collection Pikachu #88" is the
+Paldea Adventure Chest's Pikachu). Any other word is read as before: a
+retailer, event or stamp word beside a box title ("Pokemon Center", "Costco",
+"Staff") keeps the row unmatched, and a box title on a set card, on a promo
+with another product of its name and number (Arcanine BREAK XY180, Charizard &
+Braixen GX SM230) or on an event's promo (the prerelease Deoxys SWSH170),
+stays a word left over. `TestPokemonBoxTitlesNameSealedProductsAndNoCard`
+holds the titles to the catalog's names. The marketplace's copy of the
+matcher holds no box title.
+
+**What the catalog must bear out.** Data naming something the catalog or the
+data itself lacks entirely fails the constructor: a series with no wording or
+no run, a set the catalog does not hold (a promo set series', a house series',
+a house era's), a box that is no promo box, a promo set wording's set, a
+`house_promo_box_titles` box given no title. A rule
+the catalog no longer bears out card by card is switched off instead, and
+reported (`Pokemon.CatalogProblems`), so that its titles read as before the
+rule was read and every other Pokemon title is still matched: a house series'
+run that is not exactly its set's cards of its rarity (its numbers stay card
+numbers, a title writing one beside a card number two cards), a
+`promo_set_series` one of whose numbers is no card of its set (its wordings no
+wordings of the set, "S1" a stray number again), a house rarity or promo type
+no card is of (its words explain nothing), a `house_copy_sets` set the catalog
+does not hold (no trait word explains anything, since `loneProduct` can no
+longer be trusted), a `house_finish_variants` promo type no card is of (a
+title must name it again), a `house_promo_box_titles` box that is no sealed
+product of the catalog (its titles explain nothing: the key names a product
+the datastore may rename) and a `house_box_event_types` promo type no card is
+of (no box title explains anything, as the event guard can no longer be
+trusted). A finish variant `variant_words_besides_label` does
+not list fails the constructor. `cmd/auctionmatch` prints the problems once
+before a run, and `cmd/ebaymatch` prints those of the marketplace's copy, a
+promo set series being the one rule of them it reads.
 
 **A printing's label.** `matcher.Card.Variant` holds the words the catalog
 prints beside a card's name to tell a printing apart. The Gundam and
@@ -1172,7 +1437,7 @@ with its version and its two constructors.
 |---|---|
 | `slabtitle/` (`market*.go`) | reads a seller's title, and a product record, against one game's backend; pure, no I/O |
 | `ebaymatch/` | the run (`Run`): reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `ebaymatchmodel`, prunes; and what the match job and the website share: `Verdict` and `Effective` |
-| `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, calls `ebaymatch.Run`, prints counts and the `report` worklist |
+| `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, prints the matcher's `CatalogProblems` once, calls `ebaymatch.Run`, prints counts and the `report` worklist |
 | `internal/matchrun/` | the loop `auctionmatch` and `ebaymatch` share: page by key, match, save a batch, prune |
 
 **Why a second reading.** The house reading of §2.8 expects what an auction
@@ -1227,10 +1492,12 @@ decides before the next reads:
    and the grade it is passed over, a seller's praise of the slab ("PSA
    Pristine 10" is a PSA 10 with no label). A slab with no
    numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
-   title with no grader is `not_graded`. A month and year of certification
-   ("New Cert 10/2026"), "original owner" and words about the slab
-   ("stackable", "slab guard", "blue label", the "Grade" of "PSA Grade 9")
-   are sales words, and a certification date is no year of the card. A whole grade is read with its
+   title with no grader is `not_graded`. A grade its grader never issues
+   (`not_issued` in `data/grade_words.json`: PSA's 9.5) is rejected
+   `grade_mismatch` with no slab, as in the house reading. A month and year
+   of certification ("New Cert 10/2026"), "original owner" and words about
+   the slab ("stackable", "slab guard", "blue label", the "Grade" of "PSA
+   Grade 9") are sales words, and a certification date is no year of the card. A whole grade is read with its
    decimal or without ("BGS 9.0"), and a grade written again after its label
    is one grade ("PSA 10 Gem Mint 10"). Subgrades listed after the grade, two
    scores or more in a row or three or more joined by "/" ("BGS 9.5 Gem Mint
@@ -1264,7 +1531,11 @@ decides before the next reads:
    catalog sells apart from its card (`error_prints`, Base Set's Black Dot
    Charizard) is dropped where the title does not name the error.
 6. The printing and the leftover words are the house reading's. A serial copy
-   that did not match is `variant`.
+   that did not match is `variant`. A promo set series' wording ("First
+   Partner Illustration S1", `promo_set_series`) explains words of its set's
+   cards here as in the house reading, but only the house reading refuses a
+   card outside the series the title names (`offSeries`): a seller's "First
+   Partner Illustration S2 ... #042" is read by its number.
 
 The case file (`slabtitle/testdata/ebay_pokemon_cases.tsv`) is the reference
 for the wordings each step reads: every rule above has rows there.

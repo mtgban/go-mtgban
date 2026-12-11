@@ -242,9 +242,7 @@ func TestPokemonKeepsRefusingAltsPricedApartCopies(t *testing.T) {
 		{"2009 Pokemon Platinum Pokemon League Holo Dialga G #7", "7", 2009, "CGC", 7.5, 0, ""},
 		// "Holo Cosmos" is not the catalog's words for the blister's copy.
 		{"2020 Pokemon Sword and Shield Promo Holo Cosmos Enhanced 2 Pack Blisters Snorlax #140 PSA 10", "140", 2020, "PSA", 10, 0, ""},
-		// "Pokemon Center Elite Trainer Box" only hints at the Pokemon Center
-		// copy: both copies stay.
-		{"2023 Pokemon Scarlet and Violet Black Star Promo Pokemon Center Elite Trainer Box Miraidon #013", "013", 2023, "PSA", 10, 0, ""},
+		// No promo set the title names holds Team Rocket's Wobbuffet #203.
 		{"2025 Pokemon Scarlet and Violet Destined Rivals Pokemon Center Elite Trainer Box Team Rocket's Wobbuffet #203", "203", 2025, "PSA", 9, 0, ""},
 		// "Mega Charizard X Ex" before "Black Star Promo" is no box the data knows.
 		{"2025 Pokemon Mega Evolution Mega Charizard X Ex Black Star Promo Oricorio Ex #024", "024", 2025, "PSA", 10, 0, ""},
@@ -253,4 +251,36 @@ func TestPokemonKeepsRefusingAltsPricedApartCopies(t *testing.T) {
 		// Latin American is no print the catalog sells.
 		{"2026 Pokemon Mega Evolution Ascended Heroes Latin American Special Illustration Rare Surfer #293", "293", 2026, "PSA", 10, 0, ""},
 	})
+}
+
+// An Alt sale's title states no grade words: the label the house states beside
+// it (grade_label) is the slab's, so a Black Label 10 is not filed as a BGS 10,
+// and a title naming another label than the house's is refused.
+func TestPokemonFilesAnAltSaleUnderTheHousesLabel(t *testing.T) {
+	p := pokemon(t)
+	sale := altRow(altCase{title: "1999 Pokemon Game Holo Venusaur #15", number: "15", year: 1999,
+		grader: "BGS", grade: 10})
+	sale.GradeLabel = "blackLabel"
+	got := p.Match(sale)
+	if got.Status != Matched || got.ProductID != 42355 || slabOf(got) != "BGS 10 blackLabel" {
+		t.Errorf("BGS BL: got %s %d %q (%s), want matched 42355 BGS 10 blackLabel",
+			got.Status, got.ProductID, slabOf(got), got.Reason)
+	}
+	sale.Grader, sale.GradeLabel = "CGC", "pristine"
+	got = p.Match(sale)
+	if got.Status != Matched || got.ProductID != 42355 || slabOf(got) != "CGC 10 pristine" {
+		t.Errorf("CGC PRI: got %s %d %q (%s), want matched 42355 CGC 10 pristine",
+			got.Status, got.ProductID, slabOf(got), got.Reason)
+	}
+	sale.GradeLabel = ""
+	got = p.Match(sale)
+	if got.Status != Matched || slabOf(got) != "CGC 10" {
+		t.Errorf("no label: got %s %q, want matched CGC 10", got.Status, slabOf(got))
+	}
+	sale.Title, sale.GradeLabel = "1999 Pokemon Game Holo Venusaur #15 CGC 10 GEM MINT", "pristine"
+	got = p.Match(sale)
+	if got.Status != Rejected || got.Reason != ReasonGradeMismatch || slabOf(got) != "" || got.ProductID != 0 {
+		t.Errorf("GEM MINT vs pristine: got %s %s %q product %d, want rejected grade_mismatch with no slab",
+			got.Status, got.Reason, slabOf(got), got.ProductID)
+	}
 }

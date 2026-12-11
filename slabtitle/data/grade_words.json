@@ -121,6 +121,11 @@
     "\\bmba\\s+(?:[0-9]+\\+?\\s+)?(?:pristine\\s+)?(?:gold|silver|bronze|black)\\s+diamond\\s+(?:pristine\\s+)?certified\\b",
     "\\brank\\s+[0-9]+\\b"
   ],
+  "not_issued": {
+    "PSA": [
+      9.5
+    ]
+  },
   "not_the_card": [
     "altered"
   ],

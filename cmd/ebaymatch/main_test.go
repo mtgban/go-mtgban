@@ -160,6 +160,41 @@ func TestTheRunsLogIsPrintedWithThePrefixAndTheCountsIndented(t *testing.T) {
 	}
 }
 
+// troubledMatcher is a marketplace matcher whose catalog does not bear out
+// some of its data (slabtitle's PokemonMarket.CatalogProblems).
+type troubledMatcher struct{ problems []string }
+
+func (troubledMatcher) Match(slabtitle.Row) slabtitle.Verdict { return slabtitle.Verdict{} }
+
+func (m troubledMatcher) CatalogProblems() []string { return m.problems }
+
+func TestTheMatchersCatalogProblemsArePrintedOnceBeforeTheRun(t *testing.T) {
+	f := &fake{}
+	f.logLines = func(opts ebaymatch.Options) { opts.Log("Pokemon: 5 listings matched") }
+	d, out := harness(f, "postgres://x")
+	d.load = func(string, string, bool) (slabtitle.Matcher, slabtitle.ProductMatcher, time.Time, error) {
+		return troubledMatcher{[]string{"a series is not read", "another is not"}}, stubProducts{}, datastoreDay, nil
+	}
+	code := run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	want := "[EBAYMATCH] pokemon datastore: a series is not read\n" +
+		"[EBAYMATCH] pokemon datastore: another is not\n" +
+		"[EBAYMATCH] Pokemon: 5 listings matched\n"
+	if out.String() != want {
+		t.Errorf("output %q, want %q", out, want)
+	}
+	d, out = harness(&fake{}, "postgres://x")
+	d.load = func(string, string, bool) (slabtitle.Matcher, slabtitle.ProductMatcher, time.Time, error) {
+		return troubledMatcher{}, stubProducts{}, datastoreDay, nil
+	}
+	code = run(context.Background(), []string{"match", "-game", "pokemon", "-datastore", "p.json"}, d)
+	if code != 0 || out.Len() != 0 {
+		t.Errorf("no problems: exit %d, output %q; want 0 and nothing", code, out)
+	}
+}
+
 func TestAGameWithoutAMarketplaceReadingIsRefused(t *testing.T) {
 	for _, args := range [][]string{
 		{"match", "-game", "onepiece", "-datastore", "p.json"},
