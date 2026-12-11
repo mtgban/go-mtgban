@@ -485,13 +485,20 @@ func (d *titleDefaults) listsCards(title string) bool {
 		if !counted {
 			continue
 		}
-		before := strings.Fields(words(title[:found[0]]))
-		if len(before) > 0 && slices.Contains(d.notNumbered, before[len(before)-1]) {
+		if d.notCardNumber(title, found[0]) {
 			continue
 		}
 		numbers[key] = true
 	}
 	return len(numbers) > 1
+}
+
+// notCardNumber reports whether the "#" number at a title's byte offset
+// follows the words of an entry of NotCardNumbersAfter: a place ("Luffy Deck
+// #16", "Pop #3"), no card's.
+func (d *titleDefaults) notCardNumber(title string, at int) bool {
+	before := " " + words(title[:at])
+	return slices.ContainsFunc(d.notNumbered, func(phrase string) bool { return strings.HasSuffix(before, " "+phrase) })
 }
 
 // plainKey is the cardKey fallback for a titleDefaults built without one.

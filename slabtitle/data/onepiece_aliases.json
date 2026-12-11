@@ -1,5 +1,10 @@
 [
   {"from": "volume", "to": "vol"},
+  {"from": "anniv", "to": "anniversary", "titles": ["2026 One Piece Tournament Promo 4th Anniv. Participant Monkey D. Luffy #P-110 CGC 10 PRISTINE"]},
+  {"from": "playmat limited vol", "to": "playmat limited edition vol", "titles": ["2026 One Piece Promo Official Playmat Limited Volume 4 Roronoa Zoro #OP12-020 PSA 8"]},
+  {"from": "psa collectors club exclusive", "to": "psa magazine", "titles": ["2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020"]},
+  {"from": "x bvb collaboration promo match day 25", "to": "promo bvb x one piece campaign", "titles": ["2025 One Piece X Bvb Collaboration Promo Match Day '25 Monkey D. Luffy #ST13-003"]},
+  {"from": "bvb x one piece match day 25", "to": "bvb x one piece campaign", "titles": ["2025 One Piece EN BVB x One Piece Match Day '25 #003 Monkey D. Luffy -"]},
   {"from": "seven warlords of the sea promo binder", "to": "promo seven warlords of the sea binder set", "titles": ["2025 One Piece Seven Warlords Of The Sea Promo Binder Trafalgar Law #OP07-047 BGS 10 PRISTINE", "2025 One Piece Seven Warlords Of The Sea Promo Binder Edward Weevil #EB01-023 BGS 10 PRISTINE"]},
   {"from": "the best premium booster vol 2", "to": "premium booster the best vol 2"},
   {"from": "bvb x one piece collaboration", "to": "bvb x one piece campaign", "titles": ["2025 One Piece Promos BVB X One Piece Collaboration #ST13-003 Monkey.D.Luffy - BGS GEM MINT 9.5 - True Gem+"]},
@@ -44,5 +49,16 @@
   {"from": "kozuki oden", "to": "kouzuki oden", "titles": ["2024 One Piece Extra Booster Memorial Collection Alternate Art Kozuki Oden #EB01-001"]},
   {"from": "the best", "to": "premium booster the best"},
   {"from": "25 to 26", "to": "25 26", "titles": ["2025 One Piece Promos Cs 25 To 26 Celebration Pack Sanji #EB01-014"]},
-  {"from": "sp ver", "to": "sp", "titles": ["2026 One Piece The Azure Sea's Seven SP Ver. Sengoku #OP07-046 CGC 10 PRISTINE", "2026 One Piece The Time Of Battle SP Ver. Ms. All Sunday #OP14-084 CGC 10 PRISTINE"]}
+  {"from": "sp ver", "to": "sp", "titles": ["2026 One Piece The Azure Sea's Seven SP Ver. Sengoku #OP07-046 CGC 10 PRISTINE", "2026 One Piece The Time Of Battle SP Ver. Ms. All Sunday #OP14-084 CGC 10 PRISTINE"]},
+  {"from": "premium coll", "to": "premium card collection", "titles": ["2025 One Piece Premium Coll. Best Vol. 4 Alt Art Kouzuki Momonosuke #OP10-028", "2024 One Piece Promo Premium Coll. Live Action Edition Alt Art Monkey D. Luffy L #P-047"]},
+  {"from": "premium card collection film red", "to": "premium card collection one piece film red edition", "titles": ["2023 One Piece Premium Collection Film Red Alt Art Brook #ST01-011", "2023 One Piece Premium Card Collection FILM RED Franky #OP01-021"], "why": "the collection named, \"Film Red\" is its Film Red Edition; the Film Red promos name no collection"},
+  {"from": "pc best selection", "to": "premium card collection best selection", "titles": ["2026 One Piece PC Best Selection Vol. 6 Alt Art Roronoa Zoro #OP13-037"]},
+  {"from": "premium best selection", "to": "premium card collection best selection", "titles": ["2026 One Piece Premium Best Selection Vol. 6 Alt Art Buggy #OP13-072"]},
+  {"from": "premium card collection best vol", "to": "premium card collection best selection vol", "titles": ["2025 One Piece Premium Coll. Best Vol. 4 Alt Art Kouzuki Momonosuke #OP10-028"], "why": "\"Premium Best Vol.\" without the collection is the Premium Booster The Best's too, and is not read"},
+  {"from": "best selection vol", "to": "premium card collection best selection vol", "titles": ["2026 One Piece Best Selection Vol.6 Alt Art Otama #OP13-043"], "why": "only the Premium Card Collection is sold as Best Selection volumes; the volume is read"},
+  {"from": "bandai card games fest 23 to 24", "to": "bandai card games fest 23 24", "titles": ["2024 One Piece Premium Card Collection Bandai Games Fest 23 To 24 Monkey D. Luffy #P001"]},
+  {"from": "bandai card games fest 23 24", "to": "bandai card games fest 23 24 edition", "titles": ["2024 One Piece Bandai Games Fest '23-'24 Black Maria #ST04-011"]},
+  {"from": "bandai card games fest 23 24 edition", "to": "premium card collection bandai card games fest 23 24 edition", "titles": ["2024 One Piece Bandai Games Fest '23-'24 Black Maria #ST04-011"], "why": "the Fest's 23-24 edition is the Premium Card Collection's; its World Tour card (P-041) says \"World Tour\""},
+  {"from": "live action ed", "to": "live action edition", "titles": ["2024 One Piece Premium Collection Promo Live Action Ed Monkey D. Luffy #P-055"]},
+  {"from": "premium live action", "to": "premium card collection live action edition", "titles": ["2024 One Piece Promo Premium Live Action Alt Art Leader Monkey D. Luffy #P-047"]}
 ]

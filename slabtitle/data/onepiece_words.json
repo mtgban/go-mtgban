@@ -35,8 +35,40 @@
     ],
     "ST-04-PRE": [
       "animal kingdom pirates super pre release"
+    ],
+    "LT01": [
+      "learn together deck",
+      "learn together"
+    ],
+    "SD01": [
+      "sail deck set"
     ]
   },
+  "deck_tags": [
+    "acedeck",
+    "luffydeck",
+    "namideck",
+    "zorodeck"
+  ],
+  "deck_tags_why": "the deck of a deck set (Learn Together, Set Sail) a card came in: a title naming the set may leave it unsaid, as the set's number then names the card; a number the set sells in two decks names two products",
+  "denying_words": [
+    {
+      "words": [
+        "participant",
+        "participation"
+      ],
+      "on": [
+        "anniversary"
+      ],
+      "denies": [
+        "winner"
+      ],
+      "why": "the anniversary tournament's copy every player got, not its winner's",
+      "titles": [
+        "2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10 GEM MINT"
+      ]
+    }
+  ],
   "variants": [
     {
       "phrases": [
@@ -59,16 +91,56 @@
         "alternate art",
         "alt art",
         "alternative art",
-        "parallel",
-        "parallels",
-        "par",
-        "parallel rare",
         "alternate art rare",
         "alt art rare"
       ],
       "tags": [
         "alternateart",
         "parallel"
+      ],
+      "set_tags": {
+        "ST-29": [
+          "fullart"
+        ],
+        "ST-30": [
+          "fullart"
+        ]
+      },
+      "set_tags_why": "Starter Decks 29 and 30 sell a card plain and Full Art, or plain and parallel, never both: the houses call the Full Art \"Alt Art\" (PSA's label says Alternate Art); \"Parallel\" is not read as it",
+      "set_tags_titles": [
+        "2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE",
+        "2026 One Piece Starter Deck Egghead Alt Art Nami #ST29-008 CGC 10 PRISTINE"
+      ]
+    },
+    {
+      "phrases": [
+        "parallel",
+        "parallels",
+        "par",
+        "parallel rare"
+      ],
+      "tags": [
+        "alternateart",
+        "parallel"
+      ]
+    },
+    {
+      "phrases": [
+        "borderless"
+      ],
+      "tags": [],
+      "set_tags": {
+        "ST-29": [
+          "fullart"
+        ],
+        "ST-30": [
+          "fullart"
+        ]
+      },
+      "set_tags_why": "CGC's label calls the Full Art of Starter Decks 29 and 30 \"Borderless\"; elsewhere the word names no copy",
+      "set_tags_titles": [
+        "2026 One Piece Starter Deck Egghead Borderless Alt Art Monkey D. Luffy #ST29 CGC 10 PRISTINE",
+        "2026 One Piece Starter Deck EX Luffy & Ace Borderless Alt Art Marco #ST30-008 CGC 10 PRISTINE"
       ]
     },
     {

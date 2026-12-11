@@ -211,7 +211,66 @@ func TestOnePieceRejectsWhatIsNotACard(t *testing.T) {
 		{"2022 Bandai One Piece Romance Dawn Unopened Foil Pack (12 Cards) - PSA GEM MT 10 - Possible Monkey D. Luffy Cards", Rejected, 0, "", ReasonNonSetProduct},
 		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016 #OP01-017", Rejected, 0, "", ReasonNonSetProduct},
 		{"2022 One Piece Romance Dawn Alternate Art Nami #OP01-016", Rejected, 0, "", ReasonNotGraded},
+		// Playing cards, UNO, hanafuda, stickers, a shikishi: other products
+		// of the license, which the catalog does not sell.
+		{"2011 One Piece UNO Mattel Red Nico Robin #7 CGC 10 GEM MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2016 One Piece Toei Playing Cards Film Gold Deck Nico Robin #7 CGC 6 EXMT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2024 One Piece 3rd Log Deck Ensky Monkey D. Luffy #J CGC 10 PRISTINE", Rejected, 0, "", ReasonNonSetProduct},
+		{"2024 Playing Cards One Piece Golden Deck Tony Tony Chopper #6 CGC 9 MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2012 One Piece Wanted Deck Mr. 2 Bon Kurei #4 CGC 10 GEM MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2009 One Piece Strong World Deck Toei Thousand Sunny CGC 9 MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2018 Shonen Jump Hanafuda November One Piece Sanji CGC 8.5 NM-MT+", Rejected, 0, "", ReasonNonSetProduct},
+		{"2003 One Piece Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 5.5 EX+", Rejected, 0, "", ReasonNonSetProduct},
+		{"2024 One Piece Bandai Wafer Cards Itajaga Log.3 Nami #OP3-16 CGC 10 GEM MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2024 One Piece 25th Anniversary Panini Franky #30 CGC 8 NM-MT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2026 One Piece Holo Stickers S2 Surreal Entertainment Chopper CGC 9.5 MINT+", Rejected, 0, "", ReasonNonSetProduct},
+		{"2025 One Piece Baskin Robbins Sunset Surfing Sanji CGC 10 GEM MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"2011 One Piece Hyakunin Isshu Showa Note Jewelry Bonney CGC 8.5 NM-MT+", Rejected, 0, "", ReasonNonSetProduct},
+		{"2000 Weekly Jump Illustration Collection Jump Festa '01 One Piece #5 CGC 9 MINT", Rejected, 0, "", ReasonNonSetProduct},
+		{"Rofta Sketched, Signed One Piece Nami Shikishi - 9.5 x 10.75 - Marker on Washi Paper Art Board - PSA/DNA LOA",
+			Rejected, 0, "", ReasonNonSetProduct},
 	})
+}
+
+// No card or set of the catalog is named by a reject phrase, so a phrase
+// refuses no title of a card the catalog sells by its name.
+func TestOnePieceNoCatalogNameHoldsARejectPhrase(t *testing.T) {
+	o := onePiece(t)
+	for _, code := range o.backend.GetAllSets() {
+		set, err := o.backend.GetSet(code)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if o.rejected(words(set.Name)) {
+			t.Errorf("set %s %q holds a reject phrase", code, set.Name)
+		}
+		for i := range set.Cards {
+			if o.rejected(words(set.Cards[i].Name)) {
+				t.Errorf("card %s %q of %s holds a reject phrase", set.Cards[i].Number, set.Cards[i].Name, code)
+			}
+		}
+	}
+}
+
+// A "#" number after "Deck" is the card's place in a deck the house lists
+// ("Learn Together Luffy Deck #11"), not a second card: the title is read
+// (TestOnePieceADeckSetsCardIsNamedBySetAndNumber); a second card number
+// elsewhere is still a second card.
+func TestOnePieceADecksPlaceIsNoSecondCard(t *testing.T) {
+	o := onePiece(t)
+	for _, title := range []string{
+		"2025 One Piece Learn Together Luffy Deck #11 Nico Robin #ST21-010 CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Deck Luffy Deck #17 Nami #OP10-013 CGC 9 MINT",
+	} {
+		got := o.Match(row(title))
+		if got.Reason == ReasonNonSetProduct {
+			t.Errorf("%q: refused as several cards", title)
+		}
+	}
+	got := o.Match(row("2025 One Piece Learn Together Nico Robin #11 Nami #OP10-013 CGC 9 MINT"))
+	if got.Reason != ReasonNonSetProduct {
+		t.Errorf("two card numbers: got %s %s, want rejected non_set_product", got.Status, got.Reason)
+	}
 }
 
 // A card name that holds a grader's ("Portgas.D.Ace") is no grader: the
@@ -327,5 +386,45 @@ func TestOnePieceAnswersANumberMismatchThroughDisagreement(t *testing.T) {
 	got := onePiece(t).Match(stated)
 	if got.Status != Unmatched || got.Reason != ReasonNoCard {
 		t.Errorf("got %s %s %v, want unmatched no_card", got.Status, got.Reason, got.Candidates)
+	}
+}
+
+// A "#" number after the words of a not_card_numbers_after entry ("Luffy Deck
+// #16", "Legacy #1458", "Pop #3") is no card's in the title's own number
+// either, as in listsCards: a title holding no other number names its card by
+// the house's stated number, or names none. A starter deck's "#" number is
+// its card's.
+func TestOnePieceAPlaceIsNoTitleNumber(t *testing.T) {
+	o := onePiece(t)
+	for body, want := range map[string]string{
+		"Learn Together Luffy Deck #16 Roronoa Zoro":                     "",
+		"Learn Together Luffy Deck #11 Nico Robin #ST21-010":             "ST21-010",
+		"Nico Robin #ST21-010 Luffy Deck #11":                            "ST21-010",
+		"Set Sail Deck Set Ace Deck #3 Portgas D. Ace":                   "",
+		"Weekly Shonen Jump Legacy #1458":                                "",
+		"Nami Pop #3":                                                    "",
+		"Nami #OP01-016":                                                 "OP01-016",
+		"Super Pre-Release Starter Deck #ST03-009 Donquixote Doflamingo": "ST03-009",
+		"ST01 Super Pre-Release Starter Deck #001 Monkey D. Luffy":       "001",
+	} {
+		got := o.titledNumber(body)
+		if got != want {
+			t.Errorf("titledNumber(%q) = %q, want %q", body, got, want)
+		}
+	}
+	// The place in a Learn Together deck is no card number: without the
+	// house's number, the title names no card.
+	for _, title := range []string{
+		"2025 One Piece Learn Together Luffy Deck #16 Roronoa Zoro CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Luffy Deck #13 Nami CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Luffy Deck #8 Tony Tony Chopper CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Zoro Deck #20 Roronoa Zoro CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Zoro Deck #36 Roronoa Zoro CGC 10 GEM MINT",
+		"2025 One Piece Learn Together Nami Deck #51 Sanji CGC 10 GEM MINT",
+	} {
+		got := o.Match(row(title))
+		if got.Status == Matched {
+			t.Errorf("%q: matched %d, though the title names no card number", title, got.ProductID)
+		}
 	}
 }

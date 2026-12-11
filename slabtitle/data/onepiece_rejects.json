@@ -25,7 +25,23 @@
     "encapsulated",
     "display box",
     "pair",
-    "two cards"
+    "two cards",
+    "playing cards",
+    "log deck",
+    "golden deck",
+    "wanted deck",
+    "strong world deck",
+    "ensky",
+    "mattel",
+    "hanafuda",
+    "gummy",
+    "wafer",
+    "panini",
+    "holo stickers",
+    "baskin robbins",
+    "hyakunin isshu",
+    "illustration collection",
+    "shikishi"
   ],
   "patterns": [
     "\\(\\s*\\d+\\s*(?:different|packs?|cards?|boxes|tins|examples)?\\s*\\)",
@@ -34,6 +50,10 @@
   ],
   "not_card_numbers_after": [
     "legacy",
-    "pop"
+    "pop",
+    "luffy deck",
+    "zoro deck",
+    "nami deck",
+    "ace deck"
   ]
 }
