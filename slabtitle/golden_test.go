@@ -95,8 +95,8 @@ const goldenVersionPrefix = "# matcher version: "
 
 // A golden row's columns: the title, the verdict (status, product id,
 // printing, reason, and the slab it reads, slabOf), then what the house
-// states beside the title (grader, grade, number, year) and, for Riftbound,
-// the house.
+// states beside the title (grader, grade, number, year) and, for Riftbound
+// and Gundam, the house.
 const (
 	colTitle = iota
 	colStatus
@@ -114,7 +114,7 @@ const (
 // columns answers how many columns the table's rows carry: a marketplace
 // table names no house.
 func (f goldenFile) columns() int {
-	if f.game == matcher.GameRiftbound && !f.marketplace {
+	if (f.game == matcher.GameRiftbound || f.game == matcher.GameGundam) && !f.marketplace {
 		return colHouse + 1
 	}
 	return colHouse

@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -39,6 +40,9 @@ var (
 	reGundamSetCode = regexp.MustCompile(`^[A-Z]+[0-9]+$`)
 	// A year a catalog label carries ("Newtype Challenge 2025 Mission 2").
 	reGundamYear = regexp.MustCompile(`^(?:19|20)[0-9]{2}$`)
+	// A mission written without its space ("Mission1" of "Newtype Challenge
+	// 2025 Mission1"), which reads as "Mission 1".
+	reGundamMission = regexp.MustCompile(`^(mission)([0-9]+)$`)
 	// A roman numeral, which numbers a card's name ("Tallgeese III").
 	reGundamRoman = regexp.MustCompile(`^[ivxl]+$`)
 )
@@ -64,6 +68,11 @@ type gundamWords struct {
 	// explain a word only on the product soleWinner reads.
 	WinnerWords  map[string][]string `json:"winner_words"`
 	WinnerRarity string              `json:"winner_rarity"`
+	// WinnerLabels are, by promo type, the words of its label a title
+	// naming the prize copy soleWinner reads with a winner word must spell
+	// ("Newtype Challenge"): its other words but a year (the mission) it may
+	// leave out. Every product of the type has them in its label.
+	WinnerLabels map[string]string `json:"winner_labels"`
 	// GamePhrases name the game wherever they stand in a title ("Gundam
 	// Card Game"): never a card's name.
 	GamePhrases []string `json:"game_phrases"`
@@ -119,6 +128,50 @@ type gundamWords struct {
 	// PlacementWords say which copy of a promotion a card is ("Winner",
 	// "Participant"); a title's word of them is never its art's subject.
 	PlacementWords []string `json:"placement_words"`
+	// DoublePlusUnwritten is where a title's rarity does not tell a card's
+	// "+" copy from its "++" one (doublePlusUnwritten); nil for nowhere.
+	DoublePlusUnwritten *doublePlusUnwritten `json:"double_plus_unwritten"`
+}
+
+// doublePlusUnwritten names the houses that never write "++" in a title, as
+// the rows name them (lower case), and maps the rarity such a title is read
+// as ("LR+") to the card's other copy it may be ("LR++"): where the card has
+// that copy too, the title names neither. SPECIFICATIONS.md says what was
+// measured.
+type doublePlusUnwritten struct {
+	Sources  []string          `json:"sources"`
+	Rarities map[string]string `json:"rarities"`
+}
+
+// checkDoublePlusUnwritten answers an error for a block that names no house
+// or no rarity, a house the rows do not name as written (houses), or a rarity
+// the catalog (its rarities, as matcher.RarityName spells them) does not hold:
+// such a block could never apply. A nil block is none.
+func checkDoublePlusUnwritten(block *doublePlusUnwritten, catalog []string) error {
+	if block == nil {
+		return nil
+	}
+	if len(block.Sources) == 0 {
+		return errors.New("data/gundam_words.json: double_plus_unwritten names no house")
+	}
+	if len(block.Rarities) == 0 {
+		return errors.New("data/gundam_words.json: double_plus_unwritten names no rarity")
+	}
+	for _, source := range block.Sources {
+		if !slices.Contains(houses, source) {
+			return fmt.Errorf("data/gundam_words.json: double_plus_unwritten names %q, no house as the rows name it",
+				source)
+		}
+	}
+	for _, read := range slices.Sorted(maps.Keys(block.Rarities)) {
+		for _, rarity := range []string{read, block.Rarities[read]} {
+			if !slices.Contains(catalog, matcher.RarityName(rarity)) {
+				return fmt.Errorf("data/gundam_words.json: double_plus_unwritten names %q, no rarity of the catalog",
+					rarity)
+			}
+		}
+	}
+	return nil
 }
 
 // gundamCard is one catalog product, indexed for title matching.
@@ -180,6 +233,8 @@ type Gundam struct {
 	// promo type, and winnerRarity the rarity its product must have.
 	winnerWords  map[string][]string
 	winnerRarity string
+	// winnerLabels are the WinnerLabels' words, spelled, by promo type.
+	winnerLabels map[string][]string
 	// gamePhrases name the game wherever they stand, spelled.
 	gamePhrases []string
 	// subjects are the names of the game's units and pilots, spelled, and
@@ -220,6 +275,11 @@ type Gundam struct {
 	// knownSubjects the KnownSubjects' names, spelled, by number key.
 	subjectVariants []string
 	knownSubjects   map[string][]string
+	// plusSources are the houses that never write "++" (DoublePlusUnwritten),
+	// and doublePlus maps the rarity their title is read as to the copy it may
+	// be as well, both as matcher.RarityName spells them.
+	plusSources []string
+	doublePlus  map[string]string
 }
 
 // NewGundam indexes the backend's cards by number, those TCGplayer does not
@@ -234,6 +294,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		setYears:         map[string]int{},
 		optional:         map[string]bool{},
 		winnerWords:      map[string][]string{},
+		winnerLabels:     map[string][]string{},
 		byName:           map[string][]*gundamCard{},
 		altArtRarities:   map[string]bool{},
 		rarities:         map[string]string{},
@@ -244,6 +305,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		placement:        map[string]bool{},
 		knownSubjects:    map[string][]string{},
 		languagePatterns: map[string]*regexp.Regexp{},
+		doublePlus:       map[string]string{},
 	}
 	g.keepsSlab, g.refusesLanguage = true, true
 	g.cardKey = keyedBy(func(number string) string {
@@ -276,6 +338,16 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	g.serials, err = compileAll("data/gundam_words.json", vocabulary.SerialPatterns)
 	if err != nil {
 		return nil, err
+	}
+	err = checkDoublePlusUnwritten(vocabulary.DoublePlusUnwritten, b.Rarities)
+	if err != nil {
+		return nil, err
+	}
+	if vocabulary.DoublePlusUnwritten != nil {
+		g.plusSources = vocabulary.DoublePlusUnwritten.Sources
+		for read, doubled := range vocabulary.DoublePlusUnwritten.Rarities {
+			g.doublePlus[matcher.RarityName(read)] = matcher.RarityName(doubled)
+		}
 	}
 	g.serialWord, g.serialTags = g.spell(vocabulary.SerialWord), vocabulary.SerialTags
 	g.serialPhrases = []string{g.serialWord}
@@ -365,6 +437,10 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		}
 	}
 	g.addWeakWords()
+	err = g.readWinnerLabels(vocabulary.WinnerLabels)
+	if err != nil {
+		return nil, err
+	}
 	for _, known := range vocabulary.KnownSubjects {
 		key, _ := g.numberKey(known.Number)
 		if len(g.byKey[key]) == 0 {
@@ -380,6 +456,53 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	g.patternLanguages = slices.Sorted(maps.Keys(g.languagePatterns))
 	g.names = slices.Sorted(maps.Keys(g.byName))
 	return g, nil
+}
+
+// readWinnerLabels reads WinnerLabels, and answers an error for a promo type
+// with no winner words or that no product carries, and for one whose product
+// has a label without the words.
+func (g *Gundam) readWinnerLabels(labels map[string]string) error {
+	for _, tag := range slices.Sorted(maps.Keys(labels)) {
+		spelled := strings.Fields(g.spell(labels[tag]))
+		if len(g.winnerWords[tag]) == 0 {
+			return fmt.Errorf("data/gundam_words.json: winner label of %q, which has no winner words", tag)
+		}
+		carriers := 0
+		for _, cards := range g.byKey {
+			for _, candidate := range cards {
+				if !slices.Contains(candidate.card.PromoTypes, tag) {
+					continue
+				}
+				carriers++
+				if slices.ContainsFunc(spelled, func(word string) bool { return !slices.Contains(candidate.variant, word) }) {
+					return fmt.Errorf("data/gundam_words.json: product %d of %q has no %q in its label",
+						candidate.product, tag, labels[tag])
+				}
+			}
+		}
+		if carriers == 0 {
+			return fmt.Errorf("data/gundam_words.json: winner label of %q, which no product carries", tag)
+		}
+		g.winnerLabels[tag] = spelled
+	}
+	return nil
+}
+
+// winnerNamed answers the words of a product's label a title must spell where
+// it names the prize copy soleWinner reads by its WinnerLabels and a winner
+// word; nil where it does not.
+func (g *Gundam) winnerNamed(candidate *gundamCard, fields []string) []string {
+	text := strings.Join(fields, " ")
+	for _, tag := range candidate.card.PromoTypes {
+		label := g.winnerLabels[tag]
+		if len(label) == 0 || !g.soleWinner(candidate, tag) || !hasPhrase(text, strings.Join(label, " ")) {
+			continue
+		}
+		if slices.ContainsFunc(g.winnerWords[tag], func(phrase string) bool { return hasPhrase(text, phrase) }) {
+			return label
+		}
+	}
+	return nil
 }
 
 // addWeakWords adds to WeakNameWords every placement, set, rarity, alternate
@@ -409,9 +532,13 @@ func (g *Gundam) weakWord(word string) bool {
 
 // gundamSpell spells s the way titles and catalog names are compared: by
 // words (lower case, marks as spaces), a "+" spelled "plus" ("LR++" is "lr
-// plus plus"), and a number without its padding zeros ("01" is "1").
+// plus plus"), a mission apart from its number ("Mission1" is "mission 1")
+// and a number without its padding zeros ("01" is "1").
 func gundamSpell(s string) string {
-	fields := strings.Fields(words(strings.ReplaceAll(s, "+", " "+gundamPlus+" ")))
+	var fields []string
+	for _, word := range strings.Fields(words(strings.ReplaceAll(s, "+", " "+gundamPlus+" "))) {
+		fields = append(fields, strings.Fields(reGundamMission.ReplaceAllString(word, "$1 $2"))...)
+	}
 	for i, word := range fields {
 		if digitsOnly(word) {
 			fields[i] = strings.TrimLeft(word, "0")
@@ -613,7 +740,8 @@ func (g *Gundam) pickNumber(reading *titleReading) numberPick {
 }
 
 func (g *Gundam) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
-	return g.resolve(reading.slab, number, reading.body, reading.years)
+	unwritten := slices.Contains(g.plusSources, reading.row.Source)
+	return g.resolve(reading.slab, number, reading.body, reading.years, unwritten)
 }
 
 // carriesDigits reports whether a title's number carries a card's digits:
@@ -782,9 +910,11 @@ func (g *Gundam) labelled(candidate *gundamCard, body string, years yearSpan) bo
 
 // spellsLabel takes a product's label words out of a title's, a gap for each,
 // and answers what is left, how many went, and whether the label is spelled
-// whole but for OptionalVariantWords and the row's year.
+// whole but for OptionalVariantWords, the row's year and, for a prize copy a
+// winner word names (winnerNamed), the words beside its WinnerLabels.
 func (g *Gundam) spellsLabel(candidate *gundamCard, fields []string, years yearSpan) ([]string, int, bool) {
 	spelled := 0
+	winner := g.winnerNamed(candidate, fields)
 	for _, word := range candidate.variant {
 		at := slices.Index(fields, word)
 		switch {
@@ -792,6 +922,7 @@ func (g *Gundam) spellsLabel(candidate *gundamCard, fields []string, years yearS
 			fields[at] = gap
 			spelled++
 		case g.optional[word] || datedTo(word, years):
+		case winner != nil && !slices.Contains(winner, word) && !reGundamYear.MatchString(word):
 		default:
 			return nil, spelled, false
 		}
@@ -821,8 +952,9 @@ func (g *Gundam) ofYear(candidate *gundamCard, years yearSpan) bool {
 
 // resolve finds the product and printing a number and a title's body name:
 // the name, set, digits, year, label, rarity and leftover-words gates, then
-// the site's own resolution.
-func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) Verdict {
+// the site's own resolution. unwritten is whether the row's house never
+// writes "++" (DoublePlusUnwritten).
+func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan, unwritten bool) Verdict {
 	if number == "" {
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
@@ -834,7 +966,7 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 		plain, serial := g.unserialled(body)
 		if serial {
 			// A serial on a product sold with none names that product's serial copy.
-			return serialCopy(g.resolve(verdict, number, plain, years), true)
+			return serialCopy(g.resolve(verdict, number, plain, years, unwritten), true)
 		}
 	}
 	inSet := g.inNamedSet(named, body, years)
@@ -902,6 +1034,12 @@ func (g *Gundam) resolve(verdict Verdict, number, body string, years yearSpan) V
 	if rival != nil {
 		return ambiguous(verdict, ReasonVariant, productsOf(append(rival, chosen)))
 	}
+	if unwritten {
+		doubled := g.doubledCopies(chosen, g.rest(chosen, body, partly))
+		if doubled != nil {
+			return ambiguous(verdict, ReasonVariant, productsOf(append(doubled, chosen)))
+		}
+	}
 	return printedAs(g.backend, verdict, chosen.product, chosen.card, printings[chosen])
 }
 
@@ -948,6 +1086,26 @@ func (g *Gundam) rivals(chosen *gundamCard, ofYear []*gundamCard, body string, y
 		}
 		_, _, fits := g.read(other, g.restOfSets(other, body), years)
 		if fits {
+			out = append(out, other)
+		}
+	}
+	return out
+}
+
+// doubledCopies answers the copies a title from a house that never writes "++"
+// may name beside the chosen product, whose rarity its rarity word reads
+// ("LR+" of the LR+): the products of the card's number and name, in any set
+// (ST10-006's LR++ is sold in Eternal Nexus), of the rarity DoublePlusUnwritten
+// maps the chosen one's to; nil for none, or where no rarity word was read
+// (rest is the body without the card's name and set).
+func (g *Gundam) doubledCopies(chosen *gundamCard, rest string) []*gundamCard {
+	doubled, found := g.doublePlus[chosen.card.Rarity]
+	if !found || !slices.ContainsFunc(g.rarityPhrases, func(phrase string) bool { return hasPhrase(rest, phrase) }) {
+		return nil
+	}
+	var out []*gundamCard
+	for _, other := range g.byKey[chosen.key] {
+		if other.name == chosen.name && other.card.Rarity == doubled && other.product != 0 {
 			out = append(out, other)
 		}
 	}

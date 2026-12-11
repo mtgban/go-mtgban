@@ -1,4 +1,4 @@
-# matcher version: magic-12
+# matcher version: magic-14
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -415,65 +415,65 @@
 2001 Magic The Gathering MTG Seventh Edition Foil Unsummon #108 CGC 9 MINT	matched	3132	Foil		CGC 9	CGC	9	108	0
 2001 Magic The Gathering Odyssey Foil Cephalid Coliseum #317 CGC 8 NM-MT	matched	9592	Foil		CGC 8	CGC	8	317	0
 2003 Magic The Gathering Mirrodin Foil Rule Of Law #19 CGC 7.5 NRMT+	matched	11342	Foil		CGC 7.5	CGC	7.5	19	0
-2004 Magic The Gathering MTG Champions Of Kamigawa Soratami Seer #91 CGC 8.5	ambiguous	0		printing	CGC 8.5	CGC	8.5	91	2004
+2004 Magic The Gathering MTG Champions Of Kamigawa Soratami Seer #91 CGC 8.5	matched	12179	Normal		CGC 8.5	CGC	8.5	91	2004
 2006 Magic The Gathering MTG Guildpact Foil Stomping Ground BGS 9.5 GEM MINT	matched	13790	Foil		BGS 9.5 gemMint	BGS	9.5		0
 2012 Magic The Gathering MTG Avacyn Restored Foil Bloodflow Connoisseur CGC 8	matched	58903	Foil		CGC 8	CGC	8	87	2012
 2012 Magic The Gathering MTG Avacyn Restored Foil Demonic Taskmaster #95 CGC 8.5	matched	58179	Foil		CGC 8.5	CGC	8.5	95	2012
 2012 Magic The Gathering MTG Avacyn Restored Foil Evernight Shade #101 CGC 8.5	matched	58913	Foil		CGC 8.5	CGC	8.5	101	2012
 2012 Magic The Gathering MTG Avacyn Restored Foil Ghoulflesh #103 CGC 8.5 NM-MT+	matched	58914	Foil		CGC 8.5	CGC	8.5	103	2012
 2017 Magic The Gathering MTG Welcome Deck Artist Proof Coral Merfolk AUTO DNA 10 PSA AUTH	rejected	0		variant		PSA/DNA	0	008	0
-2019 Magic The Gathering MTG Modern Horizons Collector Ouphe #158 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	158	2019
-2019 Magic The Gathering MTG Modern Horizons Mythic Rare Echo Of Eons #46 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	046	2019
-2019 Magic The Gathering MTG Modern Horizons Talisman Of Creativity #231 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	231	2019
-2019 Magic The Gathering MTG Modern Horizons Winds Of Abandon #37 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	037	2019
+2019 Magic The Gathering MTG Modern Horizons Collector Ouphe #158 CGC 10 PRISTINE	matched	191057	Normal		CGC 10 pristine	CGC	10	158	2019
+2019 Magic The Gathering MTG Modern Horizons Mythic Rare Echo Of Eons #46 CGC 10 GEM MINT	matched	191343	Normal		CGC 10 gemMint	CGC	10	046	2019
+2019 Magic The Gathering MTG Modern Horizons Talisman Of Creativity #231 CGC 10 PRISTINE	matched	191060	Normal		CGC 10 pristine	CGC	10	231	2019
+2019 Magic The Gathering MTG Modern Horizons Winds Of Abandon #37 CGC 10 GEM MINT	matched	190986	Normal		CGC 10 gemMint	CGC	10	037	2019
 2020 MTG Ikoria: Lair Of Behemoths Showcase Ketria Triome #310 CGC AUTH	rejected	0		no_grade		CGC	0	310	0
-2020 Magic The Gathering MTG Core Set 2021 Sublime Epiphany #074 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	074	0
+2020 Magic The Gathering MTG Core Set 2021 Sublime Epiphany #074 CGC 10 GEM MINT	matched	215698	Normal		CGC 10 gemMint	CGC	10	074	0
 2020 Magic The Gathering MTG Zendikar Rising Foil Prismatic Vista CGC AUTH	rejected	0		no_grade		CGC	0	027	0
 2021 MTG Modern Horizons 2 Foil Extended Art Verdant Catacombs #479 CGC AUTH	rejected	0		no_grade		CGC	0	479	0
 2021 MTG Modern Horizons 2 Foil-Etched Retro Yavimaya Cradle Of Growth CGC 10	matched	240232	Foil		CGC 10	CGC	10	441	0
 2021 MTG Strixhaven Mystical Archive Artist Proof Foil Despark Mark Tedin AUTO DNA 9 PSA AUTH	rejected	0		variant		PSA/DNA	0	059	0
-2021 Magic The Gathering MTG Modern Horizons 2 Borderless Grief #311 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	311	0
-2021 Magic The Gathering MTG Modern Horizons 2 Extended Art Academy Manufactor #469 CGC 10	ambiguous	0		printing	CGC 10	CGC	10	469	0
+2021 Magic The Gathering MTG Modern Horizons 2 Borderless Grief #311 CGC 10 PRISTINE	matched	239406	Normal		CGC 10 pristine	CGC	10	311	0
+2021 Magic The Gathering MTG Modern Horizons 2 Extended Art Academy Manufactor #469 CGC 10	matched	240217	Normal		CGC 10	CGC	10	469	0
 2021 Magic The Gathering MTG Modern Horizons 2 Foil Cabal Coffers PSA 9 MINT	matched	239397	Foil		PSA 9	PSA	9	325	0
-2021 Magic The Gathering MTG Time Spiral Remastered Retro-Frame Thragtusk #368 CGC 9 MINT	ambiguous	0		printing	CGC 9	CGC	9	368	0
+2021 Magic The Gathering MTG Time Spiral Remastered Retro-Frame Thragtusk #368 CGC 9 MINT	matched	234021	Normal		CGC 9	CGC	9	368	0
 2022 Magic The Gathering MTG BRO Retro Double Rainbow Goblin Charbelcher /500 #81 CGC AUTH	rejected	0		no_grade		CGC	0	81	0
 2022 Magic The Gathering MTG Battle For Baldur's Gate Extended Art Owlbear Cub #592 CGC 9 MINT	rejected	0		no_set_overlap	CGC 9	CGC	9	592	2022
 2022 Magic The Gathering MTG Dominaria United Foil Borderless Shivan Reef #380 CGC 8.5 NM-MT+	matched	282786	Foil		CGC 8.5	CGC	8.5	380	2022
 2022 Magic The Gathering MTG The Brothers' War Clay Champion #230 PSA 10 GEM	ambiguous	0		printing	PSA 10 gemMint	PSA	10	230	0
 2023 MTG Commander Masters Foil Borderless All That Glitters #0622 CGC 10 PRISTINE	matched	507185	Foil		CGC 10 pristine	CGC	10	0622	0
-2023 Magic The Gathering MTG Commander Masters Borderless Arcane Signet #0653 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0653	0
-2023 Magic The Gathering MTG Commander Masters Borderless Counterspell #0630 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0630	0
-2023 Magic The Gathering MTG Commander Masters Borderless Darksteel Mutation CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0623	0
-2023 Magic The Gathering MTG Commander Masters Borderless Dread Return #0637 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0637	0
-2023 Magic The Gathering MTG Commander Masters Borderless Elvish Mystic #0648 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0648	0
-2023 Magic The Gathering MTG Commander Masters Borderless Fact Or Fiction #0631 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0631	0
-2023 Magic The Gathering MTG Commander Masters Borderless Generous Gift #0624 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0624	0
-2023 Magic The Gathering MTG Commander Masters Borderless Kodamas Reach #0649 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0649	0
-2023 Magic The Gathering MTG Commander Masters Borderless Sol Ring #0703 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0703	0
-2023 Magic The Gathering MTG Commander Masters Bribery #0077 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0077	0
-2023 Magic The Gathering MTG Commander Masters Cabal Patriarch #0140 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0140	0
-2023 Magic The Gathering MTG Commander Masters Disrupt Decorum #0215 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0215	0
-2023 Magic The Gathering MTG Commander Masters Drakuseth Maw Of Flames #0218 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0218	0
-2023 Magic The Gathering MTG Commander Masters Fierce Guardianship #0094 CGC 9.5 MINT+	ambiguous	0		printing	CGC 9.5	CGC	9.5	0094	0
-2023 Magic The Gathering MTG Commander Masters Gisela Blade Of Goldnight #0338 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0338	0
-2023 Magic The Gathering MTG Commander Masters Grand Abolisher #0027 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0027	0
-2023 Magic The Gathering MTG Commander Masters Jet Medallion #0395 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0395	0
-2023 Magic The Gathering MTG Commander Masters Jeweled Lotus #0396 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0396	0
-2023 Magic The Gathering MTG Commander Masters Kaho Minamo Historian #0101 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0101	0
-2023 Magic The Gathering MTG Commander Masters Lightning Greaves #0398 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0398	0
-2023 Magic The Gathering MTG Commander Masters Mythic Rare Capture Of Jingzhou #0079 CGC 10 GEM	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0079	0
-2023 Magic The Gathering MTG Commander Masters Mythic Rare Craterhoof Behemoth CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0280	0
-2023 Magic The Gathering MTG Commander Masters Padeem Consul Of Innovation CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0109	0
-2023 Magic The Gathering MTG Commander Masters Purphoros God Of The Forge #0246 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0246	0
-2023 Magic The Gathering MTG Commander Masters Sephara Sky's Blade #0054 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0054	0
-2023 Magic The Gathering MTG Commander Masters Shirei Shizo's Caretaker #0186 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0186	0
-2023 Magic The Gathering MTG Commander Masters Teferi Temporal Archmage #0125 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0125	0
-2023 Magic The Gathering MTG Commander Masters Thought Vessel #0414 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0414	0
-2023 Magic The Gathering MTG Commander Masters Thran Dynamo #0415 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0415	0
-2023 Magic The Gathering MTG Commander Masters Undergrowth Stadium #0435 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0435	0
+2023 Magic The Gathering MTG Commander Masters Borderless Arcane Signet #0653 CGC 10 PRISTINE	matched	503407	Normal		CGC 10 pristine	CGC	10	0653	0
+2023 Magic The Gathering MTG Commander Masters Borderless Counterspell #0630 CGC 10 PRISTINE	matched	507208	Normal		CGC 10 pristine	CGC	10	0630	0
+2023 Magic The Gathering MTG Commander Masters Borderless Darksteel Mutation CGC 10 PRISTINE	matched	504511	Normal		CGC 10 pristine	CGC	10	0623	0
+2023 Magic The Gathering MTG Commander Masters Borderless Dread Return #0637 CGC 10 GEM MINT	matched	507190	Normal		CGC 10 gemMint	CGC	10	0637	0
+2023 Magic The Gathering MTG Commander Masters Borderless Elvish Mystic #0648 CGC 10 GEM MINT	matched	507178	Normal		CGC 10 gemMint	CGC	10	0648	0
+2023 Magic The Gathering MTG Commander Masters Borderless Fact Or Fiction #0631 CGC 10 PRISTINE	matched	504955	Normal		CGC 10 pristine	CGC	10	0631	0
+2023 Magic The Gathering MTG Commander Masters Borderless Generous Gift #0624 CGC 10 PRISTINE	matched	507170	Normal		CGC 10 pristine	CGC	10	0624	0
+2023 Magic The Gathering MTG Commander Masters Borderless Kodamas Reach #0649 CGC 10 GEM MINT	matched	504530	Normal		CGC 10 gemMint	CGC	10	0649	0
+2023 Magic The Gathering MTG Commander Masters Borderless Sol Ring #0703 CGC 10 PRISTINE	matched	503402	Normal		CGC 10 pristine	CGC	10	0703	0
+2023 Magic The Gathering MTG Commander Masters Bribery #0077 CGC 10 GEM MINT	matched	504562	Normal		CGC 10 gemMint	CGC	10	0077	0
+2023 Magic The Gathering MTG Commander Masters Cabal Patriarch #0140 CGC 10 PRISTINE	matched	507410	Normal		CGC 10 pristine	CGC	10	0140	0
+2023 Magic The Gathering MTG Commander Masters Disrupt Decorum #0215 CGC 10 GEM MINT	matched	505591	Normal		CGC 10 gemMint	CGC	10	0215	0
+2023 Magic The Gathering MTG Commander Masters Drakuseth Maw Of Flames #0218 CGC 10 GEM MINT	matched	504580	Normal		CGC 10 gemMint	CGC	10	0218	0
+2023 Magic The Gathering MTG Commander Masters Fierce Guardianship #0094 CGC 9.5 MINT+	matched	504561	Normal		CGC 9.5	CGC	9.5	0094	0
+2023 Magic The Gathering MTG Commander Masters Gisela Blade Of Goldnight #0338 CGC 10 GEM MINT	matched	504701	Normal		CGC 10 gemMint	CGC	10	0338	0
+2023 Magic The Gathering MTG Commander Masters Grand Abolisher #0027 CGC 10 PRISTINE	matched	503577	Normal		CGC 10 pristine	CGC	10	0027	0
+2023 Magic The Gathering MTG Commander Masters Jet Medallion #0395 CGC 10 GEM MINT	matched	503362	Normal		CGC 10 gemMint	CGC	10	0395	0
+2023 Magic The Gathering MTG Commander Masters Jeweled Lotus #0396 CGC 10 GEM MINT	matched	484938	Normal		CGC 10 gemMint	CGC	10	0396	0
+2023 Magic The Gathering MTG Commander Masters Kaho Minamo Historian #0101 CGC 10 PRISTINE	matched	507081	Normal		CGC 10 pristine	CGC	10	0101	0
+2023 Magic The Gathering MTG Commander Masters Lightning Greaves #0398 CGC 10 PRISTINE	matched	506729	Normal		CGC 10 pristine	CGC	10	0398	0
+2023 Magic The Gathering MTG Commander Masters Mythic Rare Capture Of Jingzhou #0079 CGC 10 GEM	matched	484941	Normal		CGC 10 gemMint	CGC	10	0079	0
+2023 Magic The Gathering MTG Commander Masters Mythic Rare Craterhoof Behemoth CGC 10 PRISTINE	matched	504497	Normal		CGC 10 pristine	CGC	10	0280	0
+2023 Magic The Gathering MTG Commander Masters Padeem Consul Of Innovation CGC 10 PRISTINE	matched	507147	Normal		CGC 10 pristine	CGC	10	0109	0
+2023 Magic The Gathering MTG Commander Masters Purphoros God Of The Forge #0246 CGC 10 PRISTINE	matched	504546	Normal		CGC 10 pristine	CGC	10	0246	0
+2023 Magic The Gathering MTG Commander Masters Sephara Sky's Blade #0054 CGC 10 PRISTINE	matched	504534	Normal		CGC 10 pristine	CGC	10	0054	0
+2023 Magic The Gathering MTG Commander Masters Shirei Shizo's Caretaker #0186 CGC 10 GEM MINT	matched	507469	Normal		CGC 10 gemMint	CGC	10	0186	0
+2023 Magic The Gathering MTG Commander Masters Teferi Temporal Archmage #0125 CGC 10 PRISTINE	matched	504286	Normal		CGC 10 pristine	CGC	10	0125	0
+2023 Magic The Gathering MTG Commander Masters Thought Vessel #0414 CGC 10 PRISTINE	matched	507218	Normal		CGC 10 pristine	CGC	10	0414	0
+2023 Magic The Gathering MTG Commander Masters Thran Dynamo #0415 CGC 10 PRISTINE	matched	503557	Normal		CGC 10 pristine	CGC	10	0415	0
+2023 Magic The Gathering MTG Commander Masters Undergrowth Stadium #0435 CGC 10 PRISTINE	matched	505830	Normal		CGC 10 pristine	CGC	10	0435	0
 2023 Magic The Gathering MTG Japanese Promo 30th Celebration Tokyo Shivan Dragon #0002 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	0002	2023
 2023 Magic The Gathering MTG Lost Caverns Of Ixalan Foil Token Dinosaur Egg #10 CGC 7.5 NRMT+	rejected	0		no_set_overlap	CGC 7.5	CGC	7.5	0010	2023
-2023 Magic The Gathering MTG Secret Lair Drop Foil Creepshow Zombie Master #1460 PSA 10 GEM	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	1460	2023
+2023 Magic The Gathering MTG Secret Lair Drop Foil Creepshow Zombie Master #1460 PSA 10 GEM	matched	517923	Foil		PSA 10 gemMint	PSA	10	1460	2023
 2023 Magic The Gathering MTG Tales Middle-Earth Prerelease Foil One Ring PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	246	0
 2023 Magic The Gathering MTG Tales Of Middle-Earth Prerelease Foil Sauron The Necromancer CGC 8	ambiguous	0		unexplained_words	CGC 8	CGC	8	0106	2023
 2023 Magic The Gathering Tales Of Middle-Earth Showcase The One Ring #748 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	748	0
@@ -492,42 +492,42 @@
 2024 Magic The Gathering MTG Commander Bloomburrow Raised Foil Ms. Bumbleflower #103 MBA CGC 10	ambiguous	0		unexplained_words	CGC 10	CGC	10	0103	0
 2024 Magic The Gathering MTG Foundations Showcase Doubling Season BGS 9.5 GEM	ambiguous	0		several_cards	BGS 9.5 gemMint	BGS	9.5		0
 2024 Magic The Gathering MTG Modern Horizons 3 Borderless Arena Of Glory CGC AUTH	rejected	0		no_grade		CGC	0	0351	0
-2024 Magic The Gathering MTG Modern Horizons 3 Windswept Heath #0235 CGC 9 MINT	ambiguous	0		printing	CGC 9	CGC	9	0235	0
+2024 Magic The Gathering MTG Modern Horizons 3 Windswept Heath #0235 CGC 9 MINT	matched	541272	Normal		CGC 9	CGC	9	0235	0
 2024 Magic The Gathering MTG SLD Miku Sakura Superstar Borderless Encore Electromancer CGC AUTH	rejected	0		no_grade		CGC	0	0808	0
 2024 Magic: The Gathering Bloomburrow Mythic Rare Helga, Skittish Seer #0217 CGC AUTH	rejected	0		no_grade		CGC	0	0217	0
 2025 MTG Art Series Final Fantasy Gold Signature Sephiroth Fabled Soldier #44 CGC 8.5 NM-MT+	rejected	0		variant		CGC	8.5	44	2025
 2025 MTG Art Series Final Fantasy Gold Stamped Signature Y'shtola Night's Blessed #21 CGC 8.5	rejected	0		variant		CGC	8.5	21	2025
 2025 MTG Art Series: Final Fantasy Gold Signature Yiazmat, Ultimate Mark /53 #7 CGC 9 MINT	rejected	0		variant		CGC	9	7	2025
-2025 MTG Commander Final Fantasy Chocobo Mythic Track Foil Snapcaster Mage CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	0469	2025
-2025 MTG Commander Final Fantasy Chocobo Mythic Track Foil Snapcaster Mage CGC 9.5 MINT+	ambiguous	0		unexplained_words	CGC 9.5	CGC	9.5	0469	2025
+2025 MTG Commander Final Fantasy Chocobo Mythic Track Foil Snapcaster Mage CGC 10 PRISTINE	matched	656787	Foil		CGC 10 pristine	CGC	10	0469	2025
+2025 MTG Commander Final Fantasy Chocobo Mythic Track Foil Snapcaster Mage CGC 9.5 MINT+	matched	656787	Foil		CGC 9.5	CGC	9.5	0469	2025
 2025 MTG Commander Final Fantasy Chocobo Track Foil Lulu Stern Guardian #0467 CGC 10 GEM MINT	matched	656784	Foil		CGC 10 gemMint	CGC	10	0467	2025
 2025 MTG Commander Final Fantasy Chocobo Track Foil Lulu Stern Guardian #0467 CGC 10 PRISTINE	matched	656784	Foil		CGC 10 pristine	CGC	10	0467	2025
 2025 MTG Final Fantasy Chocobo Bundle Borderless Stiltzkin Moogle Merch #565 PSA 10 GEM MINT	unmatched	0		no_card	PSA 10 gemMint	PSA	10	0565	0
-2025 MTG Final Fantasy Chocobo Mythic Track Foil Vivi Ornitier #0570 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	0570	2025
-2025 MTG Final Fantasy Chocobo Mythic Track Foil Vivi Ornitier #0570 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	0570	2025
-2025 MTG Final Fantasy Chocobo Mythic Track Foil Yuna Hope Of Spira #0571 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	0571	2025
-2025 MTG Final Fantasy Chocobo Mythic Track Foil Yuna Hope Of Spira #0571 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	0571	2025
+2025 MTG Final Fantasy Chocobo Mythic Track Foil Vivi Ornitier #0570 CGC 10 GEM MINT	matched	656848	Foil		CGC 10 gemMint	CGC	10	0570	2025
+2025 MTG Final Fantasy Chocobo Mythic Track Foil Vivi Ornitier #0570 CGC 10 PRISTINE	matched	656848	Foil		CGC 10 pristine	CGC	10	0570	2025
+2025 MTG Final Fantasy Chocobo Mythic Track Foil Yuna Hope Of Spira #0571 CGC 10 GEM MINT	matched	656850	Foil		CGC 10 gemMint	CGC	10	0571	2025
+2025 MTG Final Fantasy Chocobo Mythic Track Foil Yuna Hope Of Spira #0571 CGC 10 PRISTINE	matched	656850	Foil		CGC 10 pristine	CGC	10	0571	2025
 2025 MTG Final Fantasy Commander Chocobo Bundle Lulu, Stern Guardian #0467 PSA 10 GEM MINT	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	0467	0
 2025 MTG Final Fantasy Mythic Chocobo Track Foil Cloud Midgar Mercenary #0564 CGC 10 GEM MINT	matched	656750	Foil		CGC 10 gemMint	CGC	10	0564	2025
 2025 MTG Final Fantasy Mythic Chocobo Track Foil Cloud Midgar Mercenary #0564 CGC 10 PRISTINE	matched	656750	Foil		CGC 10 pristine	CGC	10	0564	2025
 2025 MTG Final Fantasy Through The Ages Foil Borderless Shantotto's Coercion BGS 9.5 GEM MINT	matched	632688	Foil		BGS 9.5 gemMint	BGS	9.5		0
 2025 MTG Final Fantasy Through The Ages Foil Borderless Tidus Zanarkand Fayth BGS 9.5 GEM MINT	matched	632702	Foil		BGS 9.5 gemMint	BGS	9.5		0
 2025 MTG Japanese Promo Final Fantasy Witch's Prophecy Force Of Negation #1 BGS 9 MINT	unmatched	0		no_card	BGS 9	BGS	9		2025
-2025 MTG Marvel's Spider-Man Borderless Symbiote Spider-Man #0217 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0217	2025
+2025 MTG Marvel's Spider-Man Borderless Symbiote Spider-Man #0217 CGC 10 GEM MINT	matched	646631	Normal		CGC 10 gemMint	CGC	10	0217	2025
 2025 MTG Marvel's Spider-Man Comic Foil Borderless Amazing Peter Parker #0232 BGS 9.5 GEM MINT	ambiguous	0		unexplained_words	BGS 9.5 gemMint	BGS	9.5		0
 2025 MTG Marvel's Spider-Man Extended Art Foil Hydro-Man, Fluid Felon #0250 PSA 8 NM-MT	matched	652014	Foil		PSA 8	PSA	8	0250	0
 2025 MTG SLD Final Fantasy Foil Borderless Noctis's Death Magic #1870 CGC 10	ambiguous	0		variant	CGC 10	CGC	10	1870	2025
 2025 MTG Wizards Play Network Foil Borderless Yuna, Grand Summoner #0001 CGC 5 EX	unmatched	0		no_card	CGC 5	CGC	5	0001	2025
 2025 Magic The Gathering MTG Art Series Final Fantasy Farewell #31 CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	31	0
-2025 Magic The Gathering MTG Avatar Eternal Borderless Joo Dee Public Servant #0018 CGC 10 GEM	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0018	0
+2025 Magic The Gathering MTG Avatar Eternal Borderless Joo Dee Public Servant #0018 CGC 10 GEM	matched	662418	Normal		CGC 10 gemMint	CGC	10	0018	0
 2025 Magic The Gathering MTG Avatar The Last Airbender Foil Borderless Badgermole Cub CGC 10	matched	660571	Foil		CGC 10	CGC	10	0326	0
 2025 Magic The Gathering MTG Avatar The Last Airbender Raised Galaxy Foil Avatar Aang CGC AUTH	rejected	0		no_grade		CGC	0	0363	0
 2025 Magic The Gathering MTG Commander FF Surge Foil Terra Herald Of Hope CGC 10 PRISTINE	matched	631064	Foil		CGC 10 pristine	CGC	10	0212	2025
 2025 Magic The Gathering MTG Commander FF Surge Foil Tifa Martial Artist #0214 CGC 9.5 MINT+	matched	631066	Foil		CGC 9.5	CGC	9.5	0214	0
 2025 Magic The Gathering MTG Commander Final Fantasy Surge Foil Cloud's Limit Break CGC 9 MINT	matched	636798	Foil		CGC 9	CGC	9	0014	0
-2025 Magic The Gathering MTG Edge Of Eternities Borderless Godless Shrine #0280 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0280	0
-2025 Magic The Gathering MTG FF Through The Ages Borderless Garnet Til Alexandros 17th CGC 10	ambiguous	0		printing	CGC 10	CGC	10	0024	0
-2025 Magic The Gathering MTG FF Through The Ages Borderless Memories Of Nibelheim #0026 CGC 10	ambiguous	0		printing	CGC 10	CGC	10	0026	0
+2025 Magic The Gathering MTG Edge Of Eternities Borderless Godless Shrine #0280 CGC 10 GEM MINT	matched	641772	Normal		CGC 10 gemMint	CGC	10	0280	0
+2025 Magic The Gathering MTG FF Through The Ages Borderless Garnet Til Alexandros 17th CGC 10	matched	634950	Normal		CGC 10	CGC	10	0024	0
+2025 Magic The Gathering MTG FF Through The Ages Borderless Memories Of Nibelheim #0026 CGC 10	matched	633977	Normal		CGC 10	CGC	10	0026	0
 2025 Magic The Gathering MTG FF Through The Ages Borderless Thrum Of Vestige CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	0040	0
 2025 Magic The Gathering MTG Final Fantasy Chocobo Bundle Tifa Lockhart #0567 PSA 10 GEM MINT	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	0567	0
 2025 Magic The Gathering MTG Final Fantasy Chocobo Bundle Vivi Ornitier #0570 PSA 10 GEM MINT	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	0570	0
@@ -537,10 +537,10 @@
 2025 Magic The Gathering MTG Final Fantasy Foil Borderless Summon: Shiva CGC 10 GEM MINT	matched	618853	Foil		CGC 10 gemMint	CGC	10	0362	0
 2025 Magic The Gathering MTG Final Fantasy Foil Prompto Argentum #0148 CGC 10 PRISTINE	matched	633399	Foil		CGC 10 pristine	CGC	10	0148	2025
 2025 Magic The Gathering MTG Final Fantasy Foil Venat Heart Of Hydaelyn #0039 CGC 10 GEM MINT	matched	634624	Foil		CGC 10 gemMint	CGC	10	0039	0
-2025 Magic The Gathering MTG Final Fantasy Genji Glove #0258 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0258	0
-2025 Magic The Gathering MTG Final Fantasy Joshua Phoenix's Dominant #0229 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0229	0
+2025 Magic The Gathering MTG Final Fantasy Genji Glove #0258 CGC 10 GEM MINT	matched	634431	Normal		CGC 10 gemMint	CGC	10	0258	0
+2025 Magic The Gathering MTG Final Fantasy Joshua Phoenix's Dominant #0229 CGC 10 GEM MINT	matched	633170	Normal		CGC 10 gemMint	CGC	10	0229	0
 2025 Magic The Gathering MTG Final Fantasy Mythic Rare Surge Foil Cloud Midgar Mercenary CGC 10	matched	630884	Foil		CGC 10	CGC	10	0520	0
-2025 Magic The Gathering MTG Final Fantasy Noctis, Prince Of Lucis #0235 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0235	2025
+2025 Magic The Gathering MTG Final Fantasy Noctis, Prince Of Lucis #0235 CGC 10 GEM MINT	matched	631009	Normal		CGC 10 gemMint	CGC	10	0235	2025
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Aerith Gainsborough #0519 CGC 10 GEM MINT	matched	630867	Foil		CGC 10 gemMint	CGC	10	0519	0
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Emet-Selch Unsundered CGC 10 PRISTINE	matched	631045	Foil		CGC 10 pristine	CGC	10	0539	2025
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Fang Fearless l'Cie #0526 CGC 10 PRISTINE	matched	630985	Foil		CGC 10 pristine	CGC	10	0526	0
@@ -552,17 +552,17 @@
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Tifa Lockhart #0536 CGC 10 GEM MINT	matched	630944	Foil		CGC 10 gemMint	CGC	10	0536	0
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Vaan Street Thief CGC 10 GEM MINT	matched	633406	Foil		CGC 10 gemMint	CGC	10	0535	0
 2025 Magic The Gathering MTG Final Fantasy Surge Foil Vincent Valentine #0528 CGC 10 GEM MINT	matched	632059	Foil		CGC 10 gemMint	CGC	10	0528	0
-2025 Magic The Gathering MTG Final Fantasy Terra Magical Adept #0245 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0245	0
+2025 Magic The Gathering MTG Final Fantasy Terra Magical Adept #0245 CGC 10 PRISTINE	matched	631013	Normal		CGC 10 pristine	CGC	10	0245	0
 2025 Magic The Gathering MTG Final Fantasy Through The Ages Foil Blessing Of The Oracle BGS 9.5	matched	633120	Foil		BGS 9.5	BGS	9.5		0
-2025 Magic The Gathering MTG Final Fantasy Tifa Lockhart #0206 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0206	0
+2025 Magic The Gathering MTG Final Fantasy Tifa Lockhart #0206 CGC 10 PRISTINE	matched	630927	Normal		CGC 10 pristine	CGC	10	0206	0
 2025 Magic The Gathering MTG Final Fantasy: Through The Ages Blessing Of The Oracle #21 PSA 10	ambiguous	0		printing	PSA 10	PSA	10	0021	2025
 2025 Magic The Gathering MTG Japanese Final Fantasy Surge Foil Tifa Lockhart CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	0536	2025
 2025 Magic The Gathering MTG Marvel Textured Foil Borderless Spectacular Spider-Man CGC AUTH	rejected	0		no_grade		CGC	0	0240	0
 2025 Magic The Gathering MTG Marvel's Borderless Foil Peter Parker Amazing Spider-Man PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	0208	2025
 2025 Magic The Gathering MTG Marvel's Spider-Man Bundle Radioactive Spider #0285 PSA 9 MINT	matched	651862	Foil		PSA 9	PSA	9	0285	0
-2025 Magic The Gathering MTG Promo Commander Final Fantasy Foil Paradise Chocobo #0483 CGC 10	ambiguous	0		unexplained_words	CGC 10	CGC	10	0483	2025
+2025 Magic The Gathering MTG Promo Commander Final Fantasy Foil Paradise Chocobo #0483 CGC 10	matched	656844	Foil		CGC 10	CGC	10	0483	2025
 2025 Magic The Gathering MTG SLD Deadpool Borderless Vandalblast #1757 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	1757	0
-2025 Magic The Gathering MTG SLD Horizon Foil Borderless Thunderjaw #2225 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9	2225	0
+2025 Magic The Gathering MTG SLD Horizon Foil Borderless Thunderjaw #2225 CGC 9 MINT	matched	659478	Foil		CGC 9	CGC	9	2225	0
 2025 Magic The Gathering MTG SLD Sonic Mythic Rare Borderless Dr. Eggman #2084 CGC 8.5 NM-MT+	ambiguous	0		unexplained_words	CGC 8.5	CGC	8.5	2084	2025
 2025 Magic The Gathering MTG SLD Villainous Plots Borderless Sol Ring #1988 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	1988	0
 2025 Magic The Gathering MTG Secret Lair Marvel's Spider-Man Foil Blasphemous Act #1998 PSA 9	ambiguous	0		several_cards	PSA 9	PSA	9	1998	0
@@ -574,7 +574,7 @@
 2025 Magic The Gathering MTG Secret Lair Marvel's Spider-Man Foil Scheming Symmetry #1997 PSA 9	ambiguous	0		several_cards	PSA 9	PSA	9	1997	0
 2025 Magic The Gathering MTG Secret Lair Marvel's Spider-Man Foil Surgical Extraction PSA 9	ambiguous	0		several_cards	PSA 9	PSA	9	2003	0
 2025 Magic The Gathering MTG Secret Lair Marvel's Spider-Man Foil Tendrils Of Agony #2004 PSA 8	ambiguous	0		several_cards	PSA 8	PSA	8	2004	0
-2025 Magic The Gathering Promo Commander Final Fantasy Foil Paradise Chocobo CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	0483	2025
+2025 Magic The Gathering Promo Commander Final Fantasy Foil Paradise Chocobo CGC 10 PRISTINE	matched	656844	Foil		CGC 10 pristine	CGC	10	0483	2025
 2025 Magic The Gathering Tarkir Dragonstorm Foil Showcase Ugin, Eye Of The Storms #0399 CGC 10	matched	624037	Foil		CGC 10	CGC	10	0399	0
 2026 MTG Japanese Special Guests Foil Borderless Archmage Emeritus #150 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	0150	0
 2026 MTG Japanese Strixhaven Mystical Archive Glimpse Of Nature #118 CGC 10 GEM MINT	matched	688856	Normal		CGC 10 gemMint	CGC	10	0118	0
@@ -600,10 +600,10 @@
 2026 Magic The Gathering MTG Japanese Strixhaven Mystical Archive Living End #95 CGC 9 MINT	matched	688877	Normal		CGC 9	CGC	9	0095	0
 2026 Magic The Gathering MTG Japanese Strixhaven Mystical Archive Preordain #86 CGC 10 GEM MINT	matched	688903	Normal		CGC 10 gemMint	CGC	10	0086	0
 2026 Magic The Gathering MTG Japanese Strixhaven Mystical Archive Prismatic Ending #72 CGC 9.5	matched	688911	Normal		CGC 9.5	CGC	9.5	0072	0
-2026 Magic The Gathering MTG Lorwyn Eclipsed Borderless Overgrown Tomb #0350 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0350	0
+2026 Magic The Gathering MTG Lorwyn Eclipsed Borderless Overgrown Tomb #0350 CGC 10 PRISTINE	matched	656710	Normal		CGC 10 pristine	CGC	10	0350	0
 2026 Magic The Gathering MTG Marvel Super Heroes Foil Borderless Spider-Man To Rescue CGC 10	unmatched	0		no_card	CGC 10	CGC	10	0335	2026
 2026 Magic The Gathering MTG Marvel Super Heroes Foil Showcase World War Hulk CGC 10 PRISTINE	matched	668470	Foil		CGC 10 pristine	CGC	10	0304	2026
-2026 Magic The Gathering MTG Marvel Universe Borderless Counterspell #0052 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0052	2026
+2026 Magic The Gathering MTG Marvel Universe Borderless Counterspell #0052 CGC 10 PRISTINE	matched	696413	Normal		CGC 10 pristine	CGC	10	0052	2026
 2026 Magic The Gathering MTG Marvel Universe Foil Borderless Harbinger Of Seas CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	0055	2026
 2026 Magic The Gathering MTG PSA Magazine May Borderless Swords To Plowshares #1 CGC 8.5 NM-MT+	rejected	0		no_set_overlap	CGC 8.5	CGC	8.5	0001	0
 2026 Magic The Gathering MTG PSA Magazine May Borderless Swords To Plowshares CGC 8.5 NM-MT+	rejected	0		no_set_overlap	CGC 8.5	CGC	8.5	0001	2026
@@ -615,24 +615,24 @@
 2026 Magic The Gathering MTG SLD Deadpool I Fixed It Pool Party Thrill Of Possibility CGC 9.5	unmatched	0		no_card	CGC 9.5	CGC	9.5	615	0
 2026 Magic The Gathering MTG Secrets Of Strixhaven Foil Conciliator's Duelist #0182 CGC 10 GEM	matched	686533	Foil		CGC 10 gemMint	CGC	10	0182	0
 2026 Magic The Gathering MTG Secrets Of Strixhaven Foil Sundown Pass #0264 CGC 10 GEM MINT	matched	686583	Foil		CGC 10 gemMint	CGC	10	0264	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Bulk Up #0040 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0040	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Deduce #0016 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0016	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Disdainful Stroke #17 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0017	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Feed The Swarm #0029 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0029	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Giant Growth #0052 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0052	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Royal Treatment #0056 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0056	0
-2026 Magic The Gathering MTG Strixhaven Mystical Archive Zombify #0036 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0036	0
-2026 Magic The Gathering MTG TMNT Borderless Dark Leo & Shredder #0220 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0220	0
-2026 Magic The Gathering MTG TMNT Borderless Raphael Ninja Destroyer #0218 CGC 10 PRISTINE	ambiguous	0		printing	CGC 10 pristine	CGC	10	0218	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Bulk Up #0040 CGC 10 PRISTINE	matched	688858	Normal		CGC 10 pristine	CGC	10	0040	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Deduce #0016 CGC 10 GEM MINT	matched	686635	Normal		CGC 10 gemMint	CGC	10	0016	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Disdainful Stroke #17 CGC 10 PRISTINE	matched	686636	Normal		CGC 10 pristine	CGC	10	0017	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Feed The Swarm #0029 CGC 10 PRISTINE	matched	688873	Normal		CGC 10 pristine	CGC	10	0029	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Giant Growth #0052 CGC 10 PRISTINE	matched	686585	Normal		CGC 10 pristine	CGC	10	0052	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Royal Treatment #0056 CGC 10 GEM MINT	matched	688935	Normal		CGC 10 gemMint	CGC	10	0056	0
+2026 Magic The Gathering MTG Strixhaven Mystical Archive Zombify #0036 CGC 10 GEM MINT	matched	688948	Normal		CGC 10 gemMint	CGC	10	0036	0
+2026 Magic The Gathering MTG TMNT Borderless Dark Leo & Shredder #0220 CGC 10 PRISTINE	matched	679179	Normal		CGC 10 pristine	CGC	10	0220	0
+2026 Magic The Gathering MTG TMNT Borderless Raphael Ninja Destroyer #0218 CGC 10 PRISTINE	matched	679123	Normal		CGC 10 pristine	CGC	10	0218	0
 2026 Magic The Gathering MTG TMNT Eternal Foil Borderless Sword Of Hearth And Home #0136 CGC 10	rejected	0		no_set_overlap	CGC 10	CGC	10	0136	0
 2026 Magic The Gathering MTG TMNT Headliner Kevin Eastman Michelangelo #0304 PSA 10	unmatched	0		no_card	PSA 10	PSA	10	0304	0
 2026 Magic The Gathering MTG TMNT Raised Foil Borderless Donatello Mutant Mechanic CGC AUTH	rejected	0		no_grade		CGC	0	0302	0
-2026 Magic The Gathering MTG TMNT Source Material Borderless Raph's Jitte #0019 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0019	0
+2026 Magic The Gathering MTG TMNT Source Material Borderless Raph's Jitte #0019 CGC 10 GEM MINT	matched	679213	Normal		CGC 10 gemMint	CGC	10	0019	0
 2026 Magic The Gathering MTG The Hobbit Foil Showcase Bilbo Luckwearer #0218 CGC 9 MINT	matched	707033	Foil		CGC 9	CGC	9	0218	2026
-2026 Magic The Gathering MTG The Hobbit My Precious #0176 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	0176	2026
-2026 Magic The Gathering MTG The Hobbit Showcase My Precious #0235 CGC 9.5 MINT+	ambiguous	0		printing	CGC 9.5	CGC	9.5	0235	2026
+2026 Magic The Gathering MTG The Hobbit My Precious #0176 CGC 10 GEM MINT	matched	693008	Normal		CGC 10 gemMint	CGC	10	0176	2026
+2026 Magic The Gathering MTG The Hobbit Showcase My Precious #0235 CGC 9.5 MINT+	matched	693044	Normal		CGC 9.5	CGC	9.5	0235	2026
 2026 Magic The Gathering SLD Welcome To Stardew Valley Borderless Krobus #7188 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9	7188	2026
-2026 Magic The Gathering TMNT Leonardo, Sewer Samurai #17 CGC 9 MINT	ambiguous	0		printing	CGC 9	CGC	9	0017	0
+2026 Magic The Gathering TMNT Leonardo, Sewer Samurai #17 CGC 9 MINT	matched	657743	Normal		CGC 9	CGC	9	0017	0
 # Goldin
 1984 Topps Baseball Unopened Wax Case (16 Boxes) - Possible Don Mattingly, Darryl Strawberry Rookie Cards	rejected	0		non_set_product			0		0
 1993 Magic The Gathering Alpha Rare Mox Sapphire – BGS NEAR MINT+ 7.5	matched	1200	Normal		BGS 7.5		0		0

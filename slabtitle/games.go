@@ -23,16 +23,22 @@ const (
 	// Collection: "Film Red" without "Edition", "Best Selection Vol. N",
 	// "Bandai Games Fest '23-'24" and "Live Action".
 	OnePieceVersion = "onepiece-17"
-	// YuGiOhVersion: yugioh-12 refuses a grade its grader never issues.
-	YuGiOhVersion = "yugioh-12"
-	// MagicVersion: magic-12 refuses a grade its grader never issues.
-	MagicVersion = "magic-12"
-	// GundamVersion: gundam-10 refuses a grade its grader never issues.
-	GundamVersion = "gundam-10"
-	// RiftboundVersion: riftbound-11 refuses a grade its grader never issues.
-	RiftboundVersion = "riftbound-11"
-	// LorcanaVersion: lorcana-11 refuses a grade its grader never issues.
-	LorcanaVersion = "lorcana-11"
+	// YuGiOhVersion: yugioh-13 reads the houses' set wordings ("Collector
+	// Tins", "BoL Armageddon") and "Reprint" as a reprint set's print.
+	YuGiOhVersion = "yugioh-13"
+	// MagicVersion: magic-14 reads a Fanatics title of a numbered card's CGC
+	// slab that states no finish as the regular card, a Secret Lair drop's
+	// name too.
+	MagicVersion = "magic-14"
+	// GundamVersion: gundam-12 leaves a Fanatics "LR+" title open between
+	// the card's LR+ and LR++ copies: Fanatics never writes "++".
+	GundamVersion = "gundam-12"
+	// RiftboundVersion: riftbound-12 refuses a trial deck as no set's
+	// product.
+	RiftboundVersion = "riftbound-12"
+	// LorcanaVersion: lorcana-12 reads the houses' distribution words, the
+	// prerelease packs' promotions and "Attack Vine".
+	LorcanaVersion = "lorcana-12"
 )
 
 // Matcher matches one game's titles.

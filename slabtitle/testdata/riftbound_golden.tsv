@@ -1,25 +1,25 @@
-# matcher version: riftbound-11
+# matcher version: riftbound-12
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year	house, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
 # none is stored; a grade of 0 is none stated). Every distinct Riftbound title Alt and Fanatics Collect sold or
 # listed by 2026-11-30, as that version reads it: the matched rows each checked against the catalog entry (name,
 # set, number, tags, finish), and the refusals.
-2024 Riftbound League of Legends Jinx Trial Deck Jinx Rebel #202 PSA 10	rejected	0		variant		PSA	10	202	2024	alt
+2024 Riftbound League of Legends Jinx Trial Deck Jinx Rebel #202 PSA 10	rejected	0		non_set_product		PSA	10	202	2024	alt
 2024 Riftbound League Of Legends LoL Chinese Event Pack Viktor #265 PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10	265	0	fanatics
-2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Calm Rune #FND-042 CGC 9.5 MINT+	rejected	0		variant		CGC	9.5	FND-042	0	fanatics
-2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Chaotic Rune #FND-166 CGC 10 GEM	rejected	0		variant		CGC	10	FND-166	0	fanatics
-2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Physical Rune #FND-135 CGC 10 GEM	rejected	0		variant		CGC	10	FND-135	0	fanatics
-2024 Riftbound League Of Legends LoL Trial Deck Jinx #251 PSA 10 GEM MINT	rejected	0		variant		PSA	10	251	0	fanatics
-2024 Riftbound League of Legends Machine Herald Viktor Trial Deck Viktor #265	rejected	0		variant		PSA	8	265	0	alt
-2024 Riftbound League of Legends Machine Herald Viktor Trial Deck Viktor #265 PSA 10	rejected	0		variant		PSA	10	265	2024	alt
-2024 Riftbound League of Legends Origins Trial Deck Jinx #031	rejected	0		variant		BGS	10	031	0	alt
-2024 Riftbound League of Legends Trial Deck VI #036	rejected	0		variant		BGS	10	036	0	alt
-2024 Riftbound League of Legends Unforgiven Yasuo Trial Deck Yasuo #259 PSA 9	rejected	0		variant		PSA	9	259	2024	alt
-2024 Riftbound League of Legends Volibear Trial Deck Captain Miss Fortune #162	rejected	0		variant		PSA	10	162	0	alt
-2024 Riftbound League of Legends Volibear Trial Deck Captain Miss Fortune #162 PSA 10	rejected	0		variant		PSA	10	162	2024	alt
-2024 Riftbound League of Legends Yasuo Trial Deck Yasuo #082 PSA 10	rejected	0		variant		PSA	10	082	2024	alt
-2024 Riftbound: League Of Legends LoL Viktor Trial Deck Machine Herald #265 PSA 10 GEM MINT	rejected	0		variant		PSA	10	265	0	fanatics
+2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Calm Rune #FND-042 CGC 9.5 MINT+	rejected	0		non_set_product		CGC	9.5	FND-042	0	fanatics
+2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Chaotic Rune #FND-166 CGC 10 GEM	rejected	0		non_set_product		CGC	10	FND-166	0	fanatics
+2024 Riftbound League Of Legends LoL Promo Trial Deck Sample Physical Rune #FND-135 CGC 10 GEM	rejected	0		non_set_product		CGC	10	FND-135	0	fanatics
+2024 Riftbound League Of Legends LoL Trial Deck Jinx #251 PSA 10 GEM MINT	rejected	0		non_set_product		PSA	10	251	0	fanatics
+2024 Riftbound League of Legends Machine Herald Viktor Trial Deck Viktor #265	rejected	0		non_set_product		PSA	8	265	0	alt
+2024 Riftbound League of Legends Machine Herald Viktor Trial Deck Viktor #265 PSA 10	rejected	0		non_set_product		PSA	10	265	2024	alt
+2024 Riftbound League of Legends Origins Trial Deck Jinx #031	rejected	0		non_set_product		BGS	10	031	0	alt
+2024 Riftbound League of Legends Trial Deck VI #036	rejected	0		non_set_product		BGS	10	036	0	alt
+2024 Riftbound League of Legends Unforgiven Yasuo Trial Deck Yasuo #259 PSA 9	rejected	0		non_set_product		PSA	9	259	2024	alt
+2024 Riftbound League of Legends Volibear Trial Deck Captain Miss Fortune #162	rejected	0		non_set_product		PSA	10	162	0	alt
+2024 Riftbound League of Legends Volibear Trial Deck Captain Miss Fortune #162 PSA 10	rejected	0		non_set_product		PSA	10	162	2024	alt
+2024 Riftbound League of Legends Yasuo Trial Deck Yasuo #082 PSA 10	rejected	0		non_set_product		PSA	10	082	2024	alt
+2024 Riftbound: League Of Legends LoL Viktor Trial Deck Machine Herald #265 PSA 10 GEM MINT	rejected	0		non_set_product		PSA	10	265	0	fanatics
 2025 League of Legends Riftbound Origins Overnumber Darius #302	ambiguous	0		variant	BGS 9.5	BGS	9.5	302	0	alt
 2025 Riftbound League of Legends Alternate Art Miss Fortune #162a	rejected	0		no_set_overlap	PSA 10	PSA	10	162a	0	alt
 2025 Riftbound League of Legends Alternate Art Miss Fortune #162a PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	162a	2025	alt
@@ -301,9 +301,9 @@
 2025 Riftbound League Of Legends Origins Storm Signature Volibear Relentless Storm #300 BGS 10	ambiguous	0		unexplained_words	BGS 10	BGS	10	300*	0	fanatics
 2025 Riftbound League Of Legends Origins Teemo #263 CGC 10 GEM MINT	matched	653061	Foil		CGC 10 gemMint	CGC	10	263	0	fanatics
 2025 Riftbound League of Legends Origins Time Warp #122	matched	652905	Foil		PSA 10	PSA	10	122	0	alt
-2025 Riftbound League of Legends Origins Trial Deck Jinx #202 PSA 8	rejected	0		variant		PSA	8	202	2025	alt
-2025 Riftbound League of Legends Origins Trial Deck Miss Fortune #193 PSA 9	rejected	0		variant		PSA	9	193	2025	alt
-2025 Riftbound League of Legends Origins Trial Deck Sample Yasuo #259	rejected	0		variant		PSA	10	259	0	alt
+2025 Riftbound League of Legends Origins Trial Deck Jinx #202 PSA 8	rejected	0		non_set_product		PSA	8	202	2025	alt
+2025 Riftbound League of Legends Origins Trial Deck Miss Fortune #193 PSA 9	rejected	0		non_set_product		PSA	9	193	2025	alt
+2025 Riftbound League of Legends Origins Trial Deck Sample Yasuo #259	rejected	0		non_set_product		PSA	10	259	0	alt
 2025 Riftbound League Of Legends Origins Vayne #035 CGC 8 NM-MT	matched	652808	Foil		CGC 8	CGC	8	035	0	fanatics
 2025 Riftbound League Of Legends Origins Vayne #035 CGC 8.5 NM-MT+	matched	652808	Foil		CGC 8.5	CGC	8.5	035	0	fanatics
 2025 Riftbound League Of Legends Origins Vayne #035 CGC 9.5 MINT+	matched	652808	Foil		CGC 9.5	CGC	9.5	035	0	fanatics
@@ -323,10 +323,10 @@
 2025 Riftbound League of Legends Promotional Cards Simplified Chinese Lunar Revel Bundle Irelia #195a	rejected	0		language	PSA 9	PSA	9	195a	0	alt
 2025 Riftbound League of Legends Spiritforged Wanderer Soraka #205 BGS 10	unmatched	0		no_card	BGS 10	BGS	10	205	2025	alt
 2025 Riftbound League of Legends TCG Promos Simplified Chinese Worlds Bundle Teemo #263A PSA 10	rejected	0		language	PSA 10	PSA	10	263A	2025	alt
-2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 8	rejected	0		variant		PSA	8	30	2025	alt
-2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 9	rejected	0		variant		PSA	9	30	2025	alt
-2025 Riftbound League of Legends Trial Deck Yasuo #076 PSA 9	rejected	0		variant		PSA	9	076	2025	alt
-2025 Riftbound League of Legends Trial Decks Sample Viktor #265 PSA 6	rejected	0		variant		PSA	6	265	2025	alt
+2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 8	rejected	0		non_set_product		PSA	8	30	2025	alt
+2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 9	rejected	0		non_set_product		PSA	9	30	2025	alt
+2025 Riftbound League of Legends Trial Deck Yasuo #076 PSA 9	rejected	0		non_set_product		PSA	9	076	2025	alt
+2025 Riftbound League of Legends Trial Decks Sample Viktor #265 PSA 6	rejected	0		non_set_product		PSA	6	265	2025	alt
 2025 Riftbound LoL League Of Legends Worlds Bundle Shanghai The Grand Plaza #293a CGC 9 MINT	matched	672083	Foil		CGC 9	CGC	9	293a	0	fanatics
 2025 Riftbound LoL Origins Rare Ahri Nine-Tailed Fox #255 CGC 10 PRISTINE	matched	653053	Foil		CGC 10 pristine	CGC	10	255	0	fanatics
 2025 Riftbound LoL Origins Rare Ahri Nine-Tailed Fox #255 CGC 9 MINT	matched	653053	Foil		CGC 9	CGC	9	255	0	fanatics
@@ -367,13 +367,13 @@
 2025 Riftbound: LoL Arcane Box Set Caitlyn #068a CGC 10 PRISTINE	matched	678050	Foil		CGC 10 pristine	CGC	10	068a	0	fanatics
 2025 Riftbound: LoL Origins Showcase Sett #164a CGC 10 GEM MINT	matched	652952	Foil		CGC 10 gemMint	CGC	10	164a	0	fanatics
 2025 Riftbound: LoL Origins Showcase Sett #164a CGC 9.5 MINT+	matched	652952	Foil		CGC 9.5	CGC	9.5	164a	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Seal Of Discord #204 CGC 10 PRISTINE	rejected	0		variant		CGC	10	204	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Seal Of Focus #081 CGC 10 GEM MINT	rejected	0		variant		CGC	10	081	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Seal Of Rage #040 CGC 10 PRISTINE	rejected	0		variant		CGC	10	040	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Seal Of Rage #040 CGC 9 MINT	rejected	0		variant		CGC	9	040	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Seal Of Unity #245 CGC 10 PRISTINE	rejected	0		variant		CGC	10	245	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Unchecked Power #123 CGC 10 GEM MINT	rejected	0		variant		CGC	10	123	0	fanatics
-2025 Riftbound: LoL Origins Trial Deck Unchecked Power #123 CGC 10 PRISTINE	rejected	0		variant		CGC	10	123	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Seal Of Discord #204 CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	204	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Seal Of Focus #081 CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10	081	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Seal Of Rage #040 CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	040	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Seal Of Rage #040 CGC 9 MINT	rejected	0		non_set_product		CGC	9	040	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Seal Of Unity #245 CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	245	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Unchecked Power #123 CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10	123	0	fanatics
+2025 Riftbound: LoL Origins Trial Deck Unchecked Power #123 CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	123	0	fanatics
 2026 League of Legends Riftbound Vendetta Overnumber Akali #189	ambiguous	0		variant	BGS 9.5	BGS	9.5	189	0	alt
 2026 League of Legends Riftbound Vendetta Overnumber Akali #189	ambiguous	0		variant	PSA 10	PSA	10	189	0	alt
 2026 Riftboud League of Legends Spiritforged Blademaster Signature Overnumber Yone #233*	matched	666469	Foil		BGS 10	BGS	10	233*	0	alt

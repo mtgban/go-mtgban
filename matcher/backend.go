@@ -219,6 +219,12 @@ type Card struct {
 	// loaders, empty for every other game.
 	Variant string `json:"-"`
 
+	// PromoSource is the catalog's words for where a promotional printing
+	// was handed out ("'Fabled' Collection Starter Set"); set by the Lorcana
+	// loader, empty for every other game and for a card the catalog gives
+	// no source.
+	PromoSource string `json:"-"`
+
 	// FoilUUIDs holds one entry per finish the printing is sold in, mapping
 	// it to the uuid that carries it, keyed by the name CardObject.Finish
 	// carries: FinishSlug of TCGplayer's name for a datastore game, and

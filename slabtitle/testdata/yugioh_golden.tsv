@@ -1,4 +1,4 @@
-# matcher version: yugioh-12
+# matcher version: yugioh-13
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -43,9 +43,9 @@
 2002 Yu-Gi-Oh! Promo Dark Duel Stories Dark Magician #DDS-002 PSA 9	matched	22941	Unlimited		PSA 9	PSA	9	DDS-002	2002
 2002 Yu-Gi-Oh! Promo Tournament Pack 1 White Hole #005 PSA 9	matched	22964	Unlimited		PSA 9	PSA	9	005	2002
 2002 Yu-Gi-Oh! Promo Tournament Pack 2 Call of the Grave #005 PSA 9	matched	22726	Unlimited		PSA 9	PSA	9	005	2002
-2002 Yu-Gi-Oh! Starter Deck 1st Edition Dark Magician #006 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	006	2002
-2002 Yu-Gi-Oh! Starter Deck Dark Magician #SDY-006	rejected	0		no_set_overlap	PSA 9	PSA	9	SDY-006	0
-2002 Yu-Gi-Oh! Starter Deck Dark Magician #SDY-006 PSA 9	rejected	0		no_set_overlap	PSA 9	PSA	9	SDY-006	2002
+2002 Yu-Gi-Oh! Starter Deck 1st Edition Dark Magician #006 PSA 10	matched	22612	1st Edition		PSA 10	PSA	10	006	2002
+2002 Yu-Gi-Oh! Starter Deck Dark Magician #SDY-006	ambiguous	0		printing	PSA 9	PSA	9	SDY-006	0
+2002 Yu-Gi-Oh! Starter Deck Dark Magician #SDY-006 PSA 9	ambiguous	0		printing	PSA 9	PSA	9	SDY-006	2002
 2002 Yu-Gi-Oh! Starter Deck Kaiba 1st Edition Blue-Eyes White Dragon #SDK-001	matched	22657	1st Edition		PSA 10	PSA	10	SDK-001	0
 2002 Yu-Gi-Oh! Starter Deck Kaiba 1st Edition Blue-Eyes White Dragon #SDK-001 PSA 10	matched	22657	1st Edition		PSA 10	PSA	10	SDK-001	2002
 2002 Yu-Gi-Oh! Starter Deck Kaiba Asian 1st Edition Blue-Eyes White Dragon #SDK-001	rejected	0		language	PSA 7	PSA	7	SDK-001	0
@@ -57,7 +57,7 @@
 2003 Yu-Gi-Oh Legacy of Darkness 1st Edition Twin-Headed Wolf #LOD008	matched	22552	1st Edition		PSA 9	PSA	9	LOD008	0
 2003 Yu-Gi-Oh Starter Deck Joey North American Ultra Rare Red Eyes B. Dragon #SDJ-001	ambiguous	0		printing	CGC 6	CGC	6	SDJ-001	0
 2003 Yu-Gi-Oh! Booster Pack Tin Buster Blader #BPT-008	rejected	0		non_set_product		PSA	1	BPT-008	0
-2003 Yu-Gi-Oh! Collector Tins Blue-Eyes White Dragon #BPT-009	rejected	0		no_set_overlap	PSA 10	PSA	10	BPT-009	0
+2003 Yu-Gi-Oh! Collector Tins Blue-Eyes White Dragon #BPT-009	matched	22802	Unlimited		PSA 10	PSA	10	BPT-009	0
 2003 Yu-Gi-Oh! Labyrinth of Nightmare 1st Edition the Rock Spirit #LON-069	matched	22507	1st Edition		PSA 8	PSA	8	LON-069	0
 2003 Yu-Gi-Oh! Legend of Blue Eyes White Dragon Korean 1st Edition Blue-Eyes White Dragon #LOB-K001	rejected	0		language	PSA 9	PSA	9	LOB-K001	0
 2003 Yu-Gi-Oh! Magician's Force 1st Edition Corrected Art Dark Paladin #MFC-105	ambiguous	0		several_cards	PSA 10	PSA	10	MFC-105	0
@@ -97,7 +97,7 @@
 2005 Yu-Gi-Oh! the Lost Millennium Elemental Hero Flame Wingman #EN035	ambiguous	0		several_cards	PSA 9	PSA	9	EN035	0
 2005 Yu-Gi-Oh! the Lost Millennium Winged Kuriboh #EN005	ambiguous	0		several_cards	PSA 10	PSA	10	EN005	0
 2005 Yu-Gi-Oh! the Lost Millennium Winged Kuriboh #EN005	ambiguous	0		several_cards	PSA 9	PSA	9	EN005	0
-2006 Yu-Gi-Oh Collector Tins Raviel, Lord of Phantasms #CT03EN003	rejected	0		no_set_overlap	PSA 8	PSA	8	CT03EN003	0
+2006 Yu-Gi-Oh Collector Tins Raviel, Lord of Phantasms #CT03EN003	matched	26454	Limited		PSA 8	PSA	8	CT03EN003	0
 2006 Yu-Gi-Oh Cyberdark Impact 1st Edition Ultimate Rare Cyberdark Horn #CDIP1B	unmatched	0		no_card	PSA 3	PSA	3	CDIP1B	0
 2006 Yu-Gi-Oh Cyberdark Impact 1st Edition Ultimate Rare Cyberdark Horn #CDIP1B PSA 5	unmatched	0		no_card	PSA 5	PSA	5	CDIP1B	2006
 2006 Yu-Gi-Oh Enemy of Justice 1st Edition 1st Edition Ultimate Rare Elemental Hero Shining Phoenix Enforcer #EOJ-EN033 PSA 8	matched	58668	1st Edition		PSA 8	PSA	8	EOJ-EN033	2006
@@ -105,8 +105,8 @@
 2006 Yu-Gi-Oh! Power of the Duelist Unlimited Ultimate Rare Elemental Hero Aqua Neos #EN031	matched	58640	Unlimited		PSA 8	PSA	8	EN031	0
 2006 Yu-Gi-Oh! Promo Ultimate Edition 2 Dragon Master Knight #UE02-EN001	matched	26172	Limited		PSA 4	PSA	4	UE02-EN001	0
 2006 Yu-Gi-Oh! Structure Deck Dinosaur's Rage Limited Edition Five Headed Dragon #SD09-ENSS1	matched	26209	Limited		PSA 3	PSA	3	SD09-ENSS1	0
-2007 Yu-Gi-Oh Collectible Tins Wave 2 Volcanic Doomfire #CT04EN004	rejected	0		no_set_overlap	PSA 4	PSA	4	CT04EN004	0
-2007 Yu-Gi-Oh Dark Revelation 4 D.D. Assailant Scr #DR04-EN244 PSA 9	rejected	0		no_set_overlap	PSA 9	PSA	9	DR04-EN244	2007
+2007 Yu-Gi-Oh Collectible Tins Wave 2 Volcanic Doomfire #CT04EN004	ambiguous	0		unexplained_words	PSA 4	PSA	4	CT04EN004	0
+2007 Yu-Gi-Oh Dark Revelation 4 D.D. Assailant Scr #DR04-EN244 PSA 9	matched	80864	Unlimited		PSA 9	PSA	9	DR04-EN244	2007
 2007 Yu-Gi-Oh Force of the Breaker 1st Edition Sky Scourge Norleras #FOTB-EN022	ambiguous	0		several_cards	PSA 10	PSA	10	FOTB-EN022	0
 2007 Yu-Gi-Oh Force of the Breaker Ultimate Rare Archfiend General #FOTB19	ambiguous	0		printing	PSA 10	PSA	10	FOTB19	0
 2007 Yu-Gi-Oh Force of the Breaker Ultimate Rare Crystal Beast Sapphire Pegasus #FOTB07	ambiguous	0		printing	PSA 10	PSA	10	FOTB07	0
@@ -120,7 +120,7 @@
 2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 10	matched	57794	1st Edition		PSA 10	PSA	10	EN006	2007
 2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ghost Rare Rainbow Dragon #EN006 PSA 8	matched	57794	1st Edition		PSA 8	PSA	8	EN006	2007
 2008 Yu-Gi-Oh Crossroads of Chaos 1st Edition Ultimate Rare Tytannial Princess of Camellias #CSOC29	matched	58505	1st Edition		PSA 10	PSA	10	CSOC29	0
-2008 Yu-Gi-Oh Starter Deck 5d's 1st Edition Junk Warrior #5DS1-EN041	rejected	0		no_set_overlap	PSA 7	PSA	7	5DS1-EN041	0
+2008 Yu-Gi-Oh Starter Deck 5d's 1st Edition Junk Warrior #5DS1-EN041	ambiguous	0		several_cards	PSA 7	PSA	7	5DS1-EN041	0
 2008 Yu-Gi-Oh the Duelist Genesis Avenging Knight Parshath #TDGS-EN000	ambiguous	0		printing	PSA 8	PSA	8	TDGS-EN000	0
 2008 Yu-Gi-Oh the Duelist Genesis Avenging Knight Parshath #TDGS-EN000	ambiguous	0		printing	PSA 9	PSA	9	TDGS-EN000	0
 2008 Yu-Gi-Oh the Duelist Genesis Ghost Rare Stardust Dragon #TDGS-040 PSA 9	ambiguous	0		printing	PSA 9	PSA	9	TDGS-040	2008
@@ -133,7 +133,7 @@
 2008 Yu-Gi-Oh the Duelist Genesis Red Dragon Archfiend #TDGS-EN041	ambiguous	0		several_cards	PSA 9	PSA	9	TDGS-EN041	0
 2008 Yu-Gi-Oh the Duelist Genesis Ultimate Rare Goyo Guardian #TDGSEN042	ambiguous	0		printing	PSA 10	PSA	10	TDGSEN042	0
 2008 Yu-Gi-Oh! Anniversary Pack Red-Eyes B. Dragon #EN002 PSA 8	matched	79205	Limited		PSA 8	PSA	8	EN002	2008
-2008 Yu-Gi-Oh! Collectible Tins Exclusive Nitro Warrior #ENS02	rejected	0		no_set_overlap	PSA 7	PSA	7	ENS02	0
+2008 Yu-Gi-Oh! Collectible Tins Exclusive Nitro Warrior #ENS02	ambiguous	0		unexplained_words	PSA 7	PSA	7	ENS02	0
 2008 Yu-Gi-Oh! Crossroads of Chaos 1st Edition Ghost Rare Black Rose Dragon #CSOC-EN039	matched	28432	1st Edition		BGS 9	BGS	9	CSOC-EN039	0
 2008 Yu-Gi-Oh! Crossroads of Chaos 1st Edition Ghost Rare Black Rose Dragon #CSOC-EN039 PSA 9	matched	28432	1st Edition		PSA 9	PSA	9	CSOC-EN039	2008
 2008 Yu-Gi-Oh! Csoc-Crossroads of Chaos 1st Edition Black Rose Dragon #EN039	ambiguous	0		several_cards	PSA 10	PSA	10	EN039	0
@@ -146,8 +146,8 @@
 2009 Yu-Gi-Oh! Stardust Overdrive Victoria #EN093	ambiguous	0		printing	PSA 10	PSA	10	EN093	0
 2010 Yu-Gi-Oh Absolute Powerforce Ultimate Rare Garlandolf King of Destruction #ABPF-EN039 PSA 8	ambiguous	0		printing	PSA 8	PSA	8	ABPF-EN039	2010
 2010 Yu-Gi-Oh Legend of Blue Eyes White Dragon Unlimited Reprints Exodia the Forbidden One #LOB-124 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	LOB-124	2010
-2010 Yu-Gi-Oh Legendary Collection Limited Edition Ultra Rare Obelisk the Tormentor #LC01EN001	rejected	0		no_set_overlap	CGC 7.5	CGC	7.5	LC01EN001	0
-2010 Yu-Gi-Oh Legendary Collection Limited Edition Ultra Rare Obelisk the Tormentor #LC01EN001 PSA 9	rejected	0		no_set_overlap	PSA 9	PSA	9	LC01EN001	2010
+2010 Yu-Gi-Oh Legendary Collection Limited Edition Ultra Rare Obelisk the Tormentor #LC01EN001	matched	79079	Limited		CGC 7.5	CGC	7.5	LC01EN001	0
+2010 Yu-Gi-Oh Legendary Collection Limited Edition Ultra Rare Obelisk the Tormentor #LC01EN001 PSA 9	matched	79079	Limited		PSA 9	PSA	9	LC01EN001	2010
 2010 Yu-Gi-Oh Magic Ruler Unlimited Reprints Spell Ruler Serpent Night Dragon #SRL-103 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	SRL-103	2010
 2010 Yu-Gi-Oh Pharaoh's Servant European Jinzo #PSV-E000	unmatched	0		no_card	PSA 9	PSA	9	PSV-E000	0
 2010 Yu-Gi-Oh! Absolute Powerforce 1st Edition Ghost Rare Majestic Red Dragon #EN040 PSA 8	matched	34603	1st Edition		PSA 8	PSA	8	EN040	2010
@@ -195,8 +195,8 @@
 2016 Yu-Gi-Oh! Wing Raiders 1st Edition Raidraptor Tribute Lanius #EN021 PSA 10	matched	111871	1st Edition		PSA 10	PSA	10	EN021	2016
 2016 Yu-Gi-Oh! Wing Raiders 1st Edition Super Quantum Red Layer #EN030	matched	111880	1st Edition		PSA 9	PSA	9	EN030	0
 2017 Yu-Gi-Oh Duelist Saga 1st Edition Blueeyes White Dragon Ultra Rare #DUSA-EN043 PSA 10	unmatched	0		no_card	PSA 10	PSA	10	DUSA-EN043	2017
-2017 Yu-Gi-Oh Mega Tin Promo Blue-Eyes White Dragon #CT14-EN002 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	CT14-EN002	2017
-2017 Yu-Gi-Oh Mega Tin Promos Dark Magician #CT14EN001	rejected	0		no_set_overlap	BGS 8.5	BGS	8.5	CT14EN001	0
+2017 Yu-Gi-Oh Mega Tin Promo Blue-Eyes White Dragon #CT14-EN002 PSA 10	matched	141273	Limited		PSA 10	PSA	10	CT14-EN002	2017
+2017 Yu-Gi-Oh Mega Tin Promos Dark Magician #CT14EN001	matched	141268	Limited		BGS 8.5	BGS	8.5	CT14EN001	0
 2017 Yu-Gi-Oh the Dark Side of Dimensions Movie Pack Gold Edition Slifer the Sky Dragon #MVP1-ENG57	ambiguous	0		printing	PSA 9	PSA	9	MVP1-ENG57	0
 2017 Yu-Gi-Oh! the Dark Side of Dimensions Theater Promo Obelisk the Tormentor #MVPC-EN001	rejected	0		no_set_overlap	PSA 8	PSA	8	MVPC-EN001	0
 2018 Yu-Gi-Oh Extreme Force Mythical Beast Garuda #EXFO-EN023	ambiguous	0		printing	PSA 10	PSA	10	EXFO-EN023	0
@@ -233,8 +233,8 @@
 2022 Yu Gi Oh! Tin of the Pharaoh's Gods 1st Edition Dark Magician Girl #MP22-EN268	matched	285210	1st Edition		PSA 9	PSA	9	MP22-EN268	0
 2022 Yu-Gi-Oh Darkwing Blast 1st Edition Starlight Rare Tearlaments Rulkallos #DABL-EN039 BGS 8.5	matched	450230	1st Edition		BGS 8.5	BGS	8.5	DABL-EN039	2022
 2022 Yu-Gi-Oh Selection 5 Japanese Normal Parallel Rare Sky Striker Ace Shizuku #SLF1JP039	rejected	0		language	CGC 9.5	CGC	9.5	SLF1JP039	0
-2022 Yu-Gi-Oh Tin of the Pharoah's Gods 1st Edition Prism Secret Rare Zs Ascended Sage #MP22EN059	rejected	0		no_set_overlap	BGS 8.5	BGS	8.5	MP22EN059	0
-2022 Yu-Gi-Oh Tin of the Pharoah's Gods 1st Edition Red-Eyes Dark Dragoon #MP22EN264	rejected	0		no_set_overlap	PSA 9	PSA	9	MP22EN264	0
+2022 Yu-Gi-Oh Tin of the Pharoah's Gods 1st Edition Prism Secret Rare Zs Ascended Sage #MP22EN059	matched	284979	1st Edition		BGS 8.5	BGS	8.5	MP22EN059	0
+2022 Yu-Gi-Oh Tin of the Pharoah's Gods 1st Edition Red-Eyes Dark Dragoon #MP22EN264	matched	285226	1st Edition		PSA 9	PSA	9	MP22EN264	0
 2022 Yu-Gi-Oh! Battle of Chaos 1st Edition Starlight Rare Blue-Eyes Jet Dragon #EN004 PSA 10	matched	262302	1st Edition		PSA 10	PSA	10	EN004	2022
 2022 Yu-Gi-Oh! Ghosts From the Past 2nd Haunting 1st Edition Blue-Eyes Ultimate Dragon #EN181	matched	269582	1st Edition		PSA 9	PSA	9	EN181	0
 2022 Yu-Gi-Oh! Ghosts From the Past 2nd Haunting 1st Edition Blue-Eyes Ultimate Dragon #EN181 PSA 9	matched	269582	1st Edition		PSA 9	PSA	9	EN181	2022
@@ -255,10 +255,10 @@
 2023 Yu-Gi-Oh Legend of Blue-Eyes White Dragon 25th Anniversary Swords of Revealing Light #LOBEN101	matched	486179	Unlimited		PSA 9	PSA	9	LOBEN101	0
 2023 Yu-Gi-Oh Legendary Collection 25th Anniversary Edition Blue-Eyes White Dragon #LC01EN004 CGC PRI	ambiguous	0		several_cards	CGC 10 pristine	CGC	10	LC01EN004	2023
 2023 Yu-Gi-Oh Legendary Collection 25th Anniversary Edition Quarter Century Secret Rare Limited Edition Dark Magician #LC01-EN005	matched	491812	Limited		CGC 8.5	CGC	8.5	LC01-EN005	0
-2023 Yu-Gi-Oh Pharaoh's Servant Reprint Ultra Rare Thousand Eyes Restrict #PSVEN084	rejected	0		no_set_overlap	CGC 9	CGC	9	PSVEN084	0
+2023 Yu-Gi-Oh Pharaoh's Servant Reprint Ultra Rare Thousand Eyes Restrict #PSVEN084	matched	486769	Unlimited		CGC 9	CGC	9	PSVEN084	0
 2023 Yu-Gi-Oh Speed Duel Streets of Battle City Dark Magician #SBC1ENG01	matched	512387	1st Edition		BGS 9.5	BGS	9.5	SBC1ENG01	0
 2023 Yu-Gi-Oh! Legendary Collection 25th Anniversary Quarter Century Secret Rare Attribute Error Italian Blue-Eyes White Dragon #EN004 PSA 9	rejected	0		language		PSA	9	EN004	2023
-2023 Yu-Gi-Oh! Limited Edition 25th Anniversary Tin Dark Magician #TN23-EN001	rejected	0		no_set_overlap	PSA 9	PSA	9	TN23-EN001	0
+2023 Yu-Gi-Oh! Limited Edition 25th Anniversary Tin Dark Magician #TN23-EN001	matched	514571	Limited		PSA 9	PSA	9	TN23-EN001	0
 2023 Yu-Gi-Oh! Maze of Memories 1st Edition Collector's Rare Black Luster Soldier Legendary Swordsman #EN011 PSA 9	matched	487453	1st Edition		PSA 9	PSA	9	EN011	2023
 2023 Yu-Gi-Oh! Rush Duel Versus Pack Maximum Force Shinesteel Ultra Dragon Devastar Okeabyss #JP020	rejected	0		language	BGS 9.5	BGS	9.5	JP020	0
 2024 Yu-Gi-Oh 25th Anniversary Rarity Collection II 1st Edition Platinum Secret Rare Pressured Planet Wraitsoth #RA02EN073	matched	551356	1st Edition		PSA 8	PSA	8	RA02EN073	0
@@ -285,7 +285,7 @@
 2024 Yu-Gi-Oh! Quarter Century Chronicle Side Pride Japanese Ultra Rare Red-Eyes Black Dragon #QCCP-JP108	rejected	0		language	CGC 10	CGC	10	QCCP-JP108	0
 2024 Yu-Gi-Oh! the Infinite Forbidden 1st Edition Quarter Century Secret Rare Dark Magician the Magician of Black Magic #INFO-EN006 PSA 8	matched	559180	1st Edition		PSA 8	PSA	8	INFO-EN006	2024
 2024 Yu-Gu-Oh! Retro Pack 1 Dark Magician #RP01EN003	ambiguous	0		unexplained_words	BGS 8	BGS	8	RP01EN003	0
-2025 Yu Gi Oh Promo Nike Collaboration Red Eyes Black Dragon #NKC1-EN002	rejected	0		no_set_overlap	PSA 10	PSA	10	NKC1-EN002	0
+2025 Yu Gi Oh Promo Nike Collaboration Red Eyes Black Dragon #NKC1-EN002	matched	682794	Limited		PSA 10	PSA	10	NKC1-EN002	0
 2025 Yu Gi Oh! Phantom Revenge 1st Edition Starlight Rare Kewl Tune Mix #PHREEN031	matched	665446	1st Edition		PSA 9	PSA	9	PHREEN031	0
 2025 Yu-Gi-Oh Doom of Dimensions Starlight Rare 1st Edition Marshmaoyummy Star #DOOD-EN024 BGS 9	ambiguous	0		unexplained_words	BGS 9	BGS	9	DOOD-EN024	2025
 2025 Yu-Gi-Oh! Alliance Insight 1st Edition Dark Magician Girl the Magician's Apprentice #EN004 PSA 9	ambiguous	0		several_cards	PSA 9	PSA	9	EN004	2025
@@ -409,7 +409,7 @@
 2002 Yu-Gi-Oh! Starter Deck Yugi Summoned Skull #SDY-004 CGC 7.5 NRMT+	ambiguous	0		variant	CGC 7.5	CGC	7.5	SDY-004	0
 2002 Yu-Gi-Oh! Starter Deck: Yugi Curse Of Dragon #SDY-008 CGC 9.5 MINT+	ambiguous	0		printing	CGC 9.5	CGC	9.5		2002
 2002 Yu-Gi-Oh! The Eternal Duelist Soul Prismatic Secret Rare Skull Dice #EDS-003 CGC 5.5 EX+	ambiguous	0		variant	CGC 5.5	CGC	5.5	EDS-003	0
-2003 Yu-Gi-Oh! Collectible Tins XYZ-Dragon Cannon #BPT-010 CGC 9 MINT	rejected	0		no_set_overlap	CGC 9	CGC	9	BPT-010	0
+2003 Yu-Gi-Oh! Collectible Tins XYZ-Dragon Cannon #BPT-010 CGC 9 MINT	matched	22803	Unlimited		CGC 9	CGC	9	BPT-010	0
 2003 Yu-Gi-Oh! Dark Crisis 1st Edition Dark Master Zorc #DCR-082 PSA 10 GEM MINT	matched	22900	1st Edition		PSA 10 gemMint	PSA	10	082	0
 2003 Yu-Gi-Oh! Duelist League Series 1 Super Rare Thousand-Eyes Restrict #DL1-001 CGC AUTH	rejected	0		no_grade		CGC	0	DL1-001	0
 2003 Yu-Gi-Oh! Game Boy Advance Secret Rare Obelisk The Tormentor #GBI-002 PSA 10 GEM MINT	matched	156037	Unlimited		PSA 10 gemMint	PSA	10	002	2003
@@ -434,7 +434,7 @@
 2004 Yu-Gi-Oh! Dawn Of Destiny Xbox Promo Winged Dragon Of Ra #DOD-001 PSA 10 GEM MINT	matched	23199	Limited		PSA 10 gemMint	PSA	10	001	0
 2004 Yu-Gi-Oh! Invasion Of Chaos 1st Edition Orca Mega-Fortress Darkness #084 PSA 8 NM-MT	unmatched	0		no_card	PSA 8	PSA	8	084	0
 2004 Yu-Gi-Oh! MOV Limited Ed. Partial Crimp Theater Sorcerer Of Dark Magic #MOV-EN002 CGC 8.5	rejected	0		variant		CGC	8.5	MOV-EN002	2004
-2004 Yu-Gi-Oh! Master Collection Vol.1 Limited Edition Dark Necrofear #MC1-EN005 CGC 8 NM-MT	rejected	0		no_set_overlap	CGC 8	CGC	8	MC1-EN005	2004
+2004 Yu-Gi-Oh! Master Collection Vol.1 Limited Edition Dark Necrofear #MC1-EN005 CGC 8 NM-MT	matched	25378	Limited		CGC 8	CGC	8	MC1-EN005	2004
 2004 Yu-Gi-Oh! Promo Reshef Of Destruction Sage's Stone #ROD-EN003 PSA 8 NM-MT	matched	23324	Unlimited		PSA 8	PSA	8	EN003	0
 2004 Yu-Gi-Oh! Pyramid Of Light Limited Edition Blue-Eyes Shining Dragon #MOV-EN001 CGC AUTH	rejected	0		no_grade		CGC	0	MOV-EN001	0
 2004 Yu-Gi-Oh! SOD 1st Edition Super Rare Penumbral Soldier Lady #SOD-EN033 CGC 8.5 NM-MT+	matched	23378	1st Edition		CGC 8.5	CGC	8.5	SOD-EN033	0
@@ -442,7 +442,7 @@
 2004 Yu-Gi-Oh! Soul Of The Duelist Ojama King #SOD-EN034 CGC AUTH	rejected	0		no_grade		CGC	0	SOD-EN034	0
 2004 Yu-Gi-Oh! Soul Of The Duelist Ultimate Rare Mystic Swordsman LV2 #SOD-EN011 CGC 8.5 NM-MT+	ambiguous	0		printing	CGC 8.5	CGC	8.5	SOD-EN011	0
 2004 Yu-Gi-Oh! Soul Of The Duelist Ultimate Rare Mystic Swordsman LV2 #SOD-EN011 CGC 9.5 GEM	ambiguous	0		printing	CGC 9.5 gemMint	CGC	10	SOD-EN011	0
-2004 Yu-Gi-Oh! Starter Deck 1st Ed Blue-Eyes White Dragon #SKE-001 PSA 6 EXMT	rejected	0		no_set_overlap	PSA 6	PSA	6	001	0
+2004 Yu-Gi-Oh! Starter Deck 1st Ed Blue-Eyes White Dragon #SKE-001 PSA 6 EXMT	matched	25162	1st Edition		PSA 6	PSA	6	001	0
 2004 Yu-Gi-Oh! Starter Deck Kaiba Evolution Super Rare Shadow Spell #SKE-041 CGC AUTH	rejected	0		no_grade		CGC	0	SKE-041	0
 2005 Yu-Gi-Oh! EEN 1st Edition Broww, Huntsman Of Dark World #EEN-EN021 CGC 10	ambiguous	0		several_cards	CGC 10	CGC	10	EEN-EN021	0
 2005 Yu-Gi-Oh! EEN 1st Edition Ultimate Rare Brron Mad King of Dark World #EEN-EN022 PSA 6 EXMT	matched	58713	1st Edition		PSA 6	PSA	6	EN022	2005
@@ -471,7 +471,7 @@
 2007 Yu-Gi-Oh! TAEV 1st Edition Ultimate Rare Elemental Hero Neos Alius #TAEV-EN018 PSA 7 NRMT	matched	58526	1st Edition		PSA 7	PSA	7	EN018	0
 2007 Yu-Gi-Oh! Tactical Evolution 1st Edition Ultimate Rare Zombie Master #TAEV-EN039 PSA 6	matched	58533	1st Edition		PSA 6	PSA	6	EN039	0
 2007 Yu-Gi-Oh! Tactical Evolution Ghost Rare Incorrect Art Rainbow Dragon #TAEV-EN006 PSA 8	ambiguous	0		variant	PSA 8	PSA	8	EN006	0
-2008 Yu-Gi-Oh! Collectible Tins Wave 2 Black Rose Dragon #CT05-EN003 PSA 8 NM-MT	rejected	0		no_set_overlap	PSA 8	PSA	8	EN003	0
+2008 Yu-Gi-Oh! Collectible Tins Wave 2 Black Rose Dragon #CT05-EN003 PSA 8 NM-MT	ambiguous	0		unexplained_words	PSA 8	PSA	8	EN003	0
 2008 Yu-Gi-Oh! Crossroads Chaos Ghost Black Rose Dragon #CSOC-EN039 PSA 8 NM-MT	rejected	0		no_set_overlap	PSA 8	PSA	8	EN039	0
 2008 Yu-Gi-Oh! DT04 Promo Game Guide Vol. 2 Black Rose Dragon #DT04-JPB01 CGC 8.5	rejected	0		language	CGC 8.5	CGC	8.5	JPB01	2008
 2008 Yu-Gi-Oh! Duelist Genesis 1st Edition Ghost Rare Stardust Dragon #TDGS-EN040 PSA 10 GEM	matched	57793	1st Edition		PSA 10 gemMint	PSA	10	EN040	2008
@@ -484,7 +484,7 @@
 2008 Yu-Gi-Oh! Phantom Darkness 1st Edition Ghost Rare Rainbow Neos #PTDN-EN044 PSA 8 NM-MT	matched	27476	1st Edition		PSA 8	PSA	8	EN044	0
 2008 Yu-Gi-Oh! Promo Shonen Jump Magazine Ultra Rare The Wicked Dreadroot #JUMP-EN018 PSA 9	matched	26589	Limited		PSA 9	PSA	9	EN018	2008
 2008 Yu-Gi-Oh! TDGS 1st Edition Ghost Rare Stardust Dragon #TDGS-EN040 BGS 9.5 GEM MINT	matched	57793	1st Edition		BGS 9.5 gemMint	BGS	9.5	TDGS040	0
-2009 Yu-Gi-Oh! Collectible Tins Wave 1 Secret Rare Power Tool Dragon #CT06-EN001 CGC 4.5 VGEX+	rejected	0		no_set_overlap	CGC 4.5	CGC	4.5	CT06-EN001	0
+2009 Yu-Gi-Oh! Collectible Tins Wave 1 Secret Rare Power Tool Dragon #CT06-EN001 CGC 4.5 VGEX+	ambiguous	0		unexplained_words	CGC 4.5	CGC	4.5	CT06-EN001	0
 2009 Yu-Gi-Oh! Crimson Crisis 1st Edition Ghost Rare Red Dragon Archfiend #CRMS-EN004 PSA 6	unmatched	0		no_card	PSA 6	PSA	6	EN004	0
 2009 Yu-Gi-Oh! SOVR 1st Edition Ultimate Rare Majestic Star Dragon #SOVR-EN040 PSA 6 EXMT	matched	58469	1st Edition		PSA 6	PSA	6	EN040	0
 2010 Yu-Gi-Oh! Absolute Powerforce Ultimate Moon Dragon Quilla #ABPF-EN043 PSA 6 EXMT	ambiguous	0		printing	PSA 6	PSA	6	EN043	2010
@@ -502,7 +502,7 @@
 2011 Yu-Gi-Oh! YS11 1st Edition Ultra Rare Number 39: Utopia #YS11-EN041 CGC 8 NM-MT	matched	47783	1st Edition		CGC 8	CGC	8	YS11-EN041	0
 2012 Yu-Gi-Oh! GA0V 1st Edition Ghost Rare Neo Galaxy-Eyes Photon Dragon #GAOV-EN041 PSA 6	rejected	0		no_set_overlap	PSA 6	PSA	6	EN041	0
 2012 Yu-Gi-Oh! GLD5 Limited Editon Gold Ghost Rare Blue-Eyes White Dragon #GLD5-EN001 PSA 7	matched	59728	Limited		PSA 7	PSA	7	EN001	0
-2012 Yu-Gi-Oh! Gold Haunted Mine Ghost Rare Blue-Eyes White Dragon #GLD5-EN001 PSA 6 EXMT	rejected	0		no_set_overlap	PSA 6	PSA	6	EN001	0
+2012 Yu-Gi-Oh! Gold Haunted Mine Ghost Rare Blue-Eyes White Dragon #GLD5-EN001 PSA 6 EXMT	matched	59728	Limited		PSA 6	PSA	6	EN001	0
 2012 Yu-Gi-Oh! Gold Series Haunted Mine Ghost Rare Mystical Space Typhoon PSA 5 EX	matched	59765	Limited		PSA 5	PSA	5	EN038	2012
 2012 Yu-Gi-Oh! LC03 Limited Edition Ultra Rare Five-Headed Dragon #LC03-EN004 CGC AUTH	rejected	0		no_grade		CGC	0	LC03-EN004	0
 2013 Yu-Gi-Oh! JOTL 1st Edition Ghost Rare Star Eater #JOTL-EN047 PSA 5 EX	matched	70898	1st Edition		PSA 5	PSA	5	EN047	2013
@@ -540,8 +540,8 @@
 2018 Yu-Gi-Oh! Japanese Starter Deck Jaden OCG 20th Anniversary Token #ST18-JPT02 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	ST18-JPT02	2018
 2018 Yu-Gi-Oh! LC01 Limited Edition Ultra Rare The Winged Dragon Of Ra #LC01-EN003 CGC 8.5	matched	79081	Limited		CGC 8.5	CGC	8.5	LC01-EN003	2018
 2018 Yu-Gi-Oh! LC01 Limited Edition Ultra Rare The Winged Dragon Of Ra #LC01-EN003 CGC 9 MINT	matched	79081	Limited		CGC 9	CGC	9	LC01-EN003	2018
-2018 Yu-Gi-Oh! LCKC Mega Pack Secret Rare ABC-Dragon Buster #LCKC-EN059 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9	LCKC-EN059	0
-2018 Yu-Gi-Oh! LCKC Mega Pack Secret Rare Enemy Controller #LCKC-EN032 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	LCKC-EN032	0
+2018 Yu-Gi-Oh! LCKC Mega Pack Secret Rare ABC-Dragon Buster #LCKC-EN059 CGC 9 MINT	ambiguous	0		printing	CGC 9	CGC	9	LCKC-EN059	0
+2018 Yu-Gi-Oh! LCKC Mega Pack Secret Rare Enemy Controller #LCKC-EN032 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	LCKC-EN032	0
 2018 Yu-Gi-Oh! LCKC Secret Rare Beelze Of The Diabolic Dragons #LCKC-EN071 CGC 10 GEM MINT	ambiguous	0		printing	CGC 10 gemMint	CGC	10	LCKC-EN071	0
 2018 Yu-Gi-Oh! Millennium Playing Cards 50th Exhibition Seto Kaiba #7 CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	7	2018
 2018 Yu-Gi-Oh! Millennium Playing Cards 50th Exhibition Seto Kaiba Vorse Raider CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	5	2018
@@ -559,10 +559,10 @@
 2019 Yu-Gi-Oh! Japanese 20TH Red-Eyes Alternative Black Dragon #20TH-JPC04 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	20TH-JPC04	0
 2019 Yu-Gi-Oh! Korean LOB Reprint Ultra Rare Left Leg Of The Forbidden One #LOB-K121 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	LOB-K121	0
 2019 Yu-Gi-Oh! LED Immortal Destiny 1st Ed Super Predaplant Triphyoverutum #LED5-EN045 BGS 9	rejected	0		no_set_overlap	BGS 9	BGS	9	LED5EN045	0
-2019 Yu-Gi-Oh! Legacy Duelist Link Evo Progleo #LOD2-EN001 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	EN001	2019
+2019 Yu-Gi-Oh! Legacy Duelist Link Evo Progleo #LOD2-EN001 PSA 10 GEM MINT	matched	197569	Unlimited		PSA 10 gemMint	PSA	10	EN001	2019
 2019 Yu-Gi-Oh! TN19 Limited Edition Red-Eyes Alternative Black Dragon #TN19-EN005 CGC 10 GEM	matched	197082	Limited		CGC 10 gemMint	CGC	10	TN19-EN005	0
-2020 Yu-Gi-Oh! BoL Armageddon 1st Ed Secret Rare Fossil Warrior Skull Bone #BLAR-EN008 CGC 9	rejected	0		no_set_overlap	CGC 9	CGC	9	BLAR-EN008	2020
-2020 Yu-Gi-Oh! BoL Armageddon 1st Edition Secret Fossil Warrior Skull Bone #BLAR-EN008 CGC 10	rejected	0		no_set_overlap	CGC 10	CGC	10	BLAR-EN008	2020
+2020 Yu-Gi-Oh! BoL Armageddon 1st Ed Secret Rare Fossil Warrior Skull Bone #BLAR-EN008 CGC 9	matched	217951	1st Edition		CGC 9	CGC	9	BLAR-EN008	2020
+2020 Yu-Gi-Oh! BoL Armageddon 1st Edition Secret Fossil Warrior Skull Bone #BLAR-EN008 CGC 10	matched	217951	1st Edition		CGC 10	CGC	10	BLAR-EN008	2020
 2020 Yu-Gi-Oh! Japanese God Box Prismatic SEC Slifer The Sky Dragon #PGB1-JPS01 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	PGB1-JPS01	0
 2020 Yu-Gi-Oh! Japanese Rush Duel Shocking Lightning Attack!! Dark Magician #KP02-JP000 CGC 8.5	rejected	0		language	CGC 8.5	CGC	8.5	KP02-JP000	0
 2020 Yu-Gi-Oh! Japanese Rush Duel Shocking Lightning Attack!! Dark Magician #KP02-JP000 CGC 9	rejected	0		language	CGC 9	CGC	9	KP02-JP000	0
@@ -651,11 +651,11 @@
 2023 Yu-Gi-Oh! LC01 25th Anniversary Dark Magician #LC01-EN005 PSA 10 GEM MINT	ambiguous	0		several_cards	PSA 10 gemMint	PSA	10	EN005	0
 2023 Yu-Gi-Oh! LC01 25th Limited Edition Red-Eyes Black Dragon #LC01-EN006 CGC 10 GEM MINT	ambiguous	0		several_cards	CGC 10 gemMint	CGC	10	LC01-EN006	0
 2023 Yu-Gi-Oh! LC01 Error Quarter Century Secret Rare Winged Dragon Ra #LC01-EN003 CGC 10	rejected	0		variant		CGC	10	LC01-EN003	0
-2023 Yu-Gi-Oh! LOB Reprint Exodia The Forbidden One #LOB-EN124 CGC 8.5 NM-MT+	ambiguous	0		unexplained_words	CGC 8.5	CGC	8.5	LOB-EN124	0
+2023 Yu-Gi-Oh! LOB Reprint Exodia The Forbidden One #LOB-EN124 CGC 8.5 NM-MT+	matched	486202	Unlimited		CGC 8.5	CGC	8.5	LOB-EN124	0
 2023 Yu-Gi-Oh! MP23 1st Ed Prismatic Secret Rare The Bystial Lubellion #MP23-EN160 CGC 9	matched	514777	1st Edition		CGC 9	CGC	9	MP23-EN160	0
-2023 Yu-Gi-Oh! Metal Raiders Reprint Black Skull Dragon #MRD-EN018 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	MRD-EN018	0
-2023 Yu-Gi-Oh! Pharaoh's Servant Reprint Jinzo #PSV-EN000 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	PSV-EN000	0
-2023 Yu-Gi-Oh! Pharaoh's Servant Reprint Thousand-Eyes Restrict #PSV-EN084 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	PSV-EN084	0
+2023 Yu-Gi-Oh! Metal Raiders Reprint Black Skull Dragon #MRD-EN018 CGC 10 GEM MINT	matched	486257	Unlimited		CGC 10 gemMint	CGC	10	MRD-EN018	0
+2023 Yu-Gi-Oh! Pharaoh's Servant Reprint Jinzo #PSV-EN000 CGC 10 GEM MINT	matched	486603	Unlimited		CGC 10 gemMint	CGC	10	PSV-EN000	0
+2023 Yu-Gi-Oh! Pharaoh's Servant Reprint Thousand-Eyes Restrict #PSV-EN084 CGC 10 GEM MINT	matched	486769	Unlimited		CGC 10 gemMint	CGC	10	PSV-EN084	0
 2023 Yu-Gi-Oh! RA01 1st Edition Collector's Rare Wynn The Wind Channeler #RA01-EN018 CGC 10 GEM	matched	525005	1st Edition		CGC 10 gemMint	CGC	10	RA01-EN018	2023
 2023 Yu-Gi-Oh! SBC1 1st Edition Secret Rare Dark Magician Girl #SBC1-ENA05 CGC 10 PRISTINE	matched	512207	1st Edition		CGC 10 pristine	CGC	10	SBC1-ENA05	0
 2023 Yu-Gi-Oh! TN23 25th Limited Quarter Century Secret Rare Decode Talker #TN23-EN009 CGC 9.5	ambiguous	0		unexplained_words	CGC 9.5	CGC	9.5	TN23-EN009	0
@@ -765,7 +765,7 @@
 2025 Yu-Gi-Oh! Japanese eFootball Collaboration Cards Rescue Rabbit #EFC1-JP001 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	EFC1-JP001	0
 2025 Yu-Gi-Oh! Japanese eFootball Collaboration Cards Rescue Rabbit #EFC1-JP001 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	EFC1-JP001	0
 2025 Yu-Gi-Oh! Japanese eFootball Collaboration Cards Rescue Rabbit #EFC1-JP001 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	EFC1-JP001	0
-2025 Yu-Gi-Oh! LCKC Reprint Mega Pack Secret Rare The White Stone Of Legend #LCKC-EN010 CGC 10	ambiguous	0		year	CGC 10	CGC	10	LCKC-EN010	0
+2025 Yu-Gi-Oh! LCKC Reprint Mega Pack Secret Rare The White Stone Of Legend #LCKC-EN010 CGC 10	matched	658996	Unlimited		CGC 10	CGC	10	LCKC-EN010	0
 2025 Yu-Gi-Oh! MP25 1st Edition Starlight Rare Unstoppable Exodia Incarnate #MP25-EN008 CGC 10	matched	651408	1st Edition		CGC 10	CGC	10	MP25-EN008	0
 2025 Yu-Gi-Oh! QC Stampede 1st Edition Quarter Century Secret Rare Cardcar D #RA04-EN181 PSA 9	matched	627435	1st Edition		PSA 9	PSA	9	EN181	0
 2025 Yu-Gi-Oh! RA04 1st Ed. Platinum Secret Rare Clear Wing Synchro Dragon #RA04-EN249 CGC 9	matched	627573	1st Edition		CGC 9	CGC	9	RA04-EN249	2025
@@ -906,7 +906,7 @@
 2002 Yu-Gi-Oh Metal Raiders 1st Edition Factory Sealed Booster Case (12) - BBCE Certified	rejected	0		non_set_product			0		0
 2002 Yu-Gi-Oh Promos Dark Duel Stories #DDS001 Blue Eyes White Dragon (BEWD) – BGS NM+ 7.5	ambiguous	0		unexplained_words	BGS 7.5		0		0
 2002 Yu-Gi-Oh! "Legend OF Blue Eyes White Dragon" Sealed Display Pack (9 Cards)	rejected	0		non_set_product			0		0
-2002 Yu-Gi-Oh! 1st Edition Starter Deck #006 Dark Magician - PSA MINT 9	rejected	0		no_set_overlap	PSA 9		0		0
+2002 Yu-Gi-Oh! 1st Edition Starter Deck #006 Dark Magician - PSA MINT 9	matched	22612	1st Edition		PSA 9		0		0
 2002 Yu-Gi-Oh! Booster Pack Collectors Tin Limited Edition Secret Rare Holofoil #BPT-006 B. Skull Dragon – CGC EX 5	rejected	0		non_set_product			0		0
 2002 Yu-Gi-Oh! Dark Duel Stories Promo #001 Blue-Eyes White Dragon - PSA MINT 9	matched	22940	Unlimited		PSA 9		0		0
 2002 Yu-Gi-Oh! Forbidden Memories #FMR-001 Red-Eyes Black Metal Dragon Holo - PSA GEM MT 10	matched	22954	Limited		PSA 10 gemMint		0		0
@@ -1089,11 +1089,11 @@
 2002 Yu-Gi-Oh! Pharaoh's Servant 1st Edition #012 Call Of The Haunted – PSA NM 7	matched	21813	1st Edition		PSA 7		0		0
 2002 Yu-Gi-Oh! Pharaoh's Servant 1st Edition #094 Goblin Attack Force – PSA NM-MT 8	matched	22025	1st Edition		PSA 8		0		0
 2002 Yu-Gi-Oh! Promo BPT Collector's Tins #BPT-003 Blue-Eyes White Dragon – PSA PR 1	ambiguous	0		unexplained_words	PSA 1		0		0
-2002 Yu-Gi-Oh! Promo BTP Collector's Tins #002 Summoned Skull - PSA NM 7	rejected	0		no_set_overlap	PSA 7		0		0
+2002 Yu-Gi-Oh! Promo BTP Collector's Tins #002 Summoned Skull - PSA NM 7	ambiguous	0		unexplained_words	PSA 7		0		0
 2002 Yu-Gi-Oh! Promo Booster Pack Collector's Tins #005 Red-Eyes B. Dragon - PSA MINT 9	rejected	0		non_set_product			0		0
 2002 Yu-Gi-Oh! Promo Booster Pack Collector's Tins #006 B. Skull Dragon - PSA NM 7	rejected	0		non_set_product			0		0
 2002 Yu-Gi-Oh! Promo Booster Pack Collector's Tins Secret Rare #BPT-005 Red-Eyes B. Dragon - PSA NM-MT 8	rejected	0		non_set_product			0		0
-2002 Yu-Gi-Oh! Promo Collector's Tins #BPT-006 B. Skull Dragon – PSA MINT 9	rejected	0		no_set_overlap	PSA 9		0		0
+2002 Yu-Gi-Oh! Promo Collector's Tins #BPT-006 B. Skull Dragon – PSA MINT 9	ambiguous	0		unexplained_words	PSA 9		0		0
 2002 Yu-Gi-Oh! Promo Dark Duel Stories #004 Seiyaryu - PSA EX-MT 6	matched	22943	Unlimited		PSA 6		0		0
 2002 Yu-Gi-Oh! Promo Dark Duel Stories Prismatic Secret Rare #DDS-003 Exodia The Forbidden One - PSA GEM MT 10	matched	22942	Unlimited		PSA 10 gemMint		0		0
 2002 Yu-Gi-Oh! Promo Dark Duel Stories Secret Prismatic Secret Rare Holofoil #DDS-002 Dark Magician - PSA MINT 9	ambiguous	0		variant	PSA 9		0		0
@@ -1222,7 +1222,7 @@
 2005 Konami Yu-Gi-Oh! Cybernetic Revolution 1st Edition Factory Sealed Foil Pack - Possible Cyber Dragon Cards	rejected	0		non_set_product			0		0
 2005 Yu-Gi-Oh! CRV Cybernetic Revolution #EN010 UFOroid - PSA MINT 9	ambiguous	0		several_cards	PSA 9		0		0
 2005 Yu-Gi-Oh! Elemental Energy #EN033 Elemental Hero Rampart Blaster - PSA MINT 9	ambiguous	0		several_cards	PSA 9		0		0
-2005 Yu-Gi-Oh! Promo Collector Tins #EN004 Dark Magician Girl - PSA NM-MT 8	rejected	0		no_set_overlap	PSA 8		0		0
+2005 Yu-Gi-Oh! Promo Collector Tins #EN004 Dark Magician Girl - PSA NM-MT 8	ambiguous	0		unexplained_words	PSA 8		0		0
 2005 Yu-Gi-Oh! Promo Jump Magazine #EN005 Blue-Eyes Ultimate Dragon – PSA MINT 9	rejected	0		no_set_overlap	PSA 9		0		0
 2005 Yu-Gi-Oh! Promo World Championship #EN002 Kaibaman - PSA MINT 9	rejected	0		no_set_overlap	PSA 9		0		0
 2005 Yu-Gi-Oh! Structure Deck: Fury From The Deep 1st Edition Ultra Rare Holofoil #SD4-EN001 Ocean Dragon Lord - Neo-Daedalus – PSA NM 7	matched	24146	1st Edition		PSA 7		0		0
@@ -1241,11 +1241,11 @@
 2008 Yu-Gi-Oh! Phantom Darkness Special Edition #ENSE1 Mutant Mindmaster – PSA EX-MT 6	ambiguous	0		unexplained_words	PSA 6		0		0
 2008 Yu-Gi-Oh! Promo #EN004 Reinforcement Of The Army – PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
 2008 Yu-Gi-Oh! Promo Prismatic Secret Rare #EN004 Reinforcement Of The Army – PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
-2010 Yu-GI-Oh! Legendary Collection #EN006 Red-Eyes B. Dragon - PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
+2010 Yu-GI-Oh! Legendary Collection #EN006 Red-Eyes B. Dragon - PSA GEM MT 10	matched	79084	Limited		PSA 10 gemMint		0		0
 2010 Yu-Gi-Oh! Duelist Pack: Yusei 2 #EN001 Stardust Dragon/Assault Mode - PSA MINT 9	rejected	0		no_set_overlap	PSA 9		0		0
 2010 Yu-Gi-Oh! Legendary Collection  En004 Blue-Eyes White Dragon – PSA MINT 9	unmatched	0		no_card	PSA 9		0		0
-2010 Yu-Gi-Oh! Legendary Collection #EN006 Red-Eyes B. Dragon – PSA EX-MT 6	rejected	0		no_set_overlap	PSA 6		0		0
-2010 Yu-Gi-Oh! Legendary Collection Limited Edition #EN006 Red-Eyes Black Dragon – PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
+2010 Yu-Gi-Oh! Legendary Collection #EN006 Red-Eyes B. Dragon – PSA EX-MT 6	matched	79084	Limited		PSA 6		0		0
+2010 Yu-Gi-Oh! Legendary Collection Limited Edition #EN006 Red-Eyes Black Dragon – PSA GEM MT 10	ambiguous	0		several_cards	PSA 10 gemMint		0		0
 2010 Yu-Gi-Oh! Promo Shonen Jump Magazine #EN037 Obelisk The Tormentor – PSA VG-EX 4	matched	38501	Limited		PSA 4		0		0
 2010 Yu-Gi-Oh! Shonen Jump Magazine Promo #EN045 The Winged Dragon Of Ra – PSA NM 7	matched	38506	Limited		PSA 7		0		0
 2010-17 Yu-Gi-Oh! Legend Of Blue Eyes White Dragon Reprint #001 Blue-Eyes White Dragon – PSA NM-MT 8	ambiguous	0		unexplained_words	PSA 8		0		0
@@ -1253,7 +1253,7 @@
 2011 Yu-Gi-Oh! Japanese Beginner's Edition 2 #JP207 Toon Dark Magician Girl – PSA GEM MT 10	rejected	0		language	PSA 10 gemMint		0		0
 2011 Yu-Gi-Oh! Japanese Promo Shonen Jump Magazine #JP018 Magi Magi Magician Gal – PSA GEM MT 10	rejected	0		language	PSA 10 gemMint		0		0
 2011 Yu-Gi-Oh! Legendary Coll. 2: Duel Academy Years Mega Pack 1st Edition En077 Elemental Hero Divine Neos - PSA MINT 9	unmatched	0		no_card	PSA 9		0		0
-2012 Yu-Gi-Oh! 1st Edition Legendary Collection 3 Mega Pack #EN022 Dark Magician Girl - PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
+2012 Yu-Gi-Oh! 1st Edition Legendary Collection 3 Mega Pack #EN022 Dark Magician Girl - PSA GEM MT 10	ambiguous	0		unexplained_words	PSA 10 gemMint		0		0
 2012 Yu-Gi-Oh! Promo Shonen Jump Magazine #EN061 Slifer The Sky Dragon – PSA NM-MT 8	matched	66510	Limited		PSA 8		0		0
 2012 Yu-Gi-Oh! Return Of The Duelist 1st Edition-Ultimate Rare #EN043 Number 33: Chronomaly Machu Mech – CGC GEM MINT 9.5	matched	60255	1st Edition		CGC 9.5 gemMint		0		0
 2012 Yu-Gi-Oh! Return of the Duelist #EN057 Spellbook Of Secrets - PSA NM-MT 8	ambiguous	0		several_cards	PSA 8		0		0
@@ -1285,7 +1285,7 @@
 2018 Yu-Gi-Oh! Japanese Savage Strike 20th Secret Rare #JP054 Shiranui Skillsaga Supremacy – PSA NM 7	rejected	0		language	PSA 7		0		0
 2018 Yu-Gi-Oh! July 2018 Membership Weekly Shonen Ultra Rare Limited Edition Mail In Shooting Riser Dragon - CGC MINT 9	unmatched	0		no_card	CGC 9		0		0
 2018 Yu-Gi-Oh! Legend of Blue Eyes White Dragon Reprint Super Rare #LOB-062 Mystical Elf – CGC MINT 9	ambiguous	0		unexplained_words	CGC 9		0		0
-2018 Yu-Gi-Oh! Legendary Collection Kaiba Mega Pack #EN079 Ghost Reaper & Winter Cherries - PSA NM-MT 8	ambiguous	0		unexplained_words	PSA 8		0		0
+2018 Yu-Gi-Oh! Legendary Collection Kaiba Mega Pack #EN079 Ghost Reaper & Winter Cherries - PSA NM-MT 8	ambiguous	0		printing	PSA 8		0		0
 2018 Yu-Gi-Oh! Legendary Collection Kaiba Mega Pack 1st Edition Blue Ripple #EN001 Blue-Eyes White Dragon - PSA NM-MT 8	ambiguous	0		several_cards	PSA 8		0		0
 2018 Yu-Gi-Oh! Legendary Collection Kaiba Mega Pack 1st Edition Blue Ripple #EN001 Blue-Eyes White Dragon – PSA MINT 9	ambiguous	0		several_cards	PSA 9		0		0
 2018 Yu-Gi-Oh! Legendary Collection Kaiba Mega Pack 1st Edition Blue Ripple #EN001 Blue-Eyes White Dragon – PSA NM-MT 8	ambiguous	0		several_cards	PSA 8		0		0

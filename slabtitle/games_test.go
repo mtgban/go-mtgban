@@ -13,11 +13,11 @@ import (
 var matcherVersions = map[matcher.Game]string{
 	matcher.GamePokemon:   "pokemon-26",
 	matcher.GameOnePiece:  "onepiece-17",
-	matcher.GameYuGiOh:    "yugioh-12",
-	matcher.GameMagic:     "magic-12",
-	matcher.GameGundam:    "gundam-10",
-	matcher.GameRiftbound: "riftbound-11",
-	matcher.GameLorcana:   "lorcana-11",
+	matcher.GameYuGiOh:    "yugioh-13",
+	matcher.GameMagic:     "magic-14",
+	matcher.GameGundam:    "gundam-12",
+	matcher.GameRiftbound: "riftbound-12",
+	matcher.GameLorcana:   "lorcana-12",
 }
 
 // gameWithoutMatcher is a game no title matcher is built for.

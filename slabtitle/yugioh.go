@@ -78,6 +78,9 @@ type yugiohWords struct {
 	// earliest year its print can be from, with that year: a "2020 Date
 	// Reprint" is from 2020 on, a "25th Anniversary Edition" from 2023.
 	ReprintFloors map[string]int `json:"reprint_floors"`
+	// ReprintWords say a card is a reprint: they name and explain the print
+	// of a reprint set (reprinted), and no other.
+	ReprintWords []string `json:"reprint_words"`
 	// PlaceholderColours is how many coloured products a number must hold
 	// beside a colourless one with no tag for the colourless one to be the
 	// catalog's listing of the card before its colours, not a print.
@@ -93,6 +96,10 @@ type yugiohWords struct {
 	// SetWords are words a title names a set by that its name does not give,
 	// by set code.
 	SetWords map[string][]string `json:"set_words"`
+	// SetFamilies are words a title names any set of a family by: every set
+	// whose catalog name holds one of a family's names ("Collector Tins" for
+	// each "Collectors Tin"), the number saying which.
+	SetFamilies []yugiohSetFamily `json:"set_families"`
 	// CodeWords are words a title names the set of a number by, by the
 	// number's set letters: "Dark Duel Stories" for the DDS cards the catalog
 	// files among its video game promotional cards.
@@ -146,6 +153,14 @@ type yugiohWords struct {
 	// SerialNames are the words naming a serial copy ("Serialized"), read as
 	// a serial number is.
 	SerialNames []string `json:"serial_names"`
+}
+
+// yugiohSetFamily is a family of sets a title may name by its words alone.
+type yugiohSetFamily struct {
+	// Names are the phrases of the family's catalog set names ("collectors
+	// tin", "collectors tins"); Words the houses' words for any of them.
+	Names []string `json:"names"`
+	Words []string `json:"words"`
 }
 
 // yugiohCard is one catalog product, indexed for title matching.
@@ -240,6 +255,13 @@ type YuGiOh struct {
 	floors map[string]int
 	// reprintFloors are ReprintFloors, spelled by words.
 	reprintFloors map[string]int
+	// reprintWords are ReprintWords, longest first.
+	reprintWords []string
+	// families are SetFamilies, spelled by words; familyPhrases each set's
+	// phrases that name more sets than it: its family words and its name
+	// without the year it opens with ("collectors tin").
+	families      []yugiohSetFamily
+	familyPhrases map[string][]string
 	// placeholderColours is PlaceholderColours.
 	placeholderColours int
 	// codes are the set letters the catalog's numbers open with, spelled by
@@ -297,6 +319,7 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		plain:         map[string]bool{},
 		knownRegions:  map[string]bool{},
 		setYears:      map[string]int{},
+		familyPhrases: map[string][]string{},
 		untrusted:     map[string]bool{},
 		floors:        map[string]int{},
 		reprintFloors: map[string]int{},
@@ -347,7 +370,9 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		if err != nil {
 			return nil, fmt.Errorf("set %s: %w", code, err)
 		}
-		y.addSet(set, optional, phrases(vocabulary.SetWords[code]))
+		family := y.familyWords(set.Name)
+		y.addSet(set, optional, slices.Concat(phrases(vocabulary.SetWords[code]), family))
+		y.familyPhrases[code] = append(y.familyPhrases[code], family...)
 		if len(set.ReleaseDate) >= 4 {
 			y.setYears[code], _ = strconv.Atoi(set.ReleaseDate[:4])
 		}
@@ -371,6 +396,10 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 				}
 			}
 		}
+	}
+	err = y.checkSetWordings(&vocabulary)
+	if err != nil {
+		return nil, err
 	}
 	y.rejectNames = longestFirst(slices.Collect(maps.Keys(rejectNames)))
 	for _, name := range slices.Sorted(maps.Keys(marked)) {
@@ -478,6 +507,10 @@ func (y *YuGiOh) readVocabulary(vocabulary *yugiohWords) error {
 	for phrase, floor := range vocabulary.ReprintFloors {
 		y.reprintFloors[words(phrase)] = floor
 	}
+	y.reprintWords = phrases(vocabulary.ReprintWords)
+	for _, family := range vocabulary.SetFamilies {
+		y.families = append(y.families, yugiohSetFamily{phrases(family.Names), phrases(family.Words)})
+	}
 	if vocabulary.PlaceholderColours < 2 {
 		return fmt.Errorf(
 			"data/yugioh_words.json: placeholder_colours %d: a listing stands beside at least two colours",
@@ -523,6 +556,7 @@ func (y *YuGiOh) addSet(set *matcher.Set, optional, setWords []string) {
 	dated := reSetYear.FindStringSubmatch(name)
 	if dated != nil {
 		named = append(named, dated[1])
+		y.familyPhrases[set.Code] = append(y.familyPhrases[set.Code], dated[1])
 	}
 	for _, phrase := range optional {
 		for _, spelled := range slices.Clone(named) {
@@ -532,6 +566,46 @@ func (y *YuGiOh) addSet(set *matcher.Set, optional, setWords []string) {
 	named = slices.DeleteFunc(named, func(spelled string) bool { return spelled == "" })
 	named = append(named, setWords...)
 	y.setPhrases.add(set.Code, named)
+}
+
+// familyWords answers the words naming the family of a set's name: those of
+// every family one of whose names the set's name holds.
+func (y *YuGiOh) familyWords(name string) []string {
+	var out []string
+	for _, family := range y.families {
+		if slices.ContainsFunc(family.Names, func(phrase string) bool { return hasPhrase(words(name), phrase) }) {
+			out = append(out, family.Words...)
+		}
+	}
+	return out
+}
+
+// checkSetWordings refuses set words of a set the catalog lacks, a family no
+// set name holds and code words of letters no catalog number opens with.
+func (y *YuGiOh) checkSetWordings(vocabulary *yugiohWords) error {
+	for _, code := range slices.Sorted(maps.Keys(vocabulary.SetWords)) {
+		_, err := y.backend.GetSet(code)
+		if err != nil {
+			return fmt.Errorf("data/yugioh_words.json: set words of %s, which the catalog does not hold", code)
+		}
+	}
+	for _, family := range vocabulary.SetFamilies {
+		for _, name := range family.Names {
+			held := slices.ContainsFunc(y.backend.GetAllSets(), func(code string) bool {
+				set, err := y.backend.GetSet(code)
+				return err == nil && hasPhrase(words(set.Name), words(name))
+			})
+			if !held {
+				return fmt.Errorf("data/yugioh_words.json: no set's name holds the family %q", name)
+			}
+		}
+	}
+	for _, letters := range slices.Sorted(maps.Keys(vocabulary.CodeWords)) {
+		if !y.codes[numberWords(letters)] {
+			return fmt.Errorf("data/yugioh_words.json: code words of %s, which no catalog number opens with", letters)
+		}
+	}
+	return nil
 }
 
 // leftOut answers a name spelled by words with a phrase left out: each
@@ -971,7 +1045,7 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 	case len(kept) > 1 && y.allTwins(kept):
 		// A print and its reprint, both named (the number's set letters name
 		// both): the year must tell them apart.
-		dated := y.datedPrint(kept, years)
+		dated := cmp.Or(y.datedPrint(kept, years), y.reprintNamed(kept, body, years))
 		if dated == nil {
 			return ambiguous(verdict, ReasonYear, productsOf(kept))
 		}
@@ -997,11 +1071,16 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		// do not say which print: the year decides, whichever of the two set
 		// names the title spelled, as both name the one set.
 		prints = append(twins, chosen)
-		dated := y.datedPrint(prints, years)
+		dated := cmp.Or(y.datedPrint(prints, years), y.reprintNamed(prints, body, years))
 		if dated == nil || dated.product == 0 {
 			return ambiguous(verdict, ReasonYear, productsOf(prints))
 		}
 		chosen = dated
+	}
+	if y.familyNamed(chosen, body) && !y.fitsYear(chosen, years) {
+		// The title names the set only by words naming its family ("Collector
+		// Tins"), and its year is not the set's: it names another of them.
+		return ambiguous(verdict, ReasonYear, []int64{chosen.product})
 	}
 	if chosen.language != cmp.Or(language, languageEnglish) {
 		// No match is of another language than the row's, whichever number or
@@ -1010,7 +1089,11 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 		verdict.Candidates = nil
 		return answer(verdict, Rejected, ReasonLanguage)
 	}
-	left, edition := y.unexplained(chosen, y.restOf(chosen, prints, body))
+	rest := y.restOf(chosen, prints, body)
+	if y.reprinted(chosen, years) {
+		rest = withoutEach(rest, y.reprintWords)
+	}
+	left, edition := y.unexplained(chosen, rest)
 	if len(left) > 0 {
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
@@ -1060,6 +1143,33 @@ func (y *YuGiOh) datedPrint(prints []*yugiohCard, years yearSpan) *yugiohCard {
 		return nil
 	}
 	return dated[0]
+}
+
+// reprinted reports whether a product is a reprint set's print (its name
+// holds a ReprintFloors phrase) a row's years are all no earlier than: its
+// floor and its set's release.
+func (y *YuGiOh) reprinted(candidate *yugiohCard, years yearSpan) bool {
+	floor := y.floors[candidate.set]
+	return floor != 0 && years.from != 0 && years.from >= max(floor, y.setYears[candidate.set])
+}
+
+// reprintNamed answers the one print of twin sets a title's reprint word
+// names (ReprintWords): the only one reprinted, where every other is of no
+// reprint set; nil where the title says none, or another print could be one.
+func (y *YuGiOh) reprintNamed(prints []*yugiohCard, body string, years yearSpan) *yugiohCard {
+	var named *yugiohCard
+	for _, print := range prints {
+		if !slices.ContainsFunc(y.reprintWords, func(word string) bool { return hasPhrase(y.rest(print, body), word) }) {
+			return nil
+		}
+		switch {
+		case y.reprinted(print, years) && named == nil:
+			named = print
+		case y.floors[print.set] != 0:
+			return nil
+		}
+	}
+	return named
 }
 
 // restOf answers a title's body without the phrases naming the set of any
@@ -1232,6 +1342,31 @@ func (y *YuGiOh) inNamedSet(named []*yugiohCard, body string) []*yugiohCard {
 		}
 	}
 	return out
+}
+
+// familyNamed reports whether a title names a product's set only by phrases
+// naming more sets than it (familyPhrases): no other phrase of its set, its
+// number's letters or their words.
+func (y *YuGiOh) familyNamed(candidate *yugiohCard, body string) bool {
+	family := false
+	for _, phrase := range y.namingSet(candidate) {
+		if !hasPhrase(body, phrase) || candidate.spelledIn(without(body, phrase)) == "" {
+			continue
+		}
+		if !slices.Contains(y.familyPhrases[candidate.set], phrase) {
+			return false
+		}
+		family = true
+	}
+	return family
+}
+
+// fitsYear reports whether a row's years fit a product's set: no earlier
+// than its release, as a reprint set's print is read (reprinted), and within
+// twinYearsApart of it, as twins are told apart; a row of no year fits.
+func (y *YuGiOh) fitsYear(candidate *yugiohCard, years yearSpan) bool {
+	year := y.setYears[candidate.set]
+	return years.from == 0 || (year != 0 && years.to >= year && years.near(year, twinYearsApart))
 }
 
 // numbersOfYugioh answers the distinct numbers of the products given.

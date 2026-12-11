@@ -50,8 +50,102 @@
     ],
     "RP01": [
       "retro pack 1"
+    ],
+    "MP22": [
+      "tin of the pharoahs gods"
+    ],
+    "MP24": [
+      "25th anniv tin mirrors"
+    ],
+    "BLAR": [
+      "bol armageddon"
+    ],
+    "SBC1": [
+      "streets of battle city",
+      "streets battle city",
+      "sd streets of battle city"
+    ],
+    "MVP1-ENG": [
+      "dsod gold edition"
+    ],
+    "MC1": [
+      "master collection vol 1"
+    ],
+    "GLD5": [
+      "gold haunted mine"
+    ],
+    "STP1": [
+      "speed duel tournament 1"
+    ],
+    "EFC1": [
+      "efootball collaboration"
+    ],
+    "DR04": [
+      "dark revelation 4"
+    ],
+    "TU02": [
+      "turbo pack 2"
+    ],
+    "DB1": [
+      "dark beginnings 1"
+    ],
+    "DP04": [
+      "duelist pack zane truesdale"
+    ],
+    "5DS1": [
+      "starter deck 5ds"
+    ],
+    "PSV-EN": [
+      "pharaohs servant"
+    ],
+    "PSV-EN-23054": [
+      "pharaohs servant"
+    ],
+    "MRD-EN": [
+      "metal raiders"
+    ],
+    "MRD-EN-23052": [
+      "metal raiders"
+    ],
+    "SRL-EN": [
+      "spell ruler"
+    ],
+    "SRL-EN-23053": [
+      "spell ruler"
+    ],
+    "LC06": [
+      "mega pack"
+    ],
+    "LCKC": [
+      "mega pack"
     ]
   },
+  "set_families": [
+    {
+      "names": ["collectors tin", "collectors tins"],
+      "words": ["collector tins", "collector tin", "collectors tins", "collectible tins", "collectible tin"]
+    },
+    {
+      "names": ["mega tins"],
+      "words": ["mega tin", "mega tin promo", "mega tin promos"]
+    },
+    {
+      "names": ["25th anniversary tin"],
+      "words": ["25th anniversary tin"]
+    },
+    {
+      "names": ["starter deck"],
+      "words": ["starter deck"]
+    },
+    {
+      "names": ["legendary collection"],
+      "words": ["legendary collection"]
+    },
+    {
+      "names": ["dark side of dimensions movie pack"],
+      "words": ["dsod", "dsod movie pack"]
+    }
+  ],
   "code_words": {
     "DDS": [
       "dark duel stories"
@@ -80,6 +174,16 @@
     ],
     "GBI": [
       "game boy advance"
+    ],
+    "NKC1": [
+      "nike collaboration"
+    ],
+    "LOD2": [
+      "legacy of the duelist link evolution",
+      "legacy duelist link evo"
+    ],
+    "CMC": [
+      "capsule monster coliseum"
     ]
   },
   "name_spellings": {
@@ -116,6 +220,11 @@
     "2020 Reprint": 2020,
     "25th Anniversary Edition": 2023
   },
+  "reprint_words": [
+    "reprint",
+    "re print",
+    "reprinted"
+  ],
   "placeholder_colours": 2,
   "rarities": {
     "common": [

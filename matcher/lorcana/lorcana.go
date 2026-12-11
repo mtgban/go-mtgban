@@ -115,6 +115,9 @@ type AllCards struct {
 		// Where a promotional printing was handed out, read for whether
 		// there was a promotion at all rather than for what it was called.
 		PromoSourceCategory string `json:"promoSourceCategory,omitempty"`
+		// What the promotion was ("'Hyperia City' Prerelease Pack"), kept on
+		// the card for what reads a promotion's name.
+		PromoSource string `json:"promoSource,omitempty"`
 		// PromoTypes are the promotions themselves, as the builder distils
 		// them. It leaves out a varnish every card of a rarity wears, leaves
 		// out the "Promo" category that says only what the set says, and
@@ -548,6 +551,8 @@ func (ac *AllCards) newBackend() *matcher.Backend {
 			Printings:  printingsByName[matcher.Normalize(card.FullName)],
 			IsPromo:    promoPrintings[card.ID] || card.PromoSourceCategory != "" || promoSet || rarity == "promo",
 			PromoTypes: promoTypes,
+
+			PromoSource: card.PromoSource,
 
 			// IsOversized mirrors core's own "oversized" promoType.
 			IsOversized: slices.Contains(promoTypes, "oversized"),

@@ -249,8 +249,8 @@ func TestRiftboundReadsTheWordsAfterTheGrade(t *testing.T) {
 // grade, sealed product and lots are refused.
 func TestRiftboundRefusesWhatIsNotThePlainCard(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
-		{"2025 Riftbound League of Legends Origins Trial Deck Jinx #202 PSA 8", "202", Rejected, 0, "", ReasonVariant},
-		{"2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 8", "30", Rejected, 0, "", ReasonVariant},
+		{"2025 Riftbound League of Legends Origins Trial Deck Jinx #202 PSA 8", "202", Rejected, 0, "", ReasonNonSetProduct},
+		{"2025 Riftbound League of Legends Trial Deck Sample Jinx #30 PSA 8", "30", Rejected, 0, "", ReasonNonSetProduct},
 		{"2025 Riftbound League Of Legends LoL Origins Epic Seal Of Rage #040 CGC AUTH", "040", Rejected, 0, "", ReasonNoGrade},
 		{"2025 Riftbound League of Legends Origins Booster Box PSA 10", "", Rejected, 0, "", ReasonNonSetProduct},
 		{"2025 Riftbound League of Legends Origins Teemo #197 Jinx #202 PSA 10", "", Rejected, 0, "", ReasonNonSetProduct},
