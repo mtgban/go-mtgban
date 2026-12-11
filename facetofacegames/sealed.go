@@ -127,7 +127,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 			err := s.buylist.AddUnique(uuid, &mtgban.BuylistEntry{
 				BuyPrice:   row.Buy * rate,
 				PriceRatio: ratio,
-				URL:        link,
+				URL:        buylistLink(row.ShopifyURL, s.partner),
 				OriginalID: row.TCGplayerID,
 			})
 			if err != nil {
