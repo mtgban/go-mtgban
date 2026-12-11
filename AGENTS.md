@@ -113,8 +113,9 @@ cmd/                       tools; cmd/bantool is the production orchestrator,
 `titleDefaults`), what the readers share in `shared.go`, the title parser in
 `parse.go`, the verdict in `verdict.go` and the versions in `games.go`; each
 game is one file (`gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`,
-`pokemon.go`, `riftbound.go`, `yugioh.go`) with its houses' wordings in
-`data/<game>_*.json`. A test file is named for its game and what it tests
+`pokemon.go`, `riftbound.go`, `yugioh.go`; Pokemon's house reading,
+`houseOnly` and what only it reads, apart in `pokemon_house.go`) with its
+houses' wordings in `data/<game>_*.json`. A test file is named for its game and what it tests
 (`onepiece_set_names_test.go`, `pokemon_variants_test.go`,
 `riftbound_numbers_test.go`); `golden_test.go` holds the golden runner and
 `matchers_test.go` builds each game's matcher once per test binary.
