@@ -257,8 +257,9 @@ func runGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 
 // runMarketGolden runs runGoldenFile on the game's marketplace golden tables:
 // ebay_<game>_cases.tsv in testdata, of titles written for the tests, and,
-// with EBAY_GOLDEN_DIR set, ebay_<game>_golden.tsv there, of real titles.
-// With -update-ebay-<game> set it rewrites both.
+// with EBAY_GOLDEN_DIR set, ebay_<game>_golden.tsv there, of real titles,
+// skipped where the directory holds none. With -update-ebay-<game> set it
+// rewrites both.
 func runMarketGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 	t.Helper()
 	if MarketplaceVersion(game) == "" {
@@ -273,7 +274,12 @@ func runMarketGolden(t *testing.T, game matcher.Game, match func(Row) Verdict) {
 		if dir == "" {
 			t.Skipf("%s is not set: the real titles are kept outside this repository", ebayGoldenDirVariable)
 		}
-		runGoldenFile(t, marketGolden(game, dir, name+"_golden.tsv"), match)
+		file := marketGolden(game, dir, name+"_golden.tsv")
+		_, err := os.Stat(file.path)
+		if errors.Is(err, os.ErrNotExist) {
+			t.Skipf("%s holds no %s_golden.tsv", ebayGoldenDirVariable, name)
+		}
+		runGoldenFile(t, file, match)
 	})
 }
 

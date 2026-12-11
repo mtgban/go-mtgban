@@ -552,4 +552,12 @@ func TestRunMarketGoldenReadsTheRealTitlesOnlyFromEbayGoldenDir(t *testing.T) {
 			t.Errorf("matched %q, want the cases and the real titles", seen)
 		}
 	})
+	t.Run("set, holding no table of the game", func(t *testing.T) {
+		seen = nil
+		t.Setenv(ebayGoldenDirVariable, t.TempDir())
+		runMarketGolden(t, matcher.GameGundam, match)
+		if !slices.Equal(seen, []string{"Case #1"}) {
+			t.Errorf("matched %q, want the cases alone", seen)
+		}
+	})
 }

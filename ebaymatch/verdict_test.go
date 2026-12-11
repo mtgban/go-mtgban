@@ -35,12 +35,16 @@ func stating(v *Verdict, printing string) *Verdict {
 	return v
 }
 
+// product is a product verdict made by Pokemon's marketplace version, whose
+// product verdicts may supply a listing's match.
 func product(status slabtitle.Status, id int64) *Verdict {
-	return &Verdict{Kind: KindProduct, ItemID: "100", Status: status, ProductID: id, Printing: "Normal", CardID: "product-card"}
+	return &Verdict{Kind: KindProduct, ItemID: "100", Status: status, ProductID: id, Printing: "Normal", CardID: "product-card",
+		MatcherVersion: slabtitle.PokemonMarketVersion}
 }
 
 func ambiguousProduct(candidates ...int64) *Verdict {
-	return &Verdict{Kind: KindProduct, ItemID: "100", Status: slabtitle.Ambiguous, Candidates: candidates}
+	return &Verdict{Kind: KindProduct, ItemID: "100", Status: slabtitle.Ambiguous, Candidates: candidates,
+		MatcherVersion: slabtitle.PokemonMarketVersion}
 }
 
 func withoutSlab(v *Verdict) *Verdict {
@@ -440,5 +444,63 @@ func TestScanDecodesCandidates(t *testing.T) {
 	_, _, err := scanRow(t, row)
 	if err == nil {
 		t.Error("malformed candidates gave no error")
+	}
+}
+
+// A Magic product verdict refuses a listing that names another product, as
+// any does, but supplies no listing its title leaves open; a Pokemon one
+// still does, and one of any other version, or none, does not.
+func TestEffectiveTakesNoMagicListingsCardFromItsProduct(t *testing.T) {
+	withVersion := func(v *Verdict, version string) *Verdict {
+		v.MatcherVersion = version
+		return v
+	}
+	magic := slabtitle.MarketplaceVersion("magic")
+	pokemon := slabtitle.MarketplaceVersion("pokemon")
+	for _, tc := range []struct {
+		name     string
+		listing  *Verdict
+		product  *Verdict
+		ok       bool
+		why      string
+		fromProd bool
+	}{
+		{"magic ambiguous", listing(slabtitle.Ambiguous, 0, "", 7, 8),
+			withVersion(product(slabtitle.Matched, 7), magic), false, NoMatchUnmatched, false},
+		{"magic ambiguous, not a candidate", listing(slabtitle.Ambiguous, 0, "", 7, 8),
+			withVersion(product(slabtitle.Matched, 9), magic), false, NoMatchMismatch, false},
+		{"magic ambiguous, stating another printing", stating(listing(slabtitle.Ambiguous, 0, "", 7), "Foil"),
+			withVersion(product(slabtitle.Matched, 7), magic), false, NoMatchMismatch, false},
+		{"no version, ambiguous", listing(slabtitle.Ambiguous, 0, "", 7, 8),
+			withVersion(product(slabtitle.Matched, 7), ""), false, NoMatchUnmatched, false},
+		{"no version, deferring", listing(slabtitle.Rejected, 0, slabtitle.ReasonNoSetOverlap),
+			withVersion(product(slabtitle.Matched, 7), ""), false, NoMatchUnmatched, false},
+		{"magic deferring", listing(slabtitle.Rejected, 0, slabtitle.ReasonNoSetOverlap),
+			withVersion(product(slabtitle.Matched, 7), magic), false, NoMatchUnmatched, false},
+		{"magic mismatch", listing(slabtitle.Matched, 8, ""),
+			withVersion(product(slabtitle.Matched, 7), magic), false, NoMatchMismatch, false},
+		{"magic same product", listing(slabtitle.Matched, 7, ""),
+			withVersion(product(slabtitle.Matched, 7), magic), true, "", false},
+		{"pokemon ambiguous", listing(slabtitle.Ambiguous, 0, "", 7, 8),
+			withVersion(product(slabtitle.Matched, 7), pokemon), true, "", true},
+		{"pokemon deferring", listing(slabtitle.Rejected, 0, slabtitle.ReasonNoSetOverlap),
+			withVersion(product(slabtitle.Matched, 7), pokemon), true, "", true},
+	} {
+		got, why, ok := Effective(tc.listing, tc.product)
+		if ok != tc.ok || why != tc.why || (ok && (got.Printing == "Normal") != tc.fromProd) {
+			t.Errorf("%s: got %+v, %q, %v; want ok %v %q", tc.name, got, why, ok, tc.ok, tc.why)
+		}
+	}
+	if magic == "" || pokemon == "" {
+		t.Fatalf("versions %q %q", magic, pokemon)
+	}
+	for _, version := range []string{"", "ebay-gundam-1", "ebay-", "garbage", "pokemon-3", "magic-12", magic,
+		strings.ToUpper(pokemon)} {
+		if slabtitle.MarketplaceProductDecides(version) {
+			t.Errorf("a product verdict of %q supplies a listing's match", version)
+		}
+	}
+	if !slabtitle.MarketplaceProductDecides(pokemon) {
+		t.Errorf("a product verdict of %q supplies no listing's match", pokemon)
 	}
 }

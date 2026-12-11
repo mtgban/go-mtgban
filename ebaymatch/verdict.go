@@ -155,6 +155,10 @@ func Effective(listing, product *Verdict) (match Match, why string, ok bool) {
 	if product != nil && product.Status == slabtitle.Matched && product.ProductID != 0 {
 		named = product
 	}
+	// supplies: the product verdict may give a listing its title leaves open
+	// the product's match (MarketplaceProductDecides: a Pokemon one); any
+	// other can still refuse a listing's match, never supply one.
+	supplies := named != nil && slabtitle.MarketplaceProductDecides(named.MatcherVersion)
 	hasSlab := listing.Grader != "" && listing.Grade != 0
 	// fromProduct is the match a product verdict gives a listing whose slab was read.
 	fromProduct := func() (Match, string, bool) {
@@ -193,12 +197,15 @@ func Effective(listing, product *Verdict) (match Match, why string, ok bool) {
 		if named == nil || len(listing.Candidates) == 0 {
 			return Match{}, NoMatchUnmatched, false
 		}
-		if !slices.Contains(listing.Candidates, named.ProductID) {
+		// A product the title rules out is a mismatch, whether or not the
+		// product supplies; so is a printing the title states that the
+		// product's is not.
+		if !slices.Contains(listing.Candidates, named.ProductID) ||
+			(listing.Printing != "" && listing.Printing != named.Printing) {
 			return Match{}, NoMatchMismatch, false
 		}
-		// A printing the title states is one the product's must be.
-		if listing.Printing != "" && listing.Printing != named.Printing {
-			return Match{}, NoMatchMismatch, false
+		if !supplies {
+			return Match{}, NoMatchUnmatched, false
 		}
 		return fromProduct()
 	case slabtitle.Unmatched, slabtitle.Rejected:
@@ -208,7 +215,7 @@ func Effective(listing, product *Verdict) (match Match, why string, ok bool) {
 		if slices.Contains(refusingReasons, listing.Reason) {
 			return Match{}, NoMatchRefused, false
 		}
-		if named == nil || !slices.Contains(deferringReasons, listing.Reason) {
+		if !supplies || !slices.Contains(deferringReasons, listing.Reason) {
 			return Match{}, NoMatchUnmatched, false
 		}
 		return fromProduct()

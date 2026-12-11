@@ -324,6 +324,28 @@ func TestPhotoWordsAndCatalogNamesAreNoRefusal(t *testing.T) {
 	}
 }
 
+func TestPokemonMarketReadsAFlagAsALanguage(t *testing.T) {
+	// A flag names the card's language, refused once the slab is read; an
+	// English-speaking country's names none. Written for the test.
+	market := pokemonMarket(t)
+	for _, tc := range []struct {
+		flag   string
+		status Status
+		reason string
+	}{
+		{"🇯🇵", Rejected, ReasonLanguage}, {"🇫🇷", Rejected, ReasonLanguage}, {"🇰🇷", Rejected, ReasonLanguage},
+		{"🇩🇪", Rejected, ReasonLanguage}, {"🇨🇳", Rejected, ReasonLanguage}, {"🇺🇸🇯🇵", Rejected, ReasonLanguage},
+		{"🇺🇸", Matched, ""}, {"🇬🇧", Matched, ""}, {"🇨🇦", Matched, ""}, {"🇦🇺", Matched, ""}, {"", Matched, ""},
+	} {
+		got := market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+			Title: "Fresh Grade PSA 8 ~ Holo Hitmonchan ~ Base Set ~ " + tc.flag + " 7/102 Original Owner Stackable Iconic"})
+		if got.Status != tc.status || got.Reason != tc.reason || got.Grader != "PSA" || got.Grade != 8 {
+			t.Errorf("flag %q: got %s %s %s %g, want %s %s with the slab", tc.flag, got.Status, got.Reason,
+				got.Grader, got.Grade, tc.status, tc.reason)
+		}
+	}
+}
+
 // pokemonMarketProduct answers the product reading around the shared Pokemon
 // matcher, skipping the test where the run carries no Pokemon datastore.
 func pokemonMarketProduct(t *testing.T) *PokemonMarketProduct {

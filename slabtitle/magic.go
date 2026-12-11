@@ -280,11 +280,29 @@ type Magic struct {
 	promoTags                  []string
 	// dropPrinting is the printing a title states for a drop name to be said.
 	dropPrinting string
-	// labelGraders, labelSources and finishWords are FinishOnLabel's.
-	labelGraders, labelSources, finishWords []string
+	// magicHouseOnly is what only the house reading reads.
+	magicHouseOnly
 	// rejectNames are the card and set names, spelled by words, whose reject,
 	// oddity or language word is the name's own (namesHoldingRejects).
 	rejectNames []string
+}
+
+// magicHouseOnly is what only the house reading of a Magic title reads. The
+// marketplace reads through a copy whose magicHouseOnly is the zero value
+// (withoutHouseReading), so a field added here is cleared with the rest.
+type magicHouseOnly struct {
+	// labelGraders, labelSources and finishWords are FinishOnLabel's: a
+	// house's silent title on a grader's label (regularOnLabel).
+	labelGraders, labelSources, finishWords []string
+}
+
+// withoutHouseReading answers a copy of the matcher holding nothing only the
+// house reading reads (magicHouseOnly the zero value), sharing the catalog's
+// index and every other word: the marketplace's (NewMagicMarket).
+func (m *Magic) withoutHouseReading() *Magic {
+	plain := *m
+	plain.magicHouseOnly = magicHouseOnly{}
+	return &plain
 }
 
 // NewMagic indexes the backend's cards by name, those TCGplayer does not

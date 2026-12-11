@@ -120,11 +120,13 @@ houses' wordings in `data/<game>_*.json`. A test file is named for its game and 
 `riftbound_numbers_test.go`); `golden_test.go` holds the golden runner and
 `matchers_test.go` builds each game's matcher once per test binary.
 The marketplace reading keeps its registry in `market.go`, the slab a
-seller's title states in `market_slab.go` and its collector numbers in
-`market_numbers.go`; Pokemon's reading is `market_pokemon.go`, with its
+seller's title states in `market_slab.go`, its collector numbers in
+`market_numbers.go` and the words every game's reading cuts or refuses in
+`market_words.go`; Pokemon's reading is `market_pokemon.go`, with its
 product records in `market_pokemon_product.go` and its set evidence beyond a
 set's name in `market_pokemon_sets.go`, and its words in `data/market.json`
-(every game's) and `data/market_pokemon.json`.
+(every game's) and `data/market_pokemon.json`; Magic's is
+`market_magic.go`, with its words in `data/market_magic.json`.
 SPECIFICATIONS.md §2.8 describes the three auction packages, and §2.9 the marketplace reading
 and `ebaymatch`.
 
@@ -339,13 +341,16 @@ The marketplace reading has tables of its own, run the same way by
 `runMarketGolden`: `slabtitle/testdata/ebay_<game>_cases.tsv`, of titles
 written for the tests, and, from the directory `EBAY_GOLDEN_DIR` names,
 `ebay_<game>_golden.tsv` of real titles, skipped where the variable is
-unset. Their version line is the game's `MarketplaceVersion`, and
-`-update-ebay-<game>` rewrites both, with `ebay_<game>_flips.txt` beside
-each as its allow file:
+unset or the directory holds no such file. Their version line is the game's
+`MarketplaceVersion`, and `-update-ebay-<game>` rewrites both, with
+`ebay_<game>_flips.txt` beside each as its allow file:
 
 ```sh
 go test ./slabtitle/ -run TestPokemonMarketGolden -update-ebay-pokemon
 ```
+
+The private golden is pinned to the latest version: a bisect over commits
+that change a marketplace reading leaves `EBAY_GOLDEN_DIR` unset.
 
 ## Conventions
 
