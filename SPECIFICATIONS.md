@@ -1049,6 +1049,7 @@ site's own call, `b.Match(&matcher.InputCard{ID, Finish, Foil})` (`settle` in
 | `runner.go` | `run`, `titleRules`, `titleDefaults` and the helpers every reader calls |
 | `games.go` | each game's matcher version and constructor: `Games`, `Version`, `VersionFamily`, `SplitVersion`, `New` |
 | `gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`, `pokemon.go`, `riftbound.go`, `yugioh.go` | one reader per game: its index, built once at construction, and its stages |
+| `pokemon_house.go` | what only Pokemon's house reading reads (`houseOnly`): its constructors, checks and gates |
 | `data/` | the houses' wordings, read at construction: `<game>_rejects.json` and `<game>_words.json` for every game, `<game>_aliases.json` for Gundam, Magic, One Piece and Pokemon, and `grade_words.json` |
 | `testdata/<game>_golden.tsv` | one pinned verdict per stored title (AGENTS.md, "The golden suites") |
 
