@@ -1626,8 +1626,8 @@ Known limits:
 The newspaper's eBay job stores every live eBay listing raw (its title and its
 eBay product id, the epid) and, for some products, the record eBay keeps of
 the card (its number, name, set, finish and language). The packages below turn
-those rows into verdicts the site reads (ADR-0010). The first game is
-Pokemon; a game joins by entering `marketMatchers` in `slabtitle/market.go`
+those rows into verdicts the site reads (ADR-0010). The games are Pokemon
+and Magic; a game joins by entering `marketMatchers` in `slabtitle/market.go`
 with its version and its two constructors.
 
 | Package | Role |
@@ -1680,7 +1680,9 @@ decides before the next reads:
    names holding one ("JP Exclusive" of a set, `not_languages`). The
    `not_languages` names are not held to the catalog: where the catalog
    renames one, a title writing the new name is at worst refused `language`,
-   the conservative answer, and never matched to another card.
+   the conservative answer, and never matched to another card. A flag names
+   a language too: any but the US, UK, Canadian and Australian flags
+   (`english_flags` in `data/market.json`), read from the title as written.
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected
    (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary
@@ -1760,6 +1762,86 @@ A seller's title keeps the house default for what it leaves out: a Pokemon
 title naming no edition is read as the Unlimited printing where the product
 also sells a 1st Edition one (ADR-0009, P1's exception).
 
+**The Magic reading** (`MagicMarket.Match`, `ebay-magic-<n>`). A Magic title
+names its card by name and set (old sets print no number), so the reading is
+the house reading of Magic (§2.8) around the marketplace's own steps:
+
+1. The title is prepared: the words sellers write their own way respelled
+   ("NM/Mint" read as the grade words it is, "Beckett" as BGS), a BGS
+   grade's "Q" taken off ("9.5Q++" is 9.5), a seller's tag taken out (words
+   in square brackets, or one word between hyphens, holding no phrase the
+   reading knows, no grader and no digit: "[Limited Edition Alpha]", "[R]"
+   and "[PSA 10]" stay), then the sales words and marks
+   (`data/market.json` and `data/market_magic.json`: the game's names,
+   "Reserved List", four digits alone in parentheses, notes on
+   subgrades and quads, a population "of" a total, "not foil", "no foil"
+   and "foil?", which state no finish). A sales word inside a
+   card's name, a set's or a Secret Lair drop's ("Look at the Kitties") is
+   the name's and stays.
+2. The refusals before the slab are Pokemon's (several cards, a raw card,
+   two slabs) and the house's; the languages sellers write besides the
+   house's ("JPN") are refused once the slab is read, as is every language
+   other than English: the reading reads no foreign print, the catalog's own
+   Japanese products included. "Japan Showcase" names a frame, not a
+   language. A flag names a language too: any but the US, UK, Canadian and
+   Australian flags (`english_flags` in `data/market.json`), read from the
+   title as written, is refused as `language`. A grade a seller asks about
+   ("PSA 10?", "BGS 9.5 ?", any grader) is no slab: the title is refused as
+   `not_graded` (`raw` in `data/market_magic.json`).
+3. The slab is read anywhere in the title (step 3 of the Pokemon reading).
+   What is no collector number (a cert or serial number, a population, a
+   long run of digits) is read out, and so is a year: four digits from 1993
+   to the catalog's last year, not after "#" and not inside a phrase the
+   reading knows ("Core Set 2021", "Double Masters 2022"). The first year
+   read dates the title for the house's year gate, wherever it stands.
+4. The body is the title's parts between all of those, each spelled as the
+   house spells a body, with a gap between them, so no name reads across the
+   slab. The last "#" number among them is the title's number. A set's code
+   written in capitals ("LEB", "MH2") is read as the set's name, or taken
+   out where the part names the set otherwise ("Beta LEB"); a code that is a
+   word of some card's name ("ONE", "WAR", "ICE") is no code, nor is a word
+   on `not_set_codes`, English, slab and language words that are or could
+   become a set's code ("MID", "MAT", "FRA", "GEM", "JPN"), and lower case
+   is none. The marketplace's aliases follow the house's: the ways sellers
+   shorten a set's name ("Alpha Edition", "Ltd Ed Beta", "Revised Ed", "2nd
+   Ed", "4th Ed", "P3K", "LOTR"), each naming one of the catalog's sets.
+   Where no "#" number is written, a number padded with zeros as the card
+   prints it ("0471"), after its rarity letter or not ("R 0471", "M0398"),
+   is the title's number when it is the only one; digits joined to others
+   by a comma, point, slash or hyphen ("1,000") are none. Sellers' finish
+   and frame wordings are respelled as the house reads them ("Ext Art" is
+   Extended Art, "Fractured Foil" Fracture Foil), and the wordings of a
+   series are aliases of its set ("Ultimate Masters Box Topper" is the set
+   Ultimate Box Topper). "Non-Foil" states the nonfoil, as in the house; a
+   title naming no finish of a product sold foil and nonfoil stays
+   `ambiguous / printing`. A title naming Alpha or Beta (`sheet_sets`) has
+   the print-sheet codes sellers write beside those cards taken out
+   (`sheet_codes`: "C1", "U3", a rarity and colour letter as "U B"); a
+   title naming neither keeps them, and they stay unexplained.
+5. The card is the house's: its name and set, the number agreeing where one
+   is written, its treatment and finish words, the leftover words explained.
+   Nothing a house's label states is read: the house reading's own state
+   (`magicHouseOnly`: the rule reading a Fanatics CGC title naming no finish
+   as the regular card) is cleared in the copy of the matcher the
+   marketplace reads through, so a seller's title naming no finish of a
+   product sold foil and nonfoil stays `ambiguous / printing`.
+6. A title naming no set (`rejected / no_set_overlap`) with a number names
+   the set where every product of the card's name that the number names is
+   of one set, and the card is then read in that set as in step 5, so its
+   other words must still fit. The set's year must be within a year of one
+   the title writes (`magicYearsApart`; a promo set's own year, not
+   open-ended), and a set whose
+   cards come out over years (a promo set, a box like Secret Lair) needs the
+   year written: a card the catalog does not list yet may share a name and a
+   low number with one of it.
+
+The reading's cases are `slabtitle/testdata/ebay_magic_cases.tsv`. Magic
+reads no product record: none is stored, and `MagicMarketProduct.Match`
+answers every record `unmatched / no_card` (method `product_record`), so a
+Magic product's verdict comes from its listings (`listings_agree`) or not at
+all, and serves only to refuse a listing whose title names another product
+(`Effective`, below).
+
 **Product records.** `PokemonMarketProduct.Match(ProductRow)` reads eBay's
 own record of a card the way the title reading reads a title, with no graded
 gate and no slab: a record is a card, not a copy. A language other than
@@ -1821,6 +1903,20 @@ listing's verdict (kind `listing`) as the first and its product's (kind
 | unmatched or rejected, a refusing reason | any | `refused` |
 | unmatched or rejected, a deferring reason | matched | the product's; `no_slab` if it has no slab |
 | unmatched or rejected, a deferring reason | anything else | `unmatched` |
+
+Only a product verdict made by a version of a game listed as deciding
+(`slabtitle.MarketplaceProductDecides`, by the verdict's version family:
+Pokemon's) supplies a match. Any other, Magic's, a version of no game with a
+marketplace reading, a house's, none or one that does not read, supplies
+none: the rows above where the product's match is given ("the product's")
+answer `unmatched` for it, while its refusal of a listing that names another
+product or states another printing (`epid_mismatch`) stands. A Magic card is
+printed alike in many sets, and a check of the listings that would take their
+product's match found titles naming no set, and one naming another printing
+(Summer Magic beside Revised), under products their agreeing listings had
+matched; a Magic listing is shown only under the card its own title names.
+`ebaymatch` stores every verdict with its version (`matcher_version` is not
+null), so no stored verdict lacks one.
 
 The eight refusing reasons say the listing is not a card to show whatever its
 product says: `language`, `not_graded`, `no_grade`, `qualified_grade`,
@@ -1927,8 +2023,8 @@ Known limits:
 - A product with no record needs three live listings from two titles to
   agree; a rare card with fewer stays unmatched, and its listings then stand
   on their own verdicts.
-- Only Pokemon has a marketplace reading; the other games' listings are not
-  matched.
+- Only Pokemon and Magic have a marketplace reading; the other games'
+  listings are not matched.
 - The reading follows sellers' habits, which move; new phrases are found
   through `report`, and each fix is a version bump and a re-match of the
   game's rows.

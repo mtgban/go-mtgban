@@ -1,0 +1,115 @@
+{
+  "sales_words": [
+    "mtg",
+    "magic the gathering",
+    "magic gathering",
+    "wizards of the coast",
+    "wotc",
+    "old school",
+    "reserved list",
+    "rl",
+    "look",
+    "beauty",
+    "beautiful",
+    "edh",
+    "staple",
+    "1x",
+    "x1",
+    "highest graded",
+    "none higher",
+    "top pop",
+    "magic",
+    "condition",
+    "tcg",
+    "subs",
+    "subgrades",
+    "sub grades"
+  ],
+  "sales_patterns": [
+    "\\bmagic[\\s_:]*the[\\s_]+gathering\\b",
+    "\\bmagic\\s*:",
+    "\\(\\s*mtg\\s*\\)",
+    "\\(\\s*[0-9]{4}\\s*\\)",
+    "\\b93[/\\s]94\\b",
+    "\\bquad(?:\\s*[0-9]+(?:\\.5)?)?(?:'?s)?\\s*\\+*",
+    "\\([^()]*\\bquad\\b[^()]*\\)",
+    "\\bq\\+\\+?",
+    "\\([^()]*\\b(?:subs?|sub-?grades?|surface|centering|corners|edges)\\b[^()]*\\)",
+    "\\bw/\\s*sub-?grades\\b",
+    "\\bwith\\s+sub-?grades\\b",
+    "\\bonly\\s+[0-9]+\\s+higher\\b",
+    "\\b1\\s+x\\b",
+    "\\b(?:10|[1-9](?:\\.5)?)\\s+(?:surface|centering|corners|edges)\\b",
+    "\\b(?:surface|centering|corners|edges)\\s*:?\\s*(?:10|[1-9](?:\\.5)?)\\b",
+    "\\bonly\\s+(?:[0-9]+|one|two|three)\\s+higher\\b",
+    "\\(\\s*pop(?:ulation)?\\s*[0-9]+\\s*(?:of\\s*[0-9]+)?\\s*\\)",
+    "\\bpop(?:ulation)?\\s*[0-9]+\\s+of\\s+[0-9]+\\b",
+    "\\bpop\\.\\s*[0-9]+\\b",
+    "\\bnot\\s+(?:a\\s+)?foil\\b",
+    "\\bno\\s+foil\\b",
+    "\\bfoil\\s*\\?"
+  ],
+  "lots": [
+    "(?:^|\\s)[2-9]\\s?x(?:\\s|$)",
+    "(?:^|\\s)x\\s?[2-9](?:\\s|$)"
+  ],
+  "raw": [
+    "\\b(?:psa(?:/dna)?|bgs|bvg|bccg|beckett|cgc|sgc|tag|ace|ags|hga|gma|graad|mnt|ars)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
+  ],
+  "spellings": {
+    "nm mint": "NM Mint",
+    "nm mt": "NM-MT",
+    "ex mint": "EX-MT",
+    "ex mt": "EX-MT",
+    "ex nm": "EX NM",
+    "ext art": "Extended Art",
+    "fractured foil": "Fracture Foil"
+  },
+  "languages": [
+    "jpn",
+    "jap",
+    "chn",
+    "kr",
+    "kor",
+    "korea",
+    "ita",
+    "ger",
+    "deu",
+    "fra",
+    "esp",
+    "rus"
+  ],
+  "not_languages": [
+    "japan showcase"
+  ],
+  "aliases": [
+    {"from": "alpha edition", "to": "limited edition alpha"},
+    {"from": "ltd ed alpha", "to": "limited edition alpha"},
+    {"from": "ltd edition alpha", "to": "limited edition alpha"},
+    {"from": "beta edition", "to": "limited edition beta"},
+    {"from": "ltd ed beta", "to": "limited edition beta"},
+    {"from": "ltd edition beta", "to": "limited edition beta"},
+    {"from": "unlimited ed", "to": "unlimited edition"},
+    {"from": "2nd edition", "to": "unlimited edition"},
+    {"from": "2nd ed", "to": "unlimited edition"},
+    {"from": "revised ed", "to": "revised edition"},
+    {"from": "3rd edition", "to": "revised edition"},
+    {"from": "3rd ed", "to": "revised edition"},
+    {"from": "4th ed", "to": "fourth edition"},
+    {"from": "p3k", "to": "portal three kingdoms"},
+    {"from": "lotr", "to": "lord of the rings"},
+    {"from": "masterpiece series kaladesh inventions", "to": "kaladesh inventions"},
+    {"from": "ultimate masters box toppers", "to": "ultimate box topper"},
+    {"from": "ultimate masters box topper", "to": "ultimate box topper"}
+  ],
+  "not_set_codes": [
+    "ONE", "WAR", "ALL", "ICE", "MID", "BIG", "FIN", "TAG", "ACE", "GEM", "NEW", "OLD", "SET", "LOT", "POP",
+    "ART", "TOP", "RAW", "NON", "EXT", "ALT", "MAT", "ENG", "FRA", "ITA", "JPN", "JAP", "DEU", "GER", "ESP",
+    "SPA", "POR", "RUS", "KOR", "CHN"
+  ],
+  "sheet_sets": ["LEA", "LEB"],
+  "sheet_codes": [
+    "\\b[cur][1-3]\\b",
+    "\\b[cur]\\s[wubrgak]\\b"
+  ]
+}

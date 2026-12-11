@@ -13,6 +13,7 @@
 //	AUCTION_DSN=postgres://... ebaymatch match -game pokemon -datastore pokemon.json
 //	AUCTION_DSN=postgres://... ebaymatch match -game pokemon -datastore pokemon.json -kind listing -all
 //	AUCTION_DSN=postgres://... ebaymatch report -game pokemon
+//	AUCTION_DSN=postgres://... ebaymatch match -game magic -datastore AllPrintings.json
 //
 // match reads the rows that need a verdict (package ebaymatch says which).
 // A rule of the matcher's data the datastore no longer bears out (a Pokemon

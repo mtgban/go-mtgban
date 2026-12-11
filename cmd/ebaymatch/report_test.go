@@ -89,7 +89,7 @@ func verdictValues(v *ebaymatch.Verdict) []driver.Value {
 	}
 	day := time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)
 	return []driver.Value{v.Kind, v.ItemID, string(v.Status), product, v.Printing, v.CardID, v.Grader, v.Grade,
-		v.GradeLabel, v.Method, v.Reason, v.Score, candidates, "pokemon-ebay-1", day, day}
+		v.GradeLabel, v.Method, v.Reason, v.Score, candidates, slabtitle.PokemonMarketVersion, day, day}
 }
 
 func effectiveRow(title string, listing, product *ebaymatch.Verdict) []driver.Value {

@@ -1,0 +1,87 @@
+# matcher version: ebay-magic-5
+# slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
+# title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
+# listing states nothing beside its title, so its last four columns are empty. Every title here was written for
+# these tests in the shapes sellers use on a marketplace (the slab anywhere, sales words, tags); none is a real
+# listing. Every product id and printing was looked up in the Magic datastore.
+# slab
+PSA 9 MINT Serra Angel Revised Edition MTG	matched	1562	Normal		PSA 9				
+Stackable ✨ Vintage MTG Limited Edition Beta Will-o'-the-Wisp PSA 8 NM-MT Fast Shipping	matched	8966	Normal		PSA 8				
+BGS 9.5 GEM MINT Unlimited Edition Black Knight 1993	matched	8988	Normal		BGS 9.5 gemMint				
+Thelonite Druid ~ Fallen Empires ~ Beckett 8.5Q+ Original Owner	matched	3756	Normal		BGS 8.5				
+Iconic CGC 9.5 Gem Mint Brine Shaman (10 centering, 9.5 corners) Ice Age WotC	matched	4614	Normal		CGC 9.5 gemMint				
+Old School 1993 Unlimited Edition Copper Tablet NM/Mint CGC 8 Grail	matched	9018	Normal		CGC 8				
+Natural Selection CGC EX/NM+ 6.5 ✨ Limited Edition Beta 1993 Very Clean	matched	8846	Normal		CGC 6.5				
+Beta Throne of Bone Beckett 7.5 Near Mint+ Stackable Invest	matched	8926	Normal		BGS 7.5				
+Original Owner BGS 8.5 Quad+ (True Quad) Veteran Bodyguard Limited Edition Alpha	matched	1299	Normal		BGS 8.5				
+# sales words, tags and marks
+Magic: The Gathering ✨ Look Reserved List Ice Age Arcum's Whistle Beauty CGC 9 Mint	matched	4587	Normal		CGC 9				
+Necropotence Ice Age CGC 9 MTG [Shoptag]	matched	4819	Normal		CGC 9				
+[Limited Edition Alpha] Nettling Imp MTG BGS 7 Fresh Grade	matched	1203	Normal		BGS 7				
+Twiddle Limited Edition Beta CGC 8 Graded MTG (4321) -shoptag-	matched	8936	Normal		CGC 8				
+Plateau Revised Edition PSA 6 Pop 2 of 5 Old School 93/94	matched	1527	Normal		PSA 6				
+🔥 Bayou Revised Edition CGC 7.5 NM+ Highest Graded 🔥	matched	1342	Normal		CGC 7.5				
+EDH Staple 1x Camouflage ~ BGS 6 ~ Limited Edition Beta Hot	matched	8697	Normal		BGS 6				
+# years
+1994 PSA 9 Jandor's Saddlebags Revised Edition Iconic Old School	matched	1464	Normal		PSA 9				
+PSA 9 Shacklegeist Extended Art Foil #353 Core Set 2021 Invest	matched	215927	Foil		PSA 9				
+Grail PSA 9 Shacklegeist Extended Art Foil #353 Core Set 2021 2020	matched	215927	Foil		PSA 9				
+Black Ward 2024 Limited Edition Beta PSA 5 Very Clean Stackable	ambiguous	0		year	PSA 5				
+# not graded, lots, two slabs, languages
+Raw NM Wall of Bone Limited Edition Beta Old School Look	rejected	0		not_graded					
+Island Fish Jasconius Revised Edition PSA 10 Worthy Fast Shipping	rejected	0		not_graded					
+3x Necropotence Ice Age PSA 9	rejected	0		several_cards					
+Lot of Necropotence Ice Age PSA 9	rejected	0		several_cards					
+Black Vise Limited Edition Alpha BGS 9.5 PSA 10	rejected	0		grade_mismatch					
+Ice Age Balduvian Conjurer PSA 9? Stackable	rejected	0		not_graded					
+Fallen Empires Orcish Captain BGS 9.5? Old School	rejected	0		not_graded					
+Strixhaven Mystical Archive Village Rites Japanese Foil BGS 9 Stackable	rejected	0		language	BGS 9				
+Necropotence Ice Age JPN PSA 9	rejected	0		language	PSA 9				
+Arcum's Sleigh ~ Ice Age ~ PSA 7 🇩🇪 Old School	rejected	0		language	PSA 7				
+🇺🇸 Arcum's Sleigh ~ Ice Age ~ PSA 7 Old School	matched	4585	Normal		PSA 7				
+Kaito, Cunning Infiltrator Japan Showcase Foundations Foil SGC 9.5 Iconic Original Owner	ambiguous	0		several_cards	SGC 9.5				
+# a title naming no finish, and other copies
+Fresh Grade CGC 10 GEM MINT 2023 MTG Commander Masters Alharu, Solemn Ritualist #0008 Invest	ambiguous	0		printing	CGC 10 gemMint				
+Rite of Flame Secret Lair God of War #2209 PSA 10	ambiguous	0		unexplained_words	PSA 10				
+Rite of Flame Secret Lair God of War Foil #2209 PSA 10	matched	658473	Foil		PSA 10				
+Ice Age Chub Toad CGC 8 Signed Original Owner	rejected	0		variant					
+# set codes and the ways sellers name a set
+Old School MTG Throne of Bone LEB PSA 8 NM-MT Fast Shipping	matched	8926	Normal		PSA 8				
+Shivan Dragon Beta LEB BGS 8.5	matched	8902	Normal		BGS 8.5				
+PSA 9 Mana Vault 5ED MTG	matched	2267	Normal		PSA 9				
+Serra Angel Alpha Edition CGC 7 Near Mint	matched	1254	Normal		CGC 7				
+Serra Angel Ltd Ed Alpha CGC 7	matched	1254	Normal		CGC 7				
+Mishra's Factory 4th Ed PSA 9 1995	matched	1849	Normal		PSA 9				
+Lu Meng, Wu General P3K PSA 8	matched	490	Normal		PSA 8				
+Plateau Revised Ed BGS 8	matched	1527	Normal		BGS 8				
+Black Knight 2nd Ed CGC 8.5	matched	8988	Normal		CGC 8.5				
+Storm of Saruman Borderless Poster Foil LOTR CGC 9.5 Iconic	matched	518165	Foil		CGC 9.5				
+Ring of Ma'ruf ONE PSA 8	rejected	0		no_set_overlap	PSA 8				
+Lightning Greaves SLD ~ PSA 10 Stackable	ambiguous	0		several_cards	PSA 10				
+# collector numbers written without "#", and a set named by name and number
+Golbez, Crystal Collector Final Fantasy Surge Foil R 0540 ~ BGS 9 Original Owner	matched	634404	Foil		BGS 9				
+Jenova, Ancient Calamity Borderless M0346 Foil CGC 9.5 Stackable Invest	matched	633176	Foil		CGC 9.5				
+Original Owner ✨ A Realm Reborn Chocobo Track 0566 Foil SGC 10 Fresh Grade Stackable	matched	656835	Foil		SGC 10				
+Original Owner ✨ A Realm Reborn Non-Foil 0566 SGC 10 Fresh Grade Stackable	ambiguous	0		printing	SGC 10				
+Iconic ✨ Borrowing 100,000 Arrows ~ Old School Portal Three Kingdoms ~ Beckett 7.5 Stackable	matched	430	Normal		BGS 7.5				
+2026 Swords to Plowshares #0001 CGC 9	rejected	0		no_set_overlap	CGC 9				
+Archmage's Charm Store Championship Foil #002 PSA 9 2022 Stackable	matched	279090	Foil		PSA 9				
+Underworld Breach Raised Foil #2045 PSA 10 Fresh Grade	rejected	0		no_set_overlap	PSA 10				
+Lightning Bolt #141 PSA 9	rejected	0		no_set_overlap	PSA 9				
+# finish and frame words as sellers write them
+Rimefire Torque Ext Art Lorwyn Eclipsed Foil SGC 9 Original Owner	matched	671913	Foil		SGC 9				
+Kaito, Cunning Infiltrator Foundations Fractured Foil PSA 9 Stackable	matched	591786	Foil		PSA 9				
+Kaito, Cunning Infiltrator Foundations Fracture Foil PSA 9 Stackable	matched	591786	Foil		PSA 9				
+Torgal, A Fine Hound Borderless 0345 Non-Foil CGC 9 Fresh Grade	matched	633144	Normal		CGC 9				
+Torgal, A Fine Hound Borderless 0345 Nonfoil CGC 9 Fresh Grade	matched	633144	Normal		CGC 9				
+Torgal, A Fine Hound Borderless 0345 Not Foil CGC 9 Fresh Grade	ambiguous	0		printing	CGC 9				
+Torgal, A Fine Hound Borderless 0345 CGC 9 Fresh Grade	ambiguous	0		printing	CGC 9				
+Torgal, A Fine Hound Borderless 0345 Foil? CGC 9 Fresh Grade	ambiguous	0		printing	CGC 9				
+Original Owner ✨ A Realm Reborn Chocobo Track 0566 Not Foil SGC 10 Fresh Grade Stackable	ambiguous	0		unexplained_words	SGC 10				
+Platinum Emperion Ultimate Masters Box Topper BGS 9.5 Stackable	matched	179519	Foil		BGS 9.5				
+BGS 9.5 Stackable Platinum Emperion Ultimate Masters Foil	matched	179520	Foil		BGS 9.5				
+# print-sheet codes beside Alpha and Beta
+Beta U G Ironroot Treefolk CGC 7.5 Old School 1993 Original Owner	matched	8797	Normal		CGC 7.5				
+Alpha Will-o'-the-Wisp BGS 8 C3 Stackable	matched	1321	Normal		BGS 8				
+Alpha C W Veteran Bodyguard PSA 6 MTG Fresh Grade	matched	1299	Normal		PSA 6				
+Will-o'-the-Wisp Unlimited Edition BGS 8 C3 Stackable	ambiguous	0		unexplained_words	BGS 8				

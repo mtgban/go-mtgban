@@ -88,5 +88,6 @@
     "excellent mint": "EX-MT",
     "illus": "Illustration",
     "coll": "Collection"
-  }
+  },
+  "english_flags": ["🇺🇸", "🇬🇧", "🇨🇦", "🇦🇺"]
 }

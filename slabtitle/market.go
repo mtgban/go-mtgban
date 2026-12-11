@@ -23,10 +23,12 @@ type ProductMatcher interface {
 // version (ebay-<game>-<n>, a family apart from the house reading's), how
 // its listing matcher is built and how its product matcher is made from that
 // listing matcher, whose index it reads through. product answers false when
-// the Matcher given is not the game's listing matcher.
+// the Matcher given is not the game's listing matcher. productDecides lets
+// its product verdicts supply a listing's match (MarketplaceProductDecides).
 type marketMatcher struct {
 	gameMatcher
-	product func(listing Matcher) (ProductMatcher, bool)
+	product        func(listing Matcher) (ProductMatcher, bool)
+	productDecides bool
 }
 
 // marketMatchers are the games with a marketplace reading. A game joins with
@@ -34,6 +36,25 @@ type marketMatcher struct {
 // joins here, in the literal: the -update-ebay-<game> test flags are made from
 // this map when the package's variables are, before any init function runs.
 var marketMatchers = map[matcher.Game]marketMatcher{
+	matcher.GameMagic: {
+		gameMatcher: gameMatcher{MagicMarketVersion, func(b *matcher.Backend) (Matcher, error) {
+			m, err := NewMagic(b)
+			if err != nil {
+				return nil, err
+			}
+			return NewMagicMarket(m)
+		}},
+		product: func(listing Matcher) (ProductMatcher, bool) {
+			market, ok := listing.(*MagicMarket)
+			if !ok {
+				return nil, false
+			}
+			return NewMagicMarketProduct(market), true
+		},
+		// A Magic card is printed in many sets alike, and sellers' choice
+		// of an eBay product was not found to name the printing: a
+		// listing's own title decides, so productDecides is left false.
+	},
 	matcher.GamePokemon: {
 		gameMatcher: gameMatcher{PokemonMarketVersion, func(b *matcher.Backend) (Matcher, error) {
 			p, err := NewPokemon(b)
@@ -49,6 +70,7 @@ var marketMatchers = map[matcher.Game]marketMatcher{
 			}
 			return NewPokemonMarketProduct(market), true
 		},
+		productDecides: true,
 	},
 }
 
@@ -87,4 +109,21 @@ func NewMarketplaceProduct(game matcher.Game, listing Matcher) (ProductMatcher, 
 		return nil, fmt.Errorf("%s: a %T is not its marketplace listing matcher", game, listing)
 	}
 	return products, nil
+}
+
+// MarketplaceProductDecides reports whether a product verdict of the version
+// given may supply the match of a listing its title leaves open: only one of a
+// game set productDecides (Pokemon); no other, "", garbage or a house's.
+func MarketplaceProductDecides(version string) bool {
+	family, _, err := SplitVersion(version)
+	if err != nil {
+		return false
+	}
+	for _, known := range marketMatchers {
+		knownFamily, _, err := SplitVersion(known.version)
+		if err == nil && knownFamily == family {
+			return known.productDecides
+		}
+	}
+	return false
 }

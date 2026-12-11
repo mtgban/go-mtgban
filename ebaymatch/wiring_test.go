@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"regexp"
 	"slices"
 	"strings"
 	"sync"
@@ -272,5 +273,50 @@ func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
 	}
 	if result != wantResult {
 		t.Errorf("result %+v, want %+v", result, wantResult)
+	}
+}
+
+// Each game is its own writer: a Magic run reads and saves Magic's rows under
+// Magic's marketplace version, and its prunes take only Magic's family, so
+// that a run of one game never removes another's verdicts.
+func TestARunOfASecondGameWritesOnlyItsOwnVerdicts(t *testing.T) {
+	db, rec := openRecorder(t)
+	rec.listings = [][]driver.Value{listingRow("L1", "a seller's title")}
+	_, err := Run(context.Background(), db, matcher.GameMagic, listingMatcher{}, recordMatcher{}, datastoreDay,
+		Options{Kinds: []string{KindListing}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := slabtitle.MarketplaceVersion(matcher.GameMagic)
+	family, _, err := slabtitle.SplitVersion(version)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if family != "ebay-magic" {
+		t.Fatalf("Magic's marketplace family is %q", family)
+	}
+	pattern := matchrun.VersionPattern(family)
+	saved := false
+	for _, event := range rec.events {
+		switch {
+		case strings.HasPrefix(event, "pending ") && !strings.Contains(event, "game Magic "):
+			t.Errorf("a read of another game: %s", event)
+		case strings.HasPrefix(event, "save "):
+			saved = true
+			if !strings.Contains(event, "version "+version+",") {
+				t.Errorf("a save under another version: %s", event)
+			}
+		case strings.HasPrefix(event, "prune ") && event != "prune listing 2 args: Magic "+pattern:
+			t.Errorf("a prune of another family: %s", event)
+		}
+	}
+	if !saved {
+		t.Errorf("no save: %q", rec.events)
+	}
+	taken := regexp.MustCompile(pattern)
+	pokemon := slabtitle.MarketplaceVersion(matcher.GamePokemon)
+	if taken.MatchString(pokemon) || !taken.MatchString(version) {
+		t.Errorf("Magic's prune pattern %s takes %s: %v, %s: %v", pattern, pokemon, taken.MatchString(pokemon),
+			version, taken.MatchString(version))
 	}
 }

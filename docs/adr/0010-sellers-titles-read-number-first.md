@@ -127,5 +127,7 @@ document.
       and `internal/matchrun`.
 - [x] go-mtgban: SPECIFICATIONS.md §2.9 and the CI job list.
 - [ ] mtgban-website: read `ebaymatchmodel` through `ebaymatch.Effective`.
+- [x] go-mtgban: the Magic marketplace reading (`ebay-magic-<n>`), read by
+      name and set as the house reads Magic, with no product records.
 - [ ] other games: each joins `marketMatchers` with its own version and
       constructors.
