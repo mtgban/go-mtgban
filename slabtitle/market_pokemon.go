@@ -10,9 +10,10 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-14 refuses a grade its grader never issues ("PSA 9.5")
-// as grade_mismatch, with no slab, as the house reading does (readSlab).
-const PokemonMarketVersion = "ebay-pokemon-14"
+// titles: ebay-pokemon-15 answers a title left open on one product with what
+// it states that the product is not (stated), and refuses more language and
+// several-card wordings (data/market_pokemon.json).
+const PokemonMarketVersion = "ebay-pokemon-15"
 
 // marketData is the marketplace readings' own word list (marketFile).
 const marketData = "data/market.json"
@@ -57,6 +58,9 @@ type marketFile struct {
 	// of several cards (ReasonSeveralCards), read outside the phrases the
 	// reading knows ("Iron Bundle" is a card).
 	Lots []string `json:"lots"`
+	// NotLots are phrases holding a lot's words that list no several cards
+	// ("Both Sides" of a photo), kept whole as the known phrases are.
+	NotLots []string `json:"not_lots"`
 	// Raw are regular expressions, read without regard to case, for a listing
 	// of a card no grader has slabbed, whatever grade it hopes for ("Raw",
 	// "PSA 10 Candidate"), read outside the phrases the reading knows.
@@ -86,6 +90,7 @@ func (f marketFile) with(own marketFile) marketFile {
 	f.SalesPatterns = slices.Concat(f.SalesPatterns, own.SalesPatterns)
 	f.NotNumbers = slices.Concat(f.NotNumbers, own.NotNumbers)
 	f.Lots = slices.Concat(f.Lots, own.Lots)
+	f.NotLots = slices.Concat(f.NotLots, own.NotLots)
 	f.Raw = slices.Concat(f.Raw, own.Raw)
 	f.GraderWordsInNames = slices.Concat(f.GraderWordsInNames, own.GraderWordsInNames)
 	f.GraderLabels = withEntries(f.GraderLabels, own.GraderLabels)
@@ -302,6 +307,9 @@ type PokemonMarket struct {
 	// languages finds the words sellers write for a language the house does
 	// not read (marketPokemonFile.Languages); nil for none.
 	languages *regexp.Regexp
+	// notLanguages finds the known phrases and NotLanguages holding such a
+	// word, which name no language; nil for none.
+	notLanguages *regexp.Regexp
 	// exNames are the names of the cards another card's name is with "ex"
 	// after it ("blastoise" of "blastoise ex").
 	exNames map[string]bool
@@ -369,7 +377,7 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	// kept whole, so that no sales word is cut from one ("Rare ACE",
 	// "Pokemon Game Base 2"); one that is a sales word itself ("ACE SPEC") is
 	// cut whole (newMarketWords).
-	keep := phrases(file.GraderWordsInNames)
+	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
 	for _, rewrite := range own.Aliases {
 		keep = append(keep, words(rewrite.From))
 	}
@@ -400,6 +408,13 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	if err != nil {
 		return nil, err
 	}
+	languages := phrasesPattern(own.Languages)
+	notLanguages := phrases(own.NotLanguages)
+	if languages != nil {
+		notLanguages = append(notLanguages, slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
+			return !languages.MatchString(phrase)
+		})...)
+	}
 	aliases := make([]alias, 0, len(own.Aliases))
 	for _, rewrite := range own.Aliases {
 		aliases = append(aliases, alias{From: words(rewrite.From), To: words(rewrite.To)})
@@ -407,7 +422,7 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	return &PokemonMarket{pokemon: p, settings: settings, words: sold, symbols: file.Symbols,
 		numbers: numbers, aliases: aliases, promoEras: eras, setCodes: setCodes, codeSets: codeSets,
 		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p),
-		languages: phrasesPattern(own.Languages)}, nil
+		languages: languages, notLanguages: phrasesPattern(notLanguages)}, nil
 }
 
 // pokemonKnownPhrases answers the phrases, spelled by words, that the Pokemon
@@ -498,7 +513,7 @@ func (c *marketCall) screen(row Row) screening {
 		s = c.PokemonMarket.screen(row)
 	}
 	if s.language == "" {
-		s.language = spokenIn(c.languages, row.Title)
+		s.language = spokenIn(c.languages, c.notLanguages, row.Title)
 	}
 	carried := marketScreenOf(s)
 	carried.labelled, carried.ungraded = c.labelled, c.ungraded
@@ -506,11 +521,14 @@ func (c *marketCall) screen(row Row) screening {
 	return s
 }
 
-// spokenIn answers the language word a title writes that languages finds, ""
-// for none.
-func spokenIn(languages *regexp.Regexp, title string) string {
+// spokenIn answers the language word a title writes that languages finds
+// outside the phrases notLanguages finds, "" for none.
+func spokenIn(languages, notLanguages *regexp.Regexp, title string) string {
 	if languages == nil {
 		return ""
+	}
+	if notLanguages != nil {
+		title = notLanguages.ReplaceAllString(title, " "+gap+" ")
 	}
 	return languages.FindString(title)
 }
@@ -751,9 +769,24 @@ func (m *PokemonMarket) pickNumber(reading *titleReading) numberPick {
 		}
 		read = labeled
 	}
-	return settledAs(eitherPass(m.byNumbers(reading, read, false), func() Verdict {
-		return m.byNumbers(reading, read, true)
-	}))
+	plain := m.byNumbers(reading, read, false)
+	widen := func() Verdict { return m.byNumbers(reading, read, true) }
+	if !refusesStated(plain) {
+		return settledAs(eitherPass(plain, widen))
+	}
+	// What the plain reading found the title to state stands, unless the
+	// widened reading matches.
+	widened := widen()
+	if widened.Status == Matched {
+		return settledAs(widened)
+	}
+	return settledAs(plain)
+}
+
+// refusesStated reports whether a verdict is stated's refusal of a title
+// stating what its one product is not.
+func refusesStated(verdict Verdict) bool {
+	return verdict.Status == Rejected && (verdict.Reason == ReasonPrinting || verdict.Reason == ReasonVariant)
 }
 
 // resolveNumber is never reached: pickNumber settles every title.
@@ -871,7 +904,10 @@ func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, wid
 	inSet = m.withoutErrorPrints(inSet, plain)
 	verdict := p.chooseAmong(slab, inSet, plain, seamed, read.year)
 	if verdict.Status != Matched {
-		return verdict
+		if read.record {
+			return verdict
+		}
+		return m.stated(verdict, inSet, plain, seamed)
 	}
 	product := verdict.ProductID
 	copies := m.promoCopies(inSet, product, plain)
@@ -885,6 +921,96 @@ func (m *PokemonMarket) byNumbers(reading *titleReading, read marketReading, wid
 		return ambiguous(verdict, ReasonUnexplained, []int64{product})
 	}
 	return verdict
+}
+
+// stated answers a verdict left open on one product with what its title
+// states: a copy sold apart is refused variant, a printing only such a copy
+// has is rejected printing, a printing the card has is carried.
+func (m *PokemonMarket) stated(verdict Verdict, inSet []*pokemonCard, body, seamed string) Verdict {
+	if verdict.Status != Ambiguous || len(verdict.Candidates) != 1 {
+		return verdict
+	}
+	cards := cardsOf(inSet, verdict.Candidates[0])
+	if len(cards) == 0 {
+		return verdict
+	}
+	if slices.ContainsFunc(cards, func(card *pokemonCard) bool { return m.namesCopy(card, body) }) {
+		return refusal(verdict, ReasonVariant)
+	}
+	finishes := parseFinishes(withoutNegatedFinishes(seamed))
+	if len(finishes) == 0 {
+		return verdict
+	}
+	options := m.statedOptions(cards, finishes)
+	switch {
+	case len(options) == 1:
+		verdict.Printing = options[0].finish.TCGplayer
+	case len(options) == 0 && len(m.statedOptions(m.copiesOf(cards), finishes)) > 0:
+		verdict.Status, verdict.Reason = Rejected, ReasonPrinting
+	}
+	return verdict
+}
+
+// reNegatedFinish finds a finish wording a title negates ("Not 1st Edition",
+// "Non 1st Edition", "No Reverse Holo", "not a 1st edition"), which states no
+// finish; "Non-Holo" states the non-holo finish and is kept (negatedFinish).
+var reNegatedFinish = regexp.MustCompile(`(?i)\b(?:not|non|no)(?:[\s-]+an?)?[\s-]*(?:` + strings.Join([]string{
+	strings.TrimPrefix(reReverseHolo.String(), "(?i)"), strings.TrimPrefix(reFirstEdition.String(), "(?i)"),
+	strings.TrimPrefix(reShadowless.String(), "(?i)"), strings.TrimPrefix(reUnlimited.String(), "(?i)"),
+	strings.TrimPrefix(reHolo.String(), "(?i)"),
+}, "|") + `)`)
+
+// withoutNegatedFinishes cuts the finish wordings a text negates out of it,
+// each leaving a gap; a "Non-Holo" stays.
+func withoutNegatedFinishes(text string) string {
+	return reNegatedFinish.ReplaceAllStringFunc(text, func(negated string) string {
+		if reNonHolo.FindString(negated) == negated {
+			return negated
+		}
+		return " " + gap + " "
+	})
+}
+
+// statedOptions answers the printings of the cards the finish words a title
+// states leave (options), where it states no edition either edition's: the
+// reading's Unlimited for a title naming none is a default, not a statement.
+func (m *PokemonMarket) statedOptions(cards []*pokemonCard, finishes []string) []option {
+	options := m.pokemon.options(cards, finishes)
+	if slices.Contains(finishes, finishFirstEdition) || slices.Contains(finishes, finishUnlimited) {
+		return options
+	}
+	return append(options, m.pokemon.options(cards, append(slices.Clone(finishes), finishFirstEdition))...)
+}
+
+// copiesOf answers the copies of the cards (copyOf) the catalog sells apart.
+func (m *PokemonMarket) copiesOf(cards []*pokemonCard) []*pokemonCard {
+	var out []*pokemonCard
+	for _, card := range cards {
+		for _, other := range m.pokemon.byNumber[card.number] {
+			if copyOf(other, card) && !slices.Contains(out, other) {
+				out = append(out, other)
+			}
+		}
+	}
+	return out
+}
+
+// namesCopy reports whether a title names a copy of the card that the
+// catalog sells apart (copyOf), by the words of a promo type the copy has and
+// the card has not.
+func (m *PokemonMarket) namesCopy(card *pokemonCard, body string) bool {
+	p := m.pokemon
+	for _, other := range m.copiesOf([]*pokemonCard{card}) {
+		for _, promoType := range other.card.PromoTypes {
+			if slices.Contains(card.card.PromoTypes, promoType) {
+				continue
+			}
+			if p.spellsVariant(body, promoType) || p.hintsVariant(body, promoType) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // sharesName reports whether a card of one group has the name of a card of

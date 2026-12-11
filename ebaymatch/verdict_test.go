@@ -17,11 +17,22 @@ import (
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
+// listing is a listing verdict with a slab; only a matched one has a printing
+// (stating gives another one the printing its title states).
 func listing(status slabtitle.Status, product int64, reason string, candidates ...int64) *Verdict {
-	return &Verdict{
+	v := &Verdict{
 		Kind: KindListing, ItemID: "v1|1|0", Status: status, ProductID: product, Reason: reason, Candidates: candidates,
-		Printing: "Holofoil", CardID: "listing-card", Grader: "PSA", Grade: 9, GradeLabel: "Mint",
+		CardID: "listing-card", Grader: "PSA", Grade: 9, GradeLabel: "Mint",
 	}
+	if status == slabtitle.Matched {
+		v.Printing = "Holofoil"
+	}
+	return v
+}
+
+func stating(v *Verdict, printing string) *Verdict {
+	v.Printing = printing
+	return v
 }
 
 func product(status slabtitle.Status, id int64) *Verdict {
@@ -59,6 +70,9 @@ func TestEffective(t *testing.T) {
 		{"matched, product matched to another", listing(slabtitle.Matched, 7, ""), product(slabtitle.Matched, 8), Match{}, NoMatchMismatch, false},
 		{"ambiguous, product matched and a candidate", listing(slabtitle.Ambiguous, 0, "", 7, 8), product(slabtitle.Matched, 8), fromProduct(8), "", true},
 		{"ambiguous, product matched and not a candidate", listing(slabtitle.Ambiguous, 0, "", 7, 8), product(slabtitle.Matched, 9), Match{}, NoMatchMismatch, false},
+		{"ambiguous, stating the product's printing", stating(listing(slabtitle.Ambiguous, 0, "", 8), "Normal"), product(slabtitle.Matched, 8), fromProduct(8), "", true},
+		{"ambiguous, stating another printing", stating(listing(slabtitle.Ambiguous, 0, "", 8), "1st Edition"), product(slabtitle.Matched, 8), Match{}, NoMatchMismatch, false},
+		{"ambiguous, stating another printing, no slab", withoutSlab(stating(listing(slabtitle.Ambiguous, 0, "", 8), "Holofoil")), product(slabtitle.Matched, 8), Match{}, NoMatchMismatch, false},
 		{"unmatched, refusing reason, product matched", listing(slabtitle.Unmatched, 0, slabtitle.ReasonLanguage), product(slabtitle.Matched, 7), Match{}, NoMatchRefused, false},
 		{"rejected, refusing reason, no product", listing(slabtitle.Rejected, 0, slabtitle.ReasonSeveralCards), nil, Match{}, NoMatchRefused, false},
 		{"rejected, refusing reason, listing without a slab", withoutSlab(listing(slabtitle.Rejected, 0, slabtitle.ReasonNotGraded)), product(slabtitle.Matched, 7), Match{}, NoMatchRefused, false},

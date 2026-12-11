@@ -122,6 +122,9 @@ type marketPokemonFile struct {
 	// Languages are the words sellers write for a language other than
 	// English that the house does not ("JPN"), spelled by words.
 	Languages []string `json:"languages"`
+	// NotLanguages are the catalog's names holding a language word that name
+	// no language ("JP Exclusive" of a set), read before the language words.
+	NotLanguages []string `json:"not_languages"`
 }
 
 // newErrorPrints answers the error copies of ErrorPrints by product, their

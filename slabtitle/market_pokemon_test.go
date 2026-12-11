@@ -227,6 +227,103 @@ func TestAMarketVerdictNamesItsRuleAndCandidates(t *testing.T) {
 	}
 }
 
+// TestATitleOpenOnOneCardAnswersWhatItStates checks what the golden table
+// does not pin of stated: the candidate a printing refusal keeps, and that
+// a carried printing leaves the verdict open on its one candidate.
+func TestATitleOpenOnOneCardAnswersWhatItStates(t *testing.T) {
+	market := pokemonMarket(t)
+	for _, tc := range []struct {
+		title    string
+		status   Status
+		reason   string
+		printing string
+		want     []int64
+	}{
+		// A printing the card has, the title's other words left open.
+		{"Gengar 60/162 XY Breakthrough Holo Breakthrough PSA 8", Ambiguous, ReasonUnexplained, "Holofoil",
+			[]int64{107179}},
+		// An edition the card is printed in, in its own product.
+		{"Dark Rapidash 44/82 Team Rocket 1st Edition Rare TCG First PSA 8", Ambiguous, ReasonUnexplained,
+			"1st Edition", []int64{84648}},
+		// 1st Edition is only the copy's, sold apart: refused, the card kept.
+		{"Super Energy Removal 79/102 Base Set First Edition PSA 10", Rejected, ReasonPrinting, "",
+			[]int64{42424}},
+	} {
+		got := market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+			Title: tc.title})
+		if got.Status != tc.status || got.Reason != tc.reason || got.Printing != tc.printing ||
+			!slices.Equal(got.Candidates, tc.want) || got.ProductID != 0 {
+			t.Errorf("%q: %s %q %q %v (product %d), want %s %q %q %v", tc.title, got.Status, got.Reason,
+				got.Printing, got.Candidates, got.ProductID, tc.status, tc.reason, tc.printing, tc.want)
+		}
+	}
+}
+
+// TestANegatedFinishStatesNothing checks that a finish a title negates is no
+// printing it states, while "Non-Holo" states the non-holo finish.
+func TestANegatedFinishStatesNothing(t *testing.T) {
+	market := pokemonMarket(t)
+	for _, tc := range []struct {
+		title    string
+		status   Status
+		reason   string
+		printing string
+		want     []int64
+	}{
+		{"Super Energy Removal 79/102 Base Set Not 1st Edition PSA 10", Ambiguous, ReasonPrinting, "", []int64{42424}},
+		{"Super Energy Removal 79/102 Base Set Non 1st Edition PSA 10", Ambiguous, ReasonPrinting, "", []int64{42424}},
+		{"Super Energy Removal 79/102 Base Set Non-1st Edition PSA 10", Ambiguous, ReasonPrinting, "",
+			[]int64{42424}},
+		{"Super Energy Removal 79/102 Base Set No 1st Edition PSA 10", Ambiguous, ReasonPrinting, "", []int64{42424}},
+		{"Super Energy Removal 79/102 Base Set not a 1st edition PSA 10", Ambiguous, ReasonPrinting, "",
+			[]int64{42424}},
+		{"Dark Rapidash 44/82 Team Rocket Not 1st Edition PSA 8", Ambiguous, ReasonUnexplained, "", []int64{84648}},
+		{"Dark Rapidash 44/82 Team Rocket Non 1st Edition PSA 8", Ambiguous, ReasonUnexplained, "", []int64{84648}},
+		{"Spearow 021/165 Scarlet Violet 151 (Not Reverse Holo) PSA 9", Ambiguous, ReasonUnexplained, "",
+			[]int64{502587}},
+		// "Non-Holo" is the non-holo finish stated, not a holo negated.
+		{"Spearow 021/165 Scarlet Violet 151 Non-Holo Zebra PSA 9", Ambiguous, ReasonUnexplained, "Normal",
+			[]int64{502587}},
+		{"Spearow 021/165 Scarlet Violet 151 Non Holo Zebra PSA 9", Ambiguous, ReasonUnexplained, "Normal",
+			[]int64{502587}},
+	} {
+		got := market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+			Title: tc.title})
+		if got.Status != tc.status || got.Reason != tc.reason || got.Printing != tc.printing ||
+			!slices.Equal(got.Candidates, tc.want) {
+			t.Errorf("%q: %s %q %q %v, want %s %q %q %v", tc.title, got.Status, got.Reason, got.Printing,
+				got.Candidates, tc.status, tc.reason, tc.printing, tc.want)
+		}
+	}
+}
+
+// TestPhotoWordsAndCatalogNamesAreNoRefusal checks that "both" of a photo
+// lists no several cards, and that the catalog's names holding "JP" name no
+// language: each title reads as it did before those words were refused.
+func TestPhotoWordsAndCatalogNamesAreNoRefusal(t *testing.T) {
+	market := pokemonMarket(t)
+	for _, tc := range []struct {
+		title  string
+		status Status
+		reason string
+	}{
+		{"Pikachu 58/102 Base Set PSA 9 Both Sides Shown", Ambiguous, ReasonUnexplained},
+		{"Pikachu 58/102 Base Set PSA 9 Both Side Photos", Ambiguous, ReasonUnexplained},
+		{"Pikachu 58/102 Base Set PSA 9 both pictured", Ambiguous, ReasonUnexplained},
+		{"Pikachu 58/102 Base Set PSA 9 Front and Back Both Shown", Ambiguous, ReasonUnexplained},
+		{"Pikachu 58/102 Base Set PSA 9 You Get Both", Rejected, ReasonSeveralCards},
+		{"Gardevoir 408/SM-P JP Illustration Grand Prix Winner 2019 PSA 10", Unmatched, ReasonNoCard},
+		{"Pikachu Ash vs Team Rocket Deck Kit (JP Exclusive) PSA 10", Unmatched, ReasonNoCard},
+		{"Pikachu 025/165 151 JP Reverse Holo CGC 10", Rejected, ReasonLanguage},
+	} {
+		got := market.Match(Row{Kind: "listing", Source: "ebay", ID: "x", Game: string(matcher.GamePokemon),
+			Title: tc.title})
+		if got.Status != tc.status || got.Reason != tc.reason {
+			t.Errorf("%q: %s %q, want %s %q", tc.title, got.Status, got.Reason, tc.status, tc.reason)
+		}
+	}
+}
+
 // pokemonMarketProduct answers the product reading around the shared Pokemon
 // matcher, skipping the test where the run carries no Pokemon datastore.
 func pokemonMarketProduct(t *testing.T) *PokemonMarketProduct {

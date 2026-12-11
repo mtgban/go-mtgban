@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-14
+# matcher version: ebay-pokemon-15
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -67,7 +67,7 @@ PSA10 Gengar 94/165 Scarlet Violet 151	ambiguous	0		printing	PSA 10
 Mew ex 232/091 Paldean Fates Illustration Rare ACE 10 Fresh Cert	matched	534919	Holofoil		ACE 10				
 Rayquaza 128/124 Dragons Exalted Rare ACE PSA 10	ambiguous	0		unexplained_words	PSA 10				
 Base Set 2 Venusaur 18/130 Holo Rare Ace NM-MT 8 Clean Slab Guard Included	matched	42462	Holofoil		ACE 8				
-Ampharos 1/111 1st Edition Neo Genesis Holo BGS 9.5 Gem Mint 10 Surface Invest	ambiguous	0		unexplained_words	BGS 9.5 gemMint				
+Ampharos 1/111 1st Edition Neo Genesis Holo BGS 9.5 Gem Mint 10 Surface Invest	ambiguous	0	1st Edition Holofoil	unexplained_words	BGS 9.5 gemMint				
 # grade beside the grader
 PSA Authentic Charizard Base Set 2	rejected	0		no_grade	PSA				
 PSA Authentic Pikachu Black Star Promo 9	rejected	0		no_grade	PSA				
@@ -94,7 +94,7 @@ Chansey 3/102 Holo Base Set BGS 9.5 Gem Mint #3	matched	42371	Holofoil		BGS 9.5 
 Delta Species Pinsir Holo 9/101 PSA 6 EX Dragon Frontiers Very Clean Fresh Cert	matched	88141	Holofoil		PSA 6				
 Fossil Moltres Holo 12/62 CGC 6.5 Near Mint	matched	44421	Unlimited Holofoil		CGC 6.5				
 Espeon 1/17 POP Series 5 PSA 9 Mint 3 Available	unmatched	0		no_card	PSA 9				
-Feraligatr 4/111 Neo Genesis Holo 1st Edition BGS 9.5 Gem Mint 10 Subgrade	ambiguous	0		unexplained_words	BGS 9.5 gemMint				
+Feraligatr 4/111 Neo Genesis Holo 1st Edition BGS 9.5 Gem Mint 10 Subgrade	ambiguous	0	1st Edition Holofoil	unexplained_words	BGS 9.5 gemMint				
 # grade labels
 Gem Mint Ampharos 1/111 Neo Genesis Holo PSA 8	rejected	0		grade_mismatch					
 Holo Feraligatr 4/111 Gem Mint Neo Genesis PSA 6 Fast Shipping	rejected	0		grade_mismatch					
@@ -213,7 +213,7 @@ Hisuian Typhlosion VSTAR 193/189 Astral Radiance PSA 10 10/10	ambiguous	0		unexp
 Espeon VMAX 270/264 Fusion Strike PSA 10 1/1	ambiguous	0		unexplained_words	PSA 10				
 Umbreon VMAX 1 of 1 Evolving Skies PSA 10	unmatched	0		no_card	PSA 10				
 Pikachu Serialized 025/100 PSA 10	rejected	0		variant	PSA 10				
-Mewtwo 10/102 Base Set Holo 2016 PSA 9 Fast Shipping	ambiguous	0		year	PSA 9				
+Mewtwo 10/102 Base Set Holo 2016 PSA 9 Fast Shipping	ambiguous	0	Holofoil	year	PSA 9				
 Charizard Base Set PSA 9 Pop 4/102 Clean Slab Guard Included	unmatched	0		no_card	PSA 9				
 # number, no such card
 Pikachu 4/102 Base Set PSA 9	unmatched	0		no_card	PSA 9				
@@ -242,7 +242,7 @@ Bulbasaur 44/102 Base Set Common Wizards of the Coast 1999 PSA 8	matched	42387	N
 Meowscarada ex 231/193 Paldea Evolved The Pokemon Company PSA 10	matched	497636	Holofoil		PSA 10				
 Electrike 196/182 Illus. Rare Destined Rivals PSA 8	matched	632996	Holofoil		PSA 8				
 Charizard ex #6 PSA 10	ambiguous	0		no_set_overlap	PSA 10				
-Reverse Holo MEW EN-151 Spearow 021 PSA 9	ambiguous	0		unexplained_words	PSA 9				
+Reverse Holo MEW EN-151 Spearow 021 PSA 9	ambiguous	0	Reverse Holofoil	unexplained_words	PSA 9				
 Charmander #9 Evo Reverse Holo PSA 10	ambiguous	0		no_set_overlap	PSA 10				
 Tinkatink #216 Pal Illustration Rare PSA 10	ambiguous	0		no_set_overlap	PSA 10				
 Tinkatink PAL EN #216 Illustration Rare PSA 10	matched	497619	Holofoil		PSA 10				
@@ -310,7 +310,7 @@ Charizard 4/102 Base Set Holo PSA 10 Gem Mint Candidate	rejected	0		not_graded
 Charizard 4/102 Base Set Holo Not Graded PSA 10	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo Unslabbed PSA 10	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo PSA 10 Grading Candidate	rejected	0		not_graded					
-Charizard 4/102 Base Set Holo BGS 9.5 Black Label Candidate	ambiguous	0		unexplained_words	BGS 9.5 blackLabel				
+Charizard 4/102 Base Set Holo BGS 9.5 Black Label Candidate	ambiguous	0	Holofoil	unexplained_words	BGS 9.5 blackLabel				
 # A whole grade written with its decimal, and a grade written again after its label.
 Blastoise 2/102 Base Set Holo BGS 9.0	matched	42360	Holofoil		BGS 9				
 Blastoise 2/102 Base Set Holo CGC 10.0 Pristine	matched	42360	Holofoil		CGC 10 pristine				
@@ -331,6 +331,35 @@ Mew ex 151/165 Holo PSA 10	ambiguous	0		no_set_overlap	PSA 10
 # A number after "No.", with its period or without, reads as one after "#".
 Charizard No. 4 Base Set Holo PSA 9	matched	42382	Holofoil		PSA 9				
 Pikachu NO 58 Base Set PSA 9	matched	42402	Normal		PSA 9				
-# "JPN" and "Jap" are Japanese, as "Japanese" is; "JP" is a set's word ("JP Exclusive").
+# "JPN", "Jap" and "JP" are Japanese, as "Japanese" is; "CHN" and "CN" Chinese; "KR", "KOR", "Korea" and "KO" Korean.
 Charizard 4/102 Base Set Holo JPN PSA 10	rejected	0		language	PSA 10				
 Charizard 4/102 Base Set Holo Jap PSA 10	rejected	0		language	PSA 10				
+Pikachu 025/165 151 JP Reverse Holo CGC 10	rejected	0		language	CGC 10				
+Charizard ex 006/165 151 CHN PSA 10	rejected	0		language	PSA 10				
+Squirtle 170/165 151 KR Art Rare PSA 10	rejected	0		language	PSA 10				
+Zapdos ex 202/165 151 KO PSA 10	rejected	0		language	PSA 10				
+# "Sequential", "consecutive" and "both" are several slabs of one card or of several.
+Sequential PSA 10 Pikachu 58/102 Base Set x2	rejected	0		several_cards					
+Charizard 4/102 Base Set Holo PSA 8 Consecutive Certs	rejected	0		several_cards					
+Pikachu 58/102 Base Set PSA 9 You Get Both	rejected	0		several_cards					
+# "Both" of a photo lists no several cards.
+Pikachu 58/102 Base Set PSA 9 Both Sides Shown	ambiguous	0		unexplained_words	PSA 9				
+Pikachu 58/102 Base Set PSA 9 both pictured	ambiguous	0		unexplained_words	PSA 9				
+# The catalog's names holding "JP" name no language.
+Gardevoir 408/SM-P JP Illustration Grand Prix Winner 2019 PSA 10	unmatched	0		no_card	PSA 10				
+Pikachu Ash vs Team Rocket Deck Kit (JP Exclusive) PSA 10	unmatched	0		no_card	PSA 10				
+# A title left open on one card answers what it states: a printing the card has is carried, one only a copy
+# the catalog sells apart has is rejected printing, and a copy named by its promo words is refused variant.
+Gengar 60/162 XY Breakthrough Holo Breakthrough PSA 8	ambiguous	0	Holofoil	unexplained_words	PSA 8				
+Dark Rapidash 44/82 Team Rocket 1st Edition Rare TCG First PSA 8	ambiguous	0	1st Edition	unexplained_words	PSA 8				
+Super Energy Removal 79/102 Base Set First Edition PSA 10	rejected	0		printing	PSA 10				
+Totodile 041/217 Ascended Heroes Cosmos Promo PSA 10	rejected	0		variant	PSA 10				
+# A finish the title negates states nothing; "Non-Holo" states the non-holo finish.
+Super Energy Removal 79/102 Base Set Not 1st Edition PSA 10	ambiguous	0		printing	PSA 10				
+Super Energy Removal 79/102 Base Set Non 1st Edition PSA 10	ambiguous	0		printing	PSA 10				
+Super Energy Removal 79/102 Base Set No 1st Edition PSA 10	ambiguous	0		printing	PSA 10				
+Super Energy Removal 79/102 Base Set not a 1st edition PSA 10	ambiguous	0		printing	PSA 10				
+Dark Rapidash 44/82 Team Rocket Not 1st Edition PSA 8	ambiguous	0		unexplained_words	PSA 8				
+Spearow 021/165 Scarlet Violet 151 (Not Reverse Holo) PSA 9	ambiguous	0		unexplained_words	PSA 9				
+Spearow 021/165 Scarlet Violet 151 Non-Holo Zebra PSA 9	ambiguous	0	Normal	unexplained_words	PSA 9				
+Spearow 021/165 Scarlet Violet 151 Non Holo Zebra PSA 9	ambiguous	0	Normal	unexplained_words	PSA 9				

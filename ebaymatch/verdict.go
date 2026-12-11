@@ -23,17 +23,20 @@ type Verdict struct {
 	Kind, ItemID string
 	Status       slabtitle.Status
 	// ProductID is 0 when the column is NULL.
-	ProductID        int64
-	Printing, CardID string
-	Grader           string
-	Grade            float64
-	GradeLabel       string
-	Method, Reason   string
-	Score            float64
-	Candidates       []int64
-	MatcherVersion   string
-	DatastoreDate    time.Time
-	MatchedAt        time.Time
+	ProductID int64
+	// Printing is a matched verdict's printing; an ambiguous listing's
+	// verdict carries the printing its title states, "" for none.
+	Printing       string
+	CardID         string
+	Grader         string
+	Grade          float64
+	GradeLabel     string
+	Method, Reason string
+	Score          float64
+	Candidates     []int64
+	MatcherVersion string
+	DatastoreDate  time.Time
+	MatchedAt      time.Time
 }
 
 // columns is the select list, in the order Scan reads it.
@@ -141,7 +144,9 @@ var (
 // constants. It is pure: it reads its arguments and changes nothing.
 //
 // Where a listing matched to one product has a product verdict naming another
-// the answer is NoMatchMismatch whether or not the listing has a slab.
+// the answer is NoMatchMismatch whether or not the listing has a slab, as it
+// is where an ambiguous listing states a printing (its Printing) that is not
+// the product verdict's.
 func Effective(listing, product *Verdict) (match Match, why string, ok bool) {
 	if listing == nil {
 		return Match{}, NoMatchUnmatched, false
@@ -189,6 +194,10 @@ func Effective(listing, product *Verdict) (match Match, why string, ok bool) {
 			return Match{}, NoMatchUnmatched, false
 		}
 		if !slices.Contains(listing.Candidates, named.ProductID) {
+			return Match{}, NoMatchMismatch, false
+		}
+		// A printing the title states is one the product's must be.
+		if listing.Printing != "" && listing.Printing != named.Printing {
 			return Match{}, NoMatchMismatch, false
 		}
 		return fromProduct()

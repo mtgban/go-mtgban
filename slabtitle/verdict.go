@@ -93,7 +93,9 @@ type Row struct {
 // Verdict is a matcher's answer for one row.
 type Verdict struct {
 	Status Status
-	// ProductID and Printing name the match, set when Status is Matched.
+	// ProductID and Printing name the match, set when Status is Matched. A
+	// marketplace reading may set Printing on an Ambiguous verdict too: the
+	// printing its title states of its one candidate.
 	ProductID int64
 	Printing  string
 	// CardID is the catalog's id for the printing at match time, kept for
