@@ -1342,6 +1342,56 @@ stays a word left over. `TestPokemonBoxTitlesNameSealedProductsAndNoCard`
 holds the titles to the catalog's names. The marketplace's copy of the
 matcher holds no box title.
 
+**One Piece** has no marketplace reading, so its houses' wordings are read for
+every title. `onepiece_rejects.json` refuses the license's products that are
+no card of the game as `non_set_product`: playing cards ("Log Deck", "Golden
+Deck", "Wanted Deck", "Strong World Deck", Ensky's), Mattel's UNO, hanafuda,
+gummy and wafer cards, Panini, holo stickers, Baskin Robbins cards, the
+Hyakunin Isshu, the Weekly Jump Illustration Collection and a shikishi. No
+card or set name of the catalog holds one of its phrases
+(`TestOnePieceNoCatalogNameHoldsARejectPhrase`). A `#` number after a Learn
+Together or Set Sail deck's name ("Luffy Deck", "Zoro Deck", "Nami Deck",
+"Ace Deck": `not_card_numbers_after`) is the card's place in that deck
+("Learn Together Luffy Deck #11 Nico Robin #ST21-010"), not a card number: it
+is no second card, nor the title's number, so a title writing no other names
+its card by the house's stated number, or names none. A starter deck's `#`
+number ("Starter Deck #ST03-009") stays its card's.
+
+`onepiece_words.json` holds a few readings that name one copy and no other.
+In Starter Decks 29 and 30 the `set_tags` of the alternate-art wordings ("Alt
+Art", "Alternate Art", "Alternative Art", "Alt Art Rare", "Alternate Art
+Rare") read them as the Full Art too, the houses' and PSA's name for it there,
+and those of "Borderless", CGC's, as the Full Art alone; "Parallel", "Par" and
+"Parallel Rare" name an alternate art or parallel there as elsewhere, never the
+Full Art, and "Borderless" names no copy elsewhere. The pinned catalog sells
+each number of those sets plain and Full Art or plain and parallel, never
+both; where a number is sold both ways, an alternate-art wording names two
+products and is left ambiguous by construction (`ReasonSeveralCards`), while
+"Full Art" or "Borderless" names the Full Art. A deck
+set's card is tagged with the deck it came in ("luffydeck", `deck_tags`), a
+tag a title naming the card's set (Learn Together, Set Sail) may leave unsaid:
+the set's number then names the card, a number the set sells in two decks
+names two, and a deck the title does name must be the card's. A
+`denying_words` entry's words ("Participant", "Participation") are read on a
+product carrying every tag of its `on` ("anniversary") and none of its
+`denies` ("winner"), where a copy carrying a denied tag is no copy the title is
+silent on: "4th Anniversary Participant Monkey D. Luffy #P-110" is the copy
+every player got, and a title naming neither stays ambiguous between it and the
+winner's. A set tag no product of its set carries, a deck tag or a denying
+entry's tag no product carries fails the constructor.
+
+`onepiece_aliases.json` spells the houses' names of a Premium Card Collection
+as the catalog's: "Premium Collection Film Red" is its Film Red Edition (the
+Film Red promos name no collection, and "Film Red" alone stays theirs as much
+as the collection's), "Best Selection Vol. N" (also after "PC", "Premium" or
+"Premium Coll. Best Vol.") its Best Selection volume, "Bandai Games Fest
+'23-'24" its 23-24 edition, "Premium Live Action" its Live Action Edition. A
+volume or season is read as part of the label, so a title naming another, or
+none ("Best Selection" alone), names no copy; "Premium Best Vol. N" without
+the collection is the Premium Booster The Best's too and is not read. The
+catalog files no card under the 25th anniversary collection, nor under a
+World Tour edition at a leader's number, so neither wording is read.
+
 **What the catalog must bear out.** Data naming something the catalog or the
 data itself lacks entirely fails the constructor: a series with no wording or
 no run, a set the catalog does not hold (a promo set series', a house series',
@@ -1364,7 +1414,9 @@ of (no box title explains anything, as the event guard can no longer be
 trusted). A finish variant `variant_words_besides_label` does
 not list fails the constructor. `cmd/auctionmatch` prints the problems once
 before a run, and `cmd/ebaymatch` prints those of the marketplace's copy, a
-promo set series being the one rule of them it reads.
+promo set series being the one rule of them it reads. One Piece has no
+`CatalogProblems`: every check of its data fails the constructor, which stops
+only that game's run, as `cmd/auctionmatch` runs one game at a time.
 
 **A printing's label.** `matcher.Card.Variant` holds the words the catalog
 prints beside a card's name to tell a printing apart. The Gundam and

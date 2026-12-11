@@ -1,4 +1,4 @@
-# matcher version: onepiece-14
+# matcher version: onepiece-17
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated: the house's
 # own grader, grade, card number and year beside its title, as the command passes them (a sale's year is 0, as
@@ -82,8 +82,8 @@
 2023 One Piece Pillars of Strength Alternate Art Nami #OP03-040 BGS 10	matched	498254	Foil		BGS 10	BGS	10	OP03-040	2023
 2023 One Piece Pillars of Strength Manga Alternate Art Sogeking #OP03-122 PSA 10	matched	500118	Foil		PSA 10	PSA	10	OP03-122	2023
 2023 One Piece Pillars of Strength Wanted Alternate Art Monkey D. Luffy #ST01-012	matched	501678	Foil		PSA 10	PSA	10	ST01-012	0
-2023 One Piece Premium Card Collection Film Red Alternate Art Jinbe #OP01-014 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	OP01-014	2023
-2023 One Piece Premium Card Collection Film Red Monkey D. Luffy #P022 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	P022	2023
+2023 One Piece Premium Card Collection Film Red Alternate Art Jinbe #OP01-014 PSA 10	matched	504469	Foil		PSA 10	PSA	10	OP01-014	2023
+2023 One Piece Premium Card Collection Film Red Monkey D. Luffy #P022 PSA 10	matched	504473	Foil		PSA 10	PSA	10	P022	2023
 2023 One Piece Premium Collection 25th Anniversary Franky #ST01-010 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	ST01-010	2023
 2023 One Piece Premium Collection 25th Anniversary Nico Robin #ST01-008 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	ST01-008	2023
 2023 One Piece Premium Collection 25th Anniversary Sanji #OP01-013 PSA 10	rejected	0		no_set_overlap	PSA 10	PSA	10	OP01-013	2023
@@ -400,7 +400,7 @@
 2025 One Piece Japanese Starter Deck Egghead Alternate Art Nami #ST29-008 BGS 9.5	rejected	0		language	BGS 9.5	BGS	9.5	ST29-008	2025
 2025 One Piece Japanese Treasure Chest Volume 1 Serialized O-Nami #OP05-062	rejected	0		language	PSA 10	PSA	10	OP05-062	0
 2025 One Piece Judge Pack Volume 5 Hongo #011 PSA 9	matched	619211	Foil		PSA 9	PSA	9	011	2025
-2025 One Piece Learn Together Deck Set Monkey D. Luffy #ST21-001 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	ST21-001	2025
+2025 One Piece Learn Together Deck Set Monkey D. Luffy #ST21-001 PSA 10	matched	656655	Foil		PSA 10	PSA	10	ST21-001	2025
 2025 One Piece Legacy of the Master 3rd Anniversary Gold Marshall D. Teach #OP09-093 PSA 10	matched	646573	Foil		PSA 10	PSA	10	OP09-093	2025
 2025 One Piece Legacy of the Master Alternate Art Boa Hancock #OP12-014 PSA 10	matched	643740	Foil		PSA 10	PSA	10	OP12-014	2025
 2025 One Piece Legacy of the Master Alternate Art Dead Man's Game #OP12-037	unmatched	0		no_card	CGC 10	CGC	10	OP12-037	0
@@ -669,8 +669,8 @@
 2026 One Piece Promo Premium Card Collection Best Selection Nami #OP15-108	ambiguous	0		variant	BGS 9.5	BGS	9.5	OP15-108	0
 2026 One Piece Promo Premium Card Collection Best Selection Roronoa Zoro #OP13-037	ambiguous	0		variant	BGS 9.5	BGS	9.5	OP13-037	0
 2026 One Piece Promo Premium Card Collection Best Selection Sanji #ST21-003	ambiguous	0		variant	BGS 9.5	BGS	9.5	ST21-003	0
-2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020	ambiguous	0		variant	PSA 10	PSA	10	OP14-020	0
-2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020 PSA 10	ambiguous	0		variant	PSA 10	PSA	10	OP14-020	2026
+2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020	matched	710762	Foil		PSA 10	PSA	10	OP14-020	0
+2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020 PSA 10	matched	710762	Foil		PSA 10	PSA	10	OP14-020	2026
 2026 One Piece Promo Red Bull Double Don Store Qualifier Participation Monkey D. Luffy #PRB02-005	ambiguous	0		unexplained_words	BGS 9.5	BGS	9.5	PRB02-005	0
 2026 One Piece Promo Red Bull Double Don Store Qualifier Participation Monkey D. Luffy #PRB02-005	ambiguous	0		unexplained_words	PSA 9	PSA	9	PRB02-005	0
 2026 One Piece Promo Round 1 Promotion Pack Monkey D. Luffy #OP16-095	matched	707248	Foil		PSA 10	PSA	10	OP16-095	0
@@ -716,7 +716,7 @@
 2026 One Piece Shueisha Natsucomi Metakira Card One Piece	rejected	0		non_set_product		BGS	9.5		0
 2026 One Piece Shueisha Natsucomi Metakira Card One Piece BGS 9.5	rejected	0		non_set_product		BGS	9.5		2026
 2026 One Piece Simplified Chinese Promos Official Event Serialized Top Prize Monkey D. Luffy #EB04-061 /210	rejected	0		language		PSA	10	EB04-061	0
-2026 One Piece Starter Deck Egghead Alternate Art Nami #ST29-008 PSA 10	rejected	0		variant	PSA 10	PSA	10	ST29-008	2026
+2026 One Piece Starter Deck Egghead Alternate Art Nami #ST29-008 PSA 10	matched	671598	Foil		PSA 10	PSA	10	ST29-008	2026
 2026 One Piece Tournament Promo Event Pack Volume 8 Monkey D. Luffy #P-099	matched	675737	Foil		BGS 9.5	BGS	9.5	P-099	0
 2026 One Piece Tournament Promo Event Pack Volume 8 Monkey D. Luffy #P-099	matched	675737	Foil		PSA 10	PSA	10	P-099	0
 2026 One Piece Tournament Promo Event Pack Volume 8 Monkey D. Luffy #P-099 PSA 10	matched	675737	Foil		PSA 10	PSA	10	P-099	2026
@@ -808,13 +808,13 @@
 2000 One Piece Japanese Carddass Hyper Battle One Piece 6th Stage Usopp #C263 CGC 9 MINT	rejected	0		language		CGC	9	C263	2000
 2000 One Piece Japanese Carddass Hyper Battle One Piece 6th Stage Usopp #C264 CGC 10 GEM MINT	rejected	0		language		CGC	10	C264	2000
 2000 One Piece Japanese Carddass Visual Adventure Encounter With Cook Sanji #19 CGC 10 PRISTINE	rejected	0		language		CGC	10	19	0
-2000 One Piece Japanese Illustration Collection Weekly Jump Jump Festa '01 One Piece #5 CGC 9	rejected	0		language	CGC 9	CGC	9	5	2000
+2000 One Piece Japanese Illustration Collection Weekly Jump Jump Festa '01 One Piece #5 CGC 9	rejected	0		language		CGC	9	5	2000
 2000 One Piece Japanese Pt. 1 Bandai Carddass Masters Yes, I Have Buggy #53 CGC 6 EXMT	rejected	0		language		CGC	6	53	2000
 2000 One Piece Japanese Visual Adventure Bandai Carddass Encounter With Cook Sanji #19 CGC 10	rejected	0		language		CGC	10	19	0
 2000 One Piece Japanese Visual Adventure Bandai Carddass Going Out with Piggy Bank #14 CGC 10	rejected	0		language		CGC	10	14	0
 2000 One Piece Japanese Visual Adventure Bandai That Man Straw Hat Luffy #2 CGC ALTERED AUTH	rejected	0		language		CGC	0	2	2000
-2000 Weekly Jump Illustration Collection Jump Festa '01 One Piece #5 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	5	2000
-2000 Weekly Jump Japanese Illustration Collection Jump Festa '01 One Piece #5 CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8	5	2000
+2000 Weekly Jump Illustration Collection Jump Festa '01 One Piece #5 CGC 9 MINT	rejected	0		non_set_product		CGC	9	5	2000
+2000 Weekly Jump Japanese Illustration Collection Jump Festa '01 One Piece #5 CGC 8 NM-MT	rejected	0		language		CGC	8	5	2000
 2001 One Piece Bandai Carddass Visual Adventure 4 Where To? #132 CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	132	2001
 2001 One Piece Japanese Bandai Carddass Visual Adventure 3 Dorry And Brogy #106 CGC 10 PRISTINE	rejected	0		language		CGC	10	106	2001
 2001 One Piece Japanese Bandai Carddass Visual Adventure 4 Becoming The Strongest #130 CGC 10	rejected	0		language		CGC	10	130	2001
@@ -866,67 +866,67 @@
 2002 One Piece Japanese Assault On Baroque Works Luffy #C07 PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10	C07	0
 2002 One Piece Japanese Assault On Baroque Works Zoro #SB-C08 CGC 7.5 NRMT+	rejected	0		language	CGC 7.5	CGC	7.5	SB-C08	2002
 2002 One Piece Japanese Promo Tournament 2 Consecutive Wins Prize Usopp #BN-06 BGS 9.5 GEM MINT	rejected	0		language		BGS	9.5		2002
-2003 One Piece Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 5.5 EX+	unmatched	0		no_card	CGC 5.5	CGC	5.5	106	2003
-2003 One Piece Japanese Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 7.5 NRMT+	rejected	0		language	CGC 7.5	CGC	7.5	105	2003
+2003 One Piece Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 5.5 EX+	rejected	0		non_set_product		CGC	5.5	106	2003
+2003 One Piece Japanese Bandai Gummy Cards Pt.5 Lenticular Smoker #105 CGC 7.5 NRMT+	rejected	0		language		CGC	7.5	105	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Chopper #CS-C22 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	CS-C22	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Kamakiri #CS-C25 CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5	CS-C25	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Luffy #CS-C19 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	CS-C19	2003
 2003 One Piece Japanese Card Game Skypiea Crusade Nami #CS-C21 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	CS-C21	2003
-2003 One Piece Japanese Gummy Pt. 6 3D Card Wyper #129 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	129	2003
+2003 One Piece Japanese Gummy Pt. 6 3D Card Wyper #129 CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5	129	2003
 2003 One Piece Japanese Promo Tournament Quiz Luffy #BN-07 CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5	BN-07	0
 2003 One Piece Japanese Skypiea Crusade Zoro #CS-C20 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	CS-C20	2003
 2003 One Piece Japanese Straw Hat Pirate Flag Booster Version SR Luffy #JS-C04 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	JS-C04	0
-2004 One Piece Japanese Bandai Gummy Cards Pt.7 Chopper Robin Nami Zoro Sanji #174 CGC 6 EXMT	rejected	0		language	CGC 6	CGC	6	174	2004
+2004 One Piece Japanese Bandai Gummy Cards Pt.7 Chopper Robin Nami Zoro Sanji #174 CGC 6 EXMT	rejected	0		language		CGC	6	174	2004
 2004 One Piece Japanese Davy Back Fight Trap Doflamingo #TD-C05 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	TD-C05	0
 2004 One Piece Japanese Davy Back Fight Trap Endless Adventure #TD-W29 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	TD-W29	0
 2004 One Piece Japanese Davy Back Fight Trap Pirate's World #TD-W13 CGC 7.5 NRMT+	rejected	0		language	CGC 7.5	CGC	7.5	TD-W13	0
 2007 One Piece Grand Log Japanese Bandai Special Attack Lenticular Roronoa Zoro #022 CGC 10	rejected	0		language	CGC 10	CGC	10	022	0
-2009 One Piece Japanese Playing Cards Strong World Deck Toei Nami #Q CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	Q	2009
-2009 One Piece Playing Cards Strong World Deck Nico Robin #J CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	J	2009
-2009 One Piece Strong World Deck Toei Shiki The Golden Lion #Joker CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	Joker	2009
-2009 One Piece Strong World Deck Toei Thousand Sunny CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9		2009
+2009 One Piece Japanese Playing Cards Strong World Deck Toei Nami #Q CGC 10 PRISTINE	rejected	0		language		CGC	10	Q	2009
+2009 One Piece Playing Cards Strong World Deck Nico Robin #J CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	J	2009
+2009 One Piece Strong World Deck Toei Shiki The Golden Lion #Joker CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	Joker	2009
+2009 One Piece Strong World Deck Toei Thousand Sunny CGC 9 MINT	rejected	0		non_set_product		CGC	9		2009
 2010 One Piece Japanese Bandai OnePy BB Match Part 5 Monkey D. Luffy #PEM001-W CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	PEM001-W	2010
 2010 One Piece Japanese OnePy BB Match Pt. 5 Boa Hancock #C189-W CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	C189-W	0
 2010 One Piece Japanese OnePy BB Match Pt.9 Red Hair Pirates #S028-W CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	S028-W	2010
-2011 One Piece Hanafuda Japanese Beverly December Tony Tony Chopper & Monkey D. Luffy CGC 9	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Hyakunin Isshu Showa Note Jewelry Bonney CGC 8.5 NM-MT+	unmatched	0		no_card	CGC 8.5	CGC	8.5		2011
+2011 One Piece Hanafuda Japanese Beverly December Tony Tony Chopper & Monkey D. Luffy CGC 9	rejected	0		language		CGC	9		2011
+2011 One Piece Hyakunin Isshu Showa Note Jewelry Bonney CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5		2011
 2011 One Piece Japanese Bandai Carddass OnePy B Match IC Pt.1 Nami #IC1-CP7 CGC 9 MINT	rejected	0		language		CGC	9	IC1-CP7	0
 2011 One Piece Japanese Bandai Carddass OnePy B Match IC Pt.1 Nico Robin #IC1-20 CGC 10	rejected	0		language		CGC	10	IC1-20	0
 2011 One Piece Japanese Bandai Carddass OnePy B Match IC Pt.2 Nico Robin #IC2-20 CGC 10	rejected	0		language		CGC	10	IC2-20	0
-2011 One Piece Japanese Hanafuda Beverly April Gecko Moria CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hanafuda Beverly April Hannyabal CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hanafuda Beverly April Magellan CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hanafuda Beverly August Crocodile CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5		2011
-2011 One Piece Japanese Hanafuda Beverly December Roronoa Zoro CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly December Sanji CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5		2011
-2011 One Piece Japanese Hanafuda Beverly July Bon Kurei CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5		2011
-2011 One Piece Japanese Hanafuda Beverly July Donquixote Doflamingo CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		2011
-2011 One Piece Japanese Hanafuda Beverly November Enel CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly November Marshall D. Teach CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly November Monkey D. Dragon CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly October Emporio Ivankov CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly October Kuzan CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda Beverly September Borsalino CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5		2011
-2011 One Piece Japanese Hanafuda Beverly September Eustass Kid CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		2011
-2011 One Piece Japanese Hanafuda December Beverly Portgas D. Ace CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda October Helmeppo & Koby CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hanafuda September Trafalgar Law CGC 9.5 MINT+	rejected	0		language	CGC 9.5	CGC	9.5		2011
+2011 One Piece Japanese Hanafuda Beverly April Gecko Moria CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hanafuda Beverly April Hannyabal CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hanafuda Beverly April Magellan CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hanafuda Beverly August Crocodile CGC 9.5 MINT+	rejected	0		language		CGC	9.5		2011
+2011 One Piece Japanese Hanafuda Beverly December Roronoa Zoro CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly December Sanji CGC 9.5 MINT+	rejected	0		language		CGC	9.5		2011
+2011 One Piece Japanese Hanafuda Beverly July Bon Kurei CGC 9.5 MINT+	rejected	0		language		CGC	9.5		2011
+2011 One Piece Japanese Hanafuda Beverly July Donquixote Doflamingo CGC 10 GEM MINT	rejected	0		language		CGC	10		2011
+2011 One Piece Japanese Hanafuda Beverly November Enel CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly November Marshall D. Teach CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly November Monkey D. Dragon CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly October Emporio Ivankov CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly October Kuzan CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda Beverly September Borsalino CGC 9.5 MINT+	rejected	0		language		CGC	9.5		2011
+2011 One Piece Japanese Hanafuda Beverly September Eustass Kid CGC 10 GEM MINT	rejected	0		language		CGC	10		2011
+2011 One Piece Japanese Hanafuda December Beverly Portgas D. Ace CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda October Helmeppo & Koby CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hanafuda September Trafalgar Law CGC 9.5 MINT+	rejected	0		language		CGC	9.5		2011
 2011 One Piece Japanese HanafudaBeverly July Mr. 3 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hyakunin Isshu Brook CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Buggy CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Crocodile CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8		2011
-2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		2011
-2011 One Piece Japanese Hyakunin Isshu Franky CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Gol D. Roger CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8		2011
-2011 One Piece Japanese Hyakunin Isshu Marshall D. Teach CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Mr. 2 Bon Kurei CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Portgas D. Ace CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8		2011
-2011 One Piece Japanese Hyakunin Isshu Portgas D. Ace CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Shanks CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8		2011
-2011 One Piece Japanese Hyakunin Isshu Tony Tony Chopper CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
-2011 One Piece Japanese Hyakunin Isshu Trafalgar Law CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Brook CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Buggy CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Crocodile CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 8 NM-MT	rejected	0		language		CGC	8		2011
+2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Edward Newgate CGC 9 MINT	rejected	0		language		CGC	9		2011
+2011 One Piece Japanese Hyakunin Isshu Franky CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Gol D. Roger CGC 8 NM-MT	rejected	0		language		CGC	8		2011
+2011 One Piece Japanese Hyakunin Isshu Marshall D. Teach CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Mr. 2 Bon Kurei CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Portgas D. Ace CGC 8 NM-MT	rejected	0		language		CGC	8		2011
+2011 One Piece Japanese Hyakunin Isshu Portgas D. Ace CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Shanks CGC 8 NM-MT	rejected	0		language		CGC	8		2011
+2011 One Piece Japanese Hyakunin Isshu Tony Tony Chopper CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
+2011 One Piece Japanese Hyakunin Isshu Trafalgar Law CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5		2011
 2011 One Piece Japanese OnePy B Match IC Part 1 Nico Robin #IC1-CP8 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	IC1-CP8	0
 2011 One Piece Japanese OnePy B Match IC Pt.2 Roronoa Zoro #IC2-CP2 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	IC2-CP2	2011
 2011 One Piece Japanese OnePy BB Match Promo Saikyo Jump September Issue Monkey D. Luffy CGC 8	rejected	0		language	CGC 8	CGC	8	PJ-020-W	0
@@ -935,39 +935,39 @@
 2011 One Piece Promo Bandai Carddass Weekly Shonen Jump Monkey D. Luffy #PJ-011-W CGC 10	rejected	0		non_set_product		CGC	10	PJ-011-W	0
 2012 One Piece Japanese Bandai Carddass AR Part 4 Perona #04-38 CGC 9 MINT	rejected	0		language		CGC	9	04-38	0
 2012 One Piece Japanese Treasure World Film Z Admission Gift Monkey D. Luffy CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	PR-01	0
-2012 One Piece Playing Cards Wanted Deck Blank CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9		2012
-2012 One Piece Playing Cards Wanted Deck Killer #10 CGC 9.5 MINT+	unmatched	0		no_card	CGC 9.5	CGC	9.5	10	2012
+2012 One Piece Playing Cards Wanted Deck Blank CGC 9 MINT	rejected	0		non_set_product		CGC	9		2012
+2012 One Piece Playing Cards Wanted Deck Killer #10 CGC 9.5 MINT+	rejected	0		non_set_product		CGC	9.5	10	2012
 2013 One Piece Japanese Miracle Battle Carddass Promo Supernova Law #OP59 CGC 9 MINT	rejected	0		language		CGC	9	OP59	2013
 2013 One Piece Japanese Miracle Battle Carddass Promo Supernova Luffy #OP58 CGC 9.5 MINT+	rejected	0		language		CGC	9.5	OP58	2013
 2013 One Piece Japanese Miracle Battle Carddass V-Jump November Issue Monkey D. Luffy CGC 9	rejected	0		language		CGC	9	AS-006	0
 2016 One Piece Japanese Kizuna Boost Bounty Battle Promo Monkey D. Luffy #PB-13 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	PB-13	0
-2016 One Piece Japanese Playing Cards Film Gold Deck Monkey D. Dragon CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	6	2016
-2016 One Piece Japanese Playing Cards Film Gold Deck Nico Robin #7 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	7	0
-2016 One Piece Japanese Playing Cards Film Gold Deck Spandam #3 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	3	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Bartholomew Kuma #2 CGC 8.5 NM-MT+	unmatched	0		no_card	CGC 8.5	CGC	8.5	2	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Bartolomeo #8 CGC 8.5 NM-MT+	unmatched	0		no_card	CGC 8.5	CGC	8.5	8	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Brook #9 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	9	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Crocodile #7 CGC 8 NM-MT	unmatched	0		no_card	CGC 8	CGC	8	7	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Edward Weevil #7 CGC 7 NRMT	unmatched	0		no_card	CGC 7	CGC	7	7	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Eustass "Captain" Kid #10 CGC 7.5 NRMT+	unmatched	0		no_card	CGC 7.5	CGC	7.5	10	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Gol D. Roger #A CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	A	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Marco #4 CGC 8.5 NM-MT+	unmatched	0		no_card	CGC 8.5	CGC	8.5	4	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Monkey D. Dragon #6 CGC 5.5 EX+	unmatched	0		no_card	CGC 5.5	CGC	5.5	6	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Monkey D. Garp #5 CGC 9 MINT	rejected	0		variant	CGC 9	CGC	9	5	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Nekomamushi #3 CGC 7 NRMT	unmatched	0		no_card	CGC 7	CGC	7	3	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Nico Robin #7 CGC 6 EXMT	rejected	0		variant	CGC 6	CGC	6	7	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Perona #Q CGC 7.5 NRMT+	unmatched	0		no_card	CGC 7.5	CGC	7.5	Q	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Rob Lucci #6 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	6	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Roronoa Zoro #2 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	2	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Smoker #5 CGC 7 NRMT	rejected	0		variant	CGC 7	CGC	7	5	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Spandam #3 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	3	2016
-2016 One Piece Toei Playing Cards Film Gold Deck Usopp #4 CGC 8.5 NM-MT+	rejected	0		variant	CGC 8.5	CGC	8.5	4	2016
-2016One Piece Toei Playing Cards Film Gold Deck Kinemon & Momonosuke #J CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	J	2016
-2018 One Piece Playing Cards Shonen Jump Hanafuda July Demon Slayer Inosuke Hashibira CGC 6.5	unmatched	0		no_card	CGC 6.5	CGC	6.5		2018
-2018 One Piece Playing Cards Shonen Jump Hanafuda November Luffy & Chopper CGC 10 GEM MINT	unmatched	0		no_card	CGC 10 gemMint	CGC	10		2018
-2018 One Piece Playing Cards Shonen Jump Hanafuda November One Piece Nami CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9		2018
-2018 One Piece Playing Cards Shonen Jump Hanafuda November Roronoa Zoro CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9		2018
-2018 Shonen Jump Hanafuda November One Piece Sanji CGC 8.5 NM-MT+	unmatched	0		no_card	CGC 8.5	CGC	8.5		2018
+2016 One Piece Japanese Playing Cards Film Gold Deck Monkey D. Dragon CGC 9 MINT	rejected	0		language		CGC	9	6	2016
+2016 One Piece Japanese Playing Cards Film Gold Deck Nico Robin #7 CGC 10 PRISTINE	rejected	0		language		CGC	10	7	0
+2016 One Piece Japanese Playing Cards Film Gold Deck Spandam #3 CGC 9 MINT	rejected	0		language		CGC	9	3	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Bartholomew Kuma #2 CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5	2	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Bartolomeo #8 CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5	8	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Brook #9 CGC 9 MINT	rejected	0		non_set_product		CGC	9	9	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Crocodile #7 CGC 8 NM-MT	rejected	0		non_set_product		CGC	8	7	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Edward Weevil #7 CGC 7 NRMT	rejected	0		non_set_product		CGC	7	7	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Eustass "Captain" Kid #10 CGC 7.5 NRMT+	rejected	0		non_set_product		CGC	7.5	10	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Gol D. Roger #A CGC 9 MINT	rejected	0		non_set_product		CGC	9	A	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Marco #4 CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5	4	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Monkey D. Dragon #6 CGC 5.5 EX+	rejected	0		non_set_product		CGC	5.5	6	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Monkey D. Garp #5 CGC 9 MINT	rejected	0		non_set_product		CGC	9	5	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Nekomamushi #3 CGC 7 NRMT	rejected	0		non_set_product		CGC	7	3	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Nico Robin #7 CGC 6 EXMT	rejected	0		non_set_product		CGC	6	7	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Perona #Q CGC 7.5 NRMT+	rejected	0		non_set_product		CGC	7.5	Q	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Rob Lucci #6 CGC 9 MINT	rejected	0		non_set_product		CGC	9	6	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Roronoa Zoro #2 CGC 9 MINT	rejected	0		non_set_product		CGC	9	2	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Smoker #5 CGC 7 NRMT	rejected	0		non_set_product		CGC	7	5	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Spandam #3 CGC 9 MINT	rejected	0		non_set_product		CGC	9	3	2016
+2016 One Piece Toei Playing Cards Film Gold Deck Usopp #4 CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5	4	2016
+2016One Piece Toei Playing Cards Film Gold Deck Kinemon & Momonosuke #J CGC 9 MINT	rejected	0		non_set_product		CGC	9	J	2016
+2018 One Piece Playing Cards Shonen Jump Hanafuda July Demon Slayer Inosuke Hashibira CGC 6.5	rejected	0		non_set_product		CGC	6.5		2018
+2018 One Piece Playing Cards Shonen Jump Hanafuda November Luffy & Chopper CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10		2018
+2018 One Piece Playing Cards Shonen Jump Hanafuda November One Piece Nami CGC 9 MINT	rejected	0		non_set_product		CGC	9		2018
+2018 One Piece Playing Cards Shonen Jump Hanafuda November Roronoa Zoro CGC 9 MINT	rejected	0		non_set_product		CGC	9		2018
+2018 Shonen Jump Hanafuda November One Piece Sanji CGC 8.5 NM-MT+	rejected	0		non_set_product		CGC	8.5		2018
 2020 One Piece Wafers Japanese The Worst Generation Move Portgas D. Ace #13 PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10	13	2020
 2021 One Piece Japanese Bandai Wafers Pt. 10 Monkey D. Luffy #10-01 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	10-01	0
 2021 One Piece Japanese Bandai Wafers Pt. 10 Roronoa Zoro #10-02 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	10-02	0
@@ -1226,20 +1226,20 @@
 2023 One Piece Premium 25th Anniversary Alt Art Tony Tony Chopper #ST01-006 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	006	2023
 2023 One Piece Premium 25th Anniversary Manga Alt Art Leader Roronoa Zoro #OP01-001 PSA 10	rejected	0		variant	PSA 10	PSA	10	001	0
 2023 One Piece Premium 25th Anniversary Manga Art Tony Chopper #ST01-006 PSA 10 GEM MINT	unmatched	0		no_card	PSA 10 gemMint	PSA	10	006	0
-2023 One Piece Premium Card Collection FILM RED Franky #OP01-021 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	021	2023
-2023 One Piece Premium Card Collection FILM RED SR Roronoa Zoro #ST01-013 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	013	2023
+2023 One Piece Premium Card Collection FILM RED Franky #OP01-021 PSA 10 GEM MINT	matched	504471	Foil		PSA 10 gemMint	PSA	10	021	2023
+2023 One Piece Premium Card Collection FILM RED SR Roronoa Zoro #ST01-013 PSA 10 GEM MINT	matched	504480	Foil		PSA 10 gemMint	PSA	10	013	2023
 2023 One Piece Premium Collection 25th Anniversary Alt Art Jinbe #ST01-005 PSA 10 GEM	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	005	2023
 2023 One Piece Premium Collection 25th Anniversary Manga Alt Art Nami #OP01-016 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	016	2023
-2023 One Piece Premium Collection FILM RED Sanji #ST01-004 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST01-004	2023
-2023 One Piece Premium Collection FILM RED Usopp #ST01-002 CGC 9 MINT	rejected	0		no_set_overlap	CGC 9	CGC	9	ST01-002	2023
-2023 One Piece Premium Collection Film Red Alt Art Brook #ST01-011 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST01-011	2023
-2023 One Piece Premium Collection Film Red Alt Art Franky #OP01-021 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	OP01-021	2023
-2023 One Piece Premium Collection Film Red Alt Art Nico Robin #OP01 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP01-017	2023
-2023 One Piece Premium Collection Film Red Alt Art Sanji #ST01-004 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST01-004	2023
-2023 One Piece Premium Collection Film Red Alt Art Sanji #ST01-004 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST01-004	2023
-2023 One Piece Premium Collection Film Red Alt Art Tony Tony Chopper #ST01-006 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST01-006	2023
-2023 One Piece Premium Collection Film Red Alt Art Uta #OP01-005 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	OP01-005	2023
-2023 One Piece Premium Collection Film Red Tony Tony Chopper #ST01-006 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	006	2023
+2023 One Piece Premium Collection FILM RED Sanji #ST01-004 CGC 10 GEM MINT	matched	504475	Foil		CGC 10 gemMint	CGC	10	ST01-004	2023
+2023 One Piece Premium Collection FILM RED Usopp #ST01-002 CGC 9 MINT	matched	504474	Foil		CGC 9	CGC	9	ST01-002	2023
+2023 One Piece Premium Collection Film Red Alt Art Brook #ST01-011 CGC 10 PRISTINE	matched	504478	Foil		CGC 10 pristine	CGC	10	ST01-011	2023
+2023 One Piece Premium Collection Film Red Alt Art Franky #OP01-021 CGC 10 GEM MINT	matched	504471	Foil		CGC 10 gemMint	CGC	10	OP01-021	2023
+2023 One Piece Premium Collection Film Red Alt Art Nico Robin #OP01 CGC 10 PRISTINE	matched	504470	Foil		CGC 10 pristine	CGC	10	OP01-017	2023
+2023 One Piece Premium Collection Film Red Alt Art Sanji #ST01-004 CGC 10 GEM MINT	matched	504475	Foil		CGC 10 gemMint	CGC	10	ST01-004	2023
+2023 One Piece Premium Collection Film Red Alt Art Sanji #ST01-004 CGC 10 PRISTINE	matched	504475	Foil		CGC 10 pristine	CGC	10	ST01-004	2023
+2023 One Piece Premium Collection Film Red Alt Art Tony Tony Chopper #ST01-006 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST01-006	2023
+2023 One Piece Premium Collection Film Red Alt Art Uta #OP01-005 CGC 10 GEM MINT	matched	504468	Foil		CGC 10 gemMint	CGC	10	OP01-005	2023
+2023 One Piece Premium Collection Film Red Tony Tony Chopper #ST01-006 PSA 10 GEM MINT	matched	504476	Foil		PSA 10 gemMint	PSA	10	006	2023
 2023 One Piece Premium Collection Promo Film Red Edition Monkey D. Luffy #P-022 BGS 10 PRISTINE	matched	504473	Foil		BGS 10 pristine	BGS	10		2023
 2023 One Piece Promo 1st Anniversary Stamp Monkey D. Luffy #P-037 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	P-037	0
 2023 One Piece Promo 1st Anniversary Tournament Participation Monkey D. Luffy #P-037 PSA 10 GEM	ambiguous	0		unexplained_words	PSA 10 gemMint	PSA	10	037	0
@@ -1264,13 +1264,13 @@
 2023 One Piece Promo Premium Card Collection FILM RED Edition Shanks #P-016 BGS 5.5 EX+	matched	504472	Foil		BGS 5.5	BGS	5.5	P016	2023
 2023 One Piece Promo Premium Card Collection FILM RED Edition Usopp #ST01-002 BGS 9.5 GEM MINT	matched	504474	Foil		BGS 9.5 gemMint	BGS	9.5	ST01002	2023
 2023 One Piece Promo Premium Card Collection FILM RED Edition Uta #OP01-005 BGS 9.5 GEM MINT	matched	504468	Foil		BGS 9.5 gemMint	BGS	9.5	OP01005	2023
-2023 One Piece Promo Premium Card Collection FILM RED Monkey D. Luffy #P-022 PSA 10 GEM MINT	ambiguous	0		variant	PSA 10 gemMint	PSA	10	022	2023
+2023 One Piece Promo Premium Card Collection FILM RED Monkey D. Luffy #P-022 PSA 10 GEM MINT	matched	504473	Foil		PSA 10 gemMint	PSA	10	022	2023
 2023 One Piece Promo Premium Collection FILM RED Edition Nico Robin #OP01-017 BGS 8.5 NM-MT+	matched	504470	Foil		BGS 8.5	BGS	8.5	OP01017	2023
 2023 One Piece Promo Premium Collection FILM RED Edition SR Roronoa Zoro #ST01-013 BGS 9 MINT	matched	504480	Foil		BGS 9	BGS	9	ST01013	2023
 2023 One Piece Promo Premium Collection FILM RED Edition Tony Tony Chopper #ST01-006 BGS 9.5	matched	504476	Foil		BGS 9.5	BGS	9.5	ST01006	2023
-2023 One Piece Promo Premium Collection Film Red Alt Art Shanks #P-016 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	P-016	2023
-2023 One Piece Promo Premium Collection Film Red Alt Art Shanks #P-016 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	P-016	2023
-2023 One Piece Promo Premium Collection Film Red Usopp #ST01-002 BGS 9 MINT	ambiguous	0		variant	BGS 9	BGS	9	ST01002	2023
+2023 One Piece Promo Premium Collection Film Red Alt Art Shanks #P-016 CGC 10 GEM MINT	matched	504472	Foil		CGC 10 gemMint	CGC	10	P-016	2023
+2023 One Piece Promo Premium Collection Film Red Alt Art Shanks #P-016 CGC 10 PRISTINE	matched	504472	Foil		CGC 10 pristine	CGC	10	P-016	2023
+2023 One Piece Promo Premium Collection Film Red Usopp #ST01-002 BGS 9 MINT	matched	504474	Foil		BGS 9	BGS	9	ST01002	2023
 2023 One Piece Promo Special Goods Set Leader Portgas D. Ace #OP03-001 PSA 10 GEM MINT	matched	504483	Foil		PSA 10 gemMint	PSA	10	001	0
 2023 One Piece Promo Tournament Pack Volume 5 SR Kaido #ST04-003 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST04-003	2023
 2023 One Piece Tournament Promo Event Pack Uta #P-031 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	P-031	0
@@ -1283,12 +1283,12 @@
 2023 One Piece Ultra Deck The Three Captains Leader Monkey D. Luffy #ST10-002 CGC 9 MINT	matched	525045	Foil		CGC 9	CGC	9	ST10-002	2023
 2023 One Piece Wano Arc Japanese Boa Hancock #9 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	9	0
 2023 One Piece Winner Pack Vol. 5 SR Alt Art Monkey D. Luffy #ST01-012 PSA 10 GEM MINT	matched	519815	Foil		PSA 10 gemMint	PSA	10	012	2023
-2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D Luffy & Straw Hats #K CGC 10	rejected	0		language	CGC 10	CGC	10	K	2024
-2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #A CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	A	2024
-2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #JOKER CGC 5.5 EX+	rejected	0		language	CGC 5.5	CGC	5.5	JOKER	2024
-2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy & Jinbe #Q CGC 10 GEM	rejected	0		language	CGC 10 gemMint	CGC	10	Q	2024
-2024  One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #Q CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	Q	2024
-2024  One Piece Japanese Ensky Playing Cards 4th Log Deck Straw Hat Crew #K CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	K	2024
+2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D Luffy & Straw Hats #K CGC 10	rejected	0		language		CGC	10	K	2024
+2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #A CGC 9 MINT	rejected	0		language		CGC	9	A	2024
+2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #JOKER CGC 5.5 EX+	rejected	0		language		CGC	5.5	JOKER	2024
+2024  One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy & Jinbe #Q CGC 10 GEM	rejected	0		language		CGC	10	Q	2024
+2024  One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #Q CGC 9 MINT	rejected	0		language		CGC	9	Q	2024
+2024  One Piece Japanese Ensky Playing Cards 4th Log Deck Straw Hat Crew #K CGC 10 PRISTINE	rejected	0		language		CGC	10	K	2024
 2024 One Piece '23 Championship Celebration Pack Nami #ST01-007 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	007	0
 2024 One Piece -Premium Booster -One Piece Card the Best- Alt Art Judgment Of Hell #089 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	089	2024
 2024 One Piece 1st Anniversary Set Alt Art Nico Robin #OP01-017 PSA 10 GEM MINT	matched	557291	Foil		PSA 10 gemMint	PSA	10	017	2024
@@ -1299,9 +1299,9 @@
 2024 One Piece 1st Anniversary Set SR Monkey D. Luffy #ST10-006 PSA 10 GEM MINT	matched	557283	Foil		PSA 10 gemMint	PSA	10	006	0
 2024 One Piece 1st Anniversary Set SR Roronoa Zoro #OP01-025 PSA 10 GEM MINT	matched	557288	Foil		PSA 10 gemMint	PSA	10	025	0
 2024 One Piece 2nd Anniversary Set SR Sabo #OP04-083 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	OP04-083	2024
-2024 One Piece 3rd Log Deck Ensky Monkey D. Luffy #J CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	J	2024
-2024 One Piece 3rd Log Deck Ensky Monkey D. Luffy & Sabo #J CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	J	2024
-2024 One Piece 4th Log Deck Ensky Monkey D. Luffy #8 CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	8	2024
+2024 One Piece 3rd Log Deck Ensky Monkey D. Luffy #J CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	J	2024
+2024 One Piece 3rd Log Deck Ensky Monkey D. Luffy & Sabo #J CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	J	2024
+2024 One Piece 4th Log Deck Ensky Monkey D. Luffy #8 CGC 9 MINT	rejected	0		non_set_product		CGC	9	8	2024
 2024 One Piece 500 Years In Future Alt Art Trafalgar Law #OP07-047 CGC 10 PRISTINE	matched	545835	Foil		CGC 10 pristine	CGC	10	OP07-047	2024
 2024 One Piece 500 Years In The Future Manga Art SR Boa Hancock #OP07-051 PSA 10 GEM MINT	matched	545841	Foil		PSA 10 gemMint	PSA	10	051	0
 2024 One Piece 500 Years In The Future Monkey D. Luffy #OP07-091 CGC 10 GEM MINT	matched	545887	Foil		CGC 10 gemMint	CGC	10	OP07-091	2024
@@ -1316,13 +1316,13 @@
 2024 One Piece 500 Years in the Future Alternate Art Parallel Rob Lucci #OP07 CGC 10 PRISTINE	matched	545874	Foil		CGC 10 pristine	CGC	10	OP07-079	2024
 2024 One Piece Bandai Games Fest '23 Shirahoshi #OP03-116 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	OP03-116	0
 2024 One Piece Bandai Games Fest '23 Shirahoshi #OP03-116 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP03-116	0
-2024 One Piece Bandai Games Fest '23-'24 Black Maria #ST04-011 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST04-011	2024
-2024 One Piece Bandai Games Fest '23-'24 Okiku #OP01-035 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP01-035	2024
-2024 One Piece Bandai Games Fest '23-'24 Sentomaru #ST03-007 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST03-007	2024
+2024 One Piece Bandai Games Fest '23-'24 Black Maria #ST04-011 CGC 10 PRISTINE	matched	564259	Foil		CGC 10 pristine	CGC	10	ST04-011	2024
+2024 One Piece Bandai Games Fest '23-'24 Okiku #OP01-035 CGC 10 PRISTINE	matched	564253	Foil		CGC 10 pristine	CGC	10	OP01-035	2024
+2024 One Piece Bandai Games Fest '23-'24 Sentomaru #ST03-007 CGC 10 PRISTINE	matched	564254	Foil		CGC 10 pristine	CGC	10	ST03-007	2024
 2024 One Piece Bandai Games Fest Shirahoshi #OP03-116 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	OP03-116	0
-2024 One Piece Bandai Wafer Cards Itajaga Log.3 Nami #OP3-16 CGC 10 GEM MINT	unmatched	0		no_card	CGC 10 gemMint	CGC	10	OP3-16	2024
-2024 One Piece Best Selection Vol.2 Alt Art Hina #ST06-008 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST06-008	2024
-2024 One Piece Best Selection Vol.2 Alt Art Kikunojo #OP06-104 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP06-104	2024
+2024 One Piece Bandai Wafer Cards Itajaga Log.3 Nami #OP3-16 CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10	OP3-16	2024
+2024 One Piece Best Selection Vol.2 Alt Art Hina #ST06-008 CGC 10 PRISTINE	matched	587225	Foil		CGC 10 pristine	CGC	10	ST06-008	2024
+2024 One Piece Best Selection Vol.2 Alt Art Kikunojo #OP06-104 CGC 10 PRISTINE	matched	587226	Foil		CGC 10 pristine	CGC	10	OP06-104	2024
 2024 One Piece Card Game Emperors In The New World Boa Hancock SP #OP07-051 BGS 10 PRISTINE	matched	596917	Foil		BGS 10 pristine	BGS	10	OP07051	0
 2024 One Piece Championship '23 Celebration Pack Alt Art Dracule Mihawk #ST03-005 PSA 10 GEM	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	005	2024
 2024 One Piece Chinese 2nd Anniversary Set SR Alt Art Gecko Moria #OP06-086 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	OP06-086	2024
@@ -1378,37 +1378,37 @@
 2024 One Piece Japanese Emperors In The New World SEC Monkey D. Luffy #OP09-119 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP09-119	0
 2024 One Piece Japanese Emperors In The New World SEC Monkey D. Luffy #OP09-119 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP09-119	2024
 2024 One Piece Japanese Emperors In The New World Special Alt Art Boa Hancock #OP07-051 BGS 10	rejected	0		language	BGS 10	BGS	10	OP07051	0
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy & Chinjao #8 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	8	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy & Donquixote #10 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	10	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy Rebecca Donquixote #Q CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	Q	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D Luffy & Shirahoshi #4 CGC 8.5	rejected	0		language	CGC 8.5	CGC	8.5	4	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #K CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	K	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nami #2 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	2	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nico Robin #6 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	6	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nico Robin & Nami #7 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	7	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Roronoa Zoro #9 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	9	2024
-2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Roronoa Zoro & Hody Jones #5 CGC 9	rejected	0		language	CGC 9	CGC	9	5	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Gear 4 Luffy CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	JOKER	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Luffy & Chopper #A CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	A	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #4 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	4	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #7 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	7	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #9 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	9	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #J CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	J	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #J CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	J	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #JOKER CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	JOKER	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Carrot #6 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	6	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Charlotte #5 CGC 10	rejected	0		language	CGC 10	CGC	10	5	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Nami #7 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	7	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Sanji #6 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	6	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Sanji #K CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	K	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Nami & Kurozumi Orochi #7 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	7	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Nico Robin #10 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	10	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Otama & Monkey D. Luffy #3 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	3	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Roronoa Zoro #9 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	9	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Roronoa Zoro #Q CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	Q	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Sanji #3 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	3	2024
-2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Usopp #2 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	2	2024
-2024 One Piece Japanese Ensky Playing Cards Piece 4th Log Deck Nami & Sanji #4 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	4	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy & Chinjao #8 CGC 10 GEM MINT	rejected	0		language		CGC	10	8	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy & Donquixote #10 CGC 10 PRISTINE	rejected	0		language		CGC	10	10	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Luffy Rebecca Donquixote #Q CGC 9 MINT	rejected	0		language		CGC	9	Q	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D Luffy & Shirahoshi #4 CGC 8.5	rejected	0		language		CGC	8.5	4	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Monkey D. Luffy #K CGC 10 PRISTINE	rejected	0		language		CGC	10	K	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nami #2 CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5	2	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nico Robin #6 CGC 10 PRISTINE	rejected	0		language		CGC	10	6	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Nico Robin & Nami #7 CGC 10 PRISTINE	rejected	0		language		CGC	10	7	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Roronoa Zoro #9 CGC 9 MINT	rejected	0		language		CGC	9	9	2024
+2024 One Piece Japanese Ensky Playing Cards 3rd Log Deck Roronoa Zoro & Hody Jones #5 CGC 9	rejected	0		language		CGC	9	5	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Gear 4 Luffy CGC 10 PRISTINE	rejected	0		language		CGC	10	JOKER	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Luffy & Chopper #A CGC 10 GEM MINT	rejected	0		language		CGC	10	A	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #4 CGC 9 MINT	rejected	0		language		CGC	9	4	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #7 CGC 10 PRISTINE	rejected	0		language		CGC	10	7	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #9 CGC 10 GEM MINT	rejected	0		language		CGC	10	9	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #J CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5	J	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #J CGC 9 MINT	rejected	0		language		CGC	9	J	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy #JOKER CGC 9 MINT	rejected	0		language		CGC	9	JOKER	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Carrot #6 CGC 9 MINT	rejected	0		language		CGC	9	6	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Charlotte #5 CGC 10	rejected	0		language		CGC	10	5	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Nami #7 CGC 9 MINT	rejected	0		language		CGC	9	7	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Sanji #6 CGC 9 MINT	rejected	0		language		CGC	9	6	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Monkey D. Luffy & Sanji #K CGC 9 MINT	rejected	0		language		CGC	9	K	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Nami & Kurozumi Orochi #7 CGC 9 MINT	rejected	0		language		CGC	9	7	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Nico Robin #10 CGC 9 MINT	rejected	0		language		CGC	9	10	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Otama & Monkey D. Luffy #3 CGC 9 MINT	rejected	0		language		CGC	9	3	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Roronoa Zoro #9 CGC 9 MINT	rejected	0		language		CGC	9	9	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Roronoa Zoro #Q CGC 8.5 NM-MT+	rejected	0		language		CGC	8.5	Q	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Sanji #3 CGC 9 MINT	rejected	0		language		CGC	9	3	2024
+2024 One Piece Japanese Ensky Playing Cards 4th Log Deck Usopp #2 CGC 9 MINT	rejected	0		language		CGC	9	2	2024
+2024 One Piece Japanese Ensky Playing Cards Piece 4th Log Deck Nami & Sanji #4 CGC 9 MINT	rejected	0		language		CGC	9	4	2024
 2024 One Piece Japanese Imagine Wanted Mini Game Saikyo Jump Roronoa Zoro CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		2024
 2024 One Piece Japanese Imagine Wanted Mini Game Saikyo Jump Sanji CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		2024
 2024 One Piece Japanese J-Heroes Heroines Trump Shonen Jump #2728 Monkey D. Luffy CGC 9	rejected	0		language	CGC 9	CGC	9	A	2024
@@ -1417,7 +1417,7 @@
 2024 One Piece Japanese PRB Storage Box Set SR Jewelry Bonney #OP08-105 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP08-105	2024
 2024 One Piece Japanese PRB Storage Box Set SR Jewelry Bonney #OP08-105 CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8	OP08-105	2024
 2024 One Piece Japanese PRB Storage Box Set SR Jewelry Bonney #OP08-105 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	OP08-105	2024
-2024 One Piece Japanese Playing Cards Golden Deck Nico Robin #7 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	7	0
+2024 One Piece Japanese Playing Cards Golden Deck Nico Robin #7 CGC 10 PRISTINE	rejected	0		language		CGC	10	7	0
 2024 One Piece Japanese Premium Best Alt Art Monkey D. Luffy #OP01-024 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP01-024	0
 2024 One Piece Japanese Premium Booster Best Alt Art Arlong #OP06-023 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	OP06-023	2024
 2024 One Piece Japanese Premium Booster Best Alt Art Monkey D. Luffy #OP05-119 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP05-119	0
@@ -1499,22 +1499,22 @@
 2024 One Piece Japanese Two Legends SR Charlotte Linlin #OP08-069 CGC 9 MINT	rejected	0		language	CGC 9	CGC	9	OP08-069	2024
 2024 One Piece Japanese Two Legends SR Nami #OP08-106 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP08-106	2024
 2024 One Piece Japaneser Blue Donquixote Doflamingo SR Boa Hancock #ST17-004 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST17-004	2024
-2024 One Piece Japnaese Golden Deck Playing Cards Brook CGC 10 GEM MINT	unmatched	0		no_card	CGC 10 gemMint	CGC	10	9	2024
+2024 One Piece Japnaese Golden Deck Playing Cards Brook CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10	9	2024
 2024 One Piece Memorial Collection Manga Art Tony Tony Chopper #EB01-006 BGS 10 BLACK LABEL	matched	544532	Foil		BGS 10 blackLabel	BGS	10	EB01006	0
 2024 One Piece Memorial Collection SEC Alt Art Mr. 2 Bon Clay #EB01-061 PSA 10 GEM MINT	matched	544602	Foil		PSA 10 gemMint	PSA	10	061	0
 2024 One Piece Memorial Collection SR Ms. Wednesday #EB01-034 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	EB01-034	2024
 2024 One Piece Offline Regionals Vol .1 Sanji #OP03-102 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	102	0
-2024 One Piece Playing Cards 3rd Log Deck Usopp & Hajrudin #K CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	K	2024
-2024 One Piece Playing Cards 4th Log Deck Ensky Monkey D. Luffy & Jinbe #K CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	K	2024
-2024 One Piece Playing Cards 4th Log Deck Sanji & Charlotte #Q CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	Q	2024
-2024 One Piece Playing Cards 4th Log Deck Straw Hat Crew #A CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	A	2024
-2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST03-013	2024
-2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03 CGC 9 MINT	rejected	0		no_set_overlap	CGC 9	CGC	9	ST03-013	2024
-2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03-013 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST03-013	0
+2024 One Piece Playing Cards 3rd Log Deck Usopp & Hajrudin #K CGC 10 PRISTINE	rejected	0		non_set_product		CGC	10	K	2024
+2024 One Piece Playing Cards 4th Log Deck Ensky Monkey D. Luffy & Jinbe #K CGC 9 MINT	rejected	0		non_set_product		CGC	9	K	2024
+2024 One Piece Playing Cards 4th Log Deck Sanji & Charlotte #Q CGC 9 MINT	rejected	0		non_set_product		CGC	9	Q	2024
+2024 One Piece Playing Cards 4th Log Deck Straw Hat Crew #A CGC 9 MINT	rejected	0		non_set_product		CGC	9	A	2024
+2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03 CGC 10 PRISTINE	matched	587224	Foil		CGC 10 pristine	CGC	10	ST03-013	2024
+2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03 CGC 9 MINT	matched	587224	Foil		CGC 9	CGC	9	ST03-013	2024
+2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03-013 CGC 10 GEM MINT	matched	587224	Foil		CGC 10 gemMint	CGC	10	ST03-013	0
 2024 One Piece Premium Best Selection Vol. 2 Alt Art Boa Hancock #ST03-013 CGC AUTH	rejected	0		no_grade		CGC	0	ST03-013	0
-2024 One Piece Premium Best Selection Vol. 2 Alt Art Capone Gang Bege #ST02-004 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST02-004	2024
-2024 One Piece Premium Best Selection Vol.2 Alt Art Boa Hancock #ST03-013 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST03-013	0
-2024 One Piece Premium Best Selection Volume 2 Alt Art Boa Hancock #ST03-013 CGC 8.5 NM-MT+	rejected	0		no_set_overlap	CGC 8.5	CGC	8.5	ST03-013	2024
+2024 One Piece Premium Best Selection Vol. 2 Alt Art Capone Gang Bege #ST02-004 CGC 10 PRISTINE	matched	587222	Foil		CGC 10 pristine	CGC	10	ST02-004	2024
+2024 One Piece Premium Best Selection Vol.2 Alt Art Boa Hancock #ST03-013 CGC 10 PRISTINE	matched	587224	Foil		CGC 10 pristine	CGC	10	ST03-013	0
+2024 One Piece Premium Best Selection Volume 2 Alt Art Boa Hancock #ST03-013 CGC 8.5 NM-MT+	matched	587224	Foil		CGC 8.5	CGC	8.5	ST03-013	2024
 2024 One Piece Premium Best Selection Volume 2 Alt Art Boa Hancock #ST03-013 CGC AUTH	rejected	0		no_grade		CGC	0	ST03-013	0
 2024 One Piece Premium Booster Best Manga Alt Art Roronoa Zoro #OP06-118 BGS 10 PRISTINE	matched	587964	Foil		BGS 10 pristine	BGS	10	OP06118	0
 2024 One Piece Premium Booster SEC Alt Art Monkey D. Luffy #OP05-119 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	119	0
@@ -1552,7 +1552,7 @@
 2024 One Piece Promo Premium Collection Live Action Edition Shanks #P-051 CGC AUTH	rejected	0		no_grade		CGC	0	P-051	0
 2024 One Piece Promo Premium Collection Live Action Edition Usopp #P-049 CGC 10 GEM MINT	matched	546716	Foil		CGC 10 gemMint	CGC	10	P-049	0
 2024 One Piece Promo Premium Collection Live Action Edition Usopp #P-049 CGC AUTH	rejected	0		no_grade		CGC	0	P-049	0
-2024 One Piece Promo Premium Live Action Alt Art Leader Monkey D. Luffy #P-047 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	P-047	2024
+2024 One Piece Promo Premium Live Action Alt Art Leader Monkey D. Luffy #P-047 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	P-047	2024
 2024 One Piece Promo Premium Live Action Edition Usopp #P-049 CGC 10 PRISTINE	matched	546716	Foil		CGC 10 pristine	CGC	10	P-049	2024
 2024 One Piece Promo Starter Deck Green Uta Alt Art Monkey D. Luffy #P-061 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	P-061	2024
 2024 One Piece Promo Starter Deck Green Uta Monkey D. Luffy #P-061 CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	P-061	0
@@ -1611,7 +1611,7 @@
 2025 One Piece Anime 25th Collection We Are #EB02-020 CGC 10 GEM MINT	matched	629114	Foil		CGC 10 gemMint	CGC	10	EB02-020	2025
 2025 One Piece Anime 25th Collection We Are #EB02-020 CGC 10 PRISTINE	matched	629114	Foil		CGC 10 pristine	CGC	10	EB02-020	2025
 2025 One Piece Anime 25th Collection We Are #EB02-020 CGC 8.5 NM-MT+	matched	629114	Foil		CGC 8.5	CGC	8.5	EB02-020	2025
-2025 One Piece Baskin Robbins Sunset Surfing Sanji CGC 10 GEM MINT	unmatched	0		no_card	CGC 10 gemMint	CGC	10		2025
+2025 One Piece Baskin Robbins Sunset Surfing Sanji CGC 10 GEM MINT	rejected	0		non_set_product		CGC	10		2025
 2025 One Piece Carrying His Will SR Alt Art Jewelry Bonney #OP13-108 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP13-108	2025
 2025 One Piece Carrying On His Will Alt Art Leader Gol D. Roger #OP13-003 BGS 9.5 GEM MINT	matched	657255	Foil		BGS 9.5 gemMint	BGS	9.5		2025
 2025 One Piece Carrying On His Will Alt Art Monkey D. Luffy #OP13-001 CGC 10 GEM MINT	matched	657251	Foil		CGC 10 gemMint	CGC	10	OP13-001	0
@@ -1707,14 +1707,14 @@
 2025 One Piece Japanese Base Shop Vol 1 Leader Tony Tony Chopper #OP08-001 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP08-001	2025
 2025 One Piece Japanese Base Shop Vol. 1 Leader Tony Tony Chopper #OP08-001 CGC 8.5 NM-MT+	rejected	0		language	CGC 8.5	CGC	8.5	OP08-001	2025
 2025 One Piece Japanese Base Shop Vol.1 Leader Tony Tony Chopper #OP08-001 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP08-001	0
-2025 One Piece Japanese Baskin Robbins Card Collection Ramune Cream Soda Sabo CGC 9 MINT	rejected	0		language	CGC 9	CGC	9		0
-2025 One Piece Japanese Baskin Robbins Collection Banana & Strawberry Luffy CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Banana & Strawberry Luffy CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Cotton Candy Chopper CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Love Potion Boa Hancock CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Love Potion Boa Hancock CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Matcha Zoro CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10		0
-2025 One Piece Japanese Baskin Robbins Collection Orange Sorbet Nami CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10		0
+2025 One Piece Japanese Baskin Robbins Card Collection Ramune Cream Soda Sabo CGC 9 MINT	rejected	0		language		CGC	9		0
+2025 One Piece Japanese Baskin Robbins Collection Banana & Strawberry Luffy CGC 10 GEM MINT	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Banana & Strawberry Luffy CGC 10 PRISTINE	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Cotton Candy Chopper CGC 10 GEM MINT	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Love Potion Boa Hancock CGC 10 GEM MINT	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Love Potion Boa Hancock CGC 10 PRISTINE	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Matcha Zoro CGC 10 PRISTINE	rejected	0		language		CGC	10		0
+2025 One Piece Japanese Baskin Robbins Collection Orange Sorbet Nami CGC 10 PRISTINE	rejected	0		language		CGC	10		0
 2025 One Piece Japanese Carrying On His Will Alt Art S-Snake #OP13-114 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP13-114	0
 2025 One Piece Japanese Carrying On His Will Don!! CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		2025
 2025 One Piece Japanese Carrying On His Will Leader Alt Art Gol D. Roger #OP13-003 CGC 8 NM-MT	rejected	0		language	CGC 8	CGC	8	OP13-003	2025
@@ -1739,7 +1739,7 @@
 2025 One Piece Japanese Carrying On His Will SR Jewelry Bonney #OP13-108 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP13-108	2025
 2025 One Piece Japanese Carrying On His Will SR Yamato #OP13-054 CGC 10 PRISTINE	rejected	0		language	CGC 10 pristine	CGC	10	OP13-054	2025
 2025 One Piece Japanese Carrying On His Will Yamato SR #OP13-054 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	OP13-054	2025
-2025 One Piece Japanese Collection Baskin Robbins Devil's Cake Robin CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10		0
+2025 One Piece Japanese Collection Baskin Robbins Devil's Cake Robin CGC 10 GEM MINT	rejected	0		language		CGC	10		0
 2025 One Piece Japanese Extra Booster Anime Special L Monkey D. Luffy #OP05 MBA PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10	060	2025
 2025 One Piece Japanese Extra Booster Heroines Edition Hancock Gold Don PSA 10 GEM MINT	rejected	0		language	PSA 10 gemMint	PSA	10		0
 2025 One Piece Japanese Fist Of Divine Speed Special Alt Art Stussy #OP07-085 BGS 9.5 GEM MINT	rejected	0		language	BGS 9.5 gemMint	BGS	9.5		2025
@@ -1889,12 +1889,12 @@
 2025 One Piece Japanese Theme Promo Four New Emperors Monkey D. Luffy #P-099 CGC 10 GEM MINT	rejected	0		language	CGC 10 gemMint	CGC	10	P-099	0
 2025 One Piece Japanese Tournament Promo Flagship Battle Top 8 Charlotte Pudding CGC 10	rejected	0		language	CGC 10	CGC	10	OP08-067	0
 2025 One Piece Judge Pack Vol.5 Buggy #003 PSA 10 GEM MINT	matched	619210	Foil		PSA 10 gemMint	PSA	10	003	2025
-2025 One Piece Learn Together Deck Leader Monkey D. Luffy #ST21-001 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST21-001	0
-2025 One Piece Learn Together Deck Leader Monkey D. Luffy #ST21-001 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST21-001	0
-2025 One Piece Learn Together Deck Leader Roronoa Zoro #OP12-020 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP12-020	0
-2025 One Piece Learn Together Luffy Deck Leader Monkey D. Luffy #ST21-001 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST21-001	0
-2025 One Piece Learn Together Luffy Deck Leader Monkey D. Luffy #ST21-001 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST21-001	0
-2025 One Piece Learn Together Nami Deck Monkey D. Luffy #OP11-118 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	OP11-118	0
+2025 One Piece Learn Together Deck Leader Monkey D. Luffy #ST21-001 CGC 10 GEM MINT	matched	656655	Foil		CGC 10 gemMint	CGC	10	ST21-001	0
+2025 One Piece Learn Together Deck Leader Monkey D. Luffy #ST21-001 CGC 10 PRISTINE	matched	656655	Foil		CGC 10 pristine	CGC	10	ST21-001	0
+2025 One Piece Learn Together Deck Leader Roronoa Zoro #OP12-020 CGC 10 PRISTINE	matched	656631	Foil		CGC 10 pristine	CGC	10	OP12-020	0
+2025 One Piece Learn Together Luffy Deck Leader Monkey D. Luffy #ST21-001 CGC 10 GEM MINT	matched	656655	Foil		CGC 10 gemMint	CGC	10	ST21-001	0
+2025 One Piece Learn Together Luffy Deck Leader Monkey D. Luffy #ST21-001 CGC 10 PRISTINE	matched	656655	Foil		CGC 10 pristine	CGC	10	ST21-001	0
+2025 One Piece Learn Together Nami Deck Monkey D. Luffy #OP11-118 CGC 10 PRISTINE	matched	656701	Normal		CGC 10 pristine	CGC	10	OP11-118	0
 2025 One Piece Legacy Master 3rd Anniversary SP SR Marshall D. Teach #OP09 BGS 10 BLACK LABEL	rejected	0		no_set_overlap	BGS 10 blackLabel	BGS	10	OP09093	0
 2025 One Piece Legacy Of Master SEC Manga Art Jewelry Bonney #OP12-118 BGS 10 PRISTINE	matched	643867	Foil		BGS 10 pristine	BGS	10	OP12118	0
 2025 One Piece Legacy Of The Master Alt Art Leader Roronoa Zoro #OP12-020 CGC 10 PRISTINE	matched	643748	Foil		CGC 10 pristine	CGC	10	OP12-020	0
@@ -1976,7 +1976,7 @@
 2025 One Piece Promo PSA Magazine Exclusive Leader Shanks #OP09-001 PSA 9 MINT	matched	643883	Foil		PSA 9	PSA	9	001	0
 2025 One Piece Promo Premium Best Vol. 3 Alt Art Monkey D Luffy #P-075 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	P-075	2025
 2025 One Piece Promo Premium Booster Best 2 Pirate Foil Jewelry Bonney CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	P-085	2025
-2025 One Piece Promo Premium Coll. Best Vol. 3 Alt Art Monkey D Luffy #P-075 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	P-075	2025
+2025 One Piece Promo Premium Coll. Best Vol. 3 Alt Art Monkey D Luffy #P-075 CGC 10 PRISTINE	matched	627095	Foil		CGC 10 pristine	CGC	10	P-075	2025
 2025 One Piece Promo Release Event Winner Buggy #P-084 PSA 10 GEM MINT	matched	620829	Foil		PSA 10 gemMint	PSA	10	084	0
 2025 One Piece Promo Set Sail Event Participation Prize Alt Art Roronoa Zoro #OP10-113 BGS 9.5	rejected	0		variant		BGS	9.5	OP10113	2025
 2025 One Piece Promo Set Sail Event Participation Prize Alt Art Roronoa Zoro #OP10113 BGS 9.5	rejected	0		variant		BGS	9.5	OP10113	2025
@@ -2002,7 +2002,7 @@
 2025 One Piece Starter Deck EX Gear 5 Alt Art Nami #009 PSA 10 GEM MINT	matched	615581	Foil		PSA 10 gemMint	PSA	10	009	2025
 2025 One Piece Starter Deck EX Gear 5 Alt Art Nami #ST21-009 CGC 10 PRISTINE	matched	615581	Foil		CGC 10 pristine	CGC	10	ST21-009	2025
 2025 One Piece Starter Deck EX Gear 5 Black & White Alt Art Monkey D. Luffy L #ST21-001 PSA 10	ambiguous	0		unexplained_words	PSA 10	PSA	10	001	2025
-2025 One Piece Starter Deck EX Gear 5 Borderless Nami #ST21-009 CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	ST21-009	0
+2025 One Piece Starter Deck EX Gear 5 Borderless Nami #ST21-009 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST21-009	0
 2025 One Piece Starter Deck EX Gear 5 Leader Monkey D. Luffy #ST21-001 CGC AUTH	rejected	0		no_grade		CGC	0	ST21-001	2025
 2025 One Piece Starter Deck EX Gear 5 SR Borderless Roronoa Zoro #ST21-015 CGC AUTH	rejected	0		no_grade		CGC	0	ST21-015	0
 2025 One Piece Starter Deck EX Gear 5 SR Monkey D. Luffy #ST21-014 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST21-014	2025
@@ -2296,7 +2296,7 @@
 2026 One Piece Promo PSA Magazine Alt Art Leader Dracule Mihawk #OP14-020 CGC 10 PRISTINE	matched	710762	Foil		CGC 10 pristine	CGC	10		2026
 2026 One Piece Promo PSA Magazine Alt Art Leader Dracule Mihawk #OP14-020 CGC 7 NRMT	matched	710762	Foil		CGC 7	CGC	7	OP14-020	2026
 2026 One Piece Promo PSA Magazine Alt Art Leader Dracule Mihawk #OP14-020 CGC 8.5 NM-MT+	matched	710762	Foil		CGC 8.5	CGC	8.5	OP14-020	2026
-2026 One Piece Promo ROUND1 Pack Alt Art Jinbe #ST29-005 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST29-005	2026
+2026 One Piece Promo ROUND1 Pack Alt Art Jinbe #ST29-005 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST29-005	2026
 2026 One Piece Promo ROUND1 Pack Alt Art Nico Robin #EB03-054 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	EB03-054	2026
 2026 One Piece Promo ROUND1 Pack Alt Art Tony Tony Chopper #OP09-068 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	OP09-068	2026
 2026 One Piece Promo The Time Of Battle Release Event Winner Monkey D. Luffy #P-135 BGS 9.5 GEM	ambiguous	0		unexplained_words	BGS 9.5 gemMint	BGS	9.5	P135	2026
@@ -2326,53 +2326,53 @@
 2026 One Piece Red Bull Double Don Squad Participation Don!! Card PSA 10 GEM MINT	unmatched	0		no_card	PSA 10 gemMint	PSA	10		2026
 2026 One Piece Regionals Pack Season 1 Champion Hack #089 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	089	2026
 2026 One Piece Release Event Tournament Promo Monkey D. Luffy #P-135 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	P-135	2026
-2026 One Piece SD EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-010	2026
-2026 One Piece SD EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-010	2026
+2026 One Piece SD EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST30-010	2026
+2026 One Piece SD EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-010	2026
 2026 One Piece SD EX Luffy & Ace SR Alt Art Portgas D. Ace #ST30-007 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST30-007	2026
 2026 One Piece SD EX Luffy & Ace SR Alt Art Portgas D. Ace #ST30-007 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-007	2026
-2026 One Piece Set Sail Deck Set Leader Monkey D. Luffy #OP15-098 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	OP15-098	2026
-2026 One Piece Set Sail Deck Set Leader Monkey D. Luffy #OP15-098 CGC 9 MINT	ambiguous	0		variant	CGC 9	CGC	9	OP15-098	2026
-2026 One Piece Set Sail Deck Set Leader Portgas D. Ace #OP16-001 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	OP16-001	2026
-2026 One Piece Set Sail Deck Set Leader Portgas D. Ace #OP16-001 CGC 9 MINT	ambiguous	0		variant	CGC 9	CGC	9	OP16-001	2026
+2026 One Piece Set Sail Deck Set Leader Monkey D. Luffy #OP15-098 CGC 10 GEM MINT	matched	716429	Foil		CGC 10 gemMint	CGC	10	OP15-098	2026
+2026 One Piece Set Sail Deck Set Leader Monkey D. Luffy #OP15-098 CGC 9 MINT	matched	716429	Foil		CGC 9	CGC	9	OP15-098	2026
+2026 One Piece Set Sail Deck Set Leader Portgas D. Ace #OP16-001 CGC 10 GEM MINT	matched	716428	Foil		CGC 10 gemMint	CGC	10	OP16-001	2026
+2026 One Piece Set Sail Deck Set Leader Portgas D. Ace #OP16-001 CGC 9 MINT	matched	716428	Foil		CGC 9	CGC	9	OP16-001	2026
 2026 One Piece Shueisha Metakira Cards Natsucomi Summer Comic Fair One Piece CGC AUTH	rejected	0		non_set_product		CGC	0		2026
 2026 One Piece Sound Loader Volume 3 Leader Monkey D. Luffy #EB02-010 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	EB02-010	0
-2026 One Piece Starter Deck EX Ace Borderless SR Alt Art Monkey D. Luffy #ST30 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-012	2026
-2026 One Piece Starter Deck EX Ace Borderless SR Monkey D. Luffy #ST30 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST30-012	2026
-2026 One Piece Starter Deck EX Ace Borderless SR Monkey D. Luffy #ST30 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-012	2026
+2026 One Piece Starter Deck EX Ace Borderless SR Alt Art Monkey D. Luffy #ST30 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-012	2026
+2026 One Piece Starter Deck EX Ace Borderless SR Monkey D. Luffy #ST30 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-012	2026
+2026 One Piece Starter Deck EX Ace Borderless SR Monkey D. Luffy #ST30 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-012	2026
 2026 One Piece Starter Deck EX Ace SR Alt Art Monkey D. Luffy #ST30-012 CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST30-012	2026
 2026 One Piece Starter Deck EX Ace SR Alt Art Monkey D. Luffy #ST30-012 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-012	2026
 2026 One Piece Starter Deck EX Alt Art Leader Luffy & Ace #ST30-001 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-001	2026
 2026 One Piece Starter Deck EX Leader Luffy & Ace #ST30-001 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-001	0
 2026 One Piece Starter Deck EX Leader Luffy & Ace #ST30-001 CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-001	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Buggy #ST30-011 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-011	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Buggy #ST30-011 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-011	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-010	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-010	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Edward Newgate CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-003	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Edward Newgate CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-003	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Emporio Ivankov #ST30-004 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-004	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Emporio Ivankov #ST30-004 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-004	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Inazuma #ST30-002 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-002	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Inazuma #ST30-002 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-002	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jinbe #ST30-006 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-006	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jozu #ST30-005 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-005	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jozu #ST30-005 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-005	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Little Oars Jr. #ST30-009 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-009	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Marco #ST30-008 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-008	2026
-2026 One Piece Starter Deck EX Luffy & Ace Alt Art Marco #ST30-008 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-008	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Buggy #ST30-011 CGC 10 GEM MINT	matched	695436	Foil		CGC 10 gemMint	CGC	10	ST30-011	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Buggy #ST30-011 CGC 10 PRISTINE	matched	695436	Foil		CGC 10 pristine	CGC	10	ST30-011	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 GEM MINT	matched	695434	Foil		CGC 10 gemMint	CGC	10	ST30-010	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE	matched	695434	Foil		CGC 10 pristine	CGC	10	ST30-010	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Edward Newgate CGC 10 GEM MINT	matched	695421	Foil		CGC 10 gemMint	CGC	10	ST30-003	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Edward Newgate CGC 10 PRISTINE	matched	695421	Foil		CGC 10 pristine	CGC	10	ST30-003	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Emporio Ivankov #ST30-004 CGC 10 GEM MINT	matched	695745	Foil		CGC 10 gemMint	CGC	10	ST30-004	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Emporio Ivankov #ST30-004 CGC 10 PRISTINE	matched	695745	Foil		CGC 10 pristine	CGC	10	ST30-004	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Inazuma #ST30-002 CGC 10 GEM MINT	matched	695419	Foil		CGC 10 gemMint	CGC	10	ST30-002	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Inazuma #ST30-002 CGC 10 PRISTINE	matched	695419	Foil		CGC 10 pristine	CGC	10	ST30-002	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jinbe #ST30-006 CGC 10 PRISTINE	matched	695426	Foil		CGC 10 pristine	CGC	10	ST30-006	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jozu #ST30-005 CGC 10 GEM MINT	matched	695424	Foil		CGC 10 gemMint	CGC	10	ST30-005	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Jozu #ST30-005 CGC 10 PRISTINE	matched	695424	Foil		CGC 10 pristine	CGC	10	ST30-005	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Little Oars Jr. #ST30-009 CGC 10 PRISTINE	matched	695432	Foil		CGC 10 pristine	CGC	10	ST30-009	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Marco #ST30-008 CGC 10 GEM MINT	matched	695430	Foil		CGC 10 gemMint	CGC	10	ST30-008	2026
+2026 One Piece Starter Deck EX Luffy & Ace Alt Art Marco #ST30-008 CGC 10 PRISTINE	matched	695430	Foil		CGC 10 pristine	CGC	10	ST30-008	2026
 2026 One Piece Starter Deck EX Luffy & Ace SR Alt Art Monkey D. Luffy #ST30-012 CGC AUTH	rejected	0		no_grade		CGC	0	ST30-012	2026
 2026 One Piece Starter Deck EX Luffy & Ace SR Alt Art Portgas D. Ace #ST30-007 CGC 10 GEM MINT	matched	693395	Foil		CGC 10 gemMint	CGC	10	ST30-007	2026
-2026 One Piece Starter Deck Egghead Alt Art Nami #ST29-008 PSA 10 GEM MINT	rejected	0		variant	PSA 10 gemMint	PSA	10	008	0
-2026 One Piece Starter Deck Egghead Alt Art Tony Tony Chopper #ST29-007 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST29-007	2026
-2026 One Piece Starter Deck Egghead Borderless Alt Art Monkey D. Luffy #ST29 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST29-012	2026
+2026 One Piece Starter Deck Egghead Alt Art Nami #ST29-008 PSA 10 GEM MINT	matched	671598	Foil		PSA 10 gemMint	PSA	10	008	0
+2026 One Piece Starter Deck Egghead Alt Art Tony Tony Chopper #ST29-007 CGC 10 PRISTINE	matched	671596	Foil		CGC 10 pristine	CGC	10	ST29-007	2026
+2026 One Piece Starter Deck Egghead Borderless Alt Art Monkey D. Luffy #ST29 CGC 10 PRISTINE	matched	671606	Foil		CGC 10 pristine	CGC	10	ST29-012	2026
 2026 One Piece Starter Deck Egghead Leader Monkey D. Luffy #ST29-001 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	ST29-001	2026
 2026 One Piece Starter Deck Egghead Leader Monkey D. Luffy #ST29-001 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST29-001	2026
 2026 One Piece Starter Deck Egghead SR Roronoa Zoro #ST29-014 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	ST29-014	2026
-2026 One Piece Starter Deck Ex Luffy & Ace Alt Art Mr. 3 Galdino #ST30-014 CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-014	2026
-2026 One Piece Starter Deck Ex Luffy & Ace Alt Art Mr. 3 Galdino #ST30-014 CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-014	2026
+2026 One Piece Starter Deck Ex Luffy & Ace Alt Art Mr. 3 Galdino #ST30-014 CGC 10 GEM MINT	matched	695441	Foil		CGC 10 gemMint	CGC	10	ST30-014	2026
+2026 One Piece Starter Deck Ex Luffy & Ace Alt Art Mr. 3 Galdino #ST30-014 CGC 10 PRISTINE	matched	695441	Foil		CGC 10 pristine	CGC	10	ST30-014	2026
 2026 One Piece Starter Deck Red Monkey D. Luffy SR Monkey D. Luffy #ST31-004 CGC AUTH	rejected	0		no_grade		CGC	0	ST31-004	2026
-2026 One Piece Starter EX Luffy & Ace Alt Art Mr.2 Bon Kurei Bentham CGC 10 GEM MINT	rejected	0		variant	CGC 10 gemMint	CGC	10	ST30-013	2026
-2026 One Piece Starter EX Luffy & Ace Alt Art Mr.2 Bon Kurei Bentham CGC 10 PRISTINE	rejected	0		variant	CGC 10 pristine	CGC	10	ST30-013	2026
+2026 One Piece Starter EX Luffy & Ace Alt Art Mr.2 Bon Kurei Bentham CGC 10 GEM MINT	rejected	0		no_set_overlap	CGC 10 gemMint	CGC	10	ST30-013	2026
+2026 One Piece Starter EX Luffy & Ace Alt Art Mr.2 Bon Kurei Bentham CGC 10 PRISTINE	rejected	0		no_set_overlap	CGC 10 pristine	CGC	10	ST30-013	2026
 2026 One Piece The Azure Sea's SP Alt Art Roronoa Zoro #PRB02-006 PSA 10 GEM MINT	rejected	0		no_set_overlap	PSA 10 gemMint	PSA	10	006	0
 2026 One Piece The Azure Sea's Seven 3rd Anniversary Special Silver Buggy #OP09-051 BGS 9.5 GEM	rejected	0		variant	BGS 9.5 gemMint	BGS	9.5	OP09051	0
 2026 One Piece The Azure Sea's Seven Alt Art Arlong #OP14-042 CGC 8 NM-MT	matched	670597	Foil		CGC 8	CGC	8	OP14-042	2026
@@ -2439,17 +2439,17 @@
 2026 One Piece The World's Strongest Warriors SR Edward Newgate #OP17-005 CGC 8.5 NM-MT+	ambiguous	0		variant	CGC 8.5	CGC	8.5	OP17-005	2026
 2026 One Piece The World's Strongest Warriors SR Kaido #OP17-063 CGC 7 NRMT	ambiguous	0		variant	CGC 7	CGC	7	OP17-063	2026
 2026 One Piece The World's Strongest Warriors SR Monkey D. Luffy #OP17-093 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	OP17-093	2026
-2026 One Piece Tournament Promo 4th Anniv. Participant Monkey D. Luffy #P-110 CGC 10 GEM MINT	ambiguous	0		variant	CGC 10 gemMint	CGC	10	P-110	2026
-2026 One Piece Tournament Promo 4th Anniv. Participant Monkey D. Luffy #P-110 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniv. Participant Monkey D. Luffy #P-110 CGC 10 GEM MINT	matched	712742	Normal		CGC 10 gemMint	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniv. Participant Monkey D. Luffy #P-110 CGC 10 PRISTINE	matched	712742	Normal		CGC 10 pristine	CGC	10	P-110	2026
 2026 One Piece Tournament Promo 4th Anniversary Leader Monkey D. Luffy #P CGC 10 GEM MINT	unmatched	0		no_card	CGC 10 gemMint	CGC	10	P	2026
 2026 One Piece Tournament Promo 4th Anniversary Leader Monkey D. Luffy #P CGC 10 PRISTINE	unmatched	0		no_card	CGC 10 pristine	CGC	10	P	2026
 2026 One Piece Tournament Promo 4th Anniversary Leader Monkey D. Luffy #P CGC 9 MINT	unmatched	0		no_card	CGC 9	CGC	9	P	2026
 2026 One Piece Tournament Promo 4th Anniversary Leader Monkey D. Luffy #P CGC 9.5 MINT+	unmatched	0		no_card	CGC 9.5	CGC	9.5	P	2026
-2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P CGC 10 GEM MINT	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	P-110	2026
-2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P CGC 10 PRISTINE	ambiguous	0		unexplained_words	CGC 10 pristine	CGC	10	P-110	2026
-2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10	ambiguous	0		unexplained_words	CGC 10	CGC	10	P-110	2026
-2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10 GEM	ambiguous	0		unexplained_words	CGC 10 gemMint	CGC	10	P-110	2026
-2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 9 MINT	ambiguous	0		unexplained_words	CGC 9	CGC	9	P-110	2026
+2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P CGC 10 GEM MINT	matched	712742	Normal		CGC 10 gemMint	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P CGC 10 PRISTINE	matched	712742	Normal		CGC 10 pristine	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10	matched	712742	Normal		CGC 10	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10 GEM	matched	712742	Normal		CGC 10 gemMint	CGC	10	P-110	2026
+2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 9 MINT	matched	712742	Normal		CGC 9	CGC	9	P-110	2026
 2026 One Piece Tournament Promo 4th Anniversary Winner Monkey D. Luffy #P-110 CGC 10 GEM MINT	matched	712743	Foil		CGC 10 gemMint	CGC	10	P-110	2026
 2026 One Piece Tournament Promo Event Pack Vol 8 Alt Art Monkey D. Luffy #P-099 CGC 9.5 MINT+	matched	675737	Foil		CGC 9.5	CGC	9.5	P-099	2026
 2026 One Piece Tournament Promo Heroines Battle Alt Art Jewelry Bonney #P-113 CGC 10 PRISTINE	ambiguous	0		variant	CGC 10 pristine	CGC	10	P-113	2026
@@ -2928,7 +2928,7 @@ Lot (6) 2026 One Piece Tournament Promo V2 Winner Chopper Nami Ace Shanks Sabo L
 2025 One Piece Dodgers X One Piece Night #EB02-010 Monkey D. Luffy - CGC PRISTINE 10	matched	641620	Foil		CGC 10 pristine		0		0
 2025 One Piece EB-02 Anime 25th Collection Extra Booster Factory-Sealed Booster Case (12 Boxes) - Possible Manga Monkey D. Luffy - X-Ray Authority LOA	rejected	0		non_set_product			0		0
 2025 One Piece EB-02 Anime 25th Collection Factory-Sealed Booster Box (24 Packs)	rejected	0		non_set_product			0		0
-2025 One Piece EN BVB x One Piece Match Day '25 #003 Monkey D. Luffy - PSA GEM MT 10	rejected	0		no_set_overlap	PSA 10 gemMint		0		0
+2025 One Piece EN BVB x One Piece Match Day '25 #003 Monkey D. Luffy - PSA GEM MT 10	matched	624989	Foil		PSA 10 gemMint		0		0
 2025 One Piece Extra Booster: Anime 25th Collection Special #OP05-060 Monkey D. Luffy - PSA GEM MT 10	matched	629171	Foil		PSA 10 gemMint		0		0
 2025 One Piece Japanese A Fist of Divine Speed Alt Art #OP11062 Charlotte Katakuri - BGS PRISTINE 10	rejected	0		language	BGS 10 pristine		0		0
 2025 One Piece Japanese Azure Seas Seven #040 Strong/All Out/Start - PSA GEM MT 10	rejected	0		language	PSA 10 gemMint		0		0

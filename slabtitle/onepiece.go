@@ -58,6 +58,17 @@ type onePieceWords struct {
 	// give, by set code: a promo's title says "Promo" where a set card's
 	// names its set.
 	SetWords map[string][]string `json:"set_words"`
+	// DeckTags name the deck of a deck set a card came in ("luffydeck"): a
+	// title naming the card's set may leave one unsaid.
+	DeckTags []string `json:"deck_tags"`
+	// DenyingWords say a copy is not one carrying Denies ("Participant": no
+	// winner's copy), read on a product carrying every tag of On and none of
+	// Denies.
+	DenyingWords []struct {
+		Words  []string `json:"words"`
+		On     []string `json:"on"`
+		Denies []string `json:"denies"`
+	} `json:"denying_words"`
 	// Variants are the houses' words for the catalog's variant tags.
 	Variants []struct {
 		// Phrases are the words a title names the variant by.
@@ -216,6 +227,15 @@ type OnePiece struct {
 	specialTags   []*regexp.Regexp
 	specialCopies []specialCopy
 	excusable     []partLabelTags
+	// deckTags are the DeckTags, and denying the DenyingWords spelled by words.
+	deckTags map[string]bool
+	denying  []denyingWords
+}
+
+// denyingWords are words saying a copy is not one carrying denies, read on a
+// product carrying every tag of on and none of denies (DenyingWords).
+type denyingWords struct {
+	words, on, denies []string
 }
 
 // specialCopy is a promotion's special copy sliced otherwise: the copy
@@ -330,6 +350,13 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		o.excusable = append(o.excusable, partLabelTags{entry.Tags, entry.With})
 	}
 	o.postErrata, o.preErrataTag = phrases(vocabulary.PostErrata.Words), vocabulary.PostErrata.Tag
+	o.deckTags = map[string]bool{}
+	for _, tag := range vocabulary.DeckTags {
+		o.deckTags[tag] = true
+	}
+	for _, entry := range vocabulary.DenyingWords {
+		o.denying = append(o.denying, denyingWords{phrases(entry.Words), entry.On, entry.Denies})
+	}
 	o.oddities = phrases(vocabulary.NotThePlainCard)
 	graderWords := map[string]bool{}
 	for _, kind := range vocabulary.GraderWordsInNames {
@@ -376,7 +403,50 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	}
 	o.languageWords, o.printingWords = slices.Sorted(maps.Keys(o.languages)), slices.Sorted(maps.Keys(o.printings))
 	o.rarityPhrases, o.languagePhrases = longestKeys(o.rarities), longestKeys(o.languages)
+	err = o.checkCatalogTags(vocabulary)
+	if err != nil {
+		return nil, err
+	}
 	return o, nil
+}
+
+// checkCatalogTags fails where the data names a tag no product carries: a
+// variant's set tag no product of its set carries (or a set the catalog does
+// not hold), a deck tag, or a denying entry's tag.
+func (o *OnePiece) checkCatalogTags(vocabulary onePieceWords) error {
+	carried := map[string]map[string]bool{"": {}}
+	for _, cards := range o.byNumber {
+		for _, candidate := range cards {
+			if carried[candidate.set] == nil {
+				carried[candidate.set] = map[string]bool{}
+			}
+			for _, tag := range candidate.card.PromoTypes {
+				carried[candidate.set][tag], carried[""][tag] = true, true
+			}
+		}
+	}
+	for _, variant := range vocabulary.Variants {
+		for set, tags := range variant.SetTags {
+			for _, tag := range tags {
+				if !carried[set][tag] {
+					return fmt.Errorf("data/onepiece_words.json: no product of set %s carries %q", set, tag)
+				}
+			}
+		}
+	}
+	tags := slices.Clone(vocabulary.DeckTags)
+	for _, entry := range vocabulary.DenyingWords {
+		if len(entry.Words) == 0 || len(entry.On) == 0 || len(entry.Denies) == 0 {
+			return errors.New("data/onepiece_words.json: a denying_words entry lacks its words or tags")
+		}
+		tags = slices.Concat(tags, entry.On, entry.Denies)
+	}
+	for _, tag := range tags {
+		if !carried[""][tag] {
+			return fmt.Errorf("data/onepiece_words.json: no product carries %q", tag)
+		}
+	}
+	return nil
 }
 
 // holdsGrader reports whether a name, spelled by words, holds a word that
@@ -525,14 +595,28 @@ func (o *OnePiece) screen(row Row) screening {
 }
 
 // readTitle spells the body and the words after the grade (readBody), and a
-// serial number as the serial word.
+// serial number as the serial word; the title's number is its last card's
+// (titledNumber).
 func (o *OnePiece) readTitle(reading *titleReading) {
 	parsed := reading.parsed
 	reading.body = o.readBody(parsed.Body + " " + o.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade))
 	if reading.serial {
 		reading.body += " " + o.serialWord
 	}
-	reading.titled, reading.stated = parsed.Number, readNumber(reading.row.Number)
+	reading.titled, reading.stated = o.titledNumber(parsed.Body), readNumber(reading.row.Number)
+}
+
+// titledNumber answers the last "#" number of a title's body that is a card's:
+// one after a word of NotCardNumbersAfter is a place ("Luffy Deck #16"), as
+// listsCards reads it, and "" where no other is written.
+func (o *OnePiece) titledNumber(body string) string {
+	number := ""
+	for _, found := range reNumber.FindAllStringSubmatchIndex(body, -1) {
+		if !o.notCardNumber(body, found[0]) {
+			number = strings.TrimRight(body[found[2]:found[3]], ".-_/")
+		}
+	}
+	return number
 }
 
 // pickNumber reads the house's number where the title carries none, or one
@@ -692,7 +776,8 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		// product to file it under, and its siblings are other products.
 		return answer(verdict, Unmatched, ReasonNoCard)
 	}
-	left, printing := o.unexplained(chosen, o.rest(chosen, body, sibling))
+	denied, denying := o.denied(chosen, body)
+	left, printing := o.unexplained(chosen, withoutEach(o.rest(chosen, body, sibling), denying))
 	if len(left) > 0 {
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
@@ -703,7 +788,7 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 		said = slices.Concat(sibling,
 			slices.DeleteFunc(o.labelOf(chosen), func(tag string) bool { return !o.governed[tag] }))
 	}
-	refused := o.unsettled(chosen, named, o.saysPostErrata(body), said)
+	refused := o.unsettled(chosen, named, o.saysPostErrata(body), said, denied)
 	if refused != nil {
 		return ambiguous(verdict, ReasonVariant, productsOf(refused))
 	}
@@ -712,9 +797,10 @@ func (o *OnePiece) resolve(verdict Verdict, number, body string, years yearSpan,
 
 // unsettled answers the products an unsettled match is refused with (nil: settled):
 // a serial copy; a silent title beside other copies of its number in its set; a
-// label beside a copy with a tag more (moreBySpecial, Errata, artCopyOf) or said in part.
+// label beside a copy with a tag more (moreBySpecial, Errata, artCopyOf) or said in
+// part. A copy carrying a tag the title denies (denied) is none it is silent on.
 func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postErrata bool,
-	said []string) []*onePieceCard {
+	said, denied []string) []*onePieceCard {
 	if slices.Contains(chosen.card.PromoTypes, o.serialTag()) {
 		return []*onePieceCard{chosen}
 	}
@@ -729,7 +815,8 @@ func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postEr
 	refused := []*onePieceCard{chosen}
 	for _, other := range ofSet {
 		more := o.labelOf(other)
-		if other == chosen || (postErrata && slices.Contains(more, o.preErrataTag)) {
+		deniedCopy := slices.ContainsFunc(denied, func(tag string) bool { return slices.Contains(more, tag) })
+		if other == chosen || (postErrata && slices.Contains(more, o.preErrataTag)) || deniedCopy {
 			continue
 		}
 		superset := carriesTags(more, label) && !carriesTags(label, more)
@@ -742,6 +829,24 @@ func (o *OnePiece) unsettled(chosen *onePieceCard, named []*onePieceCard, postEr
 		return nil
 	}
 	return refused
+}
+
+// denied answers the tags a title's denying words deny on a product, and the
+// words, where the product carries every tag of the entry's on and none of its
+// denies (DenyingWords): "Participant" on an anniversary card that is no
+// winner's copy. Elsewhere the words are left over.
+func (o *OnePiece) denied(candidate *onePieceCard, body string) ([]string, []string) {
+	var tags, said []string
+	for _, entry := range o.denying {
+		words := slices.DeleteFunc(slices.Clone(entry.words), func(word string) bool { return !hasPhrase(body, word) })
+		label := candidate.card.PromoTypes
+		if len(words) == 0 || !carriesTags(label, entry.on) ||
+			slices.ContainsFunc(entry.denies, func(tag string) bool { return slices.Contains(label, tag) }) {
+			continue
+		}
+		tags, said = slices.Concat(tags, entry.denies), slices.Concat(said, words)
+	}
+	return tags, said
 }
 
 // moreBySpecial reports whether a label is a special copy of another the
@@ -1030,6 +1135,9 @@ func (o *OnePiece) titled(candidate *onePieceCard, rest string, sibling []string
 		switch {
 		case covered[tag] || slices.Contains(sibling, tag):
 		case inPart && o.excused(tag, sibling):
+		case o.deckTags[tag]:
+			// The deck of a deck set the title names (inNamedSet): the set's
+			// number names the card, and a deck the title names is a sibling tag.
 		case tag == candidate.dateTag && (years.from != 0 && years.near(candidate.dateYear, 0) || hasSlug(rest, tag) ||
 			hasPhrase(rest, shortYear(candidate.dateYear))):
 		default:

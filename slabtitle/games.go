@@ -19,8 +19,10 @@ const (
 	// HeartGold & SoulSilver era and "Celebrations" alone as Celebrations:
 	// Classic Collection too (house_aliases).
 	PokemonVersion = "pokemon-26"
-	// OnePieceVersion: onepiece-14 refuses a grade its grader never issues.
-	OnePieceVersion = "onepiece-14"
+	// OnePieceVersion: onepiece-17 reads the houses' wordings of a Premium Card
+	// Collection: "Film Red" without "Edition", "Best Selection Vol. N",
+	// "Bandai Games Fest '23-'24" and "Live Action".
+	OnePieceVersion = "onepiece-17"
 	// YuGiOhVersion: yugioh-12 refuses a grade its grader never issues.
 	YuGiOhVersion = "yugioh-12"
 	// MagicVersion: magic-12 refuses a grade its grader never issues.
