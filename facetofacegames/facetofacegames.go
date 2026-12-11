@@ -120,6 +120,7 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 			continue
 		}
 		link := affiliateLink(row.ShopifyURL, f.partner)
+		sellLink := buylistLink(row.ShopifyURL, f.partner)
 
 		// A copy on sale is listed once, at the best grade its row spans.
 		if !f.disableRetail && row.Sell > 0 && row.Qty > 0 {
@@ -144,7 +145,7 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 					Conditions: grade,
 					BuyPrice:   row.Buy * rate,
 					PriceRatio: ratio,
-					URL:        link,
+					URL:        sellLink,
 					OriginalID: row.TCGplayerID,
 				})
 				if err != nil {
@@ -221,6 +222,19 @@ func affiliateLink(shopifyURL, partner string) string {
 		return shopifyURL
 	}
 	return strings.TrimSuffix(shopifyURL, "/") + "/" + strings.TrimPrefix(partner, "/")
+}
+
+// buylistLink is a retail link that opens the product in the store's sell
+// mode, which a plain link opens only if the visitor was last in it.
+func buylistLink(shopifyURL, partner string) string {
+	link := affiliateLink(shopifyURL, partner)
+	if link == "" {
+		return ""
+	}
+	if strings.Contains(link, "?") {
+		return link + "&site=sell"
+	}
+	return link + "?site=sell"
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
