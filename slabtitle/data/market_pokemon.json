@@ -39,7 +39,10 @@
   "error_prints": {
     "657516": ["black dot"]
   },
-  "languages": ["jpn", "jap"],
+  "languages": ["jpn", "jap", "jp", "chn", "cn", "kr", "kor", "korea", "ko"],
+  "not_languages": ["Ash vs Team Rocket Deck Kit (JP Exclusive)", "JP Illustration Grand Prix Winner 2019"],
+  "lots": ["\\bsequential\\b", "\\bconsecutive\\b", "\\bboth\\b"],
+  "not_lots": ["both sides", "both side", "both pictured", "both shown"],
   "sales_words": [
     "pokemon game",
     "pokemon card game",

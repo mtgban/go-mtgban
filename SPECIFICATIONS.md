@@ -1469,13 +1469,21 @@ decides before the next reads:
    `data/market_pokemon.json`). A grade word beside the grade is the slab's,
    and a word the reading knows from a card's name or set is the card's, so
    neither is lost.
-2. The refusals that need no catalog: a listing of several cards (a lot, or
-   several `#` numbers), a raw card the title hopes will grade ("Raw", "PSA 10
-   Candidate", `not_graded`, whatever slab it names), and what the house
+2. The refusals that need no catalog: a listing of several cards (a lot,
+   several `#` numbers, or slabs certified in a row: "sequential",
+   "consecutive", "both" but not a photo's "both sides", "both pictured",
+   "both shown", `lots` and `not_lots` in `data/market_pokemon.json`), a raw card
+   the title hopes will grade ("Raw", "PSA 10 Candidate", `not_graded`,
+   whatever slab it names), and what the house
    reading refuses before the slab.
    A language other than English waits for the slab; besides the house's
-   words, "JPN" and "Jap" name Japanese (`languages` in
-   `data/market_pokemon.json`).
+   words, "JPN", "Jap" and "JP" name Japanese, "CHN" and "CN" Chinese, and
+   "KR", "KOR", "Korea" and "KO" Korean (`languages` in
+   `data/market_pokemon.json`), outside the known phrases and the catalog's
+   names holding one ("JP Exclusive" of a set, `not_languages`). The
+   `not_languages` names are not held to the catalog: where the catalog
+   renames one, a title writing the new name is at worst refused `language`,
+   the conservative answer, and never matched to another card.
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected
    (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary
@@ -1536,6 +1544,17 @@ decides before the next reads:
    cards here as in the house reading, but only the house reading refuses a
    card outside the series the title names (`offSeries`): a seller's "First
    Partner Illustration S2 ... #042" is read by its number.
+7. A title left ambiguous on one product answers what it states that the
+   product is not (`stated`), since `Effective` would otherwise give it its
+   eBay product's card. A copy the catalog sells apart that the title names
+   by its promo words (Cosmos, Cracked Ice) is refused `variant`. A finish or
+   edition the card was not printed in, but a copy sold apart was, is
+   rejected `printing`, the candidate kept. A finish or edition naming one
+   printing of the card is carried as the verdict's printing, the verdict
+   still ambiguous; a title naming no edition leaves either edition open here,
+   the Unlimited default being no statement. A finish the title negates
+   ("Not 1st Edition", "Non 1st Edition", "No Reverse Holo", "not a 1st
+   edition") states nothing; "Non-Holo" states the non-holo finish.
 
 The case file (`slabtitle/testdata/ebay_pokemon_cases.tsv`) is the reference
 for the wordings each step reads: every rule above has rows there.
@@ -1599,7 +1618,7 @@ listing's verdict (kind `listing`) as the first and its product's (kind
 | matched | ambiguous, with candidates that leave the listing's product out | `epid_mismatch` |
 | matched | none, unmatched, rejected, or ambiguous with the listing's product among its candidates (or with none) | the listing's own match; `no_slab` if it has no slab |
 | ambiguous, no candidates | any | `unmatched` |
-| ambiguous | matched | the product's, if it is one of the listing's candidates (else `epid_mismatch`); `no_slab` if it has no slab |
+| ambiguous | matched | the product's, if it is one of the listing's candidates and the listing states no printing or the product's (else `epid_mismatch`); `no_slab` if it has no slab |
 | ambiguous | anything else | `unmatched` |
 | unmatched or rejected, with candidates | any | `unmatched` |
 | unmatched or rejected, a refusing reason | any | `refused` |
@@ -1613,6 +1632,12 @@ deferring reasons let the product's verdict decide: `no_card`,
 `no_set_overlap`, `printing`, `unexplained_words`, `year`, `number_mismatch`
 and no reason. A test reads `slabtitle/verdict.go` and fails a `Reason*`
 constant that is in neither set or in both, so a new reason is a decision.
+
+`Effective` is not stored: `ebaymatchmodel` holds the two verdicts, and the
+website calls `Effective` on them when it reads the listings. A change to
+`Effective` therefore ships with the website's go-mtgban version, on every
+stored verdict at once and with no new match run; a change to the reading
+ships with the marketplace version and the run that matches again.
 
 For importers: `Effective` does not check staleness, so the caller drops
 stale verdicts before it calls it (the report reads only verdicts made since

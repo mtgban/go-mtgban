@@ -66,8 +66,15 @@ A listing is shown only through `ebaymatch.Effective`, the one rule that
 combines the listing's verdict with its product's. Where they name different
 products the listing has no match (`epid_mismatch`), including a listing
 matched to a product that an ambiguous product verdict leaves out of its
-candidates. Eight reasons refuse a listing whatever its product says; the
-others let the product's verdict decide.
+candidates, and an ambiguous listing whose title states a printing the
+product's verdict does not name. Eight reasons refuse a listing whatever its
+product says; the others let the product's verdict decide. Sellers attach
+listings to the wrong eBay product, so the reading answers what a title left
+open on one product states that the product is not (a copy sold apart, a
+printing the card lacks, another language, several slabs) rather than let
+the product's card stand. `Effective` runs where the verdicts are read, not
+when they are stored, so a change to it ships with the reader's go-mtgban
+version.
 
 ### 3. The loop is shared through `internal/matchrun`
 
