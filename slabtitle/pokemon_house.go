@@ -285,7 +285,8 @@ func (p *Pokemon) houseWordsOf(card *pokemonCard) []string {
 	if p.soleNamedPromo(card) {
 		out = append(out, p.houseBoxTitles...)
 	}
-	if named := p.houseRarities[matcher.RarityName(card.card.Rarity)]; len(named) > 0 && p.soleInSet(card) {
+	named := p.houseRarities[matcher.RarityName(card.card.Rarity)]
+	if len(named) > 0 && p.soleInSet(card) {
 		out = append(out, named...)
 	}
 	var traits []string

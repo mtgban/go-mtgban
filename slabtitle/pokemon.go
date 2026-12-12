@@ -1026,7 +1026,8 @@ func (p *Pokemon) refusedBut(row Row, s screening, excused func(whole, phrase st
 		}
 	}
 	// A house series number (seriesNumbersOut) is the series', not a card's.
-	if listed, _ := p.seriesNumbersOut(row.Title); p.listsCards(listed) || p.listsARange(row.Title) {
+	listed, _ := p.seriesNumbersOut(row.Title)
+	if p.listsCards(listed) || p.listsARange(row.Title) {
 		return ReasonNonSetProduct
 	}
 	return ""
@@ -1073,7 +1074,8 @@ func (p pokemonPass) readTitle(reading *titleReading) {
 	tail := p.grades.tailWords(parsed.Tail, parsed.Score, reading.slab.Grade)
 	body, seamed := p.readBody(parsed.Body, tail, p.widened)
 	var eras []aliasYears
-	if housed := aliased(body, p.house); housed != body {
+	housed := aliased(body, p.house)
+	if housed != body {
 		renames := func(phrase string) bool { return hasPhrase(body, phrase) }
 		if p.renamed != nil && slices.ContainsFunc(p.cardRenames, renames) {
 			*p.renamed = true
@@ -1272,7 +1274,8 @@ func (p *Pokemon) resolve(verdict Verdict, number, body, seamed string, year int
 	if len(inSet) == 0 {
 		inSet = p.inNamedSet(unprefixed, body)
 	}
-	if twins := p.eraTwins(slices.Concat(named, unprefixed), inSet, body); len(twins) > 0 {
+	twins := p.eraTwins(slices.Concat(named, unprefixed), inSet, body)
+	if len(twins) > 0 {
 		return ambiguous(verdict, ReasonSeveralCards, productsOf(slices.Concat(inSet, twins)))
 	}
 	if len(inSet) == 0 {

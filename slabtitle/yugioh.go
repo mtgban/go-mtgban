@@ -1137,7 +1137,8 @@ func (y *YuGiOh) resolveIn(verdict Verdict, pool []*yugiohCard, body, language s
 	if len(left) > 0 {
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
-	if dated := y.yearNamedTwins(chosen, body, years); len(dated) > 0 {
+	dated := y.yearNamedTwins(chosen, body, years)
+	if len(dated) > 0 {
 		// The title spells the card as only this print does, and its year names
 		// a twin's ("2002" beside the 25th Anniversary Edition's spelling): the
 		// name does not tell a print from its twin against the year.

@@ -30,7 +30,8 @@ func TestYuGiOhMarketGolden(t *testing.T) {
 }
 
 func TestYuGiOhHasAMarketplaceReading(t *testing.T) {
-	if got := MarketplaceVersion(matcher.GameYuGiOh); got != YuGiOhMarketVersion {
+	got := MarketplaceVersion(matcher.GameYuGiOh)
+	if got != YuGiOhMarketVersion {
 		t.Errorf("MarketplaceVersion(yugioh) = %q, want %q", got, YuGiOhMarketVersion)
 	}
 	if flag.Lookup("update-ebay-yugioh") == nil {
@@ -77,7 +78,8 @@ func TestYuGiOhMarketReadsNoHouseWording(t *testing.T) {
 		if house.Status != Matched {
 			t.Fatalf("the house reads %q %s %s, want it matched", title, house.Status, house.Reason)
 		}
-		if got := market.Match(listedYugioh(title)); got.Status == Matched {
+		got := market.Match(listedYugioh(title))
+		if got.Status == Matched {
 			t.Errorf("%q: matched %d, want no match", title, got.ProductID)
 		}
 	}

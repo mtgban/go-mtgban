@@ -44,7 +44,7 @@ type marketMagicFile struct {
 	// house's aliases; one naming no set is an error.
 	Aliases []alias `json:"aliases"`
 	// NotSetCodes are words of three capitals sellers write that are, or a
-	// future set's code could be, a set's code ("MOM", "FRA", "GEM"): never
+	// future set's code could be, a set's code ("WAR", "FRA", "GEM"): never
 	// read as a set. One not written so is an error.
 	NotSetCodes []string `json:"not_set_codes"`
 }

@@ -197,7 +197,8 @@ func TestAGameKeepsTheSalesWordsItReadsAsItsOwn(t *testing.T) {
 	if want := []string{"grail", "rare", "konami"}; !slices.Equal(got, want) {
 		t.Errorf("sales words %q, want %q", got, want)
 	}
-	if got := shared.with(marketFile{from: "none"}).SalesWords; !slices.Equal(got, shared.SalesWords) {
+	got = shared.with(marketFile{from: "none"}).SalesWords
+	if !slices.Equal(got, shared.SalesWords) {
 		t.Errorf("a game keeping none cuts %q, want %q", got, shared.SalesWords)
 	}
 }
