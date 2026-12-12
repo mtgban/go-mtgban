@@ -319,7 +319,7 @@ func (m *MagicMarket) holdsKnown(text string) bool {
 // as run reads them.
 func (m *MagicMarket) Match(row Row) Verdict {
 	call := magicMarketCall{MagicMarket: m}
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.flagged(row.Title)
+	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
 	row.Title, call.slab, call.read = m.prepareRead(row.Title)
 	call.title = row.Title
 	verdict := run(&call, row)
@@ -345,7 +345,8 @@ func (m *MagicMarket) prepareRead(title string) (string, sellerSlab, bool) {
 
 // magicMarketCall reads one Magic title: the slab prepareRead read (read: of
 // the title screen is given), and, read before the sales cut, whether the
-// title lists a raw card (Raw) and the flag naming its language (flagged).
+// title lists a raw card (Raw) and the flag or script naming its language
+// (marked).
 type magicMarketCall struct {
 	*MagicMarket
 	title    string

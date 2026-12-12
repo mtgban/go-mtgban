@@ -253,7 +253,7 @@ func yugiohKnownPhrases(y *YuGiOh) []string {
 // reads them.
 func (m *YuGiOhMarket) Match(row Row) Verdict {
 	call := yugiohMarketCall{YuGiOhMarket: m}
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.flagged(row.Title)
+	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
 	title := m.words.respelled(row.Title)
 	title, call.printed = m.coded(title)
 	row.Title, call.slab, call.read = m.words.cutRead(title)

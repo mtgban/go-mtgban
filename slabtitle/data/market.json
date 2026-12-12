@@ -90,5 +90,7 @@
     "illus": "Illustration",
     "coll": "Collection"
   },
-  "english_flags": ["🇺🇸", "🇬🇧", "🇨🇦", "🇦🇺"]
+  "english_flags": ["🇺🇸", "🇬🇧", "🇨🇦", "🇦🇺"],
+  "scripts": ["[\\p{Hiragana}\\p{Katakana}\\p{Han}\\p{Hangul}\\p{Thai}]"],
+  "english_in_scripts": ["英語", "英文", "영문", "영어"]
 }

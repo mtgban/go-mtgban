@@ -33,8 +33,8 @@ type marketOnePieceFile struct {
 	// Languages are the words sellers write for a language other than English
 	// that the house does not ("JPN", "CN", "Asia"), spelled by words.
 	Languages []string `json:"languages"`
-	// LanguagePatterns are regular expressions for a title written in another
-	// script (kana, kanji, hangul, Thai) or priced in yen, read as written.
+	// LanguagePatterns are regular expressions for a title priced in yen, read
+	// as written; another script is the shared file's (marketFile.Scripts).
 	LanguagePatterns []string `json:"language_patterns"`
 	// JapaneseOnly name products sold in Japan only ("Premium Bandai", "V
 	// Jump"): a title naming one names a Japanese card.
@@ -77,10 +77,10 @@ type OnePieceMarket struct {
 	lastYear   int
 	numbered   *regexp.Regexp
 	// languages finds the words sellers write for a language the house does
-	// not read, notLanguages the phrases holding one that name none, scripts
-	// a title in another script, and japanese a product sold in Japan only.
+	// not read, notLanguages the phrases holding one that name none, yen a
+	// title priced in yen, and japanese a product sold in Japan only.
 	languages, notLanguages, japanese *regexp.Regexp
-	scripts                           []*regexp.Regexp
+	yen                               []*regexp.Regexp
 	// rejects are marketOnePieceFile.Rejects, spelled by words, rejectNames
 	// the known phrases holding one, longest first, and rejectPatterns the
 	// RejectPatterns.
@@ -151,7 +151,7 @@ func NewOnePieceMarket(o *OnePiece) (*OnePieceMarket, error) {
 	if err != nil {
 		return nil, err
 	}
-	scripts, err := compileAll(own.from, own.LanguagePatterns)
+	yen, err := compileAll(own.from, own.LanguagePatterns)
 	if err != nil {
 		return nil, err
 	}
@@ -173,7 +173,7 @@ func NewOnePieceMarket(o *OnePiece) (*OnePieceMarket, error) {
 	out := &OnePieceMarket{onePiece: o, settings: settings, words: sold, notNumbers: notNumbers,
 		lastYear: onePieceEarliestYear, numbered: phrasesPattern(numbered), languages: languages,
 		notLanguages: phrasesPattern(notLanguages), japanese: phrasesPattern(phrases(own.JapaneseOnly)),
-		scripts: scripts, rejects: phrases(own.Rejects), rejectPatterns: rejectPatterns, english: english,
+		yen: yen, rejects: phrases(own.Rejects), rejectPatterns: rejectPatterns, english: english,
 		foreignLabels: map[string]bool{}, silentCopies: own.SilentCopies, eventSets: own.EventSets, byProduct: map[int64]*onePieceCard{}}
 	carried := map[string]bool{}
 	for _, cards := range o.byNumber {
@@ -300,7 +300,7 @@ func (m *OnePieceMarket) Match(row Row) Verdict {
 	row.Title = foldWidth(row.Title)
 	call := onePieceMarketCall{OnePieceMarket: m}
 	call.ungraded, call.flag = m.words.ungraded(cutSpans(row.Title, spansOf(m.names, row.Title), " "+gap+" ")),
-		m.words.flagged(row.Title)
+		m.words.marked(row.Title)
 	call.written, call.rejected = m.writtenLanguage(row.Title), m.rejectedAsWritten(row.Title)
 	call.saysEnglish = m.saysEnglish(row.Title)
 	title := m.words.respelled(row.Title)
@@ -332,11 +332,11 @@ func foldWidth(title string) string {
 }
 
 // writtenLanguage answers what in a title as written names a language other
-// than English: another script, yen, or a product sold in Japan only; "" for
-// none.
+// than English: yen, or a product sold in Japan only; "" for none.
 func (m *OnePieceMarket) writtenLanguage(title string) string {
-	for _, script := range m.scripts {
-		if found := script.FindString(title); found != "" {
+	for _, pattern := range m.yen {
+		found := pattern.FindString(title)
+		if found != "" {
 			return found
 		}
 	}

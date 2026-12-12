@@ -1692,7 +1692,10 @@ decides before the next reads:
    renames one, a title writing the new name is at worst refused `language`,
    the conservative answer, and never matched to another card. A flag names
    a language too: any but the US, UK, Canadian and Australian flags
-   (`english_flags` in `data/market.json`), read from the title as written.
+   (`english_flags` in `data/market.json`), read from the title as written,
+   and so does kana, kanji, hangul or Thai script (`scripts`, every game's),
+   unless the title says in that script that the card is the English
+   printing ("英語", as in "英語版", `english_in_scripts`).
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected
    (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary
@@ -1795,10 +1798,10 @@ the house reading of Magic (§2.8) around the marketplace's own steps:
    Japanese products included. "Japan Showcase" names a frame, not a
    language. A flag names a language too: any but the US, UK, Canadian and
    Australian flags (`english_flags` in `data/market.json`), read from the
-   title as written, is refused as `language`. A grade a seller asks about
-   ("PSA 10?", "BGS 9.5 ?", any grader) or hopes for ("PSA 10 Contender") is
-   no slab: the title is refused as `not_graded` (`raw` in
-   `data/market.json`).
+   title as written, is refused as `language`, as is another script read as
+   Pokemon's is. A grade a seller asks about ("PSA 10?", "BGS 9.5 ?", any
+   grader) or hopes for ("PSA 10 Contender") is no slab: the title is
+   refused as `not_graded` (`raw` in `data/market.json`).
 3. The slab is read anywhere in the title (step 3 of the Pokemon reading).
    What is no collector number (a cert or serial number, a population, a
    long run of digits) is read out, and so is a year: four digits from 1993
@@ -1871,9 +1874,10 @@ own steps:
    game, a proxy, an orica, a custom or oversized card: `rejects`, read
    outside the catalog's names holding one, so "Proxy Dragon" is a card),
    and the house's. A language other than English, by the house's words,
-   the sellers' ("Jap", "KOR", "Deutsch", `languages`) or a flag other than an
-   English-speaking country's, is refused once the slab is read. A grade a
-   seller asks about ("PSA 10?") is no slab (`raw`).
+   the sellers' ("Jap", "KOR", "Deutsch", `languages`), a flag other than an
+   English-speaking country's or another script read as Pokemon's is, is
+   refused once the slab is read. A grade a seller asks about ("PSA 10?")
+   is no slab (`raw`).
 3. The slab is read anywhere in the title, and what is no collector number
    (a cert, a population) and a year (four digits from 1999 to the
    catalog's last year, not after "#", not inside a known phrase) are read
@@ -1956,8 +1960,9 @@ steps:
 3. Every language other than English is refused once the slab is read, the
    catalog's own Japanese products included: the house's words, the
    sellers' ("JPN", "Jap", "CN", "Simplified", "KR", "FR", "Asia",
-   `languages`), a title holding kana, kanji, hangul or Thai script or a
-   yen sign (`language_patterns`), a product sold in Japan only ("Premium
+   `languages`), a title holding kana, kanji, hangul or Thai script read as
+   Pokemon's is (`scripts`), a yen sign (`language_patterns`), a product
+   sold in Japan only ("Premium
    Bandai", "V Jump", "Saikyo Jump", "Flagship Battle", "Standard Battle",
    "Card Gym", `japanese_only`), and a flag other than an English-speaking
    country's. A title's fullwidth forms ("ＪＰＮ") are read as their ASCII

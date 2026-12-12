@@ -75,8 +75,17 @@ type marketFile struct {
 	// abbreviation ("Illus." is "Illustration").
 	Spellings map[string]string `json:"spellings"`
 	// EnglishFlags are the flags of English-speaking countries; any other
-	// flag a title carries names its card's language (flagged).
+	// flag a title carries names its card's language (marked).
 	EnglishFlags []string `json:"english_flags"`
+	// Scripts are regular expressions for the letters of a script other than
+	// the Latin alphabet (kana, kanji, hangul, Thai), read as written: a title
+	// holding one names its card's language (marked), unless it holds an
+	// EnglishInScripts phrase.
+	Scripts []string `json:"scripts"`
+	// EnglishInScripts are words in those scripts saying a card is the
+	// English printing ("英語", as in "英語版"), read as written anywhere in
+	// the title.
+	EnglishInScripts []string `json:"english_in_scripts"`
 	// KeptWords, in a game's own file, are shared sales words its reading
 	// reads as the card's ("ultra rare" names a Yu-Gi-Oh! product): they are
 	// not cut.
@@ -101,6 +110,8 @@ func (f marketFile) with(own marketFile) marketFile {
 	f.NotLots = slices.Concat(f.NotLots, own.NotLots)
 	f.Raw = slices.Concat(f.Raw, own.Raw)
 	f.EnglishFlags = slices.Concat(f.EnglishFlags, own.EnglishFlags)
+	f.Scripts = slices.Concat(f.Scripts, own.Scripts)
+	f.EnglishInScripts = slices.Concat(f.EnglishInScripts, own.EnglishInScripts)
 	f.GraderWordsInNames = slices.Concat(f.GraderWordsInNames, own.GraderWordsInNames)
 	f.GraderLabels = withEntries(f.GraderLabels, own.GraderLabels)
 	f.Symbols = withEntries(f.Symbols, own.Symbols)
@@ -134,6 +145,10 @@ type marketWords struct {
 	spellings map[string]string
 	// englishFlags are marketFile.EnglishFlags.
 	englishFlags []string
+	// scripts and englishInScripts are marketFile.Scripts and
+	// EnglishInScripts.
+	scripts          []*regexp.Regexp
+	englishInScripts []string
 }
 
 // newMarketWords compiles the file's words with the slab reader and, of the
@@ -168,6 +183,11 @@ func newMarketWords(file marketFile, known []string, slab slabReader) (marketWor
 		}
 	}
 	out.englishFlags = file.EnglishFlags
+	out.scripts, err = compileAll(file.from, file.Scripts)
+	if err != nil {
+		return out, err
+	}
+	out.englishInScripts = file.EnglishInScripts
 
 	// A known phrase that is itself a sales word ("ultra rare") sells.
 	holds := func(phrase string) bool {
@@ -301,13 +321,23 @@ func spokenIn(languages, notLanguages *regexp.Regexp, title string) string {
 // reFlag is a flag emoji: two regional indicator letters.
 var reFlag = regexp.MustCompile(`[\x{1F1E6}-\x{1F1FF}]{2}`)
 
-// flagged answers the first flag a title as written carries that is no
-// English-speaking country's (EnglishFlags), "" for none: it names the
-// card's language, as a seller's language word does.
-func (w marketWords) flagged(title string) string {
+// marked answers the first flag a title as written carries that is no
+// English-speaking country's (EnglishFlags), else the first letter of another
+// script (Scripts) in a title saying nothing of English in it, "" for none:
+// it names the card's language, as a seller's language word does.
+func (w marketWords) marked(title string) string {
 	for _, flag := range reFlag.FindAllString(title, -1) {
 		if !slices.Contains(w.englishFlags, flag) {
 			return flag
+		}
+	}
+	if slices.ContainsFunc(w.englishInScripts, func(phrase string) bool { return strings.Contains(title, phrase) }) {
+		return ""
+	}
+	for _, script := range w.scripts {
+		found := script.FindString(title)
+		if found != "" {
+			return found
 		}
 	}
 	return ""

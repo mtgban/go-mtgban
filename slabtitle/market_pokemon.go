@@ -218,7 +218,7 @@ func (m *PokemonMarket) CatalogProblems() []string {
 func (m *PokemonMarket) Match(row Row) Verdict {
 	var call marketCall
 	call.labelled = m.labelledCodes(row.Title)
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.flagged(row.Title)
+	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
 	row.Title, call.slab, call.read = m.prepareRead(row.Title)
 	call.PokemonMarket, call.title = m, row.Title
 	verdict := run(&call, row)
@@ -234,8 +234,9 @@ func (m *PokemonMarket) Match(row Row) Verdict {
 // from the title it answered (read), which screen takes rather than read it
 // again, and the word codes the title as written writes as a label does
 // (labelledCodes), which the sales cut may not leave readable ("EN"), and
-// whether it lists a raw card (Raw) or a flag naming a language (flagged),
-// which the cut may not leave readable either ("Not Graded", an emoji).
+// whether it lists a raw card (Raw) or a flag or script naming a language
+// (marked), which the cut may not leave readable either ("Not Graded", an
+// emoji).
 type marketCall struct {
 	*PokemonMarket
 	title    string
