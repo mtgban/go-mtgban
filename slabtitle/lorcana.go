@@ -1,7 +1,6 @@
 package slabtitle
 
 import (
-	"errors"
 	"fmt"
 	"maps"
 	"regexp"
@@ -44,10 +43,28 @@ var (
 	reLeadingDigits = regexp.MustCompile(`^[0-9]+`)
 )
 
+// lorcanaParticipationCopy is one ParticipationCopies entry.
+type lorcanaParticipationCopy struct {
+	// Product is the TCGplayer product.
+	Product int64 `json:"product"`
+	// Source is where the publisher says so.
+	Source string `json:"source"`
+}
+
+// lorcanaPromoSource is one PromoSourceTags entry.
+type lorcanaPromoSource struct {
+	// Tag is a label's tag; Source the catalog's words it is read from.
+	Tag    string `json:"tag"`
+	Source string `json:"source"`
+	// Products are the TCGplayer products of that source.
+	Products []int64 `json:"products"`
+}
+
 // lorcanaDistribution is one Distributions entry: what bears it out is the
 // catalog's promotion source of each product (CatalogSource), or a source
 // outside the catalog (Source) for a product the catalog sells as the only
-// promotion of its name; an entry stating neither predates the check.
+// promotion of its name; an entry stating neither is held only to the
+// catalog selling its products.
 type lorcanaDistribution struct {
 	// Phrases are the house's words for the distribution.
 	Phrases []string `json:"phrases"`
@@ -93,24 +110,13 @@ type lorcanaWords struct {
 	// ParticipationCopies are the promotions the publisher states were
 	// handed to every participant, which the catalog cannot tell from a
 	// prize.
-	ParticipationCopies []struct {
-		// Product is the TCGplayer product.
-		Product int64 `json:"product"`
-		// Source is where the publisher says so.
-		Source string `json:"source"`
-	} `json:"participation_copies"`
+	ParticipationCopies []lorcanaParticipationCopy `json:"participation_copies"`
 	// PromoSourceTags give a tag to the promotions the catalog's promotion
 	// source says were handed out so ("'Attack of the Vine!' Prerelease
 	// Pack") where their promo types leave it out. Each product's source must
 	// be the one given, and the expansion it names is the one a title may
 	// name beside the tag.
-	PromoSourceTags []struct {
-		// Tag is a label's tag; Source the catalog's words it is read from.
-		Tag    string `json:"tag"`
-		Source string `json:"source"`
-		// Products are the TCGplayer products of that source.
-		Products []int64 `json:"products"`
-	} `json:"promo_source_tags"`
+	PromoSourceTags []lorcanaPromoSource `json:"promo_source_tags"`
 	// Labels are the houses' words for the catalog's promotion tags.
 	Labels []struct {
 		// Phrases are the words a title names the label by.
@@ -303,6 +309,9 @@ type Lorcana struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
+	// problems are the entries of the word list the catalog does not bear
+	// out, each not read (CatalogProblems).
+	problems []string
 	// cards are the indexed products.
 	cards []*lorcanaCard
 	// byForm indexes the cards by their number with and without their run
@@ -375,8 +384,36 @@ type Lorcana struct {
 }
 
 // NewLorcana indexes the backend's cards by number, those TCGplayer does not
-// sell included, and loads the reject phrases and word lists.
+// sell included, and loads the reject phrases and word lists. A
+// distribution, promotion source or participation copy the catalog does not
+// bear out is not read, and is reported (CatalogProblems).
 func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
+	var vocabulary lorcanaWords
+	err := readData("data/lorcana_words.json", &vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	l, err := newLorcana(b, vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	kept, problems, err := l.listed(vocabulary)
+	if err != nil {
+		return nil, err
+	}
+	if len(problems) > 0 {
+		l, err = newLorcana(b, kept)
+		if err != nil {
+			return nil, err
+		}
+	}
+	l.addSourceSets(kept)
+	l.problems = problems
+	return l, nil
+}
+
+// newLorcana builds the matcher over a word list.
+func newLorcana(b *matcher.Backend, vocabulary lorcanaWords) (*Lorcana, error) {
 	l := &Lorcana{
 		backend:        b,
 		byForm:         map[string][]*lorcanaCard{},
@@ -402,11 +439,6 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		sourceTags:     map[int64][]string{},
 	}
 	l.cardKey = keyedBy(l.number)
-	var vocabulary lorcanaWords
-	err := readData("data/lorcana_words.json", &vocabulary)
-	if err != nil {
-		return nil, err
-	}
 	for _, word := range vocabulary.DroppedWords {
 		l.dropped[words(word)] = true
 	}
@@ -414,7 +446,7 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 		l.fillers[words(word)] = true
 	}
 	var rejects rejectsFile
-	err = readData("data/lorcana_rejects.json", &rejects)
+	err := readData("data/lorcana_rejects.json", &rejects)
 	if err != nil {
 		return nil, err
 	}
@@ -547,14 +579,6 @@ func NewLorcana(b *matcher.Backend) (*Lorcana, error) {
 	}
 	l.addParticipation()
 	l.setCodes = slices.Sorted(maps.Keys(l.setPhrases))
-	err = l.checkListed(&vocabulary)
-	if err != nil {
-		return nil, err
-	}
-	err = l.addSourceSets(&vocabulary)
-	if err != nil {
-		return nil, err
-	}
 	l.guarded = slices.Sorted(maps.Keys(guarded))
 	slices.SortStableFunc(l.guarded, func(a, b string) int { return len(b) - len(a) })
 	for _, phrase := range slices.Sorted(maps.Keys(graderWords)) {
@@ -700,97 +724,146 @@ func (l *Lorcana) addCard(card *matcher.Card, code string, setYear int, promoSet
 	return indexed
 }
 
-// checkListed answers an error for a product Distributions, PromoSourceTags
-// or ParticipationCopies lists that is no promotion the catalog sells, for a
-// PromoSourceTags tag no label names or product of another source, and for a
-// distribution its catalog source or outside source does not bear out
-// (bearsOut).
-func (l *Lorcana) checkListed(vocabulary *lorcanaWords) error {
+// listed answers the word list with each Distributions, PromoSourceTags and
+// ParticipationCopies entry the catalog does not bear out left out, and a
+// problem for each: a product that is no promotion the catalog sells, a
+// promotion source's product of another source or a source naming no one
+// expansion, and a distribution its catalog source or outside source does not
+// bear out (bearsOut). A PromoSourceTags tag no label names, or a
+// distribution stating two sources, is an error of the list itself.
+func (l *Lorcana) listed(vocabulary lorcanaWords) (lorcanaWords, []string, error) {
 	sold := map[int64]*lorcanaCard{}
 	for _, indexed := range l.cards {
 		if indexed.promoSet && indexed.product != 0 {
 			sold[indexed.product] = indexed
 		}
 	}
-	var listed []int64
-	for _, distribution := range vocabulary.Distributions {
-		listed = append(listed, distribution.Products...)
+	unsold := func(products []int64) int64 {
+		for _, product := range products {
+			if sold[product] == nil {
+				return product
+			}
+		}
+		return 0
 	}
-	for _, copied := range vocabulary.ParticipationCopies {
-		listed = append(listed, copied.Product)
-	}
+	var problems []string
+	kept := vocabulary
+	kept.ParticipationCopies = slices.DeleteFunc(slices.Clone(vocabulary.ParticipationCopies),
+		func(copied lorcanaParticipationCopy) bool {
+			if sold[copied.Product] != nil {
+				return false
+			}
+			problems = append(problems, fmt.Sprintf("data/lorcana_words.json: participation copy %d is no "+
+				"promotion of the catalog: not read", copied.Product))
+			return true
+		})
 	for _, source := range vocabulary.PromoSourceTags {
-		listed = append(listed, source.Products...)
 		named := slices.ContainsFunc(l.labels,
 			func(label lorcanaLabel) bool { return slices.Contains(label.tags, source.Tag) })
 		if !named {
-			return fmt.Errorf("data/lorcana_words.json: no label names the promo source tag %q", source.Tag)
+			return kept, nil, fmt.Errorf("data/lorcana_words.json: no label names the promo source tag %q", source.Tag)
 		}
 	}
-	for _, product := range listed {
-		if sold[product] == nil {
-			return fmt.Errorf("data/lorcana_words.json: product %d is no promotion of the catalog", product)
-		}
-	}
-	for _, source := range vocabulary.PromoSourceTags {
-		for _, product := range source.Products {
-			if sold[product].card.PromoSource != source.Source {
-				return fmt.Errorf("data/lorcana_words.json: product %d's promotion source is %q, not %q",
-					product, sold[product].card.PromoSource, source.Source)
+	kept.PromoSourceTags = slices.DeleteFunc(slices.Clone(vocabulary.PromoSourceTags),
+		func(source lorcanaPromoSource) bool {
+			problem := l.sourceProblem(source, sold, unsold(source.Products))
+			if problem == "" {
+				return false
 			}
-		}
-	}
+			problems = append(problems, fmt.Sprintf("data/lorcana_words.json: promo source %q: %s: not read",
+				source.Source, problem))
+			return true
+		})
 	for _, distribution := range vocabulary.Distributions {
-		err := l.bearsOut(distribution, sold)
-		if err != nil {
-			return fmt.Errorf("data/lorcana_words.json: distribution %q: %w", distribution.Phrases, err)
+		if distribution.CatalogSource != "" && distribution.Source != "" {
+			return kept, nil, fmt.Errorf("data/lorcana_words.json: distribution %q states both a catalog "+
+				"source and an outside one", distribution.Phrases)
 		}
 	}
-	return nil
+	kept.Distributions = slices.DeleteFunc(slices.Clone(vocabulary.Distributions),
+		func(distribution lorcanaDistribution) bool {
+			problem := ""
+			product := unsold(distribution.Products)
+			if product != 0 {
+				problem = fmt.Sprintf("product %d is no promotion of the catalog", product)
+			} else {
+				problem = l.bearsOut(distribution, sold)
+			}
+			if problem == "" {
+				return false
+			}
+			problems = append(problems, fmt.Sprintf("data/lorcana_words.json: distribution %q: %s: not read",
+				distribution.Phrases, problem))
+			return true
+		})
+	return kept, problems, nil
 }
 
-// bearsOut answers an error for a distribution whose products' promotion
-// source does not hold its CatalogSource, or, where it states an outside
-// Source, a product that is not the catalog's one promotion of its name and
-// version; an entry stating both is refused.
-func (l *Lorcana) bearsOut(distribution lorcanaDistribution, sold map[int64]*lorcanaCard) error {
-	if distribution.CatalogSource != "" && distribution.Source != "" {
-		return errors.New("states both a catalog source and an outside one")
+// sourceProblem answers what in the catalog does not bear out a
+// PromoSourceTags entry, unsold being its first product the catalog does not
+// sell (0 for none): such a product, one of another promotion source, or a
+// source naming no one expansion; "" for none.
+func (l *Lorcana) sourceProblem(source lorcanaPromoSource, sold map[int64]*lorcanaCard, unsold int64) string {
+	if unsold != 0 {
+		return fmt.Sprintf("product %d is no promotion of the catalog", unsold)
 	}
+	for _, product := range source.Products {
+		if sold[product].card.PromoSource != source.Source {
+			return fmt.Sprintf("product %d's promotion source is %q", product, sold[product].card.PromoSource)
+		}
+	}
+	named := l.sourceExpansions(source.Source)
+	if len(named) != 1 {
+		return fmt.Sprintf("it names the expansions %q", named)
+	}
+	return ""
+}
+
+// bearsOut answers what does not bear out a distribution whose products the
+// catalog sells: a product whose promotion source does not hold its
+// CatalogSource, or, where it states an outside Source, a product that is not
+// the catalog's one promotion of its name; "" for none.
+func (l *Lorcana) bearsOut(distribution lorcanaDistribution, sold map[int64]*lorcanaCard) string {
 	for _, product := range distribution.Products {
 		listed := sold[product]
 		switch {
 		case distribution.CatalogSource != "":
 			if !hasPhrase(l.spell(listed.card.PromoSource), l.spell(distribution.CatalogSource)) {
-				return fmt.Errorf("product %d's promotion source %q does not hold %q",
+				return fmt.Sprintf("product %d's promotion source %q does not hold %q",
 					product, listed.card.PromoSource, distribution.CatalogSource)
 			}
 		case distribution.Source != "":
 			for other, indexed := range sold {
 				if other != product && indexed.card.Name == listed.card.Name {
-					return fmt.Errorf("product %d is not the only promotion of its name: %d is %q too",
+					return fmt.Sprintf("product %d is not the only promotion of its name: %d is %q too",
 						product, other, listed.card.Name)
 				}
 			}
 		}
 	}
-	return nil
+	return ""
+}
+
+// sourceExpansions answers the codes of the expansions a promotion source
+// names.
+func (l *Lorcana) sourceExpansions(source string) []string {
+	var named []string
+	for _, code := range l.setCodes {
+		if l.setPhrases.named(l.spell(source), code) != "" {
+			named = append(named, code)
+		}
+	}
+	return named
 }
 
 // addSourceSets gives each PromoSourceTags product the expansion its source
-// names, and answers an error for a source naming no expansion or several.
-func (l *Lorcana) addSourceSets(vocabulary *lorcanaWords) error {
+// names, of the sources naming one (listed leaves out the others).
+func (l *Lorcana) addSourceSets(vocabulary lorcanaWords) {
 	expansions := map[int64]string{}
 	for _, source := range vocabulary.PromoSourceTags {
-		var named []string
-		for _, code := range l.setCodes {
-			if l.setPhrases.named(l.spell(source.Source), code) != "" {
-				named = append(named, code)
-			}
-		}
+		named := l.sourceExpansions(source.Source)
 		if len(named) != 1 {
-			return fmt.Errorf("data/lorcana_words.json: the promotion source %q names the expansions %q",
-				source.Source, named)
+			continue
 		}
 		for _, product := range source.Products {
 			expansions[product] = named[0]
@@ -801,7 +874,12 @@ func (l *Lorcana) addSourceSets(vocabulary *lorcanaWords) error {
 			indexed.sourceSet = expansions[indexed.product]
 		}
 	}
-	return nil
+}
+
+// CatalogProblems answers the entries of the word list the catalog does not
+// bear out (listed), each not read; none if all is well.
+func (l *Lorcana) CatalogProblems() []string {
+	return l.problems
 }
 
 // addParticipation tags as participant the copies of ParticipationCopies and

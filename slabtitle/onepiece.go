@@ -194,6 +194,8 @@ type OnePiece struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
+	// problems are the tags of the data no product carries (CatalogProblems).
+	problems []string
 	// byNumber indexes the cards by their number spelled by letters and
 	// digits ("op01016"), byDigits by their own digits ("16").
 	byNumber, byDigits map[string][]*onePieceCard
@@ -426,17 +428,19 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	}
 	o.languageWords, o.printingWords = slices.Sorted(maps.Keys(o.languages)), slices.Sorted(maps.Keys(o.printings))
 	o.rarityPhrases, o.languagePhrases = longestKeys(o.rarities), longestKeys(o.languages)
-	err = o.checkCatalogTags(vocabulary)
+	o.problems, err = o.checkCatalogTags(vocabulary)
 	if err != nil {
 		return nil, err
 	}
 	return o, nil
 }
 
-// checkCatalogTags fails where the data names a tag no product carries: a
-// variant's set tag no product of its set carries (or a set the catalog does
-// not hold), a deck tag, or a denying entry's tag.
-func (o *OnePiece) checkCatalogTags(vocabulary onePieceWords) error {
+// checkCatalogTags answers a problem (CatalogProblems) where the data names a
+// tag no product carries, which then names no product: a variant's set tag no
+// product of its set carries (or a set the catalog does not hold), a deck tag,
+// or a denying entry's tag. A denying entry lacking its words or tags is an
+// error.
+func (o *OnePiece) checkCatalogTags(vocabulary onePieceWords) ([]string, error) {
 	carried := map[string]map[string]bool{"": {}}
 	for _, cards := range o.byNumber {
 		for _, candidate := range cards {
@@ -448,11 +452,13 @@ func (o *OnePiece) checkCatalogTags(vocabulary onePieceWords) error {
 			}
 		}
 	}
+	var problems []string
 	for _, variant := range vocabulary.Variants {
-		for set, tags := range variant.SetTags {
-			for _, tag := range tags {
+		for _, set := range slices.Sorted(maps.Keys(variant.SetTags)) {
+			for _, tag := range variant.SetTags[set] {
 				if !carried[set][tag] {
-					return fmt.Errorf("data/onepiece_words.json: no product of set %s carries %q", set, tag)
+					problems = append(problems, fmt.Sprintf("data/onepiece_words.json: no product of set %s "+
+						"carries %q", set, tag))
 				}
 			}
 		}
@@ -460,16 +466,22 @@ func (o *OnePiece) checkCatalogTags(vocabulary onePieceWords) error {
 	tags := slices.Clone(vocabulary.DeckTags)
 	for _, entry := range vocabulary.DenyingWords {
 		if len(entry.Words) == 0 || len(entry.On) == 0 || len(entry.Denies) == 0 {
-			return errors.New("data/onepiece_words.json: a denying_words entry lacks its words or tags")
+			return nil, errors.New("data/onepiece_words.json: a denying_words entry lacks its words or tags")
 		}
 		tags = slices.Concat(tags, entry.On, entry.Denies)
 	}
 	for _, tag := range tags {
 		if !carried[""][tag] {
-			return fmt.Errorf("data/onepiece_words.json: no product carries %q", tag)
+			problems = append(problems, fmt.Sprintf("data/onepiece_words.json: no product carries %q", tag))
 		}
 	}
-	return nil
+	return problems, nil
+}
+
+// CatalogProblems answers the tags of the data no product carries; none if
+// all is well.
+func (o *OnePiece) CatalogProblems() []string {
+	return o.problems
 }
 
 // holdsGrader reports whether a name, spelled by words, holds a word that

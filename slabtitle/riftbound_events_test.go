@@ -1,6 +1,9 @@
 package slabtitle
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // "Release Event" and "Nexus Night" name an organized-play event, and the
 // catalog ties no copy to either: a title naming one is not matched, whether
@@ -50,15 +53,24 @@ func TestRiftboundRefusesATrialDeckSample(t *testing.T) {
 			}
 		}
 	}
-	err := r.checkRejects()
-	if err != nil {
-		t.Fatal(err)
+	kept, problems, err := r.setRejects()
+	if err != nil || len(problems) != 0 || len(kept) != len(r.rejects) {
+		t.Fatalf("the pinned catalog: problems %q, error %v", problems, err)
 	}
 	held := r.rejects
-	r.rejects = append(r.rejects, "origins")
-	err = r.checkRejects()
+	r.rejects = append(slices.Clone(r.rejects), "origins")
+	kept, problems, err = r.setRejects()
 	r.rejects = held
-	if err == nil {
-		t.Error("checkRejects took a reject phrase a set's name holds")
+	if err != nil || len(problems) != 1 || slices.Contains(kept, "origins") {
+		t.Errorf("a reject phrase a set's name holds: problems %q, error %v", problems, err)
+	}
+}
+
+// The pinned datastore names no set with a reject phrase: one that does
+// fails here, before a run reads its titles without the phrase.
+func TestThePinnedCatalogBearsOutEveryRiftboundReject(t *testing.T) {
+	problems := riftbound(t).CatalogProblems()
+	if len(problems) != 0 {
+		t.Errorf("catalog problems: %q", problems)
 	}
 }

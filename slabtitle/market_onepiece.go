@@ -293,6 +293,12 @@ func onePieceKnownPhrases(o *OnePiece) []string {
 	})
 }
 
+// CatalogProblems answers the entries of the One Piece data the catalog does
+// not bear out (OnePiece.CatalogProblems); none when all is well.
+func (m *OnePieceMarket) CatalogProblems() []string {
+	return m.onePiece.CatalogProblems()
+}
+
 // Match finds the product and printing a seller's title names. The sales
 // words go first; then the house gates, the slab and the language, as run
 // reads them.

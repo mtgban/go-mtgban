@@ -20,10 +20,9 @@
 //
 // Each game has its own matcher version (slabtitle.Version): a run for one
 // game reads, writes and removes only that game's verdicts, and compares
-// them against that game's version. A rule of the Pokemon matcher's data
-// that the datastore no longer bears out card by card (a series' run, the
-// cards a house word is read on) is not read, as before the rule was, and is
-// printed once before the run (slabtitle's Pokemon.CatalogProblems).
+// them against that game's version. A rule of a game's data that the
+// datastore does not bear out (a series' run, a winner label, a promo set) is
+// not read, and is printed once before the run (CatalogProblems).
 //
 // match reads the rows that need a verdict: those with none, with one from
 // another family of matcher versions or a lower version of the game's own
@@ -125,14 +124,21 @@ func main() {
 }
 
 // catalogProblems is a matcher that reports the parts of its data the
-// datastore does not bear out (slabtitle's Pokemon.CatalogProblems).
+// datastore does not bear out.
 type catalogProblems interface {
 	CatalogProblems() []string
 }
 
-// The Pokemon matcher reports them: a rename fails the build rather than
-// silently stopping the print.
-var _ catalogProblems = (*slabtitle.Pokemon)(nil)
+// These matchers report them: a rename fails the build rather than silently
+// stopping the print.
+var (
+	_ catalogProblems = (*slabtitle.Gundam)(nil)
+	_ catalogProblems = (*slabtitle.Lorcana)(nil)
+	_ catalogProblems = (*slabtitle.OnePiece)(nil)
+	_ catalogProblems = (*slabtitle.Pokemon)(nil)
+	_ catalogProblems = (*slabtitle.Riftbound)(nil)
+	_ catalogProblems = (*slabtitle.YuGiOh)(nil)
+)
 
 // notifyFunc is signal.NotifyContext's shape, so tests can stand in for it.
 type notifyFunc func(context.Context, ...os.Signal) (context.Context, context.CancelFunc)

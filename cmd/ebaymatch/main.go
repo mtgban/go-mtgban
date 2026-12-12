@@ -18,10 +18,9 @@
 //	AUCTION_DSN=postgres://... ebaymatch match -game onepiece -datastore onepiece.json
 //
 // match reads the rows that need a verdict (package ebaymatch says which).
-// A rule of the matcher's data the datastore no longer bears out (a Pokemon
-// promo set series, whose wordings the reading then does not know) is not
-// read, and is printed once before the run (slabtitle's
-// PokemonMarket.CatalogProblems).
+// A rule of the matcher's data the datastore does not bear out (a Pokemon
+// promo set series, a Yu-Gi-Oh! set wording) is not read, and is printed once
+// before the run (CatalogProblems).
 // -kind picks listings, products or both (the default: listings first, as the
 // products without an eBay record read the listing verdicts, and a run of
 // either alone leaves those as they are); -all reads every row of the kinds
@@ -270,14 +269,18 @@ func marketplaceGames() []string {
 }
 
 // catalogProblems is a matcher that reports the parts of its data the
-// datastore does not bear out (slabtitle's PokemonMarket.CatalogProblems).
+// datastore does not bear out.
 type catalogProblems interface {
 	CatalogProblems() []string
 }
 
-// The Pokemon marketplace matcher reports them: a rename fails the build
-// rather than silently stopping the print.
-var _ catalogProblems = (*slabtitle.PokemonMarket)(nil)
+// These marketplace matchers report them: a rename fails the build rather
+// than silently stopping the print.
+var (
+	_ catalogProblems = (*slabtitle.OnePieceMarket)(nil)
+	_ catalogProblems = (*slabtitle.PokemonMarket)(nil)
+	_ catalogProblems = (*slabtitle.YuGiOhMarket)(nil)
+)
 
 // match loads the game's matchers and runs the package's pass over the
 // verdicts asked for, printing what the run logs.

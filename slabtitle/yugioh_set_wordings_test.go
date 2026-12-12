@@ -115,8 +115,8 @@ func TestYuGiOhReadsTheSpellingsOfReprint(t *testing.T) {
 	})
 }
 
-// Data naming a set, a family or a number's letters the catalog lacks fails
-// the constructor.
+// Data naming a set, a family or a number's letters the catalog lacks is
+// reported, and the letters are not read.
 func TestYuGiOhSetWordingsAreTheCatalogs(t *testing.T) {
 	y := yuGiOh(t)
 	var vocabulary yugiohWords
@@ -124,20 +124,27 @@ func TestYuGiOhSetWordingsAreTheCatalogs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = y.checkSetWordings(&vocabulary)
-	if err != nil {
-		t.Fatalf("the data's own wordings: %v", err)
+	_, problems := y.setWordingProblems(vocabulary)
+	if len(problems) != 0 {
+		t.Fatalf("the data's own wordings: %q", problems)
 	}
-	set := vocabulary
-	set.SetWords = map[string][]string{"NOSET": {"no set"}}
-	family := vocabulary
-	family.SetFamilies = []yugiohSetFamily{{Names: []string{"no such family"}, Words: []string{"nsf"}}}
-	code := vocabulary
-	code.CodeWords = map[string][]string{"ZZZQ": {"no code"}}
-	for name, bad := range map[string]yugiohWords{"set": set, "family": family, "code": code} {
-		err := y.checkSetWordings(&bad)
-		if err == nil {
-			t.Errorf("a %s the catalog lacks: no error", name)
+	for name, bad := range map[string]yugiohWords{
+		"set":    {SetWords: map[string][]string{"NOSET": {"no set"}}},
+		"family": {SetFamilies: []yugiohSetFamily{{Names: []string{"no such family"}, Words: []string{"nsf"}}}},
+		"code":   {CodeWords: map[string][]string{"ZZZQ": {"no code"}}},
+	} {
+		unread, problems := y.setWordingProblems(bad)
+		if len(problems) != 1 || len(unread) != len(bad.CodeWords) {
+			t.Errorf("a %s the catalog lacks: problems %q, unread %q", name, problems, unread)
 		}
+	}
+}
+
+// The pinned datastore bears out every promo set and set wording: one that
+// no longer does fails here, before a run reads its titles without it.
+func TestThePinnedCatalogBearsOutEveryYuGiOhWording(t *testing.T) {
+	problems := yuGiOh(t).CatalogProblems()
+	if len(problems) != 0 {
+		t.Errorf("catalog problems: %q", problems)
 	}
 }

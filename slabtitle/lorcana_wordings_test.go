@@ -87,8 +87,8 @@ func TestLorcanaReadsTheHousesNamesOfAttackOfTheVine(t *testing.T) {
 	})
 }
 
-// A distribution or promotion-source product the catalog does not sell
-// fails the constructor's check, as does a source tag no label names.
+// A distribution or promotion-source entry the catalog does not bear out is
+// left out and reported; a source tag no label names is an error of the list.
 func TestLorcanaListsOnlyTheCatalogsProducts(t *testing.T) {
 	l := lorcana(t)
 	var vocabulary lorcanaWords
@@ -96,37 +96,38 @@ func TestLorcanaListsOnlyTheCatalogsProducts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = l.checkListed(&vocabulary)
-	if err != nil {
-		t.Fatal(err)
+	_, problems, err := l.listed(vocabulary)
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("the pinned catalog: problems %q, error %v", problems, err)
 	}
 	stale := vocabulary
-	stale.Distributions = append(stale.Distributions, vocabulary.Distributions[0])
+	stale.Distributions = append(slices.Clone(vocabulary.Distributions), vocabulary.Distributions[0])
 	stale.Distributions[len(stale.Distributions)-1].Products = []int64{1}
-	err = l.checkListed(&stale)
-	if err == nil {
-		t.Error("checkListed took a distribution of product 1")
+	kept, problems, err := l.listed(stale)
+	if err != nil || len(problems) != 1 || len(kept.Distributions) != len(vocabulary.Distributions) {
+		t.Errorf("a distribution of product 1: problems %q, error %v", problems, err)
 	}
 	stale = vocabulary
-	stale.PromoSourceTags = append(stale.PromoSourceTags, vocabulary.PromoSourceTags[0])
+	stale.PromoSourceTags = append(slices.Clone(vocabulary.PromoSourceTags), vocabulary.PromoSourceTags[0])
 	stale.PromoSourceTags[len(stale.PromoSourceTags)-1].Tag = "prerelaese"
-	err = l.checkListed(&stale)
+	_, _, err = l.listed(stale)
 	if err == nil {
-		t.Error("checkListed took the tag \"prerelaese\" no label names")
+		t.Error("listed took the tag \"prerelaese\" no label names")
 	}
 	stale = vocabulary
-	stale.PromoSourceTags = append(stale.PromoSourceTags, vocabulary.PromoSourceTags[0])
+	stale.PromoSourceTags = append(slices.Clone(vocabulary.PromoSourceTags), vocabulary.PromoSourceTags[0])
 	stale.PromoSourceTags[len(stale.PromoSourceTags)-1].Products = []int64{722990}
-	err = l.checkListed(&stale)
-	if err == nil {
-		t.Error("checkListed took a Hyperia City pack card as a Wilds Unknown one")
+	kept, problems, err = l.listed(stale)
+	if err != nil || len(problems) != 1 || len(kept.PromoSourceTags) != len(vocabulary.PromoSourceTags) {
+		t.Errorf("a Hyperia City pack card as a Wilds Unknown one: problems %q, error %v", problems, err)
 	}
 }
 
 // A distribution is borne out by each product's catalog promotion source, or
 // by an outside source for a product that is the catalog's only promotion of
 // its name and version; one stating a source the catalog does not hold, or
-// an outside source for a name two promotions share, fails the constructor.
+// an outside source for a name two promotions share, is left out and
+// reported, and one stating both sources is an error of the list.
 func TestLorcanaDistributionsAreBorneOut(t *testing.T) {
 	l := lorcana(t)
 	var vocabulary lorcanaWords
@@ -139,14 +140,29 @@ func TestLorcanaDistributionsAreBorneOut(t *testing.T) {
 			CatalogSource: "collection starter set"},
 		"an outside source for a shared name": {Phrases: []string{"starter set"}, Products: []int64{650204},
 			Source: "a slab's label"},
-		"both sources": {Phrases: []string{"starter set"}, Products: []int64{650204},
-			CatalogSource: "collection starter set", Source: "a slab's label"},
 	} {
 		stale := vocabulary
 		stale.Distributions = append(slices.Clone(vocabulary.Distributions), bad)
-		err = l.checkListed(&stale)
-		if err == nil {
-			t.Errorf("checkListed took %s", name)
+		kept, problems, err := l.listed(stale)
+		if err != nil || len(problems) != 1 || len(kept.Distributions) != len(vocabulary.Distributions) {
+			t.Errorf("%s: problems %q, error %v", name, problems, err)
 		}
+	}
+	stale := vocabulary
+	stale.Distributions = append(slices.Clone(vocabulary.Distributions), lorcanaDistribution{
+		Phrases: []string{"starter set"}, Products: []int64{650204},
+		CatalogSource: "collection starter set", Source: "a slab's label"})
+	_, _, err = l.listed(stale)
+	if err == nil {
+		t.Error("listed took a distribution stating both sources")
+	}
+}
+
+// The pinned datastore bears out every entry of the word list: one that no
+// longer does fails here, before a run reads its titles without the entry.
+func TestThePinnedCatalogBearsOutEveryLorcanaEntry(t *testing.T) {
+	problems := lorcana(t).CatalogProblems()
+	if len(problems) != 0 {
+		t.Errorf("catalog problems: %q", problems)
 	}
 }

@@ -202,6 +202,9 @@ type Riftbound struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
+	// problems are the reject phrases a set's name holds, each not read
+	// (CatalogProblems).
+	problems []string
 	// byKey indexes the products by number (riftboundKey); byTrailing indexes
 	// those numbered with letters before their digits ("T1A001") by the
 	// digits they end with, which is all a title may write of them.
@@ -332,11 +335,11 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 	}
 	r.addSubtitles()
 	r.markUnique()
-	r.namesWithRejects = r.rejectNames()
-	err = r.checkRejects()
+	r.rejects, r.problems, err = r.setRejects()
 	if err != nil {
 		return nil, err
 	}
+	r.namesWithRejects = r.rejectNames()
 	slices.SortStableFunc(r.seasonPhrases, func(a, b string) int { return len(b) - len(a) })
 	r.rarityPhrases, r.languagePhrases = longestKeys(r.rarities), longestKeys(r.languages)
 	r.printingPhrases = longestKeys(r.printings)
@@ -584,21 +587,36 @@ func (r *Riftbound) markUnique() {
 	}
 }
 
-// checkRejects answers an error for a reject phrase a set's name holds: a
-// title naming the set would be refused as no single card.
-func (r *Riftbound) checkRejects() error {
+// setRejects answers the reject phrases with those a set's name holds left
+// out, since a title naming the set would be refused as no single card, and a
+// problem for each (CatalogProblems).
+func (r *Riftbound) setRejects() ([]string, []string, error) {
+	names := map[string]string{}
 	for _, code := range r.backend.GetAllSets() {
 		set, err := r.backend.GetSet(code)
 		if err != nil {
-			return fmt.Errorf("set %s: %w", code, err)
+			return nil, nil, fmt.Errorf("set %s: %w", code, err)
 		}
-		for _, phrase := range r.rejects {
-			if hasPhrase(words(set.Name), phrase) {
-				return fmt.Errorf("data/riftbound_rejects.json: set %s's name holds the reject %q", code, phrase)
+		names[code] = words(set.Name)
+	}
+	var problems []string
+	kept := slices.DeleteFunc(slices.Clone(r.rejects), func(phrase string) bool {
+		for _, code := range slices.Sorted(maps.Keys(names)) {
+			if hasPhrase(names[code], phrase) {
+				problems = append(problems, fmt.Sprintf("data/riftbound_rejects.json: set %s's name holds "+
+					"the reject %q: not read", code, phrase))
+				return true
 			}
 		}
-	}
-	return nil
+		return false
+	})
+	return kept, problems, nil
+}
+
+// CatalogProblems answers the reject phrases a set's name holds, each not
+// read; none if all is well.
+func (r *Riftbound) CatalogProblems() []string {
+	return r.problems
 }
 
 // rejectNames answers the card names, spelled by words, that hold a reject
