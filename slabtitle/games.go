@@ -23,9 +23,9 @@ const (
 	// Collection: "Film Red" without "Edition", "Best Selection Vol. N",
 	// "Bandai Games Fest '23-'24" and "Live Action".
 	OnePieceVersion = "onepiece-17"
-	// YuGiOhVersion: yugioh-13 reads the houses' set wordings ("Collector
-	// Tins", "BoL Armageddon") and "Reprint" as a reprint set's print.
-	YuGiOhVersion = "yugioh-13"
+	// YuGiOhVersion: yugioh-14 matches no print by a name only it spells where
+	// the title's year names its twin print (a reprint or its original).
+	YuGiOhVersion = "yugioh-14"
 	// MagicVersion: magic-14 reads a Fanatics title of a numbered card's CGC
 	// slab that states no finish as the regular card, a Secret Lair drop's
 	// name too.

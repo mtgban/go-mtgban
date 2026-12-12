@@ -77,15 +77,22 @@ type marketFile struct {
 	// EnglishFlags are the flags of English-speaking countries; any other
 	// flag a title carries names its card's language (flagged).
 	EnglishFlags []string `json:"english_flags"`
+	// KeptWords, in a game's own file, are shared sales words its reading
+	// reads as the card's ("ultra rare" names a Yu-Gi-Oh! product): they are
+	// not cut.
+	KeptWords []string `json:"kept_words"`
 	// from names the files the words were read from, for their errors.
 	from string
 }
 
 // with answers the file with a game's own words added: its lists after the
-// file's, its entries over the file's.
+// file's, its entries over the file's, and its kept words out of the sales
+// words.
 func (f marketFile) with(own marketFile) marketFile {
 	f.from = f.from + " + " + own.from
-	f.SalesWords = slices.Concat(f.SalesWords, own.SalesWords)
+	f.SalesWords = slices.Concat(slices.DeleteFunc(slices.Clone(f.SalesWords), func(word string) bool {
+		return slices.Contains(own.KeptWords, word)
+	}), own.SalesWords)
 	f.GradeLabels = slices.Concat(f.GradeLabels, own.GradeLabels)
 	f.SubgradeWords = slices.Concat(f.SubgradeWords, own.SubgradeWords)
 	f.SalesPatterns = slices.Concat(f.SalesPatterns, own.SalesPatterns)

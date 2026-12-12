@@ -382,6 +382,31 @@ func TestYuGiOhTellsAPrintFromItsReprint(t *testing.T) {
 	})
 }
 
+func TestYuGiOhHoldsANameOnlyOneTwinSpellsToTheYear(t *testing.T) {
+	// A name only one twin print spells names it unless the year names the
+	// other: MRD-EN018 is "Black Skull Dragon" in the 25th Anniversary Edition
+	// only, and graders label the worldwide "B. Skull Dragon" with 2002.
+	y := yuGiOh(t)
+	for _, tt := range []struct {
+		title   string
+		year    int
+		status  Status
+		product int64
+	}{
+		{"Yu-Gi-Oh! MRD Ultra Rare Unlimited Black Skull Dragon CGC 3", 2023, Matched, 486257},
+		{"Yu-Gi-Oh! MRD Ultra Rare Unlimited Black Skull Dragon CGC 3", 2002, Ambiguous, 0},
+		{"Yu-Gi-Oh! MRD Ultra Rare Unlimited B. Skull Dragon CGC 3", 2002, Matched, 476288},
+	} {
+		r := yuGiOhRow(tt.title)
+		r.Number, r.Year = "MRD-EN018", tt.year
+		got := y.Match(r)
+		if got.Status != tt.status || got.ProductID != tt.product || got.Status == Ambiguous && got.Reason != ReasonYear {
+			t.Errorf("%q in %d: %s %d %s, want %s %d", tt.title, tt.year, got.Status, got.ProductID, got.Reason,
+				tt.status, tt.product)
+		}
+	}
+}
+
 // A region in either number the row carries is that region's print: the
 // house's number without it does not replace the title's, and two numbers
 // with different region letters are different prints.

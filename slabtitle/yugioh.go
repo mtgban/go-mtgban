@@ -212,6 +212,8 @@ type YuGiOh struct {
 	byNumber, byNoRegion, byNoSet map[string][]*yugiohCard
 	// setPhrases are the ways a title names each set, by code, longest first.
 	setPhrases setWords
+	// yugiohHouseOnly is what only the house reading reads.
+	yugiohHouseOnly
 	// codePhrases are the ways a title names the set of a number by its set
 	// letters (CodeWords), by the letters spelled by numberWords.
 	codePhrases map[string][]string
@@ -255,8 +257,6 @@ type YuGiOh struct {
 	floors map[string]int
 	// reprintFloors are ReprintFloors, spelled by words.
 	reprintFloors map[string]int
-	// reprintWords are ReprintWords, longest first.
-	reprintWords []string
 	// families are SetFamilies, spelled by words; familyPhrases each set's
 	// phrases that name more sets than it: its family words and its name
 	// without the year it opens with ("collectors tin").
@@ -288,6 +288,23 @@ type YuGiOh struct {
 	// marked are the card names that hold a grader's name or a "#", as
 	// patterns, with what each is read as.
 	marked []markedName
+}
+
+// yugiohHouseOnly is what only the house reading of a Yu-Gi-Oh! title reads.
+// The marketplace reads through a copy whose yugiohHouseOnly is the zero
+// value (withoutHouseReading), so a field added here is cleared with the rest.
+type yugiohHouseOnly struct {
+	// reprintWords are ReprintWords, longest first.
+	reprintWords []string
+}
+
+// withoutHouseReading answers a copy of the matcher holding nothing only the
+// house reading reads (yugiohHouseOnly the zero value), sharing the catalog's
+// index and every other word: the marketplace's (NewYuGiOhMarket).
+func (y *YuGiOh) withoutHouseReading() *YuGiOh {
+	plain := *y
+	plain.yugiohHouseOnly = yugiohHouseOnly{}
+	return &plain
 }
 
 // markedName is a card name a title is read with written another way: one
@@ -976,7 +993,12 @@ func (y *YuGiOh) pool(number string) []*yugiohCard {
 // name, variant, set, number, tag, rarity, twin, leftover-words and printing
 // gates; language is "" for English.
 func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years yearSpan) Verdict {
-	pool := y.pool(number)
+	return y.resolveIn(verdict, y.pool(number), body, language, years)
+}
+
+// resolveIn is resolve over the products given: a number's, or the
+// marketplace's products of the sets a title names.
+func (y *YuGiOh) resolveIn(verdict Verdict, pool []*yugiohCard, body, language string, years yearSpan) Verdict {
 	named := y.named(pool, body)
 	if len(named) == 0 {
 		return answer(verdict, Unmatched, ReasonNoCard)
@@ -1097,6 +1119,12 @@ func (y *YuGiOh) resolve(verdict Verdict, number, body, language string, years y
 	if len(left) > 0 {
 		return ambiguous(verdict, ReasonUnexplained, []int64{chosen.product})
 	}
+	if dated := y.yearNamedTwins(chosen, body, years); len(dated) > 0 {
+		// The title spells the card as only this print does, and its year names
+		// a twin's ("2002" beside the 25th Anniversary Edition's spelling): the
+		// name does not tell a print from its twin against the year.
+		return ambiguous(verdict, ReasonYear, productsOf(append(dated, chosen)))
+	}
 	return printedAs(y.backend, verdict, chosen.product, chosen.card, edition)
 }
 
@@ -1106,15 +1134,33 @@ func (y *YuGiOh) wearsTelling(candidate *yugiohCard) bool {
 	return slices.ContainsFunc(candidate.tags, func(tag string) bool { return y.telling(candidate, tag) })
 }
 
-// unsettledTwins answers the twin prints (a reprint and its original) of the
-// chosen one's number, name, rarity, language and edition that neither words
-// (wordsSettle) nor the year (yearSettles) tell apart.
+// unsettledTwins answers the twin prints of the chosen one (twinsOf) whose
+// name the title spells too and that the year (yearSettles) does not tell
+// apart.
 func (y *YuGiOh) unsettledTwins(chosen *yugiohCard, body string, years yearSpan) []*yugiohCard {
+	return slices.DeleteFunc(y.twinsOf(chosen, body), func(twin *yugiohCard) bool {
+		return twin.spelledIn(body) == "" || y.yearSettles(chosen, twin, years)
+	})
+}
+
+// yearNamedTwins answers the twin prints of the chosen one (twinsOf) whose
+// name the title does not spell and that the row's years name over it
+// (yearSettles): the chosen print's spelling is no answer to its year.
+func (y *YuGiOh) yearNamedTwins(chosen *yugiohCard, body string, years yearSpan) []*yugiohCard {
+	return slices.DeleteFunc(y.twinsOf(chosen, body), func(twin *yugiohCard) bool {
+		return twin.spelledIn(body) != "" || !y.yearSettles(twin, chosen, years)
+	})
+}
+
+// twinsOf answers the twin prints (a reprint and its original) of the chosen
+// one's number, rarity, language and edition that no word of the title tells
+// apart from it (wordsSettle), whichever name each spells.
+func (y *YuGiOh) twinsOf(chosen *yugiohCard, body string) []*yugiohCard {
 	_, edition := y.editionIn(y.rest(chosen, body))
 	var out []*yugiohCard
 	for _, twin := range y.byNumber[chosen.number] {
 		if !slices.Contains(y.twins[chosen.set], twin.set) || twin.card.Rarity != chosen.card.Rarity ||
-			twin.language != chosen.language || twin.spelledIn(body) == "" {
+			twin.language != chosen.language {
 			continue
 		}
 		if edition != "" && edition != editionSeveral &&
@@ -1123,7 +1169,7 @@ func (y *YuGiOh) unsettledTwins(chosen *yugiohCard, body string, years yearSpan)
 			}) {
 			continue
 		}
-		if y.wordsSettle(chosen, twin, body) || y.yearSettles(chosen, twin, years) {
+		if y.wordsSettle(chosen, twin, body) {
 			continue
 		}
 		out = append(out, twin)

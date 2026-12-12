@@ -55,6 +55,25 @@ var marketMatchers = map[matcher.Game]marketMatcher{
 		// of an eBay product was not found to name the printing: a
 		// listing's own title decides, so productDecides is left false.
 	},
+	matcher.GameYuGiOh: {
+		gameMatcher: gameMatcher{YuGiOhMarketVersion, func(b *matcher.Backend) (Matcher, error) {
+			y, err := NewYuGiOh(b)
+			if err != nil {
+				return nil, err
+			}
+			return NewYuGiOhMarket(y)
+		}},
+		product: func(listing Matcher) (ProductMatcher, bool) {
+			market, ok := listing.(*YuGiOhMarket)
+			if !ok {
+				return nil, false
+			}
+			return NewYuGiOhMarketProduct(market), true
+		},
+		// No Yu-Gi-Oh! product record is stored, and an eBay product was
+		// found to hold several rarities and editions of one code: a
+		// listing's own title decides, so productDecides is left false.
+	},
 	matcher.GamePokemon: {
 		gameMatcher: gameMatcher{PokemonMarketVersion, func(b *matcher.Backend) (Matcher, error) {
 			p, err := NewPokemon(b)

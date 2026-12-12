@@ -1421,9 +1421,18 @@ that set's floor and release year and every other print is of no reprint set,
 and is explained on such a print only: "2025 LCKC Reprint Mega Pack" is the
 2020 Date Reprint, "2023 Pharaoh's Servant Reprint" the 25th Anniversary
 Edition, while "2023 LOB Reprint Red Eyes B Dragon #LOB-EN070", whose name
-only the worldwide print spells, and "2018 LCKC Reprint" stay ambiguous. A
+only the worldwide print spells, and "2018 LCKC Reprint" stay ambiguous.
+Twin prints (a print and its reprint) are told apart by their sets' words,
+then by the year. A name only one of them spells names that print only where
+the title's year does not name another: at MRD-EN018 a 2002 title spelling
+"Black Skull Dragon", as only the 25th Anniversary Edition does, stays
+`year`, while one spelling "B. Skull Dragon" is the worldwide print, which
+graders label with the set's first year. A
 `set_words` set the catalog does not hold, a family no set's name holds and
 `code_words` letters no catalog number opens with fail the constructor.
+The reprint words are the house reading's own (`yugiohHouseOnly`): the
+marketplace reads through a copy without them (§2.9); the set words and the
+families' words are read in sellers' titles too.
 
 **Magic** reads the name of the Secret Lair drop the catalog files a card
 under (its `subsets`, whole or cut at a colon from either end: "Masters of
@@ -1626,8 +1635,8 @@ Known limits:
 The newspaper's eBay job stores every live eBay listing raw (its title and its
 eBay product id, the epid) and, for some products, the record eBay keeps of
 the card (its number, name, set, finish and language). The packages below turn
-those rows into verdicts the site reads (ADR-0010). The games are Pokemon
-and Magic; a game joins by entering `marketMatchers` in `slabtitle/market.go`
+those rows into verdicts the site reads (ADR-0010). The games are Pokemon,
+Magic and Yu-Gi-Oh!; a game joins by entering `marketMatchers` in `slabtitle/market.go`
 with its version and its two constructors.
 
 | Package | Role |
@@ -1842,6 +1851,84 @@ Magic product's verdict comes from its listings (`listings_agree`) or not at
 all, and serves only to refuse a listing whose title names another product
 (`Effective`, below).
 
+**The Yu-Gi-Oh! reading** (`YuGiOhMarket.Match`, `ebay-yugioh-<n>`). The
+reading is the house reading of Yu-Gi-Oh! (§2.8) around the marketplace's
+own steps:
+
+1. The title is prepared: the words sellers write their own way respelled
+   ("Beckett" as BGS, but "BCCG Beckett" as BCCG), the code printed on the
+   card read as its set's letters and its number ("LOB-EN001", "lob001",
+   "LOB EN 001", "#SDK-001": `LOB #LOB-EN001`), then the sales words and
+   marks taken out (`data/market.json` and `data/market_yugioh.json`: the
+   game's names, "(1)", "not PSA", notes on subgrades). "Ultra Rare" and
+   "Secret Rare", sales words of other games, name a rarity here and stay
+   (`kept_words`); "Rare" and "Common" alone still go, so a title's "RARE"
+   states no rarity.
+2. The refusals before the slab are Pokemon's (several cards, "Playset", a
+   raw card, two slabs), a listing of no card the catalog sells (another
+   game, a proxy, an orica, a custom or oversized card: `rejects`, read
+   outside the catalog's names holding one, so "Proxy Dragon" is a card),
+   and the house's. A language other than English, by the house's words,
+   the sellers' ("Jap", "KOR", "Deutsch", `languages`) or a flag other than an
+   English-speaking country's, is refused once the slab is read. A grade a
+   seller asks about ("PSA 10?") is no slab (`raw`).
+3. The slab is read anywhere in the title, and what is no collector number
+   (a cert, a population) and a year (four digits from 1999 to the
+   catalog's last year, not after "#", not inside a known phrase) are read
+   out; a card named by digits alone ("7") is read as its card only beside
+   its number, never in place of the grade.
+4. The body is the title's parts between those, a gap between each. The last
+   "#" number among them is the title's number, else the one bare number of
+   three digits (the house's `bare_number`). A printed code is read where its
+   set's letters open a catalog number (letters, not digits alone: "2018" of
+   "2018-JPP01" is a year), its region's letters are the catalog's or a
+   language's, and the catalog holds the number, with its "EN" or without
+   ("FOTB18"), or the region names another language ("AP01-KR019", refused
+   as `language`); letters and digits apart by a space alone need the digits
+   padded to three ("SDK 001", not "SDK 10"). The code is read before the
+   sales words are cut, so a seller's "LOB EN 001" is no "LOB-001". Its
+   set's letters name the set, as the house reads a number's letters: every
+   set holding the number, a print and its reprint told apart as the house
+   tells them: by their sets' words, then by the year, a name only one of
+   them spells naming that print only where the year names no other (§2.8).
+   A code naming another card than the title's name
+   names none (`unmatched / no_card`), two different codes list several
+   cards (`rejected / several_cards`), and a European print the catalog
+   lists under no TCGplayer product ("LON-E048") is none either. A title
+   with no number is read among the products of the sets it names, through
+   the same gates (`resolveIn`), where the card's name is at one number of
+   every set whose name holds the longest set phrase named: a North
+   American set printing the card at a European number too, or a set with
+   a worldwide or 25th Anniversary print ("Invasion of Chaos (Worldwide
+   English)" holding "Invasion of Chaos"), leaves it
+   `ambiguous / several_cards`.
+5. The card is the house's: its number, name and set, rarity, edition and
+   tags, the leftover words explained. Sellers' edition words ("1st",
+   "Unl", "LE", "Limited": `editions`) are read after the house's; a negated
+   or questioned edition ("Not 1st Edition", "1st ed?") is cut as a sales
+   mark and states none.
+   Sellers' rarity words ("QCR", "PSR", "CR", "Platinum", "Prismatic":
+   `rarities`) are read after the house's, each meaning the catalog's
+   rarities listed for it; one meaning two the code holds ("Prismatic" on a
+   Rarity Collection card) picks neither. A
+   title naming no edition of a product sold in two, or naming two, stays
+   `ambiguous / printing`. The houses' set wordings and family words
+   (`set_words`, `set_families`: "Astral Pack One", "Legend of Blue Eyes",
+   "Shonen Jump Promo") name a set in a seller's title as in a house's.
+   Nothing only a house's title is read for is read: the house reading's own
+   state (`yugiohHouseOnly`: the "Reprint" words that pick a reprint set's
+   print) is cleared in the copy of the matcher the marketplace reads
+   through, so a seller's "Reprint" is a word left over.
+
+The reading's cases are `slabtitle/testdata/ebay_yugioh_cases.tsv`. Yu-Gi-Oh!
+reads no product record (`YuGiOhMarketProduct.Match` answers every record
+`unmatched / no_card`). As for Magic, a product's verdict is worked out from
+its agreeing listings (`listings_agree`) or not at all, and is stored; it may
+refuse a listing whose title names another product (`epid_mismatch`) but
+never supplies a listing's match (`MarketplaceProductDecides` is false for
+its family): one eBay product was found to hold several rarities and
+editions of one code.
+
 **Product records.** `PokemonMarketProduct.Match(ProductRow)` reads eBay's
 own record of a card the way the title reading reads a title, with no graded
 gate and no slab: a record is a card, not a copy. A language other than
@@ -1906,7 +1993,7 @@ listing's verdict (kind `listing`) as the first and its product's (kind
 
 Only a product verdict made by a version of a game listed as deciding
 (`slabtitle.MarketplaceProductDecides`, by the verdict's version family:
-Pokemon's) supplies a match. Any other, Magic's, a version of no game with a
+Pokemon's) supplies a match. Any other, Magic's or Yu-Gi-Oh!'s, a version of no game with a
 marketplace reading, a house's, none or one that does not read, supplies
 none: the rows above where the product's match is given ("the product's")
 answer `unmatched` for it, while its refusal of a listing that names another
@@ -2023,8 +2110,8 @@ Known limits:
 - A product with no record needs three live listings from two titles to
   agree; a rare card with fewer stays unmatched, and its listings then stand
   on their own verdicts.
-- Only Pokemon and Magic have a marketplace reading; the other games'
-  listings are not matched.
+- Only Pokemon, Magic and Yu-Gi-Oh! have a marketplace reading; the other
+  games' listings are not matched.
 - The reading follows sellers' habits, which move; new phrases are found
   through `report`, and each fix is a version bump and a re-match of the
   game's rows.

@@ -1,0 +1,108 @@
+{
+  "kept_words": [
+    "ultra rare",
+    "secret rare"
+  ],
+  "sales_words": [
+    "yu gi oh",
+    "yugioh",
+    "ygo",
+    "konami",
+    "tcg",
+    "ccg",
+    "1x",
+    "x1",
+    "highest graded",
+    "none higher",
+    "condition",
+    "sub grades",
+    "subgrades",
+    "subs"
+  ],
+  "spellings": {
+    "bccg beckett": "BCCG",
+    "beckett bccg": "BCCG"
+  },
+  "sales_patterns": [
+    "\\b(?:not|non|no)[\\s-]+(?:a\\s+)?(?:1st|first)(?:[\\s-]+ed(?:ition)?\\.?)?(?:\\s|$)",
+    "\\b(?:1st|first|unl(?:imited)?|le|limited)(?:[\\s-]+ed(?:ition)?\\.?)?\\s*\\?",
+    "\\(\\s*1\\s*\\)",
+    "\\b(?:not|like|non)\\s+(?:a\\s+)?(?:psa|bgs|cgc|sgc)\\b",
+    "\\byu[\\s-]*gi[\\s-]*oh\\b",
+    "\\([^()]*\\b(?:subs?|sub-?grades?|surface|centering|corners|edges)\\b[^()]*\\)",
+    "\\b(?:10|[1-9](?:\\.5)?)\\s+(?:surface|centering|corners|edges)\\b",
+    "\\b(?:surface|centering|corners|edges)\\s*:?\\s*(?:10|[1-9](?:\\.5)?)\\b"
+  ],
+  "lots": [
+    "(?:^|\\s)[2-9]\\s?x(?:\\s|$)",
+    "(?:^|\\s)x\\s?[2-9](?:\\s|$)",
+    "\\bplayset\\b"
+  ],
+  "raw": [
+    "\\b(?:psa(?:/dna)?|bgs|bvg|bccg|beckett|cgc|sgc|tag|ace|ags|hga|gma|graad|mnt|ars|pcg)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
+  ],
+  "languages": [
+    "jap",
+    "kor",
+    "kr",
+    "korea",
+    "chn",
+    "cn",
+    "ger",
+    "deu",
+    "fra",
+    "ita",
+    "esp",
+    "spa",
+    "por",
+    "deutsch",
+    "francais",
+    "français",
+    "italiano",
+    "espanol",
+    "español",
+    "portugues",
+    "português"
+  ],
+  "not_languages": [],
+  "editions": {
+    "1st": "1st Edition",
+    "unl": "Unlimited",
+    "le": "Limited",
+    "limited": "Limited"
+  },
+  "rarities": {
+    "qcr": ["Quarter Century Secret Rare"],
+    "qcscr": ["Quarter Century Secret Rare"],
+    "qcsec": ["Quarter Century Secret Rare"],
+    "qc secret": ["Quarter Century Secret Rare"],
+    "qc scr": ["Quarter Century Secret Rare"],
+    "psr": ["Platinum Secret Rare", "Prismatic Secret Rare"],
+    "platinum": ["Platinum Secret Rare", "Platinum Rare"],
+    "plat": ["Platinum Secret Rare", "Platinum Rare"],
+    "prismatic": ["Prismatic Secret Rare", "Prismatic Collector's Rare", "Prismatic Ultimate Rare"],
+    "pcr": ["Prismatic Collector's Rare"],
+    "cr": ["Collector's Rare", "Prismatic Collector's Rare"],
+    "collector rare": ["Collector's Rare", "Prismatic Collector's Rare"],
+    "u rare": ["Ultra Rare"],
+    "pgr": ["Premium Gold Rare"]
+  },
+  "rejects": [
+    "dragon ball",
+    "dbs",
+    "fusion world",
+    "union arena",
+    "one piece",
+    "digimon",
+    "weiss schwarz",
+    "marvel",
+    "orica",
+    "proxy",
+    "custom",
+    "fan made",
+    "oversized",
+    "jumbo",
+    "playmat",
+    "sleeves"
+  ]
+}
