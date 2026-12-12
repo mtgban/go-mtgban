@@ -122,20 +122,23 @@ func TestMatchLoadsBothReadingsAndRuns(t *testing.T) {
 	}
 }
 
-// Every game with a marketplace reading is one -game away: Magic's run is
-// handed Magic, its own datastore and both its readings.
-func TestMatchRunsASecondGame(t *testing.T) {
-	f := &fake{}
-	d, out := harness(f, "postgres://x")
-	code := run(context.Background(), []string{"match", "-game", "magic", "-datastore", "m.json"}, d)
-	if code != 0 {
-		t.Fatalf("exit %d: %s", code, out)
-	}
-	if want := []loadCall{{"magic", "m.json", true}}; !slices.Equal(f.loads, want) {
-		t.Errorf("loads %v, want %v", f.loads, want)
-	}
-	if len(f.matches) != 1 || f.matches[0].game != matcher.GameMagic {
-		t.Errorf("runs %+v, want one of magic", f.matches)
+// Every game with a marketplace reading is one -game away: Magic's and
+// Yu-Gi-Oh!'s runs are each handed their game, its own datastore and both
+// its readings.
+func TestMatchRunsAnotherGame(t *testing.T) {
+	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameYuGiOh} {
+		f := &fake{}
+		d, out := harness(f, "postgres://x")
+		code := run(context.Background(), []string{"match", "-game", string(game), "-datastore", "m.json"}, d)
+		if code != 0 {
+			t.Fatalf("%s: exit %d: %s", game, code, out)
+		}
+		if want := []loadCall{{string(game), "m.json", true}}; !slices.Equal(f.loads, want) {
+			t.Errorf("%s: loads %v, want %v", game, f.loads, want)
+		}
+		if len(f.matches) != 1 || f.matches[0].game != game {
+			t.Errorf("runs %+v, want one of %s", f.matches, game)
+		}
 	}
 }
 

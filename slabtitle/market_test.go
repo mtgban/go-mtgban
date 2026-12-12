@@ -186,3 +186,18 @@ func TestALabelCountsOnlyForItsGraders(t *testing.T) {
 		}
 	}
 }
+
+func TestAGameKeepsTheSalesWordsItReadsAsItsOwn(t *testing.T) {
+	// A game's own file lists the shared sales words its reading reads as the
+	// card's ("ultra rare" names a Yu-Gi-Oh! product): they are no longer cut,
+	// and every other shared and own sales word still is.
+	shared := marketFile{from: "shared", SalesWords: []string{"grail", "ultra rare", "rare"}}
+	own := marketFile{from: "own", SalesWords: []string{"konami"}, KeptWords: []string{"ultra rare"}}
+	got := shared.with(own).SalesWords
+	if want := []string{"grail", "rare", "konami"}; !slices.Equal(got, want) {
+		t.Errorf("sales words %q, want %q", got, want)
+	}
+	if got := shared.with(marketFile{from: "none"}).SalesWords; !slices.Equal(got, shared.SalesWords) {
+		t.Errorf("a game keeping none cuts %q, want %q", got, shared.SalesWords)
+	}
+}

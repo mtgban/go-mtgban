@@ -1,0 +1,62 @@
+# matcher version: ebay-yugioh-7
+# slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
+# title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
+# listing states nothing beside its title, so its last four columns are empty. Every title here was written for
+# these tests in the shapes sellers use on a marketplace (the slab anywhere, sales words, codes); none is a real
+# listing. Every product id and printing was looked up in the Yu-Gi-Oh! datastore.
+# slab
+Konami YGO The Kick Man #AST-012 Ancient Sanctuary 1st Ed CGC 6.5 Fresh Grade	matched	23222	1st Edition		CGC 6.5				
+Ancient Sanctuary Unlimited Rocket Jumper AST-015 BGS 7	matched	23225	Unlimited		BGS 7				
+Metal Armored Bug #AST-005 1st Edition Ancient Sanctuary Beckett 7.5	matched	23215	1st Edition		BGS 7.5				
+SGC 8.5 Hidden Armory #AP01-EN012 Astral Pack 1 Very Clean	matched	77998	Unlimited		SGC 8.5				
+Mystical Sand Astral Pack 1 #AP01-EN019 PSA 6 Cert 70011223 Low Pop	matched	78008	Unlimited		PSA 6				
+Inzektor Centipede #AP01-EN007 Astral Pack 1 CGC 8 Pop 2	matched	77993	Unlimited		CGC 8				
+The Unhappy Girl #AST-010 Ancient Sanctuary 1st Edition PSA 7 BGS 6	rejected	0		grade_mismatch					
+# edition
+PSA 6 Gogiga Gagagigo #AST-001 Ancient Sanctuary	ambiguous	0		printing	PSA 6				
+Gogiga Gagagigo #AST-001 Ancient Sanctuary Unlimited Edition SGC 7	matched	23211	Unlimited		SGC 7				
+# refusals
+Raw Burning Land #PSV-EN061 Pharaoh's Servant near mint	rejected	0		not_graded					
+Burning Land #PSV-EN061 Pharaoh's Servant CGC 9.5?	rejected	0		not_graded					
+Time Seal #PSV-EN007 Japanese BGS 8	rejected	0		language	BGS 8				
+Time Seal #PSV-EN007 KOR SGC 8	rejected	0		language	SGC 8				
+🇯🇵 Time Seal #PSV-EN007 CGC 8	rejected	0		language	CGC 8				
+🇬🇧 Kagemusha of the Six Samurai #AP01-EN006 Astral Pack 1 PSA 7	matched	77992	Unlimited		PSA 7				
+PSA 8 Union Arena Sorcerer #112 Uncommon foil	rejected	0		non_set_product					
+Bio-Mage Orica Proxy BGS 9.5	rejected	0		non_set_product					
+Bio-Mage Playset SGC 6	rejected	0		several_cards					
+Lot of 4 Ancient Sanctuary Commons CGC 6	rejected	0		several_cards					
+# names holding a refusing word or a grade
+2017 Mega Tins Limited Edition #CT14-EN003 Proxy Dragon BGS 9	matched	141276	Limited		BGS 9				
+PSA 7 First Edition Ancient Sanctuary #AST-091 7	matched	23292	1st Edition		PSA 7				
+# the houses' set words are read, their "Reprint" is not
+The Gates of Dark World #EN013 Astral Pack One CGC 8.5	matched	77999	Unlimited		CGC 8.5				
+2024 Pharaoh's Servant Reprint #PSV-EN046 Kiseitai Common SGC 6.5	ambiguous	0		year	SGC 6.5				
+# printed codes
+Swordsman of Landstar LON-002 1st Edition BGS 6	matched	22475	1st Edition		BGS 6				
+SGC 5 Humanoid Slime lon003 1st Ed common	matched	22086	1st Edition		SGC 5				
+1st Edition Flying Fish LON 007 CGC 6.5	matched	21983	1st Edition		CGC 6.5				
+Hidden Armory AP01 EN012 Super Rare BGS 7.5	matched	77998	Unlimited		BGS 7.5				
+Inzektor Centipede ap01-en007 PSA 6 EX-MT	matched	77993	Unlimited		PSA 6				
+SGC 7 Mystical Sand AP01EN019	matched	78008	Unlimited		SGC 7				
+Rocket Jumper AST 15 Ancient Sanctuary PSA 7	ambiguous	0		unexplained_words	PSA 7				
+Bio-Mage LON-044 1st Edition CGC 5	unmatched	0		no_card	CGC 5				
+Mystical Sand AP01-KR019 BGS 8	rejected	0		language	BGS 8				
+Scroll of Bewitchment LON-E048 1st Edition PSA 4	unmatched	0		no_card	PSA 4				
+# sellers' edition words
+Spirit of the Breeze LON-037 1st PSA 5	matched	22442	1st Edition		PSA 5				
+BGS 6 Unl The Forgiving Maiden LON-044	matched	22493	Unlimited		BGS 6				
+Flamvell Magician HA01-EN008 LE CGC 7.5	matched	33747	Limited		CGC 7.5				
+Mist Valley Shaman HA01-EN005 Limited SGC 8	matched	33744	Limited		SGC 8				
+Humanoid Slime LON-003 Not 1st Edition BGS 5	ambiguous	0		printing	BGS 5				
+Humanoid Slime LON-003 1st Unlimited CGC 4	ambiguous	0		printing	CGC 4				
+# sellers' rarity words
+1st Ed PSR Lunalight Tiger RA04-EN020 BGS 8	matched	626780	1st Edition		BGS 8				
+T.G. Glaive Blaster AGOV-EN036 1st Edition QCR SGC 9.5	matched	520474	1st Edition		SGC 9.5				
+CGC 7.5 A-to-Z Energy Load MZTM-EN024 (CR) 1st	matched	622027	1st Edition		CGC 7.5				
+Psychic Processor 1st QC Secret PHNI-EN081 PSA 6	matched	536455	1st Edition		PSA 6				
+Danger!? Tsuchinoko? RA04-EN027 1st Edition Prismatic CGC 8	ambiguous	0		several_cards	CGC 8				
+# a card's name in a set the title names, no code written
+The Unhappy Girl Ancient Sanctuary Unlimited SGC 6	matched	23220	Unlimited		SGC 6				
+PSA 4 Big Koala Unlimited Invasion of Chaos	ambiguous	0		several_cards	PSA 4				
+SGC 3 Avatar of The Pot 1st Ed	unmatched	0		no_card	SGC 3				
