@@ -33,23 +33,33 @@ func TestGundamReadsANewtypeChallengeWinnerByTheChallenge(t *testing.T) {
 	})
 }
 
-// A winner label of a promo type with no winner words, or whose products'
-// labels do not hold it, fails the constructor.
+// A winner label of a promo type with no winner words fails the constructor;
+// one whose products' labels do not hold it is not read and is reported.
 func TestGundamWinnerLabelsAreTheCatalogs(t *testing.T) {
 	g := gundam(t)
 	held := g.winnerLabels
 	defer func() { g.winnerLabels = held }()
 	g.winnerLabels = map[string][]string{}
-	err := g.readWinnerLabels(map[string]string{"newtypechallenge": "newtype challenge"})
-	if err != nil {
-		t.Fatal(err)
+	problems, err := g.readWinnerLabels(map[string]string{"newtypechallenge": "newtype challenge"})
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("problems %q, error %v", problems, err)
 	}
-	err = g.readWinnerLabels(map[string]string{"newtypechallenge": "newtype championship"})
-	if err == nil {
-		t.Error("readWinnerLabels took a label no Newtype Challenge product carries")
+	g.winnerLabels = map[string][]string{}
+	problems, err = g.readWinnerLabels(map[string]string{"newtypechallenge": "newtype championship"})
+	if err != nil || len(problems) != 1 || len(g.winnerLabels) != 0 {
+		t.Errorf("a label no Newtype Challenge product carries: problems %q, error %v", problems, err)
 	}
-	err = g.readWinnerLabels(map[string]string{"launchevent": "launch event"})
+	_, err = g.readWinnerLabels(map[string]string{"launchevent": "launch event"})
 	if err == nil {
 		t.Error("readWinnerLabels took a promo type with no winner words")
+	}
+}
+
+// The pinned datastore bears out every winner label: one that no longer
+// does fails here, before a run reads its titles without the label.
+func TestThePinnedCatalogBearsOutEveryGundamWinnerLabel(t *testing.T) {
+	problems := gundam(t).CatalogProblems()
+	if len(problems) != 0 {
+		t.Errorf("catalog problems: %q", problems)
 	}
 }

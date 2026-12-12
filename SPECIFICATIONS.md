@@ -1379,7 +1379,9 @@ product carrying every tag of its `on` ("anniversary") and none of its
 silent on: "4th Anniversary Participant Monkey D. Luffy #P-110" is the copy
 every player got, and a title naming neither stays ambiguous between it and the
 winner's. A set tag no product of its set carries, a deck tag or a denying
-entry's tag no product carries fails the constructor.
+entry's tag no product carries names no product, and is reported
+(`CatalogProblems`); a denying entry lacking its words or tags fails the
+constructor.
 
 `onepiece_aliases.json` spells the houses' names of a Premium Card Collection
 as the catalog's: "Premium Collection Film Red" is its Film Red Edition (the
@@ -1428,8 +1430,10 @@ the title's year does not name another: at MRD-EN018 a 2002 title spelling
 "Black Skull Dragon", as only the 25th Anniversary Edition does, stays
 `year`, while one spelling "B. Skull Dragon" is the worldwide print, which
 graders label with the set's first year. A
-`set_words` set the catalog does not hold, a family no set's name holds and
-`code_words` letters no catalog number opens with fail the constructor.
+`set_words` set the catalog does not hold and a family no set's name holds
+name no set, and `code_words` letters no catalog number opens with and a
+`promo_sets` set whose code and name are not the catalog's are not read; each
+is reported (`CatalogProblems`).
 The reprint words are the house reading's own (`yugiohHouseOnly`): the
 marketplace reads through a copy without them (§2.9); the set words and the
 families' words are read in sellers' titles too.
@@ -1507,12 +1511,13 @@ Prerelease" on an Attack of the Vine! pack card stays `unexplained_words`).
 "Attack Vine" and "AOTV" name Attack of the Vine!. A title silent on the
 printing of a card sold plain and in Cold Foil stays `printing`. A product
 `distributions`, `participation_copies` or `promo_source_tags` lists that is
-no promotion of the catalog, an entry its source does not bear out, and a
-source tag no label names, fail the constructor.
+no promotion of the catalog, or an entry its source does not bear out, leaves
+that entry unread and is reported (`CatalogProblems`); a source tag no label
+names, or a distribution stating two sources, fails the constructor.
 
 **Riftbound** refuses a trial deck's sample ("Trial Deck") as
 `non_set_product`, a reject phrase: the catalog sells none. A reject phrase a
-set's name holds fails the constructor. "Release Event" and "Nexus Night"
+set's name holds is not read, and is reported (`CatalogProblems`). "Release Event" and "Nexus Night"
 explain no product, as the catalog ties no copy to either.
 
 **Gundam** reads a prize copy `soleWinner` names (the catalog's one Newtype
@@ -1526,8 +1531,9 @@ an alias of "Newtype Challenge Mission 2", and a label's "Mission1" reads as
 title, which does not say "Newtype Challenge", is not read so. A plain
 "Legend Rare" or "LR" still names no copy beside an LR+ or LR++: Alt's
 "Legend Rare Gundam #GD01-001" is the LR++ and a Fanatics "LR" slab of it
-reads "Legendary Rare+". A `winner_labels` type with no winner words, no
-product, or a product whose label lacks the words, fails the constructor.
+reads "Legendary Rare+". A `winner_labels` type with no winner words fails
+the constructor; one no product carries, or with a product whose label lacks
+the words, is not read, and is reported (`CatalogProblems`).
 
 A Gundam title from a house `double_plus_unwritten` lists (Fanatics
 Collect) does not tell a card's LR+ copy from its LR++ one. What was
@@ -1549,7 +1555,7 @@ not hold fails the constructor.
 **What the catalog must bear out.** Data naming something the catalog or the
 data itself lacks entirely fails the constructor: a series with no wording or
 no run, a set the catalog does not hold (a promo set series', a house series',
-a house era's), a box that is no promo box, a promo set wording's set, a
+a house era's), a box that is no promo box, a
 `house_promo_box_titles` box given no title. A rule
 the catalog no longer bears out card by card is switched off instead, and
 reported (`Pokemon.CatalogProblems`), so that its titles read as before the
@@ -1563,14 +1569,17 @@ does not hold (no trait word explains anything, since `loneProduct` can no
 longer be trusted), a `house_finish_variants` promo type no card is of (a
 title must name it again), a `house_promo_box_titles` box that is no sealed
 product of the catalog (its titles explain nothing: the key names a product
-the datastore may rename) and a `house_box_event_types` promo type no card is
+the datastore may rename), a `promo_set_wordings` key naming no promo set (its
+words explain nothing) and a `house_box_event_types` promo type no card is
 of (no box title explains anything, as the event guard can no longer be
 trusted). A finish variant `variant_words_besides_label` does
 not list fails the constructor. `cmd/auctionmatch` prints the problems once
 before a run, and `cmd/ebaymatch` prints those of the marketplace's copy, a
-promo set series being the one rule of them it reads. One Piece has no
-`CatalogProblems`: every check of its data fails the constructor, which stops
-only that game's run, as `cmd/auctionmatch` runs one game at a time.
+promo set series being the one rule of them it reads. The Gundam, Lorcana,
+One Piece, Riftbound and Yu-Gi-Oh! readers report theirs the same way, and
+the marketplace's One Piece and Yu-Gi-Oh! copies their house reader's. Each
+game's tests fail on any problem its pinned datastore reports, so a datastore
+that stops bearing a rule out turns CI red while the runs go on without it.
 
 **A printing's label.** `matcher.Card.Variant` holds the words the catalog
 prints beside a card's name to tell a printing apart. The Gundam and

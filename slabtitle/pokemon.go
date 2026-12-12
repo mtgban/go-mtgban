@@ -182,7 +182,7 @@ type pokemonWords struct {
 	PromoBoxNames  []string `json:"promo_box_names"`
 	// PromoSetWordings maps a promo set to the words the houses describe its
 	// cards by ("mewtwo strikes back", "van gogh"), explaining them only there;
-	// a key naming no promo set is an error (checkSetWordings).
+	// a key naming no promo set is not read (keepPromoSetWordings).
 	PromoSetWordings map[string][]string `json:"promo_set_wordings"`
 	// PromoSetSeries are the series a promo set's cards are sold in: a run of
 	// numbers From to To, each a card of the set, and its wordings ("first
@@ -610,10 +610,7 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 			promoSets[setName] = true
 		}
 	}
-	err = checkSetWordings(p.setWordings, promoSets)
-	if err != nil {
-		return nil, err
-	}
+	p.problems = append(p.problems, p.keepPromoSetWordings(promoSets)...)
 	err = p.keepCatalogSeries(promoSets)
 	if err != nil {
 		return nil, err
@@ -701,16 +698,19 @@ func (p *Pokemon) addExpansion(set *matcher.Set, setName, code string, eraCodes 
 	}
 }
 
-// checkSetWordings answers an error for a PromoSetWordings key that names no
-// promo set (promoSets, as a title spells their names): a misspelled key
-// would otherwise explain nothing, silently.
-func checkSetWordings(wordings map[string][]string, promoSets map[string]bool) error {
-	for _, set := range slices.Sorted(maps.Keys(wordings)) {
+// keepPromoSetWordings leaves out each PromoSetWordings key that names no
+// promo set (promoSets, as a title spells their names), which would explain
+// nothing, and answers a problem for each (CatalogProblems).
+func (p *Pokemon) keepPromoSetWordings(promoSets map[string]bool) []string {
+	var problems []string
+	for _, set := range slices.Sorted(maps.Keys(p.setWordings)) {
 		if !promoSets[set] {
-			return fmt.Errorf("data/pokemon_words.json: promo_set_wordings names %q, which is no promo set", set)
+			delete(p.setWordings, set)
+			problems = append(problems, fmt.Sprintf("data/pokemon_words.json: promo_set_wordings names %q, "+
+				"which is no promo set: not read", set))
 		}
 	}
-	return nil
+	return problems
 }
 
 // newPokemonSeries reads a PromoSetSeries entry: its set and wordings spelled

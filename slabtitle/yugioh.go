@@ -207,6 +207,9 @@ type YuGiOh struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
+	// problems are the entries of the word list the catalog does not bear
+	// out, each not read (CatalogProblems).
+	problems []string
 	// byNumber indexes the products by number ("fotben18"), byNoRegion without
 	// its region ("fotb18"), byNoSet by region and digits ("en18", "0").
 	byNumber, byNoRegion, byNoSet map[string][]*yugiohCard
@@ -376,7 +379,9 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 	for _, set := range vocabulary.PromoSets {
 		known, err := b.GetSet(set.Code)
 		if err != nil || known.Name != set.Name {
-			return nil, fmt.Errorf("data/yugioh_words.json: promo set %s %q is not the catalog's", set.Code, set.Name)
+			y.problems = append(y.problems, fmt.Sprintf("data/yugioh_words.json: promo set %s %q is not "+
+				"the catalog's: not read", set.Code, set.Name))
+			continue
 		}
 		y.promoSets[set.Code] = true
 	}
@@ -414,9 +419,10 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 			}
 		}
 	}
-	err = y.checkSetWordings(&vocabulary)
-	if err != nil {
-		return nil, err
+	unread, problems := y.setWordingProblems(vocabulary)
+	y.problems = append(y.problems, problems...)
+	for _, letters := range unread {
+		delete(y.codePhrases, numberWords(letters))
 	}
 	y.rejectNames = longestFirst(slices.Collect(maps.Keys(rejectNames)))
 	for _, name := range slices.Sorted(maps.Keys(marked)) {
@@ -597,13 +603,16 @@ func (y *YuGiOh) familyWords(name string) []string {
 	return out
 }
 
-// checkSetWordings refuses set words of a set the catalog lacks, a family no
-// set name holds and code words of letters no catalog number opens with.
-func (y *YuGiOh) checkSetWordings(vocabulary *yugiohWords) error {
+// setWordingProblems answers a problem (CatalogProblems) for the set words of
+// a set the catalog lacks and a family name no set name holds, which name no
+// set, and for the code words of letters no catalog number opens with, which
+// it answers apart (unread) so that they are not read.
+func (y *YuGiOh) setWordingProblems(vocabulary yugiohWords) (unread, problems []string) {
 	for _, code := range slices.Sorted(maps.Keys(vocabulary.SetWords)) {
 		_, err := y.backend.GetSet(code)
 		if err != nil {
-			return fmt.Errorf("data/yugioh_words.json: set words of %s, which the catalog does not hold", code)
+			problems = append(problems, fmt.Sprintf("data/yugioh_words.json: set words of %s, which the "+
+				"catalog does not hold", code))
 		}
 	}
 	for _, family := range vocabulary.SetFamilies {
@@ -613,16 +622,25 @@ func (y *YuGiOh) checkSetWordings(vocabulary *yugiohWords) error {
 				return err == nil && hasPhrase(words(set.Name), words(name))
 			})
 			if !held {
-				return fmt.Errorf("data/yugioh_words.json: no set's name holds the family %q", name)
+				problems = append(problems, fmt.Sprintf("data/yugioh_words.json: no set's name holds the "+
+					"family %q", name))
 			}
 		}
 	}
 	for _, letters := range slices.Sorted(maps.Keys(vocabulary.CodeWords)) {
 		if !y.codes[numberWords(letters)] {
-			return fmt.Errorf("data/yugioh_words.json: code words of %s, which no catalog number opens with", letters)
+			unread = append(unread, letters)
+			problems = append(problems, fmt.Sprintf("data/yugioh_words.json: code words of %s, which no "+
+				"catalog number opens with: not read", letters))
 		}
 	}
-	return nil
+	return unread, problems
+}
+
+// CatalogProblems answers the promo sets and set wordings of the word list
+// the catalog does not bear out, each not read; none if all is well.
+func (y *YuGiOh) CatalogProblems() []string {
+	return y.problems
 }
 
 // leftOut answers a name spelled by words with a phrase left out: each

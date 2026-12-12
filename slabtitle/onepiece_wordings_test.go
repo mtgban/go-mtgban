@@ -203,8 +203,8 @@ func TestOnePieceReadsMoreLabelWordings(t *testing.T) {
 	})
 }
 
-// Data naming a tag no product carries fails the constructor: a variant's set
-// tag no product of its set carries, a deck tag, a denying entry's tag.
+// Data naming a tag no product carries is reported: a variant's set tag no
+// product of its set carries, a deck tag, a denying entry's tag.
 func TestOnePieceDataTagsAreTheCatalogs(t *testing.T) {
 	o := onePiece(t)
 	var vocabulary onePieceWords
@@ -212,9 +212,9 @@ func TestOnePieceDataTagsAreTheCatalogs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = o.checkCatalogTags(vocabulary)
-	if err != nil {
-		t.Fatalf("the data's own tags: %v", err)
+	problems, err := o.checkCatalogTags(vocabulary)
+	if err != nil || len(problems) != 0 {
+		t.Fatalf("the data's own tags: problems %q, error %v", problems, err)
 	}
 	variant := vocabulary
 	variant.Variants = slices.Clone(variant.Variants)
@@ -225,10 +225,19 @@ func TestOnePieceDataTagsAreTheCatalogs(t *testing.T) {
 	denying.DenyingWords = slices.Clone(denying.DenyingWords)
 	denying.DenyingWords[0].Denies = []string{"winners"}
 	for name, bad := range map[string]onePieceWords{"set tag": variant, "deck tag": deck, "denied tag": denying} {
-		err := o.checkCatalogTags(bad)
-		if err == nil {
-			t.Errorf("%s no product carries: no error", name)
+		problems, err := o.checkCatalogTags(bad)
+		if err != nil || len(problems) != 1 {
+			t.Errorf("%s no product carries: problems %q, error %v", name, problems, err)
 		}
+	}
+}
+
+// The pinned datastore carries every tag of the data: one it no longer
+// carries fails here, before a run reads its titles without it.
+func TestThePinnedCatalogBearsOutEveryOnePieceTag(t *testing.T) {
+	problems := onePiece(t).CatalogProblems()
+	if len(problems) != 0 {
+		t.Errorf("catalog problems: %q", problems)
 	}
 }
 

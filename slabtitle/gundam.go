@@ -213,6 +213,9 @@ type Gundam struct {
 	titleDefaults
 	// backend is the catalog, and the site's own resolution of a match.
 	backend *matcher.Backend
+	// problems are the winner labels the catalog does not bear out, each not
+	// read (CatalogProblems).
+	problems []string
 	// byKey indexes the cards by their number's key ("gd01-24", see
 	// numberKey), byDigits by their own digits ("24").
 	byKey, byDigits map[string][]*gundamCard
@@ -437,7 +440,7 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 		}
 	}
 	g.addWeakWords()
-	err = g.readWinnerLabels(vocabulary.WinnerLabels)
+	g.problems, err = g.readWinnerLabels(vocabulary.WinnerLabels)
 	if err != nil {
 		return nil, err
 	}
@@ -459,33 +462,52 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 }
 
 // readWinnerLabels reads WinnerLabels, and answers an error for a promo type
-// with no winner words or that no product carries, and for one whose product
-// has a label without the words.
-func (g *Gundam) readWinnerLabels(labels map[string]string) error {
+// with no winner words. A promo type no product carries, or one whose product
+// has a label without the words, is not read and answers a problem
+// (CatalogProblems).
+func (g *Gundam) readWinnerLabels(labels map[string]string) ([]string, error) {
+	var problems []string
 	for _, tag := range slices.Sorted(maps.Keys(labels)) {
 		spelled := strings.Fields(g.spell(labels[tag]))
 		if len(g.winnerWords[tag]) == 0 {
-			return fmt.Errorf("data/gundam_words.json: winner label of %q, which has no winner words", tag)
+			return nil, fmt.Errorf("data/gundam_words.json: winner label of %q, which has no winner words", tag)
 		}
-		carriers := 0
-		for _, cards := range g.byKey {
-			for _, candidate := range cards {
-				if !slices.Contains(candidate.card.PromoTypes, tag) {
-					continue
-				}
-				carriers++
-				if slices.ContainsFunc(spelled, func(word string) bool { return !slices.Contains(candidate.variant, word) }) {
-					return fmt.Errorf("data/gundam_words.json: product %d of %q has no %q in its label",
-						candidate.product, tag, labels[tag])
-				}
-			}
-		}
-		if carriers == 0 {
-			return fmt.Errorf("data/gundam_words.json: winner label of %q, which no product carries", tag)
+		problem := g.winnerLabelProblem(tag, labels[tag], spelled)
+		if problem != "" {
+			problems = append(problems, "data/gundam_words.json: winner label of "+problem+": not read")
+			continue
 		}
 		g.winnerLabels[tag] = spelled
 	}
-	return nil
+	return problems, nil
+}
+
+// winnerLabelProblem answers what in the catalog does not bear out a winner
+// label: no product carrying its promo type, or one whose label lacks the
+// words; "" for none.
+func (g *Gundam) winnerLabelProblem(tag, label string, spelled []string) string {
+	carriers := 0
+	for _, cards := range g.byKey {
+		for _, candidate := range cards {
+			if !slices.Contains(candidate.card.PromoTypes, tag) {
+				continue
+			}
+			carriers++
+			if slices.ContainsFunc(spelled, func(word string) bool { return !slices.Contains(candidate.variant, word) }) {
+				return fmt.Sprintf("%q: product %d has no %q in its label", tag, candidate.product, label)
+			}
+		}
+	}
+	if carriers == 0 {
+		return fmt.Sprintf("%q, which no product carries", tag)
+	}
+	return ""
+}
+
+// CatalogProblems answers the winner labels the catalog does not bear out,
+// each not read; none if all is well.
+func (g *Gundam) CatalogProblems() []string {
+	return g.problems
 }
 
 // winnerNamed answers the words of a product's label a title must spell where

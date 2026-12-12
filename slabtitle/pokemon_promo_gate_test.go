@@ -100,15 +100,12 @@ func TestPokemonDoesNotLetAFinishChooseACopy(t *testing.T) {
 	expectMatches(t, p, []matchedAs{{"2000 Pokemon Black Star Promo Holo Eevee #11 PSA 9 MINT", 85074, finishHolofoil}})
 }
 
-func TestPokemonRejectsAPromoSetWordingForNoPromoSet(t *testing.T) {
+func TestPokemonLeavesOutAPromoSetWordingForNoPromoSet(t *testing.T) {
 	known := map[string]bool{"wotc promo": true}
-	err := checkSetWordings(map[string][]string{"wotc promo": {"movie"}}, known)
-	if err != nil {
-		t.Errorf("a known set: %v", err)
-	}
-	err = checkSetWordings(map[string][]string{"wotc promos": {"movie"}}, known)
-	if err == nil {
-		t.Error("a misspelled set: no error")
+	p := &Pokemon{setWordings: map[string][]string{"wotc promo": {"movie"}, "wotc promos": {"movie"}}}
+	problems := p.keepPromoSetWordings(known)
+	if len(problems) != 1 || len(p.setWordings) != 1 || p.setWordings["wotc promo"] == nil {
+		t.Errorf("a misspelled set: problems %q, kept %v", problems, p.setWordings)
 	}
 }
 

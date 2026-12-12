@@ -248,6 +248,12 @@ func yugiohKnownPhrases(y *YuGiOh) []string {
 	})
 }
 
+// CatalogProblems answers the entries of the Yu-Gi-Oh! data the catalog does
+// not bear out (YuGiOh.CatalogProblems); none when all is well.
+func (m *YuGiOhMarket) CatalogProblems() []string {
+	return m.yugioh.CatalogProblems()
+}
+
 // Match finds the product and printing a seller's title names. The sales
 // words go first; then the house gates, the slab and the language, as run
 // reads them.
