@@ -93,6 +93,11 @@ func (f goldenFile) updating() bool {
 // version its verdicts are from.
 const goldenVersionPrefix = "# matcher version: "
 
+// goldenHousePrefix opens a house table's comment line naming the house the
+// rows below it are sales of, until the next such line; rows above any are
+// Fanatics Collect's, and a row's own house column comes first.
+const goldenHousePrefix = "# house: "
+
 // A golden row's columns: the title, the verdict (status, product id,
 // printing, reason, and the slab it reads, slabOf), then what the house
 // states beside the title (grader, grade, number, year) and, for Riftbound
@@ -151,6 +156,7 @@ func parseGolden(game matcher.Game, data []byte) (goldenTable, error) {
 // parseGoldenFile reads a golden table.
 func parseGoldenFile(file goldenFile, data []byte) (goldenTable, error) {
 	table := goldenTable{version: -1}
+	house := "fanatics"
 	for _, raw := range strings.SplitAfter(string(data), "\n") {
 		if raw == "" {
 			continue
@@ -163,8 +169,13 @@ func parseGoldenFile(file goldenFile, data []byte) (goldenTable, error) {
 				return table, errors.New("two version lines")
 			}
 			table.version = len(table.lines)
+		case strings.HasPrefix(text, goldenHousePrefix):
+			house = strings.TrimPrefix(text, goldenHousePrefix)
+			if file.marketplace || !slices.Contains(houses, house) {
+				return table, fmt.Errorf("house line %q: no house of a house table", text)
+			}
 		case text != "" && !strings.HasPrefix(text, "#"):
-			row, err := parseGoldenRow(file, text)
+			row, err := parseGoldenRow(file, text, house)
 			if err != nil {
 				return table, err
 			}
@@ -178,7 +189,7 @@ func parseGoldenFile(file goldenFile, data []byte) (goldenTable, error) {
 	return table, nil
 }
 
-func parseGoldenRow(file goldenFile, text string) (*goldenRow, error) {
+func parseGoldenRow(file goldenFile, text, house string) (*goldenRow, error) {
 	fields := strings.Split(text, "\t")
 	if len(fields) != file.columns() {
 		return nil, fmt.Errorf("golden row has %d fields, want %d: %q", len(fields), file.columns(), text)
@@ -189,17 +200,17 @@ func parseGoldenRow(file goldenFile, text string) (*goldenRow, error) {
 	}
 	want := Verdict{Status: Status(fields[colStatus]), ProductID: product, Printing: fields[colPrinting],
 		Reason: fields[colReason]}
-	in, err := goldenInput(file, fields, text)
+	in, err := goldenInput(file, fields, text, house)
 	if err != nil {
 		return nil, err
 	}
 	return &goldenRow{fields: fields, in: in, want: want, slab: fields[colSlab]}, nil
 }
 
-// goldenInput is the row a golden row gives the matcher: a house's sale with
-// what the house states beside its title, or a marketplace listing, which
-// states nothing.
-func goldenInput(file goldenFile, fields []string, text string) (Row, error) {
+// goldenInput is the row a golden row gives the matcher: a sale by the house
+// (its own column, else the table's house line) with what the house states
+// beside its title, or a marketplace listing, which states nothing.
+func goldenInput(file goldenFile, fields []string, text, house string) (Row, error) {
 	game := file.game
 	if file.marketplace {
 		if strings.Join(fields[colGrader:colHouse], "") != "" {
@@ -215,7 +226,7 @@ func goldenInput(file goldenFile, fields []string, text string) (Row, error) {
 	if err != nil {
 		return Row{}, fmt.Errorf("year of %q: %w", text, err)
 	}
-	in := Row{Kind: "sale", Source: "fanatics", ID: "x", Game: string(game), Title: fields[colTitle],
+	in := Row{Kind: "sale", Source: house, ID: "x", Game: string(game), Title: fields[colTitle],
 		Grader: fields[colGrader], Grade: grade, Number: fields[colNumber], Year: year}
 	if len(fields) > colHouse {
 		in.Source = fields[colHouse]
