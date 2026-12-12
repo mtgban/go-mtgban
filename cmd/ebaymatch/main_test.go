@@ -122,11 +122,11 @@ func TestMatchLoadsBothReadingsAndRuns(t *testing.T) {
 	}
 }
 
-// Every game with a marketplace reading is one -game away: Magic's and
-// Yu-Gi-Oh!'s runs are each handed their game, its own datastore and both
-// its readings.
+// Every game with a marketplace reading is one -game away: Magic's,
+// Yu-Gi-Oh!'s and One Piece's runs are each handed their game, its own
+// datastore and both its readings.
 func TestMatchRunsAnotherGame(t *testing.T) {
-	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameYuGiOh} {
+	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameYuGiOh, matcher.GameOnePiece} {
 		f := &fake{}
 		d, out := harness(f, "postgres://x")
 		code := run(context.Background(), []string{"match", "-game", string(game), "-datastore", "m.json"}, d)
@@ -217,8 +217,8 @@ func TestTheMatchersCatalogProblemsArePrintedOnceBeforeTheRun(t *testing.T) {
 
 func TestAGameWithoutAMarketplaceReadingIsRefused(t *testing.T) {
 	for _, args := range [][]string{
-		{"match", "-game", "onepiece", "-datastore", "p.json"},
-		{"report", "-game", "onepiece"},
+		{"match", "-game", "gundam", "-datastore", "p.json"},
+		{"report", "-game", "gundam"},
 		{"match", "-game", "chess", "-datastore", "p.json"},
 		{"match", "-datastore", "p.json"},
 		{"report"},

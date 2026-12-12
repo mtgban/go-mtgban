@@ -1,0 +1,65 @@
+# matcher version: ebay-onepiece-6
+# slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
+# title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
+# listing states nothing beside its title, so its last four columns are empty. Every title here was written for
+# these tests in the shapes sellers use on a marketplace (the slab anywhere, sales words, language marks); none is
+# a real listing. Every product id and printing was looked up in the One Piece datastore.
+# slab and sales words
+1x #OP03-040 · english · original owner · nami · stackable · alt art · grail · pillars of strength · iconic · sgc 9.5 fresh cert · bandai	matched	498254	Foil		SGC 9.5				
+1x #EB01-001 · english · iconic · kouzuki oden · invest · alternate art · grail · leader · stackable · memorial collection · invest · cgc 8.5	matched	544524	Foil		CGC 8.5				
+1x #ST23-001 · english · fast shipping · uta · grail · starter deck red shanks · original owner · beckett 9 · very clean	matched	633761	Foil		BGS 9				
+1x #OP07-001 · english · none higher · monkey.d.dragon · grail · parallel · iconic · leader · stackable · 500 years in the future · invest · cgc 9	matched	545779	Foil		CGC 9				
+1x #OP05-069 · grail · trafalgar law · iconic · manga alt art · stackable · awakening of the new era · invest · bgs 9 · cgc 8	rejected	0		grade_mismatch					
+# the houses' CCG is the card game's own on a marketplace
+1x #OP11-022 · english · invest · shirahoshi · iconic · alt art · grail · leader · ccg · stackable · a fist of divine speed · invest · tag 9	matched	632383	Foil		TAG 9				
+# language
+1x #OP02-012 · stackable · blenheim · original owner · paramount war · japanese · sgc 9	rejected	0		language	SGC 9				
+1x #OP02-012 · grail · blenheim · fast shipping · paramount war · jpn · psa 8	rejected	0		language	PSA 8				
+1x #OP02-012 · iconic · blenheim · invest · paramount war · cn simplified · cgc 9	rejected	0		language	CGC 9				
+1x #OP02-012 · slab guard · ブレンハイム · none higher · paramount war · bgs 8.5	rejected	0		language	BGS 8.5				
+1x #OP02-012 · low pop · blenheim · free shipping · paramount war · asia · psa 7	rejected	0		language	PSA 7				
+1x #OP02-012 · 1x · 🇯🇵 blenheim · stackable · paramount war · tag 8	rejected	0		language	TAG 8				
+1x #OP02-012 · original owner · blenheim · invest · v jump promo · psa 9	rejected	0		language	PSA 9				
+# what is no single English slabbed card
+1x #OP02-012 · iconic · blenheim · original owner · paramount war · psa 10?	rejected	0		not_graded					
+1x #OP02-012 · fast shipping · blenheim · invest · paramount war · raw near mint	rejected	0		not_graded					
+1x #OP02-012 · grail · playset blenheim · iconic · paramount war · cgc 9	rejected	0		several_cards					
+1x #OP02-012 · stackable · sequential blenheim · invest · paramount war · bgs 9	rejected	0		several_cards					
+1x #OP02-012 · slab guard · weiss schwarz blenheim · original owner · cgc 9	rejected	0		non_set_product					
+1x #OP02-012 · invest · custom proxy blenheim · 1x · paramount war · cgc 10	rejected	0		non_set_product					
+1x #OP02-012 · free shipping · gold DON!! blenheim · stackable · paramount war · cgc 9	rejected	0		non_set_product					
+1x #OP02-012 · original owner · DON card blenheim · fast shipping · paramount war · sgc 9.5	rejected	0		non_set_product					
+1x #OP02-012 · grail · blenheim · none higher · paramount war · psa 9 · bgs 8.5	rejected	0		grade_mismatch					
+# a set's card beside a Gift Collection copy; an anniversary set sold in another language too
+1x #P-028 · english · iconic · portgas d. ace · grail · promo · stackable · gift collection 2023 · invest · bgs 8.5	matched	523782	Foil		BGS 8.5				
+1x #ST09-012 · grail · yamato · original owner · starter deck yamato · iconic · cgc 9.5	ambiguous	0		variant	CGC 9.5				
+1x #ST09-012 · english · none higher · yamato · invest · gift collection 2023 · iconic · cgc 9.5	matched	523763	Foil		CGC 9.5				
+1x #OP09-081 · iconic · leader · grail · marshall d. teach · stackable · english version · invest · 2nd anniversary set · iconic · tag 8.5	matched	635472	Foil		TAG 8.5				
+1x #OP09-081 · slab guard · leader · grail · marshall.d.teach · stackable · 2nd anniversary set · iconic · tag 8.5	ambiguous	0		variant	TAG 8.5				
+# a card called by a grader's name alone states two graders
+1x #P-028 · free shipping · ace · grail · promo · stackable · gift collection 2023 · invest · bgs 8.5	rejected	0		grade_mismatch					
+# a card's code without "#": bare, spaced or joined; two codes, or a code in a set's name, name none
+1x OP03-040 · english · stackable · nami · alt art · grail · pillars of strength · invest · psa 9	matched	498254	Foil		PSA 9				
+1x op03 040 · english · iconic · nami · alt art · stackable · pillars of strength · grail · tag 9.5	matched	498254	Foil		TAG 9.5				
+1x OP-03 040 · english · invest · nami · grail · alt art · pillars of strength · stackable · bgs 9	matched	498254	Foil		BGS 9				
+1x OP03-040 · OP03-041 · iconic · nami · alt art · grail · pillars of strength · psa 9	unmatched	0		no_card	PSA 9				
+1x OP07-500 years in the future · invest · monkey.d.dragon · parallel · grail · leader · #001 · english · psa 8	matched	545779	Foil		PSA 8				
+1x OP14-EB04-040 · stackable · nami · alt art · grail · cgc 9	unmatched	0		no_card	CGC 9				
+# a code naming its set where its number and name are sold in one set only
+1x OP13-054 · english · invest · yamato · grail · alt art · stackable · tag 10	matched	657315	Foil		TAG 10				
+1x OP13-054 · iconic · yamato · stackable · psa 7	ambiguous	0		variant	PSA 7				
+1x OP01-078 · grail · boa hancock · invest · alt art · iconic · sgc 9	rejected	0		no_set_overlap	SGC 9				
+1x OP14-060 · invest · donquixote doflamingo · grail · alt art · stackable · bgs 9.5	rejected	0		no_set_overlap	BGS 9.5				
+# sellers' words: "AA" for alt art; "Holo", "Namco", "Pre-Owned" sell
+pre-owned · english · OP13-054 · iconic · yamato · AA · grail · sgc 9	matched	657315	Foil		SGC 9				
+namco · english · OP13-054 · stackable · yamato · alt art · holo · invest · bgs 9	matched	657315	Foil		BGS 9				
+# English by its mark or a grader's label line; any other match is left open on its language
+2024 ONE PIECE TWO LEGENDS #092 PAGE ONE PSA 6 - free shipping, original owner	matched	558129	Foil		PSA 6				
+PSA 7 2024 ONE PIECE TWO LEGENDS #092 PAGE ONE (SLAB GUARD)	matched	558129	Foil		PSA 7				
+2024 One Piece Two Legends #092 Page One PSA 6 - free shipping, original owner	ambiguous	0		language	PSA 6				
+Kaido OP17 042 R PSA10 one piece card, stackable, low pop	ambiguous	0		language	PSA 10				
+Kaido - OP17-042 Rare - EN - bgs 7 - original owner	matched	712613	Foil		BGS 7				
+# a set's card beside a release event's stamped copy: named by a label line, else left open
+2026 ONE PIECE OP14 #068 TREBOL UC BGS 8 - slab guard, original owner	matched	671404	Normal		BGS 8				
+trebol (op14-068) azure sea's seven uncommon english tag 8.5	ambiguous	0		variant	TAG 8.5				
+trebol (op14-068) azure sea's seven release event uncommon english tag 8.5	matched	671868	Normal		TAG 8.5				

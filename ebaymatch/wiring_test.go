@@ -276,9 +276,10 @@ func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
 	}
 }
 
-// Each game is its own writer: a run of Magic or Yu-Gi-Oh! reads and saves
-// that game's rows under its marketplace version, and its prunes take only
-// its family, so that a run of one game never removes another's verdicts.
+// Each game is its own writer: a run of Magic, Yu-Gi-Oh! or One Piece reads
+// and saves that game's rows under its marketplace version, and its prunes
+// take only its family, so that a run of one game never removes another's
+// verdicts.
 func TestARunOfAnotherGameWritesOnlyItsOwnVerdicts(t *testing.T) {
 	for _, tc := range []struct {
 		game           matcher.Game
@@ -286,6 +287,7 @@ func TestARunOfAnotherGameWritesOnlyItsOwnVerdicts(t *testing.T) {
 	}{
 		{matcher.GameMagic, "Magic", "ebay-magic"},
 		{matcher.GameYuGiOh, "Yugioh", "ebay-yugioh"},
+		{matcher.GameOnePiece, "One-Piece", "ebay-onepiece"},
 	} {
 		t.Run(string(tc.game), func(t *testing.T) {
 			db, rec := openRecorder(t)

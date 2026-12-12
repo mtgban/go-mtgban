@@ -308,6 +308,11 @@
     "(?:^|[\\s(])\\(?#?([0-9]*)/([0-9]+)\\b\\)?"
   ],
   "serial_word": "serialized",
+  "house_rejects": [
+    "ccg",
+    "collectible card game"
+  ],
+  "house_rejects_why": "the houses write CCG of Bandai's Carddass games; sellers write it of the One Piece Card Game too, so the marketplace reading does not refuse it",
   "grader_words_in_names": [
     "psa magazine",
     "psa collectors club"
