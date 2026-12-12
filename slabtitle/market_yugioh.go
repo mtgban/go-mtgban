@@ -12,10 +12,10 @@ import (
 )
 
 // YuGiOhMarketVersion is the version of the marketplace reading of Yu-Gi-Oh!
-// titles: ebay-yugioh-1 reads the slab anywhere in the title, takes sellers'
-// words out (data/market.json, data/market_yugioh.json) and reads the card
-// by its number, name and set as the house reading does.
-const YuGiOhMarketVersion = "ebay-yugioh-7"
+// titles: the slab read anywhere in the title, sellers' words taken out
+// (data/market.json, data/market_yugioh.json) and the card read by its
+// number, name and set as the house reading does.
+const YuGiOhMarketVersion = "ebay-yugioh-8"
 
 // marketYugiohData is the Yu-Gi-Oh! marketplace reading's own word list.
 const marketYugiohData = "data/market_yugioh.json"

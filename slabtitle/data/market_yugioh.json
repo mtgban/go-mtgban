@@ -38,9 +38,6 @@
     "(?:^|\\s)x\\s?[2-9](?:\\s|$)",
     "\\bplayset\\b"
   ],
-  "raw": [
-    "\\b(?:psa(?:/dna)?|bgs|bvg|bccg|beckett|cgc|sgc|tag|ace|ags|hga|gma|graad|mnt|ars|pcg)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
-  ],
   "languages": [
     "jap",
     "kor",

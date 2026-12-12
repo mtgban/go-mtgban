@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-16
+# matcher version: ebay-pokemon-17
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -303,6 +303,10 @@ Mysterious Fossil 62/62 Fossil 1st Edition PSA 9	matched	44464	1st Edition		PSA 
 # A raw card a title hopes will grade, whatever slab it names, and a slab whose seller hopes for a better one.
 Charizard 4/102 Base Set Holo Raw PSA 10 Candidate	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo PSA 10 Candidate	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 10 Contender	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA10 CONTENDER	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 10?	rejected	0		not_graded					
+Charizard 4/102 Base Set Holo PSA 9 Mint Regrade Contender	ambiguous	0	Holofoil	unexplained_words	PSA 9				
 Charizard 4/102 Base Set Holo Potential PSA 10	rejected	0		not_graded					
 Charizard 4/102 Base Set Holo Should Grade PSA 10	rejected	0		not_graded					
 Umbreon VMAX 215/203 Evolving Skies PSA 10 Ungraded Pack Fresh	rejected	0		not_graded					

@@ -11,9 +11,10 @@ import (
 )
 
 // PokemonMarketVersion is the version of the marketplace reading of Pokemon
-// titles: ebay-pokemon-16 reads a flag other than an English-speaking
-// country's as the card's language (marketFile.EnglishFlags).
-const PokemonMarketVersion = "ebay-pokemon-16"
+// titles: the slab read anywhere in the title, sellers' words taken out
+// (data/market.json, data/market_pokemon.json) and the card read by its
+// number, name and set through the Pokemon matcher's catalog index.
+const PokemonMarketVersion = "ebay-pokemon-17"
 
 // PokemonMarket matches the titles sellers give graded Pokemon cards on a
 // marketplace. It reads through the Pokemon matcher's catalog index, its

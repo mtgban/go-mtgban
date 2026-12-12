@@ -10,10 +10,10 @@ import (
 )
 
 // MagicMarketVersion is the version of the marketplace reading of Magic
-// titles: ebay-magic-1 reads the slab anywhere in the title, takes sellers'
-// words, tags and marks out (data/market.json, data/market_magic.json) and
-// reads the card by its name and set as the house reading does.
-const MagicMarketVersion = "ebay-magic-5"
+// titles: the slab read anywhere in the title, sellers' words, tags and marks
+// taken out (data/market.json, data/market_magic.json) and the card read by
+// its name and set as the house reading does.
+const MagicMarketVersion = "ebay-magic-6"
 
 // marketMagicData is the Magic marketplace reading's own word list.
 const marketMagicData = "data/market_magic.json"

@@ -80,7 +80,8 @@
     "\\bunslabbed\\b",
     "\\bshould\\s+grade\\b",
     "\\bgrad(?:e|ing)\\s+(?:candidate|worthy)\\b",
-    "\\b(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\s*(?:(?:10|9\\.5|9)(?:\\s+gem(?:\\s+mi?n?t)?)?|gem(?:\\s+mi?n?t)?)\\s+(?:candidate|worthy|potential)\\b",
+    "\\b(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\s*(?:(?:10|9\\.5|9)(?:\\s+gem(?:\\s+mi?n?t)?)?|gem(?:\\s+mi?n?t)?)\\s+(?:candidate|contender|worthy|potential)\\b",
+    "\\b(?:psa(?:/dna)?|bgs|bvg|bccg|beckett|cgc|sgc|tag|ace|ags|hga|gma|graad|mnt|ars|pcg)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?",
     "\\b(?:potential|possible|future)\\s+(?:psa|bgs|cgc|sgc|tag|ace|beckett)\\b"
   ],
   "spellings": {

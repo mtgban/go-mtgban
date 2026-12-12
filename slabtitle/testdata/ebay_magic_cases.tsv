@@ -1,4 +1,4 @@
-# matcher version: ebay-magic-5
+# matcher version: ebay-magic-6
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -35,6 +35,7 @@ Lot of Necropotence Ice Age PSA 9	rejected	0		several_cards
 Black Vise Limited Edition Alpha BGS 9.5 PSA 10	rejected	0		grade_mismatch					
 Ice Age Balduvian Conjurer PSA 9? Stackable	rejected	0		not_graded					
 Fallen Empires Orcish Captain BGS 9.5? Old School	rejected	0		not_graded					
+Revised Serra Angel PSA 10 Contender	rejected	0		not_graded					
 Strixhaven Mystical Archive Village Rites Japanese Foil BGS 9 Stackable	rejected	0		language	BGS 9				
 Necropotence Ice Age JPN PSA 9	rejected	0		language	PSA 9				
 Arcum's Sleigh ~ Ice Age ~ PSA 7 🇩🇪 Old School	rejected	0		language	PSA 7				
