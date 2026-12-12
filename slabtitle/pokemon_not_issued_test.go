@@ -17,7 +17,8 @@ func TestPokemonRefusesAGradeThePrintedGraderDoesNotIssue(t *testing.T) {
 		}
 	}
 	bgs := row("2026 Pokemon Mega Evolution Perfect Order Double Rare #055 Mega Skarmory ex - BGS GEM MINT 9.5")
-	if got := p.Match(bgs); got.Status != Matched || got.ProductID != 684351 || slabOf(got) != "BGS 9.5 gemMint" {
+	got := p.Match(bgs)
+	if got.Status != Matched || got.ProductID != 684351 || slabOf(got) != "BGS 9.5 gemMint" {
 		t.Errorf("BGS 9.5: got %s product %d slab %q, want matched 684351 BGS 9.5 gemMint", got.Status, got.ProductID, slabOf(got))
 	}
 }

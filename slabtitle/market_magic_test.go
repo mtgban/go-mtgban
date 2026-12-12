@@ -32,7 +32,8 @@ func TestMagicMarketGolden(t *testing.T) {
 }
 
 func TestMagicHasAMarketplaceReading(t *testing.T) {
-	if got := MarketplaceVersion(matcher.GameMagic); got != MagicMarketVersion {
+	got := MarketplaceVersion(matcher.GameMagic)
+	if got != MagicMarketVersion {
 		t.Errorf("MarketplaceVersion(magic) = %q, want %q", got, MagicMarketVersion)
 	}
 	if flag.Lookup("update-ebay-magic") == nil {

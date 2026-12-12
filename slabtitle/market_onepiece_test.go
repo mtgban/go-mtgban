@@ -31,8 +31,9 @@ func TestOnePieceMarketGolden(t *testing.T) {
 }
 
 func TestOnePieceHasAMarketplaceReading(t *testing.T) {
-	if got := MarketplaceVersion(matcher.GameOnePiece); got != OnePieceMarketVersion {
-		t.Errorf("MarketplaceVersion(onepiece) = %q, want %q", got, OnePieceMarketVersion)
+	version := MarketplaceVersion(matcher.GameOnePiece)
+	if version != OnePieceMarketVersion {
+		t.Errorf("MarketplaceVersion(onepiece) = %q, want %q", version, OnePieceMarketVersion)
 	}
 	if flag.Lookup("update-ebay-onepiece") == nil {
 		t.Error("no -update-ebay-onepiece flag: the reading was registered after the flags were made")
@@ -71,7 +72,8 @@ func TestOnePieceMarketReadsTheCardGameSellersCallCCG(t *testing.T) {
 	if house.Status != Rejected || house.Reason != ReasonNonSetProduct {
 		t.Fatalf("the house reads %q %s %s, want it refused as a non-set product", title, house.Status, house.Reason)
 	}
-	if got := onePieceMarket(t).Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 632383 {
+	got := onePieceMarket(t).Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 632383 {
 		t.Errorf("%q: %s %d %s, want matched 632383", title, got.Status, got.ProductID, got.Reason)
 	}
 }
@@ -110,7 +112,8 @@ func TestOnePieceMarketReadsNoRawMarkInsideAName(t *testing.T) {
 	// "Future" before a grader is a raw card's mark ("future PSA 10"), but
 	// not where it ends the set's name. Written for the test.
 	title := "1x #OP07-001 · english · none higher · monkey.d.dragon · grail · parallel · iconic · leader · invest · 500 years in the future · stackable · cgc 9"
-	if got := onePieceMarket(t).Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 545779 {
+	got := onePieceMarket(t).Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 545779 {
 		t.Errorf("%q: %s %d %s, want matched 545779", title, got.Status, got.ProductID, got.Reason)
 	}
 }
@@ -129,7 +132,8 @@ func TestOnePieceMarketReadsTitlesInSellersShapes(t *testing.T) {
 		{"blueno #047 anime 25th collection extra booster english bgs 8.5", 629147},
 		{"Loguetown #030 Memorial Collection （English） （PSA 9）", 544561},
 	} {
-		if got := market.Match(listedOnePiece(tc.title)); got.Status != Matched || got.ProductID != tc.product {
+		got := market.Match(listedOnePiece(tc.title))
+		if got.Status != Matched || got.ProductID != tc.product {
 			t.Errorf("%q: %s %d %s, want matched %d", tc.title, got.Status, got.ProductID, got.Reason, tc.product)
 		}
 	}
@@ -142,7 +146,8 @@ func TestOnePieceMarketReadsTitlesInSellersShapes(t *testing.T) {
 		"Kaido #P-005 Meet the One Piece Promo PSA 9",
 		"Kaido #P-005 Great Pirates Promo PSA 9",
 	} {
-		if got := market.Match(listedOnePiece(title)); got.Status != Rejected || got.Reason != ReasonLanguage {
+		got := market.Match(listedOnePiece(title))
+		if got.Status != Rejected || got.Reason != ReasonLanguage {
 			t.Errorf("%q: %s %s, want rejected language", title, got.Status, got.Reason)
 		}
 	}
@@ -203,7 +208,8 @@ func TestOnePieceMarketReadsACardCodeWithoutAHash(t *testing.T) {
 		"1x OP03040 · english · invest · pillars of strength · grail · alt art · stackable · nami · iconic · sgc 9.5",
 		"1x #040 · english · OP03-040 · grail · nami · iconic · alt art · invest · pillars of strength · stackable · sgc 9.5",
 	} {
-		if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 498254 {
+		got := market.Match(listedOnePiece(title))
+		if got.Status != Matched || got.ProductID != 498254 {
 			t.Errorf("%q: %s %d %s, want matched 498254", title, got.Status, got.ProductID, got.Reason)
 		}
 	}
@@ -216,13 +222,15 @@ func TestOnePieceMarketReadsACardCodeWithoutAHash(t *testing.T) {
 		{"Sengoku (OP02-103) Paramount War, rare, ENG, SGC 8", 486482},
 		{"op08-092 page one two legends en psa 7", 558129},
 	} {
-		if got := market.Match(listedOnePiece(tc.title)); got.Status != Matched || got.ProductID != tc.product {
+		got := market.Match(listedOnePiece(tc.title))
+		if got.Status != Matched || got.ProductID != tc.product {
 			t.Errorf("%q: %s %d %s, want matched %d", tc.title, got.Status, got.ProductID, got.Reason, tc.product)
 		}
 	}
 	// A code inside a set's name is no card's: "OP07-500 Years in the Future".
 	title := "1x OP07-500 years in the future · grail · monkey.d.dragon · parallel · iconic · leader · #001 · english · cgc 9"
-	if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 545779 {
+	got := market.Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 545779 {
 		t.Errorf("%q: %s %d %s, want matched 545779", title, got.Status, got.ProductID, got.Reason)
 	}
 	for _, title := range []string{
@@ -231,7 +239,8 @@ func TestOnePieceMarketReadsACardCodeWithoutAHash(t *testing.T) {
 		"1x #041 · OP03-040 · invest · nami · grail · alt art · iconic · pillars of strength · sgc 9.5",
 		"1x OP14-EB04-040 · stackable · nami · grail · alt art · invest · sgc 9.5",
 	} {
-		if got := market.Match(listedOnePiece(title)); got.Status == Matched {
+		got := market.Match(listedOnePiece(title))
+		if got.Status == Matched {
 			t.Errorf("%q: matched %d, want no match", title, got.ProductID)
 		}
 	}
@@ -244,7 +253,8 @@ func TestOnePieceMarketReadsTheSetACodeAloneNames(t *testing.T) {
 	// Written for the test.
 	market := onePieceMarket(t)
 	title := "1x OP13-054 · english · grail · yamato · stackable · alt art · invest · cgc 9"
-	if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 657315 {
+	got := market.Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 657315 {
 		t.Errorf("%q: %s %d %s, want matched 657315", title, got.Status, got.ProductID, got.Reason)
 	}
 	for _, tc := range []struct {
@@ -254,19 +264,22 @@ func TestOnePieceMarketReadsTheSetACodeAloneNames(t *testing.T) {
 		{"Kaido OP17-042 (R) English PSA10", 712613},
 		{"Page One - OP08-092 - English - CGC 8.5", 558129},
 	} {
-		if got := market.Match(listedOnePiece(tc.title)); got.Status != Matched || got.ProductID != tc.product {
+		got := market.Match(listedOnePiece(tc.title))
+		if got.Status != Matched || got.ProductID != tc.product {
 			t.Errorf("%q: %s %d %s, want matched %d", tc.title, got.Status, got.ProductID, got.Reason, tc.product)
 		}
 	}
 	title = "1x OP13-054 · grail · yamato · invest · cgc 9"
-	if got := market.Match(listedOnePiece(title)); got.Status != Ambiguous || got.Reason != ReasonVariant {
+	got = market.Match(listedOnePiece(title))
+	if got.Status != Ambiguous || got.Reason != ReasonVariant {
 		t.Errorf("%q: %s %s, want ambiguous variant", title, got.Status, got.Reason)
 	}
 	for _, title := range []string{
 		"1x OP01-078 · stackable · boa hancock · alt art · iconic · psa 9",
 		"1x OP14-060 · stackable · donquixote doflamingo · alt art · iconic · psa 9",
 	} {
-		if got := market.Match(listedOnePiece(title)); got.Status == Matched {
+		got := market.Match(listedOnePiece(title))
+		if got.Status == Matched {
 			t.Errorf("%q: matched %d, want no match", title, got.ProductID)
 		}
 	}
@@ -280,19 +293,22 @@ func TestOnePieceMarketReadsSellersWordsForTheCopyAndTheSale(t *testing.T) {
 		"pre-owned · english · OP13-054 · grail · yamato · AA · stackable · psa 10",
 		"namco · english · OP13-054 · yamato · invest · alt art · holo · iconic · cgc 9.5",
 	} {
-		if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 657315 {
+		got := market.Match(listedOnePiece(title))
+		if got.Status != Matched || got.ProductID != 657315 {
 			t.Errorf("%q: %s %d %s, want matched 657315", title, got.Status, got.ProductID, got.Reason)
 		}
 	}
-	if got := market.Match(listedOnePiece("Kyros OP04-082 AA - English - SGC 9.5")); got.Status != Matched || got.ProductID != 514437 {
+	got := market.Match(listedOnePiece("Kyros OP04-082 AA - English - SGC 9.5"))
+	if got.Status != Matched || got.ProductID != 514437 {
 		t.Errorf("AA: %s %d %s, want matched 514437", got.Status, got.ProductID, got.Reason)
 	}
-	got := market.Match(listedOnePiece("kyros op04 082 holo rare tag 8"))
+	got = market.Match(listedOnePiece("kyros op04 082 holo rare tag 8"))
 	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{514436, 514437}) {
 		t.Errorf("holo: %s %s %v, want ambiguous variant [514436 514437]", got.Status, got.Reason, got.Candidates)
 	}
 	title := "holo · OP13-054 · grail · yamato · stackable · psa 10"
-	if got := market.Match(listedOnePiece(title)); got.Status != Ambiguous || got.Reason != ReasonVariant {
+	got = market.Match(listedOnePiece(title))
+	if got.Status != Ambiguous || got.Reason != ReasonVariant {
 		t.Errorf("%q: %s %s, want ambiguous variant", title, got.Status, got.Reason)
 	}
 }
@@ -311,7 +327,8 @@ func TestOnePieceMarketReadsASilentTitleAsEnglishOnlyOnALabelLine(t *testing.T) 
 		{"2024 ONE PIECE TWO LEGENDS #092 PAGE ONE PSA 6 - free shipping, original owner", 558129},
 		{"PSA 7 2024 ONE PIECE TWO LEGENDS #092 PAGE ONE (SLAB GUARD)", 558129},
 	} {
-		if got := market.Match(listedOnePiece(tc.title)); got.Status != Matched || got.ProductID != tc.product {
+		got := market.Match(listedOnePiece(tc.title))
+		if got.Status != Matched || got.ProductID != tc.product {
 			t.Errorf("%q: %s %d %s, want matched %d", tc.title, got.Status, got.ProductID, got.Reason, tc.product)
 		}
 	}
@@ -338,16 +355,18 @@ func TestOnePieceMarketLeavesASetCardBesideAReleaseEventCopy(t *testing.T) {
 	// title naming no event leaves both open. Written for the test.
 	market := onePieceMarket(t)
 	title := "2026 ONE PIECE OP14 #068 TREBOL UC BGS 8 - slab guard, original owner"
-	if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 671404 {
+	got := market.Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 671404 {
 		t.Errorf("%q: %s %d %s, want matched 671404", title, got.Status, got.ProductID, got.Reason)
 	}
 	title = "trebol (op14-068) azure sea's seven uncommon english tag 8.5"
-	got := market.Match(listedOnePiece(title))
+	got = market.Match(listedOnePiece(title))
 	if got.Status != Ambiguous || got.Reason != ReasonVariant || !slices.Equal(got.Candidates, []int64{671404, 671868}) {
 		t.Errorf("%q: %s %s %v, want ambiguous variant [671404 671868]", title, got.Status, got.Reason, got.Candidates)
 	}
 	title = "trebol (op14-068) azure sea's seven release event uncommon english tag 8.5"
-	if got := market.Match(listedOnePiece(title)); got.Status != Matched || got.ProductID != 671868 {
+	got = market.Match(listedOnePiece(title))
+	if got.Status != Matched || got.ProductID != 671868 {
 		t.Errorf("%q: %s %d %s, want matched 671868", title, got.Status, got.ProductID, got.Reason)
 	}
 }

@@ -248,7 +248,8 @@ func TestThePinnedCatalogBearsOutEveryPokemonSeries(t *testing.T) {
 	// The pinned datastore holds every card the series name: a datastore
 	// that no longer does fails here, before a run reads its titles without
 	// the series.
-	if problems := pokemon(t).CatalogProblems(); len(problems) != 0 {
+	problems := pokemon(t).CatalogProblems()
+	if len(problems) != 0 {
 		t.Errorf("catalog problems: %q", problems)
 	}
 }

@@ -605,7 +605,8 @@ func (c *onePieceMarketCall) pickNumber(reading *titleReading) numberPick {
 func (c *onePieceMarketCall) resolveNumber(number string, _ bool, reading *titleReading) Verdict {
 	verdict := c.onePiece.resolve(reading.slab, number, reading.body, reading.years, reading.language)
 	if verdict.Status == Rejected && verdict.Reason == ReasonNoSetOverlap {
-		if phrase := c.onlySet(number, reading.body); phrase != "" {
+		phrase := c.onlySet(number, reading.body)
+		if phrase != "" {
 			verdict = c.onePiece.resolve(reading.slab, number, reading.body+" "+gap+" "+phrase, reading.years,
 				reading.language)
 		}
@@ -613,7 +614,8 @@ func (c *onePieceMarketCall) resolveNumber(number string, _ bool, reading *title
 	if verdict.Status != Matched {
 		return verdict
 	}
-	if beside := c.unsaid(c.byProduct[verdict.ProductID], reading.body); len(beside) > 0 {
+	beside := c.unsaid(c.byProduct[verdict.ProductID], reading.body)
+	if len(beside) > 0 {
 		product := verdict.ProductID
 		verdict.ProductID, verdict.Printing, verdict.CardID = 0, "", ""
 		return ambiguous(verdict, ReasonVariant, slices.Compact(slices.Sorted(slices.Values(append(beside, product)))))
