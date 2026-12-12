@@ -1679,8 +1679,9 @@ decides before the next reads:
    several `#` numbers, or slabs certified in a row: "sequential",
    "consecutive", "both" but not a photo's "both sides", "both pictured",
    "both shown", `lots` and `not_lots` in `data/market_pokemon.json`), a raw card
-   the title hopes will grade ("Raw", "PSA 10 Candidate", `not_graded`,
-   whatever slab it names), and what the house
+   the title hopes will grade or asks about ("Raw", "PSA 10 Candidate",
+   "PSA 10 Contender", "PSA 10?", `raw` in `data/market.json`, every game's:
+   `not_graded`, whatever slab it names), and what the house
    reading refuses before the slab.
    A language other than English waits for the slab; besides the house's
    words, "JPN", "Jap" and "JP" name Japanese, "CHN" and "CN" Chinese, and
@@ -1795,8 +1796,9 @@ the house reading of Magic (§2.8) around the marketplace's own steps:
    language. A flag names a language too: any but the US, UK, Canadian and
    Australian flags (`english_flags` in `data/market.json`), read from the
    title as written, is refused as `language`. A grade a seller asks about
-   ("PSA 10?", "BGS 9.5 ?", any grader) is no slab: the title is refused as
-   `not_graded` (`raw` in `data/market_magic.json`).
+   ("PSA 10?", "BGS 9.5 ?", any grader) or hopes for ("PSA 10 Contender") is
+   no slab: the title is refused as `not_graded` (`raw` in
+   `data/market.json`).
 3. The slab is read anywhere in the title (step 3 of the Pokemon reading).
    What is no collector number (a cert or serial number, a population, a
    long run of digits) is read out, and so is a year: four digits from 1993

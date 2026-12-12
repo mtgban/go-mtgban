@@ -1,4 +1,4 @@
-# matcher version: ebay-onepiece-6
+# matcher version: ebay-onepiece-7
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -22,6 +22,7 @@
 1x #OP02-012 · original owner · blenheim · invest · v jump promo · psa 9	rejected	0		language	PSA 9				
 # what is no single English slabbed card
 1x #OP02-012 · iconic · blenheim · original owner · paramount war · psa 10?	rejected	0		not_graded					
+1x #OP03-040 · english · nami · alt art · pillars of strength · psa 10 contender	rejected	0		not_graded					
 1x #OP02-012 · fast shipping · blenheim · invest · paramount war · raw near mint	rejected	0		not_graded					
 1x #OP02-012 · grail · playset blenheim · iconic · paramount war · cgc 9	rejected	0		several_cards					
 1x #OP02-012 · stackable · sequential blenheim · invest · paramount war · bgs 9	rejected	0		several_cards					

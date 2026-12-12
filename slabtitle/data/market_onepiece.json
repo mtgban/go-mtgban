@@ -43,9 +43,6 @@
     "\\bsequential\\b",
     "\\bconsecutive\\b"
   ],
-  "raw": [
-    "\\b(?:psa(?:/dna)?|bgs|bvg|beckett|cgc|sgc|tag|ace|ags|hga|gma|mnt|ars|pcg)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
-  ],
   "languages": [
     "jpn",
     "jap",

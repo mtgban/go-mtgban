@@ -1,4 +1,4 @@
-# matcher version: ebay-yugioh-7
+# matcher version: ebay-yugioh-8
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -18,6 +18,7 @@ Gogiga Gagagigo #AST-001 Ancient Sanctuary Unlimited Edition SGC 7	matched	23211
 # refusals
 Raw Burning Land #PSV-EN061 Pharaoh's Servant near mint	rejected	0		not_graded					
 Burning Land #PSV-EN061 Pharaoh's Servant CGC 9.5?	rejected	0		not_graded					
+Ancient Sanctuary Unlimited Rocket Jumper AST-015 PSA 10 Contender	rejected	0		not_graded					
 Time Seal #PSV-EN007 Japanese BGS 8	rejected	0		language	BGS 8				
 Time Seal #PSV-EN007 KOR SGC 8	rejected	0		language	SGC 8				
 🇯🇵 Time Seal #PSV-EN007 CGC 8	rejected	0		language	CGC 8				

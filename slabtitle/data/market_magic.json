@@ -53,9 +53,6 @@
     "(?:^|\\s)[2-9]\\s?x(?:\\s|$)",
     "(?:^|\\s)x\\s?[2-9](?:\\s|$)"
   ],
-  "raw": [
-    "\\b(?:psa(?:/dna)?|bgs|bvg|bccg|beckett|cgc|sgc|tag|ace|ags|hga|gma|graad|mnt|ars)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
-  ],
   "spellings": {
     "nm mint": "NM Mint",
     "nm mt": "NM-MT",
