@@ -15,7 +15,7 @@ import (
 // titles: the slab read anywhere in the title, sellers' words taken out
 // (data/market.json, data/market_yugioh.json) and the card read by its
 // number, name and set as the house reading does.
-const YuGiOhMarketVersion = "ebay-yugioh-8"
+const YuGiOhMarketVersion = "ebay-yugioh-9"
 
 // marketYugiohData is the Yu-Gi-Oh! marketplace reading's own word list.
 const marketYugiohData = "data/market_yugioh.json"
@@ -121,7 +121,7 @@ func NewYuGiOhMarket(y *YuGiOh) (*YuGiOhMarket, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
-	slab.subgrades = file.SubgradeWords
+	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
 	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
 	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
 	if err != nil {

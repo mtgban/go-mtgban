@@ -14,7 +14,7 @@ import (
 // titles: the slab read anywhere in the title, sellers' words taken out
 // (data/market.json, data/market_pokemon.json) and the card read by its
 // number, name and set through the Pokemon matcher's catalog index.
-const PokemonMarketVersion = "ebay-pokemon-17"
+const PokemonMarketVersion = "ebay-pokemon-18"
 
 // PokemonMarket matches the titles sellers give graded Pokemon cards on a
 // marketplace. It reads through the Pokemon matcher's catalog index, its
@@ -119,7 +119,7 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
-	slab.subgrades = file.SubgradeWords
+	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
 	// The grader's words in names and the wordings the aliases rewrite are
 	// kept whole, so that no sales word is cut from one ("Rare ACE",
 	// "Pokemon Game Base 2"); one that is a sales word itself ("ACE SPEC") is

@@ -25,6 +25,9 @@ var (
 	reSlabScore = regexp.MustCompile(`^(10(?:\.0)?|[1-9](?:\.[05])?)(?:/10)?$`)
 	// reBareScore is a grade written before its grader ("10 PSA").
 	reBareScore = regexp.MustCompile(`^(?:10(?:\.0)?|[1-9](?:\.[05])?)$`)
+	// reOtherGrader is a word that may name a grader no title list names, as
+	// written: two to five capitals ("KSA", "TCCG").
+	reOtherGrader = regexp.MustCompile(`^[A-Z]{2,5}$`)
 )
 
 // slabMention is one grader a title names: as written, upper-cased, the
@@ -86,6 +89,11 @@ type slabReader struct {
 	// subgrades begin the words naming a subgrade after its grade
 	// (marketFile.SubgradeWords).
 	subgrades []string
+	// knownWords are the words of the phrases the reading knows (withCardWords)
+	// and noGraders the words that stand before a grade naming no grader
+	// (marketFile.NoGraderWords): neither is another grader (otherGrader).
+	knownWords map[string]bool
+	noGraders  []string
 }
 
 // newSlabReader builds the reader from the grade words and the phrases, spelled
@@ -143,6 +151,7 @@ func (r slabReader) read(title string) sellerSlab {
 		}
 	}
 	var out sellerSlab
+	var others []slabMention
 	for at, word := range all {
 		if overlaps([]int{word.start, word.end}, inNames) {
 			continue
@@ -156,14 +165,35 @@ func (r slabReader) read(title string) sellerSlab {
 			out.mentions = append(out.mentions, mention.graded())
 			continue
 		}
-		if !reIsGrader.MatchString(word.text) {
+		if reIsGrader.MatchString(word.text) {
+			out.mentions = append(out.mentions, r.beside(all, at, numbered).graded())
 			continue
 		}
-		out.mentions = append(out.mentions, r.beside(all, at, numbered).graded())
+		if r.otherGrader(title, all, at, numbered) {
+			others = append(others, r.beside(all, at, numbered).graded())
+		}
+	}
+	if len(out.mentions) == 0 {
+		out.mentions = others
 	}
 	r.labelsApart(all, inNames, &out)
 	out.settle()
 	return out
+}
+
+// otherGrader reports whether the word at names a grader no title list names:
+// written in capitals right before a grade ("KSA 10", "TCCG 9.5"), and no
+// grade word, word of a phrase the reading knows, or word naming no grader
+// ("POP 3", "AUTO 10"). The reading takes one only where the title names no
+// grader it knows.
+func (r slabReader) otherGrader(title string, all []slabWord, at int, numbered [][]int) bool {
+	word := all[at]
+	if !reOtherGrader.MatchString(title[word.start:word.end]) || slices.Contains(r.noGraders, word.text) ||
+		r.knownWords[word.text] || r.phraseAt(all, at) != nil || at+1 == len(all) {
+		return false
+	}
+	next := all[at+1]
+	return reSlabScore.MatchString(next.text) && !overlaps([]int{next.start, next.end}, numbered)
 }
 
 // labelsApart reads the Gem Mint labels of two words ("Gem Mint", "GEM MT")
@@ -397,9 +427,15 @@ func (r slabReader) owns(phrase []string, mention *slabMention) bool {
 }
 
 // withCardWords answers the reader knowing which grade words are a card's
-// words too, of the phrases given spelled by words ("ex", an era's).
+// words too, of the phrases given spelled by words ("ex", an era's), and the
+// words of those phrases.
 func (r slabReader) withCardWords(known []string) slabReader {
-	r.cardWords = map[string]bool{}
+	r.cardWords, r.knownWords = map[string]bool{}, map[string]bool{}
+	for _, phrase := range known {
+		for _, word := range strings.Fields(phrase) {
+			r.knownWords[word] = true
+		}
+	}
 	for _, phrase := range r.phrases {
 		spelled := strings.Join(phrase, " ")
 		if slices.Contains(known, spelled) {

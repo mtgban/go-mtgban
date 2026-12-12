@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-17
+# matcher version: ebay-pokemon-18
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -370,3 +370,9 @@ Dark Rapidash 44/82 Team Rocket Not 1st Edition PSA 8	ambiguous	0		unexplained_w
 Spearow 021/165 Scarlet Violet 151 (Not Reverse Holo) PSA 9	ambiguous	0		unexplained_words	PSA 9				
 Spearow 021/165 Scarlet Violet 151 Non-Holo Zebra PSA 9	ambiguous	0	Normal	unexplained_words	PSA 9				
 Spearow 021/165 Scarlet Violet 151 Non Holo Zebra PSA 9	ambiguous	0	Normal	unexplained_words	PSA 9				
+# a grader no list names, read where the title names no grader the readings know
+Rayquaza VMAX 218/203 Evolving Skies KSA 10	matched	246733	Holofoil		KSA 10				
+TCCG 9.5 Umbreon VMAX 215/203 Evolving Skies Alt Art	matched	246723	Holofoil		TCCG 9.5				
+Leafeon VMAX 205/203 Evolving Skies PSA 10 POP 3	matched	246696	Holofoil		PSA 10				
+Leafeon VMAX 205/203 Evolving Skies GRADE 10 GEM MINT	rejected	0		not_graded					
+Leafeon VMAX 205/203 Evolving Skies ksa 10	rejected	0		not_graded					

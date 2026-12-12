@@ -44,6 +44,11 @@ type marketFile struct {
 	// SubgradeWords begin the words naming a subgrade after its grade ("10
 	// Surface", "10 Subgrade").
 	SubgradeWords []string `json:"subgrade_words"`
+	// NoGraderWords are words a seller writes in capitals right before a
+	// grade that name no grader ("POP 3", "AUTO 10"), lower case; any other
+	// such word, where the title names no grader the readings know, is read
+	// as a grader's (otherGrader).
+	NoGraderWords []string `json:"no_grader_words"`
 	// SalesPatterns are regular expressions, read without regard to case, for
 	// the sales marks taken out as the words are: a population count, emoji,
 	// runs of "*", "!" or "~".
@@ -104,6 +109,7 @@ func (f marketFile) with(own marketFile) marketFile {
 	}), own.SalesWords)
 	f.GradeLabels = slices.Concat(f.GradeLabels, own.GradeLabels)
 	f.SubgradeWords = slices.Concat(f.SubgradeWords, own.SubgradeWords)
+	f.NoGraderWords = slices.Concat(f.NoGraderWords, own.NoGraderWords)
 	f.SalesPatterns = slices.Concat(f.SalesPatterns, own.SalesPatterns)
 	f.NotNumbers = slices.Concat(f.NotNumbers, own.NotNumbers)
 	f.Lots = slices.Concat(f.Lots, own.Lots)
