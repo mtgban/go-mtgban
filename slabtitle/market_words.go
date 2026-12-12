@@ -35,7 +35,7 @@ type marketFile struct {
 	GradeLabels []string `json:"grade_labels"`
 	// GraderLabels are, by grade label key, the graders whose slabs print
 	// that label, as the houses list them (a Black Label is BGS's, a Pristine
-	// BGS's, CGC's or SGC's, a Perfect CGC's). A label word counts for no other
+	// BGS's, CGC's, SGC's or TAG's, a Perfect CGC's). A label word counts for no other
 	// grader ("Black Label PSA 10" gives PSA no label): beside its grade it
 	// is an ordinary word. A key with no entry ("gemMint") is every grader's;
 	// a key the grade data does not know, or a grader no title names, is an

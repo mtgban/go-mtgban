@@ -1705,12 +1705,12 @@ decides before the next reads:
    write for the card's condition ("NM", "Near Mint") contradict nothing, and
    a number after "#" or "No" is no grade. A label word counts only for the
    graders whose slabs print it, as the houses list them: Black Label for
-   BGS, Pristine for BGS, CGC and SGC, Perfect for CGC (`grader_labels` in
-   `data/market.json`). For any other grader it is an ordinary word of the
-   title, before the grader or after the grade ("Black Label PSA 10",
-   "PSA 10 Pristine"), and the verdict carries no label; between the grader
-   and the grade it is passed over, a seller's praise of the slab ("PSA
-   Pristine 10" is a PSA 10 with no label). A slab with no
+   BGS, Pristine for BGS, CGC, SGC and TAG, Perfect for CGC
+   (`grader_labels` in `data/market.json`). For any other grader it is an
+   ordinary word of the title, before the grader or after the grade ("Black
+   Label PSA 10", "PSA 10 Pristine"), and the verdict carries no label;
+   between the grader and the grade it is passed over, a seller's praise of
+   the slab ("PSA Pristine 10" is a PSA 10 with no label). A slab with no
    numeric grade or a qualified one ends `no_grade` or `qualified_grade`; a
    title with no grader is `not_graded`. A grade its grader never issues
    (`not_issued` in `data/grade_words.json`: PSA's 9.5) is rejected
