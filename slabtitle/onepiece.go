@@ -138,6 +138,9 @@ type onePieceWords struct {
 	// name: the "PSA" of "PSA Magazine Exclusive" is no slab. The catalog's
 	// card names that hold one ("Portgas.D.Ace") are added to them.
 	GraderWordsInNames []string `json:"grader_words_in_names"`
+	// HouseRejects name no card of the catalog in a house's title only: the
+	// houses' "CCG" is the Carddass game's, while sellers write it of this one.
+	HouseRejects []string `json:"house_rejects"`
 }
 
 // onePieceVariant is one variant phrase, spelled by words.
@@ -230,6 +233,25 @@ type OnePiece struct {
 	// deckTags are the DeckTags, and denying the DenyingWords spelled by words.
 	deckTags map[string]bool
 	denying  []denyingWords
+	// onePieceHouseOnly is what only the house reading reads.
+	onePieceHouseOnly
+}
+
+// onePieceHouseOnly is what only the house reading of a One Piece title reads.
+// The marketplace reads through a copy whose onePieceHouseOnly is the zero
+// value (withoutHouseReading), so a field added here is cleared with the rest.
+type onePieceHouseOnly struct {
+	// houseRejects are HouseRejects, spelled by words.
+	houseRejects []string
+}
+
+// withoutHouseReading answers a copy of the matcher holding nothing only the
+// house reading reads (onePieceHouseOnly the zero value), sharing the catalog's
+// index and every other word: the marketplace's (NewOnePieceMarket).
+func (o *OnePiece) withoutHouseReading() *OnePiece {
+	plain := *o
+	plain.onePieceHouseOnly = onePieceHouseOnly{}
+	return &plain
 }
 
 // denyingWords are words saying a copy is not one carrying denies, read on a
@@ -358,6 +380,7 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 		o.denying = append(o.denying, denyingWords{phrases(entry.Words), entry.On, entry.Denies})
 	}
 	o.oddities = phrases(vocabulary.NotThePlainCard)
+	o.houseRejects = phrases(vocabulary.HouseRejects)
 	graderWords := map[string]bool{}
 	for _, kind := range vocabulary.GraderWordsInNames {
 		graderWords[words(kind)] = true
@@ -592,6 +615,15 @@ func (o *OnePiece) screen(row Row) screening {
 	title, serial := o.cutSerials(row.Title, nil)
 	whole := words(title)
 	return screening{title: title, serial: serial, whole: whole, screened: whole, language: o.languageOf(whole)}
+}
+
+// refused refuses a house-only reject phrase in the screened words as a
+// non-set product, then what every game refuses.
+func (o *OnePiece) refused(row Row, s screening) string {
+	if slices.ContainsFunc(o.houseRejects, func(phrase string) bool { return hasPhrase(s.screened, phrase) }) {
+		return ReasonNonSetProduct
+	}
+	return o.titleDefaults.refused(row, s)
 }
 
 // readTitle spells the body and the words after the grade (readBody), and a

@@ -495,7 +495,7 @@ func TestEffectiveTakesNoMagicListingsCardFromItsProduct(t *testing.T) {
 		t.Fatalf("versions %q %q", magic, pokemon)
 	}
 	for _, version := range []string{"", "ebay-gundam-1", "ebay-", "garbage", "pokemon-3", "magic-12", magic,
-		slabtitle.MarketplaceVersion("yugioh"), strings.ToUpper(pokemon)} {
+		slabtitle.MarketplaceVersion("yugioh"), slabtitle.MarketplaceVersion("onepiece"), strings.ToUpper(pokemon)} {
 		if slabtitle.MarketplaceProductDecides(version) {
 			t.Errorf("a product verdict of %q supplies a listing's match", version)
 		}

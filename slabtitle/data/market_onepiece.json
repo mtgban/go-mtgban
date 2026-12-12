@@ -1,0 +1,133 @@
+{
+  "spellings": {
+    "aa": "Alt Art"
+  },
+  "kept_words": [
+    "secret rare"
+  ],
+  "sales_words": [
+    "holo",
+    "holofoil",
+    "bandai namco",
+    "namco",
+    "pre owned",
+    "one piece card game",
+    "one piece tcg",
+    "one piece ccg",
+    "op tcg",
+    "optcg",
+    "bandai",
+    "tcg",
+    "ccg",
+    "collectible card game",
+    "card game",
+    "1x",
+    "x1",
+    "highest graded",
+    "none higher",
+    "condition",
+    "sub grades",
+    "subgrades",
+    "subs"
+  ],
+  "sales_patterns": [
+    "\\b(?:not|like|non)\\s+(?:a\\s+)?(?:psa|bgs|cgc|sgc)\\b",
+    "\\([^()]*\\b(?:subs?|sub-?grades?|surface|centering|corners|edges)\\b[^()]*\\)",
+    "\\b(?:10|[1-9](?:\\.5)?)\\s+(?:surface|centering|corners|edges)\\b",
+    "\\b(?:surface|centering|corners|edges)\\s*:?\\s*(?:10|[1-9](?:\\.5)?)\\b"
+  ],
+  "lots": [
+    "(?:^|\\s)[2-9]\\s?x(?:\\s|$)",
+    "(?:^|\\s)x\\s?[2-9](?:\\s|$)",
+    "\\bplayset\\b",
+    "\\bsequential\\b",
+    "\\bconsecutive\\b"
+  ],
+  "raw": [
+    "\\b(?:psa(?:/dna)?|bgs|bvg|beckett|cgc|sgc|tag|ace|ags|hga|gma|mnt|ars|pcg)\\s*(?:10|[1-9](?:\\.5)?)\\s*\\?"
+  ],
+  "languages": [
+    "jpn",
+    "jap",
+    "japanes",
+    "chn",
+    "cn",
+    "simplified",
+    "kr",
+    "kor",
+    "korea",
+    "fr",
+    "asia",
+    "asian"
+  ],
+  "language_patterns": [
+    "[\\p{Hiragana}\\p{Katakana}\\p{Han}\\p{Hangul}\\p{Thai}]",
+    "[¥円]",
+    "\\byen\\b"
+  ],
+  "japanese_only": [
+    "premium bandai",
+    "p bandai",
+    "flagship battle",
+    "saikyo jump",
+    "v jump",
+    "vjump",
+    "jump festa",
+    "standard battle",
+    "saikyou jump",
+    "card gym",
+    "meet the one piece",
+    "great pirates"
+  ],
+  "not_languages": [],
+  "rejects": [
+    "weiss schwarz",
+    "weiss",
+    "carddass",
+    "union arena",
+    "wafer",
+    "panini",
+    "topps",
+    "shonen jump",
+    "dragon ball",
+    "digimon",
+    "pokemon",
+    "yugioh",
+    "yu gi oh",
+    "naruto",
+    "the quest begins",
+    "proxy",
+    "custom",
+    "fan art",
+    "fan made",
+    "orica",
+    "replica",
+    "token",
+    "sleeve",
+    "sleeves",
+    "uncut",
+    "uncut sheet",
+    "sealed pack",
+    "sealed box",
+    "booster display",
+    "jumbo",
+    "oversized",
+    "oversize"
+  ],
+  "english_patterns": [
+    "\\b(?:english|eng|en)\\b"
+  ],
+  "silent_copies": [
+    "giftcollection",
+    "giftcollectiononepieceheroinesset"
+  ],
+  "event_sets": [
+    "-RE",
+    "-PRE",
+    "-ANN"
+  ],
+  "reject_patterns": [
+    "\\bdon\\s*!+",
+    "\\bdon\\s+cards?\\b"
+  ]
+}

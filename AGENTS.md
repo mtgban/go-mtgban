@@ -127,7 +127,8 @@ product records in `market_pokemon_product.go` and its set evidence beyond a
 set's name in `market_pokemon_sets.go`, and its words in `data/market.json`
 (every game's) and `data/market_pokemon.json`; Magic's is
 `market_magic.go`, with its words in `data/market_magic.json`; Yu-Gi-Oh!'s
-is `market_yugioh.go`, with its words in `data/market_yugioh.json`.
+is `market_yugioh.go`, with its words in `data/market_yugioh.json`; One
+Piece's is `market_onepiece.go`, with its words in `data/market_onepiece.json`.
 SPECIFICATIONS.md §2.8 describes the three auction packages, and §2.9 the marketplace reading
 and `ebaymatch`.
 

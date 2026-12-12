@@ -1636,7 +1636,7 @@ The newspaper's eBay job stores every live eBay listing raw (its title and its
 eBay product id, the epid) and, for some products, the record eBay keeps of
 the card (its number, name, set, finish and language). The packages below turn
 those rows into verdicts the site reads (ADR-0010). The games are Pokemon,
-Magic and Yu-Gi-Oh!; a game joins by entering `marketMatchers` in `slabtitle/market.go`
+Magic, Yu-Gi-Oh! and One Piece; a game joins by entering `marketMatchers` in `slabtitle/market.go`
 with its version and its two constructors.
 
 | Package | Role |
@@ -1929,6 +1929,93 @@ never supplies a listing's match (`MarketplaceProductDecides` is false for
 its family): one eBay product was found to hold several rarities and
 editions of one code.
 
+**The One Piece reading** (`OnePieceMarket.Match`, `ebay-onepiece-<n>`). The
+reading is the house reading of One Piece (§2.8) around the marketplace's own
+steps:
+
+1. The title is prepared: the words sellers write their own way respelled
+   ("Beckett" as BGS, "AA" as Alt Art), then the sales words and marks taken
+   out (`data/market.json` and `data/market_onepiece.json`: the game's names,
+   "Bandai", "Namco", "TCG", "CCG", "Holo", "Pre-Owned", notes on
+   subgrades), none of which names a copy. "Secret Rare" names a rarity here
+   and stays (`kept_words`).
+2. The refusals before the slab are Pokemon's (several cards, "Playset",
+   "Sequential", a raw card, two slabs; a raw card's mark inside a known
+   name, "Future" ending the set's name "500 Years in the Future" before a
+   grade, is the name's), a listing of no card the catalog sells (`rejects`:
+   another game such as Weiss Schwarz, Carddass, Union Arena or a Shonen Jump
+   insert, a proxy, a custom card, a sleeve, an uncut sheet;
+   `reject_patterns`: a DON!! card, which the catalog files under no number),
+   and the house's. The houses' "CCG" names Bandai's Carddass games and is
+   refused there; the house reading's own state (`onePieceHouseOnly`: those
+   words) is cleared in the copy of the matcher the marketplace reads
+   through, so a seller's "CCG" is a sales word. A grade a seller asks about
+   ("PSA 10?") is no slab (`raw`).
+3. Every language other than English is refused once the slab is read, the
+   catalog's own Japanese products included: the house's words, the
+   sellers' ("JPN", "Jap", "CN", "Simplified", "KR", "FR", "Asia",
+   `languages`), a title holding kana, kanji, hangul or Thai script or a
+   yen sign (`language_patterns`), a product sold in Japan only ("Premium
+   Bandai", "V Jump", "Saikyo Jump", "Flagship Battle", "Standard Battle",
+   "Card Gym", `japanese_only`), and a flag other than an English-speaking
+   country's. A title's fullwidth forms ("ＪＰＮ") are read as their ASCII
+   ones first. No catalog name, a card's or a set's, may hold a product
+   sold in Japan only, and an English mark is never read inside one ("Swallow
+   Bond en Avant"): the reading is not built otherwise. A title naming no
+   language is read as English only where it copies a grader's label line
+   (`labelLine`): after the slab or nothing, a year and "ONE PIECE", then a
+   "#" and the card's number or code, then the slab where none came first,
+   nine in ten of the line's letters in capitals. A grader's label prints a
+   Japanese card's language ("2023 ONE PIECE JAPANESE OP05-..."). Any
+   other match of a title with no English mark ("English", "ENG", "EN",
+   `english_patterns`) is left `ambiguous / language`, the product its one
+   candidate and the slab kept; `Effective` reads it as any ambiguous
+   listing. Under the eBay products whose marked listings all say one
+   language, Japanese sellers left the mark out of 57% of their other
+   titles and 20% of their label lines (an upper bound: such a product holds
+   English label lines too, which never carry a mark), English sellers out
+   of 70% and 90%; 17% of the Japanese-marked titles and 4% of the
+   English-marked ones are label lines once the mark is taken out.
+4. The slab is read anywhere in the title, and what is no collector number
+   (a cert, a population) and the year dating the title (the first four
+   digits from 1997 to the catalog's last year, not after "#" nor inside a
+   known phrase, with a span's end: "2022-23") are read out; a later year
+   stays in the body, where a promotion's label may spell it. The number is
+   the card's code where the title writes one, with or without "#", spaced
+   or joined ("OP01-120", "op01 120", "OP-01 120", "OP01120", "P-001"),
+   else the last "#" number that is a card's; two codes naming two cards, a
+   code and a "#" number that do, a code inside two sets' joined code
+   ("OP14-EB04-093") or inside a known name reaching past it ("OP07-500
+   Years in the Future") name none. The body is the title's parts between
+   those, a gap between each.
+5. The card is the house's: its number, name, set, variant words, labels and
+   year, the leftover words explained, and a silent title beside other
+   copies of its number in its set left `ambiguous / variant`. A title
+   naming no set is read in the set its code names where every product at
+   the code and the name stands in that one set, not a promotions' set; a
+   copy of the number and name in any other set (a reprint, a promotion, a
+   Japanese product) leaves the set unsaid (`no_set_overlap`). Three more
+   copies are left open (`ambiguous / variant`): a label the catalog sells in
+   another language too (an Anniversary Set's English and Japanese
+   Versions), named by a title with no English mark ("English", "EN",
+   "ENG", `english_patterns`); a set's card with no tags beside a Gift
+   Collection's copy of it at its number and name (`silent_copies`), named by
+   a title spelling neither the collection nor another label; and a set's
+   card with no tags beside a release event's copy with none at its number
+   and name (a set whose code ends "-RE", "-PRE" or "-ANN", `event_sets`),
+   named by a title that is no label line (step 3). The copy is stamped and
+   its label prints the event: under the eBay products whose listings name
+   the event, 7 of 7 label lines named it and 90 of 107 other titles did.
+
+The reading's cases are `slabtitle/testdata/ebay_onepiece_cases.tsv`. One
+Piece reads no product record (`OnePieceMarketProduct.Match` answers every
+record `unmatched / no_card`). A product's verdict comes from its agreeing
+listings (`listings_agree`) or not at all; it may refuse a listing that
+names another product (`epid_mismatch`) but supplies no listing's match
+(`MarketplaceProductDecides` is false for its family): of the eBay products
+two or more matched listings name, about one in ten names two catalog
+products (a card and its parallel, or its reprint in a later set).
+
 **Product records.** `PokemonMarketProduct.Match(ProductRow)` reads eBay's
 own record of a card the way the title reading reads a title, with no graded
 gate and no slab: a record is a card, not a copy. A language other than
@@ -1993,7 +2080,7 @@ listing's verdict (kind `listing`) as the first and its product's (kind
 
 Only a product verdict made by a version of a game listed as deciding
 (`slabtitle.MarketplaceProductDecides`, by the verdict's version family:
-Pokemon's) supplies a match. Any other, Magic's or Yu-Gi-Oh!'s, a version of no game with a
+Pokemon's) supplies a match. Any other, Magic's, Yu-Gi-Oh!'s or One Piece's, a version of no game with a
 marketplace reading, a house's, none or one that does not read, supplies
 none: the rows above where the product's match is given ("the product's")
 answer `unmatched` for it, while its refusal of a listing that names another
@@ -2110,7 +2197,7 @@ Known limits:
 - A product with no record needs three live listings from two titles to
   agree; a rare card with fewer stays unmatched, and its listings then stand
   on their own verdicts.
-- Only Pokemon, Magic and Yu-Gi-Oh! have a marketplace reading; the other
+- Only Pokemon, Magic, Yu-Gi-Oh! and One Piece have a marketplace reading; the other
   games' listings are not matched.
 - The reading follows sellers' habits, which move; new phrases are found
   through `report`, and each fix is a version bump and a re-match of the

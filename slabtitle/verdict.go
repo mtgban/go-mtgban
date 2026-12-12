@@ -32,6 +32,9 @@ const (
 
 // Reasons a verdict carries.
 const (
+	// ReasonLanguage: Rejected, the title names a language the reading
+	// refuses; or Ambiguous, One Piece's marketplace reading of a title that
+	// names none and is no grader's label line, the product its candidate.
 	ReasonLanguage      = "language"
 	ReasonNonSetProduct = "non_set_product"
 	ReasonNotGraded     = "not_graded"

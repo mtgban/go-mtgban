@@ -131,5 +131,8 @@ document.
       name and set as the house reads Magic, with no product records.
 - [x] go-mtgban: the Yu-Gi-Oh! marketplace reading (`ebay-yugioh-<n>`),
       read through the house reading's gates, with no product records.
+- [x] go-mtgban: the One Piece marketplace reading (`ebay-onepiece-<n>`),
+      read through the house reading's gates, every language but English
+      refused, with no product records.
 - [ ] other games: each joins `marketMatchers` with its own version and
       constructors.

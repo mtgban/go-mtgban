@@ -290,9 +290,9 @@ func TestRunRefusesWhatItCannotRun(t *testing.T) {
 }
 
 func TestRunRefusesAGameWithoutAMarketplaceReading(t *testing.T) {
-	// One Piece is stored by the auctions (auctionmatch.StoredName knows it)
+	// Gundam is stored by the auctions (auctionmatch.StoredName knows it)
 	// but has no marketplace reading; the last is no game at all.
-	for _, game := range []matcher.Game{matcher.GameOnePiece, "nogame"} {
+	for _, game := range []matcher.Game{matcher.GameGundam, "nogame"} {
 		db, rec := openRecorder(t)
 		_, err := Run(context.Background(), db, game, listingMatcher{}, recordMatcher{}, datastoreDay, Options{})
 		if err == nil {

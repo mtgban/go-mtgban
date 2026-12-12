@@ -74,6 +74,25 @@ var marketMatchers = map[matcher.Game]marketMatcher{
 		// found to hold several rarities and editions of one code: a
 		// listing's own title decides, so productDecides is left false.
 	},
+	matcher.GameOnePiece: {
+		gameMatcher: gameMatcher{OnePieceMarketVersion, func(b *matcher.Backend) (Matcher, error) {
+			o, err := NewOnePiece(b)
+			if err != nil {
+				return nil, err
+			}
+			return NewOnePieceMarket(o)
+		}},
+		product: func(listing Matcher) (ProductMatcher, bool) {
+			market, ok := listing.(*OnePieceMarket)
+			if !ok {
+				return nil, false
+			}
+			return NewOnePieceMarketProduct(market), true
+		},
+		// No One Piece product record is stored, and one eBay product was
+		// found to name two catalog products (a card and its parallel, a
+		// reprint): a listing's own title decides, so productDecides is false.
+	},
 	matcher.GamePokemon: {
 		gameMatcher: gameMatcher{PokemonMarketVersion, func(b *matcher.Backend) (Matcher, error) {
 			p, err := NewPokemon(b)
