@@ -1,4 +1,4 @@
-# matcher version: ebay-magic-6
+# matcher version: ebay-magic-7
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -87,3 +87,5 @@ Beta U G Ironroot Treefolk CGC 7.5 Old School 1993 Original Owner	matched	8797	N
 Alpha Will-o'-the-Wisp BGS 8 C3 Stackable	matched	1321	Normal		BGS 8				
 Alpha C W Veteran Bodyguard PSA 6 MTG Fresh Grade	matched	1299	Normal		PSA 6				
 Will-o'-the-Wisp Unlimited Edition BGS 8 C3 Stackable	ambiguous	0		unexplained_words	BGS 8				
+# a grader no list names, read where the title names no grader the readings know
+DSG 9 MINT Serra Angel Revised Edition MTG	matched	1562	Normal		DSG 9				

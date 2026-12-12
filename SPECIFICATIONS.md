@@ -1707,8 +1707,12 @@ decides before the next reads:
    printing ("英語", as in "英語版", `english_in_scripts`).
 3. The slab the title states: a grader and a grade on either side of each
    other. A title naming two graders, or two slabs, is rejected
-   (`grade_mismatch`) and keeps none. Only graders in the existing vocabulary
-   are read: a title naming another grader ends not graded. A grade the
+   (`grade_mismatch`) and keeps none. Where the title names no grader in the
+   vocabulary, a word of two to five capitals right before a grade is read as
+   a grader no list names ("KSA 10", "TCCG 9.5"), unless it is a grade word,
+   a word of a phrase the reading knows, or a word naming no grader ("GRADE",
+   "POP", "NM-MT"; `no_grader_words` in `data/market.json`); a site files such
+   a slab apart from the graders it lists. A grade the
    title's own grade label puts more than a grade away is not taken, wherever
    the label stands ("PSA 7 Mint", "Gem Mint ... PSA 6"); the words sellers
    write for the card's condition ("NM", "Near Mint") contradict nothing, and

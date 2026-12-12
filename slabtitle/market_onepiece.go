@@ -15,7 +15,7 @@ import (
 // Piece titles: the slab read anywhere in the title, sellers' words taken out
 // (data/market.json, data/market_onepiece.json) and the card read as the house
 // reads it, any language other than English refused.
-const OnePieceMarketVersion = "ebay-onepiece-7"
+const OnePieceMarketVersion = "ebay-onepiece-8"
 
 // marketOnePieceData is the One Piece marketplace reading's own word list.
 const marketOnePieceData = "data/market_onepiece.json"
@@ -139,7 +139,7 @@ func NewOnePieceMarket(o *OnePiece) (*OnePieceMarket, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
-	slab.subgrades = file.SubgradeWords
+	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
 	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
 	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
 	if err != nil {

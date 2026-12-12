@@ -13,7 +13,7 @@ import (
 // titles: the slab read anywhere in the title, sellers' words, tags and marks
 // taken out (data/market.json, data/market_magic.json) and the card read by
 // its name and set as the house reading does.
-const MagicMarketVersion = "ebay-magic-6"
+const MagicMarketVersion = "ebay-magic-7"
 
 // marketMagicData is the Magic marketplace reading's own word list.
 const marketMagicData = "data/market_magic.json"
@@ -135,7 +135,7 @@ func NewMagicMarket(m *Magic) (*MagicMarket, error) {
 	if err != nil {
 		return nil, fmt.Errorf("%s: %w", file.from, err)
 	}
-	slab.subgrades = file.SubgradeWords
+	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
 	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
 	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
 	if err != nil {

@@ -1,4 +1,4 @@
-# matcher version: ebay-yugioh-8
+# matcher version: ebay-yugioh-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -62,3 +62,5 @@ Danger!? Tsuchinoko? RA04-EN027 1st Edition Prismatic CGC 8	ambiguous	0		several
 The Unhappy Girl Ancient Sanctuary Unlimited SGC 6	matched	23220	Unlimited		SGC 6				
 PSA 4 Big Koala Unlimited Invasion of Chaos	ambiguous	0		several_cards	PSA 4				
 SGC 3 Avatar of The Pot 1st Ed	unmatched	0		no_card	SGC 3				
+# a grader no list names, read where the title names no grader the readings know
+Kagemusha of the Six Samurai #AP01-EN006 Astral Pack 1 MGC 7	matched	77992	Unlimited		MGC 7				

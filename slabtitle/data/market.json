@@ -51,6 +51,11 @@
     "vg"
   ],
   "subgrade_words": ["sub", "surface", "centering", "corners", "edges"],
+  "no_grader_words": [
+    "grade", "graded", "grad", "slab", "pop", "ai", "gm", "mt", "nmt", "nmmt", "mnmt", "min", "nice", "get",
+    "stage", "other", "only", "true", "plus", "total", "rank", "print", "shelf", "faded", "crown", "arena",
+    "rise", "hit", "for", "vol", "en", "eng", "jpn", "chn", "usa", "lp", "sr", "sa", "aa", "fa", "rh"
+  ],
   "grader_labels": {
     "blackLabel": ["BGS"],
     "pristine": ["BGS", "CGC", "SGC", "TAG"],
