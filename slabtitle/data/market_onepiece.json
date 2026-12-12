@@ -58,7 +58,6 @@
     "asian"
   ],
   "language_patterns": [
-    "[\\p{Hiragana}\\p{Katakana}\\p{Han}\\p{Hangul}\\p{Thai}]",
     "[¥円]",
     "\\byen\\b"
   ],
