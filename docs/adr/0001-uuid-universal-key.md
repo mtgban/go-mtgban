@@ -190,8 +190,19 @@ a matcher datastore.
 1. [ ] Keep new identity logic in `mtgmatcher` — a data table where possible,
    otherwise the game's `GameRules` — never in a scraper (enforced by review;
    see `AGENTS.md`).
-2. [ ] Make `SPECIFICATIONS.md` §2.5 describe the post-refactor heuristic
+2. [x] Make `SPECIFICATIONS.md` §2.5 describe the post-refactor heuristic
    layer. Its title names a `filter.go` that `mtgmatcher` does not have; the
    filtering it describes is now `FilterPrintings`/`FilterCards` in
    `mtgmatcher/magic/rules.go`, with the per-card fixups in
    `mtgmatcher/magic/callbacks.go`.
+
+## Amendment (2026-12)
+
+The package is `matcher` (ADR-0005), and the seam's hooks are
+`Prefilter`, `AdjustName`, `AdjustEdition`, `AliasEdition`,
+`FilterPrintings`, `CandidateSets`, `FinalizeCandidates`, `FilterCards`,
+`IsUnsupported` (asked at each `Stage`), `IsToken` and `PlainNumber`. Every
+loader attaches its rules through `Backend.Complete`. `ExternalIdentifiers`
+is one map per id space (MTGJSON, Scryfall, TCGplayer, Multiverse,
+Cardmarket); a bare id walks the first three, and the other two answer only
+through `ConvertID`. Every game keeps a replay corpus beside its rules.

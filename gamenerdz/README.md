@@ -13,7 +13,7 @@ crawls no retail record, so its buylist is read by wording alone.
 
 ## Guards on the wording rules
 
-Four guards keep the buylist rules from widening:
+These guards keep the buylist rules from widening:
 
 - The typed-energy and Greek respellings apply only where the storefront's own
   name is unknown to the catalog and the respelled one is known. Applied

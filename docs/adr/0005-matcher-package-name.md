@@ -46,3 +46,14 @@ every exported identifier stay as they are.
 ## Action items
 
 - mtgban-website and img-downloader: rename the imports at that bump.
+
+## Amendment (2026-12)
+
+Core still holds a little Magic-shaped data, kept by decision when a change
+moving it out was closed (#1388): `secretLairFoilID` behind
+`BuildSealedProductMap`, the `SplitVariants` name list, the etched finish
+and the `_f`/`_e` suffix fallback, the `CommanderKeywordMap`,
+`SLDDeckNames` and token-pair fields on `Backend`, and `matcher/sealed`'s
+Countdown Kit and Mystery Booster cases. "Holds no Magic vocabulary" above
+describes the vocabulary a game's rules read, which does live in
+`matcher/magic`.

@@ -146,4 +146,11 @@ it until then.
 - [x] Every registered scraper package converted; bantool built from the
       registry.
 - [x] The global, the wrappers and the package logger removed; docs updated.
-- [ ] mtgban-website: hold the backend (tracked on that repository).
+- [x] mtgban-website: hold the backend (tracked on that repository).
+
+## Amendment (2026-12)
+
+The regex caches this record names in the Gundam and Palworld rules are
+gone. The package-level memoization left is the `Normalize` cache, core's
+`promoHeadings`, and the `sync.OnceValue` table indexes in the Pokemon and
+Yu-Gi-Oh packages, all of them caches of pure functions.

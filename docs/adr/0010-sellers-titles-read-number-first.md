@@ -126,7 +126,7 @@ document.
 - [x] go-mtgban: the Pokemon marketplace reading, `ebaymatch`, `cmd/ebaymatch`
       and `internal/matchrun`.
 - [x] go-mtgban: SPECIFICATIONS.md §2.9 and the CI job list.
-- [ ] mtgban-website: read `ebaymatchmodel` through `ebaymatch.Effective`.
+- [x] mtgban-website: read `ebaymatchmodel` through `ebaymatch.Effective`.
 - [x] go-mtgban: the Magic marketplace reading (`ebay-magic-<n>`), read by
       name and set as the house reads Magic, with no product records.
 - [x] go-mtgban: the Yu-Gi-Oh! marketplace reading (`ebay-yugioh-<n>`),
@@ -136,3 +136,19 @@ document.
       refused, with no product records.
 - [ ] other games: each joins `marketMatchers` with its own version and
       constructors.
+
+## Amendment (2026-12)
+
+- Pokemon, Magic, Yu-Gi-Oh! and One Piece have a marketplace reading
+  (`marketMatchers` in `slabtitle/market.go`), each with its own
+  version family (`ebay-<game>-<n>`) and case file
+  (`slabtitle/testdata/ebay_<game>_cases.tsv`).
+- A grader outside the vocabulary does not always end not graded: where a
+  title names no grader the readings know, a word of two to five capitals
+  right before a grade ("KSA 10") is read as an unlisted grader
+  (`otherGrader` in `slabtitle/market_slab.go`), unless it is a grade word, a
+  word of a known phrase or one of `data/market.json`'s `no_grader_words`.
+- mtgban-website reads every verdict through `ebaymatch.Effective`
+  (`internal/ebaylistings/load.go`), so its action item is done.
+- Magic is not read number-first: a Magic title names its card by name and
+  set, as the house reading of Magic does, and a number only has to agree.

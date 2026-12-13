@@ -2,8 +2,9 @@
 
 Prices Star City Games' singles and sealed product, buy and sell, across
 every game they carry: Magic, Flesh and Blood, Lorcana, Riftbound. Wired into
-`cmd/bantool` as eight scrapers - one singles and one sealed scraper per
-game - via `NewScraper(game, apiKey)` / `NewScraperSealed(game, apiKey)`.
+`cmd/bantool` as one singles and one sealed scraper per game, registered as
+`starcitygames` and `starcitygames_sealed` - via `NewScraper(b, apiKey)` /
+`NewScraperSealed(b, apiKey)`, which read the game off the backend.
 
 This file is the accumulated knowledge from fixing a long run of mispriced
 listings in this scraper - `mtgban/go-mtgban` PRs #493, #572, #573, #574,
@@ -193,7 +194,8 @@ Version)"` beside plain `"Bucky - Squirrel Squeak Tutor"`) - in which case
 `lorcanaSibling` searches by name and picks the sole agreeing candidate,
 refusing outright if several cards answer, and skipping when none does (a
 printing the datastore does not carry, such as a "Misprinted Version"). `lorcanaFinish`
-separately handles the one treatment (rainbow foil / `RainbowPillars`) two
+separately handles the one treatment (the catalog's "Rainbow Foil", the
+datastore's Rainbow Pillars) two
 products can share a bare foil flag but not a uuid. Three more shapes are
 read before or after the main match: an Illumineer's Quest promo shelved
 under the set it promotes is found by name and number across every set

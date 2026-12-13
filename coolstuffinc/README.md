@@ -1,17 +1,15 @@
 # coolstuffinc
 
 Prices Cool Stuff Inc's singles and sealed product, buy and sell, across
-eight games: Magic, Lorcana, Riftbound, Yu-Gi-Oh, One Piece, Pokemon,
-Gundam, Palworld. Wired into `cmd/bantool` as fourteen scrapers - one
-singles scraper per game (`coolstuffinc`, `coolstuffinc_gundam`,
-`coolstuffinc_lorcana`, `coolstuffinc_onepiece`, `coolstuffinc_palworld`,
-`coolstuffinc_pokemon`, `coolstuffinc_riftbound`, `coolstuffinc_yugioh`)
-via `NewScraper(game)`, plus one sealed scraper for six of those eight
-(`coolstuffinc_sealed*`, everything but Gundam and Palworld) via
-`NewScraperSealed(game)`. No Flesh and Blood shelf exists here - that is
-Star City Games' territory, see `starcitygames/README.md` - and no
-credential is needed: the only setting is an optional affiliate id,
-`CSI_PARTNER`.
+Magic, Lorcana, Riftbound, Yu-Gi-Oh, One Piece, Pokemon, Gundam and
+Palworld. Registered as bantool targets under `coolstuffinc` for every one
+of those games (`singlesGames`) and `coolstuffinc_sealed` for all but
+Gundam and Palworld (`sealedGames`), built by `NewScraper(b)` and
+`NewScraperSealed(b)` for the backend's game. No Flesh and Blood shelf
+exists here - that is Star City Games' territory, see
+`starcitygames/README.md` - and no credential is needed: the only setting
+is an optional affiliate id, which arrives as `opts.Affiliate` (bantool's
+`AFFILIATE`, which CI sets from the repository variable `CSI_PARTNER`).
 
 ## The core problem
 
@@ -453,15 +451,16 @@ from the shelf collision this section is about.
   `matcher.Game` has no constant for either game yet (`matcher/game.go`),
   so `csiGames` can't map them. Whoever adds either game to `matcher`
   should check back here; the shelf name is already known.
-- Sealed is wired in `cmd/bantool` for six of the eight singles-wired
-  games - Gundam and Palworld have no `coolstuffinc_sealed_*` scraper
-  option, though `NewScraperSealed` itself would accept either game (both
-  are in `csiGames`).
+- `coolstuffinc_sealed` is not registered for Gundam or Palworld
+  (`sealedGames` in `register.go`), though `NewScraperSealed` itself would
+  accept either game (both are in `csiGames`).
 
 ## Environment
 
-- `CSI_PARTNER` - optional affiliate id appended to every outbound link
-  (`utm_referrer`). Not a credential; nothing here requires auth.
+- Affiliate id - optional, appended to every outbound link
+  (`utm_referrer`). It arrives as `opts.Affiliate`, from bantool's
+  `AFFILIATE` variable, which CI sets from the repository variable
+  `CSI_PARTNER`. Not a credential; nothing here requires auth.
 - Tests load a live datastore per game through `datastore_test.go`'s
   `readGameDatastore`, which reads each game's file once and skips a test
   whose variable is unset. All eight games have tests here, gated on

@@ -1,12 +1,12 @@
 # cardmarket
 
-Prices Cardmarket across the eight games it and `mtgban` both carry: Magic,
-Lorcana, Riftbound, One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon and
-Gundam, via three scrapers built on `github.com/mtgban/go-cardmarket`, the
-signed API client. Palworld is absent on purpose: Cardmarket itself does not
-sell it (`mkmGames` names the eight it does, and `go-cardmarket`'s own
-`Game*` constants list twenty-two games total, fourteen of which `mtgban`
-has never modeled at all; see "Known gaps").
+Prices Cardmarket for Magic, Lorcana, Riftbound, One Piece, Yu-Gi-Oh,
+Flesh and Blood, Pokemon and Gundam, via the scrapers below, built on
+`github.com/mtgban/go-cardmarket`, the signed API client. Palworld is not
+wired: `go-cardmarket` names it (`GamePalworld`) among the sealed-only games
+that publish no catalog file, and `mkmGames` does not map it. Many of
+`go-cardmarket`'s own `Game*` constants name games `mtgban` has never
+modeled at all; see "Known gaps".
 
 - **`Index`** (`cardmarket.go`, `idmap.go`) reads Cardmarket's published price
   guide: one bulk download per game, no credential, the low and trend columns
@@ -15,7 +15,7 @@ has never modeled at all; see "Known gaps").
   it under, else one found by id, else one named, first in the catalog's
   order (`namedLast`).
 - **`Sealed`** (`sealed.go`) reads live listings for sealed product through
-  the authenticated `Articles` endpoint, one request per product.
+  the authenticated `Articles` endpoint, per product.
 - **`Market`** (`market.go`, `market_filter.go`) reads the same live listings
   for singles, per printing rather than per product - the newest of the
   three, and the one most of this document is about.
@@ -24,7 +24,7 @@ has never modeled at all; see "Known gaps").
 public and makes no authenticated call, even when the credentials are set:
 that is a golden, pinned by `TestIndexMakesNoAuthenticatedCall`, and a gap
 in the published id map is never filled from the API. `Market`
-additionally needs `BAN_API_KEY` (see "The offline pre-filter").
+additionally reads `BAN_API_KEY` (see "The offline pre-filter").
 
 `MatchSealedCatalog` exports `Sealed`'s product matching for a tool outside
 the scrape: it downloads the public sealed product list and returns one
@@ -374,9 +374,10 @@ different countries.
 Every game but Gundam is restricted to a candidate set (`marketCandidates`)
 computed from a snapshot
 of `mtgban`'s own published prices, before `Market` ever queries Cardmarket
-live: a card priced over $7, or an Arbit-style spread against a buylist
-vendor (CK → SCG → CSI, first available) over 20%, or a Mismatch-style
-spread against another retail seller over 80% - each spread leg guarded by a
+live: a card whose Cardmarket trend is over $7, or an Arbit-style spread
+of a buylist vendor (CK → SCG → CSI, first available) over that trend by
+more than 20%, or a Mismatch-style spread of that trend over TCG Market by
+more than 80% - each spread leg guarded by a
 price floor and minimum absolute difference (`marketFilterParams`) so a raw
 percentage spread isn't dominated by cent-level noise on bulk cards. Magic,
 Pokemon and YuGiOh need this to fit a nightly scrape budget at all; Lorcana,
@@ -426,13 +427,17 @@ carries it.
 
 ## Known gaps
 
-- **Fourteen of `go-cardmarket`'s twenty-two `Game*` constants have no
-  `mtgban` equivalent**: World of Warcraft, The Spoils, Force of Will,
+- **Most of `go-cardmarket`'s `Game*` constants have no `mtgban`
+  equivalent**: World of Warcraft, The Spoils, Force of Will,
   Cardfight!! Vanguard, Final Fantasy, Weiss Schwarz, Dragoborne, My Little
   Pony, Dragon Ball Super, Star Wars Destiny, Digimon, Battle Spirits Saga,
-  Star Wars Unlimited and Cyberpunk. `mkmGames` covers exactly the games `matcher/games` blank-
-  imports; adding any of these needs the full "Adding a game" checklist in
-  `AGENTS.md` first; this package is the last, not the first, step.
+  Star Wars Unlimited, Cyberpunk, Sorcery: Contested Realm, Naruto Mythos,
+  Shadowverse: Evolve, Grand Archive, Hololive, Elestrals, Godzilla and
+  Bluthelden. `mkmGames` covers every game `matcher/games` blank-imports
+  but Palworld, which Cardmarket sells as sealed only and publishes no
+  catalog file for; adding any other game needs the full "Adding a game"
+  checklist in `AGENTS.md` first; this package is the last, not the first,
+  step.
 - **Index cannot price Yu-Gi-Oh's 1st Edition apart.** Cardmarket keeps
   the run as a flag on each listing, not as a product, and the guide has no
   1st Edition column. In the 2026-09-24 Market dump, 373 of 470 V.2+
@@ -457,9 +462,12 @@ carries it.
   to run.
 - `CARDMARKET_CATALOG_PATH` - the id-map catalog `Index` and `Market` both resolve
   products from, as `go-cardmarket`'s `mkmcatalog` builds it for every game.
-- `CARDTRADER_TOKEN_BEARER` - the bridge Flesh and Blood, Pokemon, Yu-Gi-Oh,
-  One Piece and Gundam require and Riftbound and Lorcana merely improve with,
-  for all three scrapers alike
+- `CARDTRADER_TOKEN_BEARER` - the TCGplayer bridge, built by bantool from
+  CardTrader's blueprints. For `Index` and `Market`, `BridgeUseOf` decides:
+  Flesh and Blood, Pokemon, Yu-Gi-Oh, One Piece and Gundam require it,
+  Riftbound and Lorcana merely improve with it, and Magic does not read it.
+  For `Sealed`, `SealedBridgeUseOf` requires it for every game but Magic,
+  Riftbound and Lorcana included, and Magic does not read it
   (`TestCardmarketNeedsItsBridge` pins the refusal).
 - `CARDMARKET_MARKET_PATH` - overrides the checked-in live-listing fixture
   `market_replay_test.go` reads by default.
