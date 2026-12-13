@@ -17,8 +17,8 @@ modeled at all; see "Known gaps".
 - **`Sealed`** (`sealed.go`) reads live listings for sealed product through
   the authenticated `Articles` endpoint, per product.
 - **`Market`** (`market.go`, `market_filter.go`) reads the same live listings
-  for singles, per printing rather than per product - the newest of the
-  three, and the one most of this document is about.
+  for singles, per printing rather than per product - the newest of them,
+  and the one most of this document is about.
 
 `Sealed` and `Market` need `MKM_APP_TOKEN`/`MKM_APP_SECRET`. `Index` is
 public and makes no authenticated call, even when the credentials are set:
@@ -82,7 +82,7 @@ Pinned with a test that would have caught it directly:
 loaded set's own numbers, not just that the card name exists there the way
 the existing `TestVariants` did. The loader has since stopped appending
 "alt" to a copy filed under a set of its own, so the Alternate Fourth
-Edition now shares `ed4Variants` with the other two editions.
+Edition now shares `ed4Variants` with the other Fourth Edition sets.
 
 **A single, confident, wrong candidate isn't ambiguity - it's just wrong,**
 and the number-disagreement guard above only ever fires on more than one
@@ -232,7 +232,7 @@ V.2 10/41, V.3 0/7 (the MRD-EN018 reprint); Cannon Soldier V.1 12/55, V.2
 asks for no run, and every product lands on the card's default run, as the
 bridge does.
 
-**On the seven oldest shelves the index names a regional print.** Cardmarket
+**On the oldest shelves the index names a regional print.** Cardmarket
 split LOB, MRD, MRL, PSV, LON, SDY and SDK into one product per print in
 2021: European first, North American second, then the Asian English and
 worldwide reprints (`yugiohIndexPrints`). The European numbering shows it
@@ -255,8 +255,8 @@ CardTrader links only the product carried before the split, which on LON
 and MRL is V.1, so there the European print held the North American row and
 the North American product was its twin. Writing the index's prefix onto
 the bare number sends the European print to its own row where one is
-published (datastore-gen mints one for the European first prints of all
-seven shelves) or refuses it, and a reprint numbered bare to its EN set.
+published (datastore-gen mints one for the European first prints of every
+one of these shelves) or refuses it, and a reprint numbered bare to its EN set.
 Replaying the 2026-09-24 catalog: 208 North American products take their
 pair back, 64 bare reprints price 63 EN rows nothing priced before, and no
 printing loses its price. Duelist Pack: Kaiba and Yugi split the same way
@@ -348,10 +348,10 @@ two real accounts on Cardmarket's own seller pages, `1` shows a
 "Professional" badge and `2` shows "Powerseller"; nothing else in the
 documented `0`/`1`/`2` scale reads as a power seller. Once the *main*
 bucket's NM/SP/MP are all held, `queryOnePrinting`'s page loop spends up to
-`marketPowersellerExtraPages` (4) more pages specifically chasing at least
+`marketPowersellerExtraPages` more pages specifically chasing at least
 one Powerseller listing before giving up on this product - a bounded,
 paid-once fail-safe (`shouldStopPaging`), not a guarantee: gating the stop
-on full Powerseller completeness (all three conditions, not just one)
+on full Powerseller completeness (every condition, not just one)
 would mean every product with no qualifying seller at all - most of them -
 pages all the way to `Content-Range` coverage instead of stopping early,
 which is exactly the budget this scraper is built around not spending. A
@@ -379,11 +379,11 @@ of a buylist vendor (CK → SCG → CSI, first available) over that trend by
 more than 20%, or a Mismatch-style spread of that trend over TCG Market by
 more than 80% - each spread leg guarded by a
 price floor and minimum absolute difference (`marketFilterParams`) so a raw
-percentage spread isn't dominated by cent-level noise on bulk cards. Magic,
-Pokemon and YuGiOh need this to fit a nightly scrape budget at all; Lorcana,
-Riftbound, Flesh and Blood and One Piece fit their budget unfiltered too,
-but only clear the filter on 9–26% of their own priced uuids (measured
-directly against each game's own snapshot), so filtering them still saves
+percentage spread isn't dominated by cent-level noise on bulk cards. The
+largest games need this to fit a nightly scrape budget at all; the smaller
+ones fit their budget unfiltered too, but only clear the filter on a small
+share of their own priced uuids (measured directly against each game's own
+snapshot), so filtering them still saves
 real call volume against the one daily allowance this app token shares
 across every game.
 
@@ -454,10 +454,10 @@ carries it.
 - `BAN_API_KEY` - authenticates the offline pre-filter's snapshot fetch; the
   same key `sealedev`'s own loader uses. Wired unconditionally for every
   `Market` scraper in `cardmarket/register.go`. An unset key never surfaces
-  at construction, only at `Load` time, and only for Magic, Pokemon and
-  YuGiOh (`marketFilterRequired`) - the three whose catalogs don't fit a
-  nightly budget unfiltered, so `Load` refuses to run them without it. The
-  other four games in `marketFilterParams` fall back to running unfiltered
+  at construction, only at `Load` time, and only for the games
+  `marketFilterRequired` names - those whose catalogs don't fit a nightly
+  budget unfiltered, so `Load` refuses to run them without it. The other
+  games in `marketFilterParams` fall back to running unfiltered
   instead: a missing key there loses call-volume savings, not the ability
   to run.
 - `CARDMARKET_CATALOG_PATH` - the id-map catalog `Index` and `Market` both resolve

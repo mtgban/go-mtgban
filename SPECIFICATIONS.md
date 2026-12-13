@@ -4,10 +4,10 @@
 **License**: dual AGPLv3 + commercial (see [LICENSING.md](LICENSING.md))
 
 go-mtgban is a trading-card market-data platform: it scrapes retail
-inventories and buylists from a couple of dozen card stores and marketplaces,
+inventories and buylists from many card stores and marketplaces,
 normalizes every listing to a canonical card identity, and computes arbitrage
-opportunities between them. Magic: The Gathering is the primary game; eight
-more are supported alongside it - Disney Lorcana, Riftbound (the League of
+opportunities between them. Magic: The Gathering is the primary game; others
+are supported alongside it - Disney Lorcana, Riftbound (the League of
 Legends TCG), One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, Gundam and
 Palworld - each with its own datastore, its own matching rules, and its own
 set of scraper targets.
@@ -27,7 +27,7 @@ internal/matchrun/                                   the loop both share
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules
-      yugioh,fleshandblood,pokemon,gundam,palworld}    (nine, one per game)
+      yugioh,fleshandblood,pokemon,gundam,palworld}    (one per game)
 ─────────────────────────────────────────────
 mtgban/                                              interfaces, records, analysis
 ```
@@ -151,7 +151,7 @@ the add path.
 `Game`) plus behavior flags consumed by the analysis layer. `Game` is of type
 `matcher.Game`, the game's own lowercase name, the one its datastore loader
 registers under: the constants `matcher.GameMagic`, `GameLorcana`,
-`GameRiftbound` and the rest (`matcher.AllGames` lists all nine).
+`GameRiftbound` and the rest (`matcher.AllGames` lists every one).
 Every scraper sets `Game` explicitly, `GameMagic` included: the zero value
 names no real game, so an unset field is a bug to fix rather than a reading
 of Magic. Giving it a type of its own is what settles which naming a scraper is *built*
@@ -189,7 +189,7 @@ caller can keep the other.
 
 ### 1.3 Arbitrage engine (`mtgban/arbit.go`)
 
-`ArbitOpts` (~25 knobs) is resolved into an internal `resolvedOpts` with
+`ArbitOpts` is resolved into an internal `resolvedOpts` with
 `Rate` defaulting to 1.0 and `ProfitabilityConstant` defaulting to **0** (it
 is only applied when the caller sets it `> 0`). Card-level filtering
 (`filterCard`) runs once per UUID in this order: rarity denylist → foil/etched
@@ -344,7 +344,7 @@ sets and dozens of promo classes.
 
 The package is **game-agnostic core plus one package per game**. Core owns the
 `Backend` data model, the `Match()` skeleton, normalization, the search API and
-the sealed-product API; the nine `matcher/<game>` packages (`magic`,
+the sealed-product API; the `matcher/<game>` packages (`magic`,
 `lorcana`, `riftbound`, `onepiece`, `yugioh`, `fleshandblood`, `pokemon`,
 `gundam`, `palworld`) each own their datastore loader and the game-specific
 identification logic that core dispatches through the `GameRules` interface.
@@ -478,14 +478,14 @@ language maps (`LanguageCode2LanguageTag` and its inverse).
   `isBaseSealed`/`contentsContainCard` (direct containment per finish - it
   deliberately does *not* recurse into nested sealed sub-products).
 
-The eight non-Magic loaders are far simpler converters with no patch
+The non-Magic loaders are far simpler converters with no patch
 tables. Each keeps the game's rarity and colour orders on the backend, read
 from the datastore's `properties` (`b.Rarities` through `RarityNames`,
 `b.Colors` through `ColorNames`), and derives each set's `Rarities`/`Colors`
 by them once the cards are in, through `matcher.RaritiesOf`/`ColorsOf`;
 Lorcana additionally derives `IsFoilOnly`/`IsNonFoilOnly`.
 Lorcana, Pokemon and Riftbound read `BaseSetSize` from the datastore's
-`baseSetSize`; the other five datastores publish none. Each loader sets a
+`baseSetSize`; the other datastores publish none. Each loader sets a
 card's `Language` to `"English"` where the datastore names none (Lorcana,
 One Piece, Yu-Gi-Oh, Flesh and Blood and Pokemon through
 `cmp.Or(card.Language, "English")`; Riftbound, Gundam and Palworld, whose
@@ -498,7 +498,7 @@ error.
 **Every card's set is listed.** datastore-gen refuses to publish a card
 filed under a set the file does not list. Its `validate.Check` fails with
 `card %q in unknown set %s` (`internal/validate/validate.go`), and each of
-the eight builders `log.Fatalln`s on a validation error before it writes
+its builders `log.Fatalln`s on a validation error before it writes
 the file. MTGJSON, Magic's source, files every card inside its set and always
 carries the card's `identifiers`. Every datastore loader but Lorcana's skips
 a card whose set is not listed (`b.Sets[code] == nil`); Lorcana's has no such
@@ -565,7 +565,7 @@ instead, and `SearchEquals` reads `Hashes`); `SetUUIDs` and `SetSealedUUIDs`
 sharing the backend; and the unexported sealed-name index, known finishes and
 `rules GameRules` that `Complete` builds and attaches.
 
-Three of those deserve their own note:
+A few of those deserve their own note:
 
 - **`UUIDs` holds pointers.** `map[string]*CardObject`, and `GetUUID` hands
   the pointer straight back. The object is shared with every other caller and
@@ -660,9 +660,9 @@ package.
 exported because the per-game rules packages set and read them across the
 package boundary: `BeyondBaseSet` and `OriginalName` are internal matcher
 state (`json:"-"`), while `PromoWildcard` is part of the serialized input
-(`json:"PromoWildcard,omitempty"`). It carries two exported `Is*()` predicates,
-`IsFoil()` and `IsEtched()`, built on normalized comparisons. The promo wording
-a game reads lives in that game's package, Magic's in
+(`json:"PromoWildcard,omitempty"`). It carries the exported `Is*()`
+predicates `IsFoil()` and `IsEtched()`, built on normalized comparisons. The
+promo wording a game reads lives in that game's package, Magic's in
 `matcher/magic/inputcard.go`.
 
 `(b *Backend) MatchID(inputID string, finishes ...bool)`: `finishes[0]` = foil,
@@ -720,7 +720,7 @@ scraper's input.**
 `Match` is a `Backend` method (`matcher/matcher.go`). It owns the
 skeleton; game-specific stages are dispatched through
 the `GameRules` value the loader attached. `matcher/rules.go` defines
-its 11 methods:
+its methods:
 
 ```go
 type GameRules interface {
@@ -841,7 +841,7 @@ The pipeline:
    Cards, Miscellaneous Cards & Products) that the card's own set, which is
    what a storefront writes, never reaches.
 
-   Magic owns its three passes in `magic/candidates.go`: exact
+   Magic owns its passes in `magic/candidates.go`: exact
    edition matches can enroll the `P<code>` promo sibling (or the base set in
    reverse); loose matches admit generic promos and recent bundle/BaB sets;
    and the final fallback admits all printings, skipping the minted language
@@ -887,8 +887,8 @@ channel *and* a found-but-invalid-promo-tag signal.
 Each game package has the same shape: a `Load()` datastore converter, a
 `rules.go` holding the `GameRules` implementation, a `register.go` whose
 `init()` calls `RegisterGame`, and a golden replay suite
-kept inside the package. Lorcana and Palworld stay at three source files;
-the other six add a `table.go` and/or a `promolabels.go` (the promo-type
+kept inside the package. Lorcana and Palworld keep to those source files;
+the others add a `table.go` and/or a `promolabels.go` (the promo-type
 word list a game's storefronts spell out, checked against the published
 datastore by `internal/vocabulary`; One Piece keeps the table itself in
 `promolabels_table.go`). Magic has many more:
@@ -1043,13 +1043,13 @@ own name, either face first, and in each face's bucket, where a search finds
 it; `entry4Name` passes over it at every step, the fallback included.
 
 **Store ids on sealed products.** A sealed product carries at most one id
-per store, in `Identifiers`. Magic's come from MTGJSON. The eight datastore
+per store, in `Identifiers`. Magic's come from MTGJSON. The datastore
 loaders read a sealed entry's optional `identifiers` object, string values
 keyed by go-mtgban's identifier names (`tcgplayerProductId`, `mcmId`,
 `cardtraderId`, `csiId`, `scgId`, `miniaturemarketId`), and hand
 `AddSealed` its map through `matcher.SealedIdentifiers`, which fills
 `tcgplayerProductId` from `externalLinks.tcgPlayerId` when the object lacks
-it; `AddSealed` drops empty values. Outside Magic, the five sealed scrapers
+it; `AddSealed` drops empty values. Outside Magic, the sealed scrapers
 try the store's id first, per product, and fall back for the rest:
 Cardmarket to its print runs, the CardTrader bridge and the name, CardTrader
 to the TCGplayer id and the name, Cool Stuff Inc (by the retail row's
@@ -1058,13 +1058,13 @@ the name. A fallback never lands on a product holding that store's id (for
 Cardmarket and CardTrader, one that is a number): the listing is refused as
 "product holds its own id" (each store words it its own way), logged and,
 where the scraper tallies drops, counted.
-Each of the five ends its run, for every game, on the line "Priced <n>
+Each of them ends its run, for every game, on the line "Priced <n>
 products by id, <n> through a bridge, <n> by name", counting each store
 product it priced once. It counts distinct store products with a recorded
 price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
 
-**Store ids on cards.** The eight datastore loaders read a card's store
+**Store ids on cards.** The datastore loaders read a card's store
 ids from its optional `identifiers` object, string values, first and from
 the older `externalLinks` object when `identifiers` lacks one, through
 `matcher.LinkID` and `matcher.LinkString`. An `identifiers` value wins over
@@ -1074,7 +1074,7 @@ zero).
 
 | `identifiers` name | Fills | Games |
 |---|---|---|
-| `tcgplayerProductId` | `tcgPlayerId` | all eight |
+| `tcgplayerProductId` | `tcgPlayerId` | all |
 | `mcmId` | `cardmarketId` | Lorcana, One Piece, Pokemon |
 | `cardtraderId` | `cardTraderId` | Lorcana |
 | `fabId`, `bandaiId`, `konamiId`, `tcgdexId` | the link of the same name | Flesh and Blood, One Piece, Yu-Gi-Oh, Pokemon |
@@ -1082,7 +1082,8 @@ zero).
 | `tcgplayerAlternativeProductId` | `tcgPlayerExtraIds` | Lorcana |
 | `mcmAlternativeId` | `cardmarketExtraIds` | Lorcana |
 
-The last three hold one id, which replaces the whole list, so a card whose
+`formerTcgPlayerId`, `tcgplayerAlternativeProductId` and `mcmAlternativeId`
+hold one id, which replaces the whole list, so a card whose
 `externalLinks` list holds more than one is only read in full from the list.
 Every `identifiers` value must be a JSON string: a value of another type
 refuses the datastore, while a string that is not a usable id counts as
@@ -1150,7 +1151,7 @@ functions take the backend first:
 
 ### 2.7 Testing - strategy & coverage map
 
-**What exists.** Every one of the nine games has a data-driven golden replay
+**What exists.** Every game has a data-driven golden replay
 suite that matches a corpus of real inputs against expected UUIDs or errors,
 gated on an environment variable pointing at a real datastore, with a flag
 that regenerates expectations after intentional changes:
@@ -1169,14 +1170,14 @@ that regenerates expectations after intentional changes:
 
 These are the regression harness for the heuristic tables. Run the relevant
 regeneration after a *deliberate* matching change and **review the diff** -
-never blindly accept it. All eight non-Magic suites run through one shared
+never blindly accept it. The non-Magic suites all run through one shared
 runner, `internal/gametest.Replay`, and additionally carry hand-authored seed
 cases whose expected verdicts are baked by the regeneration rather than
 hard-coded, with a `"negative:"` description prefix declaring the author's
 intent so the regeneration fails loudly when the outcome class changes.
 
 Every suite behaves alike when its datastore is missing, Magic included:
-each loads its backend lazily, once per test binary (the eight non-Magic
+each loads its backend lazily, once per test binary (the non-Magic
 games through `internal/gametest.Backend`), and calls
 `t.Skip("Need <VAR> set to run this test")` on the tests that need it.
 Magic's `TestMain` calls `log.Fatalln` only if its own golden
@@ -1208,9 +1209,9 @@ that asymmetry:
 
 | Layer | Targets | Test type | Needs dataset? | Today |
 |-------|---------|-----------|----------------|-------|
-| **Money path** (top risk) | `Arbit`, `Mismatch`, `add()` invariants, profitability formula | unit / golden on synthetic records | **No**, runs in CI | 34 tests in `arbit*_test.go`, plus `Add*` and sort in `base_test.go` |
+| **Money path** (top risk) | `Arbit`, `Mismatch`, `add()` invariants, profitability formula | unit / golden on synthetic records | **No**, runs in CI | tests in `arbit*_test.go`, plus `Add*` and sort in `base_test.go` |
 | **Matcher** (data integrity) | `Match`/`MatchID`, normalization, variants/editions, sealed API | data-backed regression replay | **Yes** - one per game | replay + unit |
-| **Scraper preprocess** (breadth) | per-store title → `InputCard` → `Match` | table tests on captured fixtures | partial | 21 of 25 packages |
+| **Scraper preprocess** (breadth) | per-store title → `InputCard` → `Match` | table tests on captured fixtures | partial | most packages |
 
 Principles: (1) **the money path is unit-tested**, with in-test records and
 no datastore dependency; (2)
@@ -1221,16 +1222,16 @@ just functions** - the `entries[0] == NM` ordering is a sort side effect that
 pins it directly; (4) **scrapers:
 breadth over depth** - a few fixture table tests for the gnarliest
 preprocessors catch the realistic break; `cardmarket` and `cardtrader` have
-grown well past table-test fixtures into dozens of narrow, named `*_test.go`
+grown well past table-test fixtures into many narrow, named `*_test.go`
 files each. `abugames`, `cardgamecorner`, `cardkingdom`, `cardmarket`,
 `gamenerdz`, `mintcard`, `mtgseattle`, `starcitygames`, `tcgplayer`, and
 `toamagic` have a
-`preprocess_test.go` to copy the table-test shape from; about a dozen more
+`preprocess_test.go` to copy the table-test shape from; several more
 packages carry tests of some other shape (a `*_test.go` covering a specific
 fix) without one, and `cardsphere`, `mtgstocks`, and `secretdeskorrigans`
 have none.
 
-**CI provisions all nine datastores.** `.github/workflows/ci.yml` runs one
+**CI provisions every game's datastore.** `.github/workflows/ci.yml` runs one
 `cache-<game>` job per game. Only `cache-datastore` (Magic) uses the reusable
 `cache-file.yml` against a public URL (`vars.DATASTORE_MAGIC`). Every other
 game calls the reusable `cache-b2.yml`, which pulls its `.json.xz` from the
@@ -1239,7 +1240,7 @@ under a key built from the object's own metadata, since B2 serves no HTTP
 etag. Each
 `test-<game>` job then exports only its own game's `<GAME>_PATH`:
 `test-magic` runs `go test -v` over the whole tree, split by package across
-its shards, and the other eight run a scoped list: their `matcher/<game>`
+its shards, and the others run a scoped list: their `matcher/<game>`
 suite, the scraper packages whose tests read that game, `internal/vocabulary`,
 and `slabtitle` for the games it reads (Gundam's job also runs
 `internal/matchrun`, `ebaymatch`, `cmd/auctionmatch` and `cmd/ebaymatch`). A
@@ -1254,7 +1255,7 @@ datastore through `gametest.Backend` alone is not seen by that check.
 Auction lots and sales are stored raw in the newspaper database by its
 auctions job, one row per lot with the house's title and, where the house
 states them, a grader, a grade, a grade label, a card number and a year.
-Three packages turn those rows into verdicts the site reads (ADR-0007,
+These packages turn those rows into verdicts the site reads (ADR-0007,
 ADR-0009):
 
 | Package | Role |
@@ -1300,7 +1301,7 @@ a grade the grader never issued, `data/grade_words.json`'s `not_issued`:
 PSA's 9.5), an altered card, a refused language, then the choice between the
 title's number and the house's stated one. Two numbers that disagree go
 through `disagreement`; every verdict a number lookup gives passes
-`serialCopy` (P2) before the game's `final`. `titleRules` has seven stages:
+`serialCopy` (P2) before the game's `final`. `titleRules`'s stages are
 `defaults`, `screen`, `refused`, `readTitle`, `pickNumber`, `resolveNumber`
 and `final`.
 A game embeds `titleDefaults`, which holds the vocabulary the gates read (its
@@ -1312,7 +1313,7 @@ calls every stage through the interface, the way `Match` calls `GameRules`,
 so an override is always reached. The loop that pages, matches and saves the
 stored rows, and the verdict writer, live in `internal/matchrun`; a package
 such as `auctionmatch` describes each kind of row to it by data; `ebaymatch`
-(§2.9) is its second caller.
+(§2.9) calls it too.
 
 What stays per game is how a title names a card: `named` (the cards a body
 spells), `inNamedSet` (the sets it names), `unexplained` (the words a product
@@ -1450,11 +1451,11 @@ still refused for it first, and the "Non" of "Non-English" stays a word left
 over. "FUR" and "Futuristic Rare" are explained only on a card the catalog
 calls a Futuristic Rare and sells as the one product of its name and number in
 its set (`soleInSet`): 30th Celebration Mewtwo ex #157 and Mew ex #158, and
-the Mega Evolution Energies' eight Futuristic Rare energies (#9 to #16). That
+the Mega Evolution Energies' Futuristic Rare energies (#9 to #16). That
 check is weaker than the one for a tin's words below, and the energies have
 copies of the same name and number in other sets that are no Futuristic Rare
 (Scarlet & Violet Energies and the Prize Pack Series Cards for each, 2024
-World Championship Decks for four). It suffices for a rarity word because the
+World Championship Decks for some). It suffices for a rarity word because the
 word is explained only on a card of its rarity, so it stays left over on every
 such copy, and because the set gate refuses a title whose set it cannot read
 (`no_set_overlap`) before the leftover-word check reads the word on one card:
@@ -1743,7 +1744,7 @@ catalog sells as the only promotion of its name and version (the grader's
 label names Rapunzel, Ethereal Protector 2/PD1 "Collection Starter Set"). An
 entry stating neither is not held to the catalog.
 `promo_source_tags` give a label's tag to the promotions whose catalog
-promotion source is the one given (the three prerelease packs), so
+promotion source is the one given (the prerelease packs), so
 "Prerelease" names those and no expansion card of the name; the expansion the
 source names is the only one a title may name beside it ("Hyperia City
 Prerelease" on an Attack of the Vine! pack card stays `unexplained_words`).
@@ -2253,7 +2254,7 @@ steps:
    naming no set is read in the set its code names where every product at
    the code and the name stands in that one set, not a promotions' set; a
    copy of the number and name in any other set (a reprint, a promotion, a
-   Japanese product) leaves the set unsaid (`no_set_overlap`). Three more
+   Japanese product) leaves the set unsaid (`no_set_overlap`). More
    copies are left open (`ambiguous / variant`): a label the catalog sells in
    another language too (an Anniversary Set's English and Japanese
    Versions), named by a title with no English mark ("English", "EN",
@@ -2270,9 +2271,9 @@ Piece reads no product record (`OnePieceMarketProduct.Match` answers every
 record `unmatched / no_card`). A product's verdict comes from its agreeing
 listings (`listings_agree`) or not at all; it may refuse a listing that
 names another product (`epid_mismatch`) but supplies no listing's match
-(`MarketplaceProductDecides` is false for its family): of the eBay products
-two or more matched listings name, about one in ten names two catalog
-products (a card and its parallel, or its reprint in a later set).
+(`MarketplaceProductDecides` is false for its family): some eBay products
+that two or more matched listings name hold two catalog products (a card
+and its parallel, or its reprint in a later set).
 
 **Product records.** `PokemonMarketProduct.Match(ProductRow)` reads eBay's
 own record of a card the way the title reading reads a title, with no graded
@@ -2352,7 +2353,7 @@ matched; a Magic listing is shown only under the card its own title names.
 `ebaymatch` stores every verdict with its version (`matcher_version` is not
 null), so no stored verdict lacks one.
 
-The eight refusing reasons say the listing is not a card to show whatever its
+The refusing reasons say the listing is not a card to show whatever its
 product says: `language`, `not_graded`, `no_grade`, `qualified_grade`,
 `grade_mismatch`, `non_set_product`, `variant` and `several_cards`. The
 deferring reasons let the product's verdict decide: `no_card`,
@@ -2587,7 +2588,7 @@ var tcgGames = map[matcher.Game]int{
 }
 ```
 
-Every game is in the table today; supporting a tenth would be one more
+Every game is in the table today; supporting a new one would be one more
 entry here, provided the matcher has a datastore for it. Both scrapers
 resolve a sku before pricing it (`tcgplayer/resolve.go`): its product id and
 printing name through `Match`, then for a sku in another language that
@@ -2619,13 +2620,12 @@ site's API with `BAN_API_KEY`), and the unregistered `secretdeskorrigans` (CAD, 
 5,000-run booster simulations priced against the MTGBAN API (a product made of
 whole sealed products draws from the openings kept for those), emitting EV
 entries with dispersion stats (std-dev/IQR), `Family="EV"`, `SealedMode`, and
-`MetadataOnly` toggled per sub-scraper. Two of its sources are estimated
+`MetadataOnly` toggled per sub-scraper. Some of its sources are estimated
 rather than read: TCG Direct (net) where the buylist is missing, and
-Cardmarket for the ~86% of the catalog its market scraper never polls, which
+Cardmarket for the products its market scraper never polls, which
 `sealedev/mkm.go` scales from the published guide's Trend column using a
 calibration fitted from the same snapshot being priced. That fit is per game
-and not portable - Magic's multiplier runs 0.43-1.24 across the price range
-where Yu-Gi-Oh's runs 2.2-3.7 - and Pokemon and Yu-Gi-Oh do not estimate well
+and not portable, and Pokemon and Yu-Gi-Oh do not estimate well
 enough to publish, for reasons upstream of the scaling.
 
 **Not templates.** Some directories in a working tree are untracked WIP and
@@ -2674,7 +2674,7 @@ credentials.
   `github.com/mtgban/simplecloud` to local/B2/GCS/S3/HTTP; optional HMAC
   signing (`BAN_SECRET`); all credentials via env vars (godotenv autoload).
   It blank-imports `matcher/games`, which is what lets `-datastore` accept
-  a file for any of the nine games without further configuration. The log
+  a file for any game without further configuration. The log
   callback is one option among the rest: `scraperOptions` puts
   `mtgban.WithLogCallback(log.Printf)` on every target it builds, alongside
   `WithAuthenticator`, the concurrency cap, the half a target is held to and
@@ -2720,13 +2720,13 @@ credentials.
 own - **Check formatting** (`gofmt -s -l .`), **Vet** (`go vet ./...`),
 **revive**, **staticcheck**, **govulncheck** and a build - and a datastore-free
 `go test -race ./...`, split by package across the `test-nodatastore` shards,
-alongside nine per-game jobs that each restore their own datastore from cache
+alongside one job per game, each restoring its own datastore from cache
 (§2.7); Magic's job runs `go test -v` over the whole tree, split by package
 across shards, and the others each run a scoped list (§2.7).
 The single required check is the `mtgban-ci` job, which needs every test job
 and fails on a failure, a cancellation or a skip.
 Nightly, `race-magic` reruns the whole tree under `-race` with the Magic
-datastore, one package at a time on each of four shards, and `race-coverage`
+datastore, one package at a time on each of its shards, and `race-coverage`
 joins their profiles and writes each package's coverage to the run's summary.
 There is one `bantool-<game>-<store>.yml` file per scraper target, generated
 by `go generate ./internal/workflowgen` from the rows of
@@ -2813,7 +2813,7 @@ in-house `go-cardkingdom`, `go-cardmarket` and `go-tcgplayer` clients.
 
 ## 6. Extending the system
 
-**Adding a store**: create a package with the four-file layout, its scraper
+**Adding a store**: create a package with the file layout of §3, its scraper
 holding the `*matcher.Backend` it is built on; implement `Seller` and/or
 `Vendor` (and `Market`/`Trader` if it has sub-sellers), fetch with
 `WorkerPool` + `mtgban.NewHTTPClient`, write a `preprocess.go` that builds

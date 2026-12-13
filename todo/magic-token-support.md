@@ -2,7 +2,7 @@
 
 Magic token support shipped in #186 through #625; each PR's commit messages
 carry its measurements, and the two-sided sheets were routed store by
-store in #1544 through #1556. Four things remain.
+store in #1544 through #1556. What remains:
 
 - **TELD Goat // Food, an upstream MTGJSON error to report.** Among `ELD`'s
   tokens, TCGplayer product `200320` pairs Goat
@@ -32,6 +32,6 @@ store in #1544 through #1556. Four things remain.
   assumed. A vendor's id disagreeing with its own wording is not
   automatically the vendor's bug.
 - **Full-catalog scans are cheap enough to just run.** Whether any live
-  product has a given shape is answerable in minutes by walking all ~114k
-  Magic products once (`ListAllProducts` in a loop, filtered client-side).
+  product has a given shape is answerable in minutes by walking every
+  Magic product once (`ListAllProducts` in a loop, filtered client-side).
   Do that before deleting anything as dead code.

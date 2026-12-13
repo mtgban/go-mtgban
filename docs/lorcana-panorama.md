@@ -1,14 +1,7 @@
 # Lorcana Panorama foils
 
-30 Lorcana cards are sold in two arts:
-
-| set | cards |
-|---|---|
-| The Reign of Jafar | 5 |
-| Winterspell | 4 |
-| Wilds Unknown | 15 |
-| Attack of the Vine! | 6 |
-
+Some Lorcana cards of The Reign of Jafar, Winterspell, Wilds Unknown and
+Attack of the Vine! are sold in two arts.
 Each has the regular art and a Panorama foil, whose art joins its
 neighbours'. Every vendor sells the Panorama as a product of its own:
 
@@ -39,7 +32,7 @@ product, the first keeps the published uuid and each later twin takes
 `<uuid>_<productId>`.
 
 The twin shows the Panorama's own art. LorcanaJSON publishes it as
-`images.fullFoil`, on exactly these 30 cards. It is borderless where `full`
+`images.fullFoil`, on exactly these cards. It is borderless where `full`
 keeps the frame. The twin gets a copy of the map with `full` and `thumbnail`
 both set to `fullFoil`. The plain card keeps upstream's map unchanged.
 

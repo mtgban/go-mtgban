@@ -14,9 +14,8 @@ prints. A census also catches the silent faults, which print nothing.
 `harnesses.md` holds the Go probes, `census.sh` fetches and walks, and
 `grade.py` reports. Read this whole document first.
 
-Eight games are on Cardmarket: Magic, Lorcana, Riftbound, One Piece,
-Yu-Gi-Oh, Flesh and Blood, Pokemon and Gundam. Palworld is not: its
-downloads stop at game 25, Sorcery, and CardTrader prices Palworld instead.
+Every game is on Cardmarket except Palworld: its downloads stop at game 25,
+Sorcery, and CardTrader prices Palworld instead.
 
 ## 1. Sync, and work in your own worktree
 
@@ -109,7 +108,7 @@ Leave these alone; each was checked and is correct or undecidable:
 
 - YGO European V.1 prints refused as foreign only where the datastore has
   no European row at that number; datastore-gen's European first-print
-  mint adds rows on each of the seven oldest shelves.
+  mint adds rows on the oldest shelves.
 - CardTrader linking the product that predates Cardmarket's 2021 split.
 - Pokemon Prize Pack series selling one printing several times.
 - Magic's ★ foil twins, and Cardmarket's own numbering on FBB and promos.
@@ -129,7 +128,7 @@ Leave these alone; each was checked and is correct or undecidable:
 3. **Test the case, and prove the test fails without the fix.** Use the
    datastore's own rows, copied into an inline fixture or read through the
    package's real-datastore helper.
-4. **Run all six gates from AGENTS.md**, then open the PR. The body gives
+4. **Run every gate from AGENTS.md**, then open the PR. The body gives
    the live effect (the published dump's numbers), the evidence that picked
    the side, the replay count and what else moved (nothing, or each move
    named).

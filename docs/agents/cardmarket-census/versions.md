@@ -9,7 +9,7 @@ Arabian Nights shelf. MTGJSON's map, which copies Scryfall's
 - a sibling version's printing;
 - several printings at once.
 
-The same table places the 10 Chaos Vault "(V.2)" products on the starred foil
+The same table places the Chaos Vault "(V.2)" products on the starred foil
 twin of their printing (SLD 2102-2111, CardTrader's Galaxy Foil blueprints),
 where the datastore links them to the plain one.
 
@@ -55,7 +55,7 @@ The same holds for the etched products of Secret Lair cards whose datastore
 link names Cardmarket's Etched Foil product for both finishes, which the
 walk would otherwise land on the plain printing beside its V.1.
 
-`unplacedProducts` lists the 12 October Superdrop 2022 versions (V.2 to V.4 of
+`unplacedProducts` lists the October Superdrop 2022 versions (V.2 to V.4 of
 Tezzeret the Seeker, Phyrexian Metamorph, Skullclamp and Solemn Simulacrum)
 that no evidence places. CardTrader links none of them, and the datastore
 holds Japanese printings of the same four cards beside the English one, so

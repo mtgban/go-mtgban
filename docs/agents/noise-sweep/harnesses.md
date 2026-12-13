@@ -137,7 +137,7 @@ A reusable Go probe (built once from a temp `cmd/zzX` dir in a worktree)
 supports `set:CODE`, `name:SUBSTR`, `setname:NAME`, `sets:` - worth building
 when you will probe a game more than a handful of times.
 
-Magic is ~1 GB: stream it or grep it, do not `json.load` it.
+Magic's AllPrintings is too large to `json.load`: stream it or grep it.
 
 ## D. Regression diff (per listing, never recall)
 

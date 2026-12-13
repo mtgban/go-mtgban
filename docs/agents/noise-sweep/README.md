@@ -76,7 +76,7 @@ the wrong targets - neither is where the value is:
   A sheet priced on one face is a scraper bug, fixed through the
   `magic.MatchTokenPairing*` helpers - never with a scraper's own token
   dedupe.
-- **Sealed, in every game.** Coverage tops out around 84-91% by construction and
+- **Sealed, in every game.** Coverage has a ceiling by construction, and
   the remaining misses are mostly products no catalog carries. Leave sealed
   targets parked unless asked for them specifically.
 
@@ -236,14 +236,15 @@ the `project-datastore-gaps` memory so datastore-gen work can be batched.
 ## Hard rules
 
 - Never work in `/Users/koda/src/go-mtgban` or `mtgban-website` directly; use a worktree.
-- Never `git stash` in these repos (the stack is hundreds deep), never `git add -A`.
+- Never `git stash` in these repos (the stack is shared and very long), never
+  `git add -A`.
 - Never push `master`; never open a PR based on another PR's branch.
 - Magic's `allprintings5.json` is golden: a Magic mismatch is go-mtgban's bug,
   not a gap. A two-sided token sheet with no pairing in the datastore is
   the one exception: refuse it, never price it on one face, and never
   write a scraper's own token dedupe.
-- Sealed is **low priority** in every game: the ceiling is ~84-91%, so a sealed
-  target that is not at zero is usually finished, not broken.
+- Sealed is **low priority** in every game: its coverage has a ceiling, so a
+  sealed target that is not at zero is usually finished, not broken.
 - The Magic loader does not carry every mtgjson row: `art_series` and
   `front_card` layouts are deliberately dropped (`matcher/magic/mtgjson.go`).
   A row being in `allprintings5.json` does not mean the matcher can reach it -

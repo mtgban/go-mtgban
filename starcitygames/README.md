@@ -81,7 +81,7 @@ carries, or - when nothing distinguishes the two - a closed table.
 
 ## `resolveProduct` - the pipeline
 
-`resolveProduct` wraps `resolveProductID` with two checks that apply after
+`resolveProduct` wraps `resolveProductID` with checks that apply after
 resolution, regardless of game or path taken:
 
 1. **Language.** A non-English `language` field has to match the resolved
@@ -146,15 +146,15 @@ SEA143's id) on the wording path. SCG files one id on a card's plain sku and
 on its marked one ("HNT-155" and "HNT2-155"), so an unmarked sku whose id
 lands on a treatment is left to the wording too (`fabUnmarkedTreatment`).
 Otherwise resolution is sku- and wording-driven, via `fabMatch` trying the
-sku's own numbers (most specific first) against `matcher.Match`. Four
-steers (`fabSkuPrinting`) run on a successful match or an id landing, each
+sku's own numbers (most specific first) against `matcher.Match`. The
+steers in `fabSkuPrinting` run on a successful match or an id landing, each
 closing a *different* shape of "two products, one number, nothing else says
 which is which":
 
 | steer | what it fixes | keyed on |
 |---|---|---|
 | `fabPlainSibling` | a non-`"Marvel"` rarity landing on the Marvel-tagged twin (nothing excluded it) | a **general rule** - `rarity != "Marvel"` excludes a `marvel`-promoType candidate. Scoped: surveyed the whole datastore, 36 `(set, number, foil)` keys hold both a Marvel and non-Marvel row, 32 clean |
-| `fabRenamedTwin` | SCG sends the same name for two *actually different cards* (English "Pleiades, Superstar" vs. the Maori printing, filed as "Hinewhitu, Hautipua" with the English name folded into a promo type) | closed table, one entry - surveyed for any other renamed pair, found none |
+| `fabRenamedTwin` | SCG sends the same name for two *actually different cards* (English "Pleiades, Superstar" vs. the Maori printing, filed as "Hinewhitu, Hautipua" with the English name folded into a promo type) | closed table - surveyed for any other renamed pair, found none |
 | `fabCreditedTwin` | two artist-commissioned prints share a name once "(Marvel)" is folded in (Aurora ROS008) | closed table, keyed on `Artist` - a field `datastore-gen` publishes; **the go-to move once a field exists that the catalog itself never will** |
 | `fabMarkedSibling` | a `fabVariantMarker`-suffixed set code (`SUP2`/`ROS2`/…, distinct from a lettered *number*) names a second printing at the same number, told apart only by a treatment the datastore carries in `PromoTypes` | reads the sibling directly, no table |
 
@@ -167,7 +167,7 @@ deterministic. This is the shape to reach for when a survey finds *no*
 distinguishing field anywhere, not even in the sell-list index - see the
 next section for what happens when one *does* turn up.
 
-**These four mechanisms are easy to blur together; keep them apart by what
+**These mechanisms are easy to blur together; keep them apart by what
 each is keyed on:**
 `fabPlainSibling` - a *rule*, general, no table. `fabRenamedTwin` /
 `fabCreditedTwin` - *closed tables*, because a survey proved the shape is a
@@ -196,7 +196,7 @@ refusing outright if several cards answer, and skipping when none does (a
 printing the datastore does not carry, such as a "Misprinted Version"). `lorcanaFinish`
 separately handles the one treatment (the catalog's "Rainbow Foil", the
 datastore's Rainbow Pillars) two
-products can share a bare foil flag but not a uuid. Three more shapes are
+products can share a bare foil flag but not a uuid. More shapes are
 read before or after the main match: an Illumineer's Quest promo shelved
 under the set it promotes is found by name and number across every set
 (`lorcanaQuest`), a Japanese or Simplified Chinese promo asks for the name
@@ -262,7 +262,7 @@ index-only ones that went to another year, player, half or finish.
 
 ## `AddUnique` - the backstop
 
-`mtgban.InventoryRecord`/`BuylistRecord.Add*` come in four strictness
+`mtgban.InventoryRecord`/`BuylistRecord.Add*` come in strictness
 levels (`AddRelaxed` < `Add` < `AddStrict` < `AddUnique`). This scraper's
 **primary** records call `AddUnique`: a second entry at one card, one grade
 is this whole defect class's own signature, and it's rare enough (post
@@ -280,8 +280,8 @@ written twice; an `AddUnique` refusal is two listings that shouldn't be one
 price.
 
 `AddUnique` was measured, not assumed safe: the full catalog, replayed
-through the production `Add` calls with and without it across all four
-games, differs by a small set of entries, each attributable. See PR #578.
+through the production `Add` calls with and without it across every
+game, differs by a small set of entries, each attributable. See PR #578.
 
 Two kinds of entry are refused without that log line, by the `ignore` flag
 in `starcitygames.go`: World Championship sets, and any product
@@ -300,7 +300,7 @@ This is the actual repeatable process, extracted from doing it five times
 
 1. **Pull a fresh catalog.** `curl -H "x-api-key: $SCG_API_KEY"
    https://api.starcitygames.com/hawksearch/catalog/download/json -o
-   catalog.json` (~108MB). A catalog from even a few days ago can miss a
+   catalog.json`. A catalog from even a few days ago can miss a
    product SCG has since added or repriced - don't reuse an old dump for a
    fresh finding.
 2. **Replay, don't guess.** Decode into `[]CatalogProduct`, call
@@ -384,8 +384,9 @@ since landing it on a face would price it as a single-faced token:
   single's identifiers, so it would share the single's key and the dearer
   price would win.
 
-Of the catalog's 3,915 two-sided Magic products, 3,662 land on their sheet
-(20 on a combined printing), 203 are refused, and 50 land on one face:
+Measured on 2026-11-24, of the catalog's 3,915 two-sided Magic products,
+3,662 landed on their sheet (20 on a combined printing), 203 were refused,
+and 50 landed on one face:
 
 - 11 same-face sheets from Commander 2015 and Starter Commander Decks,
   which SCG lists without a single beside them; Commander 2015's single
