@@ -49,16 +49,14 @@ import (
 	"os/signal"
 	"slices"
 	"strings"
-	"syscall"
 	"time"
 
 	_ "github.com/joho/godotenv/autoload"
-	// The newspaper database is PostgreSQL.
-	"github.com/lib/pq"
 
 	"github.com/mtgban/go-mtgban/auctionmatch"
 	"github.com/mtgban/go-mtgban/ebaymatch"
 	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
@@ -104,27 +102,13 @@ type deps struct {
 }
 
 func main() {
-	ctx, stop := notifyContext(context.Background(), signal.NotifyContext)
+	ctx, stop := matchrun.NotifyContext(context.Background(), signal.NotifyContext)
 	code := run(ctx, os.Args[1:], &deps{
 		getenv: os.Getenv, open: openDB, load: loadMatchers,
 		match: ebaymatch.Run, report: queryReport, out: os.Stdout,
 	})
 	stop()
 	os.Exit(code)
-}
-
-// notifyFunc is signal.NotifyContext's shape, so tests can stand in for it.
-type notifyFunc func(context.Context, ...os.Signal) (context.Context, context.CancelFunc)
-
-// notifyContext answers a context an interrupt or SIGTERM cancels, and the
-// function that stops listening. The first signal also stops listening: a
-// save that hangs would otherwise outlive every later signal, which
-// NotifyContext keeps swallowing until stop runs. With the default handling
-// back, a second signal kills the process.
-func notifyContext(parent context.Context, notify notifyFunc) (context.Context, context.CancelFunc) {
-	ctx, stop := notify(parent, os.Interrupt, syscall.SIGTERM)
-	context.AfterFunc(ctx, stop)
-	return ctx, stop
 }
 
 // loadMatchers reads the datastore and builds the game's marketplace
@@ -150,40 +134,10 @@ func loadMatchers(game, path string, products bool) (slabtitle.Matcher, slabtitl
 	return titles, records, date, nil
 }
 
-// Fixed messages for a connection that fails: the driver's own text can quote
-// the connection string, or one token of it, and so the password.
-const (
-	errInvalidDSN = envDSN + " is not a valid connection string"
-	errNoConnect  = "cannot connect to the database named by " + envDSN
-)
-
-// pingTimeout is how long openDB waits for the database to answer: a host
-// that drops the connection would otherwise hold the command for the
-// system's own TCP timeout.
-const pingTimeout = 15 * time.Second
-
-// openDB opens the newspaper database and checks it answers; the command
-// owns it and closes it, the package only uses it. Its errors never carry the
-// driver's text: a string the driver cannot parse (or an empty one, which the
-// driver would fill from the environment) and a database that does not answer
-// within pingTimeout each have one fixed message.
+// openDB opens the newspaper database; the command owns it and closes it,
+// the package only uses it.
 func openDB(dsn string) (*sql.DB, error) {
-	if dsn == "" {
-		return nil, errors.New(errInvalidDSN)
-	}
-	connector, err := pq.NewConnector(dsn)
-	if err != nil {
-		return nil, errors.New(errInvalidDSN)
-	}
-	db := sql.OpenDB(connector)
-	ctx, cancel := context.WithTimeout(context.Background(), pingTimeout)
-	defer cancel()
-	err = db.PingContext(ctx)
-	if err != nil {
-		_ = db.Close()
-		return nil, errors.New(errNoConnect)
-	}
-	return db, nil
+	return matchrun.OpenDB(envDSN, dsn)
 }
 
 // run is the command with its arguments; ctx ends a match pass early (main

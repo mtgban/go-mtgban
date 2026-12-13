@@ -6,6 +6,8 @@
 // keyed and matched. The loop pages the pending rows by key, saves each
 // batch whole before it reads the next, and stops between batches when its
 // context is cancelled; a save or a prune that has begun finishes.
+// It also holds what cmd/auctionmatch and cmd/ebaymatch share around a run:
+// OpenDB and NotifyContext.
 package matchrun
 
 import (

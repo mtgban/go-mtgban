@@ -64,15 +64,13 @@ import (
 	"os/signal"
 	"slices"
 	"strings"
-	"syscall"
 	"time"
 
 	_ "github.com/joho/godotenv/autoload"
-	// The newspaper database is PostgreSQL.
-	_ "github.com/lib/pq"
 
 	"github.com/mtgban/go-mtgban/auctionmatch"
 	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/matchrun"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
@@ -114,7 +112,7 @@ type deps struct {
 }
 
 func main() {
-	ctx, stop := notifyContext(context.Background(), signal.NotifyContext)
+	ctx, stop := matchrun.NotifyContext(context.Background(), signal.NotifyContext)
 	code := run(ctx, os.Args[1:], &deps{
 		getenv: os.Getenv, open: openDB, load: loadMatcher,
 		match: auctionmatch.Run, report: queryReport, out: os.Stdout,
@@ -140,21 +138,6 @@ var (
 	_ catalogProblems = (*slabtitle.YuGiOh)(nil)
 )
 
-// notifyFunc is signal.NotifyContext's shape, so tests can stand in for it.
-type notifyFunc func(context.Context, ...os.Signal) (context.Context, context.CancelFunc)
-
-// notifyContext answers a context an interrupt or SIGTERM cancels, and the
-// function that stops listening. The first signal also stops listening:
-// save and prune run under context.WithoutCancel, so one that hangs would
-// otherwise outlive every later signal, which NotifyContext keeps
-// swallowing until stop runs. With the default handling back, a second
-// signal kills the process.
-func notifyContext(parent context.Context, notify notifyFunc) (context.Context, context.CancelFunc) {
-	ctx, stop := notify(parent, os.Interrupt, syscall.SIGTERM)
-	context.AfterFunc(ctx, stop)
-	return ctx, stop
-}
-
 // loadMatcher reads the datastore and builds the game's matcher. The date is
 // the datastore's own meta.date, the day its catalog was current.
 func loadMatcher(game, path string) (slabtitle.Matcher, time.Time, error) {
@@ -169,19 +152,10 @@ func loadMatcher(game, path string) (slabtitle.Matcher, time.Time, error) {
 	return titles, date, nil
 }
 
-// openDB opens the newspaper database and checks it answers; the command
-// owns it and closes it, the package only uses it.
+// openDB opens the newspaper database; the command owns it and closes it,
+// the package only uses it.
 func openDB(dsn string) (*sql.DB, error) {
-	db, err := sql.Open("postgres", dsn)
-	if err != nil {
-		return nil, err
-	}
-	err = db.Ping()
-	if err != nil {
-		_ = db.Close()
-		return nil, err
-	}
-	return db, nil
+	return matchrun.OpenDB(envDSN, dsn)
 }
 
 // run is the command with its arguments; ctx ends a match pass early
@@ -244,7 +218,7 @@ func run(ctx context.Context, args []string, d *deps) int {
 			auctionmatch.Options{Kinds: kinds, All: *all, DryRun: *dryRun, Batch: *batch})
 	}
 	if err != nil {
-		fmt.Fprintf(d.out, "[AUCTIONMATCH] %v\n", err)
+		fmt.Fprintf(d.out, "%s%s\n", logPrefix, strings.ReplaceAll(err.Error(), dsn, "<dsn>"))
 		return 1
 	}
 	return 0
