@@ -365,7 +365,7 @@ jobs:
         env:
           LORCANA_PATH: "${{ github.workspace }}/${{ needs.cache-lorcana.outputs.filepath }}"
         run: |
-          go test ./matcher/lorcana/... ./slabtitle/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/lorcana/... ./slabtitle/... ./starcitygames/... ./miniaturemarket/... ./coolstuffinc/... ./gamenerdz/... ./games401/... ./facetofacegames/... ./internal/vocabulary/... -v
 
   test-riftbound:
     needs: cache-riftbound
@@ -540,7 +540,7 @@ jobs:
         env:
           YUGIOH_PATH: "${{ github.workspace }}/${{ needs.cache-yugioh.outputs.filepath }}"
         run: |
-          go test ./matcher/yugioh/... ./slabtitle/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/yugioh/... ./slabtitle/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./facetofacegames/... ./internal/vocabulary/... -v
 
   test-fleshandblood:
     needs: cache-fleshandblood
@@ -610,7 +610,7 @@ jobs:
         env:
           POKEMON_PATH: "${{ github.workspace }}/${{ needs.cache-pokemon.outputs.filepath }}"
         run: |
-          go test ./matcher/pokemon/... ./slabtitle/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./internal/vocabulary/... -v
+          go test ./matcher/pokemon/... ./slabtitle/... ./vegassingles/... ./coolstuffinc/... ./cardmarket/... ./cardgamecorner/... ./games401/... ./facetofacegames/... ./internal/vocabulary/... -v
 
   # The one check master's branch protection requires, kept as a name rather
   # than as work: it fans the per-game jobs back into a single verdict. It has

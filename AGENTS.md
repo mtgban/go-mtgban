@@ -236,9 +236,9 @@ Scraper suites read the non-Magic datastores too: cardgamecorner,
 cardmarket, cardtrader, coolstuffinc, facetofacegames, gamenerdz, games401,
 miniaturemarket, starcitygames, tcgplayer and vegassingles. Prefer
 `gametest.Backend(t, game)`, which caches per binary and skips with the
-standard message, over a helper of the package's own; a test reaching a
-datastore only through `gametest.Backend` is invisible to
-`internal/testrules`' CI-job check (see "Adding a game", step 5).
+standard message, over a helper of the package's own.
+`internal/testrules`' CI-job check follows the games a package hands to
+`gametest.Backend`, so it fails a package missing from a game's job.
 
 Reuse a datastore a suite already loads rather than adding another loader.
 Each helper costs a full parse, seconds and gigabytes of memory, per test
@@ -709,9 +709,8 @@ A game is named in `matcher` first and reaches the scrapers from there:
    as soon as the registration lands.
 5. Wire the game's datastore into `.github/workflows/ci.yml`: a cache job
    calling `cache-b2.yml`, a `test-<game>` job whose `run:` is a single
-   `go test ... -v` line listing every package whose tests read the game
-   (including through `gametest.Backend`, which `internal/testrules` cannot
-   see), and the job in `mtgban-ci`'s `needs`. Add its path variable to
+   `go test ... -v` line listing every package whose tests read the game,
+   and the job in `mtgban-ci`'s `needs`. Add its path variable to
    `internal/vocabulary/read.go`'s `Games`, keyed by that constant.
 
 For TCGplayer specifically, the per-game scrapers `TCGGame` and `TCGGameIndex`
