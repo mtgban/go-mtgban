@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"net/http"
 
-	"github.com/hashicorp/go-cleanhttp"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 const tcgAdd2CartURL = "https://mpgateway.tcgplayer.com/v1/cart/%s/item/add"
@@ -21,7 +21,7 @@ type TCGAutoClient struct {
 // NewTCGAutoClient returns a cart client for the cart key given.
 func NewTCGAutoClient(cartID string) *TCGAutoClient {
 	tcg := TCGAutoClient{}
-	tcg.client = cleanhttp.DefaultClient()
+	tcg.client = mtgban.NewHTTPClient(mtgban.WithHTTPWritesOnce())
 	tcg.cartID = cartID
 	return &tcg
 }
@@ -81,10 +81,13 @@ func (tcg *TCGAutoClient) AddProductToCart(ctx context.Context, sellerKey string
 	var response TCGAutocartResponse
 	err = json.NewDecoder(resp.Body).Decode(&response)
 	if err != nil {
-		return nil, fmt.Errorf("unmarshal error: %w", err)
+		return nil, fmt.Errorf("add to cart status %d: unmarshal error: %w", resp.StatusCode, err)
 	}
 	if len(response.Errors) > 0 {
 		return nil, fmt.Errorf("%s: %s", response.Errors[0].Code, response.Errors[0].Message)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return nil, fmt.Errorf("add to cart status %d", resp.StatusCode)
 	}
 
 	return &response, nil
