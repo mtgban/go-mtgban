@@ -1,7 +1,6 @@
 package cardtrader
 
 import (
-	"errors"
 	"fmt"
 	"regexp"
 	"strconv"
@@ -244,14 +243,15 @@ func ctPairName(name string) string {
 	return strings.TrimSpace(name[:sep]) + " // " + strings.TrimSpace(name[sep+2:])
 }
 
-// Preprocess turns a blueprint into the card description the matcher takes,
-// reporting an error for the blueprints that are not cards.
+// Preprocess turns a blueprint into the card description the matcher takes.
+// It returns matcher.ErrUnsupported for a blueprint that names no printing
+// to price.
 func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 	cardName := bp.Name
 	edition := bp.Expansion.Name
 	if code, found := reprintedPrereleaseShelves[edition]; found &&
 		!b.HasPrinting(cardName, "promo_type", magic.PromoTypePrerelease, code) {
-		return nil, errors.New("pass")
+		return nil, matcher.ErrUnsupported
 	}
 	number := strings.TrimLeft(bp.Properties.Number, "0")
 	variant := ""
@@ -432,7 +432,7 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 	// Every blueprint here with no resolving id is a reprint Scryfall
 	// deleted as never printed.
 	case "Welcome Deck 2024":
-		return nil, errors.New("pass")
+		return nil, matcher.ErrUnsupported
 	case "Arabian Nights":
 		if strings.HasSuffix(number, "b") {
 			variant = "light"
@@ -749,7 +749,7 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 		case "International Edition",
 			"Introductory Two-Player Set",
 			"Collectors’ Edition":
-			return nil, errors.New("pass")
+			return nil, matcher.ErrUnsupported
 		// Some basic land foil are mapped to the Promos
 		case "Guilds of Ravnica Promos",
 			"Ravnica Allegiance Promos":

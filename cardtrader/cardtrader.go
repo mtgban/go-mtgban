@@ -606,6 +606,9 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 		var err error
 		blueprintCard, err = Preprocess(ct.backend, blueprint)
 		if err != nil {
+			if !errors.Is(err, matcher.ErrUnsupported) {
+				ct.printf("%v for blueprint %d %q [%s]", err, bpID, blueprint.Name, blueprint.Expansion.Name)
+			}
 			return
 		}
 	}
