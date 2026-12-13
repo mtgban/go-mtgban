@@ -321,7 +321,9 @@ The non-Magic games share one runner,
 own hand-authored seed cases (`<game>Seeds`, e.g. `lorcanaSeeds`,
 `riftboundSeeds`), which the regeneration re-inserts and which pin the
 contract edges the sampled corpus cannot reach. A seed's description
-opening with `negative:` declares it expects an error. Magic's corpus is
+opening with `negative:` declares it expects an error. A seed the corpus
+does not hold with the same input fails the replay until it is
+regenerated. Magic's corpus is
 curated by hand and has none. The
 Magic regenerator still rewrites the expected uuid of any case that now
 resolves to a different card, and trusts you to read that diff.

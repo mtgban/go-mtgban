@@ -70,7 +70,8 @@ type Case struct {
 }
 
 // Replay matches every case in the game's testdata/<game>_test_data.json
-// against b and fails each whose verdict moved.
+// against b and fails each whose verdict moved, and each seed the file does
+// not hold with the same input.
 //
 // With update set it rewrites that file instead: every committed case plus
 // the seeds is matched again and its verdict baked in. Seeds are the
@@ -105,6 +106,21 @@ func Replay(t *testing.T, b *matcher.Backend, seeds []Case, update bool) {
 
 	if len(tests) == 0 {
 		t.Fatalf("no test cases in %s", path)
+	}
+
+	// A seed edited without regenerating would otherwise pass on the entry
+	// its old input left behind.
+	byDesc := map[string]matcher.InputCard{}
+	for _, tt := range tests {
+		byDesc[tt.Desc] = tt.In
+	}
+	for _, seed := range seeds {
+		in, found := byDesc[seed.Desc]
+		if !found {
+			t.Errorf("seed %q is not in %s; regenerate it", seed.Desc, path)
+		} else if in != seed.In {
+			t.Errorf("seed %q has another input in %s; regenerate it", seed.Desc, path)
+		}
 	}
 
 	for _, tt := range tests {
