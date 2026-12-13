@@ -14,7 +14,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/hashicorp/go-cleanhttp"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 	"github.com/mtgban/go-tcgplayer"
@@ -245,11 +244,14 @@ func LatestSales(ctx context.Context, tcgProductID string, flags ...bool) ([]Lat
 	req.Header.Set("User-Agent", staticUA)
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := cleanhttp.DefaultClient().Do(req)
+	resp, err := mtgban.NewHTTPClient().Do(req)
 	if err != nil {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return nil, fmt.Errorf("latest sales status %d", resp.StatusCode)
+	}
 
 	var response latestSalesResponse
 	err = json.NewDecoder(resp.Body).Decode(&response)
@@ -350,7 +352,7 @@ func searchSellers(ctx context.Context, sellerName string, offset int) (*SellerS
 		return nil, err
 	}
 
-	resp, err := cleanhttp.DefaultClient().Do(req)
+	resp, err := mtgban.NewHTTPClient().Do(req)
 	if err != nil {
 		return nil, err
 	}
@@ -847,7 +849,7 @@ func CreateCartKey(ctx context.Context, userID string) (string, error) {
 	}
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := cleanhttp.DefaultClient().Do(req)
+	resp, err := mtgban.NewHTTPClient(mtgban.WithHTTPWritesOnce()).Do(req)
 	if err != nil {
 		return "", err
 	}
@@ -856,10 +858,13 @@ func CreateCartKey(ctx context.Context, userID string) (string, error) {
 	var response UserResponse
 	err = json.NewDecoder(resp.Body).Decode(&response)
 	if err != nil {
-		return "", fmt.Errorf("unmarshal error: %w", err)
+		return "", fmt.Errorf("create cart status %d: unmarshal error: %w", resp.StatusCode, err)
 	}
 	if len(response.Errors) > 0 {
 		return "", fmt.Errorf("%s: %s", response.Errors[0].Code, response.Errors[0].Message)
+	}
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return "", fmt.Errorf("create cart status %d", resp.StatusCode)
 	}
 	if len(response.Results) == 0 {
 		return "", errors.New("empty results in user request")
