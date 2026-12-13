@@ -11,7 +11,7 @@ only game it answers for.
 It needs `BAN_API_KEY` (`SecretBanKey`), and nothing else. One API call
 fetches the whole price snapshot; everything after that is arithmetic.
 
-## Twelve entries, two shapes
+## Entries and shapes
 
 `evParameters` is the whole configuration surface. Each entry names a price
 source and how to reduce a product's openings to one number, and each becomes
@@ -30,9 +30,8 @@ its own sub-seller:
 `FoundInBuylist` says which side of the snapshot a source is read from;
 `TargetsBuylist` says which side the result is published to. Only
 `Singles Buylist (est.)` sets the second, which is why `MarketNames` returns
-eleven sub-sellers rather than twelve, and why `InfoForScraper` marks every
-one of those eleven `MetadataOnly` - they are derived numbers, not an offer
-anyone can take.
+every entry but that one, and why `InfoForScraper` marks every one of those
+`MetadataOnly` - they are derived numbers, not an offer anyone can take.
 
 **EV and Sim are two answers to the same question, not two sources.** An EV
 entry sums every possible card weighted by its probability: one deterministic
@@ -106,10 +105,10 @@ the card sells for - it is either capped at twice Low or dropped outright.
 `TCGDirectSYPNet` is computed unconditionally from `TCGDirect`, and `CT0` has
 its flat per-band fee (`getCT0fees`) subtracted in place.
 
-**TCG Low** reads the lowest of three TCGplayer prices: the product `TCGLow`
+**TCG Low** reads the lowest of these TCGplayer prices: the product `TCGLow`
 the index scraper publishes, and the near mint and lightly played prices in
 `TCGItemLow`, which `tcg_market` publishes per sku (the item price of the
-lowest listing, without its shipping). A card with none of the three counts
+lowest listing, without its shipping). A card with none of them counts
 for nothing, as at every other store: TCGplayer's Market is a sales figure,
 not a listing, and on a card nobody lists it is a few sales old.
 `TCGItemLow` is kept off the site's pages by `api_only_stores`.
@@ -125,8 +124,8 @@ thin market can be priced at anything.
 **Cardmarket** is the larger estimate, and `mkm.go` is entirely about it.
 Cardmarket's market scraper only spends a live API call where one is worth
 spending - a trend price over $7, or a wide enough spread, see
-`cardmarket.marketCandidates` - so roughly **86% of the catalog has a
-published guide price and no usable market price** (129,720 of the 151,466
+`cardmarket.marketCandidates` - so **most of the catalog has a published
+guide price and no usable market price** (129,720 of the 151,466
 Magic cards carrying a guide entry, measured 2026-09-22). A search page can
 leave that blank. An EV cannot: a card with no price counts as zero, not as
 unknown, and a booster is mostly cards that were never polled.
@@ -135,7 +134,7 @@ So the gap is filled from the guide's Low and Trend columns. Trend, scaled, is
 the estimate; Low is a floor rather than half of an average. The scale is
 fitted from the same snapshot being priced rather than written down, because
 it differs per game and moves with the market. `mkm.go`'s own doc comment
-carries the measured accuracy, the per-game breakdown, and the two games the
+carries the measured accuracy, the per-game breakdown, and the games the
 estimate is not honest enough for.
 
 The consequence worth internalising: **a Cardmarket EV can move between two
@@ -172,7 +171,7 @@ narrows the price fetch to `all/<SETCODE>.json`, which is the difference
 between one small request and the whole catalog. Both are the way to iterate
 on this without a multi-minute run.
 
-`maxConcurrency` (8 by default) is the width of the simulation, not of any
+`maxConcurrency` is the width of the simulation, not of any
 network work - there is only ever one request. `repetitions` is settable in
 tests to make a run that cannot finish, or to make one finish instantly.
 

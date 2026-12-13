@@ -13,11 +13,11 @@ every condition, graded cards, and sealed product.
 Most of the work goes into solving identity: deciding which exact printing a
 store means when no two stores describe it the same way.
 
-Nine trading-card games are supported: Magic: The Gathering, Disney Lorcana,
+The supported trading-card games are Magic: The Gathering, Disney Lorcana,
 Riftbound, One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, Gundam, and
-Palworld. Over 120 scheduled runs, each one scraper for one game, refresh
-prices at least once a day, and more than 2,000 recorded listings pin down
-how cards match.
+Palworld. Scheduled runs, each one scraper for one game, refresh prices at
+least once a day, and a corpus of recorded listings pins down how cards
+match.
 
 The project is in active development, with
 [tagged releases](https://github.com/mtgban/go-mtgban/tags). It is still v0,
@@ -81,7 +81,7 @@ the system is keyed on it.
   game: the editions, numbers, promos, and finishes that game spells its own
   way.
 - Games register themselves, so a program only links the ones it imports
-  (or all nine through `matcher/games`).
+  (or every game through `matcher/games`).
 
 ```go
 import (

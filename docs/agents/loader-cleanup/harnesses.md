@@ -166,8 +166,8 @@ This replay skips the bridge and the game passes (`claimByID`, `giveWay`,
 
 ## D. Star City Games catalog replay (`starcitygames/zz_scg_replay_test.go`)
 
-The first run downloads the whole catalog export to `$ZZ_CATALOG` (about
-115 MB, needs `SCG_API_KEY`), and both sides then read that file.
+The first run downloads the whole catalog export to `$ZZ_CATALOG` (a large
+file, needs `SCG_API_KEY`), and both sides then read that file.
 
 ```go
 package starcitygames

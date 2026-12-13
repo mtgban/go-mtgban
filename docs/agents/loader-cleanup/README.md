@@ -2,7 +2,7 @@
 
 How to change the per-game datastore loaders, or what datastore-gen
 publishes for them, and prove the change did only what it says. Written after
-the 2026-09 alignment of the eight non-Magic loaders (#768 to #823).
+the 2026-09 alignment of the non-Magic loaders (#768 to #823).
 `harnesses.md` beside this file has the templates, and `gen_dump.py`,
 `dump.sh` and `jdiff.py` are the backend-equivalence harness itself.
 

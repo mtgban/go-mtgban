@@ -46,9 +46,9 @@ jobs:
     secrets: inherit
 ```
 
-The same game and store appear four times: in the file name, the `name:`
-line, the `store:` and `game:` inputs, and the first dispatch type. Each one
-is matched on somewhere else:
+The same game and store appear in several places: in the file name, the
+`name:` line, the `store:` and `game:` inputs, and the first dispatch type.
+Each one is matched on somewhere else:
 
 - the site's admin page opens the workflow file by name, dispatches
   `<game>-<store>`, and spots a running store by its run name,
@@ -56,7 +56,7 @@ is matched on somewhere else:
 - `run-bantool.yml` builds the dump path and the reload URL from the inputs.
 
 `cmd/bantool/workflows_test.go` fails CI unless every registered store has
-exactly one workflow and all four agree, and
+exactly one workflow and all of them agree, and
 `internal/workflowgen`'s test fails it when a committed file is not what
 its row generates.
 

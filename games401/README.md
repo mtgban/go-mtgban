@@ -15,11 +15,11 @@ reached.
 
 The buylist page embeds its configuration as a `site-data` JSON: each game's
 key, the conditions it buys and its singles' product type. `/api/cards`
-lists the cards one game's buylist offers on, 24 a page, a cash price per
-condition bought; `/api/filters` lists its sets. A listing stops at page
+lists the cards one game's buylist offers on, a cash price per condition
+bought; `/api/filters` lists its sets. A listing stops at page
 1,000, so the crawl walks each set on its own. A card names its storefront
 product by id alone, so the buylist reads its tags, SKUs and sell prices
-from the Storefront API, 250 products a request. Past about a hundred pages
+from the Storefront API. Past about a hundred pages
 a minute the buylist answers 429 with a `Retry-After`, which the client
 waits out.
 
@@ -68,7 +68,7 @@ printing the id disagrees with, so the row is refused. So is a row whose
 SKU writes no number, a hand-written slab title such as "Island (A) -
 Summer Magic - PSA Graded 8": wording landing there could not be checked.
 
-The finish comes from the title's bracket, folded to the three the
+The finish comes from the title's bracket, folded to the finishes the
 datastore sells, then the letter closing the SKU's `MTGN`, `MTGF` or `MTGE`,
 and only then the storefront's `Finish_` tag.
 A language copy is named by a title (`(Japanese)`, or any word past the

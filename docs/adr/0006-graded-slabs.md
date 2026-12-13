@@ -294,5 +294,5 @@ lands beside it.
       store.
 - [x] Decision 5, at a later stage: mtgban-website's `rawSingles` predicate,
       the API included.
-- [x] Docs: `SPECIFICATIONS.md` and `coolstuffinc/README.md` name all four
-      graded sellers.
+- [x] Docs: `SPECIFICATIONS.md` and `coolstuffinc/README.md` name every
+      graded seller.

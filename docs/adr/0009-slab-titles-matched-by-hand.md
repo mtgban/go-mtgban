@@ -205,6 +205,6 @@ differ, or the code names another set than the product's.
 
 ## Action items
 
-- [x] go-mtgban: the seven readers on one `run`, with P1 to P4 pinned by tests
+- [x] go-mtgban: the readers on one `run`, with P1 to P4 pinned by tests
       and the golden tables.
 - [x] go-mtgban: AGENTS.md and SPECIFICATIONS.md name the exception.

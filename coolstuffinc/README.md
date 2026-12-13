@@ -43,7 +43,7 @@ resolution, sealed or singles, any game, goes through wording.
 
 ## Data sources
 
-Three feeds, all live.
+Every feed is live.
 
 - **Retail/singles**: an HTML search, `POST https://www.coolstuffinc.com/sq/`,
   one request per storefront "Item Set" shelf (the checkbox list at
@@ -57,7 +57,7 @@ Three feeds, all live.
   a debug link.
 - **Sealed**: Magic sealed rides a fixed saved-query URL (`sealedURL`,
   literally `/sq/2293832`) and resolves purely by the `csiId` product-map
-  above; the other five sealed-wired games (`Sealed.scrapeBysets`) instead
+  above; the other sealed-wired games (`Sealed.scrapeBysets`) instead
   run the *same* search endpoint as singles, once per sealed-product word
   ("booster", "deck", "trove", "gift", "bundle", "case", "box", "kit",
   "vault", "collection"). A hit whose `data-pid` is in the product-map is
@@ -67,7 +67,7 @@ Three feeds, all live.
   all, which is why the sealed search goes by name rather than by shelf.
 
 `MatchSealedCatalog` reports that matching without pricing anything, for
-every sealed game but Magic: the same ten searches and the buylist's boxes,
+every sealed game but Magic: the same searches and the buylist's boxes,
 one `mtgban.SealedMatch` per CSI id, decided by `matchProduct`, the function
 `Load` prices through. An out-of-stock row is still reported. The search
 mixes card rows in, so a search row is reported only when it is placed: a
@@ -96,11 +96,11 @@ listing naming none of those languages is `ErrUnsupported`.
 
 ## fetchWhole - the resume saga
 
-The buylist download is an 18MB+ uncompressed file, and the storefront
+The buylist download is a large uncompressed file, and the storefront
 truncates it mid-stream roughly one fetch in three: HTTP 200, a short body,
 no transport error - nothing notices until the JSON decode reports an
 unexpected EOF. Retrying the whole file is not enough, since three bad
-attempts in a row is a ~1-in-25 event, so three rules handle it:
+attempts in a row is a ~1-in-25 event, so these rules handle it:
 
 1. **`fetchWhole`** (#547): the response honours `Range` and states
    `Content-Length`, so ask only for the missing bytes each pass, and stop
@@ -281,7 +281,7 @@ from the shelf collision this section is about.
   blank cards refused outright, and a `"NT Token"` note rewritten to
   `"N Token"`.
 - **Pokemon**: `pokemonListing` is the single largest per-game function -
-  about a dozen independent rewrites (Classic Collection reprints sold
+  many independent rewrites (Classic Collection reprints sold
   under Celebrations, "Special Metal Energy"→"Metal Energy" + Special
   variation, Imposter/Impostor Oak's Base-Set-only misspelling, Elite Four
   "Alakazam 4"→"Alakazam E4", prefixed energy/promo numbers like
@@ -298,7 +298,7 @@ from the shelf collision this section is about.
   nonfoil for a plain rare is a catalog gap rather than the storefront
   inventing a printing, and refusing those would drop real listings to
   catch nothing; see the function's own doc comment for the full
-  reasoning), and `pokemonPromoShelf` above. Four more rules re-ask a
+  reasoning), and `pokemonPromoShelf` above. More rules re-ask a
   listing where the catalog files it elsewhere, each kept only where the
   finished listing lands on the shelf's own set: `pokemonNoteShelves`
   (a note naming a regional championship, a Build & Battle kit, an XY
@@ -353,16 +353,16 @@ from the shelf collision this section is about.
   Alternate Art. `onePieceSpellings` is a replacer that rewrites the part
   that differs and keeps the number or bracket behind it, and
   `onePieceShelf` is above.
-- **Yu-Gi-Oh**: `catalogSpelling`/`csiSpellings` (nine hand-typos, kept as
-  an exact table rather than nearest-match - 255 name pairs inside one set
+- **Yu-Gi-Oh**: `catalogSpelling`/`csiSpellings` (hand-typos, kept as an
+  exact table rather than nearest-match - many name pairs inside one set
   are a single edit apart, e.g. "Harpie Lady 1"/"2", so a distance-based
   corrector would silently answer a card the datastore is merely missing
   with its differently-numbered neighbour), `catalogColor`/`csiColors`
   ("(Light Blue)"→"(Silver)" for Duelist League prints, a *replace* not an
   *add* - the word "blue" on its own already names the blue printing, so
   leaving both would tie two printings where one used to resolve),
-  `catalogRarity`/`csiRarities` (three foil-tier spelling differences),
-  `printRunEdition`/`csiPrintRuns` (nine editions reprinted under their
+  `catalogRarity`/`csiRarities` (foil-tier spelling differences),
+  `printRunEdition`/`csiPrintRuns` (editions reprinted under their
   own original name, told apart only by the copyright date CSI writes into
   the note - deliberately left out of `matcher`'s own edition aliases
   for this exact reason), and `unknownPrinting`/`csiUnknownPrintings` (two
@@ -376,8 +376,8 @@ from the shelf collision this section is about.
   and lettering, as the catalog's Emblazoned Alternate Art without the
   bracket or rarity that make the matcher read the Emblazoned Secret Rare.
   The buylist also needs `yugiohCodes` (SD9/HL3 for the catalog's
-  SD09/HL03, in the Number and the note) and `yugiohNumbers` (three
-  numbers it mistypes, keyed by name and the trimmed number since one typo
+  SD09/HL03, in the Number and the note) and `yugiohNumbers` (numbers it
+  mistypes, keyed by name and the trimmed number since one typo
   is another card's real number). Both feeds retry a refused listing by its image, and
   accept the retry only on a card of the same name at that number:
   `yugiohImageCard` puts the code the buylist image sku carries where the
@@ -388,17 +388,17 @@ from the shelf collision this section is about.
   `csiAmbiguousNote` is shared with Pokemon: a note opening "Can be" says
   the product is one of several printings, and a refusal of one is not
   logged.
-- **Gundam**: `gundam.go`, one file, four problems - the shelf name
+- **Gundam**: `gundam.go` - the shelf name
   carries a set-code prefix that narrows nothing (the same number repeats
   across GD01/its beta/the deck-build box) and is stripped
   (`gundamShelf`); the card's own name and the run's wording are split by
   the **position** of the collector-number parenthetical between them,
   not by bracket-counting, because a card's own name can itself end in a
   parenthetical (`gundamCard`); a handful of storefront misspellings
-  (`gundamNames`, exact-keyed for the reason `csiSpellings` gives) and one
+  (`gundamNames`, exact-keyed for the reason `csiSpellings` gives) and a
   symbol-name rewrite (`gundamSymbolWord`, "Xi (Symbol) Gundam" → the
   literal Greek letter); and the storefront's number spelling disagrees
-  with the catalog's in three ways at once - a dropped digit, an extra
+  with the catalog's in several ways at once - a dropped digit, an extra
   zero, and a rarity letter suffixed onto a card number that carries none
   (`gundamNumberSpelling`). `gundamNicknames` reads a promo run the
   storefront names after its art, the Green Dress Cagalli being the
@@ -406,20 +406,20 @@ from the shelf collision this section is about.
   product id the starter deck reprints (ST05, ST07, ST08, and most of all
   the Destiny Ignition ST09) the storefront shelves under the card's first
   set, told apart only by a description of the art.
-- **Palworld**: `palworld.go`, one file, one problem - the storefront
+- **Palworld**: `palworld.go` - the storefront
   sometimes glues a rarity code onto the number's tail
   (`"EBP01-025RR"`), inconsistently even with itself (plain-spaced on one
   shelf, glued on another). Its buylist sometimes leaves the number empty
   and writes it in the note, so that feed reads `buylistVariation`.
   `palworldBaseRarities` is an *enumerated allow-list* of codes that are
-  safe to split off, deliberately excluding the six rarities (OSR, SP, SR,
+  safe to split off, deliberately excluding the rarities (OSR, SP, SR,
   SSP, TSP, TSR) the catalog numbers as printings of their own - splitting
   those apart would answer the base card for a parallel. A rarity code
   nobody here has heard of is left glued to the number rather than
   guessed at. The LA Release Party souls are named "Soul - Dawn of
   Palpagos" with a colour tail where the catalog names every Soul promo
   "Soul" (`palworldSpellings`).
-- **Lorcana**: `lorcana.go`, one file, three problems - a storefront
+- **Lorcana**: `lorcana.go` - a storefront
   misspelling (`lorcanaSpellings`, exact-keyed for the reason
   `csiSpellings` gives, and the more so here: a name is a character and a
   title joined by a dash, the title is the whole of what tells one
@@ -429,7 +429,7 @@ from the shelf collision this section is about.
   repeat at a number that set does not reach: `lorcanaQuestNotes` maps the
   frame the note names to its quest, kept only where the card exists
   there. Both feeds otherwise pass edition and the raw note/number
-  straight through to `matcher.Match` untranslated. The third is
+  straight through to `matcher.Match` untranslated. It also reads
   sealed wording: `lorcanaSealedWords` turns the storefront's "Two-Player
   Starter Deck" and "Booster Case" into the catalog's "2-Player Starter
   Set" and "Booster Box Case" before the sealed resolver reads them.
@@ -463,7 +463,7 @@ from the shelf collision this section is about.
   `CSI_PARTNER`. Not a credential; nothing here requires auth.
 - Tests load a live datastore per game through `datastore_test.go`'s
   `readGameDatastore`, which reads each game's file once and skips a test
-  whose variable is unset. All eight games have tests here, gated on
+  whose variable is unset. Every game has tests here, gated on
   `ALLPRINTINGS5_PATH`, `POKEMON_PATH`, `ONEPIECE_PATH`, `RIFTBOUND_PATH`,
   `YUGIOH_PATH`, `LORCANA_PATH`, `GUNDAM_PATH` and `PALWORLD_PATH`. CI runs
   `coolstuffinc/...` under each non-Magic game's job, and the Magic job's

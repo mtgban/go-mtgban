@@ -1,14 +1,14 @@
 # cardmarket-market self-hosted runner
 
 A GitHub Actions self-hosted runner, labeled `cardmarket-market`, for the
-three `cardmarket_market` workflows too large for `ubuntu-latest`'s ~5-6h
+`cardmarket_market` workflows too large for `ubuntu-latest`'s ~5-6h
 practical job ceiling even filtered: Magic, Pokemon and YuGiOh (see each
 workflow's own comment). Deployed as a DigitalOcean Droplet
 (`s5-2vcpu-4gb-30gb`, 2 vCPU, 4GB RAM, 30GB disk, $38.63/mo), provisioned
 once from `provision.sh` as cloud-init user-data - no Dockerfile, no
 managed platform, a plain persistent VM running the runner as a systemd
 service. Started at 6GB, downsized once Magic's first full run (the
-largest of the three games) measured a peak of 2.9GB across its entire
+largest of its games) measured a peak of 2.9GB across its entire
 ~11h runtime, essentially flat the whole way and never touching swap -
 see "Sizing", below.
 
@@ -102,7 +102,7 @@ registration portion of `provision.sh` by hand with the new key, then
 Started at `s5-2vcpu-6gb-30gb`, sized from the App Platform OOMs above
 with no better data available yet. Downsized to `s5-2vcpu-4gb-30gb`
 (2026-09-17) once Magic's first full `cardmarket_market` run - the
-largest of the three games this runner carries, both in catalog size and
+largest of the games this runner carries, both in catalog size and
 in how much of it survives the offline pre-filter - gave a real number
 to size against instead: peak 2.9GB of 6GB (49%), essentially flat
 across the entire ~11h run, swap never touched. Pokemon and YuGiOh are

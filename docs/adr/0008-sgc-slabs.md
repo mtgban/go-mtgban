@@ -112,8 +112,8 @@ ends with the bump.
 
 ## Action items
 
-- [x] go-mtgban: `"SGC"` in `graders`; the four store helpers publish a
-      scored SGC slab as NM under its score, and test it.
+- [x] go-mtgban: `"SGC"` in `graders`; the store helpers that read SGC
+      publish a scored SGC slab as NM under its score, and test it.
 - [x] go-mtgban: `Slab.ScoredWithoutFoldTable()` carries the decision for
-      all five scrapers.
+      every scraper that reads slabs.
 - [ ] A fold-table column for SGC (and TAG), once their scales are measured.

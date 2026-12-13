@@ -48,7 +48,7 @@ cm2u = be['ext'].get('cardmarket', {})
 bridge = {int(k): v for k, v in json.load(open(f'{D}/data/{game}-bridge.json')).items()}
 guide = {g['idProduct']: g for g in json.load(open(f'{D}/data/{game}-guide.json'))}
 # The label check reads the datastores publishing each card under its uuid
-# as `id`; Magic's AllPrintings (a gigabyte, skipped unread), Lorcana's and
+# as `id`; Magic's AllPrintings (too large, skipped unread), Lorcana's and
 # Riftbound's upstream shapes do not, and get no label check.
 data = {} if game == 'magic' else json.load(open(f'{D}/data/{game}-datastore.json'))['data']
 raw = [c for c in data.get('cards') or [] if isinstance(c.get('id'), str) and c.get('name')]

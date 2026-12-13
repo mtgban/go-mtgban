@@ -7,15 +7,15 @@ printing by set and number and refuses anything that lands elsewhere.
 ## Retail
 
 Shopify's `products.json`, one collection at a time. The collection holding
-every single (`trading-card-singles`, about 96,000 products) cannot be
-walked whole: Shopify refuses a page past 25,000 products. Every other
+every single (`trading-card-singles`) cannot be walked whole: Shopify
+refuses a page past 25,000 products, and it holds far more. Every other
 collection is walked instead, each set's own and the shelves beside them,
 and a product seen twice is counted once. Products carry no stock count,
 only whether a variant is available.
 
 Shopify answers a burst of about 60 requests from one address, then about
 one a second, and refuses the rest with a 429 that names no wait. Every
-request waits on one ticker, so a run takes about 17 minutes.
+request waits on one ticker.
 
 - The set code is the second field of every variant's SKU,
   `cc-<set>-<slug>-<number>-<grade>-<finish>`.

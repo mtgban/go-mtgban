@@ -9,7 +9,7 @@ shown to be wrong.
 
 # Detector 2 - cross-vendor spread on the published site
 
-## What the three pages are
+## What the pages are
 
 Read the direction before reading the numbers; getting it backwards inverts
 every conclusion.
@@ -52,7 +52,7 @@ print(t.isoformat(), 'valid' if t > now else 'EXPIRED', str(t - now).split('.')[
 
 Read `Expires` and nothing else. The same blob carries `Signature`, `UserEmail`
 and `UserName`, so never print the decode whole. If it has expired, stop and
-ask Vittorio for a fresh key rather than fetching 121 pages of Unauthorized -
+ask Vittorio for a fresh key rather than fetching every page as Unauthorized -
 and belt-and-braces, grep one fetched page for `Unauthorized` before trusting
 the batch.
 
@@ -109,7 +109,8 @@ ranking. Look for the same-store split before forming a hypothesis.
 - Legitimate discrepancies are common - a genuine EU-vs-US gap, a shop short of
   stock, a hand-priced premium tier. Expect many false positives.
 - `tcgdirectnet` and `syp` are wrong at the source. Exclude them.
-- Magic is 99% golden: a Magic spread is go-mtgban's bug, not the datastore's.
+- Magic is golden, token sheets aside: a Magic spread is go-mtgban's bug, not
+  the datastore's.
 - Verify by replaying that vendor's feed through master. The page shows the
   **last published run**, so it cannot tell you what is broken *now* - a fix
   that already merged still shows the old price until a new GitHub run
@@ -138,8 +139,8 @@ scraper's own inventory against its own buylist.
 
 ## Reading the ratio
 
-A shop buys to resell, so buy sits well under ask: across a Yu-Gi-Oh run the
-median pairing is **25%** and the 99th percentile **86%**. The shipped
+A shop buys to resell, so buy sits well under ask: across one Yu-Gi-Oh run the
+median pairing was **25%** and the 99th percentile **86%**. The shipped
 threshold is 90 (`SuspectRatioThreshold`), but treat **anything over ~70% as
 worth opening** - above that the two prices are usually describing different
 cards: a textured foil bought at the plain card's id, a Secret Rare bought at
