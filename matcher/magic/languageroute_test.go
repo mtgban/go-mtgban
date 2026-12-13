@@ -35,10 +35,10 @@ func TestLanguageRoutesEdition(t *testing.T) {
 		{"Badlands", "Foreign White Border", "Italian", "FWB"},
 		{"Badlands", "Foreign White Border", "French", "FWBFR"},
 		{"Badlands", "Foreign White Border", "", "FWB"},
+		{"Badlands", "Foreign White Border", "English", "FWB"},
 		{"Badlands", "German Revised FWB", "", "FWBDE"},
 		{"Badlands", "Revised Edition", "", "3ED"},
 		{"Badlands", "Revised Edition", "Spanish", ""},
-		{"Badlands", "Foreign White Border", "English", ""},
 		{"Badlands", "Fourth Edition (Foreign White Border)", "Italian", ""},
 		// mtgjson has no German FWB of it, and its German FBB is another set's
 		{"Drudge Skeletons", "Foreign White Border", "German", ""},

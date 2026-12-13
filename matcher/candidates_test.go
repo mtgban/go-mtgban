@@ -113,8 +113,45 @@ func TestMatchFinalizesBeforeLanguageFiltering(t *testing.T) {
 		}
 		return cards[:1]
 	}})
-	_, err := b.Match(&InputCard{Name: "Test Card", Language: "English"})
+	_, err := b.Match(&InputCard{Name: "Test Card", Language: "German"})
 	if !slices.Equal(seen, []string{"a", "b"}) || err != ErrUnsupported {
 		t.Fatalf("finalization saw %v and returned %v; want both candidates then language rejection", seen, err)
+	}
+}
+
+// "English" names the default language: a listing saying it lands on a lone
+// printing in another language, gets the verdict an unnamed one does when it
+// matches nothing, and is answered for a token its id names.
+func TestEnglishIsTheDefaultLanguage(t *testing.T) {
+	for _, lang := range []string{"", "en", "English"} {
+		b := candidateTestBackend()
+		b.UUIDs["a"].Language = "French"
+		b.UUIDs["b"].Language = "French"
+		_, err := b.Match(&InputCard{Name: "Test Card", Language: lang})
+		if err != ErrCardMissingVariant {
+			t.Errorf("%q: a listing matching nothing returned %v, want %v", lang, err, ErrCardMissingVariant)
+		}
+
+		b = candidateTestBackend()
+		b.UUIDs["a"].Language = "Spanish"
+		b.SetRules(candidateTestRules{finalize: func(cards []Card) []Card { return cards[:1] }})
+		id, err := b.Match(&InputCard{Name: "Test Card", Language: lang})
+		if id != "a" || err != nil {
+			t.Errorf("%q: a lone Spanish printing returned %q, %v", lang, id, err)
+		}
+
+		b = candidateTestBackend()
+		b.UUIDs["a"].Layout = "token"
+		id, err = b.Match(&InputCard{ID: "a", Language: lang})
+		if id != "a" || err != nil {
+			t.Errorf("%q: a token by id returned %q, %v", lang, id, err)
+		}
+	}
+	b := candidateTestBackend()
+	b.UUIDs["a"].Layout = "token"
+	b.UUIDs["a"].Language = "German"
+	_, err := b.Match(&InputCard{ID: "a", Language: "German"})
+	if err != ErrUnsupported {
+		t.Errorf("a German token by id returned %v, want %v", err, ErrUnsupported)
 	}
 }

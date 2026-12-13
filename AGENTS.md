@@ -774,11 +774,9 @@ beside the datastore. Magic is in that map like every other game.
   `Card.PromoSource` is set only by Lorcana.
 - `Backend.Logger` is the one field a caller sets on a loaded backend; set
   it before sharing the backend, since a write races with `b.Logf`.
-- An `InputCard` whose `Language` is `"English"` keeps that spelling (only
-  the code `"en"` folds to the default), so it counts as a named language:
-  a listing that matches nothing returns `ErrUnsupported`, which scrapers
-  skip silently, rather than a logged wrong-variant error, and an id hit on
-  a token is refused.
+- `Match` rewrites the language of the `InputCard` it is handed: `"English"`
+  and `"en"` become `""`, a code its tag. A caller comparing the answer's
+  language with the one it asked for keeps its own copy, as `enndal` does.
 - `WriteBuylistToCSV` is the one CSV writer taking a middle `creditMultiplier`
   argument; `GetExchangeRate` returns the *reciprocal* - a multiply-to-USD
   factor.

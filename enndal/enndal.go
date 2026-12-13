@@ -275,11 +275,13 @@ func (en *Enndal) match(theCard *matcher.InputCard, err error, label string) (st
 		return "", false
 	}
 	if err == nil {
+		// Match folds "English" to the default in the card it is handed
+		language := theCard.Language
 		var cardID string
 		cardID, err = en.backend.Match(theCard)
 		if err == nil {
 			co, coErr := en.backend.GetUUID(cardID)
-			if coErr != nil || co.Language != theCard.Language {
+			if coErr != nil || co.Language != language {
 				return "", false
 			}
 			return cardID, true

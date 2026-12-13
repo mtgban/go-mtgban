@@ -7,6 +7,10 @@ import (
 
 // normalizeLanguage applies the language codes and listing hints used by Match.
 func (c *InputCard) normalizeLanguage() {
+	// English is the default, however a listing spells it
+	if strings.EqualFold(c.Language, "English") {
+		c.Language = ""
+	}
 	// Set up language
 	if c.Language != "" {
 		lang, found := LanguageCode2LanguageTag[strings.ToLower(c.Language)]

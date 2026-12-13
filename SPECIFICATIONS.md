@@ -764,11 +764,11 @@ The pipeline:
 
 0. A backend with no sets returns `ErrDatastoreEmpty`, before the id path.
 1. **Language resolution** (`language.go`) - the foil flag is read off the
-   variation; `Language` is mapped through `LanguageCode2LanguageTag` (`"en"`
-   becomes `""`), or else title-cased word by word to the first known tag;
-   then the first tag `SaysWord` finds in the edition or the variation (never
-   the name) overrides it. `"English"` is neither a code nor a tag, so it is
-   kept as `"English"` and counts as a named language below. Core owns this.
+   variation; `"English"`, in any case, becomes `""`, the default; any other
+   `Language` is mapped through `LanguageCode2LanguageTag` (`"en"` becomes
+   `""` too), or else title-cased word by word to the first known tag; then
+   the first tag `SaysWord` finds in the edition or the variation (never the
+   name) overrides it. Core owns this.
 2. **Id fast path** - if `ID` is set, `MatchIDFinish` when `Finish` is set,
    else `MatchID`. `ErrCardWrongFinish` is returned at once; any other error
    falls through to the wording. A hit in another language than the listing
@@ -864,8 +864,7 @@ The pipeline:
    than one card survives: it keeps a card whose language contains the named
    one, and with none named drops every non-English card.
 9. **Verdict** - 0 cards: `ErrCardWrongVariant` (or `ErrCardMissingVariant`
-   if no variation was given, `ErrUnsupported` if a language was named,
-   `"English"` included);
+   if no variation was given, `ErrUnsupported` if a language was named);
    1 card: `output()` plus a final `rules.IsUnsupported` at `StageAnswer`;
    2+: `AliasingError`, whose `Probe()` returns all candidate UUIDs -
    consumers log these as data-quality alarms (and, like `mtgban-website`,
