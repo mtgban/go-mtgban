@@ -751,6 +751,10 @@ func (h *HTTPBucket) NewReader(ctx context.Context, path string) (io.ReadCloser,
 	if err != nil {
 		return nil, err
 	}
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		_ = resp.Body.Close()
+		return nil, fmt.Errorf("%s: %s", u.Redacted(), resp.Status)
+	}
 
 	return resp.Body, nil
 }
@@ -800,7 +804,7 @@ func initializeBucket(outputPath string, env ...string) (simplecloud.ReadWriter,
 		}
 		bucket = &simplecloud.FileBucket{}
 	case "http", "https":
-		bucket, err = NewHTTPBucket(cleanhttp.DefaultClient(), outputPath)
+		bucket, err = NewHTTPBucket(mtgban.NewHTTPClient(), outputPath)
 		if err != nil {
 			return nil, err
 		}

@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"slices"
 	"strings"
@@ -257,5 +259,37 @@ func TestReportResultCounts(t *testing.T) {
 		"[A] 1 buylist results\n[G] 0 buylist results\n"
 	if buf.String() != want {
 		t.Errorf("reportResultCounts() logged\n%s\nwant\n%s", buf.String(), want)
+	}
+}
+
+// A server answering an error has no datastore to hand the loader, only its
+// error page.
+func TestHTTPBucketRefusesAnErrorStatus(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/ok.json" {
+			http.NotFound(w, r)
+			return
+		}
+		fmt.Fprint(w, `{"meta":{}}`)
+	}))
+	defer server.Close()
+	bucket, err := NewHTTPBucket(server.Client(), server.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	_, err = bucket.NewReader(context.Background(), "/missing.json")
+	if err == nil || !strings.Contains(err.Error(), "404") {
+		t.Errorf("a 404 answered %v, want an error naming it", err)
+	}
+
+	r, err := bucket.NewReader(context.Background(), "/ok.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	body, err := io.ReadAll(r)
+	if err != nil || string(body) != `{"meta":{}}` {
+		t.Errorf("a 200 read %q, %v", body, err)
 	}
 }
