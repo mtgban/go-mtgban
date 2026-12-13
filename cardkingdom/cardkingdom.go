@@ -110,7 +110,7 @@ func (ck *Cardkingdom) Load(ctx context.Context) error {
 				ck.printf("%q", card)
 
 				var alias *matcher.AliasingError
-				if errors.As(err, &alias) {
+				if errors.As(ogErr, &alias) {
 					probes := alias.Probe()
 					for _, probe := range probes {
 						card, _ := ck.backend.GetUUID(probe)
@@ -147,6 +147,7 @@ func (ck *Cardkingdom) Load(ctx context.Context) error {
 			continue
 		}
 
+		var addErr error
 		if card.QtyRetail > 0 && card.PriceRetail > 0 {
 			qtys := []int{
 				card.ConditionValues.NMQty, card.ConditionValues.EXQty, card.ConditionValues.VGQty, card.ConditionValues.GQty,
@@ -170,17 +171,20 @@ func (ck *Cardkingdom) Load(ctx context.Context) error {
 						"RetailPrice": fmt.Sprint(card.PriceRetail),
 					}
 				}
-				err = ck.inventory.AddUnique(cardID, out)
+				err := ck.inventory.AddUnique(cardID, out)
+				if addErr == nil {
+					addErr = err
+				}
 			}
 		} else if ck.preserveOOS {
 			// Only save URL information
 			out := &mtgban.InventoryEntry{
 				URL: link,
 			}
-			err = ck.inventory.AddUnique(cardID, out)
+			addErr = ck.inventory.AddUnique(cardID, out)
 		}
-		if err != nil && !skipErrors {
-			ck.printf("%v", err)
+		if addErr != nil && !skipErrors {
+			ck.printf("%v", addErr)
 		}
 
 		u, _ = url.Parse("https://www.cardkingdom.com/purchasing/mtg_singles")
