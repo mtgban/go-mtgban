@@ -10,8 +10,6 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
-	"sync"
-	"syscall"
 	"testing"
 	"time"
 
@@ -336,37 +334,27 @@ func TestTheReportNamesTheKindBesideATitle(t *testing.T) {
 	}
 }
 
-// After the first signal the signal handling is stopped, so a second signal
-// kills a process stuck in a save or prune that no cancellation reaches.
-func TestTheFirstSignalRestoresTheDefaultHandling(t *testing.T) {
-	stopped := make(chan struct{})
-	var once sync.Once
-	var cancelSignal context.CancelFunc
-	var asked []os.Signal
-	notify := func(parent context.Context, signals ...os.Signal) (context.Context, context.CancelFunc) {
-		asked = signals
-		ctx, cancel := context.WithCancel(parent)
-		cancelSignal = cancel
-		return ctx, func() { once.Do(func() { close(stopped) }); cancel() }
-	}
-	ctx, stop := notifyContext(context.Background(), notify)
-	defer stop()
-	if !slices.Contains(asked, os.Interrupt) || !slices.Contains(asked, os.Signal(syscall.SIGTERM)) {
-		t.Errorf("listened for %v, want an interrupt and SIGTERM", asked)
-	}
-	select {
-	case <-stopped:
-		t.Fatal("the handling stopped before any signal")
-	default:
-	}
-	cancelSignal() // what the first signal does
-	select {
-	case <-stopped:
-	case <-time.After(5 * time.Second):
-		t.Fatal("the first signal did not stop the signal handling")
-	}
-	if ctx.Err() == nil {
-		t.Error("the run's context was not cancelled by the signal")
+func TestAnErrorNeverShowsTheDSN(t *testing.T) {
+	const dsn = "postgres://secret-user:secret-pass@db.invalid/x"
+	for _, args := range [][]string{
+		{"match", "-game", "pokemon", "-datastore", "p.json"},
+		{"report", "-game", "pokemon"},
+	} {
+		// The driver echoes the string it could not open.
+		f := &fake{}
+		d, out := harness(f, dsn)
+		d.open = func(got string) (*sql.DB, error) { return nil, errors.New("cannot open " + got) }
+		code := run(context.Background(), args, d)
+		if code != 1 || strings.Contains(out.String(), "secret") {
+			t.Errorf("%v: open failure: exit %d, output %s", args, code, out)
+		}
+		// A run or report error that carries the string.
+		f = &fake{matchErr: errors.New("dial " + dsn + ": refused"), reportErr: errors.New("dial " + dsn + ": refused")}
+		d, out = harness(f, dsn)
+		code = run(context.Background(), args, d)
+		if code != 1 || strings.Contains(out.String(), "secret") || !strings.Contains(out.String(), "<dsn>") {
+			t.Errorf("%v: later failure: exit %d, output %s", args, code, out)
+		}
 	}
 }
 

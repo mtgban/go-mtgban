@@ -1897,7 +1897,7 @@ cases in `testdata/ebay_<game>_cases.tsv`, its house-only words split into a
 | `slabtitle/` (`market*.go`) | reads a seller's title, and a product record, against one game's backend; pure, no I/O |
 | `ebaymatch/` | the run (`Run`): reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `ebaymatchmodel`, prunes; and what the match job and the website share: `Verdict` and `Effective` |
 | `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, prints the matcher's `CatalogProblems` once, calls `ebaymatch.Run`, prints counts and the `report` worklist |
-| `internal/matchrun/` | the loop `auctionmatch` and `ebaymatch` share: page by key, match, save a batch, prune |
+| `internal/matchrun/` | the loop `auctionmatch` and `ebaymatch` share: page by key, match, save a batch, prune; and `OpenDB` and `NotifyContext`, which both commands open the database and stop on a signal with |
 
 **Why a second reading.** The house reading of §2.8 expects what an auction
 house writes: a title that ends with the grader and grade, and the grader,
@@ -2449,7 +2449,8 @@ fixture. The connection string is `AUCTION_DSN`. Exit codes: 0 for success;
 1 for a failure (the datastore, the database, a missing `AUCTION_DSN`, a
 run's error, an interrupted run included); 2 for a usage error (no command,
 an unknown command, flag, game or kind, a word left after the flags, a
-match without `-datastore` or with a batch under 1). The command never prints the DSN: the database's own
+match without `-datastore` or with a batch under 1). Neither it nor
+`cmd/auctionmatch` prints the DSN: the database's own
 errors are replaced by one fixed message each, and any other error text that
 contains the string has it replaced by `<dsn>`.
 
