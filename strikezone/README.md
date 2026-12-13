@@ -2,8 +2,9 @@
 
 Strike Zone's shelves are crawled as HTML category pages. Magic rows go
 through `preprocess` (store wording to `InputCard`) and `Match`; Lorcana,
-Pokemon, Yu-Gi-Oh and Flesh and Blood rows go through `preprocessDetails` or
-`lorcanaListing`. The store publishes no identifier for any of them, so every
+Pokemon and Flesh and Blood rows go through `preprocessDetails` or
+`lorcanaListing`. The code also reads Yu-Gi-Oh rows (`szGames`), but the
+store is not registered for Yu-Gi-Oh, so production never prices them. The store publishes no identifier for any of them, so every
 landing is wording- and shelf-driven.
 
 ## When the match is ambiguous

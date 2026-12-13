@@ -17,10 +17,10 @@ the eight datastore games, checked against the catalog dumps on 2026-09-25.
 |---|---|---|---|---|
 | `nonfoil` | Normal | – | `nonfoil` | no |
 | `foil` | Foil | – | `foil` | yes |
+| `rainbowfoil` | Rainbow Foil | – | `rainbowfoil` | yes |
+| `coldfoil` | Cold Foil | – | `coldfoil` | yes |
 | `holofoil` | Holofoil | – | `holofoil` | yes |
 | `reverseholofoil` | Reverse Holofoil | – | `reverseholofoil` | yes |
-| `coldfoil` | Cold Foil | – | `coldfoil` | yes |
-| `rainbowfoil` | Rainbow Foil | – | `rainbowfoil` | yes |
 | `1stedition` | 1st Edition | 1st Edition | `nonfoil` | no |
 | `unlimited` | Unlimited | Unlimited | `nonfoil` | no |
 | `limited` | Limited | Limited | `nonfoil` | no |
@@ -57,7 +57,10 @@ differing from it by print run alone:
 - one run never answers for another, and a finish the datastore sells nowhere
   is not answered at all.
 
-Anything else is refused: a storefront's own spelling ("Reverse Holo",
+Anything else is refused: with `ErrCardUnnamedFinish` when no printing in
+the datastore is sold under the name, which `Match` then retries on the
+wording, and with `ErrCardWrongFinish` when the datastore sells the finish
+but this printing does not, which `Match` returns as is. A storefront's own spelling ("Reverse Holo",
 "Holographic") is its scraper's to translate. A scraper building a name from
 a shelf's run and a treatment goes through `PrintingFinish`, which drops the
 run where TCGplayer prices no such printing ("Unlimited Edition Cold Foil").

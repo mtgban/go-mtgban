@@ -34,7 +34,9 @@ uuid (`2752_coldfoil`) is the Panorama, and its TCGplayer product is listed in
   `37★`, and `PlainNumber` strips the ★ so a listing numbered 37 still
   reaches it.
 
-Every uuid stays where it was.
+Every uuid stays where it was. Where a card has more than one extra
+product, the first keeps the published uuid and each later twin takes
+`<uuid>_<productId>`.
 
 The twin shows the Panorama's own art. LorcanaJSON publishes it as
 `images.fullFoil`, on exactly these 30 cards. It is borderless where `full`

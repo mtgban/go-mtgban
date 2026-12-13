@@ -9,7 +9,7 @@ Most files here are bantool workflows, one per store a game prices:
 | File | What it does |
 |---|---|
 | `run-bantool.yml` | Reusable: runs one store and publishes its dumps (below). |
-| `cache-file.yml` | Reusable: downloads a file (Magic's datastore, Cardmarket ids) and caches it for a run. |
+| `cache-file.yml` | Reusable: downloads a file (Magic's datastore) and caches it for a run. |
 | `cache-b2.yml` | Reusable: caches another game's datastore from the private bucket for `ci.yml`'s tests. |
 | `ci.yml` | Build, vet, lint and the test suites. |
 | `hostile-review-wake.yml` | Wakes the hostile review on PR activity. |
@@ -64,7 +64,7 @@ its row generates.
 
 `run-bantool.yml`:
 
-1. Restores whatever the caller cached (datastore, Cardmarket ids) and
+1. Restores the datastore the caller cached and
    builds bantool.
 2. Runs `bantool -game <game> -store <store> -datastore <datastore-filepath>
    -output-path b2://mtgban-dumps/<game>/<store> -format json.xz`. Each
@@ -115,8 +115,10 @@ cancelling. A workflow without a group runs whenever its cron fires.
 
 Everything runs on `ubuntu-latest` except Magic, Pokemon and Yu-Gi-Oh's
 `cardmarket_market`, whose catalogs take longer than GitHub's hosted jobs
-allow. They pass `runs-on: '["self-hosted", "cardmarket-market"]'` and run
-on the runner in [`.github/runner/`](../runner/README.md).
+allow, and Magic's `wisdomguild`. They pass
+`runs-on: '["self-hosted", "cardmarket-market"]'` (the runner in
+[`.github/runner/`](../runner/README.md)) and
+`'["self-hosted", "wisdomguild"]'`.
 
 ## Variables and secrets
 
