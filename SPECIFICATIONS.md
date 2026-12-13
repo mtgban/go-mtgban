@@ -1246,9 +1246,10 @@ and `slabtitle` for the games it reads (Gundam's job also runs
 `internal/matchrun`, `ebaymatch`, `cmd/auctionmatch` and `cmd/ebaymatch`). A
 data-backed
 suite outside its game's list skips green in every job.
-`internal/testrules` checks that a test file naming a `<GAME>_PATH` literal
-or calling `vocabulary.PathOf` sits in that game's job; a test reaching a
-datastore through `gametest.Backend` alone is not seen by that check.
+`internal/testrules` checks that a package sits in a game's job when a test
+file names that game's `<GAME>_PATH` literal, calls `vocabulary.PathOf`, or
+hands the game to `gametest.Backend`, directly or through a helper of the
+package's own.
 
 ### 2.8 Auction titles - `slabtitle`, `auctionmatch`, `cmd/auctionmatch`
 
