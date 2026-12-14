@@ -23,6 +23,13 @@ func newBuylistClient(proxy *url.URL) (*http.Client, error) {
 	return &http.Client{Transport: &buylistTransport{client: client, proxy: proxy}}, nil
 }
 
+// errNotSent is a request CycleTLS could not send, one the proxy refused
+// among them, which it answers with a made-up response opening with
+// syscallError.
+var errNotSent = errors.New("request not sent")
+
+const syscallError = "Request returned a Syscall Error"
+
 // rotatingPort is the Oxylabs datacenter port that exits from another IP of
 // the pool on every request.
 const rotatingPort = "8000"
@@ -75,6 +82,10 @@ func (t *buylistTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	response, err := t.client.Do(req.URL.String(), options, http.MethodGet)
 	if err != nil {
 		return nil, err
+	}
+	if strings.HasPrefix(response.Body, syscallError) {
+		reason, _, _ := strings.Cut(response.Body, "->")
+		return nil, fmt.Errorf("%w: %s", errNotSent, strings.TrimSpace(reason))
 	}
 	err = req.Context().Err()
 	if err != nil {
