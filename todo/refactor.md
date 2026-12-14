@@ -19,86 +19,29 @@ How to work it:
 - **Decision** marks an item that needs a maintainer's call before any code.
 - Priority is high, medium or low; effort is S (an hour or two), M (a day)
   or L (several days).
-- Tick an item when its pull request merges, and add the PR number.
+- When an item's pull request merges, tick it, add the PR number and cut
+  it to one line.
 
 ## Phase 0 - defects the review found
 
-These change behaviour or diagnostics. Do them first.
-
-- [ ] **0.1 Card Kingdom prints the wrong error's aliasing candidates**
-  (high, S). `cardkingdom/cardkingdom.go:101-120`: after `Match` fails,
-  `err` is overwritten by the `MatchID` fallback, and `errors.As(err,
-  &alias)` tests the fallback's error, so Match's own candidates are never
-  printed. Test `ogErr` instead. Separately, `:153-174` keep only the last
-  `AddUnique` error of the grade loop; check it inside the loop.
-  Proof: log-only change, dump byte-identical.
-- [ ] **0.2 CardTrader's Magic `Preprocess` skips with a string, and its
-  caller drops every error** (high, S). `cardtrader/preprocess.go:254, 435,
-  752` return `errors.New("pass")`; `:315` and `:480` return real errors;
-  `cardtrader/cardtrader.go:607-610` returns on any of them silently.
-  Return `matcher.ErrUnsupported` for those skips and log the others
-  once per blueprint (the `refusals` map at `:615` exists). Proof: inventory
-  byte-identical on a Magic run; only log lines are added.
-- [ ] **0.3 CI never runs facetofacegames' Pokemon, Lorcana and Yu-Gi-Oh
-  tests** (high, S). They reach their datastores through `gametest.Backend`
-  (`facetofacegames/*_test.go:149, 160, 255-279`), `./facetofacegames/...` is
-  in none of `test-pokemon`, `test-lorcana`, `test-yugioh`, and
-  `internal/testrules` only looks for a `"<GAME>_PATH"` literal or
-  `PathOf(`. Teach the check that a file calling `gametest.Backend(` reads
-  the variable of every `matcher.Game<X>` it names, then add the package to
-  those jobs. Proof: the extended check fails on today's `ci.yml` and
-  passes after.
-- [ ] **0.4 `cmd/auctionmatch` can print the database connection string**
-  (medium, S). Its `openDB` (`cmd/auctionmatch/main.go:174-187`) returns the
-  driver's error verbatim and pings with no timeout; `cmd/ebaymatch`'s
-  (`:155-190`) uses fixed messages and a 15s ping for exactly this reason.
-  Share one `openDB` and the byte-identical `notifyContext`, and align the
-  usage exit code (auctionmatch 1, ebaymatch 2). Proof: both commands'
-  tests, plus a test that a malformed DSN's error does not contain it.
-- [ ] **0.5 bantool reads an `http(s)` datastore without checking the
-  status** (medium, S). `HTTPBucket.NewReader` (`cmd/bantool/main.go:735-757`)
-  hands any response body to the loader, on `cleanhttp.DefaultClient()`
-  with no timeout; the self-hosted Magic runs read `vars.DATASTORE_MAGIC`
-  through it. Refuse a non-2xx and use `mtgban.NewHTTPClient()`. Folding it
-  into simplecloud's bucket is a separate question: that one drops the
-  query string. Proof: an `httptest` server answering 404 and 200.
-- [ ] **0.6 Decision: `Language: "English"` is not the default language**
-  (medium-high, S code, M proof). `normalizeLanguage`
-  (`matcher/language.go`) folds the code `"en"` to `""` but keeps
-  `"English"`, so a listing naming English that matches nothing returns
-  `ErrUnsupported` (skipped silently by every scraper) instead of
-  `ErrCardWrongVariant`, and a token reached by id is refused
-  (`matcher/matcher.go:444, 653-655`). abugames sends `"English"` on most
-  rows (`abugames/preprocess.go:471-480, 1120`), so its misses may be
-  missing from the refusal log. If unintended: treat `"English"` as the
-  default for the verdict and the token check, keep `ValidateID`'s strict
-  comparison, update `candidates_test.go:106-120`. Proof: ABU feed replay,
-  per-listing diff; Magic corpus byte-identical.
-- [ ] **0.7 tcgplayer's site-facing calls have no timeout** (medium, S).
-  `cleanhttp.DefaultClient()` at `tcgplayer/api.go:248` (`LatestSales`, which
-  mtgban-website calls per request), `:353`, `:850` and
-  `tcgplayer/autocart.go:24`. Use `mtgban.NewHTTPClient()`, with
-  `WithHTTPWritesOnce()` for the POSTs, and check the status before
-  decoding.
-- [ ] **0.8 The golden regenerators can hide a stale seed or a failed case**
-  (medium, S). `gametest.Replay` ignores `seeds` outside `-update`
-  (`internal/gametest/gametest.go:78-125`), so an edited seed passes on its
-  stale corpus entry: fail when a seed's description is missing or its
-  `InputCard` differs (comparable with `==`). Magic's `-u` writes the file
-  even when an error-to-success flip failed the test
-  (`matcher/magic/matcher_test.go:146-160`): gate the write on
-  `!t.Failed()`, keeping encoder, order and escaping. Proof: corpora
-  unchanged; every seed is present today.
-- [ ] **0.9 Lorcana's loader dereferences a card's set without checking it**
-  (low, S). `matcher/lorcana/lorcana.go:614`; the other loaders skip a
-  card in an unlisted set. Proof: backend dump identical.
-- [ ] **0.10 Decision: strikezone reads Yu-Gi-Oh but is not registered for
-  it** (medium, S). `szGames` (`strikezone/strikezone.go:38`) and
-  `details.go:338` handle it; `register.go` and the workflow rows do not.
-  Register it with a workflow row, or remove the branch. Either way, build
-  each multi-game `register.go` from its map (`slices.Sorted(maps.Keys(...))`,
-  as facetofacegames does) so they cannot drift: gamenerdz, strikezone,
-  games401, vegassingles, miniaturemarket.
+- [x] 0.1 Card Kingdom prints Match's own aliasing candidates (#1739).
+- [x] 0.2 CardTrader's Magic `Preprocess` skips with `ErrUnsupported` and
+  logs its other errors (#1740).
+- [x] 0.3 CI runs facetofacegames' Pokemon, Lorcana and Yu-Gi-Oh tests, and
+  `internal/testrules` follows `gametest.Backend` (#1741).
+- [x] 0.4 auctionmatch and ebaymatch share `matchrun.OpenDB` and
+  `NotifyContext`; no DSN in an error (#1742).
+- [x] 0.5 bantool refuses an `http(s)` datastore that answers an error
+  (#1743).
+- [ ] **0.6 Decision: `Language: "English"` is not the default language**.
+  Deferred: folding it into the default (#1744, closed) fixed nothing
+  measurable and let English listings land on foreign-only printings.
+- [x] 0.7 tcgplayer's site-facing calls have timeouts and check their
+  status (#1745).
+- [x] 0.8 A replay fails a seed the corpus does not hold (#1746). Magic's
+  `-u` keeps writing when a case fails: that failure may be intentional.
+- [x] 0.9 Lorcana's loader skips a card in an unlisted set (#1747).
+- [x] 0.10 strikezone's unregistered Yu-Gi-Oh code is removed (#1748).
 
 ## Phase 1 - tests and CI memory
 
