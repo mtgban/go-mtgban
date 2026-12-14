@@ -182,34 +182,9 @@ func (ha *Sealed) price(inventory map[string]Product, buylist map[string]float64
 			var retailPrice float64
 
 			if product, found := inventory[haID]; found {
-				// The category query is already restricted to in-stock items,
-				// but guard against a missing or zeroed price just in case.
-				// The API stock field is an unreliable aggregate across
-				// printings, so quantity is not reported (NoQuantityInventory).
-				price, err := strconv.ParseFloat(product.Price, 64)
-				if err != nil {
-					ha.printf("skipping %s: could not parse price %q: %v", product.Product, product.Price, err)
-					continue
-				}
-				if price <= 0 {
-					continue
-				}
-
-				retailPrice = price
-				foundInventory++
-
-				link := "https://www.hareruyamtg.com/en/products/detail/" + product.Product + "?lang=EN&class=" + product.ProductClass
-
-				out := &mtgban.InventoryEntry{
-					Conditions: mtgban.NM,
-					Price:      price * ha.exchangeRate,
-					URL:        link,
-					OriginalID: product.Product,
-					InstanceID: product.ProductClass,
-				}
-				err = ha.inventory.Add(sealedProduct.UUID, out)
-				if err != nil {
-					ha.printf("%v", err)
+				retailPrice = ha.sell(sealedProduct.UUID, product)
+				if retailPrice > 0 {
+					foundInventory++
 				}
 			}
 
@@ -237,6 +212,38 @@ func (ha *Sealed) price(inventory map[string]Product, buylist map[string]float64
 	}
 
 	ha.printf("Found %d sealed products in inventory, %d in buylist", foundInventory, foundBuylist)
+}
+
+// sell records an in-stock product under uuid and returns its price in JPY,
+// or 0 where the listing carries no usable price.
+func (ha *Sealed) sell(uuid string, product Product) float64 {
+	// The category query is already restricted to in-stock items, but guard
+	// against a missing or zeroed price just in case. The API stock field is
+	// an unreliable aggregate across printings, so quantity is not reported
+	// (NoQuantityInventory).
+	price, err := strconv.ParseFloat(product.Price, 64)
+	if err != nil {
+		ha.printf("skipping %s: could not parse price %q: %v", product.Product, product.Price, err)
+		return 0
+	}
+	if price <= 0 {
+		return 0
+	}
+
+	link := "https://www.hareruyamtg.com/en/products/detail/" + product.Product + "?lang=EN&class=" + product.ProductClass
+
+	out := &mtgban.InventoryEntry{
+		Conditions: mtgban.NM,
+		Price:      price * ha.exchangeRate,
+		URL:        link,
+		OriginalID: product.Product,
+		InstanceID: product.ProductClass,
+	}
+	err = ha.inventory.Add(uuid, out)
+	if err != nil {
+		ha.printf("%v", err)
+	}
+	return price
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
