@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -255,12 +254,8 @@ func dateSaid(published string) []string {
 	return []string{year, matcher.PromoTypeSlug(month.String() + " " + year)}
 }
 
-// ReadLoaded reads what a loader made of the same file.
-func ReadLoaded(game matcher.Game, path string) (Backend, error) {
-	b, err := datastore.Read(game, path)
-	if err != nil {
-		return Backend{}, err
-	}
+// ReadLoaded reads what a loader made of the datastore.
+func ReadLoaded(b *matcher.Backend) Backend {
 	loaded := Backend{
 		Declared: b.AllPromoTypes,
 		Labels:   map[string]string{},
@@ -276,7 +271,7 @@ func ReadLoaded(game matcher.Game, path string) (Backend, error) {
 		loaded.Worn = append(loaded.Worn, co.PromoTypes...)
 	}
 	loaded.Worn = sorted(loaded.Worn)
-	return loaded, nil
+	return loaded
 }
 
 // Games are the games built by the datastore generator, keyed by the

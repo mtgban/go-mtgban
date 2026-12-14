@@ -178,12 +178,8 @@ func TestLoadersReadWhatIsPublished(t *testing.T) {
 			case err != nil:
 				t.Fatal(err)
 			}
-			loaded, err := ReadLoaded(game, path)
-			if err != nil {
-				t.Fatal(err)
-			}
 			read++
-			found := Check(loaded, stated)
+			found := Check(ReadLoaded(backendOf(t, game, path)), stated)
 			for _, line := range found.Lines() {
 				t.Errorf("%s: %s", game, line)
 			}

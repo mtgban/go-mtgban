@@ -3,7 +3,6 @@ package vocabulary
 import (
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -17,10 +16,7 @@ func TestPublishedFinishesHaveARow(t *testing.T) {
 		if path == "" {
 			continue
 		}
-		b, err := datastore.Read(game, path)
-		if err != nil {
-			t.Fatal(err)
-		}
+		b := backendOf(t, game, path)
 		played++
 		missing := map[string]int{}
 		for _, co := range b.UUIDs {
