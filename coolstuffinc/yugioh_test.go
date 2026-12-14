@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -14,7 +15,7 @@ import (
 // mistypes a number now and then, and a sku naming another card's code must
 // not answer for this one.
 func TestYugiohImageCardNeedsTheSameName(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	product := CSIPriceEntry{
 		Name: "Enlilgirsu, the Orcust Mekk-Knight (Ultra Rare)", ItemSet: "Battles of Legend - Monster Mayhem",
@@ -62,7 +63,7 @@ func TestYugiohImageCardNeedsTheSameName(t *testing.T) {
 // several printings of the card at once and the image file leaves the dash
 // out of the number.
 func TestYugiohSKUCardReadsTheNumberOffTheImage(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	const dir = "https://res.cloudinary.com/csicdn/image/upload/v1/Images/Products/YuGiOh%20Art/"
 	numbers := skuNumbers(b)
@@ -88,7 +89,7 @@ func TestYugiohSKUCardReadsTheNumberOffTheImage(t *testing.T) {
 // TestYugiohArtCardReachesTheEmblazonedPrinting pins the alternate art the
 // storefront describes by its border and lettering.
 func TestYugiohArtCardReachesTheEmblazonedPrinting(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	card := yugiohArtCard("Dracotail Faimena (Alternate Art Secret Rare)", "Limited Pack World Championship 2026", "26LP-EN002", "Red Inner Border, Japanese Letters in Art", false)
 	if card == nil {
@@ -113,7 +114,7 @@ func TestYugiohArtCardReachesTheEmblazonedPrinting(t *testing.T) {
 // the vendor mistyped, and a skill card or alternate art sold under the name
 // and wording of another printing.
 func TestYugiohListingReachesItsPrinting(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	tests := []struct {
 		name, edition, notes, number, rarity string
@@ -173,7 +174,7 @@ func TestYugiohRetries(t *testing.T) {
 // table points at is one the datastore holds, so a catalog that drops or
 // renumbers a product shows here and not as a listing gone unpriced.
 func TestYugiohPIDsNameHeldProducts(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	for pid, tcgID := range yugiohPIDs {
 		_, err := b.Match(&matcher.InputCard{ID: tcgID})

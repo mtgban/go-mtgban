@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -12,7 +13,7 @@ import (
 // several: a listing saying nothing about which reaches one of them for no
 // reason, and every other drop is then priced as that one.
 func TestSecretLairDrop(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	// The store writes the drop inside the name it publishes, never in the
 	// condition column beside it, so that is where these say it.
@@ -48,7 +49,7 @@ func TestSecretLairDrop(t *testing.T) {
 // not refused when the finish on sale is printed in only one of them, and
 // that the drop it lands on follows the finish.
 func TestSecretLairDropByFinish(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	// Teferi, Time Raveler has a nonfoil-only drop and a foil-only one.
 	drops := map[string]string{}

@@ -6,6 +6,7 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
@@ -124,7 +125,7 @@ func TestFoilOnlyShelf(t *testing.T) {
 // Each foil-only row lands on the foil it sells; the rows beside it that are
 // not foil-only keep the printing the map names.
 func TestResolveUUIDsFoilOnlyShelf(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	const holiday = "The Lord of the Rings: Tales of Middle-earth Holiday Release"
@@ -173,7 +174,7 @@ func describePrinting(b *matcher.Backend, id string) string {
 // with a foil-only Extras product at its number, gives its foil column up,
 // and one without keeps it.
 func TestSoldFoilApart(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	const m3cDeck, m3c, tmcDeck, tmc, w40k = 5654, 5657, 6346, 6493, 5074
 	catalog := &cm.Catalog{Data: cm.CatalogData{
 		Expansions: map[int]cm.CatalogExpansion{

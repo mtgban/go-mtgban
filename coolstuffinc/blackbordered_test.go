@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -18,7 +19,7 @@ import (
 // claims - correctly stays unresolved rather than being forced onto a set
 // that never carried it.
 func TestPreprocessBlackBorderedForeign(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc         string

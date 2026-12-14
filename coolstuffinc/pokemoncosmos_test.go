@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -10,7 +12,7 @@ import (
 // the catalog's miscellaneous shelf answers where it holds the printing at the
 // listing's number, and the listing keeps its own answer where it does not.
 func TestPokemonCosmosHolo(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		desc, name, edition, notes, rarity, wantID string
@@ -50,7 +52,7 @@ func TestPokemonCosmosHolo(t *testing.T) {
 // on a promo shelf when the listing's own set prints that number plain or in
 // reverse holo only, and to the listing's own holofoil where it has one.
 func TestPokemonHoloShelf(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		desc, name, edition, rarity, wantID string

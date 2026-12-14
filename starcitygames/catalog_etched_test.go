@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestResolveProductEtched covers the finish only the catalog's finish name
@@ -11,7 +14,7 @@ import (
 // already owns, and the two would fight over it. The products are the ones the
 // catalog sends, ids and all, since which path resolves them is the point.
 func TestResolveProductEtched(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		product              CatalogProduct

@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -14,7 +15,7 @@ import (
 // catalog files every one of a champion's cards under the champion alone, so
 // Vendetta's Akali 021 and 038 read alike and neither reached a card.
 func TestRiftboundImageCardNamesThePrinting(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	const base = "https://res.cloudinary.com/csicdn/image/upload/" +
 		"c_pad,fl_lossy,h_186,q_auto,w_186/v1/Images/Products/Misc%20Art/"
@@ -79,7 +80,7 @@ func TestRiftboundImageCardNamesThePrinting(t *testing.T) {
 // at all each answer nothing, so the listing stays refused rather than
 // landing on a neighbour.
 func TestRiftboundImageCardRefusesWhatItCannotName(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	const base = "https://res.cloudinary.com/csicdn/image/upload/v1/Images/Products/Misc%20Art/"
 
@@ -118,7 +119,7 @@ func TestRiftboundImageCardRefusesWhatItCannotName(t *testing.T) {
 // card its bare name reaches, and a letter the promo shelf does not hold at
 // that number, or an image naming no letter, answers nothing.
 func TestRiftboundLetteredPromo(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	const base = "https://res.cloudinary.com/csicdn/image/upload/" +
 		"c_pad,fl_lossy,h_186,q_auto,w_186/v1/Images/Products/Misc%20Art/Promo/full/"

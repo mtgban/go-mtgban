@@ -4,11 +4,12 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
 func TestMatchCardIdentifiers(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, foil := range []bool{false, true} {
 		for _, tt := range []struct {
 			name      string
@@ -59,7 +60,7 @@ func TestMatchCardIdentifiers(t *testing.T) {
 }
 
 func TestMatchCardRejectsConflictingIDs(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	// Without a year or number the wording permits both MagicFest printings.
 	card := ABUCard{DisplayTitle: "Counterspell (MagicFest) - FOIL", Edition: "Promo", Language: []string{"English"}, ScryfallIDs: []string{"8916e24f-9c74-4b6c-9894-d60669854f35", "9cb2478c-1672-44eb-a9a1-a103fcdf3701"}}
 	in, err := preprocess(b, &card)
@@ -74,7 +75,7 @@ func TestMatchCardRejectsConflictingIDs(t *testing.T) {
 }
 
 func TestMatchCardKeepsWordingOverStaleIDs(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		card        ABUCard
 		set, number string
@@ -104,7 +105,7 @@ func TestMatchCardKeepsWordingOverStaleIDs(t *testing.T) {
 }
 
 func TestMatchCardIDsDoNotOverrideUnsupported(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	card := ABUCard{ScryfallIDs: []string{"f2a7042f-a6f0-4e77-86a2-5eb0d2587363"}}
 	in := matcher.InputCard{Name: "Counterspell", Edition: "URL/Convention Promos", Variation: "2", Foil: true, Language: "Italian"}
 	_, err := matchCard(b, &card, &in)

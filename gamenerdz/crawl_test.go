@@ -13,6 +13,7 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/internal/jsonflex"
 	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
@@ -202,7 +203,7 @@ func direct(gn *Gamenerdz, mode string, products []GNProduct) {
 // and survives a failing page, so it prices exactly what processing every
 // product directly does.
 func TestCrawlMatchesDirect(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	products := crawlFixture(t, b)
 	fake := &fakeStorePass{
 		products: products,

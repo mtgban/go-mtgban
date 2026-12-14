@@ -1,47 +1,19 @@
 package cardgamecorner
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/onepiece"
 )
 
-var (
-	onePieceOnce    sync.Once
-	onePieceErr     error
-	onePieceBackend *matcher.Backend
-)
-
-// onePieceDatastore reads the One Piece datastore the first time a test asks
-// for it, and skips where the run carries none.
-func onePieceDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	onePieceOnce.Do(func() {
-		path := os.Getenv("ONEPIECE_PATH")
-		if path == "" {
-			return
-		}
-		onePieceBackend, onePieceErr = datastore.Read(matcher.GameOnePiece, path)
-	})
-	if onePieceErr != nil {
-		t.Fatal(onePieceErr)
-	}
-	if onePieceBackend == nil {
-		t.Skip("Need ONEPIECE_PATH set to run this test")
-	}
-	return onePieceBackend
-}
-
 // A listing is placed by the Cardmarket product id its image is named after,
 // through the id the datastore publishes or the bridge, and only where the
 // printing carries the code the listing's own name or number field states.
 func TestMatchByProductImage(t *testing.T) {
-	b := onePieceDatastore(t)
+	b := gametest.Backend(t, matcher.GameOnePiece)
 	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{747537: 527020, 760553: 541619, 747879: 527027}}
 
 	tests := []struct {
@@ -76,7 +48,7 @@ func TestMatchByProductImage(t *testing.T) {
 // A Pokemon listing the wording refused is placed by its image, where the
 // printing's number is the listing's, or the SKU's where the listing has none.
 func TestMatchByProductImagePokemon(t *testing.T) {
-	b := pokemonDatastore(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{512480: 226508, 576743: 248731}}
 
 	leon := "/products/pokemon/leo/leon-vix-154/vivid-voltage-leon-viv-154-512480.jpg"
@@ -141,7 +113,7 @@ func TestStatesNumber(t *testing.T) {
 // places what the wording refuses, for the card and print run listed. An EN
 // copy on an old shelf keeps its wording.
 func TestMatchYuGiOh(t *testing.T) {
-	b := yugiohDatastore(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{881339: 687251, 797782: 593867, 109543: 58482, 102098: 21771, 573505: 245779}}
 
 	tests := []struct {

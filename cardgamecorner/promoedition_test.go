@@ -1,57 +1,20 @@
 package cardgamecorner
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-// TestMain loads the datastore when one is configured. The rest of this
-// package's tests read no cards, so a checkout without it still runs them;
-// the promo-edition test asks the datastore whether a name is a set, and
-// says so when it cannot.
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		backend, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = backend
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // TestPromoSetBase pins which editions are read as an expansion's promos.
 // The store spells the same thing with and without the colon, so the colon
 // cannot decide; what follows from getting this wrong is that every card
 // with a promo pack printing anywhere gets stamped as one.
 func TestPromoSetBase(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, edition, wantBase string
@@ -83,7 +46,7 @@ func TestPromoSetBase(t *testing.T) {
 // card and which on the promo pack card - the store numbers them the
 // opposite way a first reading suggests, on every one of 27 shelves checked.
 func TestPromoVersionMapping(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		version, want string
@@ -104,7 +67,7 @@ func TestPromoVersionMapping(t *testing.T) {
 // per-shelf, fallback: Innistrad: Crimson Vow has promo packs for other
 // cards (PVOW 5p), just not for Sigarda's Summons.
 func TestPromoVersionMappingFallsBackToBundle(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, edition, wantEdition string
@@ -127,7 +90,7 @@ func TestPromoVersionMappingFallsBackToBundle(t *testing.T) {
 // version is read as the prerelease only for a card that has one; claiming a
 // prerelease Lightning Bolt names a printing that does not exist.
 func TestPromoShelfVersionNeedsPrerelease(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		name, version, want string

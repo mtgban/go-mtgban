@@ -2,52 +2,19 @@ package mtgseattle
 
 import (
 	"errors"
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		backend, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = backend
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
-
 // TestMysteryBoosterCardsResolvesToPLSTNumber pins a Mystery Booster Cards
 // listing to the PLST printing the MB1 retail booster bundles for that name
 // in the listing's finish.
 func TestMysteryBoosterCardsResolvesToPLSTNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		cardName string
@@ -94,7 +61,7 @@ func TestMysteryBoosterCardsResolvesToPLSTNumber(t *testing.T) {
 // letter, not a collector number, and the edition names MTG Seattle gives
 // each language of a foreign-only set.
 func TestShelfWordingResolvesToItsPrinting(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		cardName string
@@ -151,7 +118,7 @@ func TestShelfWordingResolvesToItsPrinting(t *testing.T) {
 // TestTokenPair pins a two-sided token to the pairing the datastore derives
 // for it, never to one of its faces, and refuses one no face anchors.
 func TestTokenPair(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		cardName string

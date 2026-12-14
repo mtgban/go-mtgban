@@ -6,47 +6,20 @@ import (
 	"fmt"
 	"os"
 	"slices"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-var (
-	magicOnce sync.Once
-	magicErr  error
-	magicB    *matcher.Backend
-)
-
-// withMagic loads AllPrintings the first time a test asks for it, and skips
-// where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	magicOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		magicB, magicErr = datastore.Read("magic", path)
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	if magicB == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return magicB
-}
-
 // TestAddBuylist runs a collection's products through the path Load takes:
 // an English copy lands on the number its code names, and a Japanese copy of a
 // set printed in English alone is not bought.
 func TestAddBuylist(t *testing.T) {
-	en := NewScraper(withMagic(t))
+	en := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	body, err := os.ReadFile("testdata/products.json")
 	if err != nil {
 		t.Fatal(err)
@@ -94,7 +67,7 @@ func TestAddBuylist(t *testing.T) {
 // TestBuylistCard pins how a buylist SKU's finish and set qualifiers pick a
 // printing, or refuse one.
 func TestBuylistCard(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tc := range []struct {
 		sku, name   string
 		set, number string
@@ -184,7 +157,7 @@ func TestBuylistCard(t *testing.T) {
 // TestBuylistSkipsMT checks an MT price is not bought, since it is above what
 // an NM copy fetches, nor a copy the buylist is not taking.
 func TestBuylistSkipsMT(t *testing.T) {
-	en := NewScraper(withMagic(t))
+	en := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	product := BuylistProduct{Handle: "ecl-mw-0004-en-mt-normal", Title: "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【英語】"}
 	variant := BuylistVariant{ID: 1, Price: "300", SKU: "ECL-MW-0004-EN-MT-normal", Available: true}
 	en.addBuylist(product, variant, 1)
@@ -207,7 +180,7 @@ func TestBuylistSkipsMT(t *testing.T) {
 // TestStoreCard pins store rows, taken from a crawl, to the printing each
 // is sold as.
 func TestStoreCard(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tc := range []struct {
 		code, title, label string
 		set, number        string
@@ -306,7 +279,7 @@ func TestStoreCard(t *testing.T) {
 // Library of Alexandria's PR copy sells as HP, and a row with no price or no
 // stock is not sold.
 func TestAddListing(t *testing.T) {
-	en := NewScraper(withMagic(t))
+	en := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	body, err := os.ReadFile("testdata/product_list.html")
 	if err != nil {
 		t.Fatal(err)

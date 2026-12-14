@@ -4,13 +4,11 @@ import (
 	"context"
 	"maps"
 	"math"
-	"os"
 	"slices"
-	"sync"
 	"testing"
 	"time"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/matcher/sealed"
@@ -18,44 +16,6 @@ import (
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
-
-// The Magic datastore is parsed the first time a test asks for it rather
-// than up front. Most of this package prices entries it is handed and never
-// reads a card, so the parse is ten seconds against a tenth of a second of
-// testing, and charging it to every run made selecting one of those tests as
-// slow as running all of them.
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore loads the published Magic datastore, skipping the test where
-// none is configured. The value is drawn from real sealed contents, so there
-// is nothing to fake: a hand-built product would be a guess about the shape
-// being priced.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		backend, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = backend
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // sealedProduct finds a product the datastore holds contents for, either one
 // whose contents are drawn at random or one whose contents are fixed. Picking
@@ -185,7 +145,7 @@ func weightedPrices(results []result) map[string]float64 {
 // entire run: making a non-fixed bonus absurdly expensive must not alter
 // any EV result because that UUID never enters the unit-price cache.
 func TestRunEVSkipsUnfixedSLDBonusFromPriceCache(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	productUUID, setCode, bonusUUID := sldBonusProduct(t, b, false)
 	bonusLeftOut(t, b, productUUID, setCode, bonusUUID)
 }
@@ -194,7 +154,7 @@ func TestRunEVSkipsUnfixedSLDBonusFromPriceCache(t *testing.T) {
 // whose bonus is 0.93 each hold it 9.3 times in all, and it is still random
 // in each.
 func TestRunEVSkipsABonusRandomInEveryCopyHeld(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	productUUID, setCode, bonusUUID := sldBonusProduct(t, b, true)
 	bonusLeftOut(t, b, productUUID, setCode, bonusUUID)
 }
@@ -237,7 +197,7 @@ func bonusLeftOut(t *testing.T, b *matcher.Backend, productUUID, setCode, bonusU
 // back valued, on every parameter, and in the shape each one asks for: the
 // buylist parameter offers to buy it, the rest price it for sale.
 func TestRunEVValuesAProduct(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid, setCode := sealedProduct(t, b, true)
 
 	ss := NewScraper(b, "")
@@ -288,7 +248,7 @@ func TestRunEVValuesAProduct(t *testing.T) {
 // simulated value is its probability value rather than five thousand
 // identical openings.
 func TestRunEVSkipsTheSimulationForFixedContents(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid, setCode := sealedProduct(t, b, false)
 
 	ss := NewScraper(b, "")
@@ -337,7 +297,7 @@ func TestRunEVSkipsTheSimulationForFixedContents(t *testing.T) {
 // TestRunEVCountsBulkOnlyInFixedContents pins where the bulk floor applies:
 // a deck priced entirely under it is still worth its cards, a booster is not.
 func TestRunEVCountsBulkOnlyInFixedContents(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, random := range []bool{false, true} {
 		uuid, setCode := sealedProduct(t, b, random)
 
@@ -361,7 +321,7 @@ func TestRunEVCountsBulkOnlyInFixedContents(t *testing.T) {
 // card by card, one draw for every copy it holds. What went wrong opening what
 // it holds is reported for it too, once.
 func TestRunEVDrawsAHeldProductFromItsOpenings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, withFixed := range []bool{false, true} {
 		uuid, setCode, contents := heldProduct(t, b, withFixed)
 		product, err := b.GetUUID(uuid)
@@ -432,7 +392,7 @@ func TestRunEVDrawsAHeldProductFromItsOpenings(t *testing.T) {
 // of a product opening from what it holds values the same openings: priced
 // the same in every store, each parameter's openings come out identical.
 func TestRunEVDrawsOneOpeningForEveryParameter(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, withFixed := range []bool{false, true} {
 		uuid, setCode, _ := heldProduct(t, b, withFixed)
 		co, err := b.GetUUID(uuid)
@@ -519,7 +479,7 @@ func heldProduct(t *testing.T, b *matcher.Backend, withFixed bool) (string, stri
 // A product the datastore has no contents for is reported rather than valued
 // at nothing silently.
 func TestRunEVReportsAProductItCannotOpen(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	ss := NewScraper(b, "")
 	ss.repetitions = 10
@@ -540,7 +500,7 @@ func TestRunEVReportsAProductItCannotOpen(t *testing.T) {
 // Priced at nothing, a product is worth nothing, and says so by returning no
 // rows rather than rows of zeroes.
 func TestRunEVDropsAProductWorthNothing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid, _ := sealedProduct(t, b, true)
 
 	ss := NewScraper(b, "")
@@ -558,7 +518,7 @@ func TestRunEVDropsAProductWorthNothing(t *testing.T) {
 
 // A cancelled context stops the openings rather than running all of them.
 func TestRunEVStopsWhenCancelled(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid, setCode := sealedProduct(t, b, true)
 
 	ss := NewScraper(b, "")
@@ -610,7 +570,7 @@ func TestMarketNames(t *testing.T) {
 // same, and a caller deciding whether to buy one wants to know by how much,
 // so the deviation and the interquartile range ride along with the row.
 func TestRunEVReportsHowMuchOpeningsVaried(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid, setCode := sealedProduct(t, b, true)
 
 	// Price the contents unevenly, or every opening is worth the same and
@@ -677,7 +637,7 @@ func TestInventoryAndBuylistAreWhatWasLoaded(t *testing.T) {
 // The Japanese Chronicles draw the Japanese printings alone, and the Japanese
 // War of the Spark boosters the English ones.
 func TestDrawsOnly(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for name, want := range map[string]bool{
 		"Chronicles Foreign Black Border Japanese Booster Pack": true,
 		"War of the Spark Japanese Booster Pack":                false,

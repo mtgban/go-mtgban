@@ -3,6 +3,7 @@ package cardtrader
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -13,7 +14,7 @@ import (
 // "Exponential Growth" priced as Ecological Appreciation for as long as the
 // listing stood.
 func TestNamedID(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	uuid := func(space matcher.IDSpace, id string) string {
 		out := b.ConvertID(space, id)
 		if out == "" {
@@ -77,7 +78,7 @@ func TestNamedID(t *testing.T) {
 // TestNamedIDSamePrinting pins the choice between two ids that name one card
 // in two printings, with the blueprints' own ids and collector numbers.
 func TestNamedIDSamePrinting(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	scryfall := func(id string) string {
 		out := b.ConvertID(matcher.IDSpaceScryfall, id)
 		if out == "" {

@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -10,7 +12,7 @@ import (
 // on a main or promo shelf while its note names the catalog's own shelf.
 // The two Machamp rows share a shelf and number, so they are pinned whole.
 func TestPokemonNoteShelfFollowsTheNote(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		row             CSIPriceEntry

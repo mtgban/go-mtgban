@@ -2,13 +2,16 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestFoilFlag pins the flag this storefront writes both with its space and
 // without. Reading only the spaced form priced a foil as a nonfoil, and put
 // its price beside the nonfoil's on one uuid.
 func TestFoilFlag(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc  string
 		title string
@@ -37,7 +40,7 @@ func TestFoilFlag(t *testing.T) {
 // TestFoilOfUnfoiled pins which printings may carry the storefront's FOIL
 // flag: a foil or an etched one, and not one that has neither finish.
 func TestFoilOfUnfoiled(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		title   string

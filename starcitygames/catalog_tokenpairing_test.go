@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -16,7 +17,7 @@ import (
 // and the plain identifier lookup, either of which would otherwise resolve
 // only the one face the id happens to anchor.
 func TestResolveTwoSidedTokenPairing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc       string
@@ -96,7 +97,7 @@ func TestResolveTwoSidedTokenPairing(t *testing.T) {
 // with the datastore's own face order ("Weird // Goblin") differing from
 // SCG's own listing order ("Goblin Token} // {Weird Token").
 func TestResolveNativeTokenPair(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	p := CatalogProduct{
 		SKU: "SGL-MTG-GK1-T01-ENN", Name: "{Copy Token} // {Horror Token}",
@@ -128,7 +129,7 @@ func TestResolveNativeTokenPair(t *testing.T) {
 // uses, reached here through a sku that names its filing set directly
 // rather than bundling two unrelated sets into one sku.
 func TestResolveTokenPairingBySetNumber(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	p := CatalogProduct{
 		SKU: "SGL-MTG-AFC-T03_AFR_T06-ENN", Name: "{Illusion Token} // {Skeleton Token}",
@@ -163,7 +164,7 @@ func TestResolveTokenPairingBySetNumber(t *testing.T) {
 // Backend.TokenPairIndex's name-collision-blanking entirely - see
 // tokenPairSkuAnchors and resolveProductID's own comment on this shape.
 func TestResolveCompositeSkuTokenPairing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc     string
@@ -238,7 +239,7 @@ func TestResolveCompositeSkuTokenPairing(t *testing.T) {
 // unioned finish list. See matcher/magic/tokenpairs.go's own comment on
 // why the union is deliberately not good enough for this specific check.
 func TestResolveCompositeSkuTokenPairingRefusals(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc string
@@ -289,7 +290,7 @@ func TestResolveCompositeSkuTokenPairingRefusals(t *testing.T) {
 // card carries no "the") that would otherwise make this exact pairing
 // unreachable regardless of how well the rest of the matching works.
 func TestResolveDungeonPairings(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc       string
@@ -359,7 +360,7 @@ func TestResolveDungeonPairings(t *testing.T) {
 // pairing both sku numbers anchor rather than on the face the id names. An
 // emblem sheet takes the same path.
 func TestResolveTokenPairingBehindScryfallID(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		p       CatalogProduct
@@ -436,7 +437,7 @@ func TestResolveTokenPairingBehindScryfallID(t *testing.T) {
 // token fills both sides of a sheet sold beside its single. Commander
 // 2015's same-face sheet is its single's own product and still lands.
 func TestRefuseTwoSidedTokenWithoutPrinting(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, p := range []CatalogProduct{
 		{
@@ -484,7 +485,7 @@ func TestRefuseTwoSidedTokenWithoutPrinting(t *testing.T) {
 // TestResolveRippleFoilByFaceOrder pins SCG's ripple foils of a pairing
 // rippled on either face onto the ripple of the face each names first.
 func TestResolveRippleFoilByFaceOrder(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		sku        string

@@ -6,6 +6,8 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
@@ -13,7 +15,7 @@ import (
 // row names exactly one printing of its set, and no two rows the same one.
 // An etched row also names a printing the datastore sells etched.
 func TestVersionPrintingsAreReal(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	seen := map[string]int{}
 	for id, printing := range versionPrintings {
@@ -70,7 +72,7 @@ func TestVersionPrintingsAreReal(t *testing.T) {
 // places: Revised's Forest V.2. March of the Machine's Incubator // Phyrexian
 // tokens, which mtgjson links one version off, land at Cardmarket's T16-T18.
 func TestResolveMappedReadsVersionPrintings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for _, tt := range []struct {
@@ -103,7 +105,7 @@ func TestResolveMappedReadsVersionPrintings(t *testing.T) {
 // TestMagicPrintings holds the printings the datastore links to a product
 // to the list MTGJSON's CardmarketIdentifiers published for it.
 func TestMagicPrintings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for id, want := range map[int][]string{
@@ -121,7 +123,7 @@ func TestMagicPrintings(t *testing.T) {
 // does not name lands on its printing's etched finish for both columns, and
 // that an unplaced one is skipped.
 func TestResolveMappedPlacesEtchedProducts(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	got := r.resolveMapped(680700, cm.CatalogProduct{Name: "Carrion Feeder (V.2)"}, cm.Expansion{Name: "Secret Lair Drop Series: October Superdrop 2022"})

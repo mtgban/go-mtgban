@@ -6,13 +6,16 @@ import (
 	"net/http"
 	"strings"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestBuylistKeepsABUNames pins the edition and title ABU's buylist invoice
 // sorts by on every buylist entry of Revised Goblin King, as ABU's catalog
 // listed it on 2026-11-20: cash and credit, and the grades flooring fills.
 func TestBuylistKeepsABUNames(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	doc := `{"product_id":"151168","display_title":"Goblin King","simple_title":"Goblin King","magic_edition_sort":"Revised","layout":"Normal","rarity":"Rare","language":["English"],"title":"English","card_number":"155","scryfall_id":["e3094187-d666-414b-a1fd-ae0ef55c3fcb"],"tcgplayer_id":[1435],"multiverseid":[1296]`
 	page := `{"grouped":{"product_id":{"ngroups":1,"groups":[{"groupValue":"151168","doclist":{"docs":[` +

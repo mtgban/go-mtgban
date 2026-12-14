@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -14,7 +15,7 @@ import (
 // path answers before the wording path, so it asks for etched as well, and
 // does so whenever the id names an etched printing, whatever the display says.
 func TestResolveProductEtchedByID(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	// An etched printing filed beside its foil on one card is the shape
 	// that folds: one sold etched alone has nothing to fold to.
 	var etchedUUID, tcgID string
@@ -73,7 +74,7 @@ func TestResolveProductEtchedByID(t *testing.T) {
 // also carries an id on a Clickslither that TCGplayer files as a Necroblossom
 // Snarl.
 func TestResolveProductBuylistByRetailID(t *testing.T) {
-	gn, err := NewScraper(realDatastore(t))
+	gn, err := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	if err != nil {
 		t.Fatal(err)
 	}

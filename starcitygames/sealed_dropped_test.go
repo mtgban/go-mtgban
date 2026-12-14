@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -46,7 +47,7 @@ func TestSealedPricedCount(t *testing.T) {
 // reason, so a game losing coverage does not look like a game with nothing
 // more to sell.
 func TestSealedDropAccounting(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	scg, err := NewScraperSealed(b, "")
 	if err != nil {

@@ -1,43 +1,14 @@
 package cardmarket
 
 import (
-	"os"
-	"sync"
 	"testing"
 
 	cm "github.com/mtgban/go-cardmarket"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
 )
-
-var (
-	yugiohBackendOnce sync.Once
-	yugiohBackendErr  error
-	yugiohBackend     *matcher.Backend
-)
-
-// loadYugiohBackend reads the real Yu-Gi-Oh datastore YUGIOH_PATH
-// names, once per test binary run, for the tests below: they need real
-// sibling rarities and konamiId, not a synthetic subset.
-func loadYugiohBackend(t *testing.T) *matcher.Backend {
-	t.Helper()
-	yugiohBackendOnce.Do(func() {
-		path := os.Getenv("YUGIOH_PATH")
-		if path == "" {
-			return
-		}
-		yugiohBackend, yugiohBackendErr = datastore.Read("yugioh", path)
-	})
-	if yugiohBackendErr != nil {
-		t.Fatal(yugiohBackendErr)
-	}
-	if os.Getenv("YUGIOH_PATH") == "" {
-		t.Skip("Need YUGIOH_PATH set to run this test")
-	}
-	return yugiohBackend
-}
 
 // TestYugiohBridgeDistrustsSiblingRarity pins that CardTrader's blueprint
 // can agree with a product's name while its own tcg_player_id belongs to
@@ -45,7 +16,7 @@ func loadYugiohBackend(t *testing.T) *matcher.Backend {
 // product, number and expansion below is Cardmarket's own catalog naming,
 // and each bridge id is a CardTrader blueprint id.
 func TestYugiohBridgeDistrustsSiblingRarity(t *testing.T) {
-	b := loadYugiohBackend(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	for _, tt := range []struct {
 		desc                    string
@@ -169,7 +140,7 @@ func TestYugiohBridgeDistrustsSiblingRarity(t *testing.T) {
 // product gives way to the name path. CardTrader links each product below
 // to the TCGplayer id of its set's base row, which shares only the name.
 func TestYugiohBridgeNumber(t *testing.T) {
-	b := loadYugiohBackend(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)

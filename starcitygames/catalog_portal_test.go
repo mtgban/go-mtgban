@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // The sku carries detail the product fields have lost: which of two
@@ -30,9 +33,9 @@ func TestSkuSegments(t *testing.T) {
 // with a d suffix while SCG marks it b in the sku, and the scryfall id
 // SCG sends names the first for both.
 func TestResolvePortalVariants(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
-	withMagic(t)
+	gametest.Backend(t, matcher.GameMagic)
 	base := CatalogProduct{
 		Name: "Armored Pegasus", Set: "Portal", Language: "English",
 		CollectorNumber: "006", FinishGroup: "Non-foil",

@@ -1,41 +1,13 @@
 package cardgamecorner
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
 )
-
-var (
-	yugiohOnce    sync.Once
-	yugiohErr     error
-	yugiohBackend *matcher.Backend
-)
-
-// yugiohDatastore reads the Yu-Gi-Oh datastore the first time a test asks
-// for it, and skips where the run carries none.
-func yugiohDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	yugiohOnce.Do(func() {
-		path := os.Getenv("YUGIOH_PATH")
-		if path == "" {
-			return
-		}
-		yugiohBackend, yugiohErr = datastore.Read(matcher.GameYuGiOh, path)
-	})
-	if yugiohErr != nil {
-		t.Fatal(yugiohErr)
-	}
-	if yugiohBackend == nil {
-		t.Skip("Need YUGIOH_PATH set to run this test")
-	}
-	return yugiohBackend
-}
 
 func TestSKUDigits(t *testing.T) {
 	for sku, want := range map[string]string{
@@ -55,7 +27,7 @@ func TestSKUDigits(t *testing.T) {
 // A listing whose number field the store got wrong is placed by the number
 // its SKU ends in, and only where the printing carries it.
 func TestMatchBySKUNumber(t *testing.T) {
-	b := yugiohDatastore(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	tests := []struct {
 		desc  string
@@ -98,7 +70,7 @@ func TestMatchBySKUNumber(t *testing.T) {
 // A listing on a shelf naming no set is placed by the code its SKU opens
 // with, and the printing must carry the very number the SKU ends in.
 func TestMatchByShelfCode(t *testing.T) {
-	b := yugiohDatastore(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 	cgc, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

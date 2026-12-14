@@ -1,11 +1,9 @@
 package cardmarket
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
@@ -40,40 +38,13 @@ func TestPokemonFinishCell(t *testing.T) {
 	}
 }
 
-var (
-	pokemonBackendOnce sync.Once
-	pokemonBackendErr  error
-	pokemonBackend     *matcher.Backend
-)
-
-// loadPokemonBackend installs the real Pokemon datastore POKEMON_PATH
-// names, once per test binary run, for the tests below that need real
-// finish siblings rather than synthetic ones.
-func loadPokemonBackend(t *testing.T) *matcher.Backend {
-	t.Helper()
-	pokemonBackendOnce.Do(func() {
-		path := os.Getenv("POKEMON_PATH")
-		if path == "" {
-			return
-		}
-		pokemonBackend, pokemonBackendErr = datastore.Read("pokemon", path)
-	})
-	if pokemonBackendErr != nil {
-		t.Fatal(pokemonBackendErr)
-	}
-	if os.Getenv("POKEMON_PATH") == "" {
-		t.Skip("Need POKEMON_PATH set to run this test")
-	}
-	return pokemonBackend
-}
-
 // TestPokemonFinishPlanTeamRocket pins the case pokemonFinishPlan exists for:
 // Team Rocket's Dark Charizard predates reverse holo entirely, so its two
 // real printings - Unlimited Holofoil and 1st Edition Holofoil - both
 // project to a cell with no reverse-holo component, and both must appear
 // as their own query target rather than one hiding behind the other.
 func TestPokemonFinishPlanTeamRocket(t *testing.T) {
-	b := loadPokemonBackend(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	cardID, err := b.Match(&matcher.InputCard{
 		Name: "Dark Charizard", Edition: "Team Rocket", Variation: "4",
@@ -117,7 +88,7 @@ func TestPokemonFinishPlanTeamRocket(t *testing.T) {
 // is its cell's anchor: a Holofoil and a Normal sibling share a cell, and
 // the listings of the product that sells the holo belong to the Holofoil.
 func TestPokemonFinishPlanOwnCell(t *testing.T) {
-	b := loadPokemonBackend(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	normalID, err := b.Match(&matcher.InputCard{
 		Name: "Pikachu", Edition: "McDonald's 25th Anniversary Promos", Variation: "25",

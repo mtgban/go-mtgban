@@ -2,13 +2,16 @@ package coolstuffinc
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestOnePieceParallelPrinting pins which "(Alternate Art)" listings are
 // the catalog's Parallel: the shelf's own set must file the number's alternate
 // art that way, and the name must say nothing else about the printing.
 func TestOnePieceParallelPrinting(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	const romanceDawn = "OP01 - Romance Dawn"
 	for _, tt := range []struct {
@@ -41,7 +44,7 @@ func TestOnePieceParallelPrinting(t *testing.T) {
 // its number, the LT-01 deck's, while her alternate art and a printing sold
 // nonfoil stay where they are.
 func TestOnePieceNonfoilPrinting(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	for _, tt := range []struct{ id, want string }{
 		{"op11-054_632421_foil", "op11-054_656695"},

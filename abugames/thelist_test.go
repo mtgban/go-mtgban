@@ -3,6 +3,9 @@ package abugames
 import (
 	"errors"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestTheListNumber pins what a listing reaches when its wording names a
@@ -10,7 +13,7 @@ import (
 // storefront carries both for one card, the reprint set holds it once, and
 // nothing in either listing says which of them is the reprint.
 func TestTheListNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		card    ABUCard
@@ -49,7 +52,7 @@ func TestTheListNumber(t *testing.T) {
 // set exactly, contradicting the reprint their wording names. Both cannot be
 // true, so neither is priced.
 func TestTheListConflict(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc string
 		card ABUCard
@@ -76,7 +79,7 @@ func TestTheListConflict(t *testing.T) {
 // says "Secret Lair" and no more - and dropping that number to read a star
 // would walk the listing over to the other drop entirely.
 func TestSecretLairDrop(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		card    ABUCard
@@ -115,7 +118,7 @@ func TestSecretLairDrop(t *testing.T) {
 // no word for the printing anywhere, so the mark outranks the FOIL it leaves
 // out - and the wording's plain copy of the number outranks nothing.
 func TestMarkedNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		number  string

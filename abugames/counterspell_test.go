@@ -2,13 +2,16 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // These Promo-shelf listings carry numbers and external IDs that agree on
 // PF24 and PURL. Neither is the English PMEI manga insert. Keep the whole
 // preprocessing path covered: dropping the MagicFest number loses its year.
 func TestCounterspellPromoListings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		title, number, scryfall, set string
 	}{

@@ -1,10 +1,9 @@
 package cardtrader
 
 import (
-	"os"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/gundam"
@@ -173,7 +172,7 @@ func TestShelfLabelled(t *testing.T) {
 // promoShelfNeedsLabel asks the same question; the lookup is the whole of
 // it, so this asks the loaded backend directly.
 func TestGundamShelvesNameASet(t *testing.T) {
-	b := gundamBackend(t)
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	for _, tt := range []struct {
 		shelf string
@@ -211,7 +210,7 @@ func TestGundamShelvesNameASet(t *testing.T) {
 // Either half moving silently reverts the shelf to aliasing on its numbers,
 // so this fails rather than the listings quietly changing identity.
 func TestGundamShelfSets(t *testing.T) {
-	b := gundamBackend(t)
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	for name, code := range gundamShelfSets {
 		t.Run(name, func(t *testing.T) {
@@ -228,19 +227,4 @@ func TestGundamShelfSets(t *testing.T) {
 			}
 		})
 	}
-}
-
-// gundamBackend reads the Gundam datastore for a test to ask directly, or
-// skips the test where the run carries none.
-func gundamBackend(t *testing.T) *matcher.Backend {
-	t.Helper()
-	path := os.Getenv("GUNDAM_PATH")
-	if path == "" {
-		t.Skip("GUNDAM_PATH not set; skipping the Gundam shelves")
-	}
-	b, err := datastore.Read("gundam", path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return b
 }

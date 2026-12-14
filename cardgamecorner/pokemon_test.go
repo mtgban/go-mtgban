@@ -1,47 +1,19 @@
 package cardgamecorner
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
-var (
-	pokemonOnce    sync.Once
-	pokemonErr     error
-	pokemonBackend *matcher.Backend
-)
-
-// pokemonDatastore reads the Pokemon datastore the first time a test asks
-// for it, and skips where the run carries none.
-func pokemonDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	pokemonOnce.Do(func() {
-		path := os.Getenv("POKEMON_PATH")
-		if path == "" {
-			return
-		}
-		pokemonBackend, pokemonErr = datastore.Read(matcher.GamePokemon, path)
-	})
-	if pokemonErr != nil {
-		t.Fatal(pokemonErr)
-	}
-	if pokemonBackend == nil {
-		t.Skip("Need POKEMON_PATH set to run this test")
-	}
-	return pokemonBackend
-}
-
 // TestPokemonFirstEdition pins a first edition copy to its first edition
 // printing: a Base copy is the Shadowless product's, a Shining card is its
 // holofoil, and a set printed in no first edition keeps its one printing.
 func TestPokemonFirstEdition(t *testing.T) {
-	b := pokemonDatastore(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		card Card
 		want string
@@ -68,7 +40,7 @@ func TestPokemonFirstEdition(t *testing.T) {
 // gives that energy: spelled out where that names a card, as it does for
 // the lettered energies the matcher reads spelled out, and kept where not.
 func TestEnergyName(t *testing.T) {
-	b := pokemonDatastore(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct{ in, want string }{
 		{"Wash [W] Energy", "Wash Water Energy"},
 		{"Bubbly [W] Energy", "Bubbly Water Energy"},

@@ -3,7 +3,9 @@ package gamenerdz
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/internal/jsonflex"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 func product(sku, display, set string) GNProduct {
@@ -76,7 +78,7 @@ func TestBodyNamesOwnSet(t *testing.T) {
 // two finishes disagree about it, and is this storefront's own shelf code
 // where they do not.
 func TestReleaseHeldProducts(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	corrupt := product("MTG-RNA-249-6NUARTU9FH",
 		"Gruul Guildgate (RNA-249) - Ravnica Allegiance", "pre")
@@ -125,7 +127,7 @@ func TestReleaseHeldProducts(t *testing.T) {
 // A plain listing whose finish field alone says foil is plain where its price
 // is not its foil sibling's, and the sibling's duplicate where it is.
 func TestSettleFoilBySibling(t *testing.T) {
-	gn, err := NewScraper(realDatastore(t))
+	gn, err := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +162,7 @@ func TestSettleFoilBySibling(t *testing.T) {
 // A body naming another set than the display's own known one is the price of
 // another product, and a refusal of it is not worth reporting.
 func TestForeignBody(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product GNProduct

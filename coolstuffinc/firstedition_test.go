@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -21,7 +23,7 @@ import (
 // Alakazam row names that shelf, where the run is priced; "Base Set" answers
 // only where the catalog hangs the run's skus on the unlimited product too.
 func TestConditionRunReachesTheRun(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		name, edition string
@@ -53,7 +55,7 @@ func TestConditionRunReachesTheRun(t *testing.T) {
 // TestMatchRunRefusesTheOtherRun pins the refusal: a run the card was not
 // printed in must not answer with the run it was.
 func TestMatchRunRefusesTheOtherRun(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	// Base Set holds only the unlimited run, which answers the listing asked
 	// plainly, so the run names nothing the catalog can answer with.

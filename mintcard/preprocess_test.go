@@ -3,47 +3,14 @@ package mintcard
 import (
 	"errors"
 	"fmt"
-	"os"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore loads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		b, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = b
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // TestPreprocessInserts pins that the inserts a booster carries beside its
 // cards - theme cards, the helper cards of a set the datastore files none
@@ -75,7 +42,7 @@ func TestPreprocessInserts(t *testing.T) {
 // labelled with the wrong duel deck, and a catch-all promo shelf numbering
 // its cards by TCGplayer's position, not the card's.
 func TestPreprocessShelves(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name, edition, code, language string
 		wantSet, wantNumber           string
@@ -119,7 +86,7 @@ func TestPreprocessShelves(t *testing.T) {
 // miscellaneous one, sends a listed card to the set the datastore files it
 // in, and that a name the miscellaneous shelf maps stays on it alone.
 func TestPreprocessCatchAllShelves(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name, edition, code string
 		wantSet, wantNumber string
@@ -156,7 +123,7 @@ func TestPreprocessCatchAllShelves(t *testing.T) {
 // under that tag, with no language of its own beside "English" to pass,
 // would otherwise demand an English candidate and refuse.
 func TestPreprocessLanguage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := preprocess(b, "Stone-Tongue Basilisk (Odyssey Prerelease)(Arabic)", "", "Foil Prerelease", "English", "Odyssey", "ODY")
 	if err != nil {
 		t.Fatalf("preprocess() = %v", err)
@@ -174,7 +141,7 @@ func TestPreprocessLanguage(t *testing.T) {
 // TestPreprocessSignatureSpellbook pins that a Signature Spellbook card, a
 // real set, escapes the insert guard the word "Signature" otherwise trips.
 func TestPreprocessSignatureSpellbook(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := preprocess(b, "Brainstorm (Signature Spellbook: Jace)", "", "Regular", "English", "Mystery Booster/The List", "MYS")
 	if err != nil {
 		t.Fatalf("preprocess() = %v", err)
@@ -193,7 +160,7 @@ func TestPreprocessSignatureSpellbook(t *testing.T) {
 // the set it comes from, not a flavor: "Goblin Soldier Token (Apocalypse)"
 // keeps its own name rather than swapping to Apocalypse, also a card.
 func TestPreprocessTokenFlavorSwap(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := preprocess(b, "Goblin Soldier Token (Apocalypse) (Player Rewards)", "", "Regular", "English", "Promo: Magic Player Rewards", "PMPR")
 	if err != nil {
 		t.Fatalf("preprocess() = %v", err)
@@ -217,7 +184,7 @@ func TestPreprocessTokenFlavorSwap(t *testing.T) {
 // stays refused with its log line well formed, and a basic land stocked
 // without a number is skipped quietly.
 func TestProcessEntryAliasing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name, finish, edition, code string
 		wantSet, wantNumber         string

@@ -1,11 +1,16 @@
 package coolstuffinc
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestPreprocessBuylistMagic pins Magic buylist rows, copied from the feed,
 // to the printing each one names.
 func TestPreprocessBuylistMagic(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc             string
@@ -119,7 +124,7 @@ func TestFinishSplitNote(t *testing.T) {
 // note offers one number per finish: the image names the foil number, and
 // the offer row's finish picks the printing.
 func TestPreprocessFinishSplitRetail(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		foil    bool
@@ -159,7 +164,7 @@ func TestPreprocessFinishSplitRetail(t *testing.T) {
 // shelf's own set where its name resolves, so a card filed at the same number
 // in two sets lands on the shelf's, and anywhere when the name names no set.
 func TestShelfFinishSplit(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		name, edition, notes string

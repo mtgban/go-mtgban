@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -12,7 +13,7 @@ import (
 // one number apiece, where only the wording says which programme handed the
 // card out.
 func TestPromoShelf(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		card    ABUCard
@@ -68,7 +69,7 @@ func TestPromoShelf(t *testing.T) {
 // the main set's own number and edition rather than a separate promo-only
 // set - unlike the Promo-Pack cards from other sets already pinned above.
 func TestFNMPromoPackNamedEdition(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc, title, edition, number, wantSet string
 	}{
@@ -101,7 +102,7 @@ func TestFNMPromoPackNamedEdition(t *testing.T) {
 // TestEtchedForFoil pins the Secret Lair cards sold etched and never in plain
 // foil, which this storefront calls FOIL like any other.
 func TestEtchedForFoil(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct{ desc, title, number string }{
 		{"a basic land sold etched", "Mountain (Secret Lair 49) - FOIL", "49"},
 		{"and a spell", "Temur Sabertooth (Secret Lair) - FOIL", "308"},

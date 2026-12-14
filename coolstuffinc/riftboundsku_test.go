@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -14,7 +15,7 @@ import (
 // the buylist carries the champion subtitles that reach no card just as
 // the sale listings do.
 func TestRiftboundSKUCardReadsTheBuylistSKU(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct {
 		desc, stem string
@@ -53,7 +54,7 @@ func TestRiftboundSKUCardReadsTheBuylistSKU(t *testing.T) {
 // same number, which is another card entirely at another price - the
 // storefront buys the signature Aphelios at $450.
 func TestRiftboundSKUCardSeparatesTheSignature(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	signature := riftboundSKUCard(b, "SFD224SIG", true)
 	overnumbered := riftboundSKUCard(b, "SFD224", true)
@@ -77,7 +78,7 @@ func TestRiftboundSKUCardSeparatesTheSignature(t *testing.T) {
 // TestRiftboundSKUCardRefusesWhatItCannotName pins that a feed row with
 // no sku of its own answers nothing rather than guessing.
 func TestRiftboundSKUCardRefusesWhatItCannotName(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct{ desc, stem string }{
 		{"no sku at all", ""},
@@ -96,7 +97,7 @@ func TestRiftboundSKUCardRefusesWhatItCannotName(t *testing.T) {
 // id table points at is one the datastore holds, so a catalog that drops or
 // renumbers a product shows here and not as a listing gone unpriced.
 func TestRiftboundPIDsNameHeldProducts(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for pid, tcgID := range riftboundPIDs {
 		_, err := b.Match(&matcher.InputCard{ID: tcgID})

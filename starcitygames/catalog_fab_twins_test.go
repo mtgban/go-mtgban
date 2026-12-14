@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -13,7 +14,7 @@ import (
 // renamed foreign printing landing on the English card whose name it
 // borrows. Fixtures are copied from the export verbatim.
 func TestResolveFleshAndBloodMarvelTwins(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	for _, tt := range []struct {
 		desc                  string
@@ -108,7 +109,7 @@ func requireCredit(t *testing.T, b *matcher.Backend, uuid string) {
 // this product - says which sku is which. Fixtures are copied from the
 // export verbatim.
 func TestResolveFleshAndBloodCreditedTwins(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 	requireCredit(t, b, "ros008_565391_coldfoil")
 
 	for _, tt := range []struct {
@@ -184,7 +185,7 @@ func TestResolveFleshAndBloodCreditedTwins(t *testing.T) {
 // says which is the card's price - so both are unsupported rather than
 // letting whichever streams first win.
 func TestFleshAndBloodDuplicateStockRefused(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	for _, sku := range []string{"SGL-FAB-ROS-027a-ENN", "SGL-FAB-ROS-027b-ENN"} {
 		t.Run(sku, func(t *testing.T) {

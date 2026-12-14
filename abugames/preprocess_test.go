@@ -1,49 +1,13 @@
 package abugames
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-// TestMain loads the datastore once for the whole package. A backend is
-// 2.9GB resident, and a test that loads its own holds a second one for as
-// long as the binary runs.
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		b, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = b
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // TestSecretLairNumberOverStaleCardNumber guards the case where ABU's
 // card_number disagrees with the collector number in the title. Secret Lair
@@ -61,7 +25,7 @@ func TestSecretLairNumberOverStaleCardNumber(t *testing.T) {
 		{"empty card_number", "", "SLD", "7010"},
 	}
 
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			in, err := preprocess(b, &ABUCard{
@@ -90,7 +54,7 @@ func TestSecretLairNumberOverStaleCardNumber(t *testing.T) {
 // printed in with that border, its land letter intact, and one naming no
 // border, or a border the catalog does not carry, is refused.
 func TestForeignBlackBorder(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		title, edition, language string
 		wantSet, wantNumber      string

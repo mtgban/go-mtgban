@@ -6,6 +6,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -65,7 +67,7 @@ func TestCatalogSpellings(t *testing.T) {
 // not list, as both carried them on 2026-11-01: each is priced on the printing
 // its sku names or not at all, and one the catalog does list is left to it.
 func TestFileListed(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	const (
 		nonfoil = 1.0
@@ -162,7 +164,7 @@ func TestFileListed(t *testing.T) {
 // catalogued product shares, as both carried it on 2026-11-12: it is worded by
 // its sku letter, which the catalog spells Gold Foil on every single.
 func TestFileListedByLetter(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	scg, err := NewScraper(b, "")
 	if err != nil {

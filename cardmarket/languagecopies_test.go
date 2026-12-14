@@ -5,13 +5,14 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // A product's printing in another language at the same number is priced
 // from its own listings; one an upstream id names at another number is not.
 func TestLanguageCopies(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	product := &cm.Product{IDProduct: 680699, Name: "Carrion Feeder"}
 	cardID, cardIDFoil := Fallback(b, product)
@@ -63,7 +64,7 @@ func TestLanguageCopiesUnfiltered(t *testing.T) {
 // the Italian copies are Cardmarket's own Legends Italian and The Dark
 // Italian products, and carry none of the English ids.
 func TestFallbackKeepsEnglishBesideItalianCopies(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, product := range []*cm.Product{
 		{IDProduct: 7171, Name: "Moat", ExpansionName: "Legends", Number: "28"},

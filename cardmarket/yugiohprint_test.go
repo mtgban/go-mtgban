@@ -6,6 +6,7 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -31,7 +32,7 @@ func yugiohEuropeanPrint(t *testing.T, b *matcher.Backend, setName, number strin
 // Cardmarket split into one product per regional print: a print, never a
 // run. Each product, number, expansion and bridge id is the live catalog's.
 func TestYugiohIndexPrints(t *testing.T) {
-	b := loadYugiohBackend(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)

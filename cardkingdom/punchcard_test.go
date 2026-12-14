@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-cardkingdom"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -17,7 +18,7 @@ import (
 // three, unknown to the datastore on two, and on Lorwyn Eclipsed names the
 // Treefolk token instead, pricing the punch card as that token.
 func TestPreprocessPunchCard(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		product         cardkingdom.Product
 		setCode, number string

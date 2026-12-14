@@ -2,12 +2,15 @@ package coolstuffinc
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestMagicPhantomFoilTwin pins the preference, not a blanket skip. See
 // magicPhantomFoilTwin and parseBL.
 func TestMagicPhantomFoilTwin(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	// Luxury Suite (Marvel Super Heroes Commander) - MSC 482, nonfoil only.
 	const uuid = "2eeef31e-a769-5ea5-a0c5-5affcc82b92b"

@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -19,7 +20,7 @@ import (
 // the redirect is then accepted once that match lands on the marker's own
 // set code, not because the landing itself is checked for the label.
 func TestPokemonDeckHoloRedirectPrefersSetCode(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		row    CSIPriceEntry
 		wantID string
@@ -61,7 +62,7 @@ func TestPokemonDeckHoloRedirectPrefersSetCode(t *testing.T) {
 // would otherwise force Espeon and Umbreon (where a plain nonfoil and a
 // cracked-ice twin both exist) onto the wrong one.
 func TestPokemonDeckHoloRedirectAsksForThePlainCopy(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		row    CSIPriceEntry
 		wantID string
@@ -97,7 +98,7 @@ func TestPokemonDeckHoloRedirectAsksForThePlainCopy(t *testing.T) {
 // note without a collector number redirects nothing: a probe asked for a
 // bare name would land on any printing of the card the shelf holds.
 func TestPokemonDeckHoloRedirectNeedsTheListingsNumber(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, name := range []string{"Charizard", "Espeon"} {
 		redirected, _ := pokemonDeckHoloRedirect(b, name, "", "Shattered Holo from Theme Deck", "Cracked Ice Holo", true)
 		if redirected != "" {
@@ -115,7 +116,7 @@ func TestPokemonDeckHoloRedirectNeedsTheListingsNumber(t *testing.T) {
 // buylist and in retail alike, and that a listing named by its product id
 // is exempt from it.
 func TestPokemonUnlisted30thSkipsOffTheDeckSet(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	csi := &Coolstuffinc{backend: b}
 	unlisted := CSIPriceEntry{Name: "Mega Gengar ex - 056/094 (30th Reverse Foil)", ItemSet: "ME Phantasmal Flames", Notes: "30th Celebration Battle Deck Reverse Foil", Number: "056/094", RarityName: "Holo Rare"}
 	_, id, err := buylistPokemon(csi, unlisted)

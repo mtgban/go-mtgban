@@ -1,47 +1,14 @@
 package tcgplayer
 
 import (
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-tcgplayer"
 )
-
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore loads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		b, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = b
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // TestPreprocessJapanesePromoTokens pins which sheet a Japanese promo token
 // is filed under. Six sets print one and all of them are sold from the same
@@ -49,7 +16,7 @@ func realDatastore(t *testing.T) *matcher.Backend {
 // as Dominaria United's would report the Wilds of Eldraine bird as the
 // Dominaria bird, overwriting a right id upstream with a wrong one.
 func TestPreprocessJapanesePromoTokens(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc      string
 		name      string
@@ -100,7 +67,7 @@ func TestPreprocessJapanesePromoTokens(t *testing.T) {
 // edition wants - left two shelf-mates carrying the same number and nothing
 // to tell them apart.
 func TestPreprocessOversizedShelf(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		name    string
@@ -151,7 +118,7 @@ func TestPreprocessOversizedShelf(t *testing.T) {
 // meant. March of the Machine's holds two Spirits and two Treasures, so the
 // number has to keep telling those apart afterwards.
 func TestPreprocessJapanesePromoTokensUnderTheirOwnSet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name   string
 		number string
@@ -195,7 +162,7 @@ func TestPreprocessJapanesePromoTokensUnderTheirOwnSet(t *testing.T) {
 // never held has to name the promo set that did, or it aliases against every
 // ordinary printing of the same card.
 func TestPreprocessStandardShowdownShelf(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name    string
 		setCode string
@@ -258,7 +225,7 @@ func TestPreprocessRefusesInserts(t *testing.T) {
 // number the set itself carries, so the number is what tells the copies
 // apart once the edition is found.
 func TestPreprocessZetaSet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name   string
 		number string

@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
@@ -15,7 +16,7 @@ import (
 // storefront writes those words into the product name, so as written the name
 // reaches nothing and the wording is never read.
 func TestOnePieceDonNameReachesTheCard(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	for _, tt := range []struct {
 		desc, name, shelf string
@@ -79,7 +80,7 @@ func TestOnePieceDonNameReachesTheCard(t *testing.T) {
 // promo type - "monkeydluffy1st" - so rewriting every listing would
 // lose the cards whose catalog wording the listing already matched.
 func TestOnePieceDonRenamedIsASecondAttempt(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	// The wording the catalog keeps in full must answer on its own,
 	// before any rename is reached.
@@ -111,7 +112,7 @@ func TestOnePieceDonRenamedIsASecondAttempt(t *testing.T) {
 // must keep separate: one character's gold border and its plain printing
 // share a name, a set and a number, and differ by a single promo type.
 func TestOnePieceDonNameTellsTheGoldApart(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	match := func(listing string) string {
 		t.Helper()
@@ -158,7 +159,7 @@ func TestOnePieceDonNameLeavesOtherListingsAlone(t *testing.T) {
 // table points at is one the datastore holds, so a catalog that drops or
 // renumbers a product shows here and not as a listing gone unpriced.
 func TestOnePiecePIDsNameHeldProducts(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	for pid, tcgID := range onePiecePIDs {
 		_, err := b.Match(&matcher.InputCard{ID: tcgID, Foil: true})

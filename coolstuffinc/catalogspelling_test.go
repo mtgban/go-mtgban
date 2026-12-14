@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -16,7 +17,7 @@ import (
 // fixes its own spelling - is a pair that should leave the table rather than
 // sit there rewriting a name that now means something.
 func TestCatalogSpelling(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	tests := []struct {
 		name      string
@@ -93,7 +94,7 @@ func TestCatalogSpellingBracketed(t *testing.T) {
 // name the catalog carries begins with a pair the table corrects, so a head
 // that matches one is the typo and never the opening of a longer name.
 func TestCatalogSpellingHeads(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	for typed := range csiSpellings {
 		for _, code := range b.GetAllSets() {

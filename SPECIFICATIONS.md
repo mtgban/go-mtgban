@@ -1177,8 +1177,8 @@ hard-coded, with a `"negative:"` description prefix declaring the author's
 intent so the regeneration fails loudly when the outcome class changes.
 
 Every suite behaves alike when its datastore is missing, Magic included:
-each loads its backend lazily, once per test binary (the non-Magic
-games through `internal/gametest.Backend`), and calls
+each loads its backend lazily, once per test binary (through
+`internal/gametest.Backend`, except core `matcher` and `matcher/magic`), and calls
 `t.Skip("Need <VAR> set to run this test")` on the tests that need it.
 Magic's `TestMain` calls `log.Fatalln` only if its own golden
 `testdata/magic_test_data.json` fails to open or parse, a repo integrity

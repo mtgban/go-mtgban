@@ -5,6 +5,8 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -12,7 +14,7 @@ import (
 // LTR Nazgul #725's V.8, prices no plain column: its Low is its foil Low. A
 // printing with no foil of its own keeps that Low.
 func TestEmitPricesFoilOnlyProduct(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	const plain, foil = "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f", "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f_f"
 	for _, tc := range []struct {
 		cardIDFoil       string

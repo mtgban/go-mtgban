@@ -3,6 +3,7 @@ package abugames
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -11,7 +12,7 @@ import (
 // appended last, so it buried the frame a listing named - and it is wrong the
 // other way round too, naming a frame on a listing that names none.
 func TestFrameNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		title   string

@@ -1,12 +1,17 @@
 package cardtrader
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestProcessProductsMatchesEachListingAlone pins that a listing is matched on
 // its own copy of the blueprint's card: the Italian listing routes the edition
 // to Legends Italian, and the English one after it must not inherit that.
 func TestProcessProductsMatchesEachListingAlone(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := &Blueprint{
 		ID:          37010,

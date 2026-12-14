@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // SCG braces anything that is not a normal card, and preprocess read
@@ -10,7 +13,7 @@ import (
 // they are, so the suffix invented names nothing carries - every
 // Unfinity sticker sheet resolved to nothing because of it.
 func TestPreprocessBracedNonTokens(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		desc     string

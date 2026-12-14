@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -13,7 +15,7 @@ import (
 // shelf that prints its own bare numbers (Shrouded Fable's 1-8) is read off
 // the shelf itself rather than redirected to the code's own set.
 func TestPokemonBasicEnergyName(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		name, edition, wantID string
 	}{
@@ -51,7 +53,7 @@ func TestPokemonBasicEnergyName(t *testing.T) {
 // carrying only a finish word or a retail note - no numbered tail - is
 // refused rather than priced as the set's lone Hyper Rare of that name.
 func TestPokemonBasicEnergyRefusesUnnumbered(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		energyType, bracket, edition, numbered, variation string
 	}{
@@ -82,7 +84,7 @@ func TestPokemonBasicEnergyRefusesUnnumbered(t *testing.T) {
 // Metal and Darkness energies do, and the plain path must refuse both
 // rather than land on either.
 func TestPokemonBasicEnergyPlainPathChecksSet(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []string{
 		"Metal Energy - 8",
 		"Darkness Energy - 7",
@@ -102,7 +104,7 @@ func TestPokemonBasicEnergyPlainPathChecksSet(t *testing.T) {
 // where the listing's own set holds the lettered name, and keeps the
 // spelled name where the set holds that.
 func TestPokemonTypedEnergyName(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		name, edition, wantID string
 	}{

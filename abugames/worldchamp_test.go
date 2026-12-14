@@ -2,6 +2,9 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestWorldChampSideboard pins the deck a World Championship listing reaches
@@ -9,7 +12,7 @@ import (
 // says only who played it, and reading that silence as "not the sideboard"
 // put Leon Lindback's City of Brass on Eric Tam's copy.
 func TestWorldChampSideboard(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		title   string

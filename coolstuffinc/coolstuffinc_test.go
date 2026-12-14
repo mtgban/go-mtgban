@@ -6,6 +6,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -237,7 +238,7 @@ func TestGradedMode(t *testing.T) {
 // slabs land on the graded seller only, each with its Slab, and one that
 // cannot be read is published there as NM and logged.
 func TestGradedSeller(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 	csi, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

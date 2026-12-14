@@ -2,51 +2,18 @@ package manaleak
 
 import (
 	"errors"
-	"os"
 	"strconv"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		backend, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = backend
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
-
 func TestMatchAmbiguousID(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	tests := []struct {
@@ -99,7 +66,7 @@ func TestMatchAmbiguousID(t *testing.T) {
 // one face alone is priced on the pairing the name spells out, while a sheet
 // printing one token on both sides stays on that token.
 func TestMatchSheetByOneFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	tests := []struct {
@@ -150,7 +117,7 @@ func TestMatchSheetByOneFace(t *testing.T) {
 // was never sold foil is left unpriced rather than put on the foil face its
 // image names: Treasure // Thopter pairs nonfoil only with TAFR 15 Treasure.
 func TestMatchRefusesSheetInAnotherFinish(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	product := MLProduct{Name: "Treasure // Thopter Token - Foil", SetName: "Adventures in the Forgotten Realms", TCGProductID: "244139"}
@@ -165,7 +132,7 @@ func TestMatchRefusesSheetInAnotherFinish(t *testing.T) {
 // token on neither of its sides is left unpriced: 236521 is Pest, which
 // pairs with the Spirit this listing names behind another token.
 func TestMatchRefusesSheetOfAnotherFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	product := MLProduct{Name: "Inkling // Spirit Token", SetName: "Strixhaven: School of Mages", TCGProductID: "236521"}
@@ -197,7 +164,7 @@ func TestNamesTwoFaces(t *testing.T) {
 // tokens the datastore pairs nowhere is left unpriced rather than put on the
 // one face its image or its wording names.
 func TestMatchRefusesSheetWithoutPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	for _, product := range []MLProduct{
@@ -220,7 +187,7 @@ func TestMatchRefusesSheetWithoutPairing(t *testing.T) {
 // the Promos shelf, where only a collector number picks the printing, and a
 // set's own promo shelf, where the promo printing is the one that counts.
 func TestMatchProductPage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	tests := []struct {
@@ -344,7 +311,7 @@ func TestMatchProductPage(t *testing.T) {
 }
 
 func TestNameAgrees(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 
 	id := b.ConvertID(matcher.IDSpaceTCGplayer, "119686")
@@ -366,7 +333,7 @@ func TestNameAgrees(t *testing.T) {
 // TestBuylistRatioBelowNM pins the buylist's ratio for a card stocked only
 // below NM: it still reads the listing's price, which is the NM one.
 func TestBuylistRatioBelowNM(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 	ml.rate = 1
 
@@ -397,7 +364,7 @@ func TestBuylistRatioBelowNM(t *testing.T) {
 // TestListedNMKeepsTheCheapest pins the buylist's reference price to the
 // cheapest listing of a card, whichever product page answered first.
 func TestListedNMKeepsTheCheapest(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	ml := NewScraper(b)
 	ml.rate = 1
 

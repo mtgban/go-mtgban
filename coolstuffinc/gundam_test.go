@@ -8,6 +8,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -71,7 +72,7 @@ func TestGundamCard(t *testing.T) {
 // Resource case still lands on the same id either way - its promo number is
 // its own and never shares a candidate - but its wording is read too.
 func TestGundamCardPremiumBandai(t *testing.T) {
-	b := readGameDatastore(t, "gundam", "GUNDAM_PATH")
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	name, variation := gundamCard(b, "Gundam (ST01-001) (PB01)", "ST01-001")
 	if name != "Gundam" || variation != "ST01-001 Premium Card Collection" {
@@ -114,7 +115,7 @@ func TestGundamCardPremiumBandai(t *testing.T) {
 // table points at is one the datastore holds, so a catalog that drops or
 // renumbers a product shows here and not as a listing gone unpriced.
 func TestGundamPIDsNameHeldProducts(t *testing.T) {
-	b := readGameDatastore(t, "gundam", "GUNDAM_PATH")
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	for pid, tcgID := range gundamPIDs {
 		_, err := b.Match(&matcher.InputCard{ID: tcgID, Foil: true})
@@ -128,7 +129,7 @@ func TestGundamPIDsNameHeldProducts(t *testing.T) {
 // Participation Pack 01 printing, gd01-096_654583_holofoil, which its art
 // matches, rather than the R+ or the base Rare at the same number.
 func TestGundamCardNickname(t *testing.T) {
-	b := readGameDatastore(t, "gundam", "GUNDAM_PATH")
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	name, variation := gundamCard(b, "Cagalli Yula Athha (GD01-096) (Green Dress)", "GD01-096")
 	if name != "Cagalli Yula Athha" || variation != "GD01-096 Championship Participation Pack 01" {

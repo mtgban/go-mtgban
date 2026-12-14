@@ -10,6 +10,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
@@ -140,7 +142,7 @@ func TestSellListOffers(t *testing.T) {
 // bid, since a grade is the lowest it takes. The listing is the one the catalog
 // carried on 2026-11-01 with only Near Mint and Heavily Played variants.
 func TestBuylistFromOffers(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	const sku = "SGL-FAB-MON1-108-ENC"
 	product := CatalogProduct{

@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -12,7 +13,7 @@ import (
 // to price them against, and answering with the finish that was printed puts
 // two of the storefront's prices on one uuid.
 func TestUnprintedFinish(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc string
 		card ABUCard
@@ -38,7 +39,7 @@ func TestUnprintedFinish(t *testing.T) {
 // 293 through 302, which this storefront tags English though the catalog
 // prints them only in Japanese.
 func TestNeoJapaneseOnlyBasics(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		name, number string
 	}{
@@ -75,7 +76,7 @@ func TestNeoJapaneseOnlyBasics(t *testing.T) {
 // Prerelease shelf naming a set the backend carries wildcards past it and
 // lands on 2017 Ixalan's own same-named prerelease instead of refusing.
 func TestPrereleaseWildcardEscape(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc, title, number string
 	}{
@@ -99,7 +100,7 @@ func TestPrereleaseWildcardEscape(t *testing.T) {
 // listing whose ids all name its own-language printing in the finish it asks
 // for is kept on that printing instead.
 func TestForeignListing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc   string
 		card   ABUCard

@@ -13,7 +13,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
+
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
+	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
 // serveBuylist answers like Hippolink's product listing from a fixture,
@@ -180,7 +184,7 @@ func TestCancelAfterLastPageLoads(t *testing.T) {
 // product and finish name: the reverse holo and plain copies of one product
 // are two printings.
 func TestBuylistPricesEveryOffer(t *testing.T) {
-	b := withPokemon(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	products := readFixture(t, "pokemon_buylist.json")
 	server := serveBuylist(t, GamePokemon, products, 1)
 
@@ -259,7 +263,7 @@ func TestBuylistPricesEveryOffer(t *testing.T) {
 // product on an Art Series shelf, which the datastore does not load, is
 // unsupported rather than an unknown card.
 func TestMagicFinishes(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	vs, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -318,7 +322,7 @@ func TestMagicFinishes(t *testing.T) {
 // TestEnglishSkuOfAJapanesePrinting reads TCGplayer's English sku of a product
 // that is a Japanese printing as that printing, not as a refusal.
 func TestEnglishSkuOfAJapanesePrinting(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	vs, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -341,7 +345,7 @@ func TestEnglishSkuOfAJapanesePrinting(t *testing.T) {
 // TestUnloadedLanguageIsRefused keeps a Japanese offer off the English
 // printing where the datastore loads no Japanese one.
 func TestUnloadedLanguageIsRefused(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	vs, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

@@ -2,47 +2,19 @@ package cardrush
 
 import (
 	"errors"
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-var (
-	magicOnce sync.Once
-	magicErr  error
-	magicB    *matcher.Backend
-)
-
-// withMagic loads AllPrintings the first time a test asks for it, and skips
-// where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	magicOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		magicB, magicErr = datastore.Read("magic", path)
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	if magicB == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return magicB
-}
-
 // TestPreprocess runs buylist rows through preprocess and Match, as Load
 // does, and checks the printing each lands on.
 func TestPreprocess(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tc := range []struct {
 		pack, name, language string
 		set, number          string
@@ -96,7 +68,7 @@ func TestPreprocess(t *testing.T) {
 // TestFoilPack checks a product the store sells only in foil reads as foil
 // though its rows carry no FOIL note.
 func TestFoilPack(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	card, err := preprocess(b, "らせんの円錐/Helix Pinnacle", "Reprint Cards(Mystery Booster FOIL)", "英語")
 	if err != nil {
 		t.Fatal(err)
@@ -108,7 +80,7 @@ func TestFoilPack(t *testing.T) {
 
 // TestPreprocessRefuses checks the rows no printing stands for.
 func TestPreprocessRefuses(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tc := range []struct {
 		pack, name, language string
 		unsupported          bool
@@ -135,7 +107,7 @@ func TestPreprocessRefuses(t *testing.T) {
 // TestAddProduct runs store listings through the path Load takes and checks
 // the printing, the grade and the slab each is sold as.
 func TestAddProduct(t *testing.T) {
-	cr := NewScraper(withMagic(t))
+	cr := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	for _, tc := range []struct {
 		title, set, number string
 		grade              mtgban.Condition
