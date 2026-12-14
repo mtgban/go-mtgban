@@ -155,6 +155,17 @@ func (ha *Sealed) Load(ctx context.Context) error {
 	}
 	ha.printf("Found %d sealed products being bought", len(buylist))
 
+	ha.price(inventory, buylist)
+
+	ha.inventoryDate = time.Now()
+	ha.buylistDate = time.Now()
+
+	return nil
+}
+
+// price records the products the datastore files under a Hareruya id, from
+// the in-stock listings and the buy prices, both in JPY.
+func (ha *Sealed) price(inventory map[string]Product, buylist map[string]float64) {
 	var foundInventory, foundBuylist int
 
 	sets := ha.backend.GetAllSets()
@@ -217,7 +228,7 @@ func (ha *Sealed) Load(ctx context.Context) error {
 					URL:        "https://www.hareruyamtg.com/ja/purchase/detail/" + haID,
 					OriginalID: haID,
 				}
-				err = ha.buylist.Add(sealedProduct.UUID, out)
+				err := ha.buylist.Add(sealedProduct.UUID, out)
 				if err != nil {
 					ha.printf("%v", err)
 				}
@@ -226,11 +237,6 @@ func (ha *Sealed) Load(ctx context.Context) error {
 	}
 
 	ha.printf("Found %d sealed products in inventory, %d in buylist", foundInventory, foundBuylist)
-
-	ha.inventoryDate = time.Now()
-	ha.buylistDate = time.Now()
-
-	return nil
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.

@@ -1,0 +1,75 @@
+package facetofacegames
+
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+// sealedBackend files a Magic set holding a product per TCGplayer id, and
+// two products sharing one id.
+func sealedBackend() *matcher.Backend {
+	b := matcher.NewBackend()
+	b.Game = matcher.GameMagic
+	b.Sets["FDN"] = &matcher.Set{Code: "FDN", Name: "Foundations"}
+	b.AllSets = []string{"FDN"}
+	b.AddSealed("box", "Foundations Play Booster Box", "FDN", "", map[string]string{"tcgplayerProductId": "100"})
+	b.AddSealed("bundle", "Foundations Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "200"})
+	b.AddSealed("deck1", "Foundations Starter Deck", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
+	b.AddSealed("deck2", "Foundations Starter Deck Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
+	return b
+}
+
+var sealedRows = []Row{
+	// Another game's row comes first, so it would be the one kept.
+	{Game: "Pokemon", TCGplayerID: "100", Sell: 999, Qty: 9, Buy: 999},
+	{Game: "Magic: The Gathering", TCGplayerID: "100", Sell: 200, Qty: 3, Buy: 150, ShopifyURL: "https://facetofacegames.com/products/box"},
+	{Game: "Magic: The Gathering", TCGplayerID: "200", Sell: 80, Qty: 0, Buy: 40, ShopifyURL: "https://facetofacegames.com/products/bundle"},
+	// An id two products share names neither.
+	{Game: "Magic: The Gathering", TCGplayerID: "300", Sell: 30, Qty: 1, Buy: 10},
+	{Game: "Magic: The Gathering", TCGplayerID: "", Sell: 30, Qty: 1, Buy: 10},
+}
+
+// TestSealedPricesItsGamesRows prices the rows of the scraper's game whose
+// TCGplayer id names one product, at the rate given, each half on its own.
+func TestSealedPricesItsGamesRows(t *testing.T) {
+	for _, tt := range []struct {
+		desc                          string
+		disableRetail, disableBuylist bool
+		wantInventory, wantBuylist    []string
+	}{
+		{"both halves", false, false, []string{"box"}, []string{"box", "bundle"}},
+		{"retail off", true, false, nil, []string{"box", "bundle"}},
+		{"buylist off", false, true, []string{"box"}, nil},
+	} {
+		t.Run(tt.desc, func(t *testing.T) {
+			s, err := NewScraperSealed(sealedBackend(), "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			s.SetConfig(mtgban.ScraperOptions{DisableRetail: tt.disableRetail, DisableBuylist: tt.disableBuylist})
+			s.price(sealedRows, 0.5)
+
+			if len(s.inventory) != len(tt.wantInventory) {
+				t.Errorf("inventory holds %v, want %v", s.inventory, tt.wantInventory)
+			}
+			for _, uuid := range tt.wantInventory {
+				entries := s.inventory[uuid]
+				if len(entries) != 1 || entries[0].Price != 100 || entries[0].Quantity != 3 || entries[0].OriginalID != "100" {
+					t.Errorf("inventory of %s = %+v, want 3 at 100", uuid, entries)
+				}
+			}
+			if len(s.buylist) != len(tt.wantBuylist) {
+				t.Errorf("buylist holds %v, want %v", s.buylist, tt.wantBuylist)
+			}
+			want := map[string][2]float64{"box": {75, 75}, "bundle": {20, 50}}
+			for _, uuid := range tt.wantBuylist {
+				entries := s.buylist[uuid]
+				if len(entries) != 1 || entries[0].BuyPrice != want[uuid][0] || entries[0].PriceRatio != want[uuid][1] {
+					t.Errorf("buylist of %s = %+v, want %v at a ratio of %v", uuid, entries, want[uuid][0], want[uuid][1])
+				}
+			}
+		})
+	}
+}
