@@ -1,29 +1,13 @@
 package gamenerdz
 
 import (
-	"os"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
 )
-
-// readLorcanaDatastore reads the Lorcana datastore, or skips where the run
-// carries none: this package's other tests read Magic's own.
-func readLorcanaDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	path := os.Getenv("LORCANA_PATH")
-	if path == "" {
-		t.Skip("Need LORCANA_PATH set to run this test")
-	}
-	b, err := datastore.Read("lorcana", path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return b
-}
 
 // TestResolveProductLorcanaHolofoilOnly pins the skip: a "(N)" promo number
 // names its printing without its finish, so a plain listing can land on a
@@ -31,7 +15,7 @@ func readLorcanaDatastore(t *testing.T) *matcher.Backend {
 // sold Holofoil only, so a Normal-finish listing for it must be skipped
 // rather than collide with the real Holofoil listing on the same id.
 func TestResolveProductLorcanaHolofoilOnly(t *testing.T) {
-	b := readLorcanaDatastore(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 	gn, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

@@ -3,6 +3,9 @@ package starcitygames
 import (
 	"strings"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestResolveProductForeignSets covers inherently foreign sets: their canonical
@@ -14,7 +17,7 @@ import (
 // its own; a card of an English-primary set with no distinct foreign set
 // (Portal Three Kingdoms) stays unmatched.
 func TestResolveProductForeignSets(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	a1 := []struct {
 		name, sku, lang, num, wantSet, wantNum string
@@ -60,7 +63,7 @@ func TestResolveProductForeignSets(t *testing.T) {
 // index doesn't carry. It must resolve to the jpwalker printing WAR #NNN★,
 // honoring the foil flag, rather than being rejected as non-english.
 func TestResolveProductWARJapanese(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name     string
@@ -98,7 +101,7 @@ func TestResolveProductWARJapanese(t *testing.T) {
 // TestResolveProduct exercises the two resolution paths: the Scryfall shortcut
 // (present + resolvable) and the SKU/preprocess fallback (no Scryfall id).
 func TestResolveProduct(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name string
@@ -185,7 +188,7 @@ func TestResolveProduct(t *testing.T) {
 // TestResolveProductTCGPlayerID round-trips a real TCGplayer id: with the
 // scryfall id absent, the tcgplayer id alone must resolve to the same card.
 func TestResolveProductTCGPlayerID(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	var tcgID, wantUUID string
 	for _, uuid := range b.GetUUIDs() {

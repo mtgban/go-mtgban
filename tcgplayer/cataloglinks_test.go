@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-tcgplayer"
 )
@@ -92,7 +93,7 @@ func catalogProduct(id, group int, name, number string) tcgplayer.Product {
 // the product's group is named for the card's set, and each is the other's
 // only candidate.
 func TestCatalogLinks(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	cards := unlinkedCards(b, 4)
 	if len(cards) < 4 {
 		t.Skip("the datastore gives a product to nearly every printing")
@@ -171,7 +172,7 @@ func TestCatalogLinks(t *testing.T) {
 // TestCatalogLinksForeignWhiteBorder pins FWB's products, which carry no
 // number, to the cards their names and art letters tell.
 func TestCatalogLinksForeignWhiteBorder(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	dump := tcgplayer.CatalogDump{
 		Groups: []tcgplayer.Group{{GroupID: 1690, Name: "Revised Edition (Foreign White Border)"}},
 		Products: []tcgplayer.Product{

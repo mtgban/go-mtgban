@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -129,7 +130,7 @@ func TestPromoShelf(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			theCard, err := Preprocess(b, Product{
 				ProductName: tt.jp, ProductNameEN: tt.en,
 				CardName: tt.card, FoilFlag: tt.foil,
@@ -219,7 +220,7 @@ func TestBuylistPromoShelf(t *testing.T) {
 		{"【EN】【Foil】《ラクァタスのチャンピオン/Laquatus's Champion》[エラーカード] 黒R", "PTOR", "67†"},
 	} {
 		t.Run(tt.title, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			theCard, err := preprocess(b, tt.title)
 			if tt.wantSet == "" {
 				if !errors.Is(err, matcher.ErrUnsupported) {
@@ -320,7 +321,7 @@ func TestRetailEnglishLineWording(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			theCard, err := Preprocess(b, Product{
 				ProductName: tt.jp, ProductNameEN: tt.en,
 				CardName: tt.card, FoilFlag: tt.foil,

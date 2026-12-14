@@ -256,7 +256,7 @@ the `project-datastore-gaps` memory so datastore-gen work can be batched.
   cannot be fixed here - exclude them from any ranking rather than chasing them.
 - No arbitrary caps: fix the real termination condition instead.
 - Each CI job configures exactly ONE game. A test asks for the datastore it
-  needs through the package's helper (`withMagic(t)`, `withLorcana(t)`) and
+  needs through `gametest.Backend(t, matcher.GameMagic)` and
   skips where that one is not configured; there is no shared datastore for
   another test to leave behind. Before pushing a new test file, re-run the
   package under each job's single datastore (`env -u ... ONE_PATH=... go test

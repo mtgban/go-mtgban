@@ -3,6 +3,7 @@ package gamenerdz
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -12,7 +13,7 @@ import (
 // there is - the minted one carrying a price of its own, six dollars against
 // four cents on Iconic Shield.
 func TestFinishPrinted(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc                 string
@@ -81,7 +82,7 @@ func TestFinishPrinted(t *testing.T) {
 // printed plain only, and a plain foil request is answered with the ripple
 // foil star twin of the number. That foil is listed under its own name.
 func TestMintedRipple(t *testing.T) {
-	gn, err := NewScraper(realDatastore(t))
+	gn, err := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	if err != nil {
 		t.Fatal(err)
 	}

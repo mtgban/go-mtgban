@@ -1,6 +1,11 @@
 package starcitygames
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestRiftboundEpithetOnlyChampions pins Unleashed's alternate-art and
 // signature champions that the gallery files under their epithet alone
@@ -16,7 +21,7 @@ import "testing"
 // it fails every fixture as "unknown variant"; the fixtures are copied from a
 // captured CI run verbatim.
 func TestRiftboundEpithetOnlyChampions(t *testing.T) {
-	b := withGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct {
 		sku, name, number string
@@ -62,7 +67,7 @@ func TestRiftboundEpithetOnlyChampions(t *testing.T) {
 // "R01b" share their wording with the Vendetta runes, which a Vendetta sku
 // keeps.
 func TestRiftboundPromoSkuEvent(t *testing.T) {
-	b := withGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct {
 		sku, name, number string

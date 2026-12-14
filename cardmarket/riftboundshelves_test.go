@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	cm "github.com/mtgban/go-cardmarket"
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestRiftboundT1Shelf pins the Riftbound x T1 Worlds 2025 shelf: its V.1
@@ -11,7 +13,7 @@ import (
 // bundle's serial-numbered print, and the V.3 is the Player Bundle's. The
 // products are the catalog's own.
 func TestRiftboundT1Shelf(t *testing.T) {
-	b := loadRiftboundBackend(t)
+	b := gametest.Backend(t, matcher.GameRiftbound)
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)
@@ -48,7 +50,7 @@ func TestRiftboundT1Shelf(t *testing.T) {
 // set, where TCGplayer files them: each "<Set>: Promos" R06b lands on that
 // set's R06b, and a champion's lettered art on the shelf stays unplaced.
 func TestRiftboundPromoRunes(t *testing.T) {
-	b := loadRiftboundBackend(t)
+	b := gametest.Backend(t, matcher.GameRiftbound)
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)

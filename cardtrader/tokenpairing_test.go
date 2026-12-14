@@ -3,6 +3,9 @@ package cardtrader
 import (
 	"fmt"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestPreprocessResolvesTokenPairing pins a two-sided token sheet blueprint
@@ -16,7 +19,7 @@ import (
 // that is frequently the pairing's own product id directly, with no
 // scryfall id and no name-splitting needed at all - the second case below.
 func TestPreprocessResolvesTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc        string
@@ -110,7 +113,7 @@ func TestPreprocessResolvesTokenPairing(t *testing.T) {
 // the disagreement must fall through to a refusal rather than namedID
 // silently resolving one bare face instead.
 func TestPreprocessRefusesNamePairEditionMismatch(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := Blueprint{ID: 46731, Name: "Bird // Myr", CategoryID: CategoryMagicTokens}
 	bp.Expansion.Name = "Commander 2016"
@@ -172,7 +175,7 @@ func TestTokenPairNumbers(t *testing.T) {
 // case: the same number-anchored resolution that already finds an
 // ordinary, id-bearing derived pairing reaches this one too.
 func TestPreprocessResolvesPairingWithItsFaceProduct(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := Blueprint{ID: 46667, Name: "Dragon // Cat Dragon", CategoryID: CategoryMagicTokens}
 	bp.Expansion.Name = "Commander 2017"
@@ -231,7 +234,7 @@ func TestIsTwoSidedTokenBlueprintSpacing(t *testing.T) {
 // lands first here and a Spanish listing of the same real derived pairing
 // follows, the order a live run sees them in.
 func TestProcessProductsSilencesForeignTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := &Blueprint{
 		ID:          341108,
@@ -294,7 +297,7 @@ func tokenBlueprint(id int, name, edition, number, scryfallID string) Blueprint 
 // one carrying both numbers, and a pairing that matches one number and the
 // partner's name alone is not it.
 func TestPreprocessAnchorsTheSecondFaceNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		bp       Blueprint
@@ -357,7 +360,7 @@ func TestPreprocessAnchorsTheSecondFaceNumber(t *testing.T) {
 // tokens of one name are told apart by their numbers, and a sheet the
 // datastore files whole under the one name is kept.
 func TestProcessProductsRefusesTokenSheetOnAFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		id       int
@@ -414,7 +417,7 @@ func TestProcessProductsRefusesTokenSheetOnAFace(t *testing.T) {
 // name however Card Trader spaces its separator: two different tokens on one
 // face are refused, the same token on both sides of its sheet is kept.
 func TestTokenSheetOnFaceReadsCardTraderSpacing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := tokenBlueprint(276925, "Thopter //Dog", "Murders at Karlov Manor Collectors", "T 20/1", "")
 	bp.TCGplayerID = 537562
@@ -446,7 +449,7 @@ func TestTokenSheetOnFaceReadsCardTraderSpacing(t *testing.T) {
 // blueprints, "Ripple Foil Front": a listing is the pairing rippled on the
 // face named first, a pairing rippled on either face included.
 func TestProcessProductsLandsRippleOnItsFirstFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		id     int

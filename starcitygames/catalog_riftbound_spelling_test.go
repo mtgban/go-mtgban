@@ -1,12 +1,17 @@
 package starcitygames
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestRiftboundChampionNames pins that SCG's catalog names of two Riftbound
 // champions resolve to their printings. Fixtures copied from a captured CI
 // run verbatim.
 func TestRiftboundChampionNames(t *testing.T) {
-	b := withGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct {
 		sku, name, set, number, finish string

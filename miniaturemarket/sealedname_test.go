@@ -3,6 +3,7 @@ package miniaturemarket
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
@@ -163,7 +164,7 @@ func TestSealedNameOtherGamesUntouched(t *testing.T) {
 // them while pricing nothing is indistinguishable from a catalog with
 // nothing in it.
 func TestResolveListing(t *testing.T) {
-	b := withGameDatastore(t, "lorcana", "LORCANA_PATH")
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	mm, err := NewScraperSealed(b)
 	if err != nil {
@@ -286,7 +287,7 @@ func TestExtraWords(t *testing.T) {
 // forgiveness is granted only where a card accounts for the added words, and
 // the case a box is not is what that rule exists to refuse.
 func TestResolveByNamedCard(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	// A hero the storefront names by their first word only.
 	uuid, err := resolveByNamedCard(b, "Silver Age Chapter 3 Deck - Blaze (Wizard)")
@@ -311,7 +312,7 @@ func TestResolveByNamedCard(t *testing.T) {
 // not resolveListing, since the datastore may list Miniature Market's own id
 // for the product, and a name reaching that product is refused.
 func TestMatchListingNameKeepsTheResolvedAnswer(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	mm, err := NewScraperSealed(b)
 	if err != nil {
@@ -338,7 +339,7 @@ func TestMatchListingNameKeepsTheResolvedAnswer(t *testing.T) {
 // never did, and neither "Display" nor "Case" is ever listed here. The name
 // is asked alone: a collection the datastore lists an id for is found by it.
 func TestResolveGundamPremiumCollection(t *testing.T) {
-	b := withGameDatastore(t, "gundam", "GUNDAM_PATH")
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	mm, err := NewScraperSealed(b)
 	if err != nil {

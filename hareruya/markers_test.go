@@ -1,6 +1,11 @@
 package hareruya
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestTitleMarkers pins the three markers that say a listing is not the
 // printing its set tag and number name. Each is announced in a different
@@ -42,7 +47,7 @@ func TestTitleMarkers(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			in, err := preprocess(b, tt.title)
 			if err != nil {
 				t.Fatalf("preprocess(%q) = %v", tt.title, err)

@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -12,7 +14,7 @@ import (
 // own - landing there serves a $4.99 Team Aqua's Kyogre at $126.27, the price
 // Game Nerdz buys the real holo for.
 func TestPokemonNonHoloDeckExclusive(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		name, edition, wantID string
 	}{
@@ -46,7 +48,7 @@ func TestPokemonNonHoloDeckExclusive(t *testing.T) {
 // a listing already on a promo shelf - pokemonPromoShelf owns that case, and
 // probing Deck Exclusives underneath it would only add a second collision.
 func TestPokemonNonHoloLeavesAPromoShelf(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	card := pokemonListing(b, "Some Card (Non-Holo) - 1/1", "SM Promos", "", false)
 	if card.Edition == "Deck Exclusives" {
 		t.Errorf("a promo shelf was redirected: %q", card)
@@ -57,7 +59,7 @@ func TestPokemonNonHoloLeavesAPromoShelf(t *testing.T) {
 // carrying no real number, or only a year, refuses rather than landing on
 // PR-1840's lone unnumbered energy of that name.
 func TestPokemonNonHoloRefusesUnnumbered(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []string{
 		"Water Energy (Non-Holo)",
 		"Lightning Energy (Non-Holo) - 2023",

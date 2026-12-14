@@ -4,6 +4,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -40,7 +41,7 @@ var parallelPreErrata = [][]string{{"parallelpreerrata"}, {"parallel", "preerrat
 // condition, the rows are refused as unsupported and the listing dropped,
 // though the catalog carries every run they name.
 func TestConditionPrintingReachesTheRun(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	// The four rows the last runs refused, each naming a parallel whose
 	// pre-errata run the catalog files on its own.

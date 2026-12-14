@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -10,7 +12,7 @@ import (
 // (Star)", to the catalog's "Mew Star" - the highest-value refusals on the
 // buylist, Mew Star alone worth $1,800.
 func TestPokemonGoldStar(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		name, edition, wantID string
 	}{
@@ -35,7 +37,7 @@ func TestPokemonGoldStar(t *testing.T) {
 // storefront's own index alongside a repeat of the letter, to the catalog's
 // plain "Unown" numbered by the letter alone.
 func TestPokemonUnownListing(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	card := pokemonListing(b, "Unown A - A/28", "Ex Unseen Forces", "", false)
 	id, err := b.Match(card)
 	if err != nil {

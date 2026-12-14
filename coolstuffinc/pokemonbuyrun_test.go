@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -13,7 +15,7 @@ import (
 // first edition's price, which reads as arbitrage against every ordinary
 // listing of the card.
 func TestPokemonBuylistCardReadsTheRun(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		row    CSIPriceEntry

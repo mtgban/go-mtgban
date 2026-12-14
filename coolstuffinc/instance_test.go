@@ -9,6 +9,9 @@ import (
 	"net/http/httptest"
 	"os"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // searchFixture points the search at a server answering every page with the
@@ -65,7 +68,7 @@ func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // row id on the sale listing, and the PPQID on the buylist, which also keeps
 // the set id and name CSI sorts a sell order by.
 func TestInstanceIDs(t *testing.T) {
-	b := readGameDatastore(t, "palworld", "PALWORLD_PATH")
+	b := gametest.Backend(t, matcher.GamePalworld)
 
 	csi, err := NewScraper(b)
 	if err != nil {
@@ -111,7 +114,7 @@ func TestInstanceIDs(t *testing.T) {
 // listing: a listing the wording refuses lands on the number its image names,
 // and one whose note says it can be several printings is left refused.
 func TestYugiohSKURetryOnTheSaleListing(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	csi, err := NewScraper(b)
 	if err != nil {

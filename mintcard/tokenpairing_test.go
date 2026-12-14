@@ -1,6 +1,11 @@
 package mintcard
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestPreprocessResolvesTokenPairingWithDenominator pins a two-sided token
 // listing resolving to the combined entity matcher/magic derives for
@@ -10,7 +15,7 @@ import "testing"
 // agree with mtgjson's own token numbering exactly. The "/21" is the
 // sheet's own token count, no part of either real number.
 func TestPreprocessResolvesTokenPairingWithDenominator(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	out, err := preprocess(b, "Bird Token (2/21) // Saproling Token (16/21)", "", "", "English", "Commander 2016", "C16")
 	if err != nil {
@@ -34,7 +39,7 @@ func TestPreprocessResolvesTokenPairingWithDenominator(t *testing.T) {
 // (006) // Insect Token (007)" names Elephant as DFT's own token #6 and
 // Insect as its #7.
 func TestPreprocessResolvesTokenPairingBareNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	out, err := preprocess(b, "Elephant Token (006) // Insect Token (007)", "", "", "English", "Aetherdrift", "DFT")
 	if err != nil {
@@ -59,7 +64,7 @@ func TestPreprocessResolvesTokenPairingBareNumber(t *testing.T) {
 // normalizing the space first the face name would keep its parenthetical
 // attached and never reduce to the plain name the datastore carries.
 func TestPreprocessResolvesTokenPairingMissingSpace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	out, err := preprocess(b, "Soldier Token(06/36) // Spirit Token(07/36)", "", "", "English", "Commander 2014", "C14")
 	if err != nil {
@@ -84,7 +89,7 @@ func TestPreprocessResolvesTokenPairingMissingSpace(t *testing.T) {
 // links the two faces, so there is nothing to anchor. A refusal is
 // correct rather than a gap to chase further.
 func TestPreprocessRefusesTokenPairingWithNoMTGJSONLink(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	_, err := preprocess(b, "Horror Token (3/5) // Zombie Token (20/25)", "", "", "English", "Archenemy: Nicol Bolas", "E01")
 	if err == nil {
@@ -97,7 +102,7 @@ func TestPreprocessRefusesTokenPairingWithNoMTGJSONLink(t *testing.T) {
 // two-sided pairing path: the gate is namesTokenSheet, so a plain token
 // keeps going through the ordinary preprocess pipeline below.
 func TestPreprocessIgnoresSingleFacedToken(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	out, err := preprocess(b, "Zombie Token", "", "", "English", "Commander 2016", "C16")
 	if err != nil {
@@ -116,7 +121,7 @@ func TestPreprocessIgnoresSingleFacedToken(t *testing.T) {
 // ("C16") alone - what preprocessTokenPair would do without that walk -
 // finds nothing, even though the pairing itself resolves.
 func TestPreprocessTokenPairNeedsTheTokenSetWalk(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	if cards := b.MatchInSetNumber("Bird", "C16", "2"); len(cards) != 0 {
 		t.Fatalf("MatchInSetNumber(Bird, C16, 2) = %d cards, want 0: this pin needs the parent code alone to miss", len(cards))
@@ -139,7 +144,7 @@ func TestPreprocessTokenPairNeedsTheTokenSetWalk(t *testing.T) {
 // is an emblem, which the listing spells word first and with "Token" once:
 // each lands on the pairing the datastore derives, misspellings and all.
 func TestPreprocessResolvesTokenEmblemSheet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		name, finish, edition, setCode, want string
@@ -167,7 +172,7 @@ func TestPreprocessResolvesTokenEmblemSheet(t *testing.T) {
 // TestProcessEntryMovesSkuFaceToSheet pins a sku the catalog resolves to
 // one face of the sheet it sells: the listing lands on the pairing.
 func TestProcessEntryMovesSkuFaceToSheet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		card             Card
@@ -201,7 +206,7 @@ func TestProcessEntryMovesSkuFaceToSheet(t *testing.T) {
 // priced on one face, whether its sku names that face or not, while a
 // token backed by a greeting is still that token.
 func TestTwoFacedSheetWithNoPairingIsRefused(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		card             Card
@@ -230,7 +235,7 @@ func TestTwoFacedSheetWithNoPairingIsRefused(t *testing.T) {
 // only pairing found holds a token the listing does not name, or a token of
 // the same name at another number.
 func TestSheetOfOtherFacesIsRefused(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	const neoSpirit = "af3f43ba-5ccd-5df8-bb7b-5b26307c67b1"
 	for _, tt := range []struct {
@@ -262,7 +267,7 @@ func TestSheetOfOtherFacesIsRefused(t *testing.T) {
 // TestFoilTokenPairingKeepsItsFinish pins a foil sheet landing on its
 // pairing's foil printing once matched, not on the nonfoil one.
 func TestFoilTokenPairingKeepsItsFinish(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	theCard, err := preprocess(b, "Angel Token (1/18) // Knight Token (4/18)", "", "Foil", "English", "Core Set 2021", "M21")
 	if err != nil {

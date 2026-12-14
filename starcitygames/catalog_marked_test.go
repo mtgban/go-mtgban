@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
 )
 
@@ -43,7 +45,7 @@ func TestFabVariantMarked(t *testing.T) {
 // Extended Art War Machine and the ordinary rainbow foil beside it become one
 // entry with two Star City Games rows under it.
 func TestCatalogFabMarkedPrinting(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	for _, tt := range []struct {
 		desc    string

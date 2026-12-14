@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -11,7 +13,7 @@ import (
 // swallows without logging: the printing its product image names, when that
 // names exactly one printing of the basic in the resolved set.
 func TestPreprocessBasicLand(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, edition, variant, imgURL, wantSet, wantNum string

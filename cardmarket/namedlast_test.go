@@ -7,6 +7,8 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -309,7 +311,7 @@ func TestNamedLastOnePerPrinting(t *testing.T) {
 // Extras holds the foil in both columns and the base keeps the nonfoil,
 // whichever product the walk reaches first.
 func TestCollectPricesOneProductPerMagicPrinting(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	const plain, foil = "00a85170-a441-5911-bc5b-626e7e8cb5ec", "00a85170-a441-5911-bc5b-626e7e8cb5ec_f"
 	extras := cm.Product{IDProduct: 774875, Name: "Beast Within", Number: "223", ExpansionName: "Commander: Modern Horizons 3: Extras"}

@@ -3,6 +3,8 @@ package starcitygames
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
 )
 
@@ -14,7 +16,7 @@ import (
 // for the Dynasty marvel of Construct Nitro Mechanoid, and that price would be
 // quoted against the ordinary cold foil beside it.
 func TestCatalogFabMarvel(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	product := func(rarity string) CatalogProduct {
 		return CatalogProduct{

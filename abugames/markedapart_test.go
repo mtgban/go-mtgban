@@ -2,6 +2,9 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestMarkedApart pins the printing a listing reaches where a set files two
@@ -9,7 +12,7 @@ import (
 // never carries. The number names both and so names neither, and the wording
 // beside it is the only thing that knows which.
 func TestMarkedApart(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		card    ABUCard

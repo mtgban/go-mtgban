@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
 )
@@ -37,7 +38,7 @@ func tieBreak(t *testing.T, b *matcher.Backend, name, shelf, notes string) *matc
 // TestAliasingContradictions pins one listing per way the wording rules a
 // printing out, each reaching a printing the other candidates lack.
 func TestAliasingContradictions(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, shelf, notes string
@@ -110,7 +111,7 @@ func TestAliasingContradictions(t *testing.T) {
 // promo shelf that is not a promo, and several survivors with nothing to tell
 // them apart.
 func TestAliasingStands(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, shelf, notes string
@@ -131,7 +132,7 @@ func TestAliasingStands(t *testing.T) {
 // printings of the set it names or of that set's own promo sets, however late
 // they are dated.
 func TestPromoPackKeepsItsOwnSet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct{ shelf, code string }{
 		{"Promo Pack: March of the Machine: The Aftermath", "PMAT"},

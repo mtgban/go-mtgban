@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -12,7 +14,7 @@ import (
 // listings match the unlimited printing instead - silently, since the match
 // succeeds, it just answers with the other run.
 func TestFirstEditionShelfReachesTheRun(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 
 	for _, tt := range []struct {
 		name, edition, wantID string

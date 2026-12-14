@@ -1,6 +1,11 @@
 package strikezone
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 func TestShelfName(t *testing.T) {
 	for _, tt := range []struct{ h1, want string }{
@@ -20,7 +25,7 @@ func TestShelfName(t *testing.T) {
 // reads as the first art, and that the lands the store marks B or C are left
 // to the matcher.
 func TestBasicLandArt(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct{ name, edition, wantVariation string }{
 		{"Forest", "Beta", "A"},
@@ -41,7 +46,7 @@ func TestBasicLandArt(t *testing.T) {
 // TestShelfCards pins the cards a shelf holds that belong to another set, or
 // that a shelf names a promo type or a deck for.
 func TestShelfCards(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct{ name, edition, notes, wantSet, wantNumber string }{
 		{"Chrome Mox (Borderless)", "Aetherdrift", "Normal", "SPG", ""},

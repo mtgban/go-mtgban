@@ -1,13 +1,18 @@
 package strikezone
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestFlavorHead pins which "Head - Card" listings keep their head. A flavor
 // name the catalog sells the card under reaches Match whole, even where the
 // search does not index it, as does a Godzilla name on the Ikoria shelf; a
 // head nothing knows leaves the card's own.
 func TestFlavorHead(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, edition, notes string

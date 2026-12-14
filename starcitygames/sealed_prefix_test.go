@@ -3,6 +3,7 @@ package starcitygames
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
@@ -23,20 +24,19 @@ func TestSealedUntrimmedGamePrefixResolves(t *testing.T) {
 	for _, tt := range []struct {
 		game      string
 		datastore matcher.Game
-		env       string
 		names     []string
 	}{
-		{"Riftbound", "riftbound", "RIFTBOUND_PATH", []string{
+		{"Riftbound", matcher.GameRiftbound, []string{
 			"Riftbound: League of Legends TCG - Origins Booster Box",
 			"Riftbound: League of Legends TCG - Spiritforged Booster Box",
 		}},
-		{"Disney Lorcana", "lorcana", "LORCANA_PATH", []string{
+		{"Disney Lorcana", matcher.GameLorcana, []string{
 			"Lorcana: The First Chapter Booster Box",
 			"Lorcana: Into the Inklands Booster Box",
 		}},
 	} {
 		t.Run(tt.game, func(t *testing.T) {
-			b := withGameDatastore(t, tt.datastore, tt.env)
+			b := gametest.Backend(t, tt.datastore)
 			for _, catalogName := range tt.names {
 				product := CatalogProduct{Name: catalogName, Game: tt.game}
 				name := sealedProductName(product)

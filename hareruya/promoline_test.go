@@ -2,6 +2,9 @@ package hareruya
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestRetailPromoLine pins the retail listings whose set tag says only that
@@ -194,7 +197,7 @@ func TestRetailPromoLine(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			theCard, err := Preprocess(b, Product{
 				ProductName: tt.jp, ProductNameEN: tt.en,
 				CardName: tt.card, FoilFlag: tt.foil, ImageURL: tt.image,

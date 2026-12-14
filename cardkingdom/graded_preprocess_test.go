@@ -10,6 +10,8 @@ import (
 
 	"github.com/PuerkitoBio/goquery"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -122,7 +124,7 @@ func TestPreprocessGradedEditions(t *testing.T) {
 // genuinely filed under the plain drop, ambiguous or not, still refuses
 // exactly as it did before.
 func TestMatchGradedSecretLairCountdown(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc  string
 		title string
@@ -174,7 +176,7 @@ func TestMatchGradedSecretLairCountdown(t *testing.T) {
 // a japanshowcase or headliner twin: a title that never says Japan or
 // Signature is the plain printing, and one that does never lands on it.
 func TestMatchGradedClaimOnlyPrintings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc   string
 		title  string
@@ -347,7 +349,7 @@ func TestParseGradedSlab(t *testing.T) {
 // two copies of one slab at one price staying apart by product id, and a slab
 // that does not fold published as NM and logged.
 func TestGradedPageCarriesSlabs(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	r, err := os.Open("testdata/graded_page.html")
 	if err != nil {
@@ -415,7 +417,7 @@ func TestGradedPageCarriesSlabs(t *testing.T) {
 // TestGradedAliasedSlabs pins a title that names several printings and no
 // collector number being dropped, without a line only where its slab reads.
 func TestGradedAliasedSlabs(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		title  string
 		logged bool

@@ -9,6 +9,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -27,7 +29,7 @@ import (
 // has to end up with one card holding the pair's copies once, and with the
 // listing on record as a pair exactly once.
 func TestLoadCatalogRetryStartsClean(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	product := func(sku string, nm, sp int) CatalogProduct {
 		return CatalogProduct{

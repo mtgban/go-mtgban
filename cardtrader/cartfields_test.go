@@ -3,6 +3,9 @@ package cardtrader
 import (
 	"maps"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestProcessProductsKeepsCartFields pins what a processed Magic listing
@@ -10,7 +13,7 @@ import (
 // in Card Trader's own currency, and its properties, the language and the
 // foil flag, empty when nonfoil.
 func TestProcessProductsKeepsCartFields(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	bp := &Blueprint{
 		ID:          37010,

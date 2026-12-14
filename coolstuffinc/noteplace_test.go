@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -13,7 +14,7 @@ import (
 // The catalog labels these printings by the event and the place, so the
 // event alone left the deck's own card at the same number answering.
 func TestNotePlace(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	for _, tt := range []struct {
 		name, notes, number, wantID string

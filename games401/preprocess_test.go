@@ -3,43 +3,15 @@ package games401
 import (
 	"errors"
 	"maps"
-	"os"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		datastoreBackend, datastoreErr = datastore.Read("magic", path)
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 // row is a product as the feed sends it, reduced to what resolution reads.
 func row(display, finish, sku string, tags ...string) product {
@@ -173,7 +145,7 @@ func TestTCGIDs(t *testing.T) {
 
 // Rows read off the live feed, each landing where its title and sku say.
 func TestResolveMagic(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	g, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -318,7 +290,7 @@ func TestResolveMagic(t *testing.T) {
 // A tag naming another printing than the sku is refused rather than read by
 // wording, and a language copy lands on the copy, not the English card.
 func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	g, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -391,7 +363,7 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 
 // A copy lands where its title and sku put it.
 func TestResolveMagicLanguage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	g, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -433,7 +405,7 @@ func TestResolveMagicLanguage(t *testing.T) {
 // stock and offers in a condition the store buys, in dollars, and measures
 // each offer against the retail price of its own condition.
 func TestProcessProduct(t *testing.T) {
-	g, err := NewScraper(realDatastore(t))
+	g, err := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	if err != nil {
 		t.Fatal(err)
 	}

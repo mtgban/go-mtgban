@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -78,7 +79,7 @@ func TestUnknownPrinting(t *testing.T) {
 // TestUnknownPrintingKept pins that the printing each dropped listing would
 // land on still resolves: the drop is one listing, not the card.
 func TestUnknownPrintingKept(t *testing.T) {
-	b := readGameDatastore(t, "yugioh", "YUGIOH_PATH")
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 
 	for _, test := range []struct {
 		name, edition, variation, wantSet, wantNumber string

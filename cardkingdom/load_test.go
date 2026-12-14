@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-cardkingdom"
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // loadFixture is rows of Card Kingdom's pricelist of 2026-10-02 as
@@ -27,7 +29,7 @@ const loadFixture = `{"meta": {"created_at": "2026-10-02 05:05:11", "base_url": 
 // TestLoadPricesEachGrade pins what a pricelist row becomes: a retail entry
 // per grade in stock, and an offer per grade from Card Kingdom's schedule.
 func TestLoadPricesEachGrade(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	path := filepath.Join(t.TempDir(), "pricelist.json")
 	err := os.WriteFile(path, []byte(loadFixture), 0o644)
 	if err != nil {

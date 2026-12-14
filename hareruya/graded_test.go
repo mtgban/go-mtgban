@@ -9,8 +9,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
+
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 type fixtureTransport map[string]string
@@ -32,7 +35,7 @@ func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // does not read, and a raw lot: every graded entry carries its Slab, the
 // unread one as NM, and no raw entry carries one.
 func TestGradedSellerCarriesSlab(t *testing.T) {
-	ha := NewScraper(withMagic(t))
+	ha := NewScraper(gametest.Backend(t, matcher.GameMagic))
 	ha.exchangeRate = 1
 	ha.client = &http.Client{Transport: fixtureTransport{
 		"/en/products/search/unisearch_api?page=1": "graded_search.json",

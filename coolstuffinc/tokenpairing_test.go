@@ -2,6 +2,9 @@ package coolstuffinc
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestPreprocessBuylistResolvesTokenPairing pins a two-sided token buylist
@@ -12,7 +15,7 @@ import (
 // "Angel // Cat" is Commander 2014's own derived pairing (no native mtgjson
 // entity, no usable TCGplayer id).
 func TestPreprocessBuylistResolvesTokenPairing(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := CSIPriceEntry{
 		PID: "209796", Name: "Angel // Cat (Token)", ItemSet: "Commander 2014 Edition",
@@ -39,7 +42,7 @@ func TestPreprocessBuylistResolvesTokenPairing(t *testing.T) {
 // CSI's own convention for most two-sided token rows - trying the first
 // half against the pairing's first face.
 func TestPreprocessBuylistResolvesCompoundNumberPairing(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := CSIPriceEntry{
 		PID: "209802", Name: "Beast (Token) // Elf Druid (Token)", ItemSet: "Commander 2014 Edition",
@@ -69,7 +72,7 @@ func TestPreprocessBuylistResolvesCompoundNumberPairing(t *testing.T) {
 // (drop what mtgjson has no record of, without logging it) rather than a
 // gap to chase further.
 func TestPreprocessBuylistRefusesUnresolvedTokenPairing(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := CSIPriceEntry{
 		PID: "243749", Name: "Horror // Zombie (Token)", ItemSet: "Archenemy: Nicol Bolas",
@@ -89,7 +92,7 @@ func TestPreprocessBuylistRefusesUnresolvedTokenPairing(t *testing.T) {
 // would refuse this name outright since it never splits on " - " without a
 // leading "(Token)" name on both sides.
 func TestPreprocessBuylistIgnoresSingleFaceTokenDash(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := CSIPriceEntry{
 		PID: "299568", Name: "Cat (Token) - #20", ItemSet: "Core Set 2021",
@@ -105,7 +108,7 @@ func TestPreprocessBuylistIgnoresSingleFaceTokenDash(t *testing.T) {
 // which names no set code or number, landing on the pair its buylist row
 // lands on rather than on its first face.
 func TestRetailMagicResolvesTokenPairing(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 	csi, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
@@ -179,7 +182,7 @@ func TestRetailMagicResolvesTokenPairing(t *testing.T) {
 // Gold, and the note's "6/6" would read as Dragon 6 where it means 7;
 // Commander 2015's Shapeshifter pairs with no second Shapeshifter.
 func TestRetailMagicRefusesUnanchoredTokenPairing(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 	csi, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

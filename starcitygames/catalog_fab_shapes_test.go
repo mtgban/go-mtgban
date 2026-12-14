@@ -4,6 +4,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/fleshandblood"
@@ -55,7 +56,7 @@ func TestFabTreatments(t *testing.T) {
 // pitch-labelled base finds the extended art, a misspelt name and a
 // misspelt number reach the printing, and an insert is no card.
 func TestCatalogFabShapes(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	product := func(sku, name, set, finish, group string) CatalogProduct {
 		return CatalogProduct{
@@ -108,7 +109,7 @@ func TestCatalogFabShapes(t *testing.T) {
 // pair it holds only as two faces is skipped, and a single-numbered listing
 // is the front face with its token on the back.
 func TestCatalogFabDoubleSided(t *testing.T) {
-	b := withGameDatastore(t, "fleshandblood", "FLESHANDBLOOD_PATH")
+	b := gametest.Backend(t, matcher.GameFleshAndBlood)
 
 	product := func(sku, name, set, rarity string) CatalogProduct {
 		return CatalogProduct{

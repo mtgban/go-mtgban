@@ -2,6 +2,9 @@ package hareruya
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestJudgeReward pins the set a judge reward is filed in against the set the
@@ -39,7 +42,7 @@ func TestJudgeReward(t *testing.T) {
 		},
 	} {
 		t.Run(test.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			in, err := preprocess(b, test.title)
 			if err != nil {
 				t.Fatalf("preprocess(%q) = %v", test.title, err)

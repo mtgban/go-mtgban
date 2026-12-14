@@ -2,6 +2,9 @@ package strikezone
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestUnnamedTextured pins which listings the textured guard refuses. The
@@ -10,7 +13,7 @@ import (
 // textured printing. A "(Showcase)" wording is the borderless double
 // exposure, which the table sends to its number.
 func TestUnnamedTextured(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, name, edition, notes string

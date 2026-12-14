@@ -2,6 +2,9 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestVariantLetter pins the printing a listing reaches when a set prints one
@@ -9,7 +12,7 @@ import (
 // Use the letter when no exact artwork description is known. Cataloged
 // descriptions take priority because ABU's letters can differ from suffixes.
 func TestVariantLetter(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		card    ABUCard

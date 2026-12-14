@@ -3,6 +3,8 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -38,7 +40,7 @@ func TestCatalogTreatment(t *testing.T) {
 // whose qualifier lives only in the name, not the notes PreprocessBuylist
 // otherwise reads for it.
 func TestBuylistEtchedQualifier(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc       string

@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -13,7 +15,7 @@ import (
 // both under the pixel art one, pricing the cheaper listing as the dearer
 // printing.
 func TestPreprocessImageLetter(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc    string
@@ -82,7 +84,7 @@ func TestPreprocessImageLetter(t *testing.T) {
 // listing then falls back to the wording, which cannot tell two arts of one
 // card apart.
 func TestPreprocessImageStem(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc    string
@@ -247,7 +249,7 @@ func TestPreprocessImageStem(t *testing.T) {
 // holds one, the image is not trusted; when the set holds none, it stays the
 // only evidence there is.
 func TestPreprocessImageExtendedArt(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	t.Run("the set holds an extended art printing", func(t *testing.T) {
 		card, err := preprocess(b, "Copy Land", "Modern Horizons 3 Commander: Variants", "Extended Art Frame", "https://s.cf.net/i/M3C0099.jpg", false)
@@ -282,7 +284,7 @@ func TestPreprocessImageExtendedArt(t *testing.T) {
 // variants, whose notes name only the colour behind the art: the base card
 // answers unless the number or the borderless treatment is asked for.
 func TestPreprocessFinalFantasyBackground(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	t.Run("a product-named image takes the borderless treatment", func(t *testing.T) {
 		card, err := preprocess(b, "Jill, Shiva's Dominant // Shiva, Warden of Ice", "Final Fantasy Variants", "XVI in Blue Background", "https://s.cf.net/i/414814.jpg", false)
@@ -316,7 +318,7 @@ func TestPreprocessFinalFantasyBackground(t *testing.T) {
 // TestPreprocessSignedFoil pins a signed foil copy, whose FOIL sits between
 // "Signed" and the artist.
 func TestPreprocessSignedFoil(t *testing.T) {
-	b := readGameDatastore(t, "magic", "ALLPRINTINGS5_PATH")
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card, err := preprocess(b, "Capture Sphere Signed FOIL  by Mark Behm", "Guilds of Ravnica", "", "https://s.cf.net/i/287494SignedFv2.jpg", false)
 	if err != nil {

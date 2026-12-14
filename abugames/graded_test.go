@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -123,7 +124,7 @@ func TestInfoForScraperGradedMode(t *testing.T) {
 // copies, through Load: slabs land on the graded seller only, by bucket,
 // each with its Slab, and one that does not grade is published as NM.
 func TestGradedSeller(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	page, err := os.ReadFile("testdata/graded_listings.json")
 	if err != nil {

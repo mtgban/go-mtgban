@@ -2,37 +2,13 @@ package starcitygames
 
 import (
 	"errors"
-	"log"
-	"os"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
 )
-
-// withGameDatastore loads another game's datastore for a test, skipped where
-// that game's datastore is not configured, which is how the shared
-// `go test ./...` run sees it.
-func withGameDatastore(t *testing.T, game matcher.Game, env string) *matcher.Backend {
-	t.Helper()
-	path := os.Getenv(env)
-	if path == "" {
-		t.Skipf("Need %s set to run this test", env)
-	}
-	b, err := datastore.Read(game, path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	b.Logger = log.New(os.Stderr, "", 0)
-	return b
-}
-
-func withLorcana(t *testing.T) *matcher.Backend {
-	t.Helper()
-	return withGameDatastore(t, "lorcana", "LORCANA_PATH")
-}
 
 // requireSibling skips a case whose premise the installed datastore does not
 // hold. The errata printings a sku marker reaches are recent rows, and the
@@ -54,7 +30,7 @@ func requireSibling(t *testing.T, b *matcher.Backend, name string) {
 // base card, whose price it is not - the errata printings sell for twenty
 // times the common they were reprinting.
 func TestResolveLorcanaMarkedPrinting(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	for _, tt := range []struct {
 		name                       string
@@ -219,7 +195,7 @@ func TestResolveLorcanaMarkedPrinting(t *testing.T) {
 // than part of the number, and reading it as one left the card with no number
 // at all, so every printing of the name aliased.
 func TestResolveLorcanaPromoSeries(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	for _, tt := range []struct {
 		sku, name, finish, number, wantSet, wantNum string
@@ -260,7 +236,7 @@ func TestResolveLorcanaPromoSeries(t *testing.T) {
 // P1 and the P3 promo pool, so the pool a sku's own prefix names has to reach
 // the datastore as the total the card's face prints, or the two alias.
 func TestResolveLorcanaPromoTotal(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	p01, err := resolveProduct(b, GameLorcana, CatalogProduct{
 		SKU: "SGL-LOR-PRM-P01_005-ENK", Name: "Maleficent - Monstrous Dragon",
@@ -296,7 +272,7 @@ func TestResolveLorcanaPromoTotal(t *testing.T) {
 // standard, so on it the two skus land on one uuid and one price overwrites the
 // other; the catalog's own name for it is what separates them.
 func TestResolveLorcanaRainbowFoil(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	for _, tt := range []struct {
 		name, sku, cardName, set, number, standard string
@@ -365,7 +341,7 @@ func TestResolveLorcanaRainbowFoil(t *testing.T) {
 // under the set it promotes reaches the Quest printing at that number, rather
 // than being refused for want of the number in the shelf's own set.
 func TestResolveLorcanaQuest(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	id, err := resolveProduct(b, GameLorcana, CatalogProduct{
 		SKU: "SGL-LOR-004b-223-ENC", Name: "Yen Sid - Powerful Sorcerer",
@@ -389,7 +365,7 @@ func TestResolveLorcanaQuest(t *testing.T) {
 // that language of an ordinary printing of the same card is not pulled onto
 // the exclusive: it is read by its plain name and skipped for its language.
 func TestResolveLorcanaExclusive(t *testing.T) {
-	b := withLorcana(t)
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	product := func(sku, set, number, language string) CatalogProduct {
 		return CatalogProduct{

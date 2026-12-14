@@ -1,13 +1,11 @@
 package gamenerdz
 
 import (
-	"os"
 	"strconv"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/internal/jsonflex"
 	"github.com/mtgban/go-mtgban/matcher"
 
@@ -15,41 +13,8 @@ import (
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 )
 
-// TestMain loads the datastore once for the whole package: the prerelease
-// shelf is read against the catalog, so preprocessing needs one.
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		backend, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = backend
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
-
 func TestPreprocess(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	tests := []struct {
 		game    matcher.Game
 		product GNProduct
@@ -881,7 +846,7 @@ func TestResolveProductPokemonIDUnplaced(t *testing.T) {
 // letterless product beside the lettered ones the set prints, and a storefront
 // id known to sell a printing nobody made. The lettered sibling still lands.
 func TestResolveProductMagicSkips(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	tests := []struct {
 		id      string
 		display string
@@ -927,7 +892,7 @@ func TestResolveProductMagicSkips(t *testing.T) {
 // TestLetteredOnly pins that a promo pack and prerelease pair at one number
 // is not read as the art letters of a parent product.
 func TestLetteredOnly(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name, edition, number string
 		want                  bool
@@ -949,7 +914,7 @@ func TestLetteredOnly(t *testing.T) {
 // name whose number agrees, a List sku's number being its origin set and
 // number together.
 func TestResolveProductRetailLinkedToAnotherCard(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	gn, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)

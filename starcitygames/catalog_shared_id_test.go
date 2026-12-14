@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestSharedIdentifierPairs pins the printings Star City Games tells apart on
@@ -11,7 +14,7 @@ import (
 // keeps the dearer entry. The fixtures are copied from the export verbatim,
 // shared identifiers and all, because the shared identifier is the point.
 func TestSharedIdentifierPairs(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc                string

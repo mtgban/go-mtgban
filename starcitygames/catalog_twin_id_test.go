@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestCatalogWordingBeatsTwinID pins the printings whose catalog ids are
@@ -15,7 +18,7 @@ import (
 // an id the wording agrees with stays authoritative. Every product here is
 // copied verbatim from the catalog export.
 func TestCatalogWordingBeatsTwinID(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc string

@@ -4,13 +4,14 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestPreprocessPromoWordingVeto pins the shelf/version wording guard in the
 // id path against a shelf wording that disagrees with the id's real promo.
 func TestPreprocessPromoWordingVeto(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	t.Run("wording is overridden when the id names a real promo", func(t *testing.T) {
 		// Quicksmith Rebel: Prerelease shelf, but its id names the
@@ -126,7 +127,7 @@ func TestPreprocessPromoWordingVeto(t *testing.T) {
 // number a card was originally printed at, but PLST spells its own number
 // "<SET>-<n>".
 func TestPlstNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		desc     string
@@ -152,7 +153,7 @@ func TestPlstNumber(t *testing.T) {
 // TestPreprocessPromoShelves pins the id-less shelf rules end to end, with
 // blueprints copied from Card Trader's own catalog.
 func TestPreprocessPromoShelves(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		desc       string
@@ -243,7 +244,7 @@ func TestPreprocessPromoShelves(t *testing.T) {
 // files on a prerelease shelf is dropped, while the shelf's real prerelease
 // cards still land on their promo set.
 func TestPreprocessReprintedPrereleaseShelf(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	cursed := &Blueprint{ID: 290480, Name: "Cursed Mirror", CategoryID: CategoryMagicSingles, TCGplayerID: 554278}
 	cursed.Expansion.Name = "Modern Horizons 3 Prerelease"

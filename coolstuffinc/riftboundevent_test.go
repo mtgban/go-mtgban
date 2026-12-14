@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -12,7 +13,7 @@ import (
 // the event that handed them out: the promo shelf holds a printing of its own
 // at the same number, so the listing has to be asked on the event shelf.
 func TestRiftboundShelfFollowsTheEventBracket(t *testing.T) {
-	b := readGameDatastore(t, "riftbound", "RIFTBOUND_PATH")
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	for _, tt := range []struct {
 		name, notes, wantSet string

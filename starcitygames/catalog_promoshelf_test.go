@@ -2,6 +2,9 @@ package starcitygames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestResolvePromoShelfPrinting pins every product the Promo shelf cannot
@@ -9,7 +12,7 @@ import (
 // league ran beside, so nothing but the sku says which yearly token set they
 // belong to.
 func TestResolvePromoShelfPrinting(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		desc, sku, name string
@@ -94,7 +97,7 @@ func TestResolvePromoShelfPrinting(t *testing.T) {
 // These leagues ended in 2017, so a new row means something has changed
 // upstream rather than that SCG has started selling one.
 func TestLeagueTokensTableIsExhaustive(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	mapped := map[string]bool{}
 	for _, printing := range promoShelfPrintings {
@@ -130,7 +133,7 @@ func TestLeagueTokensTableIsExhaustive(t *testing.T) {
 // prerelease filed in the set itself, one the promo set numbers with a star,
 // and one Star City Games spells without its accent all exist.
 func TestPrereleaseMissing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name, number string

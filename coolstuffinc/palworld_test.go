@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/palworld"
@@ -46,7 +47,7 @@ func TestPalworldNotes(t *testing.T) {
 // the correction is a row that should leave the table rather than sit there
 // rewriting a listing that now means something.
 func TestPalworldListing(t *testing.T) {
-	b := readGameDatastore(t, "palworld", "PALWORLD_PATH")
+	b := gametest.Backend(t, matcher.GamePalworld)
 
 	for _, tt := range []struct {
 		name, edition, notes, uuid string
@@ -80,7 +81,7 @@ func TestPalworldListing(t *testing.T) {
 // TestPalworldBuylistNote pins that a buy row leaving the number empty and
 // writing it in the note reaches the printing the note names.
 func TestPalworldBuylistNote(t *testing.T) {
-	b := readGameDatastore(t, "palworld", "PALWORLD_PATH")
+	b := gametest.Backend(t, matcher.GamePalworld)
 
 	for _, tt := range []struct {
 		notes, uuid string

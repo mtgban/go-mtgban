@@ -3,6 +3,9 @@ package starcitygames
 import (
 	"strings"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // The catalog spells two-part languages with a dash mtgjson does not use, and
@@ -33,9 +36,9 @@ func TestCatalogLanguageTag(t *testing.T) {
 // resolves to its own language's printing; a language the set was never
 // printed in has nothing to land on.
 func TestResolveForeignLanguages(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
-	withMagic(t)
+	gametest.Backend(t, matcher.GameMagic)
 	tests := []struct {
 		desc    string
 		product CatalogProduct
@@ -110,7 +113,7 @@ func TestResolveForeignLanguages(t *testing.T) {
 // printing is meant. Dropping these lost the Dwarvish cards in The Hobbit, the
 // Phyrexian Secret Lairs and the promos printed as a gimmick in a single tongue.
 func TestResolveEnglishTagOnForeignPrinting(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, test := range []struct {
 		product          CatalogProduct
@@ -161,7 +164,7 @@ func TestResolveEnglishTagOnForeignPrinting(t *testing.T) {
 // A Secret Lair sold in Japanese is the Japanese copy kept beside the English
 // printing, not the English printing itself.
 func TestResolveJapaneseSecretLairCopy(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, product := range []CatalogProduct{
 		{

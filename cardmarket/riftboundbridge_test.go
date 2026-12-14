@@ -1,45 +1,15 @@
 package cardmarket
 
 import (
-	"os"
 	"strings"
-	"sync"
 	"testing"
 
 	cm "github.com/mtgban/go-cardmarket"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/riftbound"
 )
-
-var (
-	riftboundBackendOnce sync.Once
-	riftboundBackendErr  error
-	riftboundBackend     *matcher.Backend
-)
-
-// loadRiftboundBackend installs the real Riftbound datastore RIFTBOUND_PATH
-// names, once per test binary run: the gallery envelope Load parses is too
-// shaped to fake convincingly, so the bridge guard below is graded against
-// real rows instead (see the *_finish_test.go equivalents for other games).
-func loadRiftboundBackend(t *testing.T) *matcher.Backend {
-	t.Helper()
-	riftboundBackendOnce.Do(func() {
-		path := os.Getenv("RIFTBOUND_PATH")
-		if path == "" {
-			return
-		}
-		riftboundBackend, riftboundBackendErr = datastore.Read("riftbound", path)
-	})
-	if riftboundBackendErr != nil {
-		t.Fatal(riftboundBackendErr)
-	}
-	if os.Getenv("RIFTBOUND_PATH") == "" {
-		t.Skip("Need RIFTBOUND_PATH set to run this test")
-	}
-	return riftboundBackend
-}
 
 // TestRiftboundBridgeLandsTheRune pins the case the bridge exists for: the
 // SFD/UNL R0Nb runes wear the AliasEdition heading "<Set>: Promos", which
@@ -48,7 +18,7 @@ func loadRiftboundBackend(t *testing.T) *matcher.Backend {
 // the OPP vendetta rune. The bridge's TCGplayer id says which one outright,
 // and CloseName passes since both sides say "Fury Rune".
 func TestRiftboundBridgeLandsTheRune(t *testing.T) {
-	b := loadRiftboundBackend(t)
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
@@ -91,7 +61,7 @@ func TestRiftboundBridgeLandsTheRune(t *testing.T) {
 // carries no card named "Tentacle" on its own; that refusal is the correct
 // outcome.
 func TestRiftboundBridgeRejectsFusedToken(t *testing.T) {
-	b := loadRiftboundBackend(t)
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
@@ -121,7 +91,7 @@ func TestRiftboundBridgeRejectsFusedToken(t *testing.T) {
 // foil of Vendetta's own rune in both price columns, leaving the plain rune
 // to the set's product.
 func TestRiftboundFoilRunes(t *testing.T) {
-	b := loadRiftboundBackend(t)
+	b := gametest.Backend(t, matcher.GameRiftbound)
 
 	mkm, err := NewScraperIndex(b)
 	if err != nil {

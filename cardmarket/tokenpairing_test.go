@@ -5,6 +5,7 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -14,7 +15,7 @@ import (
 // same faces. Preprocess/Match alone is not built to read "X Token (...) //
 // Y Token (...)" and refuses every one of these listings outright.
 func TestResolveMagicResolvesTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 
 	product := &cm.Product{
@@ -51,7 +52,7 @@ func TestResolveMagicResolvesTokenPairing(t *testing.T) {
 // several candidate pairings would risk pricing the wrong physical product.
 // The product's Number, "T 2/6", does say which; the name alone cannot.
 func TestResolveMagicRefusesAmbiguousTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 
 	product := &cm.Product{
@@ -72,7 +73,7 @@ func TestResolveMagicRefusesAmbiguousTokenPairing(t *testing.T) {
 // "CT 37/2", Copy #37's, names no printing of ours. The pair's foil is
 // either of two ripple treatments, so no foil lands.
 func TestResolveMagicRefusesOtherFaces(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 	for _, tt := range []struct {
 		number string
@@ -96,7 +97,7 @@ func TestResolveMagicRefusesOtherFaces(t *testing.T) {
 // whose faces are both in the Commander decks' token set, and sheets
 // numbered once: mtgjson's own double-faced token, or one token both sides.
 func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 	for _, tt := range []struct {
 		product *cm.Product
@@ -148,7 +149,7 @@ func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 // numbers, here Guild Kits' combined Wurm // Saproling where the link
 // names a List Saproling.
 func TestPlaceMappedTokenPairOverFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 	for _, tt := range []struct {
 		id      int
@@ -172,7 +173,7 @@ func TestPlaceMappedTokenPairOverFace(t *testing.T) {
 // mtgjson links to one of them, with no pairing of the two to land on,
 // refused; and a sheet of one token on both sides kept on that token.
 func TestResolveMappedRefusesLoneFace(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 	for _, tt := range []struct {
 		id      int
@@ -196,7 +197,7 @@ func TestResolveMappedRefusesLoneFace(t *testing.T) {
 // either face: the product naming Eldrazi Angel first sells only that
 // ripple, in both columns, and the plain "(V.1)" names no foil.
 func TestResolveMappedRippledFaceFirst(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	res := &resolver{backend: b, gameID: cm.GameMagic}
 	for _, tt := range []struct {
 		id        int

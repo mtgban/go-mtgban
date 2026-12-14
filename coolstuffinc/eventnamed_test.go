@@ -3,6 +3,7 @@ package coolstuffinc
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -13,7 +14,7 @@ import (
 // goes up under the art, so the wording named nothing and the base printing
 // answered - $1400 on one of them.
 func TestEventNamed(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	tests := []struct {
 		desc       string

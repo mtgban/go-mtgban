@@ -1,6 +1,11 @@
 package strikezone
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // TestFinishPrinted pins the three shapes the guard tells apart: a genuine
 // mismatch with an alternate finish elsewhere in the same set (drop), a
@@ -8,7 +13,7 @@ import "testing"
 // (drop), and a single-printing card with neither (keep, since output()
 // already clamps it correctly and dropping would lose its only price).
 func TestFinishPrinted(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		desc           string
@@ -55,7 +60,7 @@ func TestFinishPrinted(t *testing.T) {
 // their PLST reprint instead of the foil-only Secret Lair Ultimate printing
 // the bare name would otherwise collide with.
 func TestFromCuteToBrutePathway(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card, err := preprocess(b, "Brightclimb Pathway", "Secret Lair Commander: From Cute to Brute", "")
 	if err != nil {
@@ -78,7 +83,7 @@ func TestFromCuteToBrutePathway(t *testing.T) {
 // etched finish alone, in both the retail and the buylist notes, so a foil
 // printing such as the Galaxy foil Sol Ring never claims it.
 func TestEtchedListingIsNotFoil(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name, notes, number string

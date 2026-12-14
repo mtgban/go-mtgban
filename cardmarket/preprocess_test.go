@@ -8,6 +8,7 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
@@ -25,7 +26,7 @@ import (
 // defers to Preprocess/Match, whose own chrVariants table already carries a
 // "v.1".."v.4" key for exactly this card.
 func TestFallbackDefersOnMcmIdCollision(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	product := &cm.Product{
 		IDProduct:     272488,
@@ -48,7 +49,7 @@ func TestFallbackDefersOnMcmIdCollision(t *testing.T) {
 // must still commit to it - the ambiguity guard only defers when *nothing*
 // agrees, never merely because more than one candidate id came back.
 func TestFallbackStillTrustsANumberMatch(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	// All four BCHR arts share mcmId 272488; "114" (bare, no art-suffix
 	// letter) is what PlainNumber reduces every one of their numbers to, so
@@ -83,7 +84,7 @@ func TestFallbackStillTrustsANumberMatch(t *testing.T) {
 // magic.VariantsTable has no entry for this exact
 // edition/card/variant to consult instead.
 func TestPreprocessKeepsVIndexForChronicles(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, "Urza's Mine (V.2)", "252", "Chronicles")
 	if err != nil {
 		t.Fatal(err)
@@ -101,7 +102,7 @@ func TestPreprocessKeepsVIndexForChronicles(t *testing.T) {
 // Edition shelf gives the PLST number's tail as the product number, and its
 // vendor misspellings are corrected by name.
 func TestMysteryBoosterReprintsResolveToPLST(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	mb2 := "Mystery Booster 2: Reprints from Across Magic's History"
 	mbc := "Mystery Booster Commander Edition: Reprints from Across Magic's History"
@@ -141,7 +142,7 @@ func TestMysteryBoosterReprintsResolveToPLST(t *testing.T) {
 // (114b) rather than any of the four Japanese Chronicles Foreign Black
 // Border arts mtgjson's mislinked mcmId would otherwise keep.
 func TestResolveMagicLandsCorrectChroniclesArt(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	product := &cm.Product{
 		IDProduct:     272488,
@@ -183,7 +184,7 @@ func TestResolveMagicLandsCorrectChroniclesArt(t *testing.T) {
 // own distinct printing, not all three on whichever one FilterCards happens
 // to see first.
 func TestFourthEditionAlternateKeepsVIndex(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name       string
@@ -223,7 +224,7 @@ func TestFourthEditionAlternateKeepsVIndex(t *testing.T) {
 // starred Seventh Edition Duress); plausiblePrinting's own test pins the
 // rejection on fixed uuids.
 func TestFallbackKeepsWCDProductsOnWCDPrintings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		id      int
@@ -271,7 +272,7 @@ func TestFallbackKeepsWCDProductsOnWCDPrintings(t *testing.T) {
 // printings of a Secret Lair product: the Japanese copies minted beside them
 // repeat the product's mcmId and must not make the id ambiguous.
 func TestFallbackIgnoresLanguageCopies(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	product := &cm.Product{IDProduct: 680699, Name: "Carrion Feeder"}
 	cardID, cardIDFoil := Fallback(b, product)
@@ -302,7 +303,7 @@ func TestFallbackIgnoresLanguageCopies(t *testing.T) {
 // "Raining Cats and Dogs" - sealed.DeckCards lists one entry per physical
 // copy, not per printing, so the count itself must not read as ambiguity).
 func TestSLDCommanderDeckCardDisambiguatesByNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	tests := []struct {
 		name       string

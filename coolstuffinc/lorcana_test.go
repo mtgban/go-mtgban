@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
@@ -23,7 +24,7 @@ import (
 // the whole of what tells one of its printings from another here, and Rise
 // of the Floodborn sells three Basils at 138, 139 and 140.
 func TestLorcanaSpelling(t *testing.T) {
-	b := readGameDatastore(t, "lorcana", "LORCANA_PATH")
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	tests := []struct {
 		name    string
@@ -71,7 +72,7 @@ func TestLorcanaSpelling(t *testing.T) {
 // rainbow foil otherwise names no finish the matcher knows and lands on the
 // set's ordinary cold foil instead, at a fraction of its price.
 func TestLorcanaVariationRainbowFoil(t *testing.T) {
-	b := readGameDatastore(t, "lorcana", "LORCANA_PATH")
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	card := &matcher.InputCard{
 		Name:      "Ariel - Singing Mermaid",
@@ -105,7 +106,7 @@ func TestLorcanaVariationRainbowFoil(t *testing.T) {
 // TestLorcanaShelfFollowsTheQuestNote pins the prize cards filed on the shelf
 // of the set whose card they repeat: the frame the note names is the quest.
 func TestLorcanaShelfFollowsTheQuestNote(t *testing.T) {
-	b := readGameDatastore(t, "lorcana", "LORCANA_PATH")
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	for _, tt := range []struct {
 		name, shelf, notes, wantSet string
@@ -139,7 +140,7 @@ func TestLorcanaShelfFollowsTheQuestNote(t *testing.T) {
 // TestLorcanaSealedWording pins the storefront's sealed words onto the
 // catalog's through the sealed search, where the wording is read.
 func TestLorcanaSealedWording(t *testing.T) {
-	b := readGameDatastore(t, matcher.GameLorcana, "LORCANA_PATH")
+	b := gametest.Backend(t, matcher.GameLorcana)
 
 	row := func(pid, name string) string {
 		return `<div class="row product-search-row main-container">` +

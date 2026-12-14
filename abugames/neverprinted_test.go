@@ -3,6 +3,9 @@ package abugames
 import (
 	"errors"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestNeverPrinted pins the listings naming a card the catalog does not hold.
@@ -10,7 +13,7 @@ import (
 // tutorial card, or the same card reprinted out of a different set - and
 // carried the storefront's price there, beside the price already on it.
 func TestNeverPrinted(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc string
 		card ABUCard
@@ -43,7 +46,7 @@ func TestNeverPrinted(t *testing.T) {
 // on must be the card's foil-only printing, and a nonfoil listing of it must
 // land on the alternative nonfoil of the same name.
 func TestEternalNonfoil(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	set, err := b.GetSet("TLE")
 	if err != nil {
 		t.Fatal(err)

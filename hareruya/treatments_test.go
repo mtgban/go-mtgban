@@ -2,6 +2,9 @@ package hareruya
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestTitleTreatments pins the treatments the storefront announces in the
@@ -73,7 +76,7 @@ func TestTitleTreatments(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			in, err := preprocess(b, tt.title)
 			if err != nil {
 				t.Fatalf("preprocess(%q) = %v", tt.title, err)
@@ -160,7 +163,7 @@ func TestRetailTreatments(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := withMagic(t)
+			b := gametest.Backend(t, matcher.GameMagic)
 			in, err := Preprocess(b, tt.product)
 			if err != nil {
 				t.Fatalf("Preprocess(%q) = %v", tt.product.ProductName, err)

@@ -2,6 +2,9 @@ package abugames
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestArtworkLetter pins the letter a basic land's title names its artwork
@@ -9,7 +12,7 @@ import (
 // collector number, so the number buried the letter and every artwork of a
 // land answered with the same printing.
 func TestArtworkLetter(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {
 		desc    string
 		title   string

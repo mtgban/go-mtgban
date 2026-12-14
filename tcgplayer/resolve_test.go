@@ -6,6 +6,7 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-tcgplayer"
 )
@@ -22,7 +23,7 @@ var magicLanguages = []tcgplayer.Language{
 
 func magicResolver(t *testing.T) *resolver {
 	t.Helper()
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r, err := newResolver(b, &tcgplayer.CatalogDump{
 		Category:  tcgplayer.Category{CategoryID: tcgplayer.CategoryMagic, Name: "Magic"},
 		Languages: magicLanguages,
@@ -190,7 +191,7 @@ func TestNumberedAfter(t *testing.T) {
 // TestSKUCards pins the sku map mintcard names its listings by: English
 // singles skus in a grade, each in its own finish.
 func TestSKUCards(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	dump := &tcgplayer.CatalogDump{
 		Category:  tcgplayer.Category{CategoryID: tcgplayer.CategoryMagic, Name: "Magic"},
 		Languages: magicLanguages,

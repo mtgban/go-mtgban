@@ -3,49 +3,21 @@ package wisdomguild
 import (
 	"errors"
 	"maps"
-	"os"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-var (
-	magicOnce sync.Once
-	magicErr  error
-	magicB    *matcher.Backend
-)
-
-// withMagic loads AllPrintings the first time a test asks for it, and skips
-// where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	magicOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		magicB, magicErr = datastore.Read("magic", path)
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	if magicB == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return magicB
-}
-
 // TestCheapest runs a page's rows through match, as Load does, and checks
 // the offer priced per printing and grade.
 func TestCheapest(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	wg := NewScraper(b, "")
 
 	type want struct {
@@ -118,7 +90,7 @@ func TestCheapest(t *testing.T) {
 // TestTargets checks the name each card is asked for: a card of two faces
 // by its front, a split card whole.
 func TestTargets(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	wg := NewScraper(b, "")
 
 	want := map[string]string{
@@ -158,7 +130,7 @@ func TestTargets(t *testing.T) {
 }
 
 func TestFlavorNamed(t *testing.T) {
-	wg := NewScraper(withMagic(t), "")
+	wg := NewScraper(gametest.Backend(t, matcher.GameMagic), "")
 	if !wg.flavorNamed("Godzilla, King of the Monsters", "Zilortha, Strength Incarnate") {
 		t.Error("Zilortha's page not taken for its flavor name")
 	}
@@ -174,7 +146,7 @@ func TestFlavorNamed(t *testing.T) {
 // TestMatchForeignOnly checks that an English row in a set printed only in
 // another language finds no printing.
 func TestMatchForeignOnly(t *testing.T) {
-	wg := NewScraper(withMagic(t), "")
+	wg := NewScraper(gametest.Backend(t, matcher.GameMagic), "")
 	for _, tc := range []struct{ name, set string }{
 		{"Badlands", "FBB"},
 		{"Lightning Bolt", "4BB"},

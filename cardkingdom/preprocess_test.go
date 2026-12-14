@@ -4,47 +4,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"os"
 	"strings"
-	"sync"
 	"testing"
 
 	"github.com/mtgban/go-cardkingdom"
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-var (
-	datastoreOnce    sync.Once
-	datastoreErr     error
-	datastoreBackend *matcher.Backend
-)
-
-// realDatastore reads the Magic datastore the first time a test asks for it,
-// and skips where the run carries none.
-func realDatastore(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		b, err := datastore.Read("magic", path)
-		if err != nil {
-			datastoreErr = err
-			return
-		}
-		datastoreBackend = b
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreBackend
-}
 
 var PriceListTest = `
 [
@@ -132,7 +99,7 @@ var priceListResults = []string{
 }
 
 func TestPreprocess(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	var products []cardkingdom.Product
 	err := json.NewDecoder(strings.NewReader(PriceListTest)).Decode(&products)
 	if err != nil {
@@ -172,7 +139,7 @@ func TestPreprocess(t *testing.T) {
 // reaches its own P-prefixed PLST row, and stays on the plain row where PLST
 // holds no promo row for it.
 func TestPreprocessListPromo(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -223,7 +190,7 @@ func TestPreprocessListPromo(t *testing.T) {
 // stamped P-set is not published yet: it must stay with its own set's promo
 // pack printing, never an older set's pack nor the plain main-set copy.
 func TestPreprocessPromoPackWithoutStampedSet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	product := cardkingdom.Product{
 		SKU:       "FRA-0176P",
 		Name:      "Deserted Beach",
@@ -259,7 +226,7 @@ func TestPreprocessPromoPackWithoutStampedSet(t *testing.T) {
 // TestPreprocessTokens pins that a token sku code the datastore does not
 // carry reaches the filing set once its treatment wrapping is stripped.
 func TestPreprocessTokens(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -309,7 +276,7 @@ func TestPreprocessTokens(t *testing.T) {
 // the name alone. Commander 2018 carries the Angel/Cat pairing under the same
 // scryfall_id CK ships for it.
 func TestPreprocessTokenPairing(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:        "TC18-003",
 		ScryfallID: "6ac609aa-49d1-4330-b718-a90b0560da52",
@@ -335,7 +302,7 @@ func TestPreprocessTokenPairing(t *testing.T) {
 // CK's own wording puts them in - "X Token (Artist)" needs the parenthetical
 // gone before the suffix trim can ever find it at the end of the string.
 func TestPreprocessTokenPairingParenthetical(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:        "TPCA-002",
 		ScryfallID: "b71177f3-a7cb-4d38-b8c7-daa5b8266a19",
@@ -362,7 +329,7 @@ func TestPreprocessTokenPairingParenthetical(t *testing.T) {
 // id against the Cat Warrior face, so the Cat half is the partner to look
 // up, not the other way the naming order would otherwise suggest.
 func TestPreprocessTokenPairingSecondHalfAnchored(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:        "TC17-001",
 		ScryfallID: "29c4e4f2-0040-4490-b357-660d729ad9cc",
@@ -389,7 +356,7 @@ func TestPreprocessTokenPairingSecondHalfAnchored(t *testing.T) {
 // (no vendor sells that exact ad-hoc pairing as one product), so the first
 // face is anchored by its own sku-derived set and number instead.
 func TestPreprocessTokenPairingBySetNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:     "MTMKC-0012",
 		Name:    "Kobolds of Kher Keep Token // Soldier Token",
@@ -415,7 +382,7 @@ func TestPreprocessTokenPairingBySetNumber(t *testing.T) {
 // the bare number these skus name is filed nonfoil-only - and the sheet
 // being anchored there rather than at the scryfall id's nonfoil face.
 func TestPreprocessSurgeFoilStarredDuplicate(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		sku        string
 		scryfallID string
@@ -459,7 +426,7 @@ func TestPreprocessSurgeFoilStarredDuplicate(t *testing.T) {
 // TestPreprocessTokenSheetLacksNumber pins a surge-foil sku naming a number
 // the Star Trek token sheet does not hold: its one Treasure is 26.
 func TestPreprocessTokenSheetLacksNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:       "SFTTRK-0039",
 		Name:      "Treasure Token",
@@ -476,7 +443,7 @@ func TestPreprocessTokenSheetLacksNumber(t *testing.T) {
 // a plain pairing: the two ripple-foil Eldrazi // Spirit, told apart by the
 // face named first, and a surge-foil Final Fantasy pairing.
 func TestPreprocessTokenPairingTreated(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		sku        string
 		scryfallID string
@@ -519,7 +486,7 @@ func TestPreprocessTokenPairingTreated(t *testing.T) {
 // parenthetical or in the variation; mtgjson's own double-faced token named
 // by the scryfall id; and The List's own copy of a face, anchored in PLST.
 func TestPreprocessTokenSheetPairs(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -589,7 +556,7 @@ func TestPreprocessTokenSheetPairs(t *testing.T) {
 // TestPreprocessTokenSheetRefused pins that a two-sided sheet the datastore
 // pairs no printing for is refused rather than priced as one of its faces.
 func TestPreprocessTokenSheetRefused(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -658,7 +625,7 @@ func TestPreprocessTokenSheetRefused(t *testing.T) {
 // says Token and whose set code carries a treatment ahead of the T: each
 // reaches its pairing, or is refused, and is never priced as one face.
 func TestPreprocessTokenSheetWithoutTokenWord(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -733,7 +700,7 @@ func TestPreprocessTokenSheetWithoutTokenWord(t *testing.T) {
 // TestPreprocessSplitCardKeepsItsSet checks that a split card of a T-coded
 // set lands in the set its sku names when its scryfall id names another's.
 func TestPreprocessSplitCardKeepsItsSet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:        "TSR-161",
 		ScryfallID: "96fd8d8e-8f2a-4240-bcb7-18f73fd47bd5", // PLC 113
@@ -759,7 +726,7 @@ func TestPreprocessSplitCardKeepsItsSet(t *testing.T) {
 // TestPreprocessSplitCardNamingAToken checks that a split card with one half
 // named like a token is not read as a token sheet.
 func TestPreprocessSplitCardNamingAToken(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		product cardkingdom.Product
 		number  string
@@ -806,7 +773,7 @@ func TestPreprocessSplitCardNamingAToken(t *testing.T) {
 // TestPreprocessTokenCrossesSets checks that a double-faced token is taken
 // from the set its scryfall id names when its sku spells another.
 func TestPreprocessTokenCrossesSets(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		product cardkingdom.Product
 		set     string
@@ -854,7 +821,7 @@ func TestPreprocessTokenCrossesSets(t *testing.T) {
 // parenthetical, and the Mythic Edition
 // numbering that diverges from mtgjson's so only the name can carry the row.
 func TestPreprocessEmblems(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -920,7 +887,7 @@ func TestPreprocessEmblems(t *testing.T) {
 // out of the double-faced token split, which would rename them after their
 // first face and lose the row.
 func TestPreprocessSplitCard(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:     "TSR-186",
 		Name:    "Rough // Tumble",
@@ -949,7 +916,7 @@ func TestPreprocessSplitCard(t *testing.T) {
 // split card's textured foil reads as a two-faced token sheet and loses its
 // second name entirely.
 func TestPreprocessTexturedFoilSplitCard(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	theCard, err := Preprocess(b, cardkingdom.Product{
 		SKU:        "TFOTP-0075",
 		ScryfallID: "301f6df1-1b97-4a63-8043-8b97147b200b",
@@ -981,7 +948,7 @@ func TestPreprocessTexturedFoilSplitCard(t *testing.T) {
 // request refuses. A non-PREL sku, or a PREL sku whose id resolves to a
 // printing that is not a Release promo, must still refuse.
 func TestMatchPrereleaseSKU(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	t.Run("a PREL sku rescues to its Release promo", func(t *testing.T) {
 		cardID, err := matchPrereleaseSKU(b, "PREL-005", "4638a30d-48e9-42cb-bf5f-001b4259391c", true)
 		if err != nil {
@@ -1008,7 +975,7 @@ func TestMatchPrereleaseSKU(t *testing.T) {
 }
 
 func TestPreprocessTokenFoilRefused(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		product cardkingdom.Product
@@ -1055,7 +1022,7 @@ func TestPreprocessTokenFoilRefused(t *testing.T) {
 }
 
 func TestUnindexedTokenSheet(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		sku  string
 		want bool

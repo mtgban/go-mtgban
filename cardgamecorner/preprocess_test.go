@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -254,7 +255,7 @@ func TestImageName(t *testing.T) {
 // twin resolving to the English printing, a basic land told apart by its id,
 // and a listing that may not take another card's image.
 func TestImageProductID(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	t.Run("the id picks the treatment an ambiguous wording could not", func(t *testing.T) {
 		got := imageProductID(b, "Dominaria United", "/x/ertai-resurrected_672617.jpg", "Ertai Resurrected", "Dominaria United", "", false)
@@ -502,7 +503,7 @@ func TestBasicSKUNumber(t *testing.T) {
 // carries that number. Editions whose SKUs count in the store's own order skip
 // the SKU.
 func TestMatchBasicByImage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	tests := []struct {
 		desc    string
 		image   string
@@ -544,7 +545,7 @@ func TestMatchBasicByImage(t *testing.T) {
 // A Holiday Release or Secret Lair Promo SKU counts the store's own index, so
 // the number the listing states names the printing over its version tag.
 func TestNumberedSKUPrefix(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name, edition, number, sku, want string
 	}{
@@ -571,7 +572,7 @@ func TestNumberedSKUPrefix(t *testing.T) {
 // The Revised EU editions hold every language a border was printed in, told
 // apart by the copy's own.
 func TestRevisedEULanguages(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct{ edition, language, want string }{
 		{"Revised EU FBB", "IT", "FBB"},
 		{"Revised EU FBB", "FR", "FBBFR"},
@@ -597,7 +598,7 @@ func TestRevisedEULanguages(t *testing.T) {
 // A card the store's version tag cannot place is retried with the number the
 // listing states, and answered only where the landed printing carries it.
 func TestMatchByListedNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	tests := []struct {
 		desc    string
 		name    string
@@ -644,7 +645,7 @@ func TestMatchByListedNumber(t *testing.T) {
 // A foil listing that landed on the nonfoil printing of a card the set also
 // prints as a foil-only star twin is answered with the twin.
 func TestFoilStarTwin(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		name    string
 		edition string
@@ -668,7 +669,7 @@ func TestFoilStarTwin(t *testing.T) {
 // A two-sided token lands on the pairing the datastore derives for it, never
 // on one of its faces, and is unsupported where no face anchors a pairing.
 func TestTokenPair(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
 		card    Card

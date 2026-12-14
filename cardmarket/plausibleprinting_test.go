@@ -5,6 +5,8 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
@@ -15,7 +17,7 @@ import (
 // Rushing River (V.2) under WCD 2002: Raphael Levy, to The List's PLS-30
 // rather than a WC02 printing, so this is not a synthetic shape.
 func TestPlausiblePrintingDefersOnImplausibleWCD(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, tt := range []struct {
 		name          string
@@ -52,7 +54,7 @@ func TestPlausiblePrintingDefersOnImplausibleWCD(t *testing.T) {
 // 6x9 Promos products, each handed the ordinary-sized 30th Anniversary
 // Edition printing of its card in place of the oversized one the map links.
 func TestResolveUUIDsDefersOnImplausibleOversized(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for _, tt := range []struct {
@@ -88,7 +90,7 @@ func TestResolveUUIDsDefersOnImplausibleOversized(t *testing.T) {
 // but for the last row, which lists Legions' Deftblade Elite beside its List
 // twin to pin that the original keeps its number.
 func TestResolveUUIDsFollowsTheProductNumber(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for _, tt := range []struct {
@@ -129,7 +131,7 @@ func TestResolveUUIDsFollowsTheProductNumber(t *testing.T) {
 // The Capitoline Triad emblem, to the real cards of the same name, whose own
 // products would then lose their price to the emblem's.
 func TestResolveUUIDsKeepsTokenProductsOnTokens(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for _, tt := range []struct {

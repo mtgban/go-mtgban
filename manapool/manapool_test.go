@@ -6,43 +6,14 @@ import (
 	"os"
 	"slices"
 	"strings"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-// TestMain loads the datastore when one is configured; the unit test below
-// reads no cards, so a checkout without it still runs that.
-var (
-	datastoreOnce sync.Once
-	datastoreErr  error
-	datastoreB    *matcher.Backend
-)
-
-// withMagic loads the Magic datastore the first time a test asks for it, and
-// skips where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	datastoreOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		datastoreB, datastoreErr = datastore.Read("magic", path)
-	})
-	if datastoreErr != nil {
-		t.Fatal(datastoreErr)
-	}
-	if datastoreB == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return datastoreB
-}
 
 // TestAddCheapestKeepsTheLowerPrice pins that a printing the store files under
 // more than one product is priced once per grade, at the lower of the prices
@@ -77,7 +48,7 @@ func TestAddCheapestKeepsTheLowerPrice(t *testing.T) {
 // face of a sheet, the Squirrel of Squirrel // Starscape Cleric, landing on
 // the pairing matcher/magic derives for it.
 func TestPriceResolvesTokenPairing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := Product{
 		URL:       "https://manapool.com/card/tblb/15-23/squirrel-starscape-cleric",
@@ -148,7 +119,7 @@ func sheetFinishes(t *testing.T, b *matcher.Backend, inventory mtgban.InventoryR
 // TestPriceResolvesSheetByBothFaces pins that a sheet is priced on the
 // pairing of the two faces it names, in each finish it is listed in.
 func TestPriceResolvesSheetByBothFaces(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	foil := zombieKnight
 	foil.FinishID = "FO"
@@ -164,7 +135,7 @@ func TestPriceResolvesSheetByBothFaces(t *testing.T) {
 
 // TestIndexResolvesSheetByBothFaces pins the same for the market valuation.
 func TestIndexResolvesSheetByBothFaces(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	mp := NewScraperIndex(b)
 	mp.price([]Product{zombieKnight})
@@ -181,7 +152,7 @@ func TestIndexResolvesSheetByBothFaces(t *testing.T) {
 // nonfoil-only Commander token (TAFC 12) with TAFR 15, so it prices nonfoil
 // alone; the Secret Lair Cat sheet pairs in no product.
 func TestPriceRefusesSheetWithNoPairing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	thopterTreasure := Product{URL: "https://manapool.com/card/tafc/12-tafr-15/thopter-treasure",
 		ProductID: "a571bcd3-1cf1-4b74-8354-4931fb9c6f8a", SetCode: "TAFC", Number: "12-TAFR-15",
@@ -215,7 +186,7 @@ func TestPriceRefusesSheetWithNoPairing(t *testing.T) {
 // TestSheetTreatedTwiceIsSkipped pins that a foil Eldrazi // Spirit sheet,
 // whose foil is printed in two ripple treatments, goes unpriced and unlogged.
 func TestSheetTreatedTwiceIsSkipped(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	row := Product{URL: "https://manapool.com/card/tm3c/1-5/eldrazi-spirit",
 		ProductID: "90fd2150-b825-4b0b-80e2-d277ebaabc3a", SetCode: "TM3C", Number: "1-5",
@@ -241,7 +212,7 @@ func TestSheetTreatedTwiceIsSkipped(t *testing.T) {
 // row whose own scryfall_id names the Human alone, with no pairing in the
 // datastore, is not priced as a plain Human.
 func TestPriceRefusesUnresolvedTokenPairing(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := Product{
 		URL:       "https://manapool.com/card/teld/2-18/human-food",
@@ -282,7 +253,7 @@ func TestPriceRefusesUnresolvedTokenPairing(t *testing.T) {
 // "X // Y", and Mana Pool's own scryfall_id for it is that entity's own
 // real id, not a lone face's.
 func TestPriceResolvesNativeCombinedPrinting(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := Product{
 		URL:       "https://manapool.com/card/totc/36/bounty-the-outsider-wanted",
@@ -326,7 +297,7 @@ func TestReplayCapturedVariants(t *testing.T) {
 	if path == "" {
 		t.Skip("MANAPOOL_VARIANTS_PATH not set")
 	}
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	f, err := os.Open(path)
 	if err != nil {
 		t.Fatal(err)
@@ -369,7 +340,7 @@ func TestReplayCapturedVariants(t *testing.T) {
 // printing sold etched only keeps its foil market on its own etched copy, not
 // beside the foil one of the number it shares a name with.
 func TestIndexFoilMarketNeedsAFoilFinish(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	rows := []Product{
 		{Name: "Carrion Feeder", SetCode: "SLD", Number: "1114", ScryfallID: "c0e175cb-ffea-473f-8422-53273f263016",
@@ -425,7 +396,7 @@ func TestIndexFoilMarketNeedsAFoilFinish(t *testing.T) {
 // names the language of the printing its scryfall id resolves to, Phyrexian
 // included, or one the datastore holds a copy in, and dropped otherwise.
 func TestPriceKeepsTheListedLanguage(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	rows := []Product{
 		{Name: "Elesh Norn, Mother of Machines", SetCode: "ONE", Number: "414",
@@ -475,7 +446,7 @@ func TestPriceKeepsTheListedLanguage(t *testing.T) {
 // Catch (Tarkir: Dragonstorm) is a card the datastore files under its front
 // face.
 func TestPriceResolvesReversibleCardInTokenLookalikeSet(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	card := Product{
 		URL:       "https://manapool.com/card/tdm/378/marang-river-regent-coil-and-catch",

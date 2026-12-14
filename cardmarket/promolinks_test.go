@@ -6,6 +6,7 @@ import (
 
 	cm "github.com/mtgban/go-cardmarket"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -71,7 +72,7 @@ func checkPromoLinks(t *testing.T, b *matcher.Backend, table map[int]int, links 
 // TestPokemonHoloLinks checks every pokemonHoloLinks entry lands on the
 // Holofoil printing of the TCGplayer product it names.
 func TestPokemonHoloLinks(t *testing.T) {
-	b := loadPokemonBackend(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	mkm, err := NewScraperIndex(b)
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)
@@ -98,7 +99,7 @@ func TestPokemonHoloLinks(t *testing.T) {
 // TestPokemonStampLinks pins every pokemonStampLinks entry to the stamped
 // printing its Cardmarket product sells.
 func TestPokemonStampLinks(t *testing.T) {
-	b := loadPokemonBackend(t)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	checkPromoLinks(t, b, pokemonStampLinks, []promoLink{
 		{280585, "Beldum", "29", "EX Hidden Legends", "MCAP", "029", ""},
 		{295325, "Shiinotic", "17", "Sun & Moon", "PR-1840", "017", ""},
@@ -276,7 +277,7 @@ func TestPokemonStampLinks(t *testing.T) {
 // product sells. The id skips the number and other-card checks, so the rarity
 // is held too.
 func TestYugiohPromoLinks(t *testing.T) {
-	b := loadYugiohBackend(t)
+	b := gametest.Backend(t, matcher.GameYuGiOh)
 	checkPromoLinks(t, b, yugiohPromoLinks, []promoLink{
 		{244606, "Dark Magician Knight (V.1 - Secret Rare)", "EN1", "Reshef of Destruction Promos", "VDP", "ROD-EN001", "Secret Rare"},
 		{244607, "Knight's Title (V.1 - Secret Rare)", "EN1", "Reshef of Destruction Promos", "VDP", "ROD-EN002", "Secret Rare"},

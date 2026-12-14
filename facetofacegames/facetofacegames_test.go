@@ -2,47 +2,15 @@ package facetofacegames
 
 import (
 	"errors"
-	"os"
 	"slices"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
 	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
-
-var (
-	magicOnce    sync.Once
-	magicErr     error
-	magicBackend *matcher.Backend
-)
-
-// testBackend reads a game's datastore the first time a test asks for it,
-// and skips where the run carries none.
-func testBackend(t *testing.T, game matcher.Game) *matcher.Backend {
-	t.Helper()
-	if game != matcher.GameMagic {
-		return gametest.Backend(t, game)
-	}
-	magicOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		magicBackend, magicErr = datastore.Read(matcher.GameMagic, path)
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	if magicBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return magicBackend
-}
 
 func TestAffiliateLink(t *testing.T) {
 	const page = "https://facetofacegames.com/products/supper-for-spiders-86-the-hobbit-foil"
@@ -146,7 +114,7 @@ func TestMagicLanguage(t *testing.T) {
 // A holo row stays off a printing sold plain alone: TCGplayer sells some holo
 // promos so, but the id can as well name a plain card of the holo's.
 func TestResolveKeepsAHoloOffAPlainPrinting(t *testing.T) {
-	b := testBackend(t, matcher.GamePokemon)
+	b := gametest.Backend(t, matcher.GamePokemon)
 	row := Row{DisplayTitle: "Bastiodon - 14/16 - Promo [ru1-14]", Finish: "Holo", TCGplayerID: "83737"}
 	cardID, err := resolve(b, row, nil)
 	if !errors.Is(err, matcher.ErrCardWrongFinish) {
@@ -157,7 +125,7 @@ func TestResolveKeepsAHoloOffAPlainPrinting(t *testing.T) {
 // A plain row stays off a foil-only printing where the export prices that
 // foil under the same product too.
 func TestResolveKeepsARowOffAFinishTheExportQuotes(t *testing.T) {
-	b := testBackend(t, matcher.GameLorcana)
+	b := gametest.Backend(t, matcher.GameLorcana)
 	rows := []Row{
 		{DisplayTitle: "Pegasus - Gift for Hercules - 1/C2 [Disney Lorcana Promo Cards] [Holofoil]", Finish: "Holofoil", TCGplayerID: "655961"},
 		{DisplayTitle: "Pegasus - Gift for Hercules - 1/C2 [Disney Lorcana Promo Cards] [Non-Foil]", Finish: "Non-Foil", TCGplayerID: "655961"},
@@ -276,7 +244,7 @@ func TestResolve(t *testing.T) {
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			b := testBackend(t, tt.game)
+			b := gametest.Backend(t, tt.game)
 			cardID, err := resolve(b, tt.row, nil)
 			if tt.set == "" {
 				if !errors.Is(err, errNotHeld) {

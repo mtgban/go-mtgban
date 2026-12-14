@@ -2,6 +2,9 @@ package coolstuffinc
 
 import (
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestOnePieceRenamedTreatment pins what the rename may and may not reach.
@@ -9,7 +12,7 @@ import (
 // real Full Art is answered by it, and one holding a single alternate
 // printing under another label is the one the storefront means.
 func TestOnePieceRenamedTreatment(t *testing.T) {
-	b := readGameDatastore(t, "onepiece", "ONEPIECE_PATH")
+	b := gametest.Backend(t, matcher.GameOnePiece)
 
 	for _, tt := range []struct {
 		desc, id, name, want string

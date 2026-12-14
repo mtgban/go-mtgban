@@ -4,6 +4,8 @@ import (
 	"slices"
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
 
@@ -14,7 +16,7 @@ import (
 // Anniversary Stamp Base Set Reprint" - which the stamped-promo redirect
 // otherwise reads as a real stamp demand and blanks the edition entirely.
 func TestPokemonClassicCollectionReprintNote(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
 		name, notes, wantID string
 	}{
@@ -38,7 +40,7 @@ func TestPokemonClassicCollectionReprintNote(t *testing.T) {
 // TestPokemonReprintNoteLeavesARealStamp pins that a genuine stamped promo,
 // whose note carries no reprint wording, still redirects to the Promo shelf.
 func TestPokemonReprintNoteLeavesARealStamp(t *testing.T) {
-	b := readGameDatastore(t, "pokemon", "POKEMON_PATH")
+	b := gametest.Backend(t, matcher.GamePokemon)
 	card := pokemonListing(b, "Psyduck (Detective Pikachu Stamp) - SM199", "SM Promos", "", false)
 	id, err := b.Match(card)
 	if err != nil {

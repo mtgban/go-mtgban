@@ -1,50 +1,13 @@
 package starcitygames
 
 import (
-	"log"
-	"os"
-	"sync"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
-
-// withMagic skips a test that reads the Magic datastore where none is
-// installed.
-var (
-	magicOnce    sync.Once
-	magicErr     error
-	magicBackend *matcher.Backend
-)
-
-// withMagic loads AllPrintings the first time a test asks for it, and skips
-// where the run carries none.
-func withMagic(t *testing.T) *matcher.Backend {
-	t.Helper()
-	magicOnce.Do(func() {
-		path := os.Getenv("ALLPRINTINGS5_PATH")
-		if path == "" {
-			return
-		}
-		b, err := datastore.Read("magic", path)
-		if err != nil {
-			magicErr = err
-			return
-		}
-		b.Logger = log.New(os.Stderr, "", 0)
-		magicBackend = b
-	})
-	if magicErr != nil {
-		t.Fatal(magicErr)
-	}
-	if magicBackend == nil {
-		t.Skip("Need ALLPRINTINGS5_PATH set to run this test")
-	}
-	return magicBackend
-}
 
 type SKUTest struct {
 	Name string
@@ -327,7 +290,7 @@ var SKUTests = []SKUTest{
 }
 
 func TestSCGSKU(t *testing.T) {
-	b := withMagic(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 
 	for _, probe := range SKUTests {
 		test := probe

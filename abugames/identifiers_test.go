@@ -4,6 +4,9 @@ import (
 	"encoding/json"
 	"os"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // The fixtures are identity fields from the full Solr audit. They pin cases
@@ -11,7 +14,7 @@ import (
 // the wrong printing. Image-checked examples include Forest B Night, Plains
 // (38), Master of Winds, Katerina, Bronzebeak Foragers and Triceraton Commander.
 func TestPrimaryIdentifiers(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/identifier_listings.json")
 	if err != nil {
 		t.Fatal(err)
@@ -51,7 +54,7 @@ func TestPrimaryIdentifiers(t *testing.T) {
 }
 
 func TestPrimaryIdentifierNameValidation(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	card := ABUCard{
 		DisplayTitle: "Counterspell (MagicFest) - FOIL", Edition: "Promo", Language: []string{"English"},
 		// A valid but unrelated Scryfall card must not beat the correctly named
@@ -82,7 +85,7 @@ func TestPrimaryIdentifierNameValidation(t *testing.T) {
 // Brass's Bounty IDs correct swapped text results; foil twins must be unique,
 // and adding descriptor support must not resurrect an unprinted finish.
 func TestIdentifierCoverage(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/identifier_coverage.json")
 	if err != nil {
 		t.Fatal(err)
@@ -124,7 +127,7 @@ func TestIdentifierCoverage(t *testing.T) {
 }
 
 func TestDescribedArtwork(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/artwork_listings.json")
 	if err != nil {
 		t.Fatal(err)
@@ -171,7 +174,7 @@ func TestDescribedArtwork(t *testing.T) {
 // records were checked against ABU's images, including copyright misprints and
 // List stamps. The corrected families must also work without vendor IDs.
 func TestConflictingIdentifierPrintings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/conflicting_identifiers.json")
 	if err != nil {
 		t.Fatal(err)
@@ -216,7 +219,7 @@ func TestConflictingIdentifierPrintings(t *testing.T) {
 // Raw listings checked against printed set numbers and promo artwork. Re-run
 // without IDs so these cases exercise the text matcher as well as ID validation.
 func TestResidueListings(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/residue_listings.json")
 	if err != nil {
 		t.Fatal(err)

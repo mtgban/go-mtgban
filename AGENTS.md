@@ -221,22 +221,24 @@ Every suite, Magic and core `matcher` included, loads its datastore
 lazily, once per test binary, and calls
 `t.Skip("Need <VAR> set to run this test")` on the tests that need it, so a
 contributor missing every datastore still gets a green, if
-much thinner, `go test ./...` run. Magic and core keep a `sync.Once`-guarded
-`realDatastore(t)` helper; the other games all call
-`gametest.Backend(t, game)` from `internal/gametest`. `matcher/magic`'s `TestMain` calls
+much thinner, `go test ./...` run. Every suite outside `matcher` and
+`matcher/magic` calls `gametest.Backend(t, game)` from `internal/gametest`,
+Magic included, which it reads from `ALLPRINTINGS5_PATH`. Core and
+`matcher/magic` keep a `sync.Once`-guarded `realDatastore(t)` of their own,
+since their internal tests cannot import `gametest` without a cycle.
+`matcher/magic`'s `TestMain` calls
 `log.Fatalln` only if its own golden `testdata/magic_test_data.json` fails
 to open or parse - a repo integrity fault, not a missing-env-var one.
 `slabtitle` builds each game's matcher once per test binary
-(`sharedMatcher` in `matchers_test.go`), Magic from `ALLPRINTINGS5_PATH` and
-the others from `gametest.Backend`; its Magic backend is not cached at
-the backend level, so a test calling `ownMatcher` for Magic parses
-AllPrintings a second time.
+(`sharedMatcher` in `matchers_test.go`) on `gametest.Backend`; a test
+calling `ownMatcher` builds a matcher of its own on that same backend.
 
 Scraper suites read the non-Magic datastores too: cardgamecorner,
 cardmarket, cardtrader, coolstuffinc, facetofacegames, gamenerdz, games401,
-miniaturemarket, starcitygames, tcgplayer and vegassingles. Prefer
+miniaturemarket, starcitygames, tcgplayer and vegassingles, all through
 `gametest.Backend(t, game)`, which caches per binary and skips with the
-standard message, over a helper of the package's own.
+standard message. Call it directly rather than wrapping it in a helper of
+the package's own.
 `internal/testrules`' CI-job check follows the games a package hands to
 `gametest.Backend`, so it fails a package missing from a game's job.
 
