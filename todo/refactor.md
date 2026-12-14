@@ -49,9 +49,7 @@ How to work it:
   `gametest.Backend`, Magic included (#1750).
 - [x] 1.2 `internal/vocabulary` reads each datastore once per test binary
   (#1751).
-- [ ] **1.3 Pin the `Match` stage order** (medium, S). Extend the stub rules
-  in `matcher/candidates_test.go` to record their calls and assert the
-  sequence for a name hit, an `AdjustName` miss and an id hit.
+- [x] 1.3 A test pins the order `Match` asks the game's hooks in (#1753).
 - [ ] **1.4 Cover `UnfoldScrapers`' Market/Trader paths and
   `CountScrapers`** (medium, S). `mtgban/unfold_test.go` covers no
   Market, while every multi-seller dump goes through
