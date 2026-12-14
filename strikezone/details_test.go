@@ -190,11 +190,6 @@ func TestPreprocessDetails(t *testing.T) {
 			outName: "Nuu, Alluring Desire", outVariation: "HER128", outFoil: true,
 			outLanguage: "Japanese",
 		},
-		{
-			game: matcher.GameYuGiOh, name: "Dark Magician", edition: "Yugi Reloaded",
-			number: "001", details: "Near Mint Normal Unlimited English",
-			outName: "Dark Magician", outVariation: "001",
-		},
 	}
 	for _, tt := range tests {
 		card, err := preprocessDetails(tt.game, tt.name, tt.edition, tt.number, tt.details)

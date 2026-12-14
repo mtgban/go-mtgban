@@ -335,13 +335,6 @@ func preprocessDetails(game matcher.Game, cardName, edition, number, details str
 			Foil:      strings.Contains(treatment, "Foil"),
 			Language:  language,
 		}, nil
-	case matcher.GameYuGiOh:
-		return &matcher.InputCard{
-			Name:      cardName,
-			Edition:   edition,
-			Variation: number,
-			Foil:      strings.Contains(treatment, "Foil"),
-		}, nil
 	}
 	return nil, errors.New("unsupported game")
 }
