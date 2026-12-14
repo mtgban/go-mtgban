@@ -24,7 +24,6 @@ const (
 	GameMagic         = "Magic_the_Gathering"
 	GameLorcana       = "Lorcana"
 	GamePokemon       = "Pokemon_Tcg"
-	GameYuGiOh        = "Yu_Gi_Oh"
 	GameFleshAndBlood = "Flesh_and_Blood"
 )
 
@@ -35,7 +34,6 @@ var szGames = map[matcher.Game]string{
 	matcher.GameMagic:         GameMagic,
 	matcher.GameLorcana:       GameLorcana,
 	matcher.GamePokemon:       GamePokemon,
-	matcher.GameYuGiOh:        GameYuGiOh,
 	matcher.GameFleshAndBlood: GameFleshAndBlood,
 }
 
@@ -289,7 +287,7 @@ func (sz *Strikezone) processRow(mode string, channel chan<- respChan, el *goque
 
 		foil := strings.Contains(strings.ToLower(cond), "foil")
 		theCard = &matcher.InputCard{Name: lorcanaListing(cardName), Edition: edition, Variation: notes, Foil: foil}
-	case matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameFleshAndBlood:
+	case matcher.GamePokemon, matcher.GameFleshAndBlood:
 		number := strings.TrimSpace(el.Find("td:nth-child(2)").Text())
 		cond = strings.TrimSpace(el.Find("td:nth-child(4)").Text())
 		qty = strings.TrimSpace(el.Find("td:nth-child(5)").Text())
