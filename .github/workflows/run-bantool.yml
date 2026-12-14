@@ -100,6 +100,7 @@ jobs:
           F2F_KEY: "${{ secrets.F2F_KEY }}"
           MKM_APP_SECRET: "${{ secrets.MKM_APP_SECRET }}"
           MKM_APP_TOKEN: "${{ secrets.MKM_APP_TOKEN }}"
+          OXYLAB_PROXY_POOL: "${{ secrets.OXYLAB_PROXY_POOL }}"
           SCG_API_KEY: "${{ secrets.SCG_API_KEY }}"
           TCGPLAYER_AUTH: "${{ secrets.TCGPLAYER_AUTH }}"
           TCGPLAYER_PRIVATE_KEY: "${{ secrets.TCGPLAYER_PRIVATE_KEY }}"
