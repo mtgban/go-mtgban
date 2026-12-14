@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"net/url"
 	"strconv"
 	"time"
 
@@ -31,6 +32,9 @@ type Enndal struct {
 
 	storeClient   *http.Client
 	buylistClient *http.Client
+
+	// buylistProxy is what the buylist's requests go out through.
+	buylistProxy *url.URL
 }
 
 // NewScraper returns a scraper matching against b.
@@ -197,11 +201,14 @@ func (en *Enndal) Inventory() mtgban.InventoryRecord {
 
 func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 	if en.buylistClient == nil {
-		client, err := newBuylistClient()
+		client, err := newBuylistClient(en.buylistProxy)
 		if err != nil {
 			return err
 		}
 		en.buylistClient = client
+	}
+	if en.buylistProxy != nil {
+		en.printf("Buylist goes out through %s", en.buylistProxy.Hostname())
 	}
 	pace := pacer{name: "buylist", floor: buylistPause, pause: buylistPause, budget: buylistBudget, wait: waitPace, logf: en.printf}
 

@@ -17,6 +17,7 @@ require (
 )
 
 require (
+	github.com/RomainMichau/CycleTLS/cycletls v1.0.30-compatible
 	github.com/RomainMichau/cloudscraper_go v0.4.2
 	github.com/lib/pq v1.12.3
 	github.com/montanaflynn/stats v0.15.0
@@ -40,7 +41,6 @@ require (
 	github.com/Danny-Dasilva/fhttp v0.0.0-20240217042913-eeeb0b347ce1 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.63.0 // indirect
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/internal/resourcemapping v0.63.0 // indirect
-	github.com/RomainMichau/CycleTLS/cycletls v1.0.30-compatible // indirect
 	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/andybalholm/cascadia v1.3.5 // indirect
 	github.com/aws/aws-sdk-go-v2 v1.48.2 // indirect
