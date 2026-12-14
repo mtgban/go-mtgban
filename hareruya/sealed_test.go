@@ -42,10 +42,12 @@ func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 	ha.exchangeRate = 0.01
 	ha.price(map[string]Product{
 		"21753": {Product: "21753", ProductClass: "157258", Price: "80000000"},
-		// A zero price is not a listing.
+		// A price of zero, or one that does not read, is not a listing, and
+		// leaves the product's buy price alone.
+		"23636": {Product: "23636", ProductClass: "3", Price: "n/a"},
 		"30000": {Product: "30000", ProductClass: "1", Price: "0"},
 		"99999": {Product: "99999", ProductClass: "2", Price: "100"},
-	}, map[string]float64{"21753": 60000000, "23636": 50})
+	}, map[string]float64{"21753": 60000000, "23636": 50, "30000": 1000})
 
 	wantInventory := mtgban.InventoryRecord{"box": {{
 		Conditions: mtgban.NM, Price: 800000, Quantity: 1,
@@ -65,9 +67,18 @@ func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 			Conditions: mtgban.NM, BuyPrice: 0.5,
 			URL: "https://www.hareruyamtg.com/ja/purchase/detail/23636", OriginalID: "23636",
 		}},
+		"deck": {{
+			Conditions: mtgban.NM, BuyPrice: 10,
+			URL: "https://www.hareruyamtg.com/ja/purchase/detail/30000", OriginalID: "30000",
+		}},
 	}
-	if len(ha.buylist) != 2 || !buylistEqual(ha.buylist["box"], wantBuylist["box"]) || !buylistEqual(ha.buylist["pack"], wantBuylist["pack"]) {
+	if len(ha.buylist) != len(wantBuylist) {
 		t.Errorf("buylist = %+v, want %+v", ha.buylist, wantBuylist)
+	}
+	for uuid, want := range wantBuylist {
+		if !buylistEqual(ha.buylist[uuid], want) {
+			t.Errorf("buylist of %s = %+v, want %+v", uuid, ha.buylist[uuid], want)
+		}
 	}
 }
 
