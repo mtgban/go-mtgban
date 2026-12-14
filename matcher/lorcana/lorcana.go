@@ -512,6 +512,10 @@ func (ac *AllCards) newBackend() *matcher.Backend {
 		if len(card.Printings) == 0 {
 			continue
 		}
+		set := b.Sets[card.SetCode]
+		if set == nil {
+			continue
+		}
 
 		rarity := b.AddRarity(card.Rarity)
 
@@ -519,10 +523,7 @@ func (ac *AllCards) newBackend() *matcher.Backend {
 
 		// A set wholly of promos says so once, rather than every card in it
 		// repeating a field upstream does not set there.
-		promoSet := false
-		if set, found := b.Sets[card.SetCode]; found {
-			promoSet = set.Type == "promo"
-		}
+		promoSet := set.Type == "promo"
 
 		promoTypes := slugTags(card.PromoTypes)
 
@@ -611,7 +612,7 @@ func (ac *AllCards) newBackend() *matcher.Backend {
 			}
 		}
 
-		b.Sets[card.SetCode].Cards = append(b.Sets[card.SetCode].Cards, convertedCard)
+		set.Cards = append(set.Cards, convertedCard)
 		// Alternate products for the same printing resolve to the same base
 		// uuid; MatchID applies the requested finish to it through output(),
 		// so pointing them at the base card is enough to reach the foil. Only

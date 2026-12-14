@@ -23,3 +23,20 @@ func TestSetFinishFlags(t *testing.T) {
 		}
 	}
 }
+
+// TestCardInUnlistedSetIsSkipped pins that a card filed in a set the file
+// does not list is left out, as every other loader does.
+func TestCardInUnlistedSetIsSkipped(t *testing.T) {
+	data := strings.Replace(finishNamesData, `"setCode": "1", "number": "2"`, `"setCode": "9", "number": "2"`, 1)
+	b, err := Load(strings.NewReader(data))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = b.GetUUID("200")
+	if err == nil {
+		t.Error("card 200 in unlisted set 9 was loaded")
+	}
+	if b.Sets["9"] != nil {
+		t.Error("unlisted set 9 was created")
+	}
+}
