@@ -9,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/mtgban/go-mtgban/internal/datastore"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -38,10 +37,7 @@ func TestReplayCatalogNames(t *testing.T) {
 		if path == "" {
 			continue
 		}
-		b, err := datastore.Read(game, path)
-		if err != nil {
-			t.Fatal(err)
-		}
+		b := backendOf(t, game, path)
 		lines, err := replay(b, catalog)
 		if err != nil {
 			t.Fatal(err)

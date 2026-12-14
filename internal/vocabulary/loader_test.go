@@ -11,6 +11,24 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
+// backends is each game's datastore once a test of the binary has read it.
+var backends = map[matcher.Game]*matcher.Backend{}
+
+// backendOf reads the game's datastore at path the first time a test asks
+// for it, and hands every later test the same backend.
+func backendOf(t *testing.T, game matcher.Game, path string) *matcher.Backend {
+	t.Helper()
+	if b, found := backends[game]; found {
+		return b
+	}
+	b, err := datastore.Read(game, path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	backends[game] = b
+	return b
+}
+
 // TestLoaderContracts holds every game in matcher.AllGames but Magic to
 // what each loader must keep, one backend load per game. A game with no row
 // in Games fails rather than skipping, so a new game cannot be left out. A
@@ -31,10 +49,7 @@ func TestLoaderContracts(t *testing.T) {
 			if path == "" {
 				t.Skipf("Need %s set to run this test", variable)
 			}
-			b, err := datastore.Read(game, path)
-			if err != nil {
-				t.Fatal(err)
-			}
+			b := backendOf(t, game, path)
 			loaded++
 
 			t.Run("SetUUIDsIndexesRealCards", func(t *testing.T) {

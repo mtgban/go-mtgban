@@ -45,18 +45,8 @@ How to work it:
 
 ## Phase 1 - tests and CI memory
 
-- [ ] **1.1 One datastore helper for every test suite** (medium-high, S-M).
-  `starcitygames`' `withGameDatastore`
-  (`catalog_lorcana_resolve_test.go:18-30`) re-reads the datastore on every
-  call; `gamenerdz`
-  `readLorcanaDatastore`, `miniaturemarket` and `vegassingles`
-  `withGameDatastore` re-read too; `cardmarket`,
-  `coolstuffinc`, `cardtrader` and `cardgamecorner` carry their own Once
-  loaders; `slabtitle`'s `backendOf` (`matchers_test.go:72-83`) does not
-  cache Magic, and `ownMatcher` at `magic_label_finish_test.go:161` parses
-  AllPrintings again. Let `gametest.Backend` answer `matcher.GameMagic` from
-  `ALLPRINTINGS5_PATH`, then move every helper onto it. Proof: the same
-  tests pass and skip; peak memory drops.
+- [x] 1.1 Every scraper and slabtitle suite reads its datastore through
+  `gametest.Backend`, Magic included (#1750).
 - [ ] **1.2 `internal/vocabulary` parses each datastore more than once per
   job** (low, S). `loader_test.go:34`, `finishes_test.go:20` and
   `ReadLoaded` (`read.go:260`). Cache per binary in the test files and let
