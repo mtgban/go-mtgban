@@ -203,7 +203,7 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		}
 		en.buylistClient = client
 	}
-	pace := pacer{name: "buylist", floor: buylistPause, pause: buylistPause, wait: waitPace, logf: en.printf}
+	pace := pacer{name: "buylist", floor: buylistPause, pause: buylistPause, budget: buylistBudget, wait: waitPace, logf: en.printf}
 
 	var collections []Collection
 	for page := 1; ; page++ {

@@ -3,6 +3,7 @@ package enndal
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"strings"
 	"time"
@@ -19,6 +20,11 @@ const (
 // storeBlock is how long a store page waits after the firewall's 403, which
 // lifts once the rate falls.
 const storeBlock = 5 * time.Minute
+
+// buylistBudget is how long the buylist may spend waiting out throttles in
+// one walk. A blocked runner's 429s last the whole run, and a walk that
+// waits them out loses the store's prices too when the job is killed.
+const buylistBudget = 30 * time.Minute
 
 // throttle keeps the server's cooldown attached to the failed page.
 type throttle struct{ retryAfter time.Duration }
@@ -44,11 +50,15 @@ type pacer struct {
 	floor, pause time.Duration
 	wait         func(context.Context, time.Duration) error
 	logf         func(string, ...any)
+
+	// budget caps the time spent waiting out throttles across every call;
+	// zero is no cap.
+	budget, throttled time.Duration
 }
 
 // do doubles the pace after a throttle, up to the cooldown, and halves it back
-// toward the floor after each success. Only cancellation stops a repeated throttle; no
-// attempt limit can silently drop a page.
+// toward the floor after each success. Only cancellation or a spent budget
+// stops a repeated throttle, and either fails the walk rather than drop a page.
 func (p *pacer) do(ctx context.Context, request func() error) error {
 	delay := p.pause
 	for {
@@ -72,6 +82,10 @@ func (p *pacer) do(ctx context.Context, request func() error) error {
 		// retrying at it and a few successes bring the pace back.
 		p.pause = max(p.floor, min(p.pause*2, delay))
 		delay = max(delay, p.pause)
+		if p.budget > 0 && p.throttled+delay > p.budget {
+			return fmt.Errorf("%s throttled for %s: %w", p.name, p.throttled, err)
+		}
+		p.throttled += delay
 		if p.logf != nil {
 			p.logf("%s throttled: waiting %s; following requests paced at %s", p.name, delay, p.pause)
 		}
