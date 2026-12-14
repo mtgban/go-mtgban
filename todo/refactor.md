@@ -52,10 +52,8 @@ How to work it:
 - [x] 1.3 A test pins the order `Match` asks the game's hooks in (#1753).
 - [x] 1.4 `UnfoldScrapers`' Market and Trader paths and `CountScrapers` are
   tested (#1754).
-- [ ] **1.5 Tests for untested scraper paths** (low, S). `hareruya/sealed.go`,
-  `abugames/sealed.go`, `facetofacegames/sealed.go`, arcanafrisia's
-  `afCondition` and Load mapping; a `TestEveryGameHasAResolver` for
-  starcitygames' `catalogResolvers`, as cardmarket and coolstuffinc have.
+- [x] 1.5 Hareruya, ABU and Face to Face sealed, Arcana Frisia's mapping and
+  Star City Games' resolvers are tested (#1756).
 
 ## Phase 2 - shared mechanisms
 

@@ -65,22 +65,14 @@ type marketOnePieceFile struct {
 // OnePieceMarket matches the titles sellers give graded One Piece cards on a
 // marketplace, through the One Piece matcher's index, vocabulary and gates.
 type OnePieceMarket struct {
+	marketBase
 	onePiece *OnePiece
-	// settings are the matcher's defaults with keepsSlab and refusesLanguage
-	// set: a refusal after the slab keeps it, and a language is refused once
-	// the slab is read.
-	settings titleDefaults
-	words    marketWords
-	// notNumbers find what is no collector number; lastYear is the catalog's
-	// last year; numbered finds the known phrases holding a digit.
-	notNumbers []*regexp.Regexp
-	lastYear   int
-	numbered   *regexp.Regexp
-	// languages finds the words sellers write for a language the house does
-	// not read, notLanguages the phrases holding one that name none, yen a
-	// title priced in yen, and japanese a product sold in Japan only.
-	languages, notLanguages, japanese *regexp.Regexp
-	yen                               []*regexp.Regexp
+	// lastYear is the catalog's last year.
+	lastYear int
+	// yen finds a title priced in yen, and japanese a product sold in Japan
+	// only.
+	japanese *regexp.Regexp
+	yen      []*regexp.Regexp
 	// rejects are marketOnePieceFile.Rejects, spelled by words, rejectNames
 	// the known phrases holding one, longest first, and rejectPatterns the
 	// RejectPatterns.
@@ -107,47 +99,14 @@ type OnePieceMarket struct {
 // nothing only the house reading reads (withoutHouseReading).
 func NewOnePieceMarket(o *OnePiece) (*OnePieceMarket, error) {
 	o = o.withoutHouseReading()
-	var shared marketFile
-	err := readStrictData(marketData, &shared)
-	if err != nil {
-		return nil, err
-	}
 	var own marketOnePieceFile
-	err = readStrictData(marketOnePieceData, &own)
+	file, err := readMarketFiles(marketOnePieceData, &own, &own.marketFile)
 	if err != nil {
 		return nil, err
 	}
-	shared.from, own.from = marketData, marketOnePieceData
-	file := shared.with(own.marketFile)
 	known := onePieceKnownPhrases(o)
-	notGraders := phrases(file.GraderWordsInNames)
-	var numbered []string
-	for _, phrase := range known {
-		if holdsGrader(phrase) {
-			notGraders = append(notGraders, phrase)
-		}
-		if strings.ContainsAny(phrase, "0123456789") {
-			numbered = append(numbered, phrase)
-		}
-	}
-	slab, err := newSlabReader(o.grades, notGraders, numbered).withCardWords(known).
-		withLabels(phrases(file.GradeLabels))
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab, err = slab.withGraderLabels(file.GraderLabels)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
-	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
-	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
-	if err != nil {
-		return nil, err
-	}
-	settings := o.titleDefaults
-	settings.keepsSlab, settings.refusesLanguage = true, true
-	notNumbers, err := compileAll(file.from, file.NotNumbers)
+	base, err := newMarketBase(file, marketParts{grades: o.grades, defaults: o.titleDefaults, known: known,
+		numbered: numberedPhrases(known), languages: own.Languages, notLanguages: own.NotLanguages})
 	if err != nil {
 		return nil, err
 	}
@@ -163,16 +122,8 @@ func NewOnePieceMarket(o *OnePiece) (*OnePieceMarket, error) {
 	if err != nil {
 		return nil, err
 	}
-	languages := phrasesPattern(own.Languages)
-	notLanguages := phrases(own.NotLanguages)
-	if languages != nil {
-		notLanguages = append(notLanguages, slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
-			return !languages.MatchString(phrase)
-		})...)
-	}
-	out := &OnePieceMarket{onePiece: o, settings: settings, words: sold, notNumbers: notNumbers,
-		lastYear: onePieceEarliestYear, numbered: phrasesPattern(numbered), languages: languages,
-		notLanguages: phrasesPattern(notLanguages), japanese: phrasesPattern(phrases(own.JapaneseOnly)),
+	out := &OnePieceMarket{marketBase: base, onePiece: o,
+		lastYear: onePieceEarliestYear, japanese: phrasesPattern(phrases(own.JapaneseOnly)),
 		yen: yen, rejects: phrases(own.Rejects), rejectPatterns: rejectPatterns, english: english,
 		foreignLabels: map[string]bool{}, silentCopies: own.SilentCopies, eventSets: own.EventSets, byProduct: map[int64]*onePieceCard{}}
 	carried := map[string]bool{}
@@ -304,22 +255,14 @@ func (m *OnePieceMarket) CatalogProblems() []string {
 // reads them.
 func (m *OnePieceMarket) Match(row Row) Verdict {
 	row.Title = foldWidth(row.Title)
-	call := onePieceMarketCall{OnePieceMarket: m}
-	call.ungraded, call.flag = m.words.ungraded(cutSpans(row.Title, spansOf(m.names, row.Title), " "+gap+" ")),
-		m.words.marked(row.Title)
+	title := m.words.respelled(row.Title)
+	call := onePieceMarketCall{OnePieceMarket: m, marketTitle: m.words.titleOf(row.Title,
+		cutSpans(row.Title, spansOf(m.names, row.Title), " "+gap+" "), title)}
 	call.written, call.rejected = m.writtenLanguage(row.Title), m.rejectedAsWritten(row.Title)
 	call.saysEnglish = m.saysEnglish(row.Title)
-	title := m.words.respelled(row.Title)
-	row.Title, call.slab, call.read = m.words.cutRead(title)
 	call.labelLine = labelLine(title, call.slab.spans())
-	call.title = row.Title
-	verdict := run(&call, row)
-	if !m.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
-		// The house reads a label word after any grade; it is the label only
-		// of a grader that prints it (GraderLabels).
-		verdict.GradeLabel = ""
-	}
-	return verdict
+	row.Title = call.title
+	return m.labelKept(run(&call, row))
 }
 
 // foldWidth writes a title's fullwidth forms (U+FF01 to U+FF5E: "ＪＰＮ") as
@@ -364,14 +307,11 @@ func (m *OnePieceMarket) rejectedAsWritten(title string) bool {
 // (labelLine), and what names its language.
 type onePieceMarketCall struct {
 	*OnePieceMarket
-	title         string
-	slab          sellerSlab
-	read          bool
-	ungraded      bool
-	rejected      bool
-	saysEnglish   bool
-	labelLine     bool
-	flag, written string
+	marketTitle
+	rejected    bool
+	saysEnglish bool
+	labelLine   bool
+	written     string
 }
 
 // reLabelOpening opens a grader's label line as a title copies it: a year and
@@ -426,10 +366,6 @@ func labelLine(title string, slabs [][]int) bool {
 	return letters > 0 && float64(capitals) >= labelCapitals*float64(letters)
 }
 
-func (c *onePieceMarketCall) defaults() *titleDefaults {
-	return &c.settings
-}
-
 // onePieceMarketScreen is what the reading carries from its screening: the
 // slab the title states, and in the screened title what is no collector
 // number, where its dating year stands and the years it spans (none: 0).
@@ -454,10 +390,7 @@ func onePieceMarketScreenOf(s screening) onePieceMarketScreen {
 // words, scripts and flags sellers write besides the house's.
 func (c *onePieceMarketCall) screen(row Row) screening {
 	s := c.onePiece.screen(row)
-	slab := c.slab
-	if !c.read || s.title != c.title {
-		slab = c.words.slab.read(s.title)
-	}
+	slab := c.slabIn(c.words, s.title)
 	parsed := slab.parsed(s.title, c.onePiece.grades.parse(joinGraderWords(s.title, c.onePiece.graderWords)))
 	s.parsed = &parsed
 	if s.language == "" {
@@ -478,7 +411,7 @@ func (m *OnePieceMarket) readOut(title string, slabs [][]int) ([][]int, [][]int,
 	for _, pattern := range m.notNumbers {
 		notNumbers = append(notNumbers, pattern.FindAllStringIndex(title, -1)...)
 	}
-	named := spansOf(m.numbered, title)
+	named := spansOf(m.words.slab.numbered, title)
 	for _, found := range reOnePieceYear.FindAllStringSubmatchIndex(title, -1) {
 		if found[0] > 0 && title[found[0]-1] == '#' || overlaps(found[:2], slabs) || overlaps(found[:2], notNumbers) ||
 			overlaps(found[:2], named) {
@@ -510,11 +443,9 @@ var reOnePieceYear = regexp.MustCompile(`\b((?:19|20)[0-9]{2})(?:-((?:19|20)?[0-
 // waits for the slab, then two slabs stated (grade_mismatch).
 func (c *onePieceMarketCall) refused(row Row, s screening) string {
 	carried := onePieceMarketScreenOf(s)
-	if c.words.severalCards(cutSpans(row.Title, carried.notNumbers, " ")) {
-		return ReasonSeveralCards
-	}
-	if c.ungraded {
-		return ReasonNotGraded
+	reason := c.listedRefusal(cutSpans(row.Title, carried.notNumbers, " "), c.ungraded)
+	if reason != "" {
+		return reason
 	}
 	plain := withoutEach(s.whole, c.rejectNames)
 	if c.rejected || slices.ContainsFunc(c.rejects, func(phrase string) bool { return hasPhrase(plain, phrase) }) {
@@ -522,12 +453,7 @@ func (c *onePieceMarketCall) refused(row Row, s screening) string {
 	}
 	s.language = ""
 	s.title = cutSpans(s.title, carried.notNumbers, " ")
-	reason := c.onePiece.refused(row, s)
-	if reason == "" && carried.slab.several {
-		// Two slabs stated: neither is taken, and no slab is kept.
-		return ReasonGradeMismatch
-	}
-	return reason
+	return slabRefusal(c.onePiece.refused(row, s), carried.slab)
 }
 
 // readTitle spells the body from the parts outside the slab, years, card
@@ -536,24 +462,19 @@ func (c *onePieceMarketCall) refused(row Row, s screening) string {
 func (c *onePieceMarketCall) readTitle(reading *titleReading) {
 	carried := onePieceMarketScreenOf(reading.screening)
 	taken := slices.Concat(carried.slab.spans(), carried.notNumbers, carried.years)
-	codes, code, codesClear := cardCodes(reading.title, taken, spansOf(c.numbered, reading.title))
+	codes, code, codesClear := cardCodes(reading.title, taken, spansOf(c.words.slab.numbered, reading.title))
 	parts := partsBetween(reading.title, slices.Concat(taken, codes))
 	number := ""
-	var spelled []string
 	for _, part := range parts {
 		number = cmp.Or(c.onePiece.titledNumber(part), number)
-		body := c.onePiece.readBody(part)
-		if body != "" {
-			spelled = append(spelled, body)
-		}
 	}
+	body := spelledBody(parts, c.onePiece.readBody)
 	if !codesClear || (code != "" && number != "" && !sameCardNumber(code, number)) {
 		// Codes naming two cards, or a code and a "#" number that do, name none.
 		number = ""
 	} else if code != "" {
 		number = code
 	}
-	body := strings.Join(spelled, " "+gap+" ")
 	if reading.serial {
 		body += " " + c.onePiece.serialWord
 	}

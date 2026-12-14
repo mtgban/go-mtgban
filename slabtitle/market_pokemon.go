@@ -2,7 +2,6 @@ package slabtitle
 
 import (
 	"cmp"
-	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -20,12 +19,8 @@ const PokemonMarketVersion = "ebay-pokemon-18"
 // marketplace. It reads through the Pokemon matcher's catalog index, its
 // vocabulary and its gates, which it shares, with rules of its own.
 type PokemonMarket struct {
+	marketBase
 	pokemon *Pokemon
-	// settings are the Pokemon matcher's defaults with keepsSlab and
-	// refusesLanguage set: a refusal after the slab keeps it, and a language
-	// is refused once the slab is read, so the refusal carries it.
-	settings titleDefaults
-	words    marketWords
 	// symbols are the symbols sellers put in names and the catalog's words
 	// for them (symbolsWritten).
 	symbols map[string]string
@@ -51,12 +46,6 @@ type PokemonMarket struct {
 	// errorPrints are the words naming each error copy the catalog sells
 	// apart from its card (marketPokemonFile.ErrorPrints), by product.
 	errorPrints map[int64][]string
-	// languages finds the words sellers write for a language the house does
-	// not read (marketPokemonFile.Languages); nil for none.
-	languages *regexp.Regexp
-	// notLanguages finds the known phrases and NotLanguages holding such a
-	// word, which name no language; nil for none.
-	notLanguages *regexp.Regexp
 	// exNames are the names of the cards another card's name is with "ex"
 	// after it ("blastoise" of "blastoise ex").
 	exNames map[string]bool
@@ -91,54 +80,25 @@ func newExNames(p *Pokemon) map[string]bool {
 // read by a house's wording, word or rule.
 func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	p = p.withoutHouseReading()
-	var shared marketFile
-	err := readStrictData(marketData, &shared)
-	if err != nil {
-		return nil, err
-	}
 	var own marketPokemonFile
-	err = readStrictData(marketPokemonData, &own)
+	file, err := readMarketFiles(marketPokemonData, &own, &own.marketFile)
 	if err != nil {
 		return nil, err
 	}
-	shared.from, own.from = marketData, marketPokemonData
-	file := shared.with(own.marketFile)
 	known := pokemonKnownPhrases(p)
-	notGraders := phrases(file.GraderWordsInNames)
-	for _, phrase := range known {
-		if slices.ContainsFunc(strings.Fields(phrase), reIsGrader.MatchString) {
-			notGraders = append(notGraders, phrase)
-		}
-	}
-	slab, err := newSlabReader(p.grades, notGraders, p.numbered).withCardWords(known).
-		withLabels(phrases(file.GradeLabels))
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab, err = slab.withGraderLabels(file.GraderLabels)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
-	// The grader's words in names and the wordings the aliases rewrite are
-	// kept whole, so that no sales word is cut from one ("Rare ACE",
-	// "Pokemon Game Base 2"); one that is a sales word itself ("ACE SPEC") is
-	// cut whole (newMarketWords).
-	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
+	// The wordings the aliases rewrite are kept whole besides, so that no
+	// sales word is cut from one ("Pokemon Game Base 2"); one that is a sales
+	// word itself ("ACE SPEC") is cut whole (newMarketWords).
+	var keep []string
 	for _, rewrite := range own.Aliases {
 		keep = append(keep, words(rewrite.From))
 	}
-	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
+	base, err := newMarketBase(file, marketParts{grades: p.grades, defaults: p.titleDefaults, known: known,
+		numbered: p.numbered, keep: keep, languages: own.Languages, notLanguages: own.NotLanguages})
 	if err != nil {
 		return nil, err
 	}
-	settings := p.titleDefaults
-	settings.keepsSlab, settings.refusesLanguage = true, true
-	others, err := compileAll(file.from, file.NotNumbers)
-	if err != nil {
-		return nil, err
-	}
-	numbers, err := newTitleNumbers(p, own.PromoCodes, others)
+	numbers, err := newTitleNumbers(p, own.PromoCodes, base.notNumbers)
 	if err != nil {
 		return nil, err
 	}
@@ -155,21 +115,13 @@ func NewPokemonMarket(p *Pokemon) (*PokemonMarket, error) {
 	if err != nil {
 		return nil, err
 	}
-	languages := phrasesPattern(own.Languages)
-	notLanguages := phrases(own.NotLanguages)
-	if languages != nil {
-		notLanguages = append(notLanguages, slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
-			return !languages.MatchString(phrase)
-		})...)
-	}
 	aliases := make([]alias, 0, len(own.Aliases))
 	for _, rewrite := range own.Aliases {
 		aliases = append(aliases, alias{From: words(rewrite.From), To: words(rewrite.To)})
 	}
-	return &PokemonMarket{pokemon: p, settings: settings, words: sold, symbols: file.Symbols,
+	return &PokemonMarket{marketBase: base, pokemon: p, symbols: file.Symbols,
 		numbers: numbers, aliases: aliases, promoEras: eras, setCodes: setCodes, codeSets: codeSets,
-		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p),
-		languages: languages, notLanguages: phrasesPattern(notLanguages)}, nil
+		labelled: labelled, wordCodes: wordCodes, errorPrints: errorPrints, exNames: newExNames(p)}, nil
 }
 
 // pokemonKnownPhrases answers the phrases, spelled by words, that the Pokemon
@@ -216,51 +168,25 @@ func (m *PokemonMarket) CatalogProblems() []string {
 // names are written as words and a number's slash closed up; sales words go
 // next; then the house gates, the slab and the language, as run reads them.
 func (m *PokemonMarket) Match(row Row) Verdict {
-	var call marketCall
-	call.labelled = m.labelledCodes(row.Title)
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
-	row.Title, call.slab, call.read = m.prepareRead(row.Title)
-	call.PokemonMarket, call.title = m, row.Title
-	verdict := run(&call, row)
-	if !m.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
-		// The house reads a label word after any grade; it is the label only
-		// of a grader that prints it (GraderLabels).
-		verdict.GradeLabel = ""
-	}
-	return verdict
+	call := marketCall{PokemonMarket: m, labelled: m.labelledCodes(row.Title),
+		marketTitle: m.words.titleOf(row.Title, row.Title, m.prepared(row.Title))}
+	row.Title = call.title
+	return m.labelKept(run(&call, row))
 }
 
-// marketCall is the marketplace reading of one title: the slab prepare read
-// from the title it answered (read), which screen takes rather than read it
-// again, and the word codes the title as written writes as a label does
-// (labelledCodes), which the sales cut may not leave readable ("EN"), and
-// whether it lists a raw card (Raw) or a flag or script naming a language
-// (marked), which the cut may not leave readable either ("Not Graded", an
-// emoji).
+// marketCall is the marketplace reading of one title, and the word codes the
+// title as written writes as a label does (labelledCodes), which the sales
+// cut may not leave readable ("EN").
 type marketCall struct {
 	*PokemonMarket
-	title    string
-	slab     sellerSlab
-	read     bool
+	marketTitle
 	labelled []string
-	ungraded bool
-	flag     string
 }
 
-// screen is the reading's screen, with the slab prepare read where the house
-// left the title as prepare answered it.
+// screen is the reading's screen, with the slab titleOf read where the house
+// left the title as titleOf answered it.
 func (c *marketCall) screen(row Row) screening {
-	var s screening
-	if c.read {
-		s = c.screenWith(row, func(title string) sellerSlab {
-			if title == c.title {
-				return c.slab
-			}
-			return c.words.slab.read(title)
-		})
-	} else {
-		s = c.PokemonMarket.screen(row)
-	}
+	s := c.screenWith(row, func(title string) sellerSlab { return c.slabIn(c.words, title) })
 	if s.language == "" {
 		s.language = cmp.Or(spokenIn(c.languages, c.notLanguages, row.Title), c.flag)
 	}
@@ -273,15 +199,15 @@ func (c *marketCall) screen(row Row) screening {
 // prepare answers a title with its symbols written as words, its numbers'
 // slashes closed up and its sales words taken out.
 func (m *PokemonMarket) prepare(title string) string {
-	out, _, _ := m.prepareRead(title)
+	out, _, _ := m.words.cutRead(m.prepared(title))
 	return out
 }
 
-// prepareRead is prepare, with the slab read from the title answered when
-// nothing was cut from it (read), so that it is read once.
-func (m *PokemonMarket) prepareRead(title string) (string, sellerSlab, bool) {
+// prepared answers a title with its symbols written as words and its
+// numbers' slashes closed up, for its sales words to be cut.
+func (m *PokemonMarket) prepared(title string) string {
 	title = m.symbolsWritten(m.words.respelled(title))
-	return m.words.cutRead(reSpacedFraction.ReplaceAllString(title, "$1/$2"))
+	return reSpacedFraction.ReplaceAllString(title, "$1/$2")
 }
 
 // symbolsNear is how many words on either side of a symbol may already spell
@@ -314,10 +240,6 @@ func (m *PokemonMarket) symbolsWritten(title string) string {
 		}
 	}
 	return strings.Join(out, " ")
-}
-
-func (m *PokemonMarket) defaults() *titleDefaults {
-	return &m.settings
 }
 
 // screen is Pokemon's screen with the slab a seller's title states
@@ -373,20 +295,15 @@ func (m *PokemonMarket) refused(row Row, s screening) string {
 	} else {
 		row.Title = m.numbers.withoutNotNumbers(row.Title)
 	}
-	if m.words.severalCards(row.Title) || m.pokemon.listsCards(row.Title) {
+	if m.pokemon.listsCards(row.Title) {
 		return ReasonSeveralCards
 	}
-	if carried.ungraded {
-		return ReasonNotGraded
+	reason := m.listedRefusal(row.Title, carried.ungraded)
+	if reason != "" {
+		return reason
 	}
-	slab := carried.slab
 	s.language = ""
-	reason := m.pokemon.refused(row, s)
-	if reason == "" && slab.several {
-		// Two slabs stated: neither is taken, and no slab is kept.
-		return ReasonGradeMismatch
-	}
-	return reason
+	return slabRefusal(m.pokemon.refused(row, s), carried.slab)
 }
 
 // readTitle reads the title's collector numbers, its year and, from what is
