@@ -11,20 +11,49 @@ type candidateTestRules struct {
 	DefaultRules
 	codes    []string
 	finalize func([]Card) []Card
+	// adjustTo is the name AdjustName answers with, where set.
+	adjustTo string
+	// calls collects each hook Match asks, in order, where set.
+	calls *[]string
 }
 
-func (candidateTestRules) Prefilter(*Backend, *InputCard)                 {}
-func (candidateTestRules) AdjustName(*Backend, *InputCard)                {}
-func (candidateTestRules) AdjustEdition(*Backend, *InputCard)             {}
+func (r candidateTestRules) record(call string) {
+	if r.calls != nil {
+		*r.calls = append(*r.calls, call)
+	}
+}
+
+func (r candidateTestRules) Prefilter(*Backend, *InputCard) { r.record("Prefilter") }
+func (r candidateTestRules) AdjustName(_ *Backend, in *InputCard) {
+	r.record("AdjustName")
+	if r.adjustTo != "" {
+		in.Name = r.adjustTo
+	}
+}
+func (r candidateTestRules) AdjustEdition(*Backend, *InputCard)           { r.record("AdjustEdition") }
 func (candidateTestRules) AliasEdition(_ *Backend, edition string) string { return edition }
 func (candidateTestRules) PlainNumber(number string) string               { return number }
+func (r candidateTestRules) IsUnsupported(_ *Backend, _ *InputCard, _ *CardObject, stage Stage) bool {
+	r.record("IsUnsupported " + []string{"wording", "edition", "answer"}[stage])
+	return false
+}
+func (r candidateTestRules) IsToken(*Backend, string) bool {
+	r.record("IsToken")
+	return false
+}
+func (r candidateTestRules) FilterPrintings(_ *Backend, _ *InputCard, printings []string) []string {
+	r.record("FilterPrintings")
+	return printings
+}
 func (r candidateTestRules) CandidateSets(b *Backend, in *InputCard, editions []string) []string {
+	r.record("CandidateSets")
 	if r.codes != nil {
 		return r.codes
 	}
 	return r.DefaultRules.CandidateSets(b, in, editions)
 }
-func (candidateTestRules) FilterCards(_ *Backend, _ *InputCard, sets []CandidateSet) []Card {
+func (r candidateTestRules) FilterCards(_ *Backend, _ *InputCard, sets []CandidateSet) []Card {
+	r.record("FilterCards")
 	var cards []Card
 	for _, set := range sets {
 		cards = append(cards, set.Cards...)
@@ -33,6 +62,7 @@ func (candidateTestRules) FilterCards(_ *Backend, _ *InputCard, sets []Candidate
 	return cards
 }
 func (r candidateTestRules) FinalizeCandidates(_ *Backend, _ *InputCard, cards []Card) []Card {
+	r.record("FinalizeCandidates")
 	if r.finalize != nil {
 		return r.finalize(cards)
 	}
@@ -116,5 +146,57 @@ func TestMatchFinalizesBeforeLanguageFiltering(t *testing.T) {
 	_, err := b.Match(&InputCard{Name: "Test Card", Language: "English"})
 	if !slices.Equal(seen, []string{"a", "b"}) || err != ErrUnsupported {
 		t.Fatalf("finalization saw %v and returned %v; want both candidates then language rejection", seen, err)
+	}
+}
+
+// TestMatchStageOrder pins the order Match asks the game's hooks in, which
+// each hook's contract leans on: a mutation one makes is what the next sees.
+func TestMatchStageOrder(t *testing.T) {
+	byWording := []string{
+		"AdjustEdition", "IsUnsupported edition", "FilterPrintings",
+		"CandidateSets", "FilterCards", "FinalizeCandidates", "IsUnsupported answer",
+	}
+	for _, tt := range []struct {
+		name     string
+		in       InputCard
+		adjustTo string
+		want     []string
+		wantErr  error
+	}{
+		{
+			name: "name hit",
+			in:   InputCard{Name: "Test Card", Edition: "Edition A"},
+			want: append([]string{"Prefilter", "IsUnsupported wording"}, byWording...),
+		},
+		{
+			name:     "name found by AdjustName",
+			in:       InputCard{Name: "Test Kard", Edition: "Edition A"},
+			adjustTo: "Test Card",
+			want:     append([]string{"Prefilter", "IsUnsupported wording", "AdjustName"}, byWording...),
+		},
+		{
+			name:    "name nowhere",
+			in:      InputCard{Name: "Test Kard", Edition: "Edition A"},
+			want:    []string{"Prefilter", "IsUnsupported wording", "AdjustName", "IsToken"},
+			wantErr: ErrCardDoesNotExist,
+		},
+		{
+			name: "id hit",
+			in:   InputCard{ID: "a"},
+			want: []string{"IsUnsupported answer"},
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			b := candidateTestBackend()
+			var calls []string
+			b.SetRules(candidateTestRules{adjustTo: tt.adjustTo, calls: &calls})
+			id, err := b.Match(&tt.in)
+			if !errors.Is(err, tt.wantErr) || (err == nil && id != "a") {
+				t.Fatalf("Match = %q, %v; want a, %v", id, err, tt.wantErr)
+			}
+			if !slices.Equal(calls, tt.want) {
+				t.Errorf("hooks asked in order\n%v\nwant\n%v", calls, tt.want)
+			}
+		})
 	}
 }
