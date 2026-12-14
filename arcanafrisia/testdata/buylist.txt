@@ -1,0 +1,8 @@
+"card_name","set_code","collector_number","scryfall_id","tcgplayer_id","condition","finish","unit_price_eur","buy_limit","language","card_url"
+"Leonin Abunas","mrd","8","c5474bcc-4ffd-4b6d-98d0-891b766d5961","11331","NM","normal","0.77","3","EN","https://buylist.arcanafrisia.com/card/mrd/8/leonin-abunas?condition=NM&finish=normal"
+"Leonin Abunas","mrd","8","c5474bcc-4ffd-4b6d-98d0-891b766d5961","11331","EX","normal","0.74","3","EN","https://buylist.arcanafrisia.com/card/mrd/8/leonin-abunas?condition=EX&finish=normal"
+"Leonin Abunas","mrd","8","c5474bcc-4ffd-4b6d-98d0-891b766d5961","11331","GD","normal","0.57","3","EN","https://buylist.arcanafrisia.com/card/mrd/8/leonin-abunas?condition=GD&finish=normal"
+"Leonin Abunas","mrd","8","c5474bcc-4ffd-4b6d-98d0-891b766d5961","11331","PL","normal","0.40","3","EN","https://buylist.arcanafrisia.com/card/mrd/8/leonin-abunas?condition=PL&finish=normal"
+"Leonin Abunas","mrd","8","c5474bcc-4ffd-4b6d-98d0-891b766d5961","11331","NM","foil","3.10","1","EN","https://buylist.arcanafrisia.com/card/mrd/8/leonin-abunas?condition=NM&finish=foil"
+"Second Sunrise","mrd","20","4e50ee7c-f2a2-4d49-a1cc-8233fd8dd0c5","11343","MT","normal","1.40","2","EN","https://buylist.arcanafrisia.com/card/mrd/20/second-sunrise?condition=MT&finish=normal"
+"Nowhere","mrd","999","00000000-0000-0000-0000-000000000000","","NM","normal","1.00","1","EN","https://buylist.arcanafrisia.com/card/mrd/999/nowhere?condition=NM&finish=normal"

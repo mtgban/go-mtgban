@@ -1,0 +1,6 @@
+{"response":{"numFound":4,"start":0,"docs":[
+{"id":"1107726","display_title":"10th Edition Booster Box","price":899.99,"quantity":2,"buy_list_quantity":2,"buy_price":491.4,"trade_price":810.0},
+{"id":"1100041","display_title":"10th Edition Booster Pack","price":29.99,"quantity":0,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"1100042","display_title":"10th Edition Fat Pack","price":59.99,"quantity":4,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"9999999","display_title":"Unfiled Booster Box","price":99.99,"quantity":1,"buy_list_quantity":1,"buy_price":50.0,"trade_price":60.0}
+]}}

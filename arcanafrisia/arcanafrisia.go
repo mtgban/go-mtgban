@@ -67,6 +67,15 @@ func (af *Arcanafrisia) Load(ctx context.Context) error {
 		af.printf("buylist feed was cut short after %d complete entries", len(cards))
 	}
 
+	af.price(cards, rate)
+
+	af.buylistDate = time.Now()
+
+	return nil
+}
+
+// price records the cards at rate to USD, each by its Scryfall id.
+func (af *Arcanafrisia) price(cards []Card, rate float64) {
 	for _, card := range cards {
 		cardID, err := af.backend.MatchID(card.ScryfallID, card.Finish == "foil")
 		if err != nil {
@@ -93,10 +102,6 @@ func (af *Arcanafrisia) Load(ctx context.Context) error {
 			af.printf("%v", err)
 		}
 	}
-
-	af.buylistDate = time.Now()
-
-	return nil
 }
 
 // Buylist returns what Load collected. See mtgban.Vendor.

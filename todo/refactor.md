@@ -50,10 +50,8 @@ How to work it:
 - [x] 1.2 `internal/vocabulary` reads each datastore once per test binary
   (#1751).
 - [x] 1.3 A test pins the order `Match` asks the game's hooks in (#1753).
-- [ ] **1.4 Cover `UnfoldScrapers`' Market/Trader paths and
-  `CountScrapers`** (medium, S). `mtgban/unfold_test.go` covers no
-  Market, while every multi-seller dump goes through
-  `InventoryForSeller`/`BuylistForVendor`.
+- [x] 1.4 `UnfoldScrapers`' Market and Trader paths and `CountScrapers` are
+  tested (#1754).
 - [ ] **1.5 Tests for untested scraper paths** (low, S). `hareruya/sealed.go`,
   `abugames/sealed.go`, `facetofacegames/sealed.go`, arcanafrisia's
   `afCondition` and Load mapping; a `TestEveryGameHasAResolver` for
