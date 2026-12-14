@@ -519,8 +519,7 @@ keeps it:
   Blood, Pokemon, Gundam, Palworld) also refuse an entry with no finish and
   check the envelope's `game`; Lorcana and Riftbound, which publish a
   `printings` list per card, skip a card with no usable printing and check
-  no `game`. A card filed in a set the file does not list is skipped
-  (Lorcana has no such guard).
+  no `game`. A card filed in a set the file does not list is skipped.
 - The loader builds with `matcher.NewBackend(spaces...)`, files through
   `AddPrinting`, `AddCanonicalName`/`AddName`, `AddPromoType`, `AddRarity`
   and `AddSealed`, folds per-finish entries with `GroupProducts`,
