@@ -47,11 +47,8 @@ How to work it:
 
 - [x] 1.1 Every scraper and slabtitle suite reads its datastore through
   `gametest.Backend`, Magic included (#1750).
-- [ ] **1.2 `internal/vocabulary` parses each datastore more than once per
-  job** (low, S). `loader_test.go:34`, `finishes_test.go:20` and
-  `ReadLoaded` (`read.go:260`). Cache per binary in the test files and let
-  `ReadLoaded` take a `*matcher.Backend` (`gametest` cannot be used here: it
-  imports vocabulary).
+- [x] 1.2 `internal/vocabulary` reads each datastore once per test binary
+  (#1751).
 - [ ] **1.3 Pin the `Match` stage order** (medium, S). Extend the stub rules
   in `matcher/candidates_test.go` to record their calls and assert the
   sequence for a name hit, an `AdjustName` miss and an id hit.
