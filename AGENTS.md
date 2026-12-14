@@ -129,7 +129,9 @@ is named for its game and what it tests (`onepiece_set_names_test.go`,
 `pokemon_variants_test.go`, `riftbound_numbers_test.go`); `golden_test.go`
 holds the golden runner, `golden_runner_test.go` its own tests, and
 `matchers_test.go` builds each game's matcher once per test binary.
-The marketplace reading keeps its registry in `market.go`, the slab a
+The marketplace reading keeps its registry in `market.go`, beside
+`marketBase`, which every game's reading embeds and builds through
+`newMarketBase`, the slab a
 seller's title states in `market_slab.go`, the years Magic and Yu-Gi-Oh!
 read in `market_years.go`, Pokemon's collector numbers and the span cutting
 every reading shares (`cutSpans`, `partsBetween`) in `market_numbers.go`,

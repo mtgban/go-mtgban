@@ -1889,7 +1889,8 @@ the card (its number, name, set, finish and language). The packages below turn
 those rows into verdicts the site reads (ADR-0010). The games are Pokemon,
 Magic, Yu-Gi-Oh! and One Piece. A game joins by entering `marketMatchers` in
 `slabtitle/market.go` with its version and its constructors, with its
-reading in `market_<game>.go`, its words in `data/market_<game>.json`, its
+reading in `market_<game>.go` embedding `marketBase` (built by
+`newMarketBase` from the shared and the game's word files), its words in `data/market_<game>.json`, its
 cases in `testdata/ebay_<game>_cases.tsv`, its house-only words split into a
 `<game>HouseOnly` struct, and its stored name in `auctionmatch.StoredName`.
 

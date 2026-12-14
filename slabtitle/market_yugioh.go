@@ -52,21 +52,10 @@ type marketYugiohFile struct {
 // YuGiOhMarket matches the titles sellers give graded Yu-Gi-Oh! cards on a
 // marketplace, through the Yu-Gi-Oh! matcher's index, vocabulary and gates.
 type YuGiOhMarket struct {
+	marketBase
 	yugioh *YuGiOh
-	// settings are the matcher's defaults with keepsSlab and refusesLanguage
-	// set: a refusal after the slab keeps it, and a language is refused once
-	// the slab is read.
-	settings titleDefaults
-	words    marketWords
-	// notNumbers find what is no collector number; lastYear is the catalog's
-	// last year; numbered finds the known phrases holding a digit, whose
-	// number is no year.
-	notNumbers []*regexp.Regexp
-	lastYear   int
-	numbered   *regexp.Regexp
-	// languages finds the words sellers write for a language the house does
-	// not read; notLanguages the phrases holding such a word that name none.
-	languages, notLanguages *regexp.Regexp
+	// lastYear is the catalog's last year.
+	lastYear int
 	// codes finds a code printed on a card: a set's letters the catalog's
 	// numbers open with, its region's letters and its digits (printedCodes).
 	codes *regexp.Regexp
@@ -85,64 +74,22 @@ type YuGiOhMarket struct {
 // nothing only the house reading reads (withoutHouseReading).
 func NewYuGiOhMarket(y *YuGiOh) (*YuGiOhMarket, error) {
 	y = y.withoutHouseReading()
-	var shared marketFile
-	err := readStrictData(marketData, &shared)
-	if err != nil {
-		return nil, err
-	}
 	var own marketYugiohFile
-	err = readStrictData(marketYugiohData, &own)
+	file, err := readMarketFiles(marketYugiohData, &own, &own.marketFile)
 	if err != nil {
 		return nil, err
 	}
-	shared.from, own.from = marketData, marketYugiohData
-	file := shared.with(own.marketFile)
 	err = y.withSellersWords(own.Editions, own.Rarities)
 	if err != nil {
 		return nil, err
 	}
 	known := yugiohKnownPhrases(y)
-	notGraders := phrases(file.GraderWordsInNames)
-	var numbered []string
-	for _, phrase := range known {
-		if slices.ContainsFunc(strings.Fields(phrase), reIsGrader.MatchString) {
-			notGraders = append(notGraders, phrase)
-		}
-		if strings.ContainsAny(phrase, "0123456789") {
-			numbered = append(numbered, phrase)
-		}
-	}
-	slab, err := newSlabReader(y.grades, notGraders, numbered).withCardWords(known).
-		withLabels(phrases(file.GradeLabels))
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab, err = slab.withGraderLabels(file.GraderLabels)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
-	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
-	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
+	base, err := newMarketBase(file, marketParts{grades: y.grades, defaults: y.titleDefaults, known: known,
+		numbered: numberedPhrases(known), languages: own.Languages, notLanguages: own.NotLanguages})
 	if err != nil {
 		return nil, err
 	}
-	settings := y.titleDefaults
-	settings.keepsSlab, settings.refusesLanguage = true, true
-	notNumbers, err := compileAll(file.from, file.NotNumbers)
-	if err != nil {
-		return nil, err
-	}
-	languages := phrasesPattern(own.Languages)
-	notLanguages := phrases(own.NotLanguages)
-	if languages != nil {
-		notLanguages = append(notLanguages, slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
-			return !languages.MatchString(phrase)
-		})...)
-	}
-	out := &YuGiOhMarket{yugioh: y, settings: settings, words: sold, notNumbers: notNumbers,
-		lastYear: yugiohFirstYear, numbered: phrasesPattern(numbered), languages: languages,
-		notLanguages: phrasesPattern(notLanguages), rejects: phrases(own.Rejects)}
+	out := &YuGiOhMarket{marketBase: base, yugioh: y, lastYear: yugiohFirstYear, rejects: phrases(own.Rejects)}
 	out.codes = printedCodes(y)
 	out.bySet = map[string][]*yugiohCard{}
 	for _, key := range slices.Sorted(maps.Keys(y.byNumber)) {
@@ -258,19 +205,10 @@ func (m *YuGiOhMarket) CatalogProblems() []string {
 // words go first; then the house gates, the slab and the language, as run
 // reads them.
 func (m *YuGiOhMarket) Match(row Row) Verdict {
-	call := yugiohMarketCall{YuGiOhMarket: m}
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
-	title := m.words.respelled(row.Title)
-	title, call.printed = m.coded(title)
-	row.Title, call.slab, call.read = m.words.cutRead(title)
-	call.title = row.Title
-	verdict := run(&call, row)
-	if !m.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
-		// The house reads a label word after any grade; it is the label only
-		// of a grader that prints it (GraderLabels).
-		verdict.GradeLabel = ""
-	}
-	return verdict
+	title, printed := m.coded(m.words.respelled(row.Title))
+	call := yugiohMarketCall{YuGiOhMarket: m, printed: printed, marketTitle: m.words.titleOf(row.Title, row.Title, title)}
+	row.Title = call.title
+	return m.labelKept(run(&call, row))
 }
 
 // coded rewrites each printed code the catalog holds (holds) as its set's
@@ -309,21 +247,11 @@ func (m *YuGiOhMarket) holds(number string) bool {
 	return known && m.yugioh.regions[region] != ""
 }
 
-// yugiohMarketCall reads one Yu-Gi-Oh! title: its printed codes, the slab
-// read before the sales words are cut (read: whether one was), whether it
-// lists a raw card, and the flag naming its language.
+// yugiohMarketCall reads one Yu-Gi-Oh! title, and its printed codes.
 type yugiohMarketCall struct {
 	*YuGiOhMarket
-	printed  []string
-	title    string
-	slab     sellerSlab
-	read     bool
-	ungraded bool
-	flag     string
-}
-
-func (c *yugiohMarketCall) defaults() *titleDefaults {
-	return &c.settings
+	marketTitle
+	printed []string
 }
 
 // yugiohMarketScreen is what the reading carries from its screening: the
@@ -351,10 +279,7 @@ func yugiohMarketScreenOf(s screening) yugiohMarketScreen {
 // language words and flags sellers write besides the house's.
 func (c *yugiohMarketCall) screen(row Row) screening {
 	s := c.yugioh.screen(row)
-	slab := c.slab
-	if !c.read || s.title != c.title {
-		slab = c.words.slab.read(s.title)
-	}
+	slab := c.slabIn(c.words, s.title)
 	parsed := slab.parsed(s.title, c.yugioh.grades.parse(joinGraderWords(s.title, c.yugioh.graderWords)))
 	s.parsed = &parsed
 	for _, number := range c.printed {
@@ -372,7 +297,7 @@ func (c *yugiohMarketCall) screen(row Row) screening {
 // where it writes a year (from yugiohFirstYear to the catalog's last year),
 // and the first year (marketYears).
 func (m *YuGiOhMarket) readOut(title string, slabs [][]int) ([][]int, [][]int, int) {
-	return marketYears(title, slabs, m.notNumbers, m.numbered, yugiohFirstYear, m.lastYear)
+	return marketYears(title, slabs, m.notNumbers, m.words.slab.numbered, yugiohFirstYear, m.lastYear)
 }
 
 // refused refuses a lot, a raw card, a listing of no single card of the
@@ -381,11 +306,9 @@ func (m *YuGiOhMarket) readOut(title string, slabs [][]int) ([][]int, [][]int, i
 // Two different printed codes list several cards (several_cards).
 func (c *yugiohMarketCall) refused(row Row, s screening) string {
 	carried := yugiohMarketScreenOf(s)
-	if c.words.severalCards(cutSpans(row.Title, carried.notNumbers, " ")) {
-		return ReasonSeveralCards
-	}
-	if carried.ungraded {
-		return ReasonNotGraded
+	reason := c.listedRefusal(cutSpans(row.Title, carried.notNumbers, " "), carried.ungraded)
+	if reason != "" {
+		return reason
 	}
 	plain := withoutEach(s.whole, c.rejectNames)
 	if slices.ContainsFunc(c.rejects, func(phrase string) bool { return hasPhrase(plain, phrase) }) {
@@ -393,15 +316,11 @@ func (c *yugiohMarketCall) refused(row Row, s screening) string {
 	}
 	s.language = ""
 	s.title = cutSpans(s.title, carried.notNumbers, " ")
-	reason := c.yugioh.refused(row, s)
+	reason = c.yugioh.refused(row, s)
 	if reason == ReasonNonSetProduct && len(slices.Compact(slices.Sorted(slices.Values(c.printed)))) > 1 {
 		return ReasonSeveralCards
 	}
-	if reason == "" && carried.slab.several {
-		// Two slabs stated: neither is taken, and no slab is kept.
-		return ReasonGradeMismatch
-	}
-	return reason
+	return slabRefusal(reason, carried.slab)
 }
 
 // readTitle spells the body from the parts outside the slab, years and what
@@ -411,21 +330,8 @@ func (c *yugiohMarketCall) readTitle(reading *titleReading) {
 	carried := yugiohMarketScreenOf(reading.screening)
 	taken := slices.Concat(carried.slab.spans(), carried.notNumbers, carried.years)
 	parts := partsBetween(reading.title, taken)
-	number := ""
-	for _, part := range parts {
-		found := reNumber.FindAllStringSubmatch(part, -1)
-		if len(found) > 0 {
-			number = strings.TrimRight(found[len(found)-1][1], ".-_/")
-		}
-	}
-	var spelled []string
-	for _, part := range parts {
-		body := c.yugioh.readBody(part)
-		if body != "" {
-			spelled = append(spelled, body)
-		}
-	}
-	body := strings.Join(spelled, " "+gap+" ")
+	number := lastHashNumber(parts)
+	body := spelledBody(parts, c.yugioh.readBody)
 	if number == "" {
 		number, body = c.yugioh.bareNumberOf(body)
 	}

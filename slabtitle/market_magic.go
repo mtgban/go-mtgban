@@ -53,27 +53,15 @@ type marketMagicFile struct {
 // marketplace, through the Magic matcher's index, vocabulary and gates,
 // finding the card by its name and set as the house reading does.
 type MagicMarket struct {
+	marketBase
 	magic *Magic
-	// settings are the Magic matcher's defaults with keepsSlab and
-	// refusesLanguage set: a refusal after the slab keeps it, and a language
-	// is refused once the slab is read, so the refusal carries it.
-	settings titleDefaults
-	words    marketWords
-	// notNumbers find what is no collector number (marketFile.NotNumbers);
-	// lastYear is the catalog's last year; numbered finds the known phrases
-	// holding a digit ("Core Set 2021"), whose number is no year.
-	notNumbers []*regexp.Regexp
-	lastYear   int
-	numbered   *regexp.Regexp
+	// lastYear is the catalog's last year.
+	lastYear int
 	// known are the phrases the reading knows, spelled by words, and
 	// knownWords the most words one has: a seller's tag holding none of them
 	// is taken out (untagged).
 	known      map[string]bool
 	knownWords int
-	// languages finds the words sellers write for a language the house does
-	// not read (marketMagicFile.Languages); notLanguages the phrases holding
-	// such a word that name none. Nil for none.
-	languages, notLanguages *regexp.Regexp
 	// sheetSets and sheetCodes are marketMagicFile's SheetSets and SheetCodes
 	// (one pattern of them all, nil for none).
 	sheetSets  []string
@@ -89,18 +77,11 @@ type MagicMarket struct {
 // house reading reads (withoutHouseReading).
 func NewMagicMarket(m *Magic) (*MagicMarket, error) {
 	m = m.withoutHouseReading()
-	var shared marketFile
-	err := readStrictData(marketData, &shared)
-	if err != nil {
-		return nil, err
-	}
 	var own marketMagicFile
-	err = readStrictData(marketMagicData, &own)
+	file, err := readMarketFiles(marketMagicData, &own, &own.marketFile)
 	if err != nil {
 		return nil, err
 	}
-	shared.from, own.from = marketData, marketMagicData
-	file := shared.with(own.marketFile)
 	aliases, err := marketMagicAliases(m, own.Aliases)
 	if err != nil {
 		return nil, err
@@ -116,47 +97,13 @@ func NewMagicMarket(m *Magic) (*MagicMarket, error) {
 		return nil, err
 	}
 	known := magicKnownPhrases(m)
-	notGraders := phrases(file.GraderWordsInNames)
-	var numbered []string
-	for _, phrase := range known {
-		if slices.ContainsFunc(strings.Fields(phrase), reIsGrader.MatchString) {
-			notGraders = append(notGraders, phrase)
-		}
-		if strings.ContainsAny(phrase, "0123456789") {
-			numbered = append(numbered, phrase)
-		}
-	}
-	slab, err := newSlabReader(m.grades, notGraders, numbered).withCardWords(known).
-		withLabels(phrases(file.GradeLabels))
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab, err = slab.withGraderLabels(file.GraderLabels)
-	if err != nil {
-		return nil, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab.subgrades, slab.noGraders = file.SubgradeWords, file.NoGraderWords
-	keep := slices.Concat(phrases(file.GraderWordsInNames), phrases(file.NotLots))
-	sold, err := newMarketWords(file, slices.Concat(known, keep), slab)
+	base, err := newMarketBase(file, marketParts{grades: m.grades, defaults: m.titleDefaults, known: known,
+		numbered: numberedPhrases(known), languages: own.Languages, notLanguages: own.NotLanguages})
 	if err != nil {
 		return nil, err
 	}
-	settings := m.titleDefaults
-	settings.keepsSlab, settings.refusesLanguage = true, true
-	notNumbers, err := compileAll(file.from, file.NotNumbers)
-	if err != nil {
-		return nil, err
-	}
-	languages := phrasesPattern(own.Languages)
-	notLanguages := phrases(own.NotLanguages)
-	if languages != nil {
-		notLanguages = append(notLanguages, slices.DeleteFunc(slices.Clone(known), func(phrase string) bool {
-			return !languages.MatchString(phrase)
-		})...)
-	}
-	out := &MagicMarket{magic: m, settings: settings, words: sold, notNumbers: notNumbers, lastYear: magicFirstYear,
-		known: map[string]bool{}, numbered: phrasesPattern(numbered), languages: languages, codes: codes,
-		sheetSets: own.SheetSets, sheetCodes: sheetCodes, notLanguages: phrasesPattern(notLanguages)}
+	out := &MagicMarket{marketBase: base, magic: m, lastYear: magicFirstYear, known: map[string]bool{},
+		codes: codes, sheetSets: own.SheetSets, sheetCodes: sheetCodes}
 	for _, units := range m.bySet {
 		for _, unit := range units {
 			out.lastYear = max(out.lastYear, unit.setYear)
@@ -318,46 +265,25 @@ func (m *MagicMarket) holdsKnown(text string) bool {
 // and sales words go first; then the house gates, the slab and the language,
 // as run reads them.
 func (m *MagicMarket) Match(row Row) Verdict {
-	call := magicMarketCall{MagicMarket: m}
-	call.ungraded, call.flag = m.words.ungraded(row.Title), m.words.marked(row.Title)
-	row.Title, call.slab, call.read = m.prepareRead(row.Title)
-	call.title = row.Title
-	verdict := run(&call, row)
-	if !m.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
-		// The house reads a label word after any grade; it is the label only
-		// of a grader that prints it (GraderLabels).
-		verdict.GradeLabel = ""
-	}
-	return verdict
+	call := magicMarketCall{MagicMarket: m, marketTitle: m.words.titleOf(row.Title, row.Title, m.prepared(row.Title))}
+	row.Title = call.title
+	return m.labelKept(run(&call, row))
 }
 
 // reQuadGrade is a BGS grade written with the "Q" of a slab whose four
 // subgrades are given ("9.5Q", "8.5Q++"): the grade is the digits.
 var reQuadGrade = regexp.MustCompile(`(?i)\b(10|[1-9](?:\.[05])?)q\+*`)
 
-// prepareRead answers a title without its sellers' tags and sales words, a
-// grade's "Q" taken off, with the slab read from the title answered when
-// nothing was cut from it (read).
-func (m *MagicMarket) prepareRead(title string) (string, sellerSlab, bool) {
-	title = reQuadGrade.ReplaceAllString(m.untagged(m.words.respelled(title)), "$1")
-	return m.words.cutRead(title)
+// prepared answers a title without its sellers' tags, respelled and a
+// grade's "Q" taken off, for its sales words to be cut (titleOf).
+func (m *MagicMarket) prepared(title string) string {
+	return reQuadGrade.ReplaceAllString(m.untagged(m.words.respelled(title)), "$1")
 }
 
-// magicMarketCall reads one Magic title: the slab prepareRead read (read: of
-// the title screen is given), and, read before the sales cut, whether the
-// title lists a raw card (Raw) and the flag or script naming its language
-// (marked).
+// magicMarketCall reads one Magic title.
 type magicMarketCall struct {
 	*MagicMarket
-	title    string
-	slab     sellerSlab
-	read     bool
-	ungraded bool
-	flag     string
-}
-
-func (c *magicMarketCall) defaults() *titleDefaults {
-	return &c.settings
+	marketTitle
 }
 
 // magicMarketScreen is what the reading carries from its screening: the slab
@@ -386,10 +312,7 @@ func magicMarketScreenOf(s screening) magicMarketScreen {
 // language words sellers write besides the house's.
 func (c *magicMarketCall) screen(row Row) screening {
 	s := c.magic.screen(row)
-	slab := c.slab
-	if !c.read || s.title != c.title {
-		slab = c.words.slab.read(s.title)
-	}
+	slab := c.slabIn(c.words, s.title)
 	parsed := slab.parsed(s.title, c.magic.grades.parse(joinGraderWords(s.title, c.magic.graderWords)))
 	s.parsed = &parsed
 	if s.language == "" {
@@ -405,7 +328,7 @@ func (c *magicMarketCall) screen(row Row) screening {
 // it writes a year (from magicFirstYear to the catalog's last year), and the
 // first year (marketYears).
 func (m *MagicMarket) readOut(title string, slabs [][]int) ([][]int, [][]int, int) {
-	return marketYears(title, slabs, m.notNumbers, m.numbered, magicFirstYear, m.lastYear)
+	return marketYears(title, slabs, m.notNumbers, m.words.slab.numbered, magicFirstYear, m.lastYear)
 }
 
 // refused refuses a lot (Lots), a raw card (Raw), what the Magic matcher
@@ -413,20 +336,13 @@ func (m *MagicMarket) readOut(title string, slabs [][]int) ([][]int, [][]int, in
 // (grade_mismatch). A cert's number is no card listed.
 func (c *magicMarketCall) refused(row Row, s screening) string {
 	carried := magicMarketScreenOf(s)
-	if c.words.severalCards(cutSpans(row.Title, carried.notNumbers, " ")) {
-		return ReasonSeveralCards
-	}
-	if carried.ungraded {
-		return ReasonNotGraded
+	reason := c.listedRefusal(cutSpans(row.Title, carried.notNumbers, " "), carried.ungraded)
+	if reason != "" {
+		return reason
 	}
 	s.language = ""
 	s.title = cutSpans(s.title, carried.notNumbers, " ")
-	reason := c.magic.refused(row, s)
-	if reason == "" && carried.slab.several {
-		// Two slabs stated: neither is taken, and no slab is kept.
-		return ReasonGradeMismatch
-	}
-	return reason
+	return slabRefusal(c.magic.refused(row, s), carried.slab)
 }
 
 // readTitle spells the body from the parts outside the slab, years and
@@ -444,24 +360,11 @@ func (c *magicMarketCall) readTitle(reading *titleReading) {
 			parts[i] = c.sheetCodes.ReplaceAllString(part, " ")
 		}
 	}
-	var spelled []string
-	number := ""
-	for _, part := range parts {
-		found := reNumber.FindAllStringSubmatch(part, -1)
-		if len(found) > 0 {
-			number = strings.TrimRight(found[len(found)-1][1], ".-_/")
-		}
-	}
+	number := lastHashNumber(parts)
 	if number == "" {
 		number = padded(parts)
 	}
-	for _, part := range parts {
-		body := c.magic.readBody(part)
-		if body != "" {
-			spelled = append(spelled, body)
-		}
-	}
-	reading.body = strings.Join(spelled, " "+gap+" ") + " " + tailMark
+	reading.body = spelledBody(parts, c.magic.readBody) + " " + tailMark
 	if reading.serial {
 		reading.body += " " + c.magic.serialWord
 	}
