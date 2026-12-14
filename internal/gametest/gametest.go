@@ -1,5 +1,5 @@
-// Package gametest is what the game suites under matcher/ share: the
-// datastore each one matches against, and the replay of its golden corpus.
+// Package gametest is what the test suites share: the datastore each one
+// matches against, and the replay of a game's golden corpus.
 // It is not a _test.go file because a test file cannot import another
 // package's.
 package gametest
@@ -31,6 +31,11 @@ type loaded struct {
 	err     error
 }
 
+// magicVariable names Magic's datastore, MTGJSON's AllPrintings, which
+// vocabulary.Games leaves out because the datastore generator does not
+// build it.
+const magicVariable = "ALLPRINTINGS5_PATH"
+
 // Backend hands a test the game's datastore, read the first time a test of
 // the binary asks for it, and skips the test where the run carries none:
 // each suite runs under the job holding its own game's file, and not the
@@ -38,10 +43,13 @@ type loaded struct {
 func Backend(t testing.TB, game matcher.Game) *matcher.Backend {
 	t.Helper()
 	variable, ok := vocabulary.Games[game]
+	if game == matcher.GameMagic {
+		variable, ok = magicVariable, true
+	}
 	if !ok {
 		t.Fatalf("no datastore variable for %s", game)
 	}
-	path := vocabulary.PathOf(game)
+	path := strings.TrimSpace(os.Getenv(variable))
 	if path == "" {
 		t.Skipf("Need %s set to run this test", variable)
 	}

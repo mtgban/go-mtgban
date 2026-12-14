@@ -105,6 +105,10 @@ func TestEveryGatedSuiteRunsUnderItsDatastore(t *testing.T) {
 	}
 	for pkg, files := range parsed {
 		for game := range backendGames(files) {
+			// Magic's job runs every package.
+			if game == matcher.GameMagic {
+				continue
+			}
 			env := vocabulary.Games[game]
 			if !runs(pkg, jobs[env]) {
 				t.Errorf("%s hands %s to gametest.Backend, but the ci.yml job exporting %s does not run ./%s/...", pkg, game, env, pkg)
