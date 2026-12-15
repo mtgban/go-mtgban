@@ -1,0 +1,4 @@
+{"items": [
+{"product_id": 50880, "card_name": "Abbot of Keral Keep", "card_slug": "abbot-of-keral-keep", "set_name": "Magic Origins", "set_slug": "magic-origins", "set_code": "ori", "collector_number": "127", "finish": "nonfoil", "tcg_product_id": 100277, "conditions": [{"condition_code": "NM", "qty_available": 4, "price_cents": 40}, {"condition_code": "LP", "qty_available": 2, "price_cents": 40}, {"condition_code": "MP", "qty_available": 0, "price_cents": 40}, {"condition_code": "HP", "qty_available": 0, "price_cents": 40}]},
+{"product_id": 165152, "card_name": "Artifact Blast", "card_slug": "artifact-blast-1", "set_name": "Antiquities", "set_slug": "antiquities", "finish": "nonfoil", "custom_graded": {"grading_code": "CGC", "grade": "9.5"}, "conditions": [{"condition_code": "NM", "qty_available": 1, "price_cents": 9995}]}
+], "total": 2, "page": 1, "pages": 1}

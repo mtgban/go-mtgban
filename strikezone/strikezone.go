@@ -461,7 +461,7 @@ func (v *visitedPages) first(page string) bool {
 }
 
 // processPage fetches one category page, emits its rows, then walks any
-// deeper category links the same way mtgseattle recurses into subcategories.
+// deeper category links.
 func (sz *Strikezone) processPage(ctx context.Context, channel chan<- respChan, pageURL, mode string, visited *visitedPages) error {
 	if !visited.first(pageURL) {
 		return nil
