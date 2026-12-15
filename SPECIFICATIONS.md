@@ -1070,13 +1070,13 @@ product it priced once. It counts distinct store products with a recorded
 price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
 
-**Ancillary ids on sealed products.** `matcher.Open` takes 
-`matcher.WithSealedIDs(ids, report)`, a curated file read by 
-`matcher.ReadSealedIDs` of `{"<sealed uuid>": {"<id name>": "<id>"}}`, every 
-value a non-empty string. It fills gaps only, inside `Open` and before the 
-backend is returned: an id a product already holds is never changed, and a 
-`tcgplayerProductId` another uuid already owns in the TCGplayer index is 
-refused. The report counts ids filled, redundant, in conflict and uuids 
+**Ancillary ids on sealed products.** `matcher.Open` takes
+`matcher.WithSealedIDs(ids, report)`, a curated file read by
+`matcher.ReadSealedIDs` of `{"<sealed uuid>": {"<id name>": "<id>"}}`, every
+value a non-empty string. It fills gaps only, inside `Open` and before the
+backend is returned: an id a product already holds is never changed, and a
+`tcgplayerProductId` another uuid already owns in the TCGplayer index is
+refused. The report counts ids filled, redundant, in conflict and uuids
 that are no sealed product of the backend.
 
 **Store ids on cards.** The datastore loaders read a card's store
