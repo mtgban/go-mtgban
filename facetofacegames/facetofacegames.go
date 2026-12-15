@@ -119,7 +119,8 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 			f.printf("unsupported %s condition", row.Condition)
 			continue
 		}
-		link := affiliateLink(row.ShopifyURL, f.partner)
+		link := siteLink(affiliateLink(row.ShopifyURL, f.partner), "buy")
+		sellLink := siteLink(affiliateLink(row.ShopifyURL, f.partner), "sell")
 
 		// A copy on sale is listed once, at the best grade its row spans.
 		if !f.disableRetail && row.Sell > 0 && row.Qty > 0 {
@@ -144,7 +145,7 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 					Conditions: grade,
 					BuyPrice:   row.Buy * rate,
 					PriceRatio: ratio,
-					URL:        link,
+					URL:        sellLink,
 					OriginalID: row.TCGplayerID,
 				})
 				if err != nil {
@@ -178,6 +179,19 @@ func affiliateLink(shopifyURL, partner string) string {
 		return shopifyURL
 	}
 	return strings.TrimSuffix(shopifyURL, "/") + "?dt_id=" + partner
+}
+
+// siteLink asks the store to open a product page in its "buy" or "sell" mode;
+// without the parameter it opens in the mode the visitor was last in. The
+// store's pages act on "sell" alone.
+func siteLink(link, site string) string {
+	if link == "" {
+		return ""
+	}
+	if strings.Contains(link, "?") {
+		return link + "&site=" + site
+	}
+	return link + "?site=" + site
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
