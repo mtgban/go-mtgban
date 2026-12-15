@@ -240,22 +240,6 @@ func namesTwoFaces(cardName string) bool {
 	return a != "" && b != "" && !strings.HasPrefix(b, "(") && a != b
 }
 
-// emblemLast spells an emblem face the way the datastore names it, the
-// word last: "Emblem Lolth, Spider Queen (17/19)" is "Lolth, Spider Queen
-// Emblem (17/19)".
-func emblemLast(face string) string {
-	name, found := strings.CutPrefix(strings.TrimSpace(face), "Emblem ")
-	if !found {
-		return face
-	}
-	name, number, numbered := strings.Cut(strings.TrimSpace(name), " (")
-	name = strings.TrimSuffix(name, " Token") + " Emblem"
-	if numbered {
-		name += " (" + number
-	}
-	return name
-}
-
 // sheetFaceTable maps the storefront's misspelled face names onto the
 // datastore's
 var sheetFaceTable = map[string]string{
@@ -270,11 +254,7 @@ func sheetName(cardName string) string {
 	for typo, fixup := range sheetFaceTable {
 		cardName = strings.Replace(cardName, typo, fixup, 1)
 	}
-	first, second := magic.SplitTokenPairName(cardName)
-	if second == "" {
-		return cardName
-	}
-	return emblemLast(first) + " // " + emblemLast(second)
+	return cardName
 }
 
 // missingSpaceBeforeParen matches some catalog rows (measured: Commander

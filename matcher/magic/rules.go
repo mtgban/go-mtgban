@@ -2410,6 +2410,9 @@ func (Rules) AdjustName(b *matcher.Backend, inCard *matcher.InputCard) {
 		inCard.Name = strings.TrimSpace(inCard.Name)
 	}
 
+	// Emblem of the Warmind is a known name, so it never gets here
+	inCard.Name = emblemLast(inCard.Name)
+
 	// Skip for tokens, we need them to be exact or the prefix search interferes
 	if strings.Contains(strings.ToLower(inCard.Name), "token") {
 		return

@@ -472,6 +472,11 @@ func TestNormalizeTokenFace(t *testing.T) {
 		{"Eldrazi Spawn Token (Briclot)", "eldrazi spawn"},
 		{"Cat Warrior Token", "cat warrior"},
 		{"  Bear  Token  ", "bear"},
+		{"Emblem - Lolth, Spider Queen Token (Foil)", "lolth, spider queen emblem"},
+		{"Emblem Wrenn and Six (24/24)", "wrenn and six emblem"},
+		{"Emblem  Daretti, Scrap Savant (051)", "daretti, scrap savant emblem"},
+		{"Emblem (Tezzeret, Cruel Captain)", "tezzeret, cruel captain emblem"},
+		{"Ajani Resolute Emblem Token (016)", "ajani resolute emblem"},
 	} {
 		if got := NormalizeTokenFace(tt.name); got != tt.want {
 			t.Errorf("NormalizeTokenFace(%q) = %q, want %q", tt.name, got, tt.want)

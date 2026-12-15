@@ -849,10 +849,22 @@ func NormalizeTokenFace(name string) string {
 	return strings.ToLower(strings.TrimSpace(CleanFaceName(name)))
 }
 
-// StripFaceWrapping removes braces and artist/variant parentheticals but
-// keeps case and a " Token" suffix - some real Card.Names include it.
-// See CleanFaceName to also strip the suffix. Exported for vendor packages
-// that anchor each face by set/number themselves.
+// emblemLast spells an emblem the way the datastore names it, the word last:
+// "Emblem - Lolth, Spider Queen Token" is "Lolth, Spider Queen Emblem".
+func emblemLast(name string) string {
+	walker, found := strings.CutPrefix(name, "Emblem ")
+	if !found {
+		return name
+	}
+	walker = strings.TrimSpace(strings.TrimPrefix(walker, "- "))
+	return strings.TrimSuffix(walker, " Token") + " Emblem"
+}
+
+// StripFaceWrapping removes braces and artist/variant parentheticals and
+// spells an emblem as the datastore does, but keeps case and a " Token"
+// suffix - some real Card.Names include it. See CleanFaceName to also strip
+// the suffix. Exported for vendor packages that anchor each face by
+// set/number themselves.
 func StripFaceWrapping(name string) string {
 	name = strings.TrimSpace(name)
 	name = strings.TrimPrefix(name, "{")
@@ -860,10 +872,15 @@ func StripFaceWrapping(name string) string {
 		name = name[:idx] + name[idx+1:]
 	}
 	name = strings.TrimSpace(name)
+	// "Emblem (Tezzeret, Cruel Captain)" brackets the name itself
+	walker, bracketed := strings.CutPrefix(name, "Emblem (")
+	if bracketed {
+		name = "Emblem " + strings.Replace(walker, ")", "", 1)
+	}
 	if idx := strings.Index(name, " ("); idx >= 0 {
 		name = name[:idx]
 	}
-	return strings.TrimSpace(name)
+	return emblemLast(strings.TrimSpace(name))
 }
 
 // CleanFaceName is StripFaceWrapping plus vendor type suffixes the
