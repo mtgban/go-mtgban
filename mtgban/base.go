@@ -150,6 +150,37 @@ func (inv InventoryRecord) AddUnique(cardID string, entry *InventoryEntry) error
 	return inv.add(cardID, entry, 3)
 }
 
+// AddCheapest adds an offer, keeping only the cheapest one per condition and
+// seller. The offer kept holds the Available copies of every one it stands
+// for, so it can count more than its InstanceID names. At an equal price the
+// lower OriginalID is kept, and the first to arrive where those are equal too.
+// A slab is one particular copy, and each is kept.
+func (inv InventoryRecord) AddCheapest(cardID string, entry *InventoryEntry) error {
+	// Left for Add to refuse, before it can replace an offer that is kept
+	if !validPrice(entry.Price) || entry.Quantity < 0 {
+		return inv.Add(cardID, entry)
+	}
+
+	entries := inv[cardID]
+	// Add reads no grade as NM
+	grade := cmp.Or(entry.Conditions, NM)
+	for i, kept := range entries {
+		if entry.Slab != nil || kept.Slab != nil || grade != kept.Conditions || entry.SellerName != kept.SellerName {
+			continue
+		}
+		cheaper := entry.Price < kept.Price || (entry.Price == kept.Price && entry.OriginalID < kept.OriginalID)
+		if !cheaper {
+			entries[i].Available += entry.Available
+			return nil
+		}
+		// Re-added rather than edited, so the entries stay sorted by price
+		entry.Available += kept.Available
+		inv[cardID] = slices.Delete(entries, i, i+1)
+		break
+	}
+	return inv.Add(cardID, entry)
+}
+
 // AddRelaxed adds an entry to the buylist, folding a duplicate into the
 // quantity of the one already there rather than reporting it.
 func (bl BuylistRecord) AddRelaxed(cardID string, entry *BuylistEntry) error {

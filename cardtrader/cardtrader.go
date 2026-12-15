@@ -889,6 +889,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 				Conditions:   conditions,
 				Price:        price,
 				Quantity:     qty,
+				Available:    qty,
 				URL:          link,
 				SellerName:   sellerName,
 				Bundle:       product.User.SinglesZero,
@@ -1014,7 +1015,10 @@ func (ct *Market) Load(ctx context.Context) error {
 			return ct.processExpansion(ctx, results, item.id)
 		},
 		func(result resultChan) {
-			addCheapestOffer(ct.inventory, result, ct.printf)
+			err := ct.inventory.AddCheapest(result.cardID, result.invEntry)
+			if err != nil {
+				ct.printf("%v", err)
+			}
 		},
 		ct.printf,
 	)
@@ -1022,41 +1026,6 @@ func (ct *Market) Load(ctx context.Context) error {
 	ct.inventoryDate = time.Now()
 
 	return nil
-}
-
-// addCheapestOffer keeps the cheapest offer per condition and storefront,
-// holding every offer's copies as its Available. Several blueprints can land
-// on one card and arrive in any order, so an equal price goes to the
-// blueprint id that sorts first. Singles and sealed both fold through it, but
-// a slab is one particular copy, and each is kept.
-func addCheapestOffer(inventory mtgban.InventoryRecord, result resultChan, printf func(string, ...any)) {
-	offer := result.invEntry
-	offer.Available = offer.Quantity
-
-	entries := inventory[result.cardID]
-	if offer.Slab != nil {
-		entries = nil
-	}
-	for i := range entries {
-		kept := entries[i]
-		if kept.Conditions != offer.Conditions || kept.SellerName != offer.SellerName {
-			continue
-		}
-		cheaper := offer.Price < kept.Price || (offer.Price == kept.Price && offer.OriginalID < kept.OriginalID)
-		if !cheaper {
-			entries[i].Available += offer.Quantity
-			return
-		}
-		// Re-added rather than edited, so the entries stay sorted by price.
-		offer.Available += kept.Available
-		inventory[result.cardID] = slices.Delete(entries, i, i+1)
-		break
-	}
-
-	err := inventory.Add(result.cardID, offer)
-	if err != nil {
-		printf("%s", err.Error())
-	}
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.

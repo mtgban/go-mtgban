@@ -100,14 +100,9 @@ func (ck *Sealed) Load(ctx context.Context) error {
 
 				u.Path = "mtg" + "/" + edition + "/" + basename
 
-				if ck.partner != "" {
-					q := u.Query()
-					q.Set("partner", ck.partner)
-					q.Set("utm_source", ck.partner)
-					q.Set("utm_medium", "affiliate")
-					q.Set("utm_campaign", ck.partner)
-					u.RawQuery = q.Encode()
-				}
+				q := u.Query()
+				setPartner(q, ck.partner)
+				u.RawQuery = q.Encode()
 				link := u.String()
 
 				if sealed.QtyRetail > 0 && sealed.PriceRetail > 0 {
@@ -146,12 +141,7 @@ func (ck *Sealed) Load(ctx context.Context) error {
 					q.Set("filter[name]", sealed.Name)
 					q.Set("filter[edition]", "")
 					q.Set("filter[subtype]", "all")
-					if ck.partner != "" {
-						q.Set("partner", ck.partner)
-						q.Set("utm_source", ck.partner)
-						q.Set("utm_medium", "affiliate")
-						q.Set("utm_campaign", ck.partner)
-					}
+					setPartner(q, ck.partner)
 					u.RawQuery = q.Encode()
 
 					out := &mtgban.BuylistEntry{

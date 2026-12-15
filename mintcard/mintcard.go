@@ -142,7 +142,7 @@ func (mint *MTGMintCard) sheetOf(cardID, cardName, finish, setCode string) strin
 			return pairID
 		}
 	}
-	if namesTwoFaces(cardName) {
+	if magic.NamesTwoFaces(sheetName(cardName)) {
 		return ""
 	}
 	return cardID

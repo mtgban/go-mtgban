@@ -63,6 +63,18 @@ func (ck *Cardkingdom) printf(format string, a ...any) {
 	}
 }
 
+// setPartner adds the affiliate parameters to a link's query, if there is a
+// partner to credit.
+func setPartner(q url.Values, partner string) {
+	if partner == "" {
+		return
+	}
+	q.Set("partner", partner)
+	q.Set("utm_source", partner)
+	q.Set("utm_medium", "affiliate")
+	q.Set("utm_campaign", partner)
+}
+
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (ck *Cardkingdom) Load(ctx context.Context) error {
 	link := ck.localPath
@@ -124,14 +136,9 @@ func (ck *Cardkingdom) Load(ctx context.Context) error {
 		u, _ := url.Parse("https://www.cardkingdom.com/")
 
 		u.Path = card.URL
-		if ck.partner != "" {
-			q := u.Query()
-			q.Set("partner", ck.partner)
-			q.Set("utm_source", ck.partner)
-			q.Set("utm_medium", "affiliate")
-			q.Set("utm_campaign", ck.partner)
-			u.RawQuery = q.Encode()
-		}
+		q := u.Query()
+		setPartner(q, ck.partner)
+		u.RawQuery = q.Encode()
 		link := u.String()
 
 		retailPrices := []float64{
@@ -209,12 +216,7 @@ func (ck *Cardkingdom) Load(ctx context.Context) error {
 			if len(urlPaths) > 2 {
 				q.Set("filter[edition]", urlPaths[1])
 			}
-			if ck.partner != "" {
-				q.Set("partner", ck.partner)
-				q.Set("utm_source", ck.partner)
-				q.Set("utm_medium", "affiliate")
-				q.Set("utm_campaign", ck.partner)
-			}
+			setPartner(q, ck.partner)
 			u.RawQuery = q.Encode()
 
 			buyPrices := gradedBuyPrices(card)

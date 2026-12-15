@@ -4,11 +4,9 @@ import (
 	"cmp"
 	"context"
 	"net/url"
-	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
-	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -88,28 +86,10 @@ func (mp *Index) price(singles []Product) {
 				continue
 			}
 
-			// As in Manapool.price: a row with a scryfall_id of its own that
-			// names two faces and lands on one is priced on the pairing, or
-			// not at all.
+			cardID = wholeSheet(mp.backend, card, cardID, finish.foil, false)
 			co, err := mp.backend.GetUUID(cardID)
 			if err != nil {
 				continue
-			}
-			if strings.Contains(card.Name, " // ") && !strings.Contains(co.Name, " // ") &&
-				isTokenSheet(mp.backend, co) {
-				cardID = ""
-				// The pairing is a derived uuid or a TCGplayer product id,
-				// and MatchID reads both
-				if id := magic.MatchTokenPairing(mp.backend, card.ScryfallID, card.Name, finish.foil); id != "" {
-					cardID, _ = mp.backend.MatchID(id, finish.foil)
-				}
-				if cardID == "" {
-					continue
-				}
-				co, err = mp.backend.GetUUID(cardID)
-				if err != nil {
-					continue
-				}
 			}
 
 			// A printing sold nonfoil and etched has its foil market in the

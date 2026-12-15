@@ -410,7 +410,8 @@ that change a marketplace reading leaves `EBAY_GOLDEN_DIR` unset.
   validate conditions against `FullGradeTags`, refuse a NaN, infinite or
   negative price and a negative quantity, merge duplicates, and keep each
   slice sorted. `Arbit` depends on that sort leaving the NM entry at
-  `entries[0]`. `AddUnique` is the strictest gate and **ignores price**.
+  `entries[0]`. `AddUnique` is the strictest gate and **ignores price**;
+  `AddCheapest` keeps the cheapest offer per grade and seller.
 - **Grades go through `mtgban.ParseCondition`.** It reads the spellings
   stores share; a word a store reads its own way (CardTrader's "Played",
   Cardmarket's scale) is mapped first, in that scraper's `<tag>Condition`

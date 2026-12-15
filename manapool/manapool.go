@@ -4,7 +4,6 @@ package manapool
 import (
 	"cmp"
 	"context"
-	"errors"
 	"net/url"
 	"strings"
 	"time"
@@ -71,6 +70,27 @@ func matchSheet(b *matcher.Backend, card Product, foil bool) string {
 	return magic.MatchTokenPairingByUUIDs(b, uuidA, uuidB, foil)
 }
 
+// wholeSheet answers the printing to price a row landed on cardID on. A row
+// with a scryfall_id of its own, unlike a sheet matched by its faces, can name
+// two faces and land on one: that is the pairing, or empty when there is none.
+func wholeSheet(b *matcher.Backend, card Product, cardID string, foil, etched bool) string {
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return ""
+	}
+	if !strings.Contains(card.Name, " // ") || strings.Contains(co.Name, " // ") || !isTokenSheet(b, co) {
+		return cardID
+	}
+	// The pairing is a derived uuid or a TCGplayer product id, and MatchID
+	// reads both
+	id := magic.MatchTokenPairing(b, card.ScryfallID, card.Name, foil)
+	if id == "" {
+		return ""
+	}
+	cardID, _ = b.MatchID(id, foil, etched)
+	return cardID
+}
+
 // treatedTwice reports whether a sheet's faces pair in a product whose foil
 // is printed in two treatments, which a foil row does not tell apart.
 func treatedTwice(b *matcher.Backend, card Product) bool {
@@ -118,24 +138,9 @@ func (mp *Manapool) price(pricelist []Product) {
 			}
 			continue
 		}
-		// A row with a scryfall_id of its own, unlike a sheet matched by its
-		// faces above, can name two faces and land on one: price it on the
-		// pairing, or not at all.
-		co, err := mp.backend.GetUUID(cardID)
-		if err != nil {
+		cardID = wholeSheet(mp.backend, card, cardID, foil, etched)
+		if cardID == "" {
 			continue
-		}
-		if strings.Contains(card.Name, " // ") && !strings.Contains(co.Name, " // ") &&
-			isTokenSheet(mp.backend, co) {
-			cardID = ""
-			// The pairing is a derived uuid or a TCGplayer product id, and
-			// MatchID reads both
-			if id := magic.MatchTokenPairing(mp.backend, card.ScryfallID, card.Name, foil); id != "" {
-				cardID, _ = mp.backend.MatchID(id, foil, etched)
-			}
-			if cardID == "" {
-				continue
-			}
 		}
 		mp.record(card, cardID)
 	}
@@ -210,7 +215,12 @@ func (mp *Manapool) record(card Product, cardID string) {
 		URL:        link,
 		InstanceID: card.ProductID,
 	}
-	mp.addCheapest(cardID, out)
+	// The list has a row per product, and a printing filed under several, such
+	// as one token of several decks, is sold at the lowest of their prices.
+	err = mp.inventory.AddCheapest(cardID, out)
+	if err != nil {
+		mp.printf("%v", err)
+	}
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
@@ -227,34 +237,4 @@ func (mp *Manapool) Info() (info mtgban.ScraperInfo) {
 	info.NoQuantityInventory = true
 	info.Game = mp.backend.Game
 	return
-}
-
-// addCheapest records one price per printing and grade: the lowest one, with
-// its product's link and id, and the copies every product holds as its
-// Available. The list carries a row per product, and a printing the store
-// files under more than one product - the same token from several decks, a
-// card in two of its own product lines - arrives once per product, each with
-// its own low price. The site shows one row for the grade, and a buyer pays
-// the lower of them. Available can so count more copies than the product
-// InstanceID names holds.
-func (mp *Manapool) addCheapest(cardID string, entry *mtgban.InventoryEntry) {
-	err := mp.inventory.AddUnique(cardID, entry)
-	if !errors.Is(err, mtgban.ErrDuplicateEntry) {
-		if err != nil {
-			mp.printf("%v", err)
-		}
-		return
-	}
-	entries := mp.inventory[cardID]
-	for i := range entries {
-		if entries[i].Conditions != entry.Conditions {
-			continue
-		}
-		entries[i].Available += entry.Available
-		if entry.Price < entries[i].Price {
-			entries[i].Price = entry.Price
-			entries[i].URL = entry.URL
-			entries[i].InstanceID = entry.InstanceID
-		}
-	}
 }

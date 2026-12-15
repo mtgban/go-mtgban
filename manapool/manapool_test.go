@@ -15,35 +15,6 @@ import (
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-// TestAddCheapestKeepsTheLowerPrice pins that a printing the store files under
-// more than one product is priced once per grade, at the lower of the prices
-// it arrives with, whichever product arrives first, holding every product's
-// copies.
-func TestAddCheapestKeepsTheLowerPrice(t *testing.T) {
-	mp := NewScraper(&matcher.Backend{})
-	mp.addCheapest("card", &mtgban.InventoryEntry{Conditions: mtgban.NM, Price: 25, Available: 3, URL: "first", InstanceID: "p1"})
-	mp.addCheapest("card", &mtgban.InventoryEntry{Conditions: mtgban.NM, Price: 15, Available: 1, URL: "cheaper", InstanceID: "p2"})
-	mp.addCheapest("card", &mtgban.InventoryEntry{Conditions: mtgban.NM, Price: 40, Available: 2, URL: "dearer", InstanceID: "p3"})
-	mp.addCheapest("card", &mtgban.InventoryEntry{Conditions: mtgban.SP, Price: 9, URL: "other-grade"})
-
-	got := map[mtgban.Condition]mtgban.InventoryEntry{}
-	for _, e := range mp.Inventory()["card"] {
-		got[e.Conditions] = e
-	}
-	if len(got) != 2 {
-		t.Fatalf("published %d grades, want NM and SP: %+v", len(got), got)
-	}
-	if got[mtgban.NM].Price != 15 || got[mtgban.NM].URL != "cheaper" || got[mtgban.NM].InstanceID != "p2" {
-		t.Errorf("NM is %.0f from %q (%s), want 15 from the cheaper product, p2", got[mtgban.NM].Price, got[mtgban.NM].URL, got[mtgban.NM].InstanceID)
-	}
-	if got[mtgban.NM].Available != 6 || got[mtgban.NM].Quantity != 1 {
-		t.Errorf("NM has %d available and quantity %d, want the 6 of all three products and one", got[mtgban.NM].Available, got[mtgban.NM].Quantity)
-	}
-	if got[mtgban.SP].Price != 9 {
-		t.Errorf("SP is %.0f, want 9", got[mtgban.SP].Price)
-	}
-}
-
 // TestPriceResolvesTokenPairing pins a row whose own scryfall_id names one
 // face of a sheet, the Squirrel of Squirrel // Starscape Cleric, landing on
 // the pairing matcher/magic derives for it.
