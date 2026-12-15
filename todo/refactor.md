@@ -206,13 +206,9 @@ unchanged, and for Magic the corpus byte-identical.
   `verboseLog` is never set; Lorcana's `AllCards` decodes fields nothing
   reads (Abilities, FullText, Errata and the rest), unlike every other
   loader. Proof: Palworld and Lorcana goldens, backend dump.
-- [ ] **4.5 Decision: mtgseattle's buylist half** (low, S). bantool holds
-  mtgseattle to its seller half (`cmd/bantool/main.go:201`), so
-  `buylistOffers`, `grading` and `CreditMultiplier 1.33` never run, yet
-  AGENTS.md names it the HTML template. Turn the half back on, or remove it
-  and pick another template.
+- [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
 - [ ] **4.6 Move bantool's half overrides into the scrapers** (low, S-M).
-  `targets()` (`cmd/bantool/main.go:200-202`) hard-codes them; the
+  `targets()` (`cmd/bantool/main.go:200-201`) hard-codes them; the
   constructors know `b.Game` and can disable the half themselves.
 - [ ] **4.7 Convention breaks** (low, S each).
   - Hand-rolled pools: `cmd/tcgid4scryfall/main.go:185-206` and sealedev's

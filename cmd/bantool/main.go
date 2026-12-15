@@ -185,9 +185,8 @@ func cardtraderBridge(game matcher.Game) (map[int]int, error) {
 
 // targets lists every registered scraper for every game, keyed by game then
 // name. Everything mtgban.Registered(game) names starts out enabled for both
-// halves; three targets across the whole registry do not answer for one of
-// them, and are marked here rather than left for a run to find out the hard
-// way.
+// halves; a target that does not answer for one of them is marked here rather
+// than left for a run to find out the hard way.
 func targets() map[matcher.Game]map[string]*scraperOption {
 	all := make(map[matcher.Game]map[string]*scraperOption)
 	for _, game := range matcher.AllGames {
@@ -198,7 +197,6 @@ func targets() map[matcher.Game]map[string]*scraperOption {
 		all[game] = scrapers
 	}
 
-	all[matcher.GameMagic]["mtgseattle"].OnlySeller = true
 	all[matcher.GameYuGiOh]["coolstuffinc_sealed"].OnlySeller = true
 	all[matcher.GameLorcana]["coolstuffinc_sealed"].OnlySeller = true
 
