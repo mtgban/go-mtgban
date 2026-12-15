@@ -139,6 +139,12 @@ binary search: condition index in `FullGradeTags` first, then price
 **ascending** for inventory / **descending** for buylist, then quantity
 descending; ties go last, and a merge deletes the entry and re-inserts it.
 
+Where a store's buy grade is the worst copy its price takes, the scraper ends
+its load with `BuylistRecord.FloorGrades`, which files each better grade at the
+offer below it, per vendor. With `raise` (abugames, facetofacegames) that offer
+also replaces a better grade's lower one; without it (strikezone) a grade's own
+offer always stands.
+
 **This sort produces a load-bearing invariant: `entries[0]` is the NM entry**
 (more precisely, the lowest-index *present* grade). `Arbit` reads
 `blEntries[0]` as the NM offer - the comment in `mtgban/arbit.go` states it
@@ -2544,9 +2550,9 @@ aliasing error into `ErrUnsupported`, facetofacegames skips its own
 `MatchID` error. `PriceRatio` is usually computed by reading back
 `inventory[cardId]` before inserting the buylist row (facetofacegames reads
 the row's own sell price, manaleak a `listedNM` map, and enndal and cardrush
-set none). A few scrapers rebuild a card's buylist entries by deleting the key
-and re-adding (abugames' and facetofacegames' `floorGrades`, gamenerdz'
-`dropUnbought`, hareruya's duplicate-listing hand-off).
+set none). Two scrapers delete a card's buylist entries: gamenerdz'
+`dropUnbought` a card with no NM offer, and hareruya the entries of a
+duplicate listing once the card's own listing turns up.
 
 ### API-based
 

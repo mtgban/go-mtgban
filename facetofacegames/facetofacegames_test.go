@@ -47,55 +47,6 @@ func TestF2FConditions(t *testing.T) {
 	}
 }
 
-func TestFloorGrades(t *testing.T) {
-	type offer struct {
-		cond  mtgban.Condition
-		price float64
-	}
-	for _, tt := range []struct {
-		name         string
-		listed, want []offer
-	}{
-		{
-			"a foil's Played fills its SP",
-			[]offer{{mtgban.NM, 10}, {mtgban.MP, 6}, {mtgban.HP, 4}},
-			[]offer{{mtgban.NM, 10}, {mtgban.SP, 6}, {mtgban.MP, 6}, {mtgban.HP, 4}},
-		},
-		{
-			"nothing below the worst grade offered",
-			[]offer{{mtgban.NM, 10}, {mtgban.SP, 6}, {mtgban.MP, 6}},
-			[]offer{{mtgban.NM, 10}, {mtgban.SP, 6}, {mtgban.MP, 6}},
-		},
-		{
-			"a better grade paid less takes the worse grade's offer",
-			[]offer{{mtgban.NM, 3}, {mtgban.MP, 5}},
-			[]offer{{mtgban.NM, 5}, {mtgban.SP, 5}, {mtgban.MP, 5}},
-		},
-	} {
-		f := &FaceToFace{buylist: mtgban.BuylistRecord{}}
-		for _, o := range tt.listed {
-			err := f.buylist.AddUnique("card", &mtgban.BuylistEntry{Conditions: o.cond, BuyPrice: o.price})
-			if err != nil {
-				t.Fatal(err)
-			}
-		}
-		f.floorGrades()
-		got := f.buylist["card"]
-		if len(got) != len(tt.want) {
-			t.Errorf("%s: got %v, want %v", tt.name, got, tt.want)
-			continue
-		}
-		for _, want := range tt.want {
-			found := slices.ContainsFunc(got, func(e mtgban.BuylistEntry) bool {
-				return e.Conditions == want.cond && e.BuyPrice == want.price
-			})
-			if !found {
-				t.Errorf("%s: no %s offer at %v in %v", tt.name, want.cond, want.price, got)
-			}
-		}
-	}
-}
-
 func TestMagicLanguage(t *testing.T) {
 	for title, want := range map[string]string{
 		"Fellwar Stone - Korean [319] [Fourth Edition Black Border: Korean] [Non-Foil] / PL":       "Korean",

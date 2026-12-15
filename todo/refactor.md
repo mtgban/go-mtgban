@@ -77,20 +77,10 @@ Each removes a copy that has already cost repeated edits.
   in 5 runs, 6 of the 7 skips "Data is not ready" for a new one; hareruya,
   strikezone, mtgseattle, gamenerdz and 401games lost no page. The candidate
   rule: fail on any lost item, counting "not ready" as an empty expansion.
-- [ ] **2.3 Share cardmarket's catalog walk between `Index` and `Market`**
-  (medium-high, M). Duplicated code: expansion building
-  (`cardmarket/idmap.go:103-135` against `market.go:288-320`), the resolve
-  sequence (`idmap.go:144-157` against `market.go:411-423`) and the refusal
-  tally (`idmap.go:166-196` against `market.go:455-471`); they have drifted
-  once already. Proof: the cardmarket suite, plus a per-product census walk
-  diff on Magic and one bridged game.
-- [ ] **2.4 One buylist grade-floor routine** (medium, S).
-  `abugames.floorGrades` (`abugames.go:398-436`) and
-  `facetofacegames.floorGrades` (`facetofacegames.go:178-212`) are one
-  algorithm; `strikezone.fillBetterGrades` (`strikezone.go:566-596`) is the
-  variant that never overrides a grade's own offer. A pure helper in
-  `mtgban`, grouped by `VendorName`. Proof: `TestFloorGrades`, abugames'
-  grade tests, a per-listing buylist diff.
+- [x] 2.3 Cardmarket's `Index` and `Market` walk the catalog through one set of
+  `resolver` methods (#1759).
+- [x] 2.4 abugames, facetofacegames and strikezone fill better buylist grades
+  through `BuylistRecord.FloorGrades` (#1761).
 - [ ] **2.5 Read "Emblem - X" in Magic's `AdjustName`** (medium-low, M).
   Scrapers respell it by hand: `coolstuffinc/preprocess.go:1641`,
   `trolltrader/trolltrader.go:92`, `games401/preprocess.go:244`,
