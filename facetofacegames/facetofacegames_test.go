@@ -29,6 +29,23 @@ func TestAffiliateLink(t *testing.T) {
 	}
 }
 
+func TestSiteLink(t *testing.T) {
+	const page = "https://facetofacegames.com/products/supper-for-spiders-86-the-hobbit-foil"
+	for _, tt := range []struct {
+		link, site, want string
+	}{
+		{page + "?dt_id=3825885", "buy", page + "?dt_id=3825885&site=buy"},
+		{page + "?dt_id=3825885", "sell", page + "?dt_id=3825885&site=sell"},
+		{page, "sell", page + "?site=sell"},
+		{"", "sell", ""},
+	} {
+		got := siteLink(tt.link, tt.site)
+		if got != tt.want {
+			t.Errorf("siteLink(%q, %q) = %q, want %q", tt.link, tt.site, got, tt.want)
+		}
+	}
+}
+
 func TestF2FConditions(t *testing.T) {
 	for _, tt := range []struct {
 		condition string

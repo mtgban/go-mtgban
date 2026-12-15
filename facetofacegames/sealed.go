@@ -106,7 +106,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		}
 		uuid := products[tcgID][0]
 		found++
-		link := affiliateLink(row.ShopifyURL, s.partner)
+		link := siteLink(affiliateLink(row.ShopifyURL, s.partner), "buy")
 
 		if !s.disableRetail && row.Sell > 0 && row.Qty > 0 {
 			err := s.inventory.AddUnique(uuid, &mtgban.InventoryEntry{
@@ -127,7 +127,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 			err := s.buylist.AddUnique(uuid, &mtgban.BuylistEntry{
 				BuyPrice:   row.Buy * rate,
 				PriceRatio: ratio,
-				URL:        link,
+				URL:        siteLink(affiliateLink(row.ShopifyURL, s.partner), "sell"),
 				OriginalID: row.TCGplayerID,
 			})
 			if err != nil {
