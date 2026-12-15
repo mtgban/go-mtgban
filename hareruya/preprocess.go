@@ -688,7 +688,7 @@ var sheetTitleTable = map[string]string{
 }
 
 // tokenSheet returns the faces of the token sheet the English title names,
-// "Saproling Token // Garruk, Apex Predator Emblem" for "《Saproling
+// "Saproling Token // Emblem Garruk, Apex Predator" for "《Saproling
 // Token+Emblem Garruk, Apex Predator》", and "" where it names one card or
 // a split card.
 func tokenSheet(product Product) string {
@@ -731,20 +731,14 @@ func pricesSheet(b *matcher.Backend, product Product, cardID string) bool {
 	return err == nil && strings.Contains(co.Name, " // ")
 }
 
-// tokenFace spells one face of a sheet's title as the datastore names it:
-// "token" capitalized, an emblem's word last.
+// tokenFace spells one face of a sheet's title with "token" capitalized.
 func tokenFace(face string) string {
 	face = strings.TrimSpace(face)
-	if lower, found := strings.CutSuffix(face, " token"); found {
-		face = lower + " Token"
+	name, found := strings.CutSuffix(face, " token")
+	if found {
+		return name + " Token"
 	}
-	name, emblem := strings.CutPrefix(face, "Emblem ")
-	if !emblem {
-		return face
-	}
-	name = strings.TrimSuffix(name, " Token")
-	name = strings.TrimSuffix(strings.TrimPrefix(name, "("), ")")
-	return name + " Emblem"
+	return face
 }
 
 // hareruyaTokenPairNumbers splits the storefront's own compound number

@@ -81,13 +81,9 @@ Each removes a copy that has already cost repeated edits.
   `resolver` methods (#1759).
 - [x] 2.4 abugames, facetofacegames and strikezone fill better buylist grades
   through `BuylistRecord.FloorGrades` (#1761).
-- [ ] **2.5 Read "Emblem - X" in Magic's `AdjustName`** (medium-low, M).
-  Scrapers respell it by hand: `coolstuffinc/preprocess.go:1641`,
-  `trolltrader/trolltrader.go:92`, `games401/preprocess.go:244`,
-  `manaleak/manaleak.go:175`, `hareruya/preprocess.go:736`,
-  `mintcard/preprocess.go:244`. A vocabulary rule belongs in
-  `matcher/magic`. Proof: Magic corpus byte-identical (no such input);
-  replay those vendors and name every TCGplayer, SCG, CK or CSI move (#716).
+- [x] 2.5 `matcher/magic` reads "Emblem X" as "X Emblem" in `AdjustName`, and
+  "Emblem - X" too in a token face; games401, hareruya and mintcard dropped
+  their own copies (#1764).
 - [ ] **2.6 Small duplicated helpers across scrapers** (low, S each).
   - `pruneSubsumed`: `cardmarket/sealed.go:703-738` and
     `cardtrader/sealed.go:509-537`, into `mtgban/sealed.go`.

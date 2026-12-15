@@ -179,7 +179,7 @@ func (g *Games401) idLands(cardID, display, name, code, sku, number string) erro
 			return alias != "" && storepass.ContainsWords(display, alias)
 		}) ||
 		namesToken(co.Name, name) ||
-		magic.TokenPairAgrees(g.backend, cardID, emblemsLast(display))
+		magic.TokenPairAgrees(g.backend, cardID, display)
 	if !named {
 		return fmt.Errorf("names %q (%s %s), not the card the title names", co.Name, co.SetCode, co.Number)
 	}
@@ -237,28 +237,6 @@ func namesToken(cardName, title string) bool {
 		}
 	}
 	return true
-}
-
-// emblemsLast respells each face a title writes "Emblem - Lolth, Spider
-// Queen" the way the datastore names it, "Lolth, Spider Queen Emblem".
-func emblemsLast(display string) string {
-	sides := strings.Split(display, " // ")
-	for i, side := range sides {
-		name, found := strings.CutPrefix(side, "Emblem - ")
-		if !found {
-			continue
-		}
-		rest := ""
-		idx := strings.Index(name, " Token")
-		if idx == -1 {
-			idx = strings.Index(name, " (")
-		}
-		if idx != -1 {
-			name, rest = name[:idx], name[idx:]
-		}
-		sides[i] = name + " Emblem" + rest
-	}
-	return strings.Join(sides, " // ")
 }
 
 // setAgrees reports whether a printing's set is the one a title ends on, or

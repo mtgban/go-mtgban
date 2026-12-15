@@ -162,3 +162,27 @@ func TestColorlessTokenListing(t *testing.T) {
 		t.Errorf("Match(%v) = #%s %v, want the colorless #2", in, co.Number, co.Colors)
 	}
 }
+
+// TestEmblemNamedFirst pins that an emblem spelled with the word first is
+// matched as the datastore names it, and the card opening on the word is not.
+func TestEmblemNamedFirst(t *testing.T) {
+	realDatastore(t)
+	for _, tt := range []struct {
+		name, edition, setCode, want string
+	}{
+		{"Emblem Domri Rade", "Gatecrash", "TGTC", "Domri Rade Emblem"},
+		{"Emblem Will Kenrith Token", "BBD", "TBBD", "Will Kenrith Emblem"},
+		{"Emblem of the Warmind", "Future Sight", "FUT", "Emblem of the Warmind"},
+	} {
+		in := matcher.InputCard{Name: tt.name, Edition: tt.edition}
+		id, err := testBackend.Match(&in)
+		if err != nil {
+			t.Errorf("Match(%q) = %v", tt.name, err)
+			continue
+		}
+		co, err := testBackend.GetUUID(id)
+		if err != nil || co.SetCode != tt.setCode || co.Name != tt.want {
+			t.Errorf("Match(%q) = %v, want %s %s", tt.name, co, tt.setCode, tt.want)
+		}
+	}
+}
