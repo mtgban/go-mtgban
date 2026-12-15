@@ -359,8 +359,7 @@ type AllPrintings struct {
 // Load reads an AllPrintings JSON file from r and returns the
 // parsed structure or an error.
 func Load(r io.Reader) (*matcher.Backend, error) {
-	var payload AllPrintings
-	err := json.NewDecoder(r).Decode(&payload)
+	payload, err := decodeAllPrintings(r)
 	if err != nil {
 		return nil, err
 	}
@@ -368,6 +367,108 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 		return nil, errors.New("empty AllPrintings file")
 	}
 	return payload.newBackend(), nil
+}
+
+// decodeAllPrintings reads the file one set at a time. Decoding the document
+// in one call makes the decoder hold all of it, some 700 MB, until the last
+// byte is read; a set at a time it holds no more than the largest set. What
+// it answers is what one Decoder.Decode of the document answers, a key in
+// another case and a repeated key included.
+func decodeAllPrintings(r io.Reader) (*AllPrintings, error) {
+	var payload AllPrintings
+	decoder := json.NewDecoder(r)
+	open, err := openObject(decoder, "an AllPrintings file")
+	if err != nil || !open {
+		return &payload, err
+	}
+	for decoder.More() {
+		key, err := objectKey(decoder)
+		if err != nil {
+			return nil, err
+		}
+		switch {
+		case strings.EqualFold(key, "data"):
+			err = decodeSets(decoder, &payload)
+		case strings.EqualFold(key, "meta"):
+			err = decoder.Decode(&payload.Meta)
+		default:
+			var skipped json.RawMessage
+			err = decoder.Decode(&skipped)
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	// The closing brace: a document cut short is an error here.
+	_, err = decoder.Token()
+	if err != nil {
+		return nil, err
+	}
+	return &payload, nil
+}
+
+// decodeSets reads the value of "data" into the payload, each set with a
+// decode of its own.
+func decodeSets(decoder *json.Decoder, payload *AllPrintings) error {
+	open, err := openObject(decoder, "data")
+	if err != nil {
+		return err
+	}
+	if !open {
+		// A null empties the map, as it does for one decode.
+		payload.Data = nil
+		return nil
+	}
+	if payload.Data == nil {
+		payload.Data = map[string]*Set{}
+	}
+	for decoder.More() {
+		code, err := objectKey(decoder)
+		if err != nil {
+			return err
+		}
+		var set *Set
+		err = decoder.Decode(&set)
+		if err != nil {
+			return err
+		}
+		payload.Data[code] = set
+	}
+	_, err = decoder.Token()
+	return err
+}
+
+// openObject reads the opening brace of the value the decoder is at. A null
+// stands for no value and answers false; anything else is an error naming
+// what was being read.
+func openObject(decoder *json.Decoder, what string) (bool, error) {
+	token, err := decoder.Token()
+	if err != nil {
+		return false, err
+	}
+	if token == nil {
+		return false, nil
+	}
+	if token != json.Delim('{') {
+		return false, fmt.Errorf("%s is not a JSON object", what)
+	}
+	return true, nil
+}
+
+// objectKey reads the next key of the object the decoder is inside. Where a
+// key is due the decoder answers a string or an error and nothing else, so
+// the last return is never taken: revive's unchecked-type-assertion has the
+// assertion checked all the same.
+func objectKey(decoder *json.Decoder) (string, error) {
+	token, err := decoder.Token()
+	if err != nil {
+		return "", err
+	}
+	key, isKey := token.(string)
+	if !isKey {
+		return "", errors.New("a key that is not a string")
+	}
+	return key, nil
 }
 
 // fileTokensUnderTokenSet moves every set's tokens into the set their
