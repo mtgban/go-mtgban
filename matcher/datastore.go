@@ -297,8 +297,13 @@ func RegisteredGames() []Game {
 // Open loads the named game's datastore explicitly (sql.Open style) and
 // returns the Backend with its sealed index built: a loader that does not
 // call SortSealed would otherwise leave ResolveSealed rebuilding the index
-// on every call.
-func Open(name Game, reader io.Reader) (*Backend, error) {
+// on every call. Options act before the backend is handed back, since a
+// Backend is never changed after that.
+func Open(name Game, reader io.Reader, opts ...OpenOption) (*Backend, error) {
+	var cfg openConfig
+	for _, opt := range opts {
+		opt(&cfg)
+	}
 	for _, g := range registeredGames {
 		if g.name == name {
 			b, err := g.load(reader)
@@ -306,6 +311,12 @@ func Open(name Game, reader io.Reader) (*Backend, error) {
 				return nil, err
 			}
 			b.Game = name
+			if cfg.sealedIDs != nil {
+				report := b.mergeSealedIDs(*cfg.sealedIDs)
+				if cfg.report != nil {
+					*cfg.report = report
+				}
+			}
 			if b.sealedIdx == nil {
 				b.sealedIdx = b.buildSealedIndex()
 			}
