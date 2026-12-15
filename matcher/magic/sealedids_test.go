@@ -199,6 +199,16 @@ func TestReadSealedIDsRefusesMalformedFiles(t *testing.T) {
 	}
 }
 
+func TestReadSealedIDsAcceptsTrailingWhitespace(t *testing.T) {
+	ids, err := matcher.ReadSealedIDs(strings.NewReader("{\"s1\":{\"csiId\":\"1\"}}\n  \n"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ids["s1"]["csiId"] != "1" {
+		t.Errorf("ids = %v, want s1 csiId 1", ids)
+	}
+}
+
 func TestSealedProductWithNoIdentifiersKeepsItsMTGJSONID(t *testing.T) {
 	b := openSealedIDs(t)
 	if got := setProduct(t, b, "s2").Identifiers["mtgjsonId"]; got != "s2" {

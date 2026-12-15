@@ -495,8 +495,9 @@ consumer blank-imports the games it needs, or blank-imports
 `matcher.Open(name, reader, opts...)` loads the named game's datastore: it runs
 exactly one loader and hands back the `*Backend`, stamped with the game it
 was loaded as (`b.Game`). Options such as `WithSealedIDs` act inside
-`Open`, before the backend is returned, so the immutability rule holds. There is no global datastore: every lookup is a
-method on the backend a caller holds, a scraper is built on one
+`Open`, before the backend is returned, so the immutability rule holds.
+There is no global datastore: every lookup is a method on the backend a
+caller holds, a scraper is built on one
 (`mtgban.NewScraper(b, name, opts...)`) and matches against it alone,
 and a test builds the backend it needs and passes it. `RegisteredGames()`
 lists what is currently linked in. `internal/datastore.Read(game, path)` is

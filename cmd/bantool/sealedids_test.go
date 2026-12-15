@@ -84,8 +84,8 @@ func TestSealedIDsOptionsReadsXZ(t *testing.T) {
 
 func TestSealedIDsOptionsRefusesABadFile(t *testing.T) {
 	for name, path := range map[string]string{
-		"missing":  filepath.Join(t.TempDir(), "nope.json"),
-		"not json": writeSealedIDs(t, "bad.json", []byte("not json")),
+		"missing":    filepath.Join(t.TempDir(), "nope.json"),
+		"not json":   writeSealedIDs(t, "bad.json", []byte("not json")),
 		"corrupt xz": writeSealedIDs(t, "bad.json.xz", []byte("not xz")),
 	} {
 		t.Setenv(sealedIDsEnv, path)
