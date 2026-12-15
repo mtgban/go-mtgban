@@ -906,6 +906,15 @@ func SplitTokenPairName(name string) (first, second string) {
 	return name, ""
 }
 
+// NamesTwoFaces reports whether a listing names two different faces, which
+// only a two-faced card prices: a token backed by itself, or by a greeting
+// in parentheses, is that token.
+func NamesTwoFaces(listingName string) bool {
+	first, second := SplitTokenPairName(listingName)
+	faceA, faceB := NormalizeTokenFace(first), NormalizeTokenFace(second)
+	return faceA != "" && faceB != "" && faceA != faceB && !strings.HasPrefix(faceB, "(")
+}
+
 // MatchTokenPairing resolves a two-sided listing from one face's external
 // id (Scryfall) plus the listing name: id alone can pair with several
 // partners; name alone is not set-unique. The id it returns names the

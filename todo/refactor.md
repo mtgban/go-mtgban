@@ -84,18 +84,9 @@ Each removes a copy that has already cost repeated edits.
 - [x] 2.5 `matcher/magic` reads "Emblem X" as "X Emblem" in `AdjustName`, and
   "Emblem - X" too in a token face; games401, hareruya and mintcard dropped
   their own copies (#1764).
-- [ ] **2.6 Small duplicated helpers across scrapers** (low, S each).
-  - `pruneSubsumed`: `cardmarket/sealed.go:703-738` and
-    `cardtrader/sealed.go:509-537`, into `mtgban/sealed.go`.
-  - keep-cheapest-per-grade fold: `cardtrader.addCheapestOffer`
-    (`cardtrader.go:1029-1056`) and `manapool.addCheapest`
-    (`manapool.go:242-259`), as an `InventoryRecord` method so no scraper
-    edits record slices directly.
-  - `namesTwoFaces` (`hareruya/preprocess.go:716`, `mintcard/preprocess.go:237`)
-    into `matcher/magic` beside `SplitTokenPairName`.
-  - Card Kingdom's partner `utm_*` blocks (`cardkingdom.go:128, 208`,
-    `graded.go:116`, `sealed.go:104, 149`); manapool's duplicated
-    token-sheet block (`manapool.go:126-138`, `index.go:~85-100`).
+- [x] 2.6 Small duplicated helpers now have one copy each:
+  `mtgban.DropSealedExtras`, `InventoryRecord.AddCheapest`,
+  `magic.NamesTwoFaces`, and cardkingdom's and manapool's own (#1765).
 - [ ] **2.7 Sealed id lookups without the nested scan** (low-medium, S).
   `cardkingdom/sealed.go:58-80` and `manapool/sealed.go:48-70` scan every
   set's products against the whole pricelist and carry the same skip list

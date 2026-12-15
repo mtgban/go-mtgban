@@ -129,8 +129,10 @@ a raw copy) is another offer and never meets that entry in the cascade:
 | `AddUnique`  | 3      | error if condition+seller already present - **ignores price** (one per condition) |
 
 `AddUnique`'s gate is the strictest and deliberately *ignores price* - its
-check is separate from `AddStrict`'s, not a nested superset. The buylist has
-no `AddStrict`: `AddRelaxed` (strictness 0, merges; a
+check is separate from `AddStrict`'s, not a nested superset. Where several of
+a store's listings land on one card, `AddCheapest` keeps the cheapest offer per
+condition and seller, holding the `Available` copies of all of them, and every
+slab. The buylist has no `AddStrict`: `AddRelaxed` (strictness 0, merges; a
 duplicate with quantity 0 is a no-op), `Add` (1, error on identical
 quantity+condition+price+vendor) and `AddUnique` (2, error on a second entry
 at one condition and vendor, whatever the price). Duplicates wrap
@@ -307,7 +309,7 @@ lists cards whose best buy at a grade is at least `SuspectRatioThreshold`
 lists one vendor paying several prices at one grade, high over low at least
 `CollapsedRatioThreshold` (2). bantool logs both after every run.
 `sealed.go` holds the sealed scrapers' placement bookkeeping (`SealedVia`,
-`SealedMatch`, `CountSealedVia`).
+`SealedMatch`, `CountSealedVia`, `DropSealedExtras`).
 
 `mtgban/json.go` round-trips `{info, inventory, buylist}`
 (`WriteSellerToJSON`/`ReadVendorFromJSON`, etc., reconstructing
@@ -469,7 +471,7 @@ language maps (`LanguageCode2LanguageTag` and its inverse).
   both face orders and each face (`Identifiers["derivedTokenPair"]` and the
   `TokenPair*` indexes); the package exports the lookups scrapers use
   (`MatchTokenPairing*`, `TokenPairAgrees`, `SplitTokenPairName`,
-  `NormalizeTokenFace` and the rest).
+  `NamesTwoFaces`, `NormalizeTokenFace` and the rest).
 - `tcgplayerAlternativeFoilProductId` cards are split into a second foil card
   with a `_f` UUID and `★` number suffix; some sets are duplicated
   (LEGITA/DRKITA/4EDALT, the foreign black-border language sets such as
@@ -1124,7 +1126,8 @@ ranked by fewest unexplained vendor words, then most shared words, then
 fewest unsaid brackets. `ResolveSealedWithHint` breaks a remaining tie by
 the hint's run words only. A forgiven candidate must explain every vendor
 word; anything else is `ErrCardDoesNotExist`. `SealedNameSubsumed` tells a
-scraper when a vendor name strictly over-says a catalog entry, and
+scraper when a vendor name strictly over-says a catalog entry
+(`mtgban.DropSealedExtras` asks it of a whole catalog), and
 `SealedIsLanguageVariant` flags non-English wording.
 
 Sealed products are modeled end-to-end, in `matcher/sealed`, whose

@@ -112,14 +112,9 @@ func (ck *Graded) scrapePage(session string, page int) error {
 // parsePage adds the listings of one page of the storefront.
 func (ck *Graded) parsePage(doc *goquery.Document, page int) {
 	u, _ := url.Parse("https://www.cardkingdom.com/")
-	if ck.partner != "" {
-		q := u.Query()
-		q.Set("partner", ck.partner)
-		q.Set("utm_source", ck.partner)
-		q.Set("utm_medium", "affiliate")
-		q.Set("utm_campaign", ck.partner)
-		u.RawQuery = q.Encode()
-	}
+	q := u.Query()
+	setPartner(q, ck.partner)
+	u.RawQuery = q.Encode()
 
 	doc.Find(".productListWrapper.gradedMagic").Each(func(i int, s *goquery.Selection) {
 		if s.Find("form.addToCartForm").HasClass("noInventory") {

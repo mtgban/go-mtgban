@@ -1,5 +1,7 @@
 package mtgban
 
+import "github.com/mtgban/go-mtgban/matcher"
+
 // SealedVia says how a store's sealed product reached a datastore product, or
 // why it did not. The zero value is none of these, a match left unfilled.
 type SealedVia int
@@ -65,4 +67,42 @@ func CountSealedVia[K comparable](priced map[K]SealedVia) (byID, bridged, named 
 		}
 	}
 	return byID, bridged, named
+}
+
+// DropSealedExtras keeps a bundle's price off the plain product. A store's
+// "Booster Box" and "Booster Box Bundle" can both match the datastore's
+// Booster Box by name; this drops the bundle, whose name says something extra,
+// from productMap and returns how many products it dropped. A name stays when
+// nothing plainer matched the same product, or when its only extra words are
+// the set's own name (see Backend.SealedNameSubsumed).
+//
+// names holds the store's names by its product id, productMap the datastore
+// products each id prices, and named the ids placed by name, by the product
+// they reached. A product missing from named is never dropped, but its name can
+// still show another one to be the extra.
+func DropSealedExtras(b *matcher.Backend, names map[int]string, productMap map[int][]string, named map[string][]int, logf LogCallbackFunc) int {
+	var pruned int
+	for uuid, ids := range named {
+		co, err := b.GetUUID(uuid)
+		if err != nil {
+			continue
+		}
+		var beside []string
+		for id, uuids := range productMap {
+			// The map can hold a product the store's catalog did not list
+			name, known := names[id]
+			if known && len(uuids) > 0 && uuids[0] == uuid {
+				beside = append(beside, name)
+			}
+		}
+		for _, id := range ids {
+			if !b.SealedNameSubsumed(names[id], beside, co.Edition) {
+				continue
+			}
+			logf("%q (%d): names a product built on %s", names[id], id, uuid)
+			delete(productMap, id)
+			pruned++
+		}
+	}
+	return pruned
 }
