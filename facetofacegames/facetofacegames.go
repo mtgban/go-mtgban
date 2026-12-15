@@ -171,14 +171,13 @@ func f2fConditions(condition string, foil bool) ([]mtgban.Condition, error) {
 	return []mtgban.Condition{grade}, nil
 }
 
-// affiliateLink appends the partner's referral path to a product page:
-// https://facetofacegames.com/products/<handle>/MTGBAN?dt_id=<id>, the
-// partner being "MTGBAN?dt_id=<id>".
+// affiliateLink credits a product page's visit to the partner id:
+// https://facetofacegames.com/products/<handle>?dt_id=<partner>.
 func affiliateLink(shopifyURL, partner string) string {
 	if shopifyURL == "" || partner == "" {
 		return shopifyURL
 	}
-	return strings.TrimSuffix(shopifyURL, "/") + "/" + strings.TrimPrefix(partner, "/")
+	return strings.TrimSuffix(shopifyURL, "/") + "?dt_id=" + partner
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
