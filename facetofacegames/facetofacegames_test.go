@@ -17,10 +17,10 @@ func TestAffiliateLink(t *testing.T) {
 	for _, tt := range []struct {
 		url, partner, want string
 	}{
-		{page, "MTGBAN?dt_id=3825885", page + "/MTGBAN?dt_id=3825885"},
-		{page + "/", "/MTGBAN?dt_id=3825885", page + "/MTGBAN?dt_id=3825885"},
+		{page, "3825885", page + "?dt_id=3825885"},
+		{page + "/", "3825885", page + "?dt_id=3825885"},
 		{page, "", page},
-		{"", "MTGBAN?dt_id=3825885", ""},
+		{"", "3825885", ""},
 	} {
 		got := affiliateLink(tt.url, tt.partner)
 		if got != tt.want {
