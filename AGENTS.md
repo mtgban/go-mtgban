@@ -626,7 +626,7 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
 2. Keep the scraper's state in unexported fields: `logCallback`,
    `maxConcurrency` where it fans out, inventory/buylist plus timestamps,
    and the `*matcher.Backend` the constructor was handed. Follow
-   `starcitygames` for an API-backed store or `mtgseattle` for an
+   `starcitygames` for an API-backed store or `strikezone` for an
    HTML-scraped one. The `register.go` constructor (step 4) copies what
    bantool passes in `mtgban.Options` (`LogCallback`, `Affiliate`,
    `TargetEdition`, and secrets through `opts.Secret`) onto those fields.

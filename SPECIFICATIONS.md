@@ -1140,7 +1140,7 @@ functions take the backend first:
   (`deckFoilTenths`, with `DeckIsRandom`), the sample pack a product may
   fail to open (`optionalSealed`), and the deck tokens the datastore does
   not hold (`DeckCards`). `MB1PLSTNumber` answers the PLST number of a
-  Mystery Booster card, for enndal, mtgseattle and toamagic.
+  Mystery Booster card, for enndal and toamagic.
 - `ProductCounts`, `BoosterCounts` and `SheetCounts` compute how many copies
   of each card a product, a booster or one sheet draw yields on average - the
   inputs to `sealedev`'s EV computation. Each `Count` is per copy of the
@@ -2487,12 +2487,12 @@ hareruya, manaleak, mtgseattle and strikezone; every other two-sided scraper
 runs both), and `inventory`/`buylist` + `inventoryDate`/`buylistDate`. A
 package that fans out does it via `mtgban.WorkerPool`; a store read in one
 request (cardkingdom, manapool, mintcard, merlion, arcanafrisia,
-facetofacegames' export) or paced one page at a time (wisdomguild, enndal)
-does not. Every client comes from `mtgban.NewHTTPClient` except enndal's
+facetofacegames' export) or paced one page at a time (wisdomguild, enndal,
+mtgseattle) does not. Every client comes from `mtgban.NewHTTPClient` except enndal's
 buylist, whose cloudscraper transport keeps its own pace, Card Kingdom's
 storefront clients (cloudscraper too), and the `cleanhttp` clients in
-tcgplayer's site-facing helpers. Clients that change the defaults: mtgseattle
-and toamagic (`RateLimitLinearJitterBackoff`), cardsphere and mtgstocks
+tcgplayer's site-facing helpers. Clients that change the defaults: toamagic
+(`RateLimitLinearJitterBackoff`), cardsphere and mtgstocks
 (`LinearJitterBackoff`), abugames (`WithHTTPWritesOnce`), games401 (more
 retries) and trolltrader (longer timeouts). A `preprocess.go` translates
 store naming into `InputCard` + `b.Match()`, skipping `ErrUnsupported`,
@@ -2500,7 +2500,7 @@ logging `AliasingError`s; results inserted via the `Add*` family. Every
 scraper has a tagged `printf` helper (`x.logCallback("[TAG] "+format,
 a...)`). File convention: `<store>.go` / `api.go` / `preprocess.go` /
 optional `sealed.go` (a *separate* scraper struct with its own `SealedMode`
-`Info`, holding the same `b`). Deviations: strikezone, mtgseattle,
+`Info`, holding the same `b`). Deviations: strikezone,
 miniaturemarket, toamagic and secretdeskorrigans have no `api.go`, and
 cardmarket and cardkingdom take their clients from `go-cardmarket` and
 `go-cardkingdom`; manaleak, wisdomguild, trolltrader, vegassingles, merlion,
@@ -2614,8 +2614,10 @@ One Piece, Pokemon and Yu-Gi-Oh),
 `abugames` (Solr, MINT-aware grading, each buylist grade a floor, so every
 grade is filed at the best offer at it or below, the one PLD skips included,
 `InfoForScraper`, graded slabs as `ABUGraded`), `mtgseattle`
-(retail only in production: bantool holds it to its seller half, so its
-buylist path and `CreditMultiplier 1.33` are not run), `mintcard` (rides TCG SKUs and
+(the storefront's JSON, matched by TCGplayer product id; the buylist is asked
+for a set at a time, since the site times out on the whole of it, at
+one request a second, since it refuses a faster client for a minute,
+`CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
 Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
 `strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no
@@ -2642,7 +2644,7 @@ are not part of the committed module - `synthetic/` (a *computed* buylist with
 no site behind it, synthesizing prices from TCG/CK/SCG, `MetadataOnly`) and
 `mvpsportsandgames/`, whose non-conforming `Inventory() (record, error)` does
 **not** satisfy `mtgban.Seller`. For new work, copy `starcitygames` (API) or
-`mtgseattle` (HTML) - never an untracked orphan.
+`strikezone` (HTML) - never an untracked orphan.
 
 ---
 
