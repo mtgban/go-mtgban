@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"slices"
 	"sort"
 )
 
@@ -54,7 +53,7 @@ type SealedIDReport struct {
 }
 
 type openConfig struct {
-	sealedIDs *SealedIDs
+	sealedIDs SealedIDs
 	report    *SealedIDReport
 }
 
@@ -63,10 +62,10 @@ type OpenOption func(*openConfig)
 
 // WithSealedIDs has Open fill the sealed products' missing ids from ids,
 // before the backend is handed back. An id a product already holds is never
-// changed. report, when not nil, receives the counts.
+// changed. report, when not nil, receives the counts. Nil ids merge nothing.
 func WithSealedIDs(ids SealedIDs, report *SealedIDReport) OpenOption {
 	return func(cfg *openConfig) {
-		cfg.sealedIDs = &ids
+		cfg.sealedIDs = ids
 		cfg.report = report
 	}
 }
@@ -83,7 +82,7 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 
 	for _, uuid := range uuids {
 		co := b.UUIDs[uuid]
-		if co == nil || !(co.Sealed || slices.Contains(b.AllSealedUUIDs, uuid)) {
+		if co == nil || !co.Sealed {
 			report.Unknown++
 			continue
 		}
@@ -117,16 +116,18 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 				report.Conflicts++
 				continue
 			}
-			if name == "tcgplayerProductId" {
-				owner, claimed := b.ExternalIdentifiers[IDSpaceTCGplayer][id]
+			// A TCGplayer id is filed for MatchID only in a game whose loader
+			// publishes that space: one that keeps sealed out of MatchID's
+			// reach keeps it out here too, and the id lands in identifiers
+			// alone.
+			index, indexed := b.ExternalIdentifiers[IDSpaceTCGplayer]
+			if name == "tcgplayerProductId" && indexed {
+				owner, claimed := index[id]
 				if claimed && owner != uuid {
 					report.Conflicts++
 					continue
 				}
-				if b.ExternalIdentifiers[IDSpaceTCGplayer] == nil {
-					b.ExternalIdentifiers[IDSpaceTCGplayer] = map[string]string{}
-				}
-				b.ExternalIdentifiers[IDSpaceTCGplayer][id] = uuid
+				index[id] = uuid
 			}
 			// The two views share one map where the loader made them so, and
 			// a product with none gets one both hold from then on.

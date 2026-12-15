@@ -312,7 +312,7 @@ func Open(name Game, reader io.Reader, opts ...OpenOption) (*Backend, error) {
 			}
 			b.Game = name
 			if cfg.sealedIDs != nil {
-				report := b.mergeSealedIDs(*cfg.sealedIDs)
+				report := b.mergeSealedIDs(cfg.sealedIDs)
 				if cfg.report != nil {
 					*cfg.report = report
 				}
