@@ -4,12 +4,11 @@
 name, runs it, and deletes it on exit. Edit a template here, not a copy: the
 script reads this file.
 
-These templates walk the catalog the way `Index.walkCatalog` does. That means
-the bridge where bantool passes one, One Piece's `claimByID` and `giveWay`,
-Flesh and Blood's `disownBridged`, and `twinsAmong`. Section C of
-`../loader-cleanup/harnesses.md` does less, which is enough for diffing two
-loaders but not for grading products: without the claim pass it counts One
-Piece twins as landings.
+These templates walk the catalog through `expansions` and `resolveExpansion`,
+the resolver steps `Index` and `Market` walk it by, with the bridge where
+bantool passes one. Section C of `../loader-cleanup/harnesses.md` does less,
+which is enough for diffing two loaders but not for grading products: without
+the claim pass it counts One Piece twins as landings.
 
 ### `cardmarket/zz_census_fetch_test.go`
 
@@ -96,7 +95,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 
@@ -154,53 +152,11 @@ func TestZZCensusWalk(t *testing.T) {
 	}
 
 	products := mergeList(mkm.catalog, list, nil)
-	byExpansion := map[int][]int{}
-	for id, p := range products {
-		byExpansion[p.ExpansionID] = append(byExpansion[p.ExpansionID], id)
-	}
-	var items []cm.Expansion
-	for id := range byExpansion {
-		e := mkm.catalog.Data.Expansions[id]
-		exp := cm.Expansion{IDExpansion: id, Name: e.Name, SetCode: e.Code}
-		if !foreignExpansion(mkm.gameID, exp) {
-			items = append(items, exp)
-		}
-	}
-	sort.Slice(items, func(i, j int) bool { return items[i].IDExpansion < items[j].IDExpansion })
-	if mkm.gameID == cm.GameOnePiece {
-		mkm.shelved = shelvedSets(mkm.backend, items)
-		mkm.claimByID(byExpansion, products, items)
-	}
+	items, byExpansion := mkm.expansions(products)
 
 	lines := []string{"product_id\texp_id\texp_name\tname\tnumber\trarity\tverdict\terr\tcard_id\tcard_id_foil\tby_name\tcands"}
 	for _, exp := range items {
-		ids := byExpansion[exp.IDExpansion]
-		sort.Ints(ids)
-		results := make([]resolved, 0, len(ids))
-		cands := map[int]string{}
-		for _, id := range ids {
-			res := mkm.resolveMapped(id, products[id], exp)
-			var alias *matcher.AliasingError
-			if errors.As(res.err, &alias) {
-				var c []string
-				for _, probe := range alias.Probe() {
-					co, _ := mkm.backend.GetUUID(probe)
-					c = append(c, probe+"="+co.SetCode+"|"+co.Number+"|"+strings.Join(co.PromoTypes, ","))
-				}
-				cands[id] = strings.Join(c, " ; ")
-			}
-			results = append(results, res)
-		}
-		if mkm.gameID == cm.GameFleshAndBlood {
-			mkm.disownBridged(results)
-		}
-		if same := sameProduct(mkm.gameID); same != nil {
-			twinsAmong(results, same, faceOf(mkm.backend, mkm.gameID))
-		}
-		if mkm.gameID == cm.GameOnePiece {
-			mkm.giveWay(results)
-		}
-		for _, r := range results {
+		for _, r := range mkm.resolveExpansion(exp, byExpansion[exp.IDExpansion], products) {
 			p := products[r.product.IDProduct]
 			verdict := "landed"
 			switch {
@@ -219,9 +175,17 @@ func TestZZCensusWalk(t *testing.T) {
 			if r.err != nil {
 				errText = r.err.Error()
 			}
+			var cands []string
+			var alias *matcher.AliasingError
+			if errors.As(r.err, &alias) {
+				for _, probe := range alias.Probe() {
+					co, _ := mkm.backend.GetUUID(probe)
+					cands = append(cands, probe+"="+co.SetCode+"|"+co.Number+"|"+strings.Join(co.PromoTypes, ","))
+				}
+			}
 			lines = append(lines, fmt.Sprintf("%d\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%v\t%s",
 				r.product.IDProduct, exp.IDExpansion, exp.Name, p.Name, p.Number, p.Rarity, verdict,
-				errText, r.cardID, r.cardIDFoil, r.byName, cands[r.product.IDProduct]))
+				errText, r.cardID, r.cardIDFoil, r.byName, strings.Join(cands, " ; ")))
 		}
 	}
 	err = os.WriteFile(out, []byte(strings.Join(lines, "\n")+"\n"), 0o644)

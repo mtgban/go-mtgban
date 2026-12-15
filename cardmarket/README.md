@@ -47,6 +47,10 @@ out not to exercise directly enough to have caught the gap on the first
 pass. Pure extraction - no logic changed, only where it's defined - verified
 by running `Index`'s full pre-existing test suite unchanged before and after.
 
+The walk around the resolving is shared too (`expansions`, `resolveExpansion`
+and `priceExpansion` in `idmap.go`): each scraper passes `priceExpansion` only
+what it does with a product that names a printing.
+
 **A shared mcmId can name the wrong printing, and `Preprocess`'s own default
 could throw away the one thing that would have caught it.** Found from a
 live run: id 272488, "Urza's Mine (V.2)" under Chronicles, kept a Chronicles

@@ -59,17 +59,8 @@ How to work it:
 
 Each removes a copy that has already cost repeated edits.
 
-- [ ] **2.1 One marketplace base for the slabtitle readings** (high,
-  M). The constructors repeat the same setup
-  (`slabtitle/market_magic.go:90-171`, `market_yugioh.go:86-166`,
-  `market_onepiece.go:108-221`, `market_pokemon.go:92-176`), and the
-  label-drop tail, the `refused` prologue, `screen` and `readTitle` loops
-  are copied across the readings; df324b96f, d881b86c8 and 52e00b025 each
-  made the same edit in every reading.
-  A `marketBase` embedded by each `<Game>Market`, keeping only each game's
-  own differences. Proof: the
-  `ebay_<game>_cases.tsv` and the private `EBAY_GOLDEN_DIR` tables
-  byte-identical with no version bump.
+- [x] 2.1 Every marketplace reading of slabtitle is built on one `marketBase`
+  (#1758).
 - [ ] **2.2 Decision: one partial-load policy** (medium-high, M).
   `WorkerPool` returns nothing, so packages smuggle failures out each its
   own way (`tcgplayer.loadPages`, `coolstuffinc.walkCount`,
@@ -80,6 +71,12 @@ Each removes a copy that has already cost repeated edits.
   source-compatible. Porting the counters is behaviour-neutral; changing
   cardtrader's, cardmarket `Sealed`'s, hareruya's, strikezone's or
   mtgseattle's policy from publish-partial to fail is the decision.
+  Set aside undecided. The scheduled runs of 2026-12-07 to 12-14: cardmarket
+  `Sealed` lost a third of its Magic products to 503s in 2 runs and published
+  anyway, inside the site's half-size guard; cardtrader missed 1-2 expansions
+  in 5 runs, 6 of the 7 skips "Data is not ready" for a new one; hareruya,
+  strikezone, mtgseattle, gamenerdz and 401games lost no page. The candidate
+  rule: fail on any lost item, counting "not ready" as an empty expansion.
 - [ ] **2.3 Share cardmarket's catalog walk between `Index` and `Market`**
   (medium-high, M). Duplicated code: expansion building
   (`cardmarket/idmap.go:103-135` against `market.go:288-320`), the resolve

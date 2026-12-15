@@ -273,48 +273,17 @@ func (mkm *Market) Load(ctx context.Context) error {
 }
 
 // walkCatalog prices every product of the id map, and of the product list
-// beside it, expansion by expansion - the same shape Index.walkCatalog
-// walks the catalog in, since resolving a Cardmarket product to a printing
-// is exactly the same problem for both scrapers (see resolver). What
-// differs is what happens once a product resolves: Index reads its price
-// off the published guide, this asks the product's own live listings.
+// beside it, expansion by expansion, resolving each as Index does (see
+// resolver.priceExpansion). What differs is what happens once a product
+// resolves: Index reads its price off the published guide, this asks the
+// product's own live listings.
 func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) error {
 	list, err := cm.DownloadProductListSingles(ctx, mkm.gameID)
 	if err != nil {
 		return err
 	}
 	products := mergeList(mkm.catalog, list, mkm.printf)
-
-	byExpansion := map[int][]int{}
-	for id, product := range products {
-		byExpansion[product.ExpansionID] = append(byExpansion[product.ExpansionID], id)
-	}
-
-	var items []cm.Expansion
-	for expansionID := range byExpansion {
-		entry := mkm.catalog.Data.Expansions[expansionID]
-		if mkm.targetEdition != "" && entry.Name != mkm.targetEdition {
-			continue
-		}
-		items = append(items, cm.Expansion{IDExpansion: expansionID, Name: entry.Name, SetCode: entry.Code})
-	}
-	sort.Slice(items, func(i, j int) bool { return items[i].IDExpansion < items[j].IDExpansion })
-
-	// See idmap.go's walkCatalog for why the non-English programs are
-	// dropped here rather than left to the resolver.
-	kept := items[:0]
-	for _, exp := range items {
-		if foreignExpansion(mkm.gameID, exp) {
-			continue
-		}
-		kept = append(kept, exp)
-	}
-	items = kept
-	if mkm.gameID == cm.GameOnePiece {
-		mkm.shelved = shelvedSets(mkm.backend, items)
-		mkm.claimByID(byExpansion, products, items)
-	}
-
+	items, byExpansion := mkm.expansions(products)
 	mkm.printf("Parsing %d expansion ids from the id map", len(items))
 
 	// A cancellable copy of ctx: the worker below cancels it the moment the
@@ -400,79 +369,37 @@ func (mkm *Market) collectPrices(ctx context.Context, items []cm.Expansion, work
 	return walked, refused, foreign
 }
 
-// walkExpansion resolves and prices every product of one expansion, the
-// same way idmap.go's walkCatalog does for Index, swapping emitPrices'
-// read off the price guide for queryPrintings' live calls, and skipping a
-// product the offline pre-filter (candidates) leaves out.
+// walkExpansion prices every product of one expansion through
+// queryPrintings' live calls, skipping a product the offline pre-filter
+// (candidates) leaves out.
 func (mkm *Market) walkExpansion(ctx context.Context, exp cm.Expansion, ids []int, products map[int]cm.CatalogProduct, candidates map[string]bool, channel chan<- responseChan, index, total int) error {
 	mkm.printf("Processing %s (%d) [%d/%d]", exp.Name, exp.IDExpansion, index, total)
-	sort.Ints(ids)
 
-	results := make([]resolved, 0, len(ids))
-	for _, id := range ids {
-		results = append(results, mkm.resolveMapped(id, products[id], exp))
-	}
-	if mkm.gameID == cm.GameFleshAndBlood {
-		mkm.disownBridged(results)
-	}
-	if same := sameProduct(mkm.gameID); same != nil {
-		twinsAmong(results, same, faceOf(mkm.backend, mkm.gameID))
-	}
-	if mkm.gameID == cm.GameOnePiece {
-		mkm.giveWay(results)
-	}
-
-	var refusedNames []string
-	named := map[string]int{}
-	var twins, foreign, refusals, skipped, priced, matchErrs int
-	for i := range results {
-		r := &results[i]
-		id, mapped := r.product.IDProduct, products[r.product.IDProduct]
-		err := r.err
-		if err == nil && r.cardID != "" {
-			if !mkm.marketCandidateHit(candidates, r.cardID, r.cardIDFoil) {
-				skipped++
-			} else {
-				err = mkm.queryPrintings(ctx, channel, r.product, r.cardID, r.cardIDFoil, r.byName)
-				if err == nil {
-					// The product is priced already; a copy failing is its own error
-					copyErr := mkm.queryLanguageCopies(ctx, channel, r.product, r.cardID, r.cardIDFoil, r.byName)
-					if errors.Is(copyErr, errTooManyBounces) {
-						return copyErr
-					}
-					if copyErr != nil {
-						mkm.printf("product id %d language copy returned %s", id, copyErr)
-					}
-				}
-				if errors.Is(err, errTooManyBounces) {
-					return err
-				}
-				if err == nil {
-					priced++
-				}
-			}
+	var skipped, priced int
+	tally, err := mkm.priceExpansion(exp, ids, products, func(r *resolved) error {
+		if !mkm.marketCandidateHit(candidates, r.cardID, r.cardIDFoil) {
+			skipped++
+			return nil
 		}
-		switch {
-		case errors.Is(err, errTwin):
-			twins++
-		case errors.Is(err, errForeign):
-			foreign++
-		case errors.Is(err, errNoPrinting):
-			refusals++
-			key := fmt.Sprintf("%q (%s) in %s", mkm.refusalName(mapped.Name), mapped.Number, exp.Name)
-			if at, seen := named[key]; seen {
-				refusedNames[at] += "+"
-				continue
-			}
-			named[key] = len(refusedNames)
-			refusedNames = append(refusedNames, fmt.Sprintf("%d %s", id, key))
-		case err != nil:
-			matchErrs++
-			mkm.printf("product id %d %q (%s) in %s returned %s", id, mkm.refusalName(mapped.Name), mapped.Number, exp.Name, err)
+		err := mkm.queryPrintings(ctx, channel, r.product, r.cardID, r.cardIDFoil, r.byName)
+		if err != nil {
+			return err
 		}
+		priced++
+		// The product is priced already; a copy failing is its own error
+		err = mkm.queryLanguageCopies(ctx, channel, r.product, r.cardID, r.cardIDFoil, r.byName)
+		if errors.Is(err, errTooManyBounces) {
+			return err
+		}
+		if err != nil {
+			mkm.printf("product id %d language copy returned %s", r.product.IDProduct, err)
+		}
+		return nil
+	})
+	if err != nil {
+		return err
 	}
 
-	mkm.reportRefused(exp.Name, len(ids), refusedNames, twins, foreign)
 	if skipped > 0 {
 		mkm.printf("%s: %d of %d products skipped, outside the pre-filter's candidates", exp.Name, skipped, len(ids))
 	}
@@ -483,7 +410,7 @@ func (mkm *Market) walkExpansion(ctx context.Context, exp cm.Expansion, ids []in
 	// edition gets, so "Processing X" is always followed by what happened
 	// to it.
 	mkm.printf("%s: priced %d/%d products", exp.Name, priced, len(ids))
-	channel <- responseChan{tally: true, walked: len(ids), refused: refusals + twins + foreign + matchErrs, foreign: foreign}
+	channel <- tally
 	return nil
 }
 

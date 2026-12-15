@@ -87,6 +87,110 @@ func mergeList(catalog *cm.Catalog, list []cm.ProductList, printf func(string, .
 	return products
 }
 
+// expansions groups the merged products by the expansion selling them, and
+// answers the expansions to walk in id order, with each one's product ids
+// sorted.
+func (r *resolver) expansions(products map[int]cm.CatalogProduct) ([]cm.Expansion, map[int][]int) {
+	byExpansion := map[int][]int{}
+	for id, product := range products {
+		byExpansion[product.ExpansionID] = append(byExpansion[product.ExpansionID], id)
+	}
+
+	var items []cm.Expansion
+	for expansionID, ids := range byExpansion {
+		sort.Ints(ids)
+		entry := r.catalog.Data.Expansions[expansionID]
+		if r.targetEdition != "" && entry.Name != r.targetEdition {
+			continue
+		}
+		exp := cm.Expansion{IDExpansion: expansionID, Name: entry.Name, SetCode: entry.Code}
+		// The non-English programs are whole separate catalogs (OP01-JP
+		// beside OP01, "Metal Raiders (Korean)" beside Metal Raiders) whose
+		// prices must not land on the English printings the datastore
+		// carries. Yu-Gi-Oh shelves them the same way, and one more besides:
+		// the PMT tail marks the European multi-language print of a set,
+		// which is a catalog of its own for the same reason. One Piece's
+		// duplicate shelves resolve through the shelved table; see offShelf.
+		if foreignExpansion(r.gameID, exp) {
+			continue
+		}
+		items = append(items, exp)
+	}
+	sort.Slice(items, func(i, j int) bool { return items[i].IDExpansion < items[j].IDExpansion })
+
+	if r.gameID == cm.GameOnePiece {
+		r.shelved = shelvedSets(r.backend, items)
+		r.claimByID(byExpansion, products, items)
+	}
+	return items, byExpansion
+}
+
+// resolveExpansion resolves every product of one expansion, each judged
+// beside its siblings: the twins, and the games' passes over a whole shelf.
+func (r *resolver) resolveExpansion(exp cm.Expansion, ids []int, products map[int]cm.CatalogProduct) []resolved {
+	results := make([]resolved, 0, len(ids))
+	for _, id := range ids {
+		results = append(results, r.resolveMapped(id, products[id], exp))
+	}
+	if r.gameID == cm.GameFleshAndBlood {
+		r.disownBridged(results)
+	}
+	if same := sameProduct(r.gameID); same != nil {
+		twinsAmong(results, same, faceOf(r.backend, r.gameID))
+	}
+	if r.gameID == cm.GameOnePiece {
+		r.giveWay(results)
+	}
+	return results
+}
+
+// priceExpansion resolves the products of one expansion, hands each that
+// names a printing to price, reports the refusals, and answers the
+// expansion's tally. It stops only on errTooManyBounces, which it returns.
+func (r *resolver) priceExpansion(exp cm.Expansion, ids []int, products map[int]cm.CatalogProduct, price func(*resolved) error) (responseChan, error) {
+	results := r.resolveExpansion(exp, ids, products)
+
+	// A refusal is named once per name and number: the same
+	// card sold as several products refuses as one card.
+	var refused []string
+	named := map[string]int{}
+	var twins, foreign, refusals, matchErrs int
+	var unpriced []int
+	for i := range results {
+		res := &results[i]
+		id, mapped := res.product.IDProduct, products[res.product.IDProduct]
+		err := res.err
+		if err == nil && res.cardID != "" {
+			err = price(res)
+		}
+		switch {
+		case errors.Is(err, errTooManyBounces):
+			return responseChan{}, err
+		case errors.Is(err, errTwin):
+			twins++
+		case errors.Is(err, errForeign):
+			foreign++
+		case errors.Is(err, errNoGuide):
+			unpriced = append(unpriced, id)
+		case errors.Is(err, errNoPrinting):
+			refusals++
+			key := fmt.Sprintf("%q (%s) in %s", r.refusalName(mapped.Name), mapped.Number, exp.Name)
+			if at, seen := named[key]; seen {
+				refused[at] += "+"
+				continue
+			}
+			named[key] = len(refused)
+			refused = append(refused, fmt.Sprintf("%d %s", id, key))
+		case err != nil:
+			matchErrs++
+			r.logf("product id %d %q (%s) in %s returned %s", id, r.refusalName(mapped.Name), mapped.Number, exp.Name, err)
+		}
+	}
+
+	r.reportRefused(exp.Name, len(ids), refused, twins, foreign)
+	return responseChan{tally: true, walked: len(ids), refused: refusals + twins + foreign + matchErrs, foreign: foreign, unpriced: unpriced}, nil
+}
+
 // walkCatalog prices every product of the id map, and of the product list
 // beside it, expansion by expansion.
 func (mkm *Index) walkCatalog(ctx context.Context) error {
@@ -100,100 +204,19 @@ func (mkm *Index) walkCatalog(ctx context.Context) error {
 // priceProducts walks the merged products expansion by expansion, resolving
 // each and landing its guide prices.
 func (mkm *Index) priceProducts(ctx context.Context, products map[int]cm.CatalogProduct) error {
-	byExpansion := map[int][]int{}
-	for id, product := range products {
-		byExpansion[product.ExpansionID] = append(byExpansion[product.ExpansionID], id)
-	}
-
-	var items []cm.Expansion
-	for expansionID := range byExpansion {
-		entry := mkm.catalog.Data.Expansions[expansionID]
-		if mkm.targetEdition != "" && entry.Name != mkm.targetEdition {
-			continue
-		}
-		items = append(items, cm.Expansion{IDExpansion: expansionID, Name: entry.Name, SetCode: entry.Code})
-	}
-	sort.Slice(items, func(i, j int) bool { return items[i].IDExpansion < items[j].IDExpansion })
-
-	// The non-English programs are whole separate catalogs (OP01-JP beside
-	// OP01, "Metal Raiders (Korean)" beside Metal Raiders) whose prices must
-	// not land on the English printings the datastore carries. Yu-Gi-Oh
-	// shelves them the same way, and one more besides: the PMT tail marks
-	// the European multi-language print of a set, which is a catalog of its
-	// own for the same reason. One Piece's duplicate shelves resolve through
-	// the shelved table; see offShelf.
-	kept := items[:0]
-	for _, exp := range items {
-		if foreignExpansion(mkm.gameID, exp) {
-			continue
-		}
-		kept = append(kept, exp)
-	}
-	items = kept
-	if mkm.gameID == cm.GameOnePiece {
-		mkm.shelved = shelvedSets(mkm.backend, items)
-		mkm.claimByID(byExpansion, products, items)
-	}
-
+	items, byExpansion := mkm.expansions(products)
 	mkm.printf("Parsing %d expansion ids from the id map", len(items))
 
 	walked, refused, foreign := mkm.collectPrices(ctx, items,
 		func(ctx context.Context, exp cm.Expansion, channel chan<- responseChan) error {
 			mkm.printf("Processing %s (%d)", exp.Name, exp.IDExpansion)
-			ids := byExpansion[exp.IDExpansion]
-			sort.Ints(ids)
-
-			results := make([]resolved, 0, len(ids))
-			for _, id := range ids {
-				results = append(results, mkm.resolveMapped(id, products[id], exp))
+			tally, err := mkm.priceExpansion(exp, byExpansion[exp.IDExpansion], products, func(r *resolved) error {
+				return mkm.emitPrices(channel, r.product, r.cardID, r.cardIDFoil, r.byName)
+			})
+			if err != nil {
+				return err
 			}
-			if mkm.gameID == cm.GameFleshAndBlood {
-				mkm.disownBridged(results)
-			}
-			if same := sameProduct(mkm.gameID); same != nil {
-				twinsAmong(results, same, faceOf(mkm.backend, mkm.gameID))
-			}
-			if mkm.gameID == cm.GameOnePiece {
-				mkm.giveWay(results)
-			}
-
-			// A refusal is named once per name and number: the same
-			// card sold as several products refuses as one card.
-			var refused []string
-			named := map[string]int{}
-			var twins, foreign, refusals, matchErrs int
-			var unpriced []int
-			for i := range results {
-				r := &results[i]
-				id, mapped := r.product.IDProduct, products[r.product.IDProduct]
-				err := r.err
-				if err == nil && r.cardID != "" {
-					err = mkm.emitPrices(channel, r.product, r.cardID, r.cardIDFoil, r.byName)
-				}
-				switch {
-				case errors.Is(err, errTwin):
-					twins++
-				case errors.Is(err, errForeign):
-					foreign++
-				case errors.Is(err, errNoGuide):
-					unpriced = append(unpriced, id)
-				case errors.Is(err, errNoPrinting):
-					refusals++
-					key := fmt.Sprintf("%q (%s) in %s", mkm.refusalName(mapped.Name), mapped.Number, exp.Name)
-					if at, seen := named[key]; seen {
-						refused[at] += "+"
-						continue
-					}
-					named[key] = len(refused)
-					refused = append(refused, fmt.Sprintf("%d %s", id, key))
-				case err != nil:
-					matchErrs++
-					mkm.printf("product id %d %q (%s) in %s returned %s", id, mkm.refusalName(mapped.Name), mapped.Number, exp.Name, err)
-				}
-			}
-
-			mkm.reportRefused(exp.Name, len(ids), refused, twins, foreign)
-			channel <- responseChan{tally: true, walked: len(ids), refused: refusals + twins + foreign + matchErrs, foreign: foreign, unpriced: unpriced}
+			channel <- tally
 			return nil
 		})
 
