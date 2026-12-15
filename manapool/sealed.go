@@ -3,7 +3,6 @@ package manapool
 import (
 	"context"
 	"net/url"
-	"strconv"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -45,56 +44,36 @@ func (mp *Sealed) Load(ctx context.Context) error {
 
 	var foundProduct int
 
-	sets := mp.backend.GetAllSets()
-	for _, code := range sets {
-		set, _ := mp.backend.GetSet(code)
-
-		// Skip products without Sealed or Booster information
-		switch set.Code {
-		case "FBB", "4BB", "DRKITA", "LEGITA", "RIN", "4EDALT", "BCHR":
+	productMap := mp.backend.BuildSealedProductMap("tcgplayerProductId")
+	for _, sealed := range pricelist {
+		uuids := productMap[sealed.TcgplayerProductID]
+		if len(uuids) == 0 {
 			continue
 		}
 
-		for _, product := range set.SealedProduct {
-			tcgIDStr, found := product.Identifiers["tcgplayerProductId"]
-			if !found {
-				continue
-			}
+		foundProduct++
 
-			tcgID, err := strconv.Atoi(tcgIDStr)
-			if err != nil {
-				continue
-			}
+		// Build URL
+		u, err := url.Parse(sealed.URL)
+		if err != nil {
+			mp.printf("%v", err)
+			continue
+		}
+		v := url.Values{}
+		if mp.partner != "" {
+			v.Set("ref", mp.partner)
+		}
+		u.RawQuery = v.Encode()
 
-			for _, sealed := range pricelist {
-				if tcgID != sealed.TcgplayerProductID {
-					continue
-				}
-
-				foundProduct++
-
-				// Build URL
-				u, err := url.Parse(sealed.URL)
-				if err != nil {
-					mp.printf("%v", err)
-					continue
-				}
-				v := url.Values{}
-				if mp.partner != "" {
-					v.Set("ref", mp.partner)
-				}
-				u.RawQuery = v.Encode()
-
-				out := &mtgban.InventoryEntry{
-					Price:     float64(sealed.LowPrice) / 100.0,
-					Available: sealed.AvailableQuantity,
-					URL:       u.String(),
-				}
-				err = mp.inventory.AddUnique(product.UUID, out)
-				if err != nil {
-					mp.printf("%v", err)
-				}
-			}
+		out := &mtgban.InventoryEntry{
+			Price:     float64(sealed.LowPrice) / 100.0,
+			Available: sealed.AvailableQuantity,
+			URL:       u.String(),
+		}
+		// A foil drop sharing the plain one's id comes after it
+		err = mp.inventory.AddUnique(uuids[0], out)
+		if err != nil {
+			mp.printf("%v", err)
 		}
 	}
 
