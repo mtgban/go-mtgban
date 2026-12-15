@@ -183,3 +183,13 @@ func TestReadSealedIDsRefusesMalformedFiles(t *testing.T) {
 		}
 	}
 }
+
+func TestSealedProductWithNoIdentifiersKeepsItsMTGJSONID(t *testing.T) {
+	b := openSealedIDs(t)
+	if got := setProduct(t, b, "s2").Identifiers["mtgjsonId"]; got != "s2" {
+		t.Errorf("set view holds mtgjsonId %q, want s2", got)
+	}
+	if got := b.UUIDs["s2"].Identifiers["mtgjsonId"]; got != "s2" {
+		t.Errorf("uuid view holds mtgjsonId %q, want s2", got)
+	}
+}

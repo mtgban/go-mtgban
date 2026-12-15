@@ -1377,7 +1377,10 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 			commanderKeywordMap[keyword] = set.Name
 		}
 
-		for _, product := range set.SealedProduct {
+		// Index into the set, not a copy of each product: a product with no
+		// identifiers gets a new map, and that map must be the one kept
+		for i := range set.SealedProduct {
+			product := &set.SealedProduct[i]
 			if product.Identifiers == nil {
 				product.Identifiers = map[string]string{}
 			}
