@@ -125,6 +125,20 @@ func TestSealedIDsLeaveAClaimedTCGplayerIDAlone(t *testing.T) {
 	}
 }
 
+func TestSealedIDsGiveASharedNewTCGplayerIDToTheLowerUUID(t *testing.T) {
+	b, report := merged(t, `{"s3":{"tcgplayerProductId":"400"},"s2":{"tcgplayerProductId":"400"}}`)
+	got, err := b.MatchID("400")
+	if err != nil || got != "s2" {
+		t.Errorf("MatchID(400) = %q, %v, want s2", got, err)
+	}
+	if got := b.UUIDs["s3"].Identifiers["tcgplayerProductId"]; got != "" {
+		t.Errorf("s3 holds tcgplayerProductId %q, want none", got)
+	}
+	if want := (matcher.SealedIDReport{Filled: 1, Conflicts: 1}); report != want {
+		t.Errorf("report = %+v, want %+v", report, want)
+	}
+}
+
 func TestSealedIDsSkipUnknownUUIDs(t *testing.T) {
 	plain := openSealedIDs(t)
 	b, report := merged(t, `{"c1":{"csiId":"1"},"nope":{"csiId":"2"}}`)
@@ -160,7 +174,7 @@ func TestSealedIDsEmptyFileChangesNothing(t *testing.T) {
 	}
 }
 
-func TestOpenWithoutOptionsIsUnchanged(t *testing.T) {
+func TestOpenWithNilSealedIDsIsANoOp(t *testing.T) {
 	a := snapshot(t, openSealedIDs(t))
 	b := snapshot(t, openSealedIDs(t, matcher.WithSealedIDs(nil, nil)))
 	if !bytes.Equal(a, b) {
@@ -176,6 +190,7 @@ func TestReadSealedIDsRefusesMalformedFiles(t *testing.T) {
 		`{"":{"csiId":"1"}}`,
 		`{"s1":{"":"1"}}`,
 		`{"s1":{"csiId":""}}`,
+		`{"s1":{"csiId":"1"}} {}`,
 	} {
 		_, err := matcher.ReadSealedIDs(strings.NewReader(file))
 		if err == nil {

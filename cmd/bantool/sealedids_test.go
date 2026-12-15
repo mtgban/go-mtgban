@@ -86,7 +86,7 @@ func TestSealedIDsOptionsRefusesABadFile(t *testing.T) {
 	for name, path := range map[string]string{
 		"missing":  filepath.Join(t.TempDir(), "nope.json"),
 		"not json": writeSealedIDs(t, "bad.json", []byte("not json")),
-		"empty xz": writeSealedIDs(t, "bad.json.xz", []byte("not xz")),
+		"corrupt xz": writeSealedIDs(t, "bad.json.xz", []byte("not xz")),
 	} {
 		t.Setenv(sealedIDsEnv, path)
 		opts, report, err := sealedIDsOptions(matcher.GameMagic)
