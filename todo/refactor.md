@@ -87,13 +87,8 @@ Each removes a copy that has already cost repeated edits.
 - [x] 2.6 Small duplicated helpers now have one copy each:
   `mtgban.DropSealedExtras`, `InventoryRecord.AddCheapest`,
   `magic.NamesTwoFaces`, and cardkingdom's and manapool's own (#1765).
-- [ ] **2.7 Sealed id lookups without the nested scan** (low-medium, S).
-  `cardkingdom/sealed.go:58-80` and `manapool/sealed.go:48-70` scan every
-  set's products against the whole pricelist and carry the same skip list
-  (`FBB`, `4BB`, `DRKITA`, `LEGITA`, `RIN`, `4EDALT`, `BCHR`). Index the
-  pricelist once and look products up through `BuildSealedProductMap`.
-  It adds the Secret Lair foil fallback and drops the skip list, so prove
-  it with a per-listing diff of both sealed dumps.
+- [x] 2.7 Card Kingdom's and Mana Pool's sealed scrapers use
+  `BuildSealedProductMap` in place of a nested loop and a skip list (#1769).
 - [ ] **2.8 slabtitle house constructors** (low-medium, S-M). Every house
   reader copies the rejects/serials/grade-words load (`gundam.go:325-360`
   and siblings): one `titleDefaults.loadRejects`. Then read house files

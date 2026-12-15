@@ -3,7 +3,6 @@ package cardkingdom
 import (
 	"context"
 	"net/url"
-	"strconv"
 	"strings"
 	"time"
 
@@ -53,119 +52,106 @@ func (ck *Sealed) Load(ctx context.Context) error {
 		return err
 	}
 
+	ck.price(pricelist)
+
+	ck.inventoryDate = time.Now()
+	ck.buylistDate = time.Now()
+
+	return nil
+}
+
+// price records every product of the pricelist the datastore carries.
+func (ck *Sealed) price(pricelist []cardkingdom.Product) {
 	foundProduct := 0
 
-	sets := ck.backend.GetAllSets()
-	for _, code := range sets {
-		set, _ := ck.backend.GetSet(code)
-
-		// Skip products without Sealed or Booster information
-		switch set.Code {
-		case "FBB", "4BB", "DRKITA", "LEGITA", "RIN", "4EDALT", "BCHR":
+	productMap := ck.backend.BuildSealedProductMap("cardKingdomId")
+	for _, sealed := range pricelist {
+		uuids := productMap[sealed.ID]
+		if len(uuids) == 0 {
 			continue
 		}
+		// Card Kingdom sells a foil drop under its own id, so one shared with
+		// a foil drop is the plain drop's, which comes first
+		uuid := uuids[0]
 
-		for _, product := range set.SealedProduct {
-			ckIDStr, found := product.Identifiers["cardKingdomId"]
-			if !found {
-				continue
+		foundProduct++
+
+		u, _ := url.Parse("https://www.cardkingdom.com/")
+
+		// Rebuild the URL to have the same format as non-sealed
+		basename := strings.TrimPrefix(sealed.URL, "mtg-sealed/")
+
+		// Slugify the edition
+		edition := strings.ToLower(sealed.Edition)
+		edition = strings.Replace(edition, "'", "", -1)
+		edition = strings.Replace(edition, ":", "", -1)
+		edition = strings.Replace(edition, ".", "", -1)
+		edition = strings.Replace(edition, ",", "", -1)
+		edition = strings.Replace(edition, " -", "", -1)
+		edition = strings.Replace(edition, "&", "and", -1)
+		edition = strings.Replace(edition, " ", "-", -1)
+
+		u.Path = "mtg" + "/" + edition + "/" + basename
+
+		q := u.Query()
+		setPartner(q, ck.partner)
+		u.RawQuery = q.Encode()
+		link := u.String()
+
+		if sealed.QtyRetail > 0 && sealed.PriceRetail > 0 {
+			out := &mtgban.InventoryEntry{
+				Conditions: mtgban.NM,
+				Price:      sealed.PriceRetail,
+				Quantity:   sealed.QtyRetail,
+				URL:        link,
 			}
-
-			ckID, err := strconv.Atoi(ckIDStr)
+			err := ck.inventory.Add(uuid, out)
 			if err != nil {
-				continue
+				ck.printf("%v", err)
+			}
+		} else if ck.preserveOOS {
+			// Only save URL information
+			out := &mtgban.InventoryEntry{
+				URL: link,
+			}
+			err := ck.inventory.AddUnique(uuid, out)
+			if err != nil {
+				ck.printf("%v", err)
+			}
+		}
+
+		if sealed.QtyBuying > 0 && sealed.PriceBuy > 0 {
+			var priceRatio float64
+
+			if sealed.PriceRetail > 0 {
+				priceRatio = sealed.PriceBuy / sealed.PriceRetail * 100
 			}
 
-			for _, sealed := range pricelist {
-				if ckID != sealed.ID {
-					continue
-				}
+			u, _ = url.Parse(ckBuylistLink)
+			q := u.Query()
+			q.Set("filter[sort]", "price_desc")
+			q.Set("search", "mtg_advanced")
+			q.Set("filter[name]", sealed.Name)
+			q.Set("filter[edition]", "")
+			q.Set("filter[subtype]", "all")
+			setPartner(q, ck.partner)
+			u.RawQuery = q.Encode()
 
-				foundProduct++
-
-				u, _ := url.Parse("https://www.cardkingdom.com/")
-
-				// Rebuild the URL to have the same format as non-sealed
-				basename := strings.TrimPrefix(sealed.URL, "mtg-sealed/")
-
-				// Slugify the edition
-				edition := strings.ToLower(sealed.Edition)
-				edition = strings.Replace(edition, "'", "", -1)
-				edition = strings.Replace(edition, ":", "", -1)
-				edition = strings.Replace(edition, ".", "", -1)
-				edition = strings.Replace(edition, ",", "", -1)
-				edition = strings.Replace(edition, " -", "", -1)
-				edition = strings.Replace(edition, "&", "and", -1)
-				edition = strings.Replace(edition, " ", "-", -1)
-
-				u.Path = "mtg" + "/" + edition + "/" + basename
-
-				q := u.Query()
-				setPartner(q, ck.partner)
-				u.RawQuery = q.Encode()
-				link := u.String()
-
-				if sealed.QtyRetail > 0 && sealed.PriceRetail > 0 {
-					out := &mtgban.InventoryEntry{
-						Conditions: mtgban.NM,
-						Price:      sealed.PriceRetail,
-						Quantity:   sealed.QtyRetail,
-						URL:        link,
-					}
-					err = ck.inventory.Add(product.UUID, out)
-					if err != nil {
-						ck.printf("%v", err)
-					}
-				} else if ck.preserveOOS {
-					// Only save URL information
-					out := &mtgban.InventoryEntry{
-						URL: link,
-					}
-					err = ck.inventory.AddUnique(product.UUID, out)
-					if err != nil {
-						ck.printf("%v", err)
-					}
-				}
-
-				if sealed.QtyBuying > 0 && sealed.PriceBuy > 0 {
-					var priceRatio float64
-
-					if sealed.PriceRetail > 0 {
-						priceRatio = sealed.PriceBuy / sealed.PriceRetail * 100
-					}
-
-					u, _ = url.Parse(ckBuylistLink)
-					q := u.Query()
-					q.Set("filter[sort]", "price_desc")
-					q.Set("search", "mtg_advanced")
-					q.Set("filter[name]", sealed.Name)
-					q.Set("filter[edition]", "")
-					q.Set("filter[subtype]", "all")
-					setPartner(q, ck.partner)
-					u.RawQuery = q.Encode()
-
-					out := &mtgban.BuylistEntry{
-						BuyPrice:   sealed.PriceBuy,
-						Quantity:   sealed.QtyBuying,
-						PriceRatio: priceRatio,
-						URL:        u.String(),
-					}
-					err = ck.buylist.Add(product.UUID, out)
-					if err != nil {
-						ck.printf("%v", err)
-					}
-				}
+			out := &mtgban.BuylistEntry{
+				BuyPrice:   sealed.PriceBuy,
+				Quantity:   sealed.QtyBuying,
+				PriceRatio: priceRatio,
+				URL:        u.String(),
+			}
+			err := ck.buylist.Add(uuid, out)
+			if err != nil {
+				ck.printf("%v", err)
 			}
 		}
 	}
 
 	perc := float64(foundProduct) * 100 / float64(len(pricelist))
 	ck.printf("Found %d products over %d items (%.02f%%)", foundProduct, len(pricelist), perc)
-
-	ck.inventoryDate = time.Now()
-	ck.buylistDate = time.Now()
-
-	return nil
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
