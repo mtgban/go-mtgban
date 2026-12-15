@@ -6,7 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"strings"
 	"time"
 
@@ -84,7 +83,8 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 	}
 	f.printf("Found %d rows", len(rows))
 	f.price(rows, rate)
-	f.floorGrades()
+	// A foil's Played skips SP, and a better grade may be paid less.
+	f.buylist.FloorGrades(true)
 	if !f.disableRetail {
 		f.inventoryDate = time.Now()
 	}
@@ -169,48 +169,6 @@ func f2fConditions(condition string, foil bool) ([]mtgban.Condition, error) {
 		return nil, err
 	}
 	return []mtgban.Condition{grade}, nil
-}
-
-// floorGrades files every buylist grade at the best offer at it or below it,
-// as abugames does: an offer on a grade also buys every better one, so a
-// foil's SP, which its Played skips, takes that offer. A grade worse than
-// the worst one offered stays empty.
-func (f *FaceToFace) floorGrades() {
-	floored := map[string][]mtgban.BuylistEntry{}
-	for cardID, entries := range f.buylist {
-		var out []mtgban.BuylistEntry
-		var offer *mtgban.BuylistEntry
-		var changed bool
-		for _, grade := range slices.Backward(mtgban.FullGradeTags) {
-			i := slices.IndexFunc(entries, func(e mtgban.BuylistEntry) bool {
-				return e.Conditions == grade
-			})
-			if i >= 0 && (offer == nil || entries[i].BuyPrice >= offer.BuyPrice) {
-				offer = &entries[i]
-				out = append(out, *offer)
-				continue
-			}
-			if offer == nil {
-				continue
-			}
-			entry := *offer
-			entry.Conditions = grade
-			out = append(out, entry)
-			changed = true
-		}
-		if changed {
-			floored[cardID] = out
-		}
-	}
-	for cardID, out := range floored {
-		delete(f.buylist, cardID)
-		for i := range out {
-			err := f.buylist.AddRelaxed(cardID, &out[i])
-			if err != nil {
-				f.printf("%v", err)
-			}
-		}
-	}
 }
 
 // affiliateLink appends the partner's referral path to a product page:

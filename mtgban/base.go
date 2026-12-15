@@ -239,6 +239,57 @@ func (bl BuylistRecord) insert(cardID string, entry BuylistEntry) {
 	bl[cardID] = slices.Insert(entries, i, entry)
 }
 
+// FloorGrades files every grade better than one a vendor makes an offer on at
+// that offer, for a buylist whose grade is the worst copy the price buys. The
+// offer used is that of the nearest grade below. Grades worse than the worst
+// one offered stay empty, and a filled grade shares its offer's quantity
+// rather than adding to it.
+//
+// A grade with an offer of its own keeps it, unless raise is set and the offer
+// below pays more, which then replaces it. A card this changes is left with
+// the best offer alone at each grade of each vendor.
+func (bl BuylistRecord) FloorGrades(raise bool) {
+	for cardID, entries := range bl {
+		var vendors []string
+		for _, entry := range entries {
+			if !slices.Contains(vendors, entry.VendorName) {
+				vendors = append(vendors, entry.VendorName)
+			}
+		}
+		slices.Sort(vendors)
+
+		var floored []BuylistEntry
+		var changed bool
+		for _, vendor := range vendors {
+			var offer *BuylistEntry
+			for _, grade := range slices.Backward(FullGradeTags) {
+				i := slices.IndexFunc(entries, func(entry BuylistEntry) bool {
+					return entry.VendorName == vendor && entry.Conditions == grade
+				})
+				if i >= 0 && (offer == nil || !raise || entries[i].BuyPrice >= offer.BuyPrice) {
+					offer = &entries[i]
+					floored = append(floored, *offer)
+					continue
+				}
+				if offer == nil {
+					continue
+				}
+				filled := *offer
+				filled.Conditions = grade
+				floored = append(floored, filled)
+				changed = true
+			}
+		}
+		if !changed {
+			continue
+		}
+		bl[cardID] = nil
+		for _, entry := range floored {
+			bl.insert(cardID, entry)
+		}
+	}
+}
+
 // BaseSeller holds an inventory that has already been collected. It is what
 // a seller read back from JSON or CSV becomes: prices without the scraper
 // that fetched them.
