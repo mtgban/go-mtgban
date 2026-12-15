@@ -2678,9 +2678,8 @@ credentials.
   when `-sellers`/`-vendors` names it too. A target and the `game` input of
   the workflow scheduling it are pinned against each other by
   `cmd/bantool/workflows_test.go`, one `bantool-<game>-<store>.yml` file per
-  target. `targets()` also holds half overrides: Magic `mtgseattle`
-  and Yu-Gi-Oh and Lorcana `coolstuffinc_sealed` run their seller half
-  alone. `-format` json/csv/ndjson, optionally followed by any compression
+  target. `targets()` also holds half overrides: Yu-Gi-Oh and Lorcana
+  `coolstuffinc_sealed` run their seller half alone. `-format` json/csv/ndjson, optionally followed by any compression
   extension simplecloud handles (`.xz`, `.bz2`, `.gz`); output through
   `github.com/mtgban/simplecloud` to local/B2/GCS/S3/HTTP; optional HMAC
   signing (`BAN_SECRET`); all credentials via env vars (godotenv autoload).
