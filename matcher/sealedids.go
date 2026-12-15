@@ -15,12 +15,16 @@ import (
 type SealedIDs map[string]map[string]string
 
 // ReadSealedIDs reads a SealedIDs file: an object of uuids, each holding an
-// object of id names to ids. Every uuid, name and id must be non-empty.
+// object of id names to ids, and nothing after it. Every uuid, name and id must be non-empty.
 func ReadSealedIDs(r io.Reader) (SealedIDs, error) {
 	var ids SealedIDs
-	err := json.NewDecoder(r).Decode(&ids)
+	dec := json.NewDecoder(r)
+	err := dec.Decode(&ids)
 	if err != nil {
 		return nil, fmt.Errorf("matcher: reading sealed ids: %w", err)
+	}
+	if _, err := dec.Token(); err != io.EOF {
+		return nil, errors.New("matcher: reading sealed ids: data after the object")
 	}
 	if ids == nil {
 		return nil, errors.New("matcher: reading sealed ids: no object")

@@ -2705,7 +2705,14 @@ credentials.
   (`CARDMARKET_CATALOG_PATH`) and CardTrader bridge (`CARDTRADER_TOKEN_BEARER`)
   for cardmarket, the bridge for cardgamecorner, the TCGplayer catalog dump
   (`TCGPLAYER_CATALOG_PATH`) for `tcg_index`, `tcg_market`, `tcg_sealed` and
-  mintcard, and the SYP catalog. `MAX_CONCURRENCY` and `AFFILIATE` reach
+  mintcard, and the SYP catalog. For `-game magic` only, bantool also reads
+  the curated sealed ids file (`MAGIC_SEALED_IDS_PATH`, published at
+  `b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`) through
+  `openPath` with the datastore B2 keys, `.xz` supported, and has
+  `matcher.Open` fill the sealed products' missing ids from it
+  (`WithSealedIDs`, gaps only, never changing an id the datastore holds);
+  unset means no merge, and an unreadable or malformed file exits 1.
+  `MAX_CONCURRENCY` and `AFFILIATE` reach
   every scraper. Output credentials are `B2_KEY_ID`/`B2_APP_KEY` (or
   `AWS_*` for S3), and the datastore's `B2_KEY_ID_DATASTORE`/
   `B2_APP_KEY_DATASTORE` fall back to them; `internal/datastore`, which the
