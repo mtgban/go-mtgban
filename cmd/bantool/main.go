@@ -788,6 +788,31 @@ func openPath(path string, env ...string) (io.ReadCloser, error) {
 	return simplecloud.Open(context.Background(), path, opts...)
 }
 
+// sealedIDsOptions reads the sealed ids file MAGIC_SEALED_IDS_PATH names, a
+// path openPath resolves (an .xz is decompressed on the way). It answers no
+// options and a nil report when the game is not Magic or the variable is
+// unset; a path that cannot be read or parsed is an error.
+func sealedIDsOptions(game matcher.Game) ([]matcher.OpenOption, *matcher.SealedIDReport, error) {
+	if game != matcher.GameMagic {
+		return nil, nil, nil
+	}
+	path := os.Getenv("MAGIC_SEALED_IDS_PATH")
+	if path == "" {
+		return nil, nil, nil
+	}
+	r, err := openPath(path, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	if err != nil {
+		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
+	}
+	defer r.Close()
+	ids, err := matcher.ReadSealedIDs(r)
+	if err != nil {
+		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
+	}
+	report := &matcher.SealedIDReport{}
+	return []matcher.OpenOption{matcher.WithSealedIDs(ids, report)}, report, nil
+}
+
 func initializeBucket(outputPath string, env ...string) (simplecloud.ReadWriter, error) {
 	u, err := url.Parse(outputPath)
 	if err != nil {
@@ -937,11 +962,21 @@ func run() int {
 	}
 	defer datastoreReader.Close()
 
-	now := time.Now()
-	backend, err := matcher.Open(game, datastoreReader)
+	openOpts, sealedReport, err := sealedIDsOptions(game)
 	if err != nil {
 		log.Println(err)
 		return 1
+	}
+
+	now := time.Now()
+	backend, err := matcher.Open(game, datastoreReader, openOpts...)
+	if err != nil {
+		log.Println(err)
+		return 1
+	}
+	if sealedReport != nil {
+		log.Printf("magic sealed ids: %d filled, %d redundant, %d conflicts, %d unknown uuids",
+			sealedReport.Filled, sealedReport.Redundant, sealedReport.Conflicts, sealedReport.Unknown)
 	}
 	log.Printf("loading datastore took: %v (%s)", time.Since(now), game)
 
