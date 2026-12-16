@@ -105,11 +105,8 @@ Each removes a copy that has already cost repeated edits.
 
 ## Phase 4 - API surface and conventions
 
-- [ ] **4.4 Dead code and dead fields** (low, S). Palworld's `AdjustEdition`
-  repeats the default (`palworld/rules.go:140`); cardgamecorner's
-  `verboseLog` is never set; Lorcana's `AllCards` decodes fields nothing
-  reads (Abilities, FullText, Errata and the rest), unlike every other
-  loader. Proof: Palworld and Lorcana goldens, backend dump.
+- [x] 4.4 Dead code is gone: Palworld's `AdjustEdition`, cardgamecorner's
+  `verboseLog` and the fields Lorcana's loader never read.
 - [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
 - [x] 4.7 The SYP list publishes the cards it names only in Lightly Played, and
   logs what it skips (#1778).

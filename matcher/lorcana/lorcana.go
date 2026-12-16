@@ -22,42 +22,21 @@ import (
 // AllCards is the top-level structure of the Lorcana data file, named for
 // what LorcanaJSON calls it, the way magic names its payload AllPrintings.
 type AllCards struct {
-	Metadata struct {
-		FormatVersion string `json:"formatVersion"`
-		GeneratedOn   string `json:"generatedOn"`
-		Language      string `json:"language"`
-	} `json:"metadata"`
-
 	// Properties orders the values a set lists, one list per property named
 	// in the singular: rarities rarest first, inks in the game's own order.
 	Properties map[string][]string `json:"properties"`
 
 	Sets map[string]struct {
-		PrereleaseDate string `json:"prereleaseDate"`
-		ReleaseDate    string `json:"releaseDate"`
-		HasAllCards    bool   `json:"hasAllCards"`
-		Type           string `json:"type"`
-		Number         int    `json:"number"`
-		Name           string `json:"name"`
+		ReleaseDate string `json:"releaseDate"`
+		Type        string `json:"type"`
+		Name        string `json:"name"`
 		// BaseSetSize is the numbered run a card prints its number out of,
 		// the 204 of "12/204": upstream's cardCounts.base under the name
 		// every datastore gives it.
 		BaseSetSize int `json:"baseSetSize"`
 	} `json:"sets"`
 	Cards []struct {
-		Abilities []struct {
-			Effect   string `json:"effect"`
-			FullText string `json:"fullText"`
-			Name     string `json:"name"`
-			Type     string `json:"type"`
-		} `json:"abilities,omitempty"`
-		Artists     []string `json:"artists"`
-		ArtistsText string   `json:"artistsText"`
-		Code        string   `json:"code"`
-		Color       string   `json:"color"`
-		Colors      []string `json:"colors"`
-		Cost        int      `json:"cost"`
-		FlavorText  string   `json:"flavorText,omitempty"`
+		Colors []string `json:"colors"`
 
 		// PrintingIDs is the uuid each finish prices, keyed by the finish
 		// as TCGplayer prices it ("Normal", "Cold Foil", "Holofoil") and
@@ -76,15 +55,9 @@ type AllCards struct {
 			ID         string   `json:"id"`
 			PromoTypes []string `json:"promoTypes,omitempty"`
 		} `json:"printings,omitempty"`
-		FullIdentifier   string            `json:"fullIdentifier"`
-		FullName         string            `json:"fullName"`
-		FullText         string            `json:"fullText"`
-		FullTextSections []string          `json:"fullTextSections"`
-		ID               int               `json:"id"`
-		Images           map[string]string `json:"images,omitempty"`
-		Inkwell          bool              `json:"inkwell"`
-		Lore             int               `json:"lore,omitempty"`
-		Name             string            `json:"name"`
+		FullName string            `json:"fullName"`
+		ID       int               `json:"id"`
+		Images   map[string]string `json:"images,omitempty"`
 		// A string, as every other game's datastore writes it. It is the
 		// only spelling that can be absent, and absence is a fact of the
 		// card: the puzzle inserts, the lore cards and the oversized
@@ -97,21 +70,13 @@ type AllCards struct {
 		// set's size on a card of the set, the run's own label on a promo
 		// ("1/P1" beside "1/204"). It is what tells the two apart, since a
 		// set's promos are numbered from 1 alongside its own cards.
-		Total            string   `json:"total"`
-		Rarity           string   `json:"rarity"`
-		SetCode          string   `json:"setCode"`
-		SimpleName       string   `json:"simpleName"`
-		Story            string   `json:"story"`
-		Strength         int      `json:"strength,omitempty"`
-		Subtypes         []string `json:"subtypes,omitempty"`
-		Type             string   `json:"type"`
-		Version          string   `json:"version,omitempty"`
-		Willpower        int      `json:"willpower,omitempty"`
-		KeywordAbilities []string `json:"keywordAbilities,omitempty"`
-		PromoIDs         []int    `json:"promoIds,omitempty"`
-		Errata           []string `json:"errata,omitempty"`
-		Clarifications   []string `json:"clarifications,omitempty"`
-		Effects          []string `json:"effects,omitempty"`
+		Total    string   `json:"total"`
+		Rarity   string   `json:"rarity"`
+		SetCode  string   `json:"setCode"`
+		Story    string   `json:"story"`
+		Subtypes []string `json:"subtypes,omitempty"`
+		Type     string   `json:"type"`
+		PromoIDs []int    `json:"promoIds,omitempty"`
 		// Where a promotional printing was handed out, read for whether
 		// there was a promotion at all rather than for what it was called.
 		PromoSourceCategory string `json:"promoSourceCategory,omitempty"`
@@ -125,12 +90,8 @@ type AllCards struct {
 		// keeps in a field of its own and this package reads as a finish.
 		// None of that is worked out again here: a card it labelled with
 		// nothing is a card with no promotion.
-		PromoTypes       []string `json:"promoTypes,omitempty"`
-		Variant          string   `json:"variant,omitempty"`
-		VariantIDs       []int    `json:"variantIds,omitempty"`
-		MoveCost         int      `json:"moveCost,omitempty"`
-		NonPromoID       int      `json:"nonPromoId,omitempty"`
-		IsExternalReveal bool     `json:"isExternalReveal,omitempty"`
+		PromoTypes []string `json:"promoTypes,omitempty"`
+		Variant    string   `json:"variant,omitempty"`
 
 		// Language is the builder's, not upstream's: it is written on the
 		// exclusives TCGplayer prices in no English sku. Empty means English.
