@@ -104,8 +104,8 @@ func (Rules) AdjustName(b *matcher.Backend, inCard *matcher.InputCard) {
 // AliasEdition resolves the headings storefronts file this game under onto
 // the set names the datastore carries. The catalog names a set by its code
 // and title both ("BP01: Dawn of Palpagos"), which a storefront usually
-// writes one half of. The whole fixup reads only the edition, so it is the
-// fixup entire and AdjustEdition delegates to it.
+// writes one half of. It reads the string alone, and is the game's whole
+// AdjustEdition.
 func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 	edition = strings.TrimSpace(edition)
 	// An edition already naming a set verbatim needs no normalization, and
@@ -127,12 +127,6 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 		edition = "Promos"
 	}
 	return edition
-}
-
-// AdjustEdition normalizes the edition a storefront published toward a set
-// name; the fixup reads nothing but the edition, so the alias is all of it.
-func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
-	inCard.Edition = (Rules{}).AliasEdition(b, inCard.Edition)
 }
 
 // endsInPromo reports whether a heading ends in the game's own word for a

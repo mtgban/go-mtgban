@@ -817,8 +817,8 @@ The pipeline:
    aliases ("Alpha" → "Limited Edition Alpha", Universes Beyond names, …),
    variation-implies-edition rules ("Invocation" → Amonkhet Invocations),
    Commander-product parsing, and a terminal `default: switch inCard.Name` of
-   per-card fixups. Lorcana and Riftbound keep the default `AdjustEdition`,
-   whose `AliasEdition` trims the storefront noise ("Disney Lorcana: …",
+   per-card fixups. Lorcana, Palworld and Riftbound keep the default
+   `AdjustEdition`, whose `AliasEdition` trims the storefront noise ("Disney Lorcana: …",
    "Riftbound: League of Legends …", a trailing "Singles"). Core then
    returns `ErrUnsupported` for a listing saying "Oversize" when the card
    has no oversized printing, and asks `rules.IsUnsupported` again at
@@ -977,9 +977,8 @@ hooks its own catalog forces. `DefaultRules` implements the hooks
 `AdjustName`, `AliasEdition`, `FilterCards` and `PlainNumber` itself.
 `FinalizeCandidates` and `IsToken` fall through to `DefaultRules` - a
 genuine no-op - for all of them, and `FilterPrintings` for all but Pokemon.
-Lorcana and Riftbound also take `DefaultRules.AdjustEdition`, which applies
-the game's own `AliasEdition` and nothing else; Palworld's own
-`AdjustEdition` does the same. A few override one hook further
+Lorcana, Palworld and Riftbound also take `DefaultRules.AdjustEdition`, which
+applies the game's own `AliasEdition` and nothing else. A few override one hook further
 where their catalog has a real, narrow case to handle: Lorcana and Yu-Gi-Oh
 give `IsUnsupported` real logic at `StageWording` (Lorcana drops
 puzzle-insert, story-insert and cruise-promo products and the `"Discard"

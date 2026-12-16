@@ -587,8 +587,8 @@ all but Pokemon for `FilterPrintings`, which Pokemon uses to hold oversized
 and metal-card listings to those printings. All of them
 implement their own `Prefilter`, `AdjustName`, `AliasEdition`, `FilterCards`
 and `PlainNumber`, which is where a game's actual vocabulary - its editions
-and its number shapes - lives, and all but Lorcana and Riftbound their own
-`AdjustEdition` (Palworld's only repeats the default);
+and its number shapes - lives, and all but Lorcana, Palworld and Riftbound
+their own `AdjustEdition`;
 `DefaultRules.AdjustEdition` applies the game's `AliasEdition` and nothing
 else. Finishes are
 not a game's to name: every one is read through `matcher.FinishSlug`, as
