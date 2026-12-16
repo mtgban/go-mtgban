@@ -213,7 +213,7 @@ func mkmCatalog() (*cm.Catalog, error) {
 	if path == "" {
 		return nil, errors.New("missing CARDMARKET_CATALOG_PATH env var")
 	}
-	reader, err := openPath(path, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	reader, err := openPath(path, os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE"), os.Getenv("B2_APPLICATION_KEY_DATASTORE"))
 	if err != nil {
 		return nil, err
 	}
@@ -229,7 +229,7 @@ func tcgSYPCatalog() (tcgplayer.SYPCatalog, error) {
 	if path == "" {
 		return nil, errors.New("missing TCGPLAYER_CATALOG_PATH env var")
 	}
-	reader, err := openPath(path, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	reader, err := openPath(path, os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE"), os.Getenv("B2_APPLICATION_KEY_DATASTORE"))
 	if err != nil {
 		return nil, err
 	}
@@ -246,7 +246,7 @@ func tcgCatalog() (*tcgapi.CatalogDump, error) {
 		return nil, errors.New("missing TCGPLAYER_CATALOG_PATH env var")
 	}
 	start := time.Now()
-	reader, err := openPath(path, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	reader, err := openPath(path, os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE"), os.Getenv("B2_APPLICATION_KEY_DATASTORE"))
 	if err != nil {
 		return nil, err
 	}
@@ -798,7 +798,7 @@ func sealedIDsOptions(game matcher.Game) ([]matcher.OpenOption, *matcher.SealedI
 	if path == "" {
 		return nil, nil, nil
 	}
-	r, err := openPath(path, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	r, err := openPath(path, os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE"), os.Getenv("B2_APPLICATION_KEY_DATASTORE"))
 	if err != nil {
 		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
 	}
@@ -929,7 +929,7 @@ func run() int {
 		return 1
 	}
 
-	dataBucket, err := initializeBucket(*outputPathOpt, os.Getenv("B2_KEY_ID"), os.Getenv("B2_APP_KEY"))
+	dataBucket, err := initializeBucket(*outputPathOpt, os.Getenv("B2_APPLICATION_KEY_ID_DUMPS"), os.Getenv("B2_APPLICATION_KEY_DUMPS"))
 	if err != nil {
 		log.Println("cannot initilize buckets:", err)
 		return 1
@@ -940,14 +940,14 @@ func run() int {
 		return 1
 	}
 
-	if os.Getenv("B2_KEY_ID_DATASTORE") == "" {
-		os.Setenv("B2_KEY_ID_DATASTORE", os.Getenv("B2_KEY_ID"))
+	if os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE") == "" {
+		os.Setenv("B2_APPLICATION_KEY_ID_DATASTORE", os.Getenv("B2_APPLICATION_KEY_ID_DUMPS"))
 	}
-	if os.Getenv("B2_APP_KEY_DATASTORE") == "" {
-		os.Setenv("B2_APP_KEY_DATASTORE", os.Getenv("B2_APP_KEY"))
+	if os.Getenv("B2_APPLICATION_KEY_DATASTORE") == "" {
+		os.Setenv("B2_APPLICATION_KEY_DATASTORE", os.Getenv("B2_APPLICATION_KEY_DUMPS"))
 	}
 
-	datastoreBucket, err := initializeBucket(*datastoreOpt, os.Getenv("B2_KEY_ID_DATASTORE"), os.Getenv("B2_APP_KEY_DATASTORE"))
+	datastoreBucket, err := initializeBucket(*datastoreOpt, os.Getenv("B2_APPLICATION_KEY_ID_DATASTORE"), os.Getenv("B2_APPLICATION_KEY_DATASTORE"))
 	if err != nil {
 		log.Println(err)
 		return 1

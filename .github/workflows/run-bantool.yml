@@ -93,12 +93,12 @@ jobs:
           # cannot stop singles or sealed_ev.
           MAGIC_SEALED_IDS_PATH: "${{ inputs.game == 'magic' && endsWith(inputs.store, '_sealed') && 'b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz' || '' }}"
 
-          B2_APP_KEY: "${{ secrets.B2_APPLICATION_KEY_DUMPS }}"
-          B2_KEY_ID: "${{ secrets.B2_APPLICATION_KEY_ID_DUMPS }}"
+          B2_APPLICATION_KEY_DUMPS: "${{ secrets.B2_APPLICATION_KEY_DUMPS }}"
+          B2_APPLICATION_KEY_ID_DUMPS: "${{ secrets.B2_APPLICATION_KEY_ID_DUMPS }}"
           # Reading a datastore straight from its bucket (b2:// filepath)
           # needs the datastore key; the output key above cannot read it.
-          B2_APP_KEY_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_DATASTORE }}"
-          B2_KEY_ID_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_ID_DATASTORE }}"
+          B2_APPLICATION_KEY_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_DATASTORE }}"
+          B2_APPLICATION_KEY_ID_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_ID_DATASTORE }}"
           BAN_API_KEY: "${{ secrets.BAN_API_KEY }}"
           CARDTRADER_TOKEN_BEARER: "${{ secrets.CARDTRADER_TOKEN_BEARER }}"
           F2F_KEY: "${{ secrets.F2F_KEY }}"
