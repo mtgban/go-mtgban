@@ -111,9 +111,8 @@ Each removes a copy that has already cost repeated edits.
   reads (Abilities, FullText, Errata and the rest), unlike every other
   loader. Proof: Palworld and Lorcana goldens, backend dump.
 - [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
-- [ ] **4.7 The SYP list drops skus silently** (low, S). It skips the ones it
-  cannot find or match (`tcgplayer/syplist.go:184-192`): count and log them,
-  as `skusToPrice` does.
+- [x] 4.7 The SYP list publishes the cards it names only in Lightly Played, and
+  logs what it skips (#1778).
 - [ ] **4.8 Decision: starcitygames' per-product `recover()`** (low, S).
   `starcitygames.go:116`, `sealed.go:162, 382`; the only package that turns
   a panic into a log line. Removing it lets a nil dereference fail tests.
