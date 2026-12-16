@@ -56,11 +56,6 @@
     "stage", "other", "only", "true", "plus", "total", "rank", "print", "shelf", "faded", "crown", "arena",
     "rise", "hit", "for", "vol", "en", "eng", "jpn", "chn", "usa", "lp", "sr", "sa", "aa", "fa", "rh"
   ],
-  "grader_labels": {
-    "blackLabel": ["BGS"],
-    "pristine": ["BGS", "CGC", "SGC", "TAG"],
-    "perfect": ["CGC"]
-  },
   "sales_patterns": [
     "\\b(?:new|fresh)[\\s-]+cert(?:ified)?\\s+[0-9]{1,2}/(?:19|20)[0-9]{2}\\b",
     "\\bpop(?:ulation)?\\s*[:#-]?\\s*[0-9]+(?:$|[^\\w/.])",

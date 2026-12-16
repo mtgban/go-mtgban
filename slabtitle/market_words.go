@@ -33,14 +33,6 @@ type marketFile struct {
 	// ("Good Subgrades", "Pristine Condition"); "EX" is an era's too. Each must
 	// be a grade word.
 	GradeLabels []string `json:"grade_labels"`
-	// GraderLabels are, by grade label key, the graders whose slabs print
-	// that label, as the houses list them (a Black Label is BGS's, a Pristine
-	// BGS's, CGC's, SGC's or TAG's, a Perfect CGC's). A label word counts for no other
-	// grader ("Black Label PSA 10" gives PSA no label): beside its grade it
-	// is an ordinary word. A key with no entry ("gemMint") is every grader's;
-	// a key the grade data does not know, or a grader no title names, is an
-	// error.
-	GraderLabels map[string][]string `json:"grader_labels"`
 	// SubgradeWords begin the words naming a subgrade after its grade ("10
 	// Surface", "10 Subgrade").
 	SubgradeWords []string `json:"subgrade_words"`
@@ -119,7 +111,6 @@ func (f marketFile) with(own marketFile) marketFile {
 	f.Scripts = slices.Concat(f.Scripts, own.Scripts)
 	f.EnglishInScripts = slices.Concat(f.EnglishInScripts, own.EnglishInScripts)
 	f.GraderWordsInNames = slices.Concat(f.GraderWordsInNames, own.GraderWordsInNames)
-	f.GraderLabels = withEntries(f.GraderLabels, own.GraderLabels)
 	f.Symbols = withEntries(f.Symbols, own.Symbols)
 	f.Spellings = withEntries(f.Spellings, own.Spellings)
 	return f

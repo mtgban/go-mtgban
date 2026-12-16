@@ -50,7 +50,6 @@
     "namideck",
     "zorodeck"
   ],
-  "deck_tags_why": "the deck of a deck set (Learn Together, Set Sail) a card came in: a title naming the set may leave it unsaid, as the set's number then names the card; a number the set sells in two decks names two products",
   "denying_words": [
     {
       "words": [
@@ -62,10 +61,6 @@
       ],
       "denies": [
         "winner"
-      ],
-      "why": "the anniversary tournament's copy every player got, not its winner's",
-      "titles": [
-        "2026 One Piece Tournament Promo 4th Anniversary Participant Monkey D. Luffy #P-110 CGC 10 GEM MINT"
       ]
     }
   ],
@@ -105,12 +100,7 @@
         "ST-30": [
           "fullart"
         ]
-      },
-      "set_tags_why": "Starter Decks 29 and 30 sell a card plain and Full Art, or plain and parallel, never both: the houses call the Full Art \"Alt Art\" (PSA's label says Alternate Art); \"Parallel\" is not read as it",
-      "set_tags_titles": [
-        "2026 One Piece Starter Deck EX Luffy & Ace Alt Art Crocodile #ST30-010 CGC 10 PRISTINE",
-        "2026 One Piece Starter Deck Egghead Alt Art Nami #ST29-008 CGC 10 PRISTINE"
-      ]
+      }
     },
     {
       "phrases": [
@@ -136,12 +126,7 @@
         "ST-30": [
           "fullart"
         ]
-      },
-      "set_tags_why": "CGC's label calls the Full Art of Starter Decks 29 and 30 \"Borderless\"; elsewhere the word names no copy",
-      "set_tags_titles": [
-        "2026 One Piece Starter Deck Egghead Borderless Alt Art Monkey D. Luffy #ST29 CGC 10 PRISTINE",
-        "2026 One Piece Starter Deck EX Luffy & Ace Borderless Alt Art Marco #ST30-008 CGC 10 PRISTINE"
-      ]
+      }
     },
     {
       "phrases": [
@@ -312,7 +297,6 @@
     "ccg",
     "collectible card game"
   ],
-  "house_rejects_why": "the houses write CCG of Bandai's Carddass games; sellers write it of the One Piece Card Game too, so the marketplace reading does not refuse it",
   "grader_words_in_names": [
     "psa magazine",
     "psa collectors club"
@@ -321,10 +305,7 @@
     "words": [
       "post errata"
     ],
-    "tag": "preerrata",
-    "titles": [
-      "2025 One Piece Carrying On His Will Post-Errata SP Alt Art Portgas D. Ace #OP13-119 CGC 10 GEM"
-    ]
+    "tag": "preerrata"
   },
   "promo_art_phrases": [
     "alt art",
@@ -339,7 +320,6 @@
       "^top[0-9]+$",
       "stamped(promo|signature)?$"
     ],
-    "special_patterns_why": "Tags are slugs without word breaks, so a special word is read only where it starts or ends the tag: winner, winnerpack, finalistcardset, trophycard, judgepack, 2ndplace, top16, goldstampedsignature, alphapreerrata, anniversarystampedpromo. The 'top' of a placing is followed by digits; 'topplayerpack' and 'boxtopper' are products, not placings.",
     "special_copies": [
       {
         "of": [
@@ -347,8 +327,7 @@
         ],
         "copy": [
           "winnerpack"
-        ],
-        "why": "the Tournament Pack's winner's copy is sliced 'winnerpack' (ST04-003, P-104 to P-106, OP03-044)"
+        ]
       },
       {
         "of": [
@@ -356,8 +335,7 @@
         ],
         "copy": [
           "winnerpack"
-        ],
-        "why": "the Release Event's Event Pack beside its Winner Pack (OP02-034, P-045)"
+        ]
       },
       {
         "of": [
@@ -366,8 +344,7 @@
         "copy": [
           "heroinesbattle",
           "winnerpack"
-        ],
-        "why": "the Heroines Battle Pack beside the Heroines Battle Winner Pack (P-111 to P-113)"
+        ]
       },
       {
         "of": [
@@ -376,8 +353,7 @@
         "copy": [
           "finalistcardset"
         ],
-        "any_rest": true,
-        "why": "the CS Top Player Pack beside its Finalist Card Set, their seasons spelled apart ('2526' and '25261', '2526vol2' and '25262', or none: OP10-032's 'finalistcardset vol1'); a card set of another season beside it refuses too, a miss at worst"
+        "any_rest": true
       },
       {
         "of": [
@@ -386,8 +362,7 @@
         "copy": [
           "winnercardset"
         ],
-        "any_rest": true,
-        "why": "the CS Top Player Pack beside its Winner Card Set, as beside its Finalist Card Set"
+        "any_rest": true
       }
     ],
     "excusable": [
@@ -397,11 +372,6 @@
         ],
         "with": [
           "illustrationbox"
-        ],
-        "why": "Illustration Box Vol. 1 and Vol. 2 are textured; the volume must be named too, as it is a tag of its own.",
-        "titles": [
-          "2025 One Piece Promo Illustration Box Volume 1 O-Nami #OP05-062",
-          "2025 One Piece Promo Illustration Box Vol. 2 Alt Art Yamato #ST13-016 PSA 10 GEM MINT"
         ]
       },
       {
@@ -410,11 +380,6 @@
         ],
         "with": [
           "anniversarytreasure"
-        ],
-        "why": "the Anniversary Treasure Campaign Pack is the only campaign pack",
-        "titles": [
-          "2025 One Piece Promo 3rd Anniversary Treasure Monkey D. Luffy #OP07-033 CGC 10 GEM MINT",
-          "2026 One Piece Promo 4th Anniversary Treasure SR Charlotte Linlin #ST20-005 CGC 10 PRISTINE"
         ]
       },
       {
@@ -423,10 +388,6 @@
         ],
         "with": [
           "topplayerpack"
-        ],
-        "why": "the CS Top Player Pack named by its pack",
-        "titles": [
-          "2025 One Piece Card Game Promos Top Player Pack Buggy #ST17-003"
         ]
       },
       {
@@ -435,10 +396,6 @@
         ],
         "with": [
           "topplayerpack"
-        ],
-        "why": "the CS 25-26 Top Player Pack named by its pack; unsettled refuses it beside any other copy carrying every tag the title named, and beside a card set (special_copies)",
-        "titles": [
-          "2025 One Piece Card Game Promos Top Player Pack Buggy #ST17-003"
         ]
       },
       {
@@ -447,10 +404,6 @@
         ],
         "with": [
           "eventpack"
-        ],
-        "why": "the CS Event Pack named by its pack",
-        "titles": [
-          "2024 One Piece Promo Championship '23 Event Pack Portgas D. Ace #P-028"
         ]
       },
       {
@@ -459,10 +412,6 @@
         ],
         "with": [
           "celebrationpack"
-        ],
-        "why": "the CS Celebration Pack named by its pack",
-        "titles": [
-          "2024 One Piece Championship '23 Celebration Pack Alt Art Dracule Mihawk #ST03-005 PSA 10 GEM"
         ]
       },
       {
@@ -472,11 +421,6 @@
         ],
         "with": [
           "bandaicardgamesfest"
-        ],
-        "why": "the Bandai Card Games Fest season, one per card number",
-        "titles": [
-          "2024 One Piece Promo Bandai Card Games Fest Monkey D. Luffy #P-080 PSA 9 MINT",
-          "2025 One Piece Bandai Card Games Fest Promo Monkey D. Luffy #OP07-073 PSA 10"
         ]
       },
       {
@@ -485,10 +429,6 @@
         ],
         "with": [
           "specialgoodsset"
-        ],
-        "why": "the Special Goods Set's characters",
-        "titles": [
-          "2023 One Piece Promo Special Goods Set Leader Portgas D. Ace #OP03-001 PSA 10 GEM MINT"
         ]
       },
       {
@@ -497,10 +437,6 @@
         ],
         "with": [
           "setsailevent"
-        ],
-        "why": "the Set Sail Event is the Learn Together Deck Set's",
-        "titles": [
-          "2025 One Piece Promo Set Sail Event Roronoa Zoro #OP10-113"
         ]
       }
     ]

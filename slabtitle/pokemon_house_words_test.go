@@ -17,7 +17,7 @@ import (
 // catalog files a promo as coming from ("EX Collector's Window Tin", "EX
 // Series Value Pack"). They also list Action Flipz and Artbox lenticulars,
 // which are no card of the game. These are house words (house_harmless_words,
-// house_rarity_words, house_trait_words, house_phrases): the house reading
+// house_rarity_words, house_trait_words, house_rejects): the house reading
 // reads them, the marketplace never. Every title below is a real Alt or
 // Fanatics Collect title of 2026 with the number and year the house stated
 // beside it, unless its comment says it is written for the test.

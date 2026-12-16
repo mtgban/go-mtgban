@@ -287,31 +287,16 @@ func NewRiftbound(b *matcher.Backend) (*Riftbound, error) {
 	}
 	r.numberPattern = reRiftboundNumber
 	r.cardKey = r.listKey
-	var rejects rejectsFile
-	err := readData("data/riftbound_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	r.rejects = phrases(rejects.Phrases)
-	r.notNumbered = phrases(rejects.NotCardNumbersAfter)
-	r.lots, err = compileAll("data/riftbound_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
 	var vocabulary riftboundWords
-	err = readData("data/riftbound_words.json", &vocabulary)
+	err := readData("data/riftbound_words.json", &vocabulary)
 	if err != nil {
 		return nil, err
 	}
-	r.serials, err = compileAll("data/riftbound_words.json", vocabulary.SerialPatterns)
+	err = r.loadGates(matcher.GameRiftbound, vocabulary.SerialPatterns, phrases)
 	if err != nil {
 		return nil, err
 	}
 	r.serialWord = words(vocabulary.SerialWord)
-	r.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	r.loadWords(vocabulary)
 
 	championNames := r.championNames(b)

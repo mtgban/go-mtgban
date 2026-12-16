@@ -1,6 +1,7 @@
 package slabtitle
 
 import (
+	"fmt"
 	"maps"
 	"regexp"
 	"slices"
@@ -298,6 +299,29 @@ type titleDefaults struct {
 	// keepsSlab: a refusal keeps the slab read. refusesLanguage: a title
 	// naming a language other than English is refused once its slab is read.
 	keepsSlab, refusesLanguage bool
+}
+
+// loadGates reads what every game's gates are read from: its
+// data/<game>_rejects.json, the reject phrases spelled by spellAll, the serial
+// patterns of its data/<game>_words.json, and data/grade_words.json.
+func (d *titleDefaults) loadGates(game matcher.Game, serials []string, spellAll func([]string) []string) error {
+	path := fmt.Sprintf("data/%s_rejects.json", game)
+	var rejects rejectsFile
+	err := readData(path, &rejects)
+	if err != nil {
+		return err
+	}
+	d.rejects, d.notNumbered = spellAll(rejects.Phrases), phrases(rejects.NotCardNumbersAfter)
+	d.lots, err = compileAll(path, rejects.Patterns)
+	if err != nil {
+		return err
+	}
+	d.serials, err = compileAll(fmt.Sprintf("data/%s_words.json", game), serials)
+	if err != nil {
+		return err
+	}
+	d.grades, err = readGradeWords()
+	return err
 }
 
 // screening is what a game reads of a row's title before its slab.

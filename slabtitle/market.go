@@ -199,11 +199,11 @@ type marketParts struct {
 // embeds) added (marketFile.with).
 func readMarketFiles(path string, own any, words *marketFile) (marketFile, error) {
 	var shared marketFile
-	err := readStrictData(marketData, &shared)
+	err := readData(marketData, &shared)
 	if err != nil {
 		return marketFile{}, err
 	}
-	err = readStrictData(path, own)
+	err = readData(path, own)
 	if err != nil {
 		return marketFile{}, err
 	}
@@ -223,10 +223,6 @@ func newMarketBase(file marketFile, parts marketParts) (marketBase, error) {
 	}
 	slab, err := newSlabReader(parts.grades, notGraders, parts.numbered).withCardWords(parts.known).
 		withLabels(phrases(file.GradeLabels))
-	if err != nil {
-		return marketBase{}, fmt.Errorf("%s: %w", file.from, err)
-	}
-	slab, err = slab.withGraderLabels(file.GraderLabels)
 	if err != nil {
 		return marketBase{}, fmt.Errorf("%s: %w", file.from, err)
 	}
@@ -266,9 +262,9 @@ func (b *marketBase) defaults() *titleDefaults {
 }
 
 // labelKept answers a verdict keeping its grade label only where its grader
-// prints it (GraderLabels): the house reads a label word after any grade.
+// prints it (ownsLabel): the house reads a label word after any grade.
 func (b *marketBase) labelKept(verdict Verdict) Verdict {
-	if !b.words.slab.ownsLabel(verdict.GradeLabel, verdict.Grader) {
+	if !b.words.slab.grades.ownsLabel(verdict.GradeLabel, verdict.Grader) {
 		verdict.GradeLabel = ""
 	}
 	return verdict

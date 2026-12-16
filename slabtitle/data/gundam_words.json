@@ -193,14 +193,14 @@
     "awakened"
   ],
   "known_subjects": [
-    {"number": "RP-025", "subjects": ["Wing Gundam"], "evidence": "Premium Accessory Set W: one stored title names Wing Gundam; the stored titles alternate pilot and unit through the set (024 Heero Yuy's slot, 025 Wing Gundam, 026 Duo Maxwell, 027 Deathscythe, 028 Trowa Barton, 029 Heavyarms, 030 Quatre, 031 Sandrock, 032 Wufei, 033 Shenlong)"},
-    {"number": "RP-026", "subjects": ["Duo Maxwell"], "evidence": "Premium Accessory Set W: two stored Fanatics titles name Duo Maxwell, none another subject"},
-    {"number": "RP-027", "subjects": ["Gundam Deathscythe"], "evidence": "Premium Accessory Set W: two stored titles name Gundam Deathscythe or Deathscythe"},
-    {"number": "RP-028", "subjects": ["Trowa Barton"], "evidence": "Premium Accessory Set W: two stored titles name Trowa Barton (written #RP), in the pilot slot between Deathscythe (027) and Heavyarms (029)"},
-    {"number": "RP-029", "subjects": ["Gundam Heavyarms"], "evidence": "Premium Accessory Set W: one stored title names Gundam Heavyarms; Trowa Barton's unit, after his pilot slot (028), as the set alternates"},
-    {"number": "RP-030", "subjects": ["Quatre Raberba Winner"], "evidence": "Premium Accessory Set W: two stored titles name Quatre Raberba Winner"},
-    {"number": "RP-031", "subjects": ["Gundam Sandrock"], "evidence": "Premium Accessory Set W: two stored titles name Gundam Sandrock or Sandrock"},
-    {"number": "RP-032", "subjects": ["Chang Wufei"], "evidence": "Premium Accessory Set W: two stored titles name Chang Wufei"},
-    {"number": "RP-033", "subjects": ["Shenlong Gundam"], "evidence": "Premium Accessory Set W: three stored titles name Shenlong or Shenlong Gundam"}
+    {"number": "RP-025", "subjects": ["Wing Gundam"]},
+    {"number": "RP-026", "subjects": ["Duo Maxwell"]},
+    {"number": "RP-027", "subjects": ["Gundam Deathscythe"]},
+    {"number": "RP-028", "subjects": ["Trowa Barton"]},
+    {"number": "RP-029", "subjects": ["Gundam Heavyarms"]},
+    {"number": "RP-030", "subjects": ["Quatre Raberba Winner"]},
+    {"number": "RP-031", "subjects": ["Gundam Sandrock"]},
+    {"number": "RP-032", "subjects": ["Chang Wufei"]},
+    {"number": "RP-033", "subjects": ["Shenlong Gundam"]}
   ]
 }
