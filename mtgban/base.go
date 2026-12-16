@@ -386,8 +386,9 @@ func NewVendorFromBuylist(buylist BuylistRecord, info ScraperInfo) Vendor {
 	return &vendor
 }
 
-// CountScrapers returns how many independent components the slice holds. It
-// is safe to call before Load.
+// CountScrapers returns how many sellers and how many vendors the slice
+// holds, counting each market of a Market and each trader of a Trader. It is
+// safe to call before Load.
 func CountScrapers(scrapers []Scraper) (int, int) {
 	var sellers, vendors int
 	for _, scraper := range scrapers {
@@ -415,17 +416,12 @@ func CountScrapers(scrapers []Scraper) (int, int) {
 // parts, unpacking a Market or Trader into its enabled sub-scrapers. Call it
 // after Load, or the sub-scrapers come back empty.
 //
-// A side holding nothing is not one of the parts. What a scraper implements
-// says what it is able to do, not what this store does today: Cool Stuff Inc
-// sells sealed for every game it stocks and buys it only for two of them, so
-// four of its games came back as vendors with an empty buylist, which the
-// caller then had to refuse. Reading the records rather than the interface
-// keeps the answer true as a store's own answer changes, with nothing to
-// edit here on the day it starts buying something it did not.
+// A side holding nothing is not one of the parts: what a scraper implements
+// says what it is able to do, not what its store does, and Cool Stuff Inc
+// sells sealed for every game it stocks but buys it for few of them.
 //
-// An empty record and a broken load are not the same thing and are not told
-// apart here: a load that fails says so by returning an error, and the caller
-// reports that.
+// An empty record and a broken load are not told apart here: a load that fails
+// says so by returning an error, and the caller reports that.
 func UnfoldScrapers(scrapers []Scraper) ([]Seller, []Vendor) {
 	var sellers []Seller
 	var vendors []Vendor
