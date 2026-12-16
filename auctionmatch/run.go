@@ -43,12 +43,9 @@ type Options struct {
 	Log    func(format string, args ...any) // nil is silent
 }
 
-// Result counts one run.
-type Result struct {
-	Read, Matched, Ambiguous, Rejected, Unmatched int   // across the kinds run
-	Skipped                                       int   // of those, not saved: a newer verdict holds the row
-	Pruned                                        int64 // verdicts of lots no longer live that were removed
-}
+// Result counts one run, across the kinds run; Pruned are the verdicts of lots
+// no longer live.
+type Result = matchrun.Result
 
 // StoredName is the name the newspaper stores a game under ("One-Piece"), and
 // whether the game has one.
@@ -99,26 +96,19 @@ func runKinds(ctx context.Context, game matcher.Game, matchTitle func(slabtitle.
 	if err != nil {
 		return Result{}, err
 	}
-	batch := opts.Batch
-	switch {
-	case batch < 0:
-		return Result{}, fmt.Errorf("auctionmatch: batch %d is negative", batch)
-	case batch == 0:
-		batch = DefaultBatch
-	}
-	kindOpts := matchrun.Options{All: opts.All, DryRun: opts.DryRun, Batch: batch, Log: opts.Log}
-	var into matchrun.Result
+	kindOpts := matchrun.Options{All: opts.All, DryRun: opts.DryRun, Batch: opts.Batch, Log: opts.Log}
+	var into Result
 	for _, name := range kinds {
 		kind, err := describe(name, matchTitle)
 		if err != nil {
-			return Result(into), err
+			return into, err
 		}
 		err = pass(ctx, kind, stored, slabtitle.Version(game), kindOpts, &into)
 		if err != nil {
-			return Result(into), err
+			return into, err
 		}
 	}
-	return Result(into), nil
+	return into, nil
 }
 
 // kindsRun answers the kinds a run reads, sales before lots, each once.

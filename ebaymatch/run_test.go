@@ -2,6 +2,7 @@ package ebaymatch
 
 import (
 	"context"
+	"database/sql"
 	"database/sql/driver"
 	"errors"
 	"fmt"
@@ -266,8 +267,9 @@ func TestKindsRestrictTheRun(t *testing.T) {
 }
 
 // A run that reads only products needs no listing matcher, and one that
-// reads only listings no product matcher; a negative batch is refused (by
-// matchrun) before the database is touched.
+// reads only listings no product matcher; a missing database or a matcher the
+// run needs, and a negative batch (by matchrun), are refused before the
+// database is touched.
 func TestRunRefusesWhatItCannotRun(t *testing.T) {
 	db, rec := openRecorder(t)
 	ctx := context.Background()
@@ -283,6 +285,21 @@ func TestRunRefusesWhatItCannotRun(t *testing.T) {
 	if _, err := Run(ctx, db, matcher.GamePokemon, listingMatcher{}, recordMatcher{}, datastoreDay,
 		Options{Batch: -1}); err == nil || !strings.Contains(err.Error(), "batch -1 is negative") {
 		t.Errorf("negative batch: err %v, want it refused", err)
+	}
+	for _, tt := range []struct {
+		db   *sql.DB
+		m    slabtitle.Matcher
+		pm   slabtitle.ProductMatcher
+		want string
+	}{
+		{nil, listingMatcher{}, recordMatcher{}, "no database"},
+		{db, nil, recordMatcher{}, "no listing matcher"},
+		{db, listingMatcher{}, nil, "no product matcher"},
+	} {
+		_, err := Run(ctx, tt.db, matcher.GamePokemon, tt.m, tt.pm, datastoreDay, Options{})
+		if err == nil || !strings.Contains(err.Error(), tt.want) {
+			t.Errorf("err %v, want %q", err, tt.want)
+		}
 	}
 	if len(rec.events) > 0 {
 		t.Errorf("a refused run reached the database: %q", rec.events)
