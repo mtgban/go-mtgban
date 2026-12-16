@@ -1,6 +1,7 @@
-// Package storepass reads the StorePass platform, which runs the buylist of
-// several stores and renders their retail card pages too: one search
-// endpoint serves both sides, told apart by a mode flag.
+// Package storepass reads the StorePass platform, which serves Game Nerdz's
+// retail and buylist pages: one search endpoint answers both sides, told
+// apart by a mode flag. Its card-name helpers (names.go) read no StorePass
+// data, and games401 uses them too.
 package storepass
 
 import (

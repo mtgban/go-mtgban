@@ -20,7 +20,7 @@ type Options struct {
 	Kinds  []string                         // KindListing, KindProduct; empty means both, listings first
 	All    bool                             // every live listing and product with a record, not only the pending ones
 	DryRun bool                             // match and count, save and prune nothing
-	Batch  int                              // rows per page and per save; 0 means matchrun.DefaultBatch
+	Batch  int                              // rows per page and per save; 0 means the default
 	Log    func(format string, args ...any) // nil is silent
 }
 

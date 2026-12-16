@@ -254,7 +254,7 @@ jobs:
 
       # One package at a time: a test binary holding AllPrintings under -race
       # takes 8 to 11GB, and the runner has 16GB. The default 10m -timeout is
-      # shorter than coolstuffinc, which parses the datastore once per test.
+      # shorter than matcher/magic's suite takes there.
       # Serially the tree took over an hour, so the shards split it by
       # `go list` position as test-magic does.
       - name: Test with the race detector

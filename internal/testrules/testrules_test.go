@@ -15,7 +15,7 @@ import (
 // loaders are the calls that read a datastore off disk or out of a bucket.
 // Reaching one of these costs about ten seconds and three gigabytes.
 var loaders = []string{
-	"datastore.Read", "datastore.Load", "datastore.Open", "simplecloud.Open",
+	"datastore.Read", "datastore.ReadDated", "datastore.Open", "simplecloud.Open",
 	"magic.Load", "matcher.Open",
 }
 
@@ -24,13 +24,11 @@ var loaders = []string{
 //
 // A datastore read in TestMain runs before the first test, so it is paid by
 // every run of the package - including one selecting a test that never looks
-// at a card, and including `go build`-style checks that select nothing at
-// all. Across the tree that was 158.7s of setup for suites whose own work is
-// a fraction of it.
+// at a card, and one selecting nothing at all.
 //
-// Put the read behind a helper the tests call instead, guarded by a
-// sync.Once, and have that helper skip where the datastore is not
-// configured. Every package in this repository has one; copy the nearest.
+// Have the tests that need one call gametest.Backend instead, which reads it
+// once per binary and skips where it is not configured; matcher and
+// matcher/magic call a realDatastore of their own.
 func TestMainDoesNotParseADatastore(t *testing.T) {
 	root := moduleRoot(t)
 	fset := token.NewFileSet()
@@ -77,8 +75,8 @@ func TestMainDoesNotParseADatastore(t *testing.T) {
 					if name == loader {
 						rel, _ := filepath.Rel(root, path)
 						t.Errorf("%s: TestMain calls %s, which every run of the package then waits for.\n"+
-							"Move the read into a helper the tests that need it call, behind a sync.Once,\n"+
-							"and skip there when the datastore is not configured.", rel, name)
+							"Have the tests that need it call gametest.Backend, which reads it once\n"+
+							"and skips when the datastore is not configured.", rel, name)
 					}
 				}
 				return true
