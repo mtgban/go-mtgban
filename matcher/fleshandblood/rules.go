@@ -742,14 +742,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 // aliasEdition trims the decorations storefronts hang on a set name and
 // reports the print-run suffix it removed, if any.
 func aliasEdition(edition string) (string, string) {
-	edition = strings.TrimSpace(edition)
-	for _, prefix := range []string{"Flesh and Blood", "Flesh & Blood"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
+	edition = matcher.TrimEdition(edition, "Flesh and Blood", "Flesh & Blood")
 	// Card Trader shelves the runs as "Welcome to Rathe - Alpha" and
 	// "Monarch - First" beside "Monarch - Unlimited".
 	for _, suffix := range []string{"1st Edition", "Unlimited Edition", "Unlimited", "Alpha Print Run", "Alpha", "First"} {

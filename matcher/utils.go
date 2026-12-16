@@ -488,6 +488,21 @@ func IsPromoHeading(edition string) bool {
 	return promoHeadings()[Normalize(edition)]
 }
 
+// TrimEdition strips what a storefront hangs on a set's name: the first of the
+// game's names the edition opens with, the ":" or "-" touching it, and a closing
+// "Singles". A name opening with another is listed before it.
+func TrimEdition(edition string, gameNames ...string) string {
+	edition = strings.TrimSpace(edition)
+	for _, name := range gameNames {
+		rest, found := strings.CutPrefix(edition, name)
+		if found {
+			edition = strings.TrimSpace(strings.TrimLeft(rest, ":-"))
+			break
+		}
+	}
+	return strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
+}
+
 // ordinalLetters are the letters a printing can be spelled with behind its
 // ordinal, which name the printing rather than number it.
 const ordinalLetters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"

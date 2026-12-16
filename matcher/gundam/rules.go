@@ -290,13 +290,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 			return edition
 		}
 	}
-	for _, prefix := range []string{"Gundam Card Game", "Gundam"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
+	edition = matcher.TrimEdition(edition, "Gundam Card Game", "Gundam")
 	// Every promo heading collapses onto one, the way the other games do it:
 	// the heading spans several promotional sets and agrees with none of
 	// their names, so the tiers in FilterCards choose rather than whichever

@@ -286,7 +286,7 @@ func nameAtNumber(b *matcher.Backend, inCard *matcher.InputCard, number string) 
 // or several answer. The name is read the way Match reads it, whole or as a
 // part, with the decorations a storefront hangs off it trimmed first.
 func soleSet(b *matcher.Backend, edition string) string {
-	edition = trimEdition(edition)
+	edition = matcher.TrimEdition(edition, gameNames...)
 	if matcher.Normalize(edition) == "" {
 		return ""
 	}
@@ -310,25 +310,15 @@ func soleSet(b *matcher.Backend, edition string) string {
 // set name simply does not narrow the candidates (the Match skeleton falls
 // back to every printing), so trimming can only help.
 func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
-	edition = trimEdition(edition)
+	edition = matcher.TrimEdition(edition, gameNames...)
 	if matcher.IsPromoHeading(edition) {
 		edition = ""
 	}
 	return edition
 }
 
-// trimEdition strips the game name a storefront prefixes a set with and the
-// catalog suffix it appends.
-func trimEdition(edition string) string {
-	edition = strings.TrimSpace(edition)
-	for _, prefix := range []string{"Disney Lorcana", "Lorcana"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	return strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
-}
+// gameNames are the names a storefront writes the game by in front of a set.
+var gameNames = []string{"Disney Lorcana", "Lorcana"}
 
 // IsUnsupported drops the non-card products TCGplayer files under its "Cards"
 // product type, so they are skipped instead of reported as unknown names: the

@@ -393,13 +393,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 			return edition
 		}
 	}
-	for _, prefix := range []string{"Riftbound: League of Legends", "Riftbound", "League of Legends"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
+	edition = matcher.TrimEdition(edition, "Riftbound: League of Legends", "Riftbound", "League of Legends")
 	if name, found := storefrontEditions[matcher.Normalize(edition)]; found {
 		edition = name
 	}

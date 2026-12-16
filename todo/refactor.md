@@ -93,12 +93,8 @@ Each removes a copy that has already cost repeated edits.
   reads every game's rejects, serial patterns and grade words. Every data
   file is read strictly, notes on its entries moved to the fields' docs;
   `grader_labels` is in `grade_words.json`, read by both readings.
-- [ ] **2.9 One game-prefix and "Singles" trim for `AliasEdition`** (low,
-  S-M). The same loop in every non-Magic game (`lorcana/rules.go:326`,
-  `riftbound:395`, `onepiece:382`, `yugioh:1055`, `fleshandblood:746`,
-  `pokemon:508`, `gundam:292`, `palworld:118`). A wording helper beside
-  `IsPromoHeading`, not loader code, so it is not the closed #1390. Proof:
-  the non-Magic goldens byte-identical and a catalog replay per game.
+- [x] **2.9 One game-prefix and "Singles" trim for `AliasEdition`.**
+  `matcher.TrimEdition`, called by every non-Magic game.
 - [ ] **2.10 Core and `matcher/sealed` small loops** (low, S each).
   `matcher/sealed`'s product lookup written out repeatedly (`sealed.go:396,
   442, 551, 592, 768`); the finish-twin walk, likewise

@@ -355,7 +355,7 @@ func editionSet(b *matcher.Backend, edition string) *matcher.Set {
 	edition = strings.TrimSpace(edition)
 	named, found := namedSet(b, edition)
 	if !found {
-		named, found = namedSet(b, trimEditionDecorations(edition))
+		named, found = namedSet(b, matcher.TrimEdition(edition, gameNames...))
 	}
 	if !found {
 		return nil
@@ -526,7 +526,7 @@ func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
 		spellNumber(b, inCard)
 		return
 	}
-	edition = trimEditionDecorations(edition)
+	edition = matcher.TrimEdition(edition, gameNames...)
 	if named, found := namedSet(b, edition); found {
 		edition = droppedIfNumberless(b, inCard, named)
 	} else if set := numberSet(b, inCard, edition); set != nil {
@@ -553,8 +553,8 @@ func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
 // never printed that number. Restricting the search to the named set then
 // finds nothing; dropping the edition instead lets the number's own set
 // answer. Both AdjustEdition branches reach a named set this way - directly,
-// or after trimEditionDecorations - and a number contradicting it is the same
-// tell either way.
+// or after the decorations are trimmed - and a number contradicting it is the
+// same tell either way.
 func droppedIfNumberless(b *matcher.Backend, inCard *matcher.InputCard, named string) string {
 	set := b.NormalizedSets[matcher.Normalize(named)]
 	number := extractNumber(inCard.Variation)
@@ -582,7 +582,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 	if named, found := namedSet(b, edition); found {
 		return named
 	}
-	edition = trimEditionDecorations(edition)
+	edition = matcher.TrimEdition(edition, gameNames...)
 	if named, found := namedSet(b, edition); found {
 		return named
 	}
@@ -1050,17 +1050,8 @@ func setByCode(b *matcher.Backend, code string) *matcher.Set {
 	return nil
 }
 
-// trimEditionDecorations strips the game-name prefix and "Singles" suffix
-// off a storefront's edition wording.
-func trimEditionDecorations(edition string) string {
-	for _, prefix := range []string{"Yu-Gi-Oh!", "Yu-Gi-Oh", "YuGiOh"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	return strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
-}
+// gameNames are the names a storefront writes the game by in front of a set.
+var gameNames = []string{"Yu-Gi-Oh!", "Yu-Gi-Oh", "YuGiOh"}
 
 // namedSet answers the set an edition names: itself when the datastore
 // carries it under that name, else whatever the alias table maps it onto.

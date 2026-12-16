@@ -116,13 +116,7 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 			return edition
 		}
 	}
-	for _, prefix := range []string{"Palworld OFFICIAL CARD GAME", "Palworld Official Card Game", "Palworld"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
+	edition = matcher.TrimEdition(edition, "Palworld OFFICIAL CARD GAME", "Palworld Official Card Game", "Palworld")
 	// A heading naming a set's code alone reaches the set that carries it,
 	// the datastore keying its sets by that code.
 	set, found := b.Sets[strings.ToUpper(edition)]

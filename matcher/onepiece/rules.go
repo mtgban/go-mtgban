@@ -379,19 +379,13 @@ func (Rules) AliasEdition(b *matcher.Backend, edition string) string {
 			return set.Name
 		}
 	}
-	for _, prefix := range []string{"One Piece Card Game", "One Piece TCG", "One Piece"} {
-		if strings.HasPrefix(edition, prefix) {
-			edition = strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			break
-		}
-	}
+	edition = matcher.TrimEdition(edition, "One Piece Card Game", "One Piece TCG", "One Piece")
 	// The code the prefix spells is the storefront saying which set it
 	// means, and it survives the trim: it is the only thing telling the
 	// members of a set family apart once the shared name is all that is
 	// left of the wording.
 	code := strings.Trim(setCodePrefixRe.FindString(edition), " -:")
 	edition = setCodePrefixRe.ReplaceAllString(edition, "")
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
 
 	// Storefronts spell a set's name their own way - dropping the ordinal
 	// out of "Starter Deck 1: Straw Hat Crew", writing "500 Years into the
