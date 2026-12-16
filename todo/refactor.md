@@ -122,11 +122,8 @@ Each removes a copy that has already cost repeated edits.
 - [x] 5.3 bantool reads the B2 credentials under the secrets' names, as a local
   `.env` and `internal/datastore` do (#1785).
 - [x] 5.4 SPECIFICATIONS.md §7 describes what mtgban-website does today (#1787).
-- [ ] **5.5 cardmarket/README.md: say which scrapers use the resolver**
-  (low, S). "The shared resolver" says `Index` and `Market` share
-  `resolver.go` but not that `Sealed` matches without it, and the paragraph
-  still tells how the code moved there. Say what `Sealed` uses instead, and
-  keep only what the resolver does.
+- [x] 5.5 cardmarket/README.md says `Sealed` matches without the resolver, and
+  how (#1788).
 
 ## Not proposed
 

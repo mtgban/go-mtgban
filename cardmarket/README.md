@@ -35,21 +35,31 @@ pruned product as refused, and Magic, placed by id alone, is an error.
 
 ## The shared resolver
 
-`resolver.go` holds what `Index` and `Market` both need and neither owns
-alone: turning a Cardmarket product - its name, number, expansion - into an
-`matcher` uuid. Id-map lookup first, then name/number matching per game,
-twins, foreign shelves, print runs. It used to live entirely on `Index`;
-`Market` needed the identical logic and inherited it by embedding `resolver`
-rather than reimplementing a thinner version of it, once for the eleven
-original methods and twice more (`disownBridged`, `reportRefused`) for two
-found only once `Market` actually needed them and `Index`'s own tests turned
-out not to exercise directly enough to have caught the gap on the first
-pass. Pure extraction - no logic changed, only where it's defined - verified
-by running `Index`'s full pre-existing test suite unchanged before and after.
+`Index` and `Market` both embed `resolver` (`resolver.go`, and each game's own
+rules in its file), which turns a Cardmarket single - its name, number and
+expansion - into a `matcher` uuid: the published id map first, then the name
+and number, read the way the game's shelves write them. It also settles the
+twins, the foreign shelves and the print runs. The two scrapers differ only in
+what they do with the answer: `Index` prices it from the price guide, `Market`
+from the product's own listings. The walk over the expansions is shared too
+(`expansions`, `resolveExpansion` and `priceExpansion` in `idmap.go`): each
+passes `priceExpansion` what it does with a product that names a printing.
 
-The walk around the resolving is shared too (`expansions`, `resolveExpansion`
-and `priceExpansion` in `idmap.go`): each scraper passes `priceExpansion` only
-what it does with a product that names a printing.
+`Sealed` does not use it: a sealed product has no collector number and no
+printing to tell apart. `matchProduct` (`sealed.go`) places each product of the
+public sealed list by the first of these that answers:
+
+1. the Cardmarket id the datastore holds for it, which for Magic is the only
+   way;
+2. for a product Cardmarket sells in two print runs, the run its name means
+   (`printRunIndex`);
+3. the CardTrader bridge, through the TCGplayer id;
+4. its name, through the matcher's `ResolveSealed` (what `sealed.go` calls the
+   resolver), as written and then as the datastore spells it.
+
+Coins, event tickets and foreign printings are skipped before step 2, and an
+answer of steps 2 to 4 is refused where the datastore gives that product a
+Cardmarket id of its own.
 
 **A shared mcmId can name the wrong printing, and `Preprocess`'s own default
 could throw away the one thing that would have caught it.** Found from a
@@ -112,6 +122,14 @@ one their "(V.2)" names). `versionPrintings` names by product id the
 printings of the versions the id map does not place;
 `docs/agents/cardmarket-census/versions.md` has where each row comes from.
 
+The same drift reaches a product through the id map too: `resolveMapped`
+answers from the map's own uuids before `Fallback`'s mcmId route ever runs,
+so a map entry carrying one of these same wrong links used to price
+straight through it untouched. The check above is now `plausiblePrinting`,
+called from both `Fallback` and `resolveUUIDs`. It covers the Pro Tour
+Collector Set's `"Pro Tour 1996: <player>"` shelves, which only sell `PTC`,
+and Oversized shelves, which only sell an oversized printing.
+
 **A two-sided token sheet lands on its pairing or nowhere.** A product
 named "{X Token} // {Y Token}" is placed by `pairAtFaces`: both faces by
 name at the product's numbers in the edition's token set, else one face so
@@ -123,14 +141,6 @@ refused, on the id-map route (`resolveMapped`) and the name route
 **A foil-only product whose guide row carries plain prices** is named in
 `foilOnlyProducts`, and Index drops its plain columns. Elsewhere such a row
 is caught by its Trend of 0.
-
-The same drift reaches a product through the id map too: `resolveMapped`
-answers from the map's own uuids before `Fallback`'s mcmId route ever runs,
-so a map entry carrying one of these same wrong links used to price
-straight through it untouched. The check above is now `plausiblePrinting`,
-called from both `Fallback` and `resolveUUIDs`. It covers the Pro Tour
-Collector Set's `"Pro Tour 1996: <player>"` shelves, which only sell `PTC`,
-and Oversized shelves, which only sell an oversized printing.
 
 **The Yu-Gi-Oh bridge is held to the product's number.** CardTrader links
 a set's Special Editions ("S01"), box toppers (LC05, LC06) and European
