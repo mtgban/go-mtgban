@@ -291,7 +291,7 @@ func (b *Backend) Printings4Card(name string) ([]string, error) {
 }
 
 // HasNonfoilPrinting reports whether the card was ever sold nonfoil, narrowed
-// to the given editions when any are named.
+// to the first edition given as HasPrinting narrows it.
 func (b *Backend) HasNonfoilPrinting(name string, editions ...string) bool {
 	return b.HasPrinting(name, "finish", FinishNonfoil, editions...)
 }
@@ -305,13 +305,15 @@ func (b *Backend) HasFoilPrinting(name string, editions ...string) bool {
 }
 
 // HasEtchedPrinting reports whether the card was ever sold etched, narrowed to
-// the given editions when any are named.
+// the first edition given as HasPrinting narrows it.
 func (b *Backend) HasEtchedPrinting(name string, editions ...string) bool {
 	return b.HasPrinting(name, "finish", FinishEtched, editions...)
 }
 
-// HasPrinting reports whether any printing of the name carries the value
-// in the named field, optionally restricted to the given editions.
+// HasPrinting reports whether any printing of the name carries the value in
+// the named field. The first edition given, a set's code or name, narrows the
+// check to that set; one that names no set narrows nothing, and any edition
+// after it is not read.
 func (b *Backend) HasPrinting(name, field, value string, editions ...string) bool {
 	if b.Sets == nil {
 		return false
@@ -645,19 +647,8 @@ func SlugDescribesAny(wording string, slugs []string) bool {
 // narrow, so "Blue" still names the plain blue printing rather than the
 // alternate-art one that merely contains the word.
 //
-// The third is for the labels a catalog writes as one phrase rather than as
-// separate tags. TCGplayer sells "Monkey.D.Luffy (Super Alternate Art)"
-// beside "Monkey.D.Luffy (Red Super Alternate Art)", one parenthetical
-// each, so the printings wear one tag apiece and one tag contains the other
-// whole. Both are named by a wording that spells the longer out, both name
-// one tag and have none left over, and the first two rules call that a tie -
-// which aliases away a wording that could not have been more specific.
-// Containment settles it the way specificity does, and only where it runs
-// one way: the tag that spells the other out is the one the wording was
-// about, while two printings wearing the same label say nothing about which
-// was meant and are left as they are. See containingLabel. A game whose
-// catalog splits the same distinction into separate tags never reaches
-// there, the count having already answered.
+// A tie those two leave is containingLabel's, for the labels a catalog writes
+// as one phrase rather than as separate tags.
 func DescribedVariants(wording string, cards []Card) []Card {
 	var best []Card
 	var most, unnamed int

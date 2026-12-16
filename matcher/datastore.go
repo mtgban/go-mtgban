@@ -113,9 +113,8 @@ func (b *Backend) sharePrintings() {
 // TCGplayer product id the datastore stamps on every printing it sells,
 // and the entry's own uuid where it stamps none - an entry the builder
 // mints is minted one printing at a time, so it is a product of one
-// printing and stands for itself. The games whose datastores sell each
-// finish as an entry of its own fold their candidates on it; see the note
-// at the top of this file for why the uuid is never taken apart instead.
+// printing and stands for itself. The uuid is opaque, and never taken apart
+// to find the product.
 func ProductKeyOf(identifiers map[string]string, uuid string) string {
 	if id := identifiers["tcgplayerProductId"]; id != "" {
 		return id
@@ -295,10 +294,10 @@ func RegisteredGames() []Game {
 }
 
 // Open loads the named game's datastore explicitly (sql.Open style) and
-// returns the Backend with its sealed index built: a loader that does not
-// call SortSealed would otherwise leave ResolveSealed rebuilding the index
-// on every call. Options act before the backend is handed back, since a
-// Backend is never changed after that.
+// returns the Backend with its sealed index built, for a loader that did not
+// end with Complete too: without one ResolveSealed rebuilds the index on
+// every call. Options act before the backend is handed back, since a Backend
+// is never changed after that.
 func Open(name Game, reader io.Reader, opts ...OpenOption) (*Backend, error) {
 	var cfg openConfig
 	for _, opt := range opts {

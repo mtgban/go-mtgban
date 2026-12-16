@@ -25,16 +25,15 @@ type CandidateSet struct {
 
 // GameRules abstracts the game-specific steps of the Match pipeline so that a
 // datastore loaded for a non-Magic game can supply its own card-identification
-// logic. Magic implements these hooks in the matcher/magic sub-package and
-// Lorcana in matcher/lorcana; a datastore loader attaches its implementation
-// via SetRules when it builds a Backend, and Match dispatches the major
-// pipeline stages through the stored rules. Name preprocessing belongs to the
-// game: Prefilter is what splits bracketed editions and parenthesized or
-// dashed variants off the name. What stays in Match itself is the language
-// handling (normalizing the requested language, then dropping candidates that
-// do not carry it) and the token/oversize gate on an unresolved name, so a
-// hook implementation must expect the InputCard to have been mutated by those
-// steps before it runs.
+// logic. Each game implements these hooks in its own matcher/<game>
+// sub-package; its loader attaches the implementation through Complete, and
+// Match dispatches the major pipeline stages through the stored rules. Name
+// preprocessing belongs to the game: Prefilter is what splits bracketed
+// editions and parenthesized or dashed variants off the name. What stays in
+// Match itself is the language handling (normalizing the requested language,
+// then dropping candidates that do not carry it) and the token/oversize gate
+// on an unresolved name, so a hook implementation must expect the InputCard
+// to have been mutated by those steps before it runs.
 //
 // Hooks receive the InputCard by pointer and may mutate it; mutations persist
 // for the rest of the pipeline and are also visible to the caller after Match
@@ -91,19 +90,18 @@ type GameRules interface {
 	// code - Flesh and Blood, One Piece, Gundam, Yu-Gi-Oh - everything but
 	// the ordinal itself, through PlainOrdinal. A number reduced to nothing
 	// is answered two ways, and each game says which: the games numbering
-	// behind a code yield nothing for a number carrying no ordinal, since
-	// a word like DON is not the ordinal a search folds towards, while
-	// Magic, Pokemon, Lorcana and Palworld hand such a number back, there
-	// being no other number for a person to write. The game owns this the
-	// way it owns its finish names, so a caller folding a number a person
-	// typed need not know which marks belong to which game - and one that
-	// rebuilds the vocabulary for itself can get the case of Magic's phi
-	// wrong.
+	// behind a code, Palworld among them, yield nothing for a number
+	// carrying no ordinal, since a word like DON is not the ordinal a
+	// search folds towards, while Magic, Pokemon and Lorcana hand such a
+	// number back, there being no other number for a person to write. The
+	// game owns this, so a caller folding a number a person typed need not
+	// know which marks belong to which game - and one that rebuilds the
+	// vocabulary for itself can get the case of Magic's phi wrong.
 	PlainNumber(number string) string
 }
 
-// SetRules attaches the game-specific identification hooks used by Match. A
-// game's datastore loader calls this when it builds a Backend.
+// SetRules attaches the game-specific identification hooks used by Match.
+// Complete calls it last, once every printing's finishes are filed.
 func (b *Backend) SetRules(r GameRules) {
 	b.rules = r
 

@@ -503,9 +503,8 @@ const (
 // map access instead of rescanning and renormalizing the whole set list.
 // Codes are visited in sorted order so that two sets normalizing to the same
 // name resolve deterministically (lowest code wins, where a scan over the
-// map would follow its random order). Every loader has to call this once
-// its Sets are populated, including the ones living in their own package,
-// which is why it is exported.
+// map would follow its random order). Complete calls it once the loader has
+// filed every set.
 func (b *Backend) IndexSets() {
 	codes := make([]string, 0, len(b.Sets))
 	for code := range b.Sets {
@@ -526,13 +525,8 @@ func (b *Backend) IndexSets() {
 // IndexSetUUIDs buckets every non-sealed uuid in AllUUIDs by its card's
 // SetCode into SetUUIDs, the per-set sorted index GetUUIDsInSet reads. The
 // sealed counterpart, SetSealedUUIDs, is instead built incrementally as
-// AddSealed files each product; there is no analogous per-card add path, so
-// a loader builds UUIDs and AllUUIDs itself, then calls this once - the
-// same way every loader calls IndexSets once its Sets are populated, which
-// is why this is exported too. Skipping it leaves SetUUIDs nil and
-// GetUUIDsInSet silently answering empty for every set, so the website's
-// edition-only searches (s:CODE, seeded from this index alone, see
-// mtgban-website's searchAndFilter) come back empty for that game.
+// AddSealed files each product. Complete calls this once the loader has
+// filed every card; without it GetUUIDsInSet answers empty for every set.
 func (b *Backend) IndexSetUUIDs() {
 	b.SetUUIDs = map[string][]string{}
 	for _, uuid := range b.AllUUIDs {
