@@ -59,6 +59,11 @@ func TestSealedPricedLine(t *testing.T) {
 	if len(mm.inventory["sea-pack"]) != 2 {
 		t.Fatalf("the pack holds %v, want both listings", mm.inventory["sea-pack"])
 	}
+	for _, entry := range mm.inventory["sea-pack"] {
+		if entry.OriginalID == "" {
+			t.Errorf("%s carries no store id", entry.URL)
+		}
+	}
 	want := "[MMSealed] Priced 1 products by id, 0 through a bridge, 3 by name"
 	if len(logs) == 0 || logs[len(logs)-1] != want || slices.Index(logs, want) != len(logs)-1 {
 		t.Errorf("logged %q, want it to end on %q, once", logs, want)
