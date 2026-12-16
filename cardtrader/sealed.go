@@ -43,7 +43,7 @@ func NewScraperSealed(b *matcher.Backend, token string) (*Sealed, error) {
 	}
 	ct := Sealed{}
 	ct.inventory = mtgban.InventoryRecord{}
-	// API is strongly rated limited, hardcode a lower amount
+	// API is strongly rate limited, hardcode a lower amount
 	ct.maxConcurrency = 2
 	ct.client = NewCTAuthClient(token)
 	ct.backend = b
@@ -391,7 +391,7 @@ func newSealedMatcher(b *matcher.Backend) (*Sealed, error) {
 	if id == GameMagic {
 		return nil, fmt.Errorf("unsupported game %q", b.Game)
 	}
-	// API is strongly rated limited, as NewScraperSealed has it
+	// API is strongly rate limited, as NewScraperSealed has it
 	return &Sealed{backend: b, gameID: id, maxConcurrency: 2}, nil
 }
 

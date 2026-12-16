@@ -15,9 +15,8 @@ func newScraper(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error)
 	scraper := NewScraper(b)
 	scraper.logCallback = opts.LogCallback
 	scraper.partner = opts.Affiliate
-	// This was bantool's own setting, and is really the store's: Card
-	// Kingdom's out-of-stock listings are worth publishing for their URL
-	// alone.
+	// Card Kingdom's out-of-stock listings are worth publishing for their
+	// URL alone.
 	scraper.preserveOOS = true
 	return scraper, nil
 }

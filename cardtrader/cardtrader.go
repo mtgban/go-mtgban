@@ -740,14 +740,14 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 			} else if err != nil {
 				// Preprocess already tried the full token-pairing gauntlet;
 				// what's left is mtgjson never publishing a combined uuid.
-				// Checked against blueprint.Name, which Match never
-				// mutates (see the commit for why theCard's own copy is
-				// not safe to read here).
+				// Checked against blueprint.Name: Match may have reset
+				// theCard's to the one face the listing's id names.
 				if isTwoSidedTokenBlueprint(blueprint, blueprint.Name) {
 					continue
 				}
 				// A Flesh and Blood face with no printing of its own has
-				// nothing to land on (see the commit). Skipped when the
+				// nothing to land on: the datastore files it in pairings
+				// only, and in more than one. Skipped when the
 				// blueprint's own name already spells both faces: that
 				// case is uniquely identifiable, so any refusal is a real
 				// bug elsewhere rather than this shape's dead end.

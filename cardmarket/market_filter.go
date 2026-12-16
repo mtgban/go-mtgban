@@ -46,7 +46,7 @@ var marketFilterParams = map[cm.Game]struct {
 // marketFilterRequired names the games in marketFilterParams whose own
 // catalog does not fit a nightly budget unfiltered at all - Magic, Pokemon
 // and YuGiOh (see marketFilterParams's own comment on the measured sizes).
-// Load refuses to run one of these without a BanPriceKey. The other four
+// Load refuses to run one of these without a banPriceKey. The other four
 // games in marketFilterParams fit their budget either way, so a missing key
 // there costs call volume, not correctness, and Load runs them unfiltered
 // instead of refusing.
@@ -128,23 +128,18 @@ func marketCandidate(gameID cm.Game, uuid string, snap *banSnapshot) bool {
 	return false
 }
 
-// banAPIURL is the same endpoint sealedev's own price loader reads,
-// per-game: mtgban publishes one price snapshot per subdomain
-// (pokemon.mtgban.com, yugioh.mtgban.com, ...), each carrying only that
-// game's own prices - www.mtgban.com (sealedev's own host, hardcoded
-// there since it only ever prices Magic) carries Magic's alone. Querying
-// it for another game answers with a real 200 and an empty result: no
-// error, just nothing that game's own uuids are keyed under.
+// banAPIURL is the mtgban price API, per game: one price snapshot is
+// published per subdomain (pokemon.mtgban.com, yugioh.mtgban.com, ...), each
+// carrying only that game's own prices. Querying one for another game's
+// answers with a real 200 and an empty result: no error, just nothing that
+// game's own uuids are keyed under.
 const banAPIURL = "https://%s.mtgban.com/api/mtgban/all.json?tag=tags&conds=true&sig=%s"
 
 // banPrice is one store's price for one uuid, as the mtgban price API
 // answers it on the wire: "regular" for a plain uuid, "foil" for a
 // "_f"-suffixed one, and "etched" for an etched printing, which is a key
-// of its own rather than a kind of foil. This is not sealedev's own
-// BANPriceResponse shape (a "conditions" map keyed by grade) - that struct
-// decodes nothing back against a live fetch of this same endpoint, verified
-// directly rather than assumed; whatever query mode it was written for, it
-// is not this one.
+// of its own rather than a kind of foil. sealedev reads another endpoint of
+// the same API (v2), whose prices come in another shape.
 type banPrice struct {
 	Regular float64 `json:"regular"`
 	Foil    float64 `json:"foil"`

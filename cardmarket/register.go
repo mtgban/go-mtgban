@@ -21,7 +21,7 @@ const (
 
 	// SecretBanKey authenticates the mtgban price snapshot Market's Load
 	// reads to pre-filter which cards are worth a live call. It is
-	// optional: only cardmarket_market reads it, into BanPriceKey.
+	// optional: only cardmarket_market reads it, into banPriceKey.
 	SecretBanKey = "BAN_API_KEY"
 )
 
