@@ -59,7 +59,8 @@ type onePieceWords struct {
 	// names its set.
 	SetWords map[string][]string `json:"set_words"`
 	// DeckTags name the deck of a deck set a card came in ("luffydeck"): a
-	// title naming the card's set may leave one unsaid.
+	// title naming the card's set may leave one unsaid, as the set's number
+	// names the card; a number the set sells in two decks names two products.
 	DeckTags []string `json:"deck_tags"`
 	// DenyingWords say a copy is not one carrying Denies ("Participant": no
 	// winner's copy), read on a product carrying every tag of On and none of
@@ -82,7 +83,9 @@ type onePieceWords struct {
 		Covers []string `json:"covers"`
 		// SetTags are tags the phrase names in one set only, by set code:
 		// Carrying On His Will's "Super Alternate Art" is the houses'
-		// "Manga" there and nowhere else.
+		// "Manga" there and nowhere else. Starter Decks 29 and 30 sell a card
+		// plain and Full Art or plain and parallel, never both, and their Full
+		// Art is the houses' "Alt Art" and "Borderless", not "Parallel".
 		SetTags map[string][]string `json:"set_tags"`
 	} `json:"variants"`
 	// PromoArtPhrases are variant phrases a house writes of a labelled promo's
@@ -93,7 +96,10 @@ type onePieceWords struct {
 	PartLabel struct {
 		// SpecialPatterns match a whole tag saying who got the card or what makes
 		// it special (a winner, a stamp, gold): never left unsaid, and a sibling
-		// with such tags more is a copy the title is silent on.
+		// with such tags more is a copy the title is silent on. A tag is a slug
+		// without word breaks, so a word is read only where it starts or ends
+		// one, and "top" only before digits: "topplayerpack" and "boxtopper" are
+		// products, not placings.
 		SpecialPatterns []string `json:"special_patterns"`
 		// SpecialCopies are special copies sliced without a special tag: the one
 		// carrying Copy beside the one carrying Of, other labels alike unless AnyRest.
@@ -101,11 +107,14 @@ type onePieceWords struct {
 			Of   []string `json:"of"`
 			Copy []string `json:"copy"`
 			// AnyRest: the rest of the two labels need not match, as the
-			// catalog spells them apart (the CS Top Player Pack's seasons).
+			// catalog spells them apart (the CS Top Player Pack's seasons); a
+			// copy of another season is then one the title is silent on too.
 			AnyRest bool `json:"any_rest"`
 		} `json:"special_copies"`
 		// Excusable are the descriptive tags a title may leave unsaid, each
-		// only where the title names the tags With beside it.
+		// only where the title names the tags With beside it: the one campaign
+		// pack's "campaignpack", an Illustration Box's "texturedfoil" (its
+		// volume, a tag of its own, must be named).
 		Excusable []struct {
 			Tags []string `json:"tags"`
 			With []string `json:"with"`
@@ -204,7 +213,12 @@ type OnePiece struct {
 	// setYears are the years the sets came out, by code spelled by letters
 	// and digits ("st10" of "ST-10"): the set a card number opens with.
 	setYears map[string]int
-	// aliases rewrite a house's wording into the catalog's.
+	// aliases rewrite a house's wording into the catalog's. The 3rd
+	// anniversary's silver and gold are written with their "sp", so they name
+	// no other silver or gold copy. Only the Premium Card Collection is sold as
+	// "Best Selection" volumes and as the Bandai Card Games Fest's 23-24
+	// edition; "Premium Best Vol." and a bare "Film Red" are other products'
+	// words too, and are not rewritten.
 	aliases []alias
 	// variants are the variant phrases, longest first.
 	variants []onePieceVariant
@@ -297,31 +311,16 @@ func NewOnePiece(b *matcher.Backend) (*OnePiece, error) {
 	for i := range o.aliases {
 		o.aliases[i].From, o.aliases[i].To = words(o.aliases[i].From), words(o.aliases[i].To)
 	}
-	var rejects rejectsFile
-	err = readData("data/onepiece_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	o.rejects = phrases(rejects.Phrases)
-	o.notNumbered = phrases(rejects.NotCardNumbersAfter)
-	o.lots, err = compileAll("data/onepiece_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
 	var vocabulary onePieceWords
 	err = readData("data/onepiece_words.json", &vocabulary)
 	if err != nil {
 		return nil, err
 	}
-	o.serials, err = compileAll("data/onepiece_words.json", vocabulary.SerialPatterns)
+	err = o.loadGates(matcher.GameOnePiece, vocabulary.SerialPatterns, phrases)
 	if err != nil {
 		return nil, err
 	}
 	o.serialWord = words(vocabulary.SerialWord)
-	o.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	var decks []string
 	for _, deck := range phrases(vocabulary.DeckWords) {
 		decks = append(decks, regexp.QuoteMeta(deck))

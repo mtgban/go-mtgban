@@ -161,6 +161,10 @@
     "jumbo cards",
     "miscellaneous cards and products"
   ],
+  "house_rejects": [
+    "flipz",
+    "artbox"
+  ],
   "variant_words_besides_label": {
     "pokeballpattern": [
       "poke ball",

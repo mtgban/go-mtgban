@@ -96,6 +96,8 @@ type pokemonWords struct {
 	HouseRarityWords   map[string][]string `json:"house_rarity_words"`
 	HouseTraitWords    map[string][]string `json:"house_trait_words"`
 	HouseCopySets      []string            `json:"house_copy_sets"`
+	// HouseRejects name no card of the game in a house's title only ("flipz").
+	HouseRejects []string `json:"house_rejects"`
 	// HouseSeriesNumbers are series the houses number a card in besides its
 	// collector number ("Pikachu Rare #28"), and HouseBoxWordings the shorter
 	// words they name a promo box by ("tech sticker"): house words too.
@@ -395,10 +397,6 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	if err != nil {
 		return nil, err
 	}
-	p.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	for i := range p.aliases {
 		p.aliases[i].From = words(p.aliases[i].From)
 		p.aliases[i].To = words(p.aliases[i].To)
@@ -420,25 +418,16 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	for _, era := range aliasFile.HouseEraSets {
 		p.houseEras = append(p.houseEras, houseEra{Era: words(era.Era), Set: words(era.Set), From: era.From, To: era.To})
 	}
-	var rejects pokemonRejects
-	err = readData("data/pokemon_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	for _, pattern := range rejects.Patterns {
-		lot, err := regexp.Compile("(?i)" + pattern)
-		if err != nil {
-			return nil, fmt.Errorf("data/pokemon_rejects.json: %w", err)
-		}
-		p.lots = append(p.lots, lot)
-	}
 	var vocabulary pokemonWords
 	err = readData("data/pokemon_words.json", &vocabulary)
 	if err != nil {
 		return nil, err
 	}
-	p.rejects = phrases(rejects.Phrases)
-	p.houseRejects = phrases(rejects.HousePhrases)
+	err = p.loadGates(matcher.GamePokemon, vocabulary.SerialPatterns, phrases)
+	if err != nil {
+		return nil, err
+	}
+	p.houseRejects = phrases(vocabulary.HouseRejects)
 	p.houseHarmless = phrases(vocabulary.HouseHarmlessWords)
 	p.houseCopySets = phrases(vocabulary.HouseCopySets)
 	for rarity, named := range vocabulary.HouseRarityWords {
@@ -447,9 +436,6 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 	for promoType, named := range vocabulary.HouseTraitWords {
 		p.houseTraits[promoType] = phrases(named)
 	}
-	for _, word := range rejects.NotCardNumbersAfter {
-		p.notNumbered = append(p.notNumbered, words(word))
-	}
 	p.oddities = phrases(vocabulary.NotThePlainCard)
 	p.stampType, p.stampWords = vocabulary.StampedCopies.PromoType, phrases(vocabulary.StampedCopies.Words)
 	p.stampNegations = phrases(vocabulary.StampedCopies.Negations)
@@ -457,10 +443,6 @@ func NewPokemon(b *matcher.Backend) (*Pokemon, error) {
 		if !slices.Contains(p.oddities, word) {
 			return nil, fmt.Errorf("data/pokemon_words.json: stamp word %q is not in not_the_plain_card", word)
 		}
-	}
-	p.serials, err = compileAll("data/pokemon_words.json", vocabulary.SerialPatterns)
-	if err != nil {
-		return nil, err
 	}
 	p.serialNames = serialNamesPattern(vocabulary.SerialNames)
 	printRunOf := map[string]string{}
@@ -833,15 +815,6 @@ func numberKey(number string) string {
 // has no label for, never an error) and the words given, longest first.
 func labelledAs(promoType string, besides []string) []string {
 	return phrases(slices.Concat([]string{pokemonrules.PromoTypeLabel(promoType)}, besides))
-}
-
-// pokemonRejects is data/pokemon_rejects.json: the reject phrases every
-// reading refuses, and HousePhrases, words for a product that is no card of
-// the game ("flipz") that only the houses' titles are refused for: the
-// marketplace's matcher holds none (withoutHouseReading).
-type pokemonRejects struct {
-	rejectsFile
-	HousePhrases []string `json:"house_phrases"`
 }
 
 // pokemonAliases is data/pokemon_aliases.json: the edition aliases a title

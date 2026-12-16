@@ -445,18 +445,7 @@ func newLorcana(b *matcher.Backend, vocabulary lorcanaWords) (*Lorcana, error) {
 	for _, word := range vocabulary.FillerWords {
 		l.fillers[words(word)] = true
 	}
-	var rejects rejectsFile
-	err := readData("data/lorcana_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	l.rejects = l.phrases(rejects.Phrases)
-	l.notNumbered = l.phrases(rejects.NotCardNumbersAfter)
-	l.lots, err = compileAll("data/lorcana_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
-	l.serials, err = compileAll("data/lorcana_words.json", vocabulary.SerialPatterns)
+	err := l.loadGates(matcher.GameLorcana, vocabulary.SerialPatterns, l.phrases)
 	if err != nil {
 		return nil, err
 	}
@@ -469,10 +458,6 @@ func newLorcana(b *matcher.Backend, vocabulary lorcanaWords) (*Lorcana, error) {
 		l.prefixes[code] = language
 	}
 	l.serialWord, l.serialTags = l.spell(vocabulary.SerialWord), vocabulary.SerialTags
-	l.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	l.games = l.phrases(vocabulary.GamePhrases)
 	l.participantTag = vocabulary.ParticipantTag
 	l.twinMark, l.oneFoil = vocabulary.TwinMark, vocabulary.OneFoilPrinting

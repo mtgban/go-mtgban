@@ -1305,7 +1305,7 @@ site's own call, `b.Match(&matcher.InputCard{ID, Finish, Foil})` (`settle` in
 | `gundam.go`, `lorcana.go`, `magic.go`, `onepiece.go`, `pokemon.go`, `riftbound.go`, `yugioh.go` | one reader per game: its index, built once at construction, and its stages |
 | `pokemon_house.go` | what only Pokemon's house reading reads (`houseOnly`): its constructors, checks and gates |
 | `market.go`, `market_words.go`, `market_slab.go`, `market_numbers.go`, `market_years.go`, `market_magic.go`, `market_onepiece.go`, `market_pokemon.go`, `market_pokemon_product.go`, `market_pokemon_sets.go`, `market_yugioh.go` | the marketplace reading (§2.9) |
-| `data/` | the houses' wordings, read at construction: `<game>_rejects.json` and `<game>_words.json` for every game, `<game>_aliases.json` for Gundam, Magic, One Piece and Pokemon, and `grade_words.json`; `market.json` and `market_<game>.json` are the marketplace reading's (§2.9), though `market.json`'s `grader_labels` is read by the house reading too |
+| `data/` | the houses' wordings, read at construction: `<game>_rejects.json` and `<game>_words.json` for every game, `<game>_aliases.json` for Gundam, Magic, One Piece and Pokemon, and `grade_words.json`; `market.json` and `market_<game>.json` are the marketplace reading's (§2.9), which reads `grade_words.json` too |
 | `testdata/<game>_golden.tsv` | one pinned verdict per stored title (AGENTS.md, "The golden suites") |
 | `testdata/ebay_<game>_cases.tsv` | the marketplace reading's titles written for the tests (§2.9) |
 
@@ -1314,7 +1314,7 @@ repeats, in order: the refusals before the slab (reject phrases, lot patterns,
 a title listing several `#` numbers, oddities), `readSlab` (the house's grader
 and grade over the title's; the house's grade label fills in a title stating
 none, and one that differs from the title's, is no label key, or is one the
-slab's grader does not print (`data/market.json`'s `grader_labels`) or its
+slab's grader does not print (`data/grade_words.json`'s `grader_labels`) or its
 grade cannot carry, refuses the row as `grade_mismatch` with no slab, as does
 a grade the grader never issued, `data/grade_words.json`'s `not_issued`:
 PSA's 9.5), an altered card, a refused language, then the choice between the
@@ -1492,7 +1492,7 @@ Collector's Window Tin's Zapdos ex stays refused: the catalog sells a Zapdos
 ex in Jumbo Cards (#049, a Scarlet & Violet-era jumbo, not the tin's card), so
 the rule, stricter than the tin's card's own copies, costs that match by
 design.
-`pokemon_rejects.json`'s `house_phrases` ("Flipz", "Artbox") refuse the
+`pokemon_words.json`'s `house_rejects` ("Flipz", "Artbox") refuse the
 houses' Action Flipz and Artbox lenticulars as `non_set_product`, in the house
 reading only; no catalog card or set holds them.
 
@@ -1983,7 +1983,7 @@ order of evidence for a title; each step decides before the next reads:
    a number after "#" or "No" is no grade. A label word counts only for the
    graders whose slabs print it, as the houses list them: Black Label for
    BGS, Pristine for BGS, CGC, SGC and TAG, Perfect for CGC
-   (`grader_labels` in `data/market.json`). For any other grader it is an
+   (`grader_labels` in `data/grade_words.json`). For any other grader it is an
    ordinary word of the title, before the grader or after the grade ("Black
    Label PSA 10", "PSA 10 Pristine"), and the verdict carries no label;
    between the grader and the grade it is passed over, a seller's praise of

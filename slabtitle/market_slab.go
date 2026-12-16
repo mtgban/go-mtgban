@@ -83,9 +83,6 @@ type slabReader struct {
 	cardWords map[string]bool
 	// labels are the grade words that are a grade's label (withLabels).
 	labels map[string]bool
-	// owners are, by grade label key, the graders printing that label
-	// (withGraderLabels); a key with none is every grader's.
-	owners map[string][]string
 	// subgrades begin the words naming a subgrade after its grade
 	// (marketFile.SubgradeWords).
 	subgrades []string
@@ -394,36 +391,10 @@ func (r slabReader) withLabels(labels []string) (slabReader, error) {
 	return r, nil
 }
 
-// withGraderLabels answers the reader knowing, by grade label key, the
-// graders that print the label (marketFile.GraderLabels); a key the grade
-// data does not know, or a grader no title names, is an error.
-func (r slabReader) withGraderLabels(owners map[string][]string) (slabReader, error) {
-	r.owners = map[string][]string{}
-	for key, graders := range owners {
-		if !slices.Contains(labelOrder, key) {
-			return r, fmt.Errorf("grader label %q is no grade label", key)
-		}
-		for _, grader := range graders {
-			if !reIsGrader.MatchString(strings.ToLower(grader)) {
-				return r, fmt.Errorf("grader label %q names %q, no grader", key, grader)
-			}
-		}
-		r.owners[key] = graders
-	}
-	return r, nil
-}
-
-// ownsLabel reports whether a grader prints the label of a grade label key
-// (owners); "" and a key with no owners listed are every grader's.
-func (r slabReader) ownsLabel(key, grader string) bool {
-	owners, limited := r.owners[key]
-	return !limited || slices.Contains(owners, strings.TrimSuffix(grader, "/DNA"))
-}
-
 // owns reports whether a grade word is a mention's grader's: a label word
 // (ownsLabel) counts only for a grader that prints the label.
 func (r slabReader) owns(phrase []string, mention *slabMention) bool {
-	return r.ownsLabel(r.grades.labels[strings.Join(phrase, " ")], mention.family())
+	return r.grades.ownsLabel(r.grades.labels[strings.Join(phrase, " ")], mention.family())
 }
 
 // withCardWords answers the reader knowing which grade words are a card's

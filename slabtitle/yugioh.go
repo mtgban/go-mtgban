@@ -347,31 +347,16 @@ func NewYuGiOh(b *matcher.Backend) (*YuGiOh, error) {
 		promoSets:     map[string]bool{},
 	}
 	y.cardKey = keyedBy(yugiohNumberWords)
-	var rejects rejectsFile
-	err := readData("data/yugioh_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	y.rejects = phrases(rejects.Phrases)
-	y.notNumbered = phrases(rejects.NotCardNumbersAfter)
-	y.lots, err = compileAll("data/yugioh_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
 	var vocabulary yugiohWords
-	err = readData("data/yugioh_words.json", &vocabulary)
+	err := readData("data/yugioh_words.json", &vocabulary)
 	if err != nil {
 		return nil, err
 	}
-	y.serials, err = compileAll("data/yugioh_words.json", vocabulary.SerialPatterns)
+	err = y.loadGates(matcher.GameYuGiOh, vocabulary.SerialPatterns, phrases)
 	if err != nil {
 		return nil, err
 	}
 	y.serialNames = serialNamesPattern(vocabulary.SerialNames)
-	y.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	err = y.readVocabulary(&vocabulary)
 	if err != nil {
 		return nil, err

@@ -3,6 +3,7 @@ package slabtitle
 import (
 	"fmt"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -160,10 +161,7 @@ func TestMarketplaceGamesAreSorted(t *testing.T) {
 }
 
 func TestALabelCountsOnlyForItsGraders(t *testing.T) {
-	reader, err := slabReader{}.withGraderLabels(map[string][]string{"pristine": {"BGS", "CGC"}})
-	if err != nil {
-		t.Fatal(err)
-	}
+	grades := gradeWords{owners: map[string][]string{"pristine": {"BGS", "CGC"}}}
 	for _, c := range []struct {
 		key, grader string
 		want        bool
@@ -174,16 +172,20 @@ func TestALabelCountsOnlyForItsGraders(t *testing.T) {
 		{"gemMint", "PSA", true},
 		{"", "TAG", true},
 	} {
-		got := reader.ownsLabel(c.key, c.grader)
+		got := grades.ownsLabel(c.key, c.grader)
 		if got != c.want {
 			t.Errorf("ownsLabel(%q, %q) = %v, want %v", c.key, c.grader, got, c.want)
 		}
 	}
-	for _, bad := range []map[string][]string{{"shiny": {"BGS"}}, {"pristine": {"Bob"}}} {
-		_, err := (slabReader{}).withGraderLabels(bad)
-		if err == nil {
-			t.Errorf("withGraderLabels(%v): no error", bad)
-		}
+}
+
+func TestADataFileKeyNothingReadsIsAnError(t *testing.T) {
+	var file struct {
+		Phrases []string `json:"phrases"`
+	}
+	err := readData("data/pokemon_rejects.json", &file)
+	if err == nil || !strings.Contains(err.Error(), "data/pokemon_rejects.json") {
+		t.Errorf("readData = %v, want an error naming the file", err)
 	}
 }
 

@@ -123,22 +123,9 @@ func aliased(text string, aliases []alias) string {
 	return text
 }
 
-// readData reads one of the data files into the value given.
+// readData reads one of the data files into the value given. A key the value
+// does not hold is an error, so a misspelled one leaves no list empty.
 func readData(name string, into any) error {
-	raw, err := dataFiles.ReadFile(name)
-	if err != nil {
-		return err
-	}
-	err = json.Unmarshal(raw, into)
-	if err != nil {
-		return fmt.Errorf("%s: %w", name, err)
-	}
-	return nil
-}
-
-// readStrictData is readData refusing a key the value does not hold, so that a
-// misspelled one is an error rather than a list left empty.
-func readStrictData(name string, into any) error {
 	file, err := dataFiles.Open(name)
 	if err != nil {
 		return err
@@ -443,9 +430,8 @@ type gradeWords struct {
 	// labelGrades are, by grade label key, the grades its beside phrases fit
 	// ("bl" a 10, "gem mint" a 9.5 or a 10).
 	labelGrades map[string][]float64
-	// owners are, by grade label key, the graders whose slabs print it, as
-	// data/market.json's grader_labels lists them; a key with none is every
-	// grader's.
+	// owners are, by grade label key, the graders whose slabs print it
+	// (grader_labels); a key with none is every grader's.
 	owners map[string][]string
 	// notIssued are, by grader, the grades it never issued (PSA's 9.5), whoever
 	// states them.
@@ -474,6 +460,7 @@ func readGradeWords() (gradeWords, error) {
 		Patterns   []string             `json:"patterns"`
 		Labels     map[string][]string  `json:"labels"`
 		NotIssued  map[string][]float64 `json:"not_issued"`
+		Owners     map[string][]string  `json:"grader_labels"`
 	}
 	err := readData("data/grade_words.json", &data)
 	if err != nil {
@@ -513,46 +500,32 @@ func readGradeWords() (gradeWords, error) {
 		}
 	}
 	out.notIssued = data.NotIssued
-	out.owners, err = readLabelOwners()
-	if err != nil {
-		return gradeWords{}, err
-	}
-	return out, nil
-}
-
-// readLabelOwners reads the graders that print each grade label from
-// data/market.json's grader_labels, the table the marketplace reading holds
-// a seller's label to; a key no label, or a grader no grader, is an error.
-func readLabelOwners() (map[string][]string, error) {
-	var data struct {
-		GraderLabels map[string][]string `json:"grader_labels"`
-	}
-	err := readData(marketData, &data)
-	if err != nil {
-		return nil, err
-	}
-	for key, graders := range data.GraderLabels {
+	for key, graders := range data.Owners {
 		if !slices.Contains(labelOrder, key) {
-			return nil, fmt.Errorf("%s: grader label %q is no grade label", marketData, key)
+			return gradeWords{}, fmt.Errorf("data/grade_words.json: grader label %q is no grade label", key)
 		}
 		for _, grader := range graders {
 			if !reIsGrader.MatchString(grader) {
-				return nil, fmt.Errorf("%s: grader label %q names %q, no grader", marketData, key, grader)
+				return gradeWords{}, fmt.Errorf("data/grade_words.json: grader label %q names %q, no grader", key, grader)
 			}
 		}
 	}
-	return data.GraderLabels, nil
+	out.owners = data.Owners
+	return out, nil
+}
+
+// ownsLabel reports whether a grader prints the label of a grade label key
+// (owners); "" and a key with no owners listed are every grader's.
+func (g gradeWords) ownsLabel(key, grader string) bool {
+	owners, limited := g.owners[key]
+	return !limited || slices.Contains(owners, strings.TrimSuffix(grader, "/DNA"))
 }
 
 // carries reports whether a slab of the grader and grade can carry the grade
-// label key: the grader prints it (owners) and a grade word naming it fits the
-// grade (labelGrades).
+// label key: the grader prints it (ownsLabel) and a grade word naming it fits
+// the grade (labelGrades).
 func (g gradeWords) carries(key, grader string, grade float64) bool {
-	owners, limited := g.owners[key]
-	if limited && !slices.Contains(owners, strings.TrimSuffix(grader, "/DNA")) {
-		return false
-	}
-	return slices.Contains(g.labelGrades[key], grade)
+	return g.ownsLabel(key, grader) && slices.Contains(g.labelGrades[key], grade)
 }
 
 // tailWords spells a title's tail without the population wordings, the

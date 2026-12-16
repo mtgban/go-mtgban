@@ -121,12 +121,12 @@ only it reads apart in `pokemon_house.go`) with its houses' wordings in
 only the houses' reading reads in a struct of its own (`houseOnly` for
 Pokemon, `magicHouseOnly`, `yugiohHouseOnly`, `onePieceHouseOnly`), which
 `withoutHouseReading()` zeroes in the copy the marketplace reads through.
-House data files are read leniently (`readData`: an unknown key is ignored,
-so a misspelled one silently empties a list), marketplace files strictly
-(`readStrictData`). `data/market.json`'s `grader_labels` is read by the
-house reading too, so editing it moves house verdicts. A reader's test file
-is named for its game and what it tests (`onepiece_set_names_test.go`,
-`pokemon_variants_test.go`, `riftbound_numbers_test.go`); `golden_test.go`
+`readData` refuses a data file key the reader does not hold, so a note on an
+entry goes in its field's doc, not in the file. `data/grade_words.json` is
+read by every reading, so editing it moves the marketplaces' verdicts too. A
+reader's test file is named for its game and what it tests
+(`onepiece_set_names_test.go`, `pokemon_variants_test.go`,
+`riftbound_numbers_test.go`); `golden_test.go`
 holds the golden runner, `golden_runner_test.go` its own tests, and
 `matchers_test.go` builds each game's matcher once per test binary.
 The marketplace reading keeps its registry in `market.go`, beside

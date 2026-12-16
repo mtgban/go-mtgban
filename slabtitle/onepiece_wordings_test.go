@@ -191,13 +191,17 @@ func TestOnePieceAnnivIsAnniversary(t *testing.T) {
 }
 
 // The houses' wordings of a playmat's volume, the PSA Collectors Club's
-// magazine promo and the BVB campaign's match day.
+// magazine promo, the BVB campaign's match day, the 3rd anniversary's silver,
+// the treasure campaign's pack and the Bandai Card Games Fest's season.
 func TestOnePieceReadsMoreLabelWordings(t *testing.T) {
 	checkOnePiece(t, onePiece(t), []onePieceCase{
 		{"2026 One Piece Promo Official Playmat Limited Volume 4 Roronoa Zoro #OP12-020 PSA 10", Matched, 657221, "Foil", ""},
 		{"2026 One Piece Promo Psa Collectors Club Exclusive Dracule Mihawk #OP14-020 CGC 10", Matched, 710762, "Foil", ""},
 		{"2025 One Piece X Bvb Collaboration Promo Match Day '25 Monkey D. Luffy #ST13-003 PSA 10", Matched, 624989, "Foil", ""},
 		{"2025 One Piece EN BVB x One Piece Match Day '25 #003 Monkey D. Luffy - PSA 10", Matched, 624989, "Foil", ""},
+		{"2025 One Piece Carrying On His Will 3rd Anniversary Silver Shanks #OP09-004 PSA 10", Matched, 657443, "Foil", ""},
+		{"2026 One Piece Promo 4th Anniversary Treasure SR Charlotte Linlin #ST20-005 CGC 10 PRISTINE", Matched, 714355, "Foil", ""},
+		{"2024 One Piece Promo Bandai Card Games Fest Monkey D. Luffy #P-080 PSA 9 MINT", Matched, 580056, "Normal", ""},
 		// A volume the catalog's playmat card is not.
 		{"2026 One Piece Promo Official Playmat Limited Volume 3 Roronoa Zoro #OP12-020 PSA 10", Ambiguous, 0, "", ReasonVariant},
 	})

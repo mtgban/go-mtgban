@@ -119,8 +119,9 @@ type gundamWords struct {
 	SubjectVariantWords []string `json:"subject_variant_words"`
 	// KnownSubjects are, by card number, the units and pilots a generic
 	// card's art depicts where the catalog does not say and the houses'
-	// titles agree on it: another subject refuses. Each entry's "evidence"
-	// in the file says where the fact came from; nothing reads it.
+	// titles agree on it: another subject refuses. Premium Accessory Set W's
+	// (RP-025 to RP-033) are read from those titles, which name a pilot and
+	// then that pilot's unit through the set.
 	KnownSubjects []struct {
 		Number   string   `json:"number"`
 		Subjects []string `json:"subjects"`
@@ -322,23 +323,12 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	for i := range g.aliases {
 		g.aliases[i].From, g.aliases[i].To = gundamSpell(g.aliases[i].From), gundamSpell(g.aliases[i].To)
 	}
-	var rejects rejectsFile
-	err = readData("data/gundam_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	g.rejects = g.spellAll(rejects.Phrases)
-	g.notNumbered = phrases(rejects.NotCardNumbersAfter)
-	g.lots, err = compileAll("data/gundam_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
 	var vocabulary gundamWords
 	err = readData("data/gundam_words.json", &vocabulary)
 	if err != nil {
 		return nil, err
 	}
-	g.serials, err = compileAll("data/gundam_words.json", vocabulary.SerialPatterns)
+	err = g.loadGates(matcher.GameGundam, vocabulary.SerialPatterns, g.spellAll)
 	if err != nil {
 		return nil, err
 	}
@@ -354,10 +344,6 @@ func NewGundam(b *matcher.Backend) (*Gundam, error) {
 	}
 	g.serialWord, g.serialTags = g.spell(vocabulary.SerialWord), vocabulary.SerialTags
 	g.serialPhrases = []string{g.serialWord}
-	g.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
-	}
 	g.openings = g.spellAll(vocabulary.GameOpenings)
 	g.promoWords = g.spellAll(vocabulary.PromoWords)
 	g.altArt = g.spellAll(vocabulary.AltArtWords)

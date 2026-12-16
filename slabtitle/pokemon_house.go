@@ -28,8 +28,8 @@ type houseOnly struct {
 	housed    *Pokemon
 	// houseHarmless, houseRarities (keyed by matcher.RarityName),
 	// houseTraits and houseRejects are HouseHarmlessWords, HouseRarityWords,
-	// HouseTraitWords and pokemon_rejects.json's house_phrases spelled by
-	// words, and houseCopySets HouseCopySets.
+	// HouseTraitWords and HouseRejects spelled by words, and houseCopySets
+	// HouseCopySets.
 	houseHarmless []string
 	houseRarities map[string][]string
 	houseTraits   map[string][]string

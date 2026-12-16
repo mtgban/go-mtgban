@@ -333,17 +333,6 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	if err != nil {
 		return nil, err
 	}
-	var rejects rejectsFile
-	err = readData("data/magic_rejects.json", &rejects)
-	if err != nil {
-		return nil, err
-	}
-	m.rejects = phrases(rejects.Phrases)
-	m.notNumbered = phrases(rejects.NotCardNumbersAfter)
-	m.lots, err = compileAll("data/magic_rejects.json", rejects.Patterns)
-	if err != nil {
-		return nil, err
-	}
 	var vocabulary magicWords
 	err = readData("data/magic_words.json", &vocabulary)
 	if err != nil {
@@ -357,7 +346,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	if err != nil {
 		return nil, err
 	}
-	m.serials, err = compileAll("data/magic_words.json", vocabulary.SerialPatterns)
+	err = m.loadGates(matcher.GameMagic, vocabulary.SerialPatterns, phrases)
 	if err != nil {
 		return nil, err
 	}
@@ -365,10 +354,6 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 	m.starred, err = regexp.Compile(vocabulary.StarredNumber)
 	if err != nil {
 		return nil, fmt.Errorf("data/magic_words.json: %w", err)
-	}
-	m.grades, err = readGradeWords()
-	if err != nil {
-		return nil, err
 	}
 	for _, phrase := range slices.Sorted(maps.Keys(vocabulary.GradeWords)) {
 		m.grades.beside = append(m.grades.beside, gradePhrase{words(phrase), vocabulary.GradeWords[phrase]})

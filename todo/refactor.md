@@ -89,13 +89,10 @@ Each removes a copy that has already cost repeated edits.
   `magic.NamesTwoFaces`, and cardkingdom's and manapool's own (#1765).
 - [x] 2.7 Card Kingdom's and Mana Pool's sealed scrapers use
   `BuildSealedProductMap` in place of a nested loop and a skip list (#1769).
-- [ ] **2.8 slabtitle house constructors** (low-medium, S-M). Every house
-  reader copies the rejects/serials/grade-words load (`gundam.go:325-360`
-  and siblings): one `titleDefaults.loadRejects`. Then read house files
-  strictly; only `onepiece_words.json`'s `_why` prose keys would fail, and
-  their text belongs in the field's doc. Also move `grader_labels` into
-  `grade_words.json`, read once. Proof: the house goldens
-  byte-identical.
+- [x] **2.8 slabtitle house constructors.** One `titleDefaults.loadGates`
+  reads every game's rejects, serial patterns and grade words. Every data
+  file is read strictly, notes on its entries moved to the fields' docs;
+  `grader_labels` is in `grade_words.json`, read by both readings.
 - [ ] **2.9 One game-prefix and "Singles" trim for `AliasEdition`** (low,
   S-M). The same loop in every non-Magic game (`lorcana/rules.go:326`,
   `riftbound:395`, `onepiece:382`, `yugioh:1055`, `fleshandblood:746`,

@@ -126,6 +126,20 @@
       9.5
     ]
   },
+  "grader_labels": {
+    "blackLabel": [
+      "BGS"
+    ],
+    "pristine": [
+      "BGS",
+      "CGC",
+      "SGC",
+      "TAG"
+    ],
+    "perfect": [
+      "CGC"
+    ]
+  },
   "not_the_card": [
     "altered"
   ],
