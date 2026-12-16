@@ -43,10 +43,12 @@ type Response struct {
 
 // Product is one catalog entry.
 type Product struct {
-	ID             string          `json:"id"`
-	ProductID      int64           `json:"product_id"`
-	DisplayName    string          `json:"display_name"`
-	Price          float64         `json:"price"`
+	ID          string  `json:"id"`
+	ProductID   int64   `json:"product_id"`
+	DisplayName string  `json:"display_name"`
+	Price       float64 `json:"price"`
+	// The product's own storefront page, which only the retail mode names.
+	URL            string          `json:"url"`
 	SelectedFinish string          `json:"selectedFinish"`
 	ProductData    ProductData     `json:"product_data"`
 	BuyVariants    []BuyVariant    `json:"store_pass_variant_info"`
@@ -103,6 +105,7 @@ type Client struct {
 	client      *http.Client
 	productLine string
 	storeID     string
+	words       string
 	// The endpoints, held rather than built per call so a test can point
 	// the client at a server it controls.
 	searchURL string
@@ -121,6 +124,15 @@ func NewClient(host, storeID, productLine string) *Client {
 	return &c
 }
 
+// Search returns a client for the products of the same line whose record
+// carries every one of words, in any order. A line the store files several
+// games under, or accessories beside products, is read a slice at a time.
+func (c *Client) Search(words string) *Client {
+	narrowed := *c
+	narrowed.words = words
+	return &narrowed
+}
+
 func (c *Client) buildURL(mode string, params map[string]string) string {
 	u, _ := url.Parse(c.searchURL)
 	q := u.Query()
@@ -131,6 +143,9 @@ func (c *Client) buildURL(mode string, params map[string]string) string {
 	q.Set(mode, "true")
 	q.Set("ignore_is_hot_order", "true")
 	q.Set("sort", SortForward)
+	if c.words != "" {
+		q.Set("q", c.words)
+	}
 
 	// Retail pages arrive with the whole storefront record per product,
 	// near a megabyte a page over a feed that is mostly out of stock, and

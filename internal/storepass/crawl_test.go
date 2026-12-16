@@ -203,3 +203,25 @@ func TestCrawlRoundsAreCapped(t *testing.T) {
 		}
 	}
 }
+
+// A Strict crawl hands over what it reached and reports the page it lost.
+func TestCrawlStrictReportsALostPage(t *testing.T) {
+	server := httptest.NewServer(&fakeFeed{
+		products: feedFixture(),
+		window:   4,
+		pageSize: map[string]int{ModeRetail: 10, ModeBuylist: 12},
+		requests: map[string]int{},
+	})
+	defer server.Close()
+
+	for mode, lost := range map[string]bool{ModeRetail: false, ModeBuylist: true} {
+		crawler := Crawler{Client: NewClient(server.URL, "store", "line"), MaxConcurrency: 4, Strict: true}
+		seen, err := crawler.Crawl(context.Background(), mode, func(Product) {})
+		if (err != nil) != lost {
+			t.Errorf("%s: err = %v, want one: %v", mode, err, lost)
+		}
+		if seen == 0 {
+			t.Errorf("%s: handed over nothing", mode)
+		}
+	}
+}
