@@ -11,6 +11,22 @@ display writes, which is what turns down the few ids linked to another card.
 Every other row is read by wording. A buylist-only run (`-vendors gamenerdz`)
 crawls no retail record, so its buylist is read by wording alone.
 
+## Sealed
+
+`gamenerdz_sealed` reads one product line, `Sealed`, which holds every game's
+sealed product beside accessories, books and board games. Magic, Lorcana and
+One Piece each search it once, for the words opening their products' names.
+`Pokemon` alone matches some thirty thousand records, mostly singles, and
+crawling them all earns a 429, so Pokemon searches for one kind of product at a
+time (`Pokemon booster`, `Pokemon tin`) and keeps each product once.
+
+A product is matched by the storefront's `product_id`, which a datastore
+carries as `gamenerdzId`; the store publishes no TCGplayer id for sealed. The
+ids are kept in [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed).
+Magic is matched by id alone, and the other games fall back to the name.
+Neither mode lists the whole catalog (retail is what is in stock, the buylist
+what has an offer), so `MatchSealedCatalog` reads both.
+
 ## Guards on the wording rules
 
 These guards keep the buylist rules from widening:

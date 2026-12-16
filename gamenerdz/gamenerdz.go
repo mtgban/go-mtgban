@@ -165,6 +165,18 @@ func (gn *Gamenerdz) printf(format string, a ...any) {
 	}
 }
 
+// buylistURL is the buylist page searching one line for a product's name; the
+// storefront gives an offer no page of its own.
+func buylistURL(line, name string) string {
+	u, _ := url.Parse("https://buylist.gamenerdz.com/retailer/buylist")
+	q := u.Query()
+	q.Set("product_line", line)
+	q.Set("q", name)
+	q.Set("sort", "Relevance")
+	u.RawQuery = q.Encode()
+	return u.String()
+}
+
 func (gn *Gamenerdz) processProduct(mode string, product GNProduct) error {
 	cardID, err := gn.resolveProduct(mode, product)
 	if err != nil {
@@ -175,13 +187,7 @@ func (gn *Gamenerdz) processProduct(mode string, product GNProduct) error {
 	}
 
 	if mode == modeBuylist {
-		u, _ := url.Parse("https://buylist.gamenerdz.com/retailer/buylist")
-		q := u.Query()
-		q.Set("product_line", gn.line)
-		q.Set("q", product.DisplayName)
-		q.Set("sort", "Relevance")
-		u.RawQuery = q.Encode()
-		buylistLink := u.String()
+		buylistLink := buylistURL(gn.line, product.DisplayName)
 
 		for _, variant := range product.BuyVariants {
 			if variant.OfferPrice == 0 {

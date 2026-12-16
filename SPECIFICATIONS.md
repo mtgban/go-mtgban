@@ -1054,16 +1054,15 @@ it; `entry4Name` passes over it at every step, the fallback included.
 **Store ids on sealed products.** A sealed product carries at most one id
 per store, in `Identifiers`. Magic's come from MTGJSON. The datastore
 loaders read a sealed entry's optional `identifiers` object, string values
-keyed by go-mtgban's identifier names (`tcgplayerProductId`, `mcmId`,
-`cardtraderId`, `csiId`, `scgId`, `miniaturemarketId`), and hand
+keyed by go-mtgban's identifier names, where each store has its own, and hand
 `AddSealed` its map through `matcher.SealedIdentifiers`, which fills
 `tcgplayerProductId` from `externalLinks.tcgPlayerId` when the object lacks
 it; `AddSealed` drops empty values. Outside Magic, the sealed scrapers
 try the store's id first, per product, and fall back for the rest:
 Cardmarket to its print runs, the CardTrader bridge and the name, CardTrader
 to the TCGplayer id and the name, Cool Stuff Inc (by the retail row's
-`data-pid` and the buylist's `PID`), Star City Games and Miniature Market to
-the name. A fallback never lands on a product holding that store's id (for
+`data-pid` and the buylist's `PID`), Star City Games, Miniature Market and
+Game Nerdz to the name. A fallback never lands on a product holding that store's id (for
 Cardmarket and CardTrader, one that is a number): the listing is refused as
 "product holds its own id" (each store words it its own way), logged and,
 where the scraper tallies drops, counted.
@@ -2580,7 +2579,7 @@ duplicate listing once the card's own listing turns up.
 | `arcanafrisia` | Public buylist endpoint | Buylist-only EU vendor, shorthand `AF`; matches by Scryfall id and maps the store's NM/EX/GD/PL grades onto NM/SP/MP/HP |
 | `cardrush` | Public buylist page, its rows read from the page's Next.js data; the storefront's in-stock product list | Japanese store, shorthand `CR`, Magic alone (JPY); no identifiers, so each row and listing is read from its set and the treatment notes ahead of the name, and only English copies and printings made only in Japanese are priced. NM- and EX+ count as NM on both halves; slabs and sealed are skipped |
 | `enndal` | The store's in-stock product list, walked edition by edition; its Shopify buylist, read from the JSON product lists of its collections | Japanese store, shorthand `ENN`, Magic alone (JPY), buylist paid 20% more in store credit; each product code names its set, number, language and finish (`ECL-MW-0004-EN-NM-normal`), so a card is found by set and number first and by name and set only where the code's number is the store's own. English copies, and other languages only where the printing was made in them; MT and NM are NM, EX SP, VG MP, PR HP, and the buylist's MT row is not bought |
-| `gamenerdz` | StorePass search feed, retail and buylist, through `internal/storepass` | Magic, Lorcana, One Piece and Pokemon; `CreditMultiplier 1.25`; reads a product by the TCGplayer id on its retail record first, then by wording (see its README) |
+| `gamenerdz` | StorePass search feed, retail and buylist, through `internal/storepass` | Magic, Lorcana, One Piece and Pokemon; `CreditMultiplier 1.25`; reads a product by the TCGplayer id on its retail record first, then by wording (see its README). `gamenerdz_sealed` covers the same games from the `Sealed` line, by the store's own id first |
 | `games401` | Tokenless Shopify Storefront API for retail; its own buylist site (`site-data`, `/api/filters`, `/api/cards`) | Canadian store, shorthand `401` (CAD); `CreditMultiplier 1.3`, `NoQuantityInventory`; places rows by the `TCG_<id>` tag, and borrows only `internal/storepass`'s wording helpers; see its README |
 | `starcitygames` | `SCG_API_KEY`: a JSON catalog export for retail, the Meilisearch sell-your-cards index for the buylist | Magic, Lorcana, Riftbound and Flesh and Blood (`scgGames`); every buylist grade by its own status, HP filed at MP too since SCG grades none, and at PL where SCG makes no PL bid; serialized detection; sealed; `CreditMultiplier 1.3` on singles; see its README |
 | `facetofacegames` | Partner API key (`F2F_KEY`), one daily NDJSON export per game | Canadian store, shorthand `F2F`, retail and buylist from one row each (CAD, retail only where `qty` has copies in stock, `CreditMultiplier 1.3`; a Played copy on sale is listed at SP, a foil's at MP; the buylist files a Played offer at SP and MP, a foil's at MP alone, and is floored as `abugames`' is); singles for Magic, Pokemon, Lorcana, Riftbound and Yu-Gi-Oh, sealed for those and One Piece. Magic matches by Scryfall id, with the TCGplayer id deciding where the two land on different cards (token sheets); the rest by TCGplayer id and finish. Links append the partner id as `?dt_id=<id>` to the row's product page |
