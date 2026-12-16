@@ -1,10 +1,12 @@
 package storepass
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
 	"slices"
+	"sync"
 
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -18,6 +20,9 @@ const maxPages = 5000
 type Crawler struct {
 	Client         *Client
 	MaxConcurrency int
+	// Strict makes a crawl that lost a page, or was cancelled, an error
+	// rather than a short answer.
+	Strict bool
 	// Logf reports what the crawl decided and the pages that would not
 	// load. A nil one stays quiet.
 	Logf func(format string, a ...any)
@@ -38,6 +43,18 @@ type crawlState struct {
 	rarities map[string]bool
 	finishes map[string]bool
 	process  func(Product)
+
+	// lost is the first page that would not load, written by the workers.
+	mu   sync.Mutex
+	lost error
+}
+
+func (s *crawlState) lose(err error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.lost == nil {
+		s.lost = err
+	}
 }
 
 // Crawl hands process every product of one mode, once each, the first time
@@ -59,6 +76,9 @@ func (cr *Crawler) Crawl(ctx context.Context, mode string, process func(Product)
 		process:  process,
 	}
 	err := cr.widen(ctx, mode, map[string]string{}, cr.axes(), state)
+	if err == nil && cr.Strict {
+		err = cmp.Or(ctx.Err(), state.lost)
+	}
 	return len(state.seen), err
 }
 
@@ -156,10 +176,9 @@ func (cr *Crawler) widen(ctx context.Context, mode string, filters map[string]st
 // this feed ends. The bound is not a page the crawl expects to reach; it
 // only keeps a misbehaving feed finite.
 //
-// A page that will not load never fails the crawl: the pool logs it and
-// carries on, and the walk still ends at the first empty page behind it. So a
-// run's inventory is never thrown away over one page, and there is nothing
-// here for a caller to handle.
+// A page that will not load does not stop the walk: the pool logs it and
+// carries on, and the walk still ends at the first empty page behind it. The
+// state remembers it, for a Strict crawl to report.
 func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[string]string, hint int, state *crawlState) bool {
 	if hint < 1 {
 		hint = 1
@@ -211,7 +230,9 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 			func(ctx context.Context, page int, results chan<- pageResult) error {
 				products, err := cr.Client.page(ctx, mode, page, sortDir, filters)
 				if err != nil {
-					return fmt.Errorf("page %d: %s", page, err.Error())
+					err = fmt.Errorf("page %d: %w", page, err)
+					state.lose(err)
+					return err
 				}
 				results <- pageResult{page: page, products: products}
 				return nil
