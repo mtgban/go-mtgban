@@ -504,19 +504,16 @@ func worldsYear(inCard *matcher.InputCard) string {
 // AliasEdition spells an edition string toward a set name using the string
 // alone. See matcher.GameRules.
 func (r Rules) AliasEdition(b *matcher.Backend, edition string) string {
-	edition = strings.TrimSpace(edition)
-	for _, prefix := range []string{"Pokemon TCG", "Pokemon", "Pokémon"} {
-		if strings.HasPrefix(edition, prefix) {
-			trimmed := strings.TrimSpace(strings.TrimLeft(strings.TrimPrefix(edition, prefix), ":-"))
-			// A set really named for the game keeps its name: "Pokemon Go"
-			// and "Pokemon Futsal Promos" are sets, not decorations.
-			if _, err := b.GetSetByName(trimmed); err == nil {
-				edition = trimmed
-			}
-			break
+	edition = matcher.TrimEdition(edition)
+	trimmed := matcher.TrimEdition(edition, "Pokemon TCG", "Pokemon", "Pokémon")
+	if trimmed != edition {
+		// A set really named for the game keeps its name: "Pokemon Go"
+		// and "Pokemon Futsal Promos" are sets, not decorations.
+		_, err := b.GetSetByName(trimmed)
+		if err == nil {
+			edition = trimmed
 		}
 	}
-	edition = strings.TrimSpace(strings.TrimSuffix(edition, "Singles"))
 	// The generic promo headings resolve to no set on purpose: the heading
 	// spans every promotional set the game has - and it has more than
 	// thirty - so it can gate the promo names but must not narrow the

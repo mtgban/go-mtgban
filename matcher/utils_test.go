@@ -414,6 +414,28 @@ func TestIsPromoHeading(t *testing.T) {
 	}
 }
 
+func TestTrimEdition(t *testing.T) {
+	names := []string{"One Piece TCG", "One Piece"}
+	for _, tt := range []struct{ edition, want string }{
+		{"One Piece TCG: Romance Dawn Singles", "Romance Dawn"},
+		{" One Piece- Romance Dawn ", "Romance Dawn"},
+		{"Romance Dawn", "Romance Dawn"},
+		{"Romance Dawn One Piece", "Romance Dawn One Piece"},
+		{"Singles Romance Dawn", "Singles Romance Dawn"},
+		{"One Piece Singles", ""},
+		{"", ""},
+	} {
+		got := TrimEdition(tt.edition, names...)
+		if got != tt.want {
+			t.Errorf("TrimEdition(%q) = %q, want %q", tt.edition, got, tt.want)
+		}
+	}
+	got := TrimEdition("One Piece: Romance Dawn Singles")
+	if got != "One Piece: Romance Dawn" {
+		t.Errorf("TrimEdition with no game name = %q, want the name kept", got)
+	}
+}
+
 var NumberTests = []ExtractTest{
 	{
 		In:  "123",

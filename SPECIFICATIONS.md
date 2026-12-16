@@ -652,7 +652,8 @@ names such as *Erase (Not the Urza's Legacy One)* and *B.F.M.*; every
 game's `Prefilter` hook but Pokemon's calls it. The
 other shared word and number helpers games and scrapers use live in
 `utils.go` too: `SaysWord` (a whole word, case-folded), `PlainOrdinal`,
-`CanonicalTail`, `IsPromoHeading`, `Cut`, `Title` and `ParsePrice`.
+`CanonicalTail`, `IsPromoHeading`, `TrimEdition`, `Cut`, `Title` and
+`ParsePrice`.
 
 Magic's promo dates live in `matcher/magic/mtgjson.go`, including
 `BuyABoxInExpansionSetsDate` (2018-04) and `PromosForEverybodyYay` (2019-10).
