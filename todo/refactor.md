@@ -110,42 +110,9 @@ Each removes a copy that has already cost repeated edits.
 - [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
 - [x] 4.7 The SYP list publishes the cards it names only in Lightly Played, and
   logs what it skips (#1778).
-- [x] 4.8 starcitygames no longer recovers a panic per product.
-- [ ] **4.10 Code comments the docs sweep could not reach** (low, S). Each
-  says something false about the code as it stands:
-  - core: `rules.go:28-30` (names only two games), `rules.go:105` and
-    `backend.go:506-535` ("every loader calls" the index steps; `Complete`
-    does), `card.go:278-281` (`GetSetByName` runs `AliasEdition`, not the
-    whole fixup), `utils.go:369-371` (orphan lines), `sealed.go:11-19` (two
-    games named), `api.go:293-314` (`HasPrinting` reads `editions[0]` only),
-    `api.go:625-649` (duplicate paragraph), `datastore.go:112-118`,
-    `:297-300`, the `PlainNumber` doc (Palworld returns `""`; "owns its
-    finish names");
-  - games: the "_holo becoming _holofoil" history paragraphs
-    (`gundam.go:318`, `onepiece.go:363`, `yugioh.go:358`,
-    `fleshandblood.go:467`, `pokemon.go:461`, `palworld.go:308`), the
-    orphaned `qualifiedName` doc in `riftbound.go:191`, the doubled sealed
-    comments in `lorcana.go:659-666` and `riftbound.go:424-430`, and the
-    `internal/gametest` package doc;
-  - `mtgban`: the truncated `ScraperInfo` doc (`mtgban.go:135`), "If not
-    already loaded, it will start scraping" (`:390, :405`), `base.go:396,
-    413`, and the `creditMuliplier` parameter spelling;
-  - cmds and internal: bantool's `-datastore` help ("AllPrintings file"),
-    the `tcgid4scryfall` and `boosterList` package docs, the
-    `internal/storepass` doc, the workflowgen template comment
-    ("simplecloud.Open"), `internal/testrules`' loader list (names a
-    nonexistent `datastore.Load`, misses `ReadDated` and
-    `gametest.Backend`), the `ebaymatch` `Options.Batch` doc (names an
-    internal constant), `ci.yml:256-257` (coolstuffinc no longer re-parses);
-  - scrapers: `cardmarket/market.go:36-46, 266, 269` (the operator message
-    should name `BAN_API_KEY`), `resolver.go:29-47` and `sealed.go:33`
-    (exported-sounding field names, history), `market_filter.go:131-147`
-    (sealedev cross-reference), `sealed.go:300-306` (contradicts
-    `SealedBridgeUseOf`), `cardtrader/sealed.go:46`, `cardtrader.go:741,
-    747` and `fleshandblood.go:115` ("see the commit"),
-    `cardkingdom/register.go:18-20`, `secretdeskorrigans.go:40`,
-    `sealedev.go:41`, and `slabtitle/doc.go:39-67` (a third copy of the
-    Pokemon house rules).
+- [x] 4.8 starcitygames no longer recovers a panic per product (#1780).
+- [x] 4.10 The comments that said something false about the code are corrected
+  (#1781).
 
 ## Phase 5 - documentation left for later
 
