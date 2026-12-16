@@ -100,125 +100,25 @@ Each removes a copy that has already cost repeated edits.
 - [x] 2.11 auctionmatch and ebaymatch consistency: `Result` aliased, one batch
   check, nil guards in ebaymatch. `kindsRun` and the suites' SQL drivers stay
   apart: they differ in what they answer.
-- [ ] **2.12 bantool's dump twins** (low, S). `dumpSeller`/`dumpVendor`
-  (`cmd/bantool/main.go:453-530`) and the two NDJSON writers (`:410-441`)
-  differ in a few lines. Proof: the dump tests unchanged.
-- [ ] **2.13 Decision: boosterGen and boosterList onto `matcher/sealed`**
-  (low-medium, M). boosterGen reimplements `BoosterPicks` with unbounded
-  rerolls that can loop forever (`cmd/boosterGen/main.go:75-211`);
-  boosterList samples one opening per pack where `ProductCounts` would list
-  the contents. Output changes, so it needs a call.
-
-## Phase 3 - files that hold more than one thing
-
-Pure moves. Proof for each: build and vet, the package's tests and goldens
-unchanged, and for Magic the corpus byte-identical.
-
-- [ ] **3.1 cardmarket per-game files** (medium, M). Much of
-  `resolver.go` is per game: Magic and its token pairing
-  (`:401-808`) to `magic.go`, Flesh and Blood (`:250-400`, plus most of
-  `utils.go`) to `fleshandblood.go`, `matchPokemon` and
-  `matchYugioh` to their files. `preprocess.go`'s table rewrite stays
-  parked.
-- [ ] **3.2 starcitygames per-game files** (medium, M). `catalog.go`: Flesh
-  and Blood, Magic, Lorcana and Riftbound out; stream and pipeline stay.
-- [ ] **3.3 cardtrader and coolstuffinc leftovers** (low, S). cardtrader's
-  slab reading (`cardtrader.go:123-260`) to `slab.go` and `tcgIDOverrides`
-  (`:309-548`) to `table.go`; coolstuffinc's Yu-Gi-Oh-only helpers
-  (`coolstuffinc.go:1209-1368`) to `yugioh.go`, `catalogTreatment` to
-  `pokemon.go`.
-- [ ] **3.4 Magic's loader in phases** (medium, M). Split `newBackend`
-  (`matcher/magic/mtgjson.go:771-1535`): `patchCard` for the
-  `switch set.Code`, the per-set pass, the alternates, the hash and id pass.
-  Then split `mtgjson.go` by concern: the vocabulary constants and date
-  thresholds to `vocabulary.go`, the language-set minting
-  to `languages.go`. Proof: Magic corpus plus a sorted JSON dump of the
-  whole Magic backend before and after.
-- [ ] **3.5 Optional: Magic `rules.go` by hook** (low, M). Split into
-  edition, printings, cards, names; `tokenpairs.go` split into minting and
-  the exported lookups. `FilterPrintings`' long case bodies could become
-  named functions in the same order; the per-card `AdjustEdition` switch
-  stays, by decision.
-- [ ] **3.6 Core file layout** (low-medium, S). `matcher/sealed.go` is the
-  sealed-name resolver plus the build-phase filing: move `AddSealed`,
-  `SealedIdentifiers`, `SortSealed` beside `AddName`, name the resolver file
-  for what it is. Move the promo-type vocabulary out of `api.go`
-  to `promotype.go`, and `BuildSealedProductMap` beside the sealed
-  filing, hoisting its per-append `sort.Slice` out of the loop. Errors and
-  `AliasingError` out of `utils.go`.
-- [ ] **3.7 slabtitle shared helpers out of game files** (medium, S).
-  `digitsOnly`, `numberWords`, `holdsGrader`, `unlabelled`, `hasSlug`
-  (`onepiece.go`), `namesHolding` (`gundam.go`) and `cutSpans`/`partsBetween`
-  (`market_numbers.go`) are used across games: to `shared.go` and
-  `market_words.go`; replace the inline copies of `holdsGrader`;
-  rename `houseOnly` to `pokemonHouseOnly`. Then split `NewPokemon`
-  into data reading and index building as its siblings are, and
-  merge the year regexes `reYear` and `reYearSpan`.
-- [ ] **3.8 Scraper tables and single-file packages** (low, S).
-  `hareruya/preprocess.go`'s `promoMap` to `table.go`;
-  `miniaturemarket.go` into `api.go`, `preprocess.go`,
-  `sealed.go`; `mtgban`'s `slabGrades` into `slab.go`.
-- [ ] **3.9 tcgplayer's `Preprocess` next to its one caller** (medium-low,
-  S-M). `tcgplayer/preprocess.go` is on no scrape path; only
-  `cmd/tcgid4scryfall` calls it. Keep `GetProductNameAndVariant` and
-  `GetProductNumber`, which `cataloglinks.go` uses. Proof: the tool's export
-  identical.
+- [ ] **2.13 boosterGen's rerolls can loop forever** (low-medium, S). It
+  redraws with no limit when a sheet cannot satisfy its colour or duplicate
+  rule (`cmd/boosterGen/main.go:141-180`): give up with an error after a
+  limit, as `matcher/sealed` does. Nothing else moves there.
 
 ## Phase 4 - API surface and conventions
 
-- [ ] **4.1 `Complete` as the only build entry** (medium, M). `SetRules`,
-  `IndexSets`, `IndexSetUUIDs`, `IndexRarities`, `SortSealed` are exported,
-  but `Complete` is their only production caller. Hand-built test backends
-  call `b.Complete(nil)` (safe: it only builds known finishes and shares
-  printings); unexport them; drop `Open`'s unreachable `sealedIdx`
-  branch. Scraper and site test files change; the site's at its next
-  bump.
-- [ ] **4.2 Magic-only constructors refuse other games** (low-medium, S).
-  `cardkingdom`, `manapool` and `sealedev` constructors return no error and
-  check no game. Return `(*T, error)` and refuse `b.Game != GameMagic`;
-  only in-repo tests call them.
-- [ ] **4.3 Trim exports with no caller** (low, S). Checked against the
-  repository and mtgban-website: `HasNonfoilPrinting`; slabtitle's
-  stub product matchers (one unexported `noRecords`), `VersionFamily`,
-  `Parse`, and the house and market types (replace the cmds' compile-time
-  assertions with a slabtitle test); `pokemon.NewRules`;
-  `cardmarket.PreprocessError`; `hareruya.Preprocess` beside its unexported
-  twin. Keep `matcher.ProductKeyOf`: deadcode flags it, but the site calls
-  it.
 - [ ] **4.4 Dead code and dead fields** (low, S). Palworld's `AdjustEdition`
   repeats the default (`palworld/rules.go:140`); cardgamecorner's
   `verboseLog` is never set; Lorcana's `AllCards` decodes fields nothing
   reads (Abilities, FullText, Errata and the rest), unlike every other
   loader. Proof: Palworld and Lorcana goldens, backend dump.
 - [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
-- [ ] **4.6 Move bantool's half overrides into the scrapers** (low, S-M).
-  `targets()` (`cmd/bantool/main.go:200-201`) hard-codes them; the
-  constructors know `b.Game` and can disable the half themselves.
-- [ ] **4.7 Convention breaks** (low, S each).
-  - Hand-rolled pools: `cmd/tcgid4scryfall/main.go:185-206` and sealedev's
-    Monte Carlo (`sealedev/sealedev.go:344-392`) onto `WorkerPool`.
-  - `cmd/manapoolOrders/main.go:153-163` builds its own retryablehttp
-    client: `mtgban.NewHTTPClient` with retries and wait.
-  - starcitygames' `catalogCondition` (`catalog.go:2041`) maps grades by
-    hand: map "Played" to SP, then `ParseCondition` (measure first).
-  - SYP drops unresolved skus silently (`tcgplayer/syplist.go:184-187`):
-    count them as `skusToPrice` does.
-  - `resolvedOpts` copies every `ArbitOpts` field (`mtgban/arbit.go:164-208`):
-    embed it and apply its defaults.
-  - One affiliate field name (`partner` in mintcard and facetofacegames,
-    `affiliate` in miniaturemarket).
-  - Calls folded into an `if` in code added since the rule: starcitygames
-    (most in `catalog.go:1030-1060`), coolstuffinc, cardtrader,
-    `slabtitle/market_pokemon.go:78, 611, 635, 779`,
-    `market_pokemon_sets.go:49, 53`, `matcher/sealed.go:664`, cardmarket
-    and tcgplayer.
+- [ ] **4.7 The SYP list drops skus silently** (low, S). It skips the ones it
+  cannot find or match (`tcgplayer/syplist.go:184-192`): count and log them,
+  as `skusToPrice` does.
 - [ ] **4.8 Decision: starcitygames' per-product `recover()`** (low, S).
   `starcitygames.go:116`, `sealed.go:162, 382`; the only package that turns
   a panic into a log line. Removing it lets a nil dereference fail tests.
-- [ ] **4.9 Decision: `internal/storepass`** (low, S). Only gamenerdz uses its
-  client and crawler (`gamenerdz/api.go` is nothing but aliases); games401
-  uses only its wording helpers. Fold it into gamenerdz, or keep it and fix its
-  package doc. Leaning: keep, fix the doc.
 - [ ] **4.10 Code comments the docs sweep could not reach** (low, S). Each
   says something false about the code as it stands:
   - core: `rules.go:28-30` (names only two games), `rules.go:105` and
@@ -295,6 +195,18 @@ Already decided; not to be raised again unless asked:
   code into core (#1390); a scraper scaffold (#1391); the Arbit NM rename
   (#1395).
 - A trimmed datastore fixture, or a `-short` skip on datastore tests.
+- Changes that only move or reshape working code, whose churn outweighs the
+  gain (#1773): merging bantool's dump functions; moving boosterGen and
+  boosterList onto `matcher/sealed`; splitting or renaming files by game or
+  by concern (all of the former Phase 3); unexporting the build steps behind
+  `Complete`, or exports with no caller; a game check in the Magic-only
+  constructors (`mtgban.NewScraper` already refuses the datastore); moving
+  bantool's half overrides into the scrapers; folding `internal/storepass`
+  into gamenerdz; sweeping hand-rolled pools, folded `if` calls and field
+  names to the conventions.
+- Merging auctionmatch and ebaymatch, as packages or as commands: the loop
+  they share is already `internal/matchrun`, and their tables, readings and
+  kinds differ.
 - Tests that pin `ci.yml` text (#1692); pins added for their own sake.
 - A generic inventory/buylist record; `WorkerPool` panic recovery or
   buffering.
