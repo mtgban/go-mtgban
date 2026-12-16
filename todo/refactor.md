@@ -116,13 +116,8 @@ Each removes a copy that has already cost repeated edits.
 
 ## Phase 5 - documentation left for later
 
-- [ ] **5.1 Condense SPECIFICATIONS.md §2.8 and §2.9** (medium, M). Most
-  of their length is per-wording rules that the data files' field
-  docs and the golden case files already state. Keep the architecture
-  (pipeline, stages, house-only copies, data-file roles, the constructor
-  versus `CatalogProblems` policy, versioning, database semantics, the
-  `Effective` table) and give each game one table: data key, one-line
-  effect, test name.
+- [x] 5.1 SPECIFICATIONS.md §2.8 and §2.9 keep the architecture, and each
+  game's wording rules are a table of data key, effect and test.
 - [ ] **5.2 ADR follow-ups** (low, S). ADR-0009's Decision §1 has grown
   Pokemon reading rules that restate §2.8: an amendment
   note pointing there. ADR-0007's mtgban-website action items look done
