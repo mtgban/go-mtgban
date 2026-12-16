@@ -121,10 +121,7 @@ Each removes a copy that has already cost repeated edits.
 - [x] 5.2 ADR-0006, ADR-0007 and ADR-0009 say what has changed since (#1784).
 - [x] 5.3 bantool reads the B2 credentials under the secrets' names, as a local
   `.env` and `internal/datastore` do (#1785).
-- [ ] **5.4 Re-check SPECIFICATIONS.md §7 against mtgban-website** (low, S).
-  The names it gave for the site's seller lists (`GetSellers()`,
-  `atomic.Pointer[[]mtgban.Seller]`) are not in the site; they were removed,
-  not replaced. Describe what the site does today.
+- [x] 5.4 SPECIFICATIONS.md §7 describes what mtgban-website does today (#1787).
 - [ ] **5.5 cardmarket/README.md: say which scrapers use the resolver**
   (low, S). "The shared resolver" says `Index` and `Market` share
   `resolver.go` but not that `Sealed` matches without it, and the paragraph

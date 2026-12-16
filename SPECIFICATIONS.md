@@ -2328,7 +2328,16 @@ datastore, and never runs scrapers in-process. Canonical patterns:
   is loading another backend; the old one stays valid for whatever still
   holds it, and must not be mutated (§2.1).
 - **Consume pre-scraped JSON** - `mtgban.ReadSellerFromJSON` /
-  `ReadVendorFromJSON` per `game/name/kind/shorthand`.
+  `ReadVendorFromJSON` per `<game>/<store>/<kind>/<shorthand>.json.xz` of the
+  dumps bucket, fetched through a `WorkerPool`.
+- **Publish the loaded stores as one snapshot** - the site's `prices` value
+  holds the sellers, the vendors and every index over them. A load builds the
+  next one whole and swaps it in, and nothing in a published one changes, so a
+  page reads sides and indexes of the same load. The datastore and what is
+  derived from it are swapped the same way.
+- **Keep bids apart from asks** - the snapshot splits the `AuctionMode` sellers
+  from the stores, and whatever compares prices walks the stores only
+  (ADR-0007).
 - **Build a store from records** - `mtgban.NewSellerFromInventory` /
   `NewVendorFromBuylist` when you already hold an `InventoryRecord` /
   `BuylistRecord`.
@@ -2337,22 +2346,23 @@ datastore, and never runs scrapers in-process. Canonical patterns:
   `Probe()` to pick the newest printing (the upload flow);
   `b.MatchID(scryfallID, foil, etched)` for the external-id fast path.
 - **Search dispatcher** - switch over `SearchEquals`/`SearchContains`/
-  `SearchHasPrefix`/`SearchRegexp`/`SearchSealedEquals`, falling back to
-  `Match`.
+  `SearchHasPrefix`/`SearchRegexp`/`SearchSealedEquals`/
+  `SearchSealedContains`, falling back to `Match` except in a search of sealed
+  product.
 - **Arbitrage pipeline** - construct one `mtgban.ArbitOpts`, tune it with
   `CustomCardFilter(co *matcher.CardObject)` and
   `CustomPriceFilter(cardId, mtgban.InventoryEntry)` closures, then dispatch
   `mtgban.Arbit`/`mtgban.Mismatch` by direction over the loaded sellers and
   vendors; sort the `[]ArbitEntry`. Apply `CreditMultiplier` yourself
   if you want store-credit pricing - `Arbit` does not.
-- **Buylist pricing reducer** - range `GetVendors()`, filter by `SealedMode`/
-  shorthand, fold `vendor.Buylist()` entries into a price map
-  (`getVendorPrices`).
+- **Price reducer** - range the snapshot's vendors, or its stores, filter by
+  `SealedMode`/shorthand, fold each `Buylist()` or `Inventory()` into a price
+  map (`getVendorPrices`, `getSellerPrices`).
 - **Sealed introspection** - `GetSealedUUIDs` and `matcher/sealed`'s
-  `ProductDecklist`/`ProductPicks`/`IsRandom`/`HasDecklist` (the website
-  surfaces booster/deck flags but delegates generation to the matcher). It
-  does not call `BoosterPicks`
-  directly - for that, the embedded `cmd/` tools are the example.
+  `ProductDecklist`/`ProductCounts`/`ProductPicks`/`IsRandom`/`HasDecklist`:
+  the website shows the booster and deck flags and the odds, and leaves working
+  out the contents to the matcher. It does not call `BoosterPicks` directly;
+  `cmd/boosterList` is the example for that.
 - **CSV export**: `mtgban.WriteBuylistToCSV(b, records, creditMultiplier, w)`
   straight to an HTTP writer.
 - **Plumbing the site reuses** - `NewHTTPClient` and its `WithHTTP*`
@@ -2361,5 +2371,7 @@ datastore, and never runs scrapers in-process. Canonical patterns:
   `ProfitabilityQuantityWeight` for scoring rows of its own.
 - **Rarities and colours of the game served** - the search reads `r:` words
   through `RarityName`, a single letter as each of `b.Rarities` it begins,
-  and ranks `r>`/`r<` by `b.RarityRank`; the palette and the guide list
-  `b.Rarities` and `b.Colors` rather than a list written for Magic (§2.1).
+  and ranks `r>`/`r<` by `b.RarityRank`; the palette lists `b.Rarities` and
+  `b.Colors` rather than a list written for Magic (§2.1).
+- **eBay listings** - the site reads the verdicts `cmd/ebaymatch` stored and
+  asks `ebaymatch.Effective` which card each listing is shown under (§2.9).
