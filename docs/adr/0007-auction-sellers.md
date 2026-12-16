@@ -96,9 +96,11 @@ number of that type. Their names and meaning are fixed here:
 ## Action items
 
 - [x] go-mtgban: `ScraperInfo.AuctionMode`, with its round-trip test.
-- [ ] mtgban-website: exclude `AuctionMode` sellers from price comparisons,
-      and keep them apart from asks on the Graded page.
-- [ ] mtgban-website: build the auction seller behind a switch that is off by default.
-- [ ] mtgban-website: constants for Decision 4's `ExtraValues` keys, beside
-      the first code that reads them; nothing in go-mtgban reads or writes
-      them.
+- [x] mtgban-website: exclude `AuctionMode` sellers from price comparisons,
+      and keep them apart from asks on the Graded page (`splitSellers` in
+      `load.go`).
+- [x] mtgban-website: build the auction seller behind a switch that is off by
+      default (`auction_lots_live`, the houses switched on for each game).
+- [x] mtgban-website: constants for Decision 4's `ExtraValues` keys, beside
+      the first code that reads them (`internal/auctionlots`); nothing in
+      go-mtgban reads or writes them.

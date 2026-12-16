@@ -117,13 +117,8 @@ Each removes a copy that has already cost repeated edits.
 ## Phase 5 - documentation left for later
 
 - [x] 5.1 SPECIFICATIONS.md §2.8 and §2.9 keep the architecture, and each
-  game's wording rules are a table of data key, effect and test.
-- [ ] **5.2 ADR follow-ups** (low, S). ADR-0009's Decision §1 has grown
-  Pokemon reading rules that restate §2.8: an amendment
-  note pointing there. ADR-0007's mtgban-website action items look done
-  (`AuctionMode` and the `ExtraValues` keys are read there): verify and
-  tick. ADR-0006 lists PSA, BGS and CGC for ABU and Hareruya, which now
-  read TAG and SGC (and ARS at Hareruya): a note.
+  game's wording rules are a table of data key, effect and test (#1783).
+- [x] 5.2 ADR-0006, ADR-0007 and ADR-0009 say what has changed since (#1784).
 - [ ] **5.3 Decision: several spellings of the B2 credentials** (low, S).
   bantool reads `B2_KEY_ID`/`B2_APP_KEY` and `*_DATASTORE`;
   `internal/datastore` and `cache-b2.yml` read `B2_APPLICATION_KEY_ID`/
