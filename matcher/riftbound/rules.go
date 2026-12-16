@@ -353,7 +353,7 @@ func qualifiedBaseName(b *matcher.Backend, name, variation string) string {
 //
 // Numbers compare through stripNumberLetter's reduction rather than as
 // written, so a lettered organized-play sibling still agrees with the rest
-// of the name's plain printings (see the commit message).
+// of the name's plain printings: "Teemo, Scout" is 197 and 197b.
 func qualifiedNameNumber(b *matcher.Backend, name string) string {
 	var number string
 	for _, uuid := range b.Hashes[matcher.Normalize(name)] {
@@ -594,10 +594,10 @@ func (Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets []m
 // promoOrdinalTiebreak breaks a same-numbered organized-play pair that
 // differs only by the champion promo type, using the position Cardmarket's
 // own "V.N" wording claims - the one storefront that ever sends it, glued
-// onto the number by its resolver ("051 V.1 - Rare"). V.1 is the
-// non-champion row and V.2 the champion one on all six such pairs today (see
-// the commit message); anything else - no "V.N" at all, or more than one
-// card on either side - is left for the tiers below to settle.
+// onto the number by its resolver ("051 V.1 - Rare"). V.1 is read as the
+// non-champion row and V.2 as the champion one, the V.2 row being priced far
+// above its V.1 as the scarcer stamp is; anything else - no "V.N" at all, or
+// more than one card on either side - is left for the tiers below to settle.
 func promoOrdinalTiebreak(cards []matcher.Card, variation string) []matcher.Card {
 	ordinal := extractOrdinal(variation)
 	if ordinal != 1 && ordinal != 2 {
