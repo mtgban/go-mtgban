@@ -119,10 +119,8 @@ Each removes a copy that has already cost repeated edits.
 - [x] 5.1 SPECIFICATIONS.md §2.8 and §2.9 keep the architecture, and each
   game's wording rules are a table of data key, effect and test (#1783).
 - [x] 5.2 ADR-0006, ADR-0007 and ADR-0009 say what has changed since (#1784).
-- [ ] **5.3 Decision: several spellings of the B2 credentials** (low, S).
-  bantool reads `B2_KEY_ID`/`B2_APP_KEY` and `*_DATASTORE`;
-  `internal/datastore` and `cache-b2.yml` read `B2_APPLICATION_KEY_ID`/
-  `B2_APPLICATION_KEY`. Unify, or document the mapping in one place.
+- [x] 5.3 bantool reads the B2 credentials under the secrets' names, as a local
+  `.env` and `internal/datastore` do (#1785).
 - [ ] **5.4 Re-check SPECIFICATIONS.md §7 against mtgban-website** (low, S).
   The names it gave for the site's seller lists (`GetSellers()`,
   `atomic.Pointer[[]mtgban.Seller]`) are not in the site; they were removed,

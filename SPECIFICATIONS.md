@@ -2136,11 +2136,10 @@ credentials.
   (`WithSealedIDs`, gaps only, never changing an id the datastore holds);
   unset means no merge, and an unreadable or malformed file exits 1.
   `MAX_CONCURRENCY` and `AFFILIATE` reach
-  every scraper. Output credentials are `B2_KEY_ID`/`B2_APP_KEY` (or
-  `AWS_*` for S3), and the datastore's `B2_KEY_ID_DATASTORE`/
-  `B2_APP_KEY_DATASTORE` fall back to them; `internal/datastore`, which the
-  match commands use, reads `B2_APPLICATION_KEY_ID`/`B2_APPLICATION_KEY`
-  instead. An `http(s)` datastore path goes through bantool's own read-only
+  every scraper. Output credentials are the dumps bucket's B2 pair (or
+  `AWS_*` for S3), and the datastore's pair falls back to it;
+  `.github/workflows/README.md` ("The B2 keys") gives their names.
+  An `http(s)` datastore path goes through bantool's own read-only
   `HTTPBucket`. Scrapers load one after another; a failure naming one half
   keeps the other. After the run bantool logs the collision reports
   (`SuspectPricings`, `CollapsedPricings`) and writes
