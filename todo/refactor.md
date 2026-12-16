@@ -100,10 +100,8 @@ Each removes a copy that has already cost repeated edits.
 - [x] 2.11 auctionmatch and ebaymatch consistency: `Result` aliased, one batch
   check, nil guards in ebaymatch. `kindsRun` and the suites' SQL drivers stay
   apart: they differ in what they answer.
-- [ ] **2.13 boosterGen's rerolls can loop forever** (low-medium, S). It
-  redraws with no limit when a sheet cannot satisfy its colour or duplicate
-  rule (`cmd/boosterGen/main.go:141-180`): give up with an error after a
-  limit, as `matcher/sealed` does. Nothing else moves there.
+- [x] 2.13 boosterGen draws only from the cards a sheet can still give, and
+  stops with an error when none is left.
 
 ## Phase 4 - API surface and conventions
 
