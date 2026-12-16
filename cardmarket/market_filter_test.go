@@ -34,7 +34,7 @@ func TestMarketFilterParamsCoverage(t *testing.T) {
 }
 
 // TestMarketFilterRequiredCoverage pins which of the seven filtered games
-// truly require BanPriceKey to run at all - Magic, Pokemon and YuGiOh,
+// truly require banPriceKey to run at all - Magic, Pokemon and YuGiOh,
 // whose own catalogs don't fit a nightly budget unfiltered (see
 // marketFilterParams) - against the other four, which clear their own
 // budget unfiltered too and only lose call-volume savings, not the ability
@@ -50,10 +50,10 @@ func TestMarketFilterRequiredCoverage(t *testing.T) {
 	}
 	for gameID := range want {
 		if !marketFilterRequired[gameID] {
-			t.Errorf("gameID %d should require BanPriceKey", gameID)
+			t.Errorf("gameID %d should require banPriceKey", gameID)
 		}
 		if _, filtered := marketFilterParams[gameID]; !filtered {
-			t.Errorf("gameID %d requires BanPriceKey but is not in marketFilterParams", gameID)
+			t.Errorf("gameID %d requires banPriceKey but is not in marketFilterParams", gameID)
 		}
 	}
 }

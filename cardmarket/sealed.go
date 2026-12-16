@@ -30,7 +30,7 @@ type Sealed struct {
 	// Optional field to select a single product name to go through
 	targetProduct string
 
-	// TCGBridge maps a Cardmarket product id to the TCGplayer id of the
+	// tcgBridge maps a Cardmarket product id to the TCGplayer id of the
 	// same sealed product, for datastores that do not catalog cardmarket's
 	// own ids (riftbound, lorcana). bantool builds it from cardtrader's
 	// blueprints, the one source linking the two marketplaces; the scraper
@@ -299,11 +299,9 @@ func pricedProducts(inventory mtgban.InventoryRecord, placed sealedPlacement) (b
 
 // nameFallback reports whether what the datastore has no Cardmarket id for
 // resolves by name instead, as it does in every game but Magic. The TCGplayer
-// bridge settles what an id can settle and the resolver catches the rest, but
-// the bridge is an improvement on the name pass rather than a precondition for
-// it: requiring one left every game whose datastore carries no mcmId priced at
-// nothing at all unless CardTrader credentials happened to be configured
-// beside them.
+// bridge settles what an id can settle and the resolver catches the rest. The
+// name pass itself runs without a bridge; the registered scraper is refused
+// one short of it (see SealedBridgeUseOf), a name being the weaker evidence.
 func (mkm *Sealed) nameFallback() bool {
 	return mkm.gameID != cm.GameMagic
 }

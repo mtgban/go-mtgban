@@ -38,8 +38,7 @@ type SecretDesKorrigans struct {
 	client *http.Client
 }
 
-// NewScraper returns a scraper matching against b, failing if the edition
-// list cannot be read.
+// NewScraper returns a scraper matching against b.
 func NewScraper(b *matcher.Backend) (*SecretDesKorrigans, error) {
 	sdk := SecretDesKorrigans{backend: b}
 	sdk.inventory = mtgban.InventoryRecord{}

@@ -25,12 +25,9 @@ import (
 // Index reads it off the published price guide, Market queries the
 // product's own live listings.
 //
-// Embedded anonymously, not held by reference: a scraper's own field access
-// (mkm.tcgBridge = ...) and its own calls (mkm.resolveProduct(...)) both
-// promote through unchanged, so this extraction changed no call site in
-// Index - only where the fields and methods are defined.
+// Both embed it, so its fields and methods read as the scraper's own.
 type resolver struct {
-	// TCGBridge maps a Cardmarket product id to the TCGplayer id of the
+	// tcgBridge maps a Cardmarket product id to the TCGplayer id of the
 	// same single, for the catalogs whose same-name products are told
 	// apart only by an exact id: Yu-Gi-Oh and Flesh and Blood carry no
 	// collector number, Pokemon sells one card on shelf after shelf, and
@@ -40,10 +37,10 @@ type resolver struct {
 	// itself stays vendor-pure and receives it as plain data.
 	tcgBridge map[int]int
 
-	// TargetEdition optionally restricts resolution to a single edition.
+	// targetEdition optionally restricts resolution to a single edition.
 	targetEdition string
 
-	// Catalog is the published id-map catalog a scraper may resolve from
+	// catalog is the published id-map catalog a scraper may resolve from
 	// before falling back to name/number matching. bantool loads it from
 	// CARDMARKET_CATALOG_PATH; nil is a resolver with no id map at all, which
 	// checkCatalog refuses to walk when the game needs one to walk safely.

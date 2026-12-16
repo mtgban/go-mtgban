@@ -34,16 +34,11 @@ type Market struct {
 	logCallback mtgban.LogCallbackFunc
 	affiliate   string
 
-	// BanPriceKey authenticates the mtgban price snapshot Load reads to
+	// banPriceKey authenticates the mtgban price snapshot Load reads to
 	// restrict the games marketFilterParams covers to the cards worth a
-	// live call. Magic, Pokemon and YuGiOh need it to fit a nightly budget
-	// at all - Load refuses to run any of them without one, rather than
-	// starting a walk it cannot finish (see marketFilterRequired). Lorcana,
-	// Riftbound, Flesh and Blood and One Piece fit their own budget
-	// unfiltered too, so a missing key there is a real degradation, not a
-	// hard failure: Load falls back to running them unfiltered and logs
-	// that it did, rather than refusing to run at all over a filter that
-	// only saves call volume, not correctness, for those four.
+	// live call. Without one Load refuses the games in marketFilterRequired,
+	// which do not fit a nightly budget unfiltered, and runs the others
+	// unfiltered, which costs calls and no correctness.
 	banPriceKey string
 
 	inventoryDate time.Time
@@ -263,9 +258,9 @@ func (mkm *Market) Load(ctx context.Context) error {
 			candidates = marketCandidates(mkm.backend, mkm.gameID, snap)
 			mkm.printf("Restricting to %d of this game's uuids, from the price snapshot", len(candidates))
 		case marketFilterRequired[mkm.gameID]:
-			return fmt.Errorf("%s needs a pre-filtered candidate set to fit its scrape budget, and BanPriceKey is not set", mkm.backend.Game)
+			return fmt.Errorf("%s needs a pre-filtered candidate set to fit its scrape budget, and %s is not set", mkm.backend.Game, SecretBanKey)
 		default:
-			mkm.printf("BanPriceKey not set - running %s unfiltered rather than pre-filtered", mkm.backend.Game)
+			mkm.printf("%s not set - running %s unfiltered rather than pre-filtered", SecretBanKey, mkm.backend.Game)
 		}
 	}
 

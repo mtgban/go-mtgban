@@ -112,9 +112,9 @@ func fabNumber(bp *Blueprint, number string) string {
 
 // fabDoubleSidedFace reports whether a Flesh and Blood collector number
 // names no printing of its own, existing in the backend only as a face of
-// at least two double-sided pairings and never standalone. See the commit
-// for why a number that also carries a printing of its own (Spectral
-// Shield's MST158-A/-B) is excluded. A standalone printing only counts when
+// at least two double-sided pairings and never standalone. A number that also
+// carries a printing of its own (Spectral Shield's MST158-A/-B) is excluded,
+// since the listing may be that printing. A standalone printing only counts when
 // it is sold in the listing's own finish: a foil-only one is not what a
 // regular listing can be, which leaves it a face of one of the pairings.
 func fabDoubleSidedFace(b *matcher.Backend, number string, foil bool) bool {

@@ -38,10 +38,10 @@ type Scraper struct {
 	targetEdition  string
 	targetProduct  string
 	maxConcurrency int
-	// Repetitions is how many openings of a random product are simulated
-	// before its average settles. NewScraper sets the default; a caller
-	// wanting a quick answer lowers it, and a test wanting a run that
-	// cannot finish raises it.
+	// repetitions is how many openings of a random product are simulated
+	// before its average settles. NewScraper sets the default; a test
+	// wanting a quick answer lowers it, and one wanting a run that cannot
+	// finish raises it.
 	repetitions int
 
 	inventoryDate time.Time
