@@ -133,9 +133,25 @@ Workflows pass `secrets: inherit`. They read:
   `MKM_PARTNER`, `CT_PARTNER`, `CSI_PARTNER` and the rest),
   `DATASTORE_MAGIC`, `MAX_CONCURRENCY` and
   `RELOAD_GAMES`;
-- **secrets:** the dumps bucket key (`B2_APPLICATION_KEY_ID_DUMPS`,
-  `B2_APPLICATION_KEY_DUMPS`), the datastore bucket key, `BAN_SECRET`
-  for the reload signature, and each vendor's API credentials.
+- **secrets:** the two B2 bucket keys (below), `BAN_SECRET` for the reload
+  signature, and each vendor's API credentials.
+
+### The B2 keys
+
+Each bucket has a key pair, an id and a key, named for the bucket everywhere a
+program may need both:
+
+| Bucket | Id | Key |
+|---|---|---|
+| dumps | `B2_APPLICATION_KEY_ID_DUMPS` | `B2_APPLICATION_KEY_DUMPS` |
+| datastore | `B2_APPLICATION_KEY_ID_DATASTORE` | `B2_APPLICATION_KEY_DATASTORE` |
+
+The repository secrets, a local `.env` and bantool use these names; bantool
+reads the datastore with the dumps pair where the datastore's is unset. The
+`b2` command line takes one pair, `B2_APPLICATION_KEY_ID` and
+`B2_APPLICATION_KEY`, for whichever bucket it opens, as `cache-b2.yml` sets it.
+`internal/datastore`, which the tests, `cmd/auctionmatch` and `cmd/ebaymatch`
+read through, takes that pair first and the datastore's where both are unset.
 
 ## Adding a store
 
