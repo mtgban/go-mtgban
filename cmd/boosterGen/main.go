@@ -125,51 +125,37 @@ func run() int {
 					balanced = map[string]bool{}
 				}
 
-				// Move sheet data into weightedrand choices
-				var cardChoices []weightedrand.Choice[string, int]
-				for cardID, weight := range sheet.Cards {
-					cardChoices = append(cardChoices, weightedrand.NewChoice(cardID, weight))
-				}
-				cardChooser, err := weightedrand.NewChooser(cardChoices...)
-				if err != nil {
-					fmt.Fprintln(os.Stderr, err)
-					return 1
-				}
-
 				// Pick a card uuid as many times as defined by its frequency
-				// Note that it's ok to pick the same card from the same sheet multiple times
 				for j := 0; j < frequency; j++ {
-					item := cardChooser.Pick()
-					// Validate card exists (ie in case of online-only printing)
-					co, err := ds.GetUUID(item)
+					// The first five cards of a balanced sheet are one of each color
+					balancing := sheet.BalanceColors && frequency > 4 && j < 5
+
+					// Move the cards that can still be picked into weightedrand choices
+					var cardChoices []weightedrand.Choice[string, int]
+					for cardID, weight := range sheet.Cards {
+						// Validate card exists (ie in case of online-only printing)
+						co, err := ds.GetUUID(cardID)
+						if err != nil || duplicated[cardID] {
+							continue
+						}
+						if balancing && (len(co.Colors) != 1 || balanced[co.Colors[0]]) {
+							continue
+						}
+						cardChoices = append(cardChoices, weightedrand.NewChoice(cardID, weight))
+					}
+					cardChooser, err := weightedrand.NewChooser(cardChoices...)
 					if err != nil {
-						j--
-						continue
+						fmt.Fprintf(os.Stderr, "sheet %s has no card left for pick %d of %d: %v\n",
+							sheetName, j+1, frequency, err)
+						return 1
 					}
 
-					// Check if we need to reroll due to BalanceColors
-					if sheet.BalanceColors && frequency > 4 && j < 5 {
-						// Reroll for the first five cards, the first 5 cards cannot be multicolor or colorless
-						if len(co.Colors) != 1 {
-							j--
-							continue
-						}
-						// Reroll if one of the single colors was already found
-						if balanced[co.Colors[0]] {
-							j--
-							continue
-						}
-						// Found!
+					item := cardChooser.Pick()
+					if balancing {
+						co, _ := ds.GetUUID(item)
 						balanced[co.Colors[0]] = true
 					}
-
-					// Check if the sheet allows duplicates, and, if not, pick again
-					// in case the uuid was already picked
 					if !sheet.AllowDuplicates {
-						if duplicated[item] {
-							j--
-							continue
-						}
 						duplicated[item] = true
 					}
 
