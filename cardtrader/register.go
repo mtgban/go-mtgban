@@ -1,6 +1,7 @@
 package cardtrader
 
 import (
+	"context"
 	"slices"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -59,5 +60,14 @@ func init() {
 				scraper.maxConcurrency = opts.MaxConcurrency
 			}
 			return scraper, nil
+		})
+	mtgban.RegisterSealedCatalog("cardtrader_sealed",
+		mtgban.SealedCatalog{IDName: "cardtraderId", Numeric: true, Complete: true},
+		func(ctx context.Context, b *matcher.Backend, opts mtgban.Options) ([]mtgban.SealedMatch, error) {
+			token, err := opts.Secret(SecretToken)
+			if err != nil {
+				return nil, err
+			}
+			return MatchSealedCatalog(ctx, b, token)
 		})
 }

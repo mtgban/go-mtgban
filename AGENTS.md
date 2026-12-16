@@ -104,6 +104,8 @@ auctionmatch/              matches the auction rows stored in the newspaper
 ebaymatch/                 matches the eBay listings and products stored in the
                            newspaper database with slabtitle's marketplace reading
                            and upserts their verdicts (ADR-0010)
+sealedstores/              meta-package that blank-imports every store with a
+                           registered sealed catalog
 internal/matchrun/         the paging, saving and pruning loop auctionmatch and
                            ebaymatch share
 cmd/                       tools; cmd/bantool is the production orchestrator,
@@ -189,10 +191,10 @@ review comment. The tree is gofmt-clean today; keep it that way.
 Do not narrow the test or vet invocation to a subset of packages. Tests live
 in `mtgban/`, in `matcher/`, every `matcher/<game>`
 sub-package and `matcher/sealed`, in `slabtitle/`, `auctionmatch/`,
-`ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and `cmd/bantool/`, in
-`internal/` (`datastore`, `matchrun`, `storepass`, `testrules`, `vocabulary`
-and `workflowgen`), and in most of the scraper packages
-(only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
+`ebaymatch/`, `sealedstores/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and
+`cmd/bantool/`, in `internal/` (`datastore`, `matchrun`, `storepass`,
+`testrules`, `vocabulary` and `workflowgen`), and in most of the scraper
+packages (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic`'s tests include
 the Magic replay suite (see "The golden suites" below).
 
@@ -685,6 +687,10 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
    case in bantool's `scraperResources`, and one that can only run one half
    for some game needs a half override in `targets()` (or, better, to
    disable that half itself from `b.Game`).
+8. A sealed scraper that matches by name too exports `MatchSealedCatalog`,
+   registers it with `mtgban.RegisterSealedCatalog` after `mtgban.Register`,
+   and is blank-imported in `sealedstores`. That is all it takes for
+   mtgban/non-mtg-sealed to collect its ids daily.
 
 ### Adding a game
 

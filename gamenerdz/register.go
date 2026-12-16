@@ -1,6 +1,7 @@
 package gamenerdz
 
 import (
+	"context"
 	"maps"
 	"slices"
 
@@ -36,5 +37,10 @@ func init() {
 				scraper.maxConcurrency = min(opts.MaxConcurrency, sealedConcurrency)
 			}
 			return scraper, nil
+		})
+	mtgban.RegisterSealedCatalog("gamenerdz_sealed",
+		mtgban.SealedCatalog{IDName: sealedIDName, Numeric: true},
+		func(ctx context.Context, b *matcher.Backend, _ mtgban.Options) ([]mtgban.SealedMatch, error) {
+			return MatchSealedCatalog(ctx, b)
 		})
 }

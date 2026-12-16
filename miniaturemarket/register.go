@@ -1,6 +1,8 @@
 package miniaturemarket
 
 import (
+	"context"
+
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -24,5 +26,10 @@ func init() {
 				scraper.maxConcurrency = opts.MaxConcurrency
 			}
 			return scraper, nil
+		})
+	mtgban.RegisterSealedCatalog("miniaturemarket_sealed",
+		mtgban.SealedCatalog{IDName: "miniaturemarketId"},
+		func(ctx context.Context, b *matcher.Backend, _ mtgban.Options) ([]mtgban.SealedMatch, error) {
+			return MatchSealedCatalog(ctx, b)
 		})
 }

@@ -1071,6 +1071,14 @@ product it priced once. It counts distinct store products with a recorded
 price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
 
+A store whose `MatchSealedCatalog` reports its matching without pricing
+anything registers it with `mtgban.RegisterSealedCatalog`, under its id name,
+for its sealed scraper's games but Magic. `mtgban.SealedCatalogs(game)` lists
+them, with whether the ids are numbers and the catalog complete, and
+`mtgban.MatchSealedCatalog` asks one, with the options `NewScraper` takes.
+`sealedstores` blank-imports every such store. mtgban/non-mtg-sealed walks
+them daily to collect the ids.
+
 **Ancillary ids on sealed products.** `matcher.Open` takes
 `matcher.WithSealedIDs(ids, report)`, a curated file read by
 `matcher.ReadSealedIDs` of `{"<sealed uuid>": {"<id name>": "<id>"}}`, every

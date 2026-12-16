@@ -1,6 +1,8 @@
 package starcitygames
 
 import (
+	"context"
+
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -43,5 +45,14 @@ func init() {
 			scraper.logCallback = opts.LogCallback
 			scraper.affiliate = opts.Affiliate
 			return scraper, nil
+		})
+	mtgban.RegisterSealedCatalog("starcitygames_sealed",
+		mtgban.SealedCatalog{IDName: "scgId", Complete: true},
+		func(ctx context.Context, b *matcher.Backend, opts mtgban.Options) ([]mtgban.SealedMatch, error) {
+			apiKey, err := opts.Secret(SecretAPIKey)
+			if err != nil {
+				return nil, err
+			}
+			return MatchSealedCatalog(ctx, b, apiKey)
 		})
 }

@@ -1,6 +1,7 @@
 package cardmarket
 
 import (
+	"context"
 	"errors"
 	"fmt"
 
@@ -115,6 +116,21 @@ func init() {
 	mtgban.Register("cardmarket", cardmarketGames, buildIndex)
 	mtgban.Register("cardmarket_market", cardmarketGames, buildMarket)
 	mtgban.Register("cardmarket_sealed", cardmarketGames, buildSealed)
+	mtgban.RegisterSealedCatalog("cardmarket_sealed",
+		mtgban.SealedCatalog{IDName: "mcmId", Numeric: true, Complete: true}, matchSealed)
+}
+
+// matchSealed is cardmarket_sealed's SealedMatcher. It needs a bridge that
+// lost nothing, since a short one reads as products the store dropped.
+func matchSealed(ctx context.Context, b *matcher.Backend, opts mtgban.Options) ([]mtgban.SealedMatch, error) {
+	bridge, err := mtgban.Resource[map[int]int](opts, ResourceBridge)
+	if err != nil {
+		return nil, err
+	}
+	if len(bridge) == 0 {
+		return nil, fmt.Errorf("matching cardmarket's sealed catalog needs WithBridge for %s", b.Game)
+	}
+	return MatchSealedCatalog(ctx, b, bridge)
 }
 
 // buildIndex is cardmarket's Constructor. It reads no credential: Index

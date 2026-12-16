@@ -1,6 +1,8 @@
 package coolstuffinc
 
 import (
+	"context"
+
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -30,6 +32,11 @@ func WithIncludeOOS() mtgban.Option {
 func init() {
 	mtgban.Register("coolstuffinc", singlesGames, newScraper)
 	mtgban.Register("coolstuffinc_sealed", sealedGames, newScraperSealed)
+	mtgban.RegisterSealedCatalog("coolstuffinc_sealed",
+		mtgban.SealedCatalog{IDName: "csiId"},
+		func(ctx context.Context, b *matcher.Backend, _ mtgban.Options) ([]mtgban.SealedMatch, error) {
+			return MatchSealedCatalog(ctx, b)
+		})
 }
 
 func newScraper(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
