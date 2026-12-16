@@ -11,12 +11,11 @@ import (
 // Sealed-name resolution: storefronts name sealed products in their own
 // vocabulary. Magic's sealed products carry every store's id; the other
 // games carry whatever ids their datastore publishes, and a store product
-// with no id there is resolved by name against the sealed namespace. Tuned
-// against the real Cardmarket and StarCityGames catalogs for Riftbound and
-// Lorcana; every rule below exists because its absence mismatched a real
-// product, and the discipline throughout is unique or nothing: a wrong
-// sealed match silently reroutes a product's whole price history, while a
-// dropped one only loses coverage.
+// with no id there is resolved by name against the sealed namespace. Every
+// rule below exists because its absence mismatched a real product, and the
+// discipline throughout is unique or nothing: a wrong sealed match silently
+// reroutes a product's whole price history, while a dropped one only loses
+// coverage.
 
 var sealedTokenRe = regexp.MustCompile(`[a-z0-9]+`)
 var sealedCountRe = regexp.MustCompile(`^\d+x?$`)

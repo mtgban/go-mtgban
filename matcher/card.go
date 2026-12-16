@@ -276,8 +276,8 @@ func (b *Backend) hasOversizedPrinting(name string) bool {
 // normalized form the edition means.
 //
 // The set is looked up directly rather than through GetSetByName, whose last
-// resort is to run the whole edition fixup: a sheet of tokens answers to its
-// own name or its own code, and paying for the fixup to learn otherwise would
+// resort is to run the game's AliasEdition: a sheet of tokens answers to its
+// own name or its own code, and paying for the alias to learn otherwise would
 // charge every card that happens to share a name with a token.
 func (b *Backend) editionFilesTokens(edition string) bool {
 	if edition == "" {

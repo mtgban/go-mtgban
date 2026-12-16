@@ -366,9 +366,6 @@ func ParsePrice(priceStr string) (float64, error) {
 	return price, nil
 }
 
-// Wrapper for the deprecated strings.Title
-// abc -> Abc
-// ABC -> Abc
 // ordinalSuffix matches an English ordinal's letters where a title-caser has
 // capitalised them. The digit in front is what makes them wrong: nothing else
 // about "St" or "Th" says it should be lower case.

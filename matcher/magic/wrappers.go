@@ -11,37 +11,37 @@ import (
 // finishes.
 
 // HasExtendedArtPrinting reports whether the card was ever printed with
-// extended art, narrowed to the given editions when any are named.
+// extended art, narrowed to the first edition given.
 func HasExtendedArtPrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "frame_effect", FrameEffectExtendedArt, editions...)
 }
 
 // HasBorderlessPrinting reports whether the card was ever printed borderless,
-// narrowed to the given editions when any are named.
+// narrowed to the first edition given.
 func HasBorderlessPrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "border_color", BorderColorBorderless, editions...)
 }
 
 // HasShowcasePrinting reports whether the card was ever printed in a showcase
-// frame, narrowed to the given editions when any are named.
+// frame, narrowed to the first edition given.
 func HasShowcasePrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "frame_effect", FrameEffectShowcase, editions...)
 }
 
 // HasPromoPackPrinting reports whether the card ever had a promo pack
-// printing, narrowed to the given editions when any are named.
+// printing, narrowed to the first edition given.
 func HasPromoPackPrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "promo_type", PromoTypePromoPack, editions...)
 }
 
 // HasSerializedPrinting reports whether the card ever had a serialized
-// printing, narrowed to the given editions when any are named.
+// printing, narrowed to the first edition given.
 func HasSerializedPrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "promo_type", PromoTypeSerialized, editions...)
 }
 
 // HasRetroFramePrinting reports whether the card was ever printed in the retro
-// frame, narrowed to the given editions when any are named.
+// frame, narrowed to the first edition given.
 func HasRetroFramePrinting(b *matcher.Backend, name string, editions ...string) bool {
 	return b.HasPrinting(name, "frame_version", "1997", editions...)
 }
