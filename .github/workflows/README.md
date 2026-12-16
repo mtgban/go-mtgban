@@ -95,6 +95,11 @@ game and the runner:
 A Cardmarket workflow of any game, Magic included, passes
 `b2://mtgban-datastore/<game>/cardmarket_catalog.json.xz` as its id map.
 
+`run-bantool.yml` gives Magic's sealed stores
+`b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`, the store ids
+MTGJSON lacks, curated in
+[non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed).
+
 ## Triggers
 
 - **`schedule`:** each workflow has its own cron, or several where one
