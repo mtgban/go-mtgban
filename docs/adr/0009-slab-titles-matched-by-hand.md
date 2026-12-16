@@ -208,3 +208,10 @@ differ, or the code names another set than the product's.
 - [x] go-mtgban: the readers on one `run`, with P1 to P4 pinned by tests
       and the golden tables.
 - [x] go-mtgban: AGENTS.md and SPECIFICATIONS.md name the exception.
+
+## Amendment (2026-12)
+
+- Decision 1 tells some of the Pokemon house reading's rules as they stood.
+  SPECIFICATIONS.md §2.8 has the current ones of every game, and holds where
+  the two differ. What stands of them as a decision is that a wording only the
+  houses write is read in the house reading only.

@@ -1,6 +1,6 @@
 # ADR-0006: Graded slabs carry their label; graded stores are flagged singles
 
-**Status:** Accepted
+**Status:** Accepted; amended by [ADR-0008](0008-sgc-slabs.md)
 **Date:** 2026-11-22
 
 ## Context
@@ -296,3 +296,11 @@ lands beside it.
       the API included.
 - [x] Docs: `SPECIFICATIONS.md` and `coolstuffinc/README.md` name every
       graded seller.
+
+## Amendment (2026-12)
+
+- The Context's table is what each store read when this was decided. Card
+  Kingdom, ABU, Cool Stuff Inc and Hareruya now read TAG and SGC too, a
+  scored slab published as NM with its grader, score and label
+  ([ADR-0008](0008-sgc-slabs.md)). ARS is outside the list: its slabs are
+  published unread, as Decision 2 says.
