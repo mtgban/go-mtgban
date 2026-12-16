@@ -110,9 +110,7 @@ Each removes a copy that has already cost repeated edits.
 - [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
 - [x] 4.7 The SYP list publishes the cards it names only in Lightly Played, and
   logs what it skips (#1778).
-- [ ] **4.8 Decision: starcitygames' per-product `recover()`** (low, S).
-  `starcitygames.go:116`, `sealed.go:162, 382`; the only package that turns
-  a panic into a log line. Removing it lets a nil dereference fail tests.
+- [x] 4.8 starcitygames no longer recovers a panic per product.
 - [ ] **4.10 Code comments the docs sweep could not reach** (low, S). Each
   says something false about the code as it stands:
   - core: `rules.go:28-30` (names only two games), `rules.go:105` and

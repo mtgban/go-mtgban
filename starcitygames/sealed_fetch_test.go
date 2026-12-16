@@ -100,20 +100,3 @@ func TestMatchSealedCatalogNoSKU(t *testing.T) {
 		t.Errorf("got %+v, want only %+v", got, want)
 	}
 }
-
-// TestMatchSealedCatalogPanicLeftOut pins a product whose matching panics
-// left out of the export rather than refused: a refusal would have the
-// consumer take back an id the store never withdrew. With no backend, the
-// product the sku map answers matches and the one needing the resolver
-// panics.
-func TestMatchSealedCatalogPanicLeftOut(t *testing.T) {
-	scg := &Sealed{gameID: GameLorcana, productMap: map[string]string{"A": "wsp-box"}}
-	got := scg.matchCatalog([]CatalogProduct{
-		{SKU: "A", Name: "Lorcana: Mystery Assortment", Game: "Lorcana", ProductType: ProductTypeSealed},
-		{SKU: "B", Name: "Lorcana: Mystery Bundle", Game: "Lorcana", ProductType: ProductTypeSealed},
-	})
-	want := mtgban.SealedMatch{StoreID: "A", Name: "Lorcana: Mystery Assortment", UUID: "wsp-box", Via: mtgban.SealedByID}
-	if len(got) != 1 || got[0] != want {
-		t.Errorf("got %+v, want only %+v", got, want)
-	}
-}
