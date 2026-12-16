@@ -320,7 +320,7 @@ func printingsIn(b *matcher.Backend, uuid string, languages []string) []string {
 
 // productLanguages is what a product's decks are opened in: the language
 // mtgjson names for the product, or none to keep the printings they list.
-func productLanguages(product matcher.SealedProduct) []string {
+func productLanguages(product *matcher.SealedProduct) []string {
 	if product.Language == "" {
 		return nil
 	}
@@ -393,10 +393,8 @@ func ProductDecklist(b *matcher.Backend, setCode, sealedUUID string) ([]string, 
 		return nil, err
 	}
 
-	for _, product := range set.SealedProduct {
-		if sealedUUID != product.UUID {
-			continue
-		}
+	product := set.SealedByUUID(sealedUUID)
+	if product != nil {
 		etched := productNamesEtched(product.Name)
 
 		for _, kind := range sealedKinds {
@@ -432,25 +430,16 @@ func ProductDecklist(b *matcher.Backend, setCode, sealedUUID string) ([]string, 
 // ProductPicks opens a sealed product once, resolving its packs and decks
 // and drawing whatever it leaves to chance.
 func ProductPicks(b *matcher.Backend, setCode, sealedUUID string) ([]string, error) {
-	var picks []string
-
 	set, err := b.GetSet(setCode)
 	if err != nil {
 		return nil, err
 	}
 
-	for _, product := range set.SealedProduct {
-		if sealedUUID != product.UUID {
-			continue
-		}
-		contentPicks, err := pickContents(b, product.Contents, productLanguages(product), productNamesEtched(product.Name))
-		if err != nil {
-			return nil, err
-		}
-		picks = append(picks, contentPicks...)
+	product := set.SealedByUUID(sealedUUID)
+	if product == nil {
+		return nil, nil
 	}
-
-	return picks, nil
+	return pickContents(b, product.Contents, productLanguages(product), productNamesEtched(product.Name))
 }
 
 // pickContents opens every entry of a product's contents, or of the variable
@@ -548,11 +537,8 @@ func IsRandom(b *matcher.Backend, setCode, sealedUUID string) bool {
 		return false
 	}
 
-	for _, product := range set.SealedProduct {
-		if sealedUUID != product.UUID {
-			continue
-		}
-
+	product := set.SealedByUUID(sealedUUID)
+	if product != nil {
 		if product.Contents == nil {
 			return true
 		}
@@ -589,11 +575,8 @@ func HasDecklist(b *matcher.Backend, setCode, sealedUUID string) bool {
 		return false
 	}
 
-	for _, product := range set.SealedProduct {
-		if sealedUUID != product.UUID {
-			continue
-		}
-
+	product := set.SealedByUUID(sealedUUID)
+	if product != nil {
 		for _, kind := range sealedKinds {
 			for _, content := range product.Contents[kind] {
 				switch kind {
@@ -763,20 +746,11 @@ func ProductCounts(b *matcher.Backend, setCode, sealedUUID string) ([]Count, err
 		return nil, err
 	}
 
-	var counts []Count
-
-	for _, product := range set.SealedProduct {
-		if sealedUUID != product.UUID {
-			continue
-		}
-		found, err := contentCounts(b, product.Contents, productLanguages(product), productNamesEtched(product.Name))
-		if err != nil {
-			return nil, err
-		}
-		counts = append(counts, found...)
+	product := set.SealedByUUID(sealedUUID)
+	if product == nil {
+		return nil, nil
 	}
-
-	return counts, nil
+	return contentCounts(b, product.Contents, productLanguages(product), productNamesEtched(product.Name))
 }
 
 // contentCounts returns how many copies of each card the entries of a

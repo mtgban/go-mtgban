@@ -1124,30 +1124,10 @@ func (b *Backend) AddSealed(uuid, name, setCode, image string, ids map[string]st
 	if _, found := b.UUIDs[uuid]; found {
 		return
 	}
-	// The name lists are gated on their own contents rather than on bucket
-	// existence: a card can already own the bucket, and the sealed name must
-	// still be searchable. Each list is gated on what it holds rather than
-	// on one of the others, for the reason AddName spells out: two spellings
-	// can normalize to one string while staying two spellings, and asking
-	// the wrong list drops one of them.
-	if b.seenSealed == nil {
-		b.seenSealed = map[string]bool{}
-		b.seenLowerSealed = map[string]bool{}
-		b.seenCanonicalSealed = map[string]bool{}
-	}
+	// A card can already own the bucket, and the sealed name must still be
+	// searchable, so the lists are gated on what they hold themselves.
+	b.filedSealed.add(name, &b.AllSealed, &b.AllLowerSealed, &b.AllCanonicalSealed)
 	n := Normalize(name)
-	if !b.seenSealed[n] {
-		b.seenSealed[n] = true
-		b.AllSealed = append(b.AllSealed, n)
-	}
-	if lower := strings.ToLower(name); !b.seenLowerSealed[lower] {
-		b.seenLowerSealed[lower] = true
-		b.AllLowerSealed = append(b.AllLowerSealed, lower)
-	}
-	if !b.seenCanonicalSealed[name] {
-		b.seenCanonicalSealed[name] = true
-		b.AllCanonicalSealed = append(b.AllCanonicalSealed, name)
-	}
 	b.Hashes[n] = append(b.Hashes[n], uuid)
 
 	b.UUIDs[uuid] = &CardObject{

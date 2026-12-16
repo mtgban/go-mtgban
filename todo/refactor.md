@@ -95,13 +95,9 @@ Each removes a copy that has already cost repeated edits.
   `grader_labels` is in `grade_words.json`, read by both readings.
 - [x] **2.9 One game-prefix and "Singles" trim for `AliasEdition`.**
   `matcher.TrimEdition`, called by every non-Magic game.
-- [ ] **2.10 Core and `matcher/sealed` small loops** (low, S each).
-  `matcher/sealed`'s product lookup written out repeatedly (`sealed.go:396,
-  442, 551, 592, 768`); the finish-twin walk, likewise
-  (`matcher/matcher.go:43-51, 103-111, 242-256, 329-351`); `AddSealed`'s
-  dedup copying `AddName`'s (`sealed.go:1133-1150`,
-  `backend.go:605-623`). Proof: Magic corpus, finish and sealed tests,
-  backend-equivalence harness.
+- [x] **2.10 Core and `matcher/sealed` small loops.** `Set.SealedByUUID`
+  for the product lookup, `finishTwinsOf` for the finish-twin walk, one
+  `nameLists` for what `AddName` and `AddSealed` have filed.
 - [ ] **2.11 auctionmatch and ebaymatch consistency** (low, S). Duplicated
   `kindsRun`; auctionmatch re-checks the batch `matchrun.RunStore` checks;
   `auctionmatch.Result` copied where ebaymatch aliases `matchrun.Result`;

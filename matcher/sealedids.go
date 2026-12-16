@@ -88,12 +88,7 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 		}
 		var entry *SealedProduct
 		if set := b.Sets[co.SetCode]; set != nil {
-			for i := range set.SealedProduct {
-				if set.SealedProduct[i].UUID == uuid {
-					entry = &set.SealedProduct[i]
-					break
-				}
-			}
+			entry = set.SealedByUUID(uuid)
 		}
 
 		names := make([]string, 0, len(ids[uuid]))

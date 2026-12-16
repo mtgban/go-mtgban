@@ -128,6 +128,17 @@ type Set struct {
 	} `json:"decks"`
 }
 
+// SealedByUUID returns the set's sealed product with the uuid, nil where it
+// lists none.
+func (s *Set) SealedByUUID(uuid string) *SealedProduct {
+	for i := range s.SealedProduct {
+		if s.SealedProduct[i].UUID == uuid {
+			return &s.SealedProduct[i]
+		}
+	}
+	return nil
+}
+
 // Card is one printing, with the properties that tell it apart from every
 // other printing of the same name. Fields follow the MTGJSON project, but
 // for Colors and ColorIdentity, which name each color as the game's sets
@@ -372,15 +383,8 @@ type Backend struct {
 	// Slice with every unique name, lower case
 	AllLowerNames []string
 
-	// What AddName and AddSealed have filed already, one set per list: two
-	// spellings can normalize or lowercase to one string, so each list is
-	// deduped on what it holds rather than on one of the others.
-	seenNames           map[string]bool
-	seenLowerNames      map[string]bool
-	seenCanonicalNames  map[string]bool
-	seenSealed          map[string]bool
-	seenLowerSealed     map[string]bool
-	seenCanonicalSealed map[string]bool
+	// What AddName and AddSealed have filed already
+	filedNames, filedSealed nameLists
 
 	// Slice with every uniquely normalized product name
 	AllSealed []string
@@ -593,33 +597,42 @@ func (b *Backend) RarityLabel(rarity string) string {
 // it: normalized in AllNames, lower case in AllLowerNames, and as written in
 // AllCanonicalNames.
 //
+// The lists say what they hold, and so does this: AllLowerNames is
+// documented as every unique name in lower case, and a loader that files the
+// name as written leaves it holding something else.
+func (b *Backend) AddName(name string) {
+	b.filedNames.add(name, &b.AllNames, &b.AllLowerNames, &b.AllCanonicalNames)
+}
+
+// nameLists are what a name's three lists hold already: normalized, lower
+// case and as written.
+type nameLists struct {
+	normalized, lower, canonical map[string]bool
+}
+
+// add appends a name to each list that does not already hold it.
+//
 // Each list is deduped on what it actually holds rather than on one of the
 // others. Two spellings can normalize or lowercase to one string, and a key
 // stored twice returns its whole hash bucket twice - so a name already
 // present in one list may still be missing from another, and asking the
 // wrong list is how a duplicate gets in.
-//
-// The lists say what they hold, and so does this: AllLowerNames is
-// documented as every unique name in lower case, and a loader that files the
-// name as written leaves it holding something else.
-func (b *Backend) AddName(name string) {
-	if b.seenNames == nil {
-		b.seenNames = map[string]bool{}
-		b.seenLowerNames = map[string]bool{}
-		b.seenCanonicalNames = map[string]bool{}
+func (l *nameLists) add(name string, normalized, lower, canonical *[]string) {
+	if l.normalized == nil {
+		*l = nameLists{map[string]bool{}, map[string]bool{}, map[string]bool{}}
 	}
-	if n := Normalize(name); !b.seenNames[n] {
-		b.seenNames[n] = true
-		b.AllNames = append(b.AllNames, n)
+	appendNew(normalized, l.normalized, Normalize(name))
+	appendNew(lower, l.lower, strings.ToLower(name))
+	appendNew(canonical, l.canonical, name)
+}
+
+// appendNew appends a name to a list not holding it yet.
+func appendNew(list *[]string, held map[string]bool, name string) {
+	if held[name] {
+		return
 	}
-	if lower := strings.ToLower(name); !b.seenLowerNames[lower] {
-		b.seenLowerNames[lower] = true
-		b.AllLowerNames = append(b.AllLowerNames, lower)
-	}
-	if !b.seenCanonicalNames[name] {
-		b.seenCanonicalNames[name] = true
-		b.AllCanonicalNames = append(b.AllCanonicalNames, name)
-	}
+	held[name] = true
+	*list = append(*list, name)
 }
 
 // AddCanonicalName files a card's own name: in the search indexes through

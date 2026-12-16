@@ -8,6 +8,7 @@ package matcher
 
 import (
 	"errors"
+	"iter"
 	"slices"
 	"strings"
 )
@@ -31,6 +32,19 @@ func finishTwins(co, altCo *CardObject) bool {
 	return !sameFinish
 }
 
+// finishTwinsOf walks the set-mates that are the printing's finish twins, each
+// filed as a whole card of its own.
+func (b *Backend) finishTwinsOf(co *CardObject) iter.Seq[*CardObject] {
+	return func(yield func(*CardObject) bool) {
+		for _, variation := range co.Variations {
+			altCo, found := b.UUIDs[variation]
+			if found && finishTwins(co, altCo) && !yield(altCo) {
+				return
+			}
+		}
+	}
+}
+
 // IsFinishTwin reports whether the printing is one of a pair the set filed
 // as two entries for the one card, the twin's number differing only by a
 // suffix. The star such a number ends in is the twin's own, and says nothing
@@ -40,14 +54,8 @@ func (b *Backend) IsFinishTwin(inputID string) bool {
 	if err != nil {
 		return false
 	}
-	for _, variation := range co.Variations {
-		altCo, found := b.UUIDs[variation]
-		if !found {
-			continue
-		}
-		if finishTwins(co, altCo) {
-			return true
-		}
+	for range b.finishTwinsOf(co) {
+		return true
 	}
 	return false
 }
@@ -100,14 +108,8 @@ func (b *Backend) FinishSiblings(inputID string) []string {
 
 	// A twin is a whole card entry, so its registered finishes come along:
 	// entering from the etched twin must still surface the base's foil.
-	for _, variation := range co.Variations {
-		altCo, found := b.UUIDs[variation]
-		if !found {
-			continue
-		}
-		if finishTwins(co, altCo) {
-			addFinishes(altCo)
-		}
+	for twin := range b.finishTwinsOf(co) {
+		addFinishes(twin)
 	}
 	return siblings
 }
@@ -324,20 +326,11 @@ func (b *Backend) MatchID(inputID string, finishes ...bool) (string, error) {
 	// If the input card was requested as foil, we should double check
 	// if the original card has a foil under a separate id
 	if co.Foil != isFoil || co.Etched != isEtched {
-		// So we iterate over the Variations array and try outputting ids
-		// until we find a perfect match in foiling status
-		for _, variation := range co.Variations {
-			// A missing key yields a nil pointer, not an empty card, so
-			// every read of this map has to be checked before use
-			altCo, found := b.UUIDs[variation]
-			if !found {
-				continue
-			}
-			if !finishTwins(co, altCo) {
-				continue
-			}
-			maybeID := b.output(altCo.Card, isFoil, isEtched)
-			altCo, found = b.UUIDs[maybeID]
+		// So we iterate over its twins and try outputting ids until we find
+		// a perfect match in foiling status
+		for twin := range b.finishTwinsOf(co) {
+			maybeID := b.output(twin.Card, isFoil, isEtched)
+			altCo, found := b.UUIDs[maybeID]
 			if !found {
 				continue
 			}
