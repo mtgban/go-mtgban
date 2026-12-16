@@ -520,8 +520,9 @@ func (mm *Miniaturemarket) processPage(ctx context.Context, channel chan<- respC
 		channel <- respChan{
 			cardID: match.UUID,
 			invEntry: &mtgban.InventoryEntry{
-				Price: price,
-				URL:   link,
+				Price:      price,
+				URL:        link,
+				OriginalID: row.id,
 			},
 			id:  row.id,
 			via: match.Via,
