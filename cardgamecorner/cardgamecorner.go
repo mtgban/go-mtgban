@@ -22,7 +22,6 @@ const (
 
 // Cardgamecorner prices what Card Game Corner sells of one game's singles.
 type Cardgamecorner struct {
-	verboseLog     bool
 	logCallback    mtgban.LogCallbackFunc
 	inventoryDate  time.Time
 	maxConcurrency int
@@ -120,9 +119,6 @@ func (cgc *Cardgamecorner) processEntry(channel chan<- resultChan, cards []listi
 		for i, v := range card.Variants {
 			// Skip duplicate cards
 			if duplicate[v.ID] {
-				if cgc.verboseLog {
-					cgc.printf("Skipping duplicate card: %s (%s %s)", card.Name, card.Edition, v.Foil)
-				}
 				continue
 			}
 
@@ -260,9 +256,6 @@ func (cgc *Cardgamecorner) scrape(ctx context.Context) error {
 			if err != nil {
 				failedEditions.Add(1)
 				return err
-			}
-			if cgc.verboseLog {
-				cgc.printf("Processing id %d - %s (%d cards)", edition.ID, edition.Name, len(cards))
 			}
 			var noSKU int
 			for _, card := range cards {
