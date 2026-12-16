@@ -3,6 +3,7 @@ package ebaymatch
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -61,6 +62,9 @@ type Result struct {
 // not run, and the Result counts what ran before it.
 func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, pm slabtitle.ProductMatcher,
 	datastoreDate time.Time, opts Options) (Result, error) {
+	if db == nil {
+		return Result{}, errors.New("ebaymatch: no database")
+	}
 	stored, known := auctionmatch.StoredName(game)
 	if !known {
 		return Result{}, fmt.Errorf("ebaymatch: game %q is not stored by the newspaper", game)
@@ -78,6 +82,12 @@ func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher
 		return Result{}, err
 	}
 	listings, products := slices.Contains(kinds, KindListing), slices.Contains(kinds, KindProduct)
+	if listings && m == nil {
+		return Result{}, errors.New("ebaymatch: no listing matcher")
+	}
+	if products && pm == nil {
+		return Result{}, errors.New("ebaymatch: no product matcher")
+	}
 	logf := opts.Log
 	if logf == nil {
 		logf = func(string, ...any) {}

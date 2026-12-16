@@ -95,20 +95,11 @@ Each removes a copy that has already cost repeated edits.
   `grader_labels` is in `grade_words.json`, read by both readings.
 - [x] **2.9 One game-prefix and "Singles" trim for `AliasEdition`.**
   `matcher.TrimEdition`, called by every non-Magic game.
-- [ ] **2.10 Core and `matcher/sealed` small loops** (low, S each).
-  `matcher/sealed`'s product lookup written out repeatedly (`sealed.go:396,
-  442, 551, 592, 768`); the finish-twin walk, likewise
-  (`matcher/matcher.go:43-51, 103-111, 242-256, 329-351`); `AddSealed`'s
-  dedup copying `AddName`'s (`sealed.go:1133-1150`,
-  `backend.go:605-623`). Proof: Magic corpus, finish and sealed tests,
-  backend-equivalence harness.
-- [ ] **2.11 auctionmatch and ebaymatch consistency** (low, S). Duplicated
-  `kindsRun`; auctionmatch re-checks the batch `matchrun.RunStore` checks;
-  `auctionmatch.Result` copied where ebaymatch aliases `matchrun.Result`;
-  ebaymatch's `Run` lacks the nil guards. Then one recording SQL driver for
-  the test suites (`auctionmatch/wiring_test.go`,
-  `ebaymatch/wiring_test.go`, `internal/matchrun/run_test.go`), in an
-  ordinary package like `internal/gametest`.
+- [x] 2.10 Core and `matcher/sealed` small loops: closed (#1773), the churn is
+  not worth the gain.
+- [x] 2.11 auctionmatch and ebaymatch consistency: `Result` aliased, one batch
+  check, nil guards in ebaymatch. `kindsRun` and the suites' SQL drivers stay
+  apart: they differ in what they answer.
 - [ ] **2.12 bantool's dump twins** (low, S). `dumpSeller`/`dumpVendor`
   (`cmd/bantool/main.go:453-530`) and the two NDJSON writers (`:410-441`)
   differ in a few lines. Proof: the dump tests unchanged.
