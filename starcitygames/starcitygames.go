@@ -111,14 +111,6 @@ func (scg *Starcitygames) processProduct(p CatalogProduct) {
 // product only the sell list carries is held to the printing its sku names,
 // and misplaced reports one that resolved to another.
 func (scg *Starcitygames) fileProduct(p CatalogProduct, listed bool) (misplaced bool) {
-	// A single malformed product must never abort the whole catalog stream;
-	// recover, log, and skip it.
-	defer func() {
-		if r := recover(); r != nil {
-			scg.printf("recovered from panic on %q (sku=%s): %v", p.Name, p.SKU, r)
-		}
-	}()
-
 	if scg.targetEdition != "" && scg.targetEdition != p.Set {
 		return false
 	}

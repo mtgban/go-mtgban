@@ -157,14 +157,6 @@ func sealedProductName(p CatalogProduct) string {
 }
 
 func (scg *Sealed) processProduct(p CatalogProduct) {
-	// A single malformed product must never abort the whole catalog stream;
-	// recover, log, and skip it.
-	defer func() {
-		if r := recover(); r != nil {
-			scg.printf("recovered from panic on %q (sku=%s): %v", p.Name, p.SKU, r)
-		}
-	}()
-
 	// This scraper handles sealed only; singles have their own scraper,
 	// and the catalog also carries supplies and bulk lots. product_type
 	// states it outright, where the sku prefix only implied it.
@@ -310,9 +302,9 @@ func newSealedMatcher(b *matcher.Backend) (*Sealed, error) {
 
 // MatchSealedCatalog streams the catalog export the way Load does and
 // answers what the scraper's matching decides for each sealed product of the
-// backend's game, by sku. It prices nothing. A product with no sku, or one
-// so malformed its matching panics, is left out. A failed stream, or a
-// catalog holding no product of the game, is an error.
+// backend's game, by sku. It prices nothing. A product with no sku is left
+// out. A failed stream, or a catalog holding no product of the game, is an
+// error.
 func MatchSealedCatalog(ctx context.Context, b *matcher.Backend, apiKey string) ([]mtgban.SealedMatch, error) {
 	scg, err := newSealedMatcher(b)
 	if err != nil {
@@ -352,7 +344,7 @@ func (scg *Sealed) matchSealedCatalog(ctx context.Context, client *SCGClient) ([
 
 // matchCatalog matches every sealed product of the game in the catalog, one
 // answer per sku, a placed answer kept over one placing nothing, sorted by
-// sku. A product with no sku, or whose matching panics, is left out.
+// sku. A product with no sku is left out.
 func (scg *Sealed) matchCatalog(products []CatalogProduct) []mtgban.SealedMatch {
 	answers := map[string]mtgban.SealedMatch{}
 	for _, p := range products {
@@ -363,8 +355,8 @@ func (scg *Sealed) matchCatalog(products []CatalogProduct) []mtgban.SealedMatch 
 		if found && prev.UUID != "" {
 			continue
 		}
-		match, ok := scg.matchOne(p)
-		if !ok || (found && match.UUID == "") {
+		match := scg.matchProduct(p)
+		if found && match.UUID == "" {
 			continue
 		}
 		answers[p.SKU] = match
@@ -372,19 +364,6 @@ func (scg *Sealed) matchCatalog(products []CatalogProduct) []mtgban.SealedMatch 
 	return slices.SortedFunc(maps.Values(answers), func(a, b mtgban.SealedMatch) int {
 		return strings.Compare(a.StoreID, b.StoreID)
 	})
-}
-
-// matchOne is matchProduct for the export, answering false for a malformed
-// product whose matching panics, as processProduct skips one: a refusal
-// would have the consumer take back an id the store never withdrew.
-func (scg *Sealed) matchOne(p CatalogProduct) (match mtgban.SealedMatch, ok bool) {
-	defer func() {
-		r := recover()
-		if r != nil {
-			match, ok = mtgban.SealedMatch{}, false
-		}
-	}()
-	return scg.matchProduct(p), true
 }
 
 // Load streams the single catalog export (authenticated with the API key) and

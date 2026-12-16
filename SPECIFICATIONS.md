@@ -2538,8 +2538,8 @@ trolltrader, miniaturemarket, abugames, vegassingles, cardrush and games401
 count failures and fail the run; cardtrader, cardmarket's `Index` and
 `Sealed`, Card Kingdom's graded scraper, hareruya, strikezone, mtgseattle,
 toamagic and secretdeskorrigans log and publish what they read; cardmarket's
-`Market` aborts after a run of consecutive failed requests. starcitygames is
-the one package that recovers a panic per product.
+`Market` aborts after a run of consecutive failed requests. No scraper
+recovers a panic: a nil dereference fails the run, and the last dump stands.
 
 **The preprocess → `b.Match()` contract** (per listing): free text goes
 through `b.Match()`; an outside id through the `MatchID` family
