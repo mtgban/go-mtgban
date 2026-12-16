@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 	"time"
 
@@ -27,11 +28,12 @@ var sypGames = map[matcher.Game]int{
 const skuLanguageEnglish = 1
 
 // SYPSku is what the catalog says about one sellable sku: the product it
-// belongs to and the finish it is sold in. The list names skus, the datastore
-// names products, and this is the step between them.
+// belongs to, the finish it is sold in and its grade. The list names skus, the
+// datastore names products, and this is the step between them.
 type SYPSku struct {
 	ProductID int
 	Finish    string
+	Condition mtgban.Condition
 }
 
 // SYPCatalog indexes a category's skus by id. It is built from the catalog
@@ -40,9 +42,9 @@ type SYPSku struct {
 type SYPCatalog map[int]SYPSku
 
 // LoadSYPCatalog reads a category's catalog dump and keeps the English Near
-// Mint skus of it, which is all Direct hosts. Everything else in the dump -
-// and it is the larger part, five million skus for Magic - is dropped rather
-// than carried through the run.
+// Mint and Lightly Played skus of it, the only ones the list names. Everything
+// else in the dump - and it is the larger part, five million skus for Magic -
+// is dropped rather than carried through the run.
 func LoadSYPCatalog(reader io.Reader) (SYPCatalog, error) {
 	var dump tcgplayer.CatalogDump
 	err := json.NewDecoder(reader).Decode(&dump)
@@ -68,18 +70,19 @@ func LoadSYPCatalog(reader io.Reader) (SYPCatalog, error) {
 		// again for every sku of every one.
 		finish := productFinish(product.Name)
 		for _, sku := range product.Skus {
-			if sku.LanguageID != skuLanguageEnglish || SKUConditionMap[sku.ConditionID] != mtgban.NM {
+			condition := SKUConditionMap[sku.ConditionID]
+			if sku.LanguageID != skuLanguageEnglish || (condition != mtgban.NM && condition != mtgban.SP) {
 				continue
 			}
 			name := printings[sku.PrintingID]
 			if finish != "" {
 				name = finish
 			}
-			catalog[sku.SKUID] = SYPSku{ProductID: product.ProductID, Finish: name}
+			catalog[sku.SKUID] = SYPSku{ProductID: product.ProductID, Finish: name, Condition: condition}
 		}
 	}
 	if len(catalog) == 0 {
-		return nil, errors.New("catalog dump named no near mint skus")
+		return nil, errors.New("catalog dump named no near mint or lightly played skus")
 	}
 	return catalog, nil
 }
@@ -165,7 +168,7 @@ func (tcg *TCGSYPList) Load(ctx context.Context) error {
 	if tcg.catalog == nil {
 		return errors.New("catalog not loaded")
 	}
-	tcg.printf("Found %d near mint skus in the catalog", len(tcg.catalog))
+	tcg.printf("Found %d near mint and lightly played skus in the catalog", len(tcg.catalog))
 
 	sypList, err := LoadSYP(ctx, tcg.category, tcg.auth)
 	if err != nil {
@@ -173,16 +176,23 @@ func (tcg *TCGSYPList) Load(ctx context.Context) error {
 	}
 	tcg.printf("Found syp list of %d entries", len(sypList))
 
+	var uncataloged, unowned int
 	for _, syp := range sypList {
 		// The list names a sku, the catalog names its product, and the
 		// datastore stamps that product id on the printing it belongs to.
 		sku, found := tcg.catalog[syp.SkuID]
 		if !found {
+			uncataloged++
 			continue
 		}
 
 		cardID, err := tcg.resolve(sku)
+		if errors.Is(err, matcher.ErrCardUnknownID) {
+			unowned++
+			continue
+		}
 		if err != nil {
+			tcg.printf("%v for sku %d (product %d %s)", err, syp.SkuID, sku.ProductID, sku.Finish)
 			continue
 		}
 
@@ -191,6 +201,7 @@ func (tcg *TCGSYPList) Load(ctx context.Context) error {
 			printing = "Foil"
 		}
 		entry := mtgban.BuylistEntry{
+			Conditions: sku.Condition,
 			BuyPrice:   syp.MarketPrice,
 			Quantity:   syp.MaxQty,
 			URL:        GenerateProductURL(sku.ProductID, printing, tcg.affiliate, "", "English", true),
@@ -202,10 +213,33 @@ func (tcg *TCGSYPList) Load(ctx context.Context) error {
 			tcg.printf("%s", err.Error())
 		}
 	}
+	tcg.printf("Skipped %d skus the catalog does not name, and %d of a product no card owns", uncataloged, unowned)
+
+	dropped := preferNearMint(tcg.buylist)
+	tcg.printf("Dropped %d lightly played entries of cards listed near mint", dropped)
 
 	tcg.buylistDate = time.Now()
 
 	return nil
+}
+
+// preferNearMint leaves a card its Lightly Played entries only where it has no
+// Near Mint one, since an index shows its price without a grade. It answers how
+// many entries it dropped.
+func preferNearMint(buylist mtgban.BuylistRecord) int {
+	var dropped int
+	for cardID, entries := range buylist {
+		// Near Mint sorts first
+		if entries[0].Conditions != mtgban.NM {
+			continue
+		}
+		kept := slices.DeleteFunc(entries, func(entry mtgban.BuylistEntry) bool {
+			return entry.Conditions != mtgban.NM
+		})
+		dropped += len(entries) - len(kept)
+		buylist[cardID] = kept
+	}
+	return dropped
 }
 
 // Buylist returns what Load collected. See mtgban.Vendor.

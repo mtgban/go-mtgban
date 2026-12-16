@@ -84,8 +84,8 @@ func TestInfoNamesTheGame(t *testing.T) {
 
 // TestSYPCatalogFromDump pins the step between the list and the datastore:
 // a sku id names a product, and the printing it is sold in comes with it.
-// Only the English Near Mint skus are kept, which is all Direct hosts and a
-// small part of what a dump carries.
+// Only the English Near Mint and Lightly Played skus are kept, a small part of
+// what a dump carries.
 func TestSYPCatalogFromDump(t *testing.T) {
 	const dump = `{
 	  "category": {"categoryId": 1},
@@ -98,7 +98,8 @@ func TestSYPCatalogFromDump(t *testing.T) {
 	      {"skuId": 11, "productId": 100, "languageId": 1, "printingId": 1, "conditionId": 1},
 	      {"skuId": 12, "productId": 100, "languageId": 1, "printingId": 2, "conditionId": 1},
 	      {"skuId": 13, "productId": 100, "languageId": 1, "printingId": 1, "conditionId": 3},
-	      {"skuId": 14, "productId": 100, "languageId": 2, "printingId": 1, "conditionId": 1}
+	      {"skuId": 14, "productId": 100, "languageId": 2, "printingId": 1, "conditionId": 1},
+	      {"skuId": 15, "productId": 100, "languageId": 1, "printingId": 1, "conditionId": 2}
 	    ]},
 	    {"productId": 200, "name": "Kudo, King Among Bears (Foil Etched)", "skus": [
 	      {"skuId": 21, "productId": 200, "languageId": 1, "printingId": 2, "conditionId": 1}
@@ -117,12 +118,14 @@ func TestSYPCatalogFromDump(t *testing.T) {
 		wantFound bool
 		productID int
 		finish    string
+		condition mtgban.Condition
 	}{
-		{"a plain near mint sku names its product", 11, true, 100, "Normal"},
-		{"the foil sibling is a sku of its own", 12, true, 100, "Foil"},
-		{"etched is read off the title, which is the only place it is said", 21, true, 200, matcher.FinishEtched},
-		{"a played grade is not hosted", 13, false, 0, ""},
-		{"nor is another language", 14, false, 0, ""},
+		{"a plain near mint sku names its product", 11, true, 100, "Normal", mtgban.NM},
+		{"the lightly played sibling keeps its grade", 15, true, 100, "Normal", mtgban.SP},
+		{"the foil sibling is a sku of its own", 12, true, 100, "Foil", mtgban.NM},
+		{"etched is read off the title, which is the only place it is said", 21, true, 200, matcher.FinishEtched, mtgban.NM},
+		{"a grade below lightly played is not kept", 13, false, 0, "", ""},
+		{"nor is another language", 14, false, 0, "", ""},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			sku, found := catalog[tt.skuID]
@@ -132,11 +135,42 @@ func TestSYPCatalogFromDump(t *testing.T) {
 			if !found {
 				return
 			}
-			if sku.ProductID != tt.productID || sku.Finish != tt.finish {
-				t.Errorf("sku %d -> product %d finish %q, want product %d finish %q",
-					tt.skuID, sku.ProductID, sku.Finish, tt.productID, tt.finish)
+			if sku != (SYPSku{ProductID: tt.productID, Finish: tt.finish, Condition: tt.condition}) {
+				t.Errorf("sku %d -> %+v, want product %d finish %q condition %s",
+					tt.skuID, sku, tt.productID, tt.finish, tt.condition)
 			}
 		})
+	}
+}
+
+// TestPreferNearMint pins that a card is listed lightly played only where the
+// list does not name it near mint.
+func TestPreferNearMint(t *testing.T) {
+	buylist := mtgban.BuylistRecord{}
+	for _, add := range []struct {
+		cardID string
+		entry  mtgban.BuylistEntry
+	}{
+		{"both", mtgban.BuylistEntry{Conditions: mtgban.SP, BuyPrice: 4}},
+		{"both", mtgban.BuylistEntry{Conditions: mtgban.NM, BuyPrice: 5}},
+		{"lp", mtgban.BuylistEntry{Conditions: mtgban.SP, BuyPrice: 3}},
+		{"nm", mtgban.BuylistEntry{Conditions: mtgban.NM, BuyPrice: 2}},
+	} {
+		err := buylist.Add(add.cardID, &add.entry)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	dropped := preferNearMint(buylist)
+	if dropped != 1 {
+		t.Errorf("dropped %d entries, want 1", dropped)
+	}
+	for cardID, want := range map[string]mtgban.Condition{"both": mtgban.NM, "lp": mtgban.SP, "nm": mtgban.NM} {
+		entries := buylist[cardID]
+		if len(entries) != 1 || entries[0].Conditions != want {
+			t.Errorf("%s holds %+v, want one %s entry", cardID, entries, want)
+		}
 	}
 }
 
