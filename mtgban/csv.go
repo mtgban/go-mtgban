@@ -403,10 +403,10 @@ func WriteInventoryToCSV(b *matcher.Backend, inventory InventoryRecord, w io.Wri
 }
 
 // WriteBuylistToCSV writes a buylist, adding a trade-price column worth
-// creditMuliplier times the cash price, for vendors who pay more in credit.
+// creditMultiplier times the cash price, for vendors who pay more in credit.
 // Pass 1 to make the two columns agree.
 // b is the datastore every card id is read against; a nil b is an error.
-func WriteBuylistToCSV(b *matcher.Backend, buylist BuylistRecord, creditMuliplier float64, w io.Writer) error {
+func WriteBuylistToCSV(b *matcher.Backend, buylist BuylistRecord, creditMultiplier float64, w io.Writer) error {
 	if b == nil {
 		return errors.New("WriteBuylistToCSV: nil backend")
 	}
@@ -426,7 +426,7 @@ func WriteBuylistToCSV(b *matcher.Backend, buylist BuylistRecord, creditMuliplie
 			record := append(cardHeader,
 				string(entry.Conditions),
 				fmt.Sprintf("%0.2f", entry.BuyPrice),
-				fmt.Sprintf("%0.2f", entry.BuyPrice*creditMuliplier),
+				fmt.Sprintf("%0.2f", entry.BuyPrice*creditMultiplier),
 				fmt.Sprint(entry.Quantity),
 				fmt.Sprintf("%0.2f", entry.PriceRatio),
 				entry.URL,

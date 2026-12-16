@@ -132,7 +132,8 @@ func (be BuylistEntry) Qty() int {
 	return be.Quantity
 }
 
-// ScraperInfo contains
+// ScraperInfo describes a scraper: the store it prices, when its records were
+// collected, and how they are to be read.
 type ScraperInfo struct {
 	// Full name of the store
 	Name string `json:"name"`
@@ -387,8 +388,7 @@ type Trader interface {
 
 // Seller is the interface describing actions to be performed on a seller inventory
 type Seller interface {
-	// Return the inventory for a Seller. If not already loaded, it will start
-	// scraping the seller gathering the necessary data.
+	// Return the inventory Load collected, empty before it has run.
 	Inventory() InventoryRecord
 
 	// Seller implements the Scraper interface
@@ -402,8 +402,7 @@ type BuylistRecord map[string][]BuylistEntry
 
 // Vendor is the interface describing actions to be performed on a vendor buylist
 type Vendor interface {
-	// Return the buylist for a Vendor. If not already loaded, it will start
-	// scraping the vendor gathering the necessary data.
+	// Return the buylist Load collected, empty before it has run.
 	Buylist() BuylistRecord
 
 	// Vendor implements the Scraper interface
