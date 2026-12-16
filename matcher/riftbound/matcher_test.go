@@ -143,7 +143,7 @@ var riftboundSeeds = []gametest.Case{
 		Desc: "shortened gallery champion resolves",
 		In:   matcher.InputCard{Name: "Master Yi - Meditative", Variation: "4"},
 	},
-	// CoolStuffInc's "Teemo - Scout" carries no number (see commit message).
+	// CoolStuffInc's "Teemo - Scout" carries no number.
 	{
 		Desc: "a qualified name's own lettered sibling still yields its number",
 		In:   matcher.InputCard{Name: "Teemo - Scout", Edition: "Origins", Foil: true},
@@ -266,7 +266,7 @@ var riftboundSeeds = []gametest.Case{
 		Desc: "negative: a stamp the gallery does not carry keeps its miss",
 		In:   matcher.InputCard{Name: "Poppy - Defender of the Meek", Variation: "178b Summoner Skirmish | Champion", Edition: "Promos", Foil: true},
 	},
-	// Cardmarket's own "V.N" ordinal (see commit message).
+	// Cardmarket's own "V.N" ordinal.
 	{
 		Desc: "cardmarket ordinal V.1 reaches the non-champion stamp of a pair",
 		In:   matcher.InputCard{Name: "Guardian Angel", Edition: "Spiritforged: Promos", Variation: "051 V.1 - Rare", Foil: true},

@@ -307,7 +307,7 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 //
 // Nothing here takes an id apart. The tail an id ends in is the builder's to
 // spell, and a loader that reads one stops folding the day the spelling
-// changes - which is exactly what "_holo" becoming "_holofoil" did here.
+// changes.
 func (card *DatastoreCard) productKey() string {
 	if card.ExternalLinks.TcgPlayerID != 0 {
 		return fmt.Sprint(card.ExternalLinks.TcgPlayerID)

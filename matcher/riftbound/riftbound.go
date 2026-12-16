@@ -188,12 +188,6 @@ func Load(r io.Reader) (*matcher.Backend, error) {
 	return nil, errors.New("not a Riftbound datastore")
 }
 
-// qualifiedName spells a printing the way a storefront selling it does, the
-// card name followed by the qualifiers that tell it from its siblings
-// ("Teemo, Swift Scout (Metal Best Of)"). Several promotional printings
-// share one name and one collector number, and those qualifiers are the only
-// thing between them. Empty when a printing carries none, which the bare
-// name already describes.
 // productName rebuilds the name the catalog sells a printing under. The
 // builder splits a promotional product's name into the base name and the
 // qualifiers behind it, and putting them back gives the storefront's own
@@ -421,13 +415,8 @@ func (gallery *GalleryBlade) newBackend(properties map[string][]string) *matcher
 		set.Colors = matcher.ColorsOf(set.Cards, b.Colors)
 	}
 
-	// Load sealed products. They live in the sealed namespace throughout:
-	// their uuids join AllSealedUUIDs and their names the sealed name
-	// index, and the product id is carried as an identifier for
-	// BuildSealedProductMap rather than entering the external identifier
-	// index, mirroring how Magic keeps sealed out of MatchID's reach.
-	// Sealed products live in the sealed namespace throughout; AddSealed
-	// is what files them there.
+	// Sealed products live in the sealed namespace throughout, out of
+	// MatchID's reach; AddSealed is what files them there.
 	for _, product := range gallery.Sealed.Items {
 		b.AddSealed(product.ID, product.Name, product.SetCode, product.Image, matcher.SealedIdentifiers(product.Identifiers, product.ExternalLinks.TcgPlayerID))
 	}

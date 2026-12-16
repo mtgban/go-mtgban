@@ -618,14 +618,8 @@ func (ac *AllCards) newBackend() *matcher.Backend {
 		b.Sets[code].Colors = matcher.ColorsOf(b.Sets[code].Cards, b.Colors)
 	}
 
-	// Load sealed products. They live in the sealed namespace throughout:
-	// their uuids join AllSealedUUIDs and their names the sealed name
-	// index, and the product id is carried as an identifier for
-	// BuildSealedProductMap rather than entering the external identifier
-	// index, mirroring how Magic and Riftbound keep sealed products out
-	// of MatchID's reach.
-	// Sealed products live in the sealed namespace throughout; AddSealed
-	// is what files them there.
+	// Sealed products live in the sealed namespace throughout, out of
+	// MatchID's reach; AddSealed is what files them there.
 	for _, product := range ac.Sealed {
 		// The builder mints a set entry for every group it emits sealed
 		// from, so an unknown code is a hand-made file; give the product

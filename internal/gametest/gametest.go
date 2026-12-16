@@ -1,5 +1,7 @@
-// Package gametest is what the test suites share: the datastore each one
-// matches against, and the replay of a game's golden corpus.
+// Package gametest is what the test suites outside matcher and
+// matcher/magic share: the datastore each one matches against, and the
+// replay of a game's golden corpus. Those two keep their own, since their
+// internal tests cannot import this package without a cycle.
 // It is not a _test.go file because a test file cannot import another
 // package's.
 package gametest
