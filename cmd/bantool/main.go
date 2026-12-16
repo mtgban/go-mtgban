@@ -879,7 +879,7 @@ func run() int {
 	gameOpt := flag.String("game", "", "Game to run (required unless -sign or -v)")
 	storeOpt := flag.String("store", "", "Comma-separated list of stores to enable, within -game")
 
-	datastoreOpt := flag.String("datastore", "", "Path to AllPrintings file")
+	datastoreOpt := flag.String("datastore", "", "Path to the game's datastore: a file, an http(s) URL or a bucket object")
 	outputPathOpt := flag.String("output-path", "", "Path where to dump results")
 
 	sellersOpt := flag.String("sellers", "", "Comma-separated list of sellers to enable, within -game")

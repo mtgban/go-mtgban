@@ -1,5 +1,6 @@
-// Command tcgid4scryfall walks Scryfall's catalog and reports where its
-// TCGplayer ids disagree with the ones matcher resolves.
+// Command tcgid4scryfall walks TCGplayer's Magic catalog, matches every
+// product, and writes as CSV the cards whose TCGplayer id in AllPrintings is
+// missing or another one, by Scryfall id, for Scryfall to correct.
 package main
 
 import (
@@ -115,8 +116,8 @@ func processCards(ctx context.Context, ds *matcher.Backend, client *api.Client, 
 	return nil
 }
 
-// Properties is what Scryfall publishes for a card, of which only the
-// TCGplayer ids are compared here.
+// Properties is one row of the CSV: a card, the TCGplayer id AllPrintings
+// holds for it and the one its product was matched by.
 type Properties struct {
 	Name       string
 	Edition    string
@@ -297,7 +298,7 @@ func run() int {
 }
 
 func main() {
-	VerboseOpt = flag.Bool("verbose", false, "Skip errors from sets that might be too new")
+	VerboseOpt = flag.Bool("verbose", false, "Also print the errors expected of Promo Packs, basic lands, serialized and Thick Stock variants, and a few sets")
 	StepOpt = flag.Int("step", 0, "How many ranges should be processed")
 	StepSizeOpt = flag.Int("step-size", 1000, "Size of the range")
 	StepStartOpt = flag.Int("step-start", 0, "Start offset of the range")

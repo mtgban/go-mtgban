@@ -1,5 +1,5 @@
-// Command boosterList prints the sheets a set's boosters draw from, and
-// what each one can produce.
+// Command boosterList prints as JSON every card each sealed product of a set
+// can hold, or with -r the products each card can come from.
 package main
 
 import (
