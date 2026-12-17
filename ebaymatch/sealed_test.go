@@ -66,8 +66,8 @@ WHERE $1::text IS NOT NULL
 	}
 	pattern := regexp.MustCompile(args[1].(string))
 	for version, want := range map[string]bool{
-		"ebay-sealed-pokemon-3": true, "ebay-sealed-pokemon-32": true, "ebay-pokemon-1": false,
-		"ebay-sealed-magic-3": false, "ebay-sealed-pokemon-": false, "xebay-sealed-pokemon-3": false,
+		"ebay-sealed-pokemon-4": true, "ebay-sealed-pokemon-42": true, "ebay-pokemon-1": false,
+		"ebay-sealed-magic-4": false, "ebay-sealed-pokemon-": false, "xebay-sealed-pokemon-4": false,
 	} {
 		if pattern.MatchString(version) != want {
 			t.Errorf("pattern %s takes %q: %v, want %v", pattern, version, !want, want)
@@ -246,7 +246,7 @@ func TestTheSealedLogSaysWhatItDid(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"Pokemon: 1 sealed listings matched with ebay-sealed-pokemon-3 (saved)",
+		"Pokemon: 1 sealed listings matched with ebay-sealed-pokemon-4 (saved)",
 		"  matched                      1",
 		"Pokemon: 3 verdicts of sealed listings no longer stored removed",
 	} {

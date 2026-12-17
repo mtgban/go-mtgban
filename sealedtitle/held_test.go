@@ -58,6 +58,12 @@ func TestHeld(t *testing.T) {
 		{"Set One Special Edition Box 3 Packs", false, []int{3}},
 		{"Set One Special Edition Box 3 Count", true, nil},
 		{"Set One 1st Edition Booster Box 4 Packs", true, nil},
+		{"Starmie ex Box 4 Booster Packs", false, []int{4}},
+		{"Starmie ex Box 4 Pack", false, []int{4}},
+		{"Starmie ex Box 2-Pack", true, nil},
+		{"Starmie ex Box 2 Booster Packs", false, []int{2}},
+		{"Set One Figure Collection Lapras Box 5 Packs", false, []int{5}},
+		{"Set One Collection Booster Box 5 Packs", true, nil},
 
 		// A number of three digits is a set's number or a year, but for a
 		// count said with its unit after its holder.
@@ -292,6 +298,7 @@ func TestHeldAlone(t *testing.T) {
 		"reSetNumbered": "held",
 		"reVolume":      "held",
 		"smallBoxes":    "smallBox",
+		"cardBoxes":     "smallBox",
 	}
 	names, err := filepath.Glob("*.go")
 	if err != nil {

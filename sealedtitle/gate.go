@@ -295,13 +295,32 @@ var smallHolders = map[string]bool{
 // box, a blaster box ("Mini Booster Box (4 Packs)").
 var smallBoxes = map[string]bool{"mini": true, "tuck": true, "blaster": true}
 
+// cardBoxes are the words that make a box right after them the box of one
+// promo card: "Greninja ex Box", "Hoopa V Box", "Showcase Box".
+var cardBoxes = map[string]bool{
+	"ex": true, "gx": true, "v": true, "vmax": true, "vstar": true, "showcase": true,
+}
+
 // smallBox reports whether the words before a box make it a small one: one
-// of smallBoxes among the last two, or "special edition" right before it. A
-// "1st Edition Booster Box" is a booster box.
+// of smallBoxes among the last two, "special edition" or one of cardBoxes
+// right before it, or a tin or a collection it is the box of, named at most
+// four words before ("Figure Collection Mewtwo Box"). A "1st Edition Booster
+// Box" is a booster box, and so is a "Lantern Collection Booster Box".
 func smallBox(before []string) bool {
 	n := len(before)
-	return slices.ContainsFunc(before[max(0, n-2):], func(w string) bool { return smallBoxes[w] }) ||
-		n >= 2 && before[n-2] == "special" && before[n-1] == "edition"
+	if slices.ContainsFunc(before[max(0, n-2):], func(w string) bool { return smallBoxes[w] }) ||
+		n >= 1 && cardBoxes[before[n-1]] || n >= 2 && before[n-2] == "special" && before[n-1] == "edition" {
+		return true
+	}
+	for k := n - 1; k >= max(0, n-4); k-- {
+		if before[k] == "collection" || before[k] == "tin" {
+			return true
+		}
+		if productNouns[before[k]] || before[k] == "trainer" {
+			return false
+		}
+	}
+	return false
 }
 
 // minContents is the fewest packs a booster box, a display, a bundle or an
@@ -669,8 +688,10 @@ func said(ws []string, i, j int) mention {
 //     a bundle or an elite trainer box holds minContents or more. A small
 //     holder (smallHolders, smallBox) holds any count said in packs; a
 //     count said in pieces ("3ct", "3 count": pieceWords) may as well be
-//     three of the holder, so it needs minContents too. A plural said with
-//     no count has none to check.
+//     three of the holder, so it needs minContents too. A box said in a
+//     "2-Pack" or a "3-Pack" is two or three boxes, and a collection or a
+//     tin in a "2-Pack" is two. A plural said with no
+//     count has none to check.
 //
 //  3. Where the holder may stand depends on the place:
 //
@@ -771,6 +792,9 @@ func held(ws []string, m mention) (ok bool, packs int) {
 		switch {
 		case m.place == placePlural || m.n == 0:
 			return true
+		case m.unit == "pack" && m.end > 0 && ws[m.end-1] != "booster" &&
+			(ws[k] == "box" && m.n <= 3 || (ws[k] == "collection" || ws[k] == "tin") && m.n == 2):
+			return false
 		case small(k) && !pieceWords[m.unit]:
 			return true
 		}
@@ -977,6 +1001,9 @@ func joinsProducts(ws []string, i int) (int, bool) {
 		if !productNouns[w] {
 			continue
 		}
+		if listsBooster(ws, i, j) {
+			return 0, false
+		}
 		if ws[i] == "with" || ws[i] == "w" {
 			if ok, _ := held(ws, said(ws, i, j)); ok {
 				return 0, false
@@ -985,6 +1012,29 @@ func joinsProducts(ws []string, i int) (int, bool) {
 		return j, true
 	}
 	return 0, false
+}
+
+// listsBooster reports whether the booster at j, right after the joiner at i,
+// ends a list of what one box holds: "Elite Trainer Box w/ Booster & Promo",
+// "Greninja ex Box Promo + Booster". No product or number may follow it, and
+// after a "+" a promo stands before: "Elite Trainer Box + Booster" sells a
+// pack too.
+func listsBooster(ws []string, i, j int) bool {
+	if j != i+1 || ws[j] != "booster" && ws[j] != "boosters" {
+		return false
+	}
+	if ws[i] != "with" && ws[i] != "w" && (i == 0 || ws[i-1] != "promo" && ws[i-1] != "promos" && ws[i-1] != "card") {
+		return false
+	}
+	if slices.ContainsFunc(ws[j+1:], func(w string) bool { return productNouns[w] || count(w) > 0 && count(w) < maxCount }) {
+		return false
+	}
+	for k := i - 1; k >= 0; k-- {
+		if packHolders[ws[k]] {
+			return k == 0 || ws[k-1] != "booster"
+		}
+	}
+	return false
 }
 
 // containerWords are the words that say what kind of container a product

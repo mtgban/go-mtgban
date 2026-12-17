@@ -1958,7 +1958,9 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      Cards)"), and no wording tells a lone promo card from them.
    - `several_units` is a lot, a leading count, "x2" or "×2", "Qty 2",
      "10 ct", "Booster Box (2)", plural boxes or packs, "Set of 3", or two
-     products joined by "+", "&", "and", "with", "w/" or "plus".
+     products joined by "+", "&", "and", "with", "w/" or "plus". A booster
+     listed beside a promo is what one box holds ("Elite Trainer Box w/
+     Booster & Promo").
    - The words a product's own name may carry ("Mini Tins [Set of 3]",
      "Booster Box Case", "Mystery Booster", "Japanese Booster Box", "Figure
      Collection", "2 Booster Packs & ... Pin", "... with Two Mini Tins")
@@ -1981,7 +1983,11 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      packs" is more units unless the product's own count is that number (a
      collector box the catalogue says holds 4); a tin, blister, collection,
      kit or mini, tuck or special edition box holds any count said in packs
-     ("3 Pack Blister") but not one said in pieces ("Tin 2ct").
+     ("3 Pack Blister") but not one said in pieces ("Tin 2ct"). So does the
+     box of a collection, a tin or one promo card ("Figure Collection Box 5
+     Booster Packs", "Greninja ex Box 4 Packs"), but a box in a "2-Pack" or
+     "3-Pack" is two or three boxes, and a collection or tin in a "2-Pack"
+     is two.
    - A count said with its unit ("Booster Box 36 Packs", "24ct", "36 x
      Booster Packs", "with 8 Booster Packs"): the holder stands anywhere
      before it, or after it with at most the set's or the kind's name
@@ -2074,8 +2080,8 @@ names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-3`, `ebay-sealed-pokemon-3`,
-`ebay-sealed-onepiece-3` and `ebay-sealed-yugioh-3` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-4`, `ebay-sealed-pokemon-4`,
+`ebay-sealed-onepiece-4` and `ebay-sealed-yugioh-4` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
