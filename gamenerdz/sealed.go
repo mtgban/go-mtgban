@@ -320,9 +320,12 @@ var (
 	// sealedAccessory is a name ending in something that is not a sealed
 	// product, whatever game it is decorated with.
 	sealedAccessory = regexp.MustCompile(`(?i)\b(?:deck box|playmat|portfolio|binder|notebook|card sleeves|puzzle|sticker book)(?: \([^)]*\))*$`)
-	// sealedMerchandise is what the Pokemon and Magic searches reach beside
-	// it.
-	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|stickers|sticker book|epic sticker|comics|pocket guide|sushi|dice|trainer guess|miniatures|statue|sculpture|plush|figures|figurines|command zone tray|postcard set|token set)\b`)
+	// sealedMerchandise is what the searches reach beside it. A bare
+	// "calendar" is not in it: Pokemon's Holiday Calendar is sealed product.
+	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|stickers|sticker book|epic sticker|comics|pocket guide|sushi|dice|trainer guess|miniatures|statue|sculpture|plush|figures|figurines|command zone tray|postcard set|token set|ramen bowl|water bottle|wall calendar|day-to-day calendar|tabbed journal|handbook|activity book|how to draw|scratch and sketch|sketch challenge|origami|pocket puzzles|seek and find|visual guide|collector's guide)\b`)
+	// sealedManga is a volume of the comics named after a Pokemon series, which
+	// a One Piece double pack's volume is not.
+	sealedManga = regexp.MustCompile(`^\s*(?:Sun & Moon|Sword & Shield|Scarlet & Violet|Diamond and Pearl Adventure!) - Volume \d+$`)
 	// sealedSetOf is how a bundle of several of one product is named, by the
 	// storefront and by the catalog.
 	sealedSetOf = regexp.MustCompile(`(?i)\bset of \d+\b`)
@@ -342,7 +345,7 @@ var (
 // empty one for a product that is not the game's sealed product.
 func sealedName(game matcher.Game, listed string) string {
 	name, found := strings.CutPrefix(listed, sealedShelves[game].prefix)
-	if !found || sealedAccessory.MatchString(name) || sealedMerchandise.MatchString(name) {
+	if !found || sealedAccessory.MatchString(name) || sealedMerchandise.MatchString(name) || sealedManga.MatchString(name) {
 		return ""
 	}
 	name = strings.TrimSpace(sealedDecoration.ReplaceAllString(name, ""))
