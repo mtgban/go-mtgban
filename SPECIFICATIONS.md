@@ -2051,6 +2051,8 @@ one request a second, since it refuses a faster client for a minute,
 `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
 Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
+`bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh and Palworld,
+by the store's own id first, then by name),
 `strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no
 identifiers), `wisdomguild` (JPY, Magic retail alone: the cheapest in-line
 offer per printing and grade across Japanese shops, one page every 5s, on a
