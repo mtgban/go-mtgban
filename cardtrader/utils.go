@@ -173,8 +173,9 @@ func ConvertProducts(b *matcher.Backend, blueprints map[int]*Blueprint, products
 // BlueprintsForGame fetches every blueprint of a game, a few expansions at
 // a time, skipping the expansions that fail to fetch rather than aborting
 // the lot. A non-empty targetEdition narrows the fetch to that expansion
-// by name or code; logf, when given, reports the skips. The expansions
-// are returned too, since callers key edition names off them.
+// by name or code; logf, when given, reports each skip and then how many
+// there were. The expansions are returned too, since callers key edition
+// names off them.
 func BlueprintsForGame(ctx context.Context, client *CTAuthClient, game matcher.Game, targetEdition string, logf func(string, ...any)) ([]Blueprint, []Expansion, error) {
 	gameID, found := ctGames[game]
 	if !found {
@@ -222,7 +223,7 @@ func BlueprintsForGameID(ctx context.Context, client *CTAuthClient, gameID int, 
 		blueprints []Blueprint
 	}
 	perExpansion := make([][]Blueprint, len(expansions))
-	mtgban.WorkerPool(ctx, concurrency, wanted,
+	lost := mtgban.WorkerPool(ctx, concurrency, wanted,
 		func(ctx context.Context, i int, results chan<- fetched) error {
 			exp := expansions[i]
 			bp, err := client.Blueprints(ctx, exp.ID)
@@ -242,6 +243,9 @@ func BlueprintsForGameID(ctx context.Context, client *CTAuthClient, gameID int, 
 	err = ctx.Err()
 	if err != nil {
 		return nil, nil, err
+	}
+	if lost > 0 && logf != nil {
+		logf("Lost the blueprints of %d of %d expansions", lost, len(wanted))
 	}
 	return slices.Concat(perExpansion...), expansions, nil
 }

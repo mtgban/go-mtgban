@@ -81,7 +81,7 @@ func TestSealedBridgeLogsSkips(t *testing.T) {
 	if !maps.Equal(bridge, want) {
 		t.Errorf("got %v, want %v", bridge, want)
 	}
-	wantLogs := []string{"skipping 2 Two due to boom"}
+	wantLogs := []string{"skipping 2 Two due to boom", "Lost the blueprints of 1 of 2 expansions"}
 	if !slices.Equal(logs, wantLogs) {
 		t.Errorf("got logs %q, want %q", logs, wantLogs)
 	}

@@ -53,21 +53,20 @@ func SealedBridgeLogged(ctx context.Context, token string, game matcher.Game, lo
 	return sealedBridge(ctx, NewCTAuthClient(token), game, logf)
 }
 
-// expansionSkips counts the expansions a blueprint walk skipped, every line
-// the walk hands its logger being one, and keeps the first.
+// expansionSkips keeps the first line a blueprint walk hands its logger,
+// which names an expansion it skipped, and the last, which counts them.
 type expansionSkips struct {
-	mu    sync.Mutex
-	count int
-	first string
+	mu          sync.Mutex
+	first, last string
 }
 
 // logf is the walk's logger; the pool's workers call it concurrently.
 func (s *expansionSkips) logf(format string, a ...any) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.count++
-	if s.count == 1 {
-		s.first = fmt.Sprintf(format, a...)
+	s.last = fmt.Sprintf(format, a...)
+	if s.first == "" {
+		s.first = s.last
 	}
 }
 
@@ -75,10 +74,10 @@ func (s *expansionSkips) logf(format string, a ...any) {
 func (s *expansionSkips) err() error {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if s.count == 0 {
+	if s.first == "" {
 		return nil
 	}
-	return fmt.Errorf("expansions failed to fetch: %d, the first: %s", s.count, s.first)
+	return fmt.Errorf("%s, the first: %s", s.last, s.first)
 }
 
 // sealedBridge is SealedBridgeLogged over a client already built.
