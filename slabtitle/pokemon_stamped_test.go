@@ -82,6 +82,22 @@ func TestPokemonRefusesASetCardCalledAPromoBesideItsStampedCopy(t *testing.T) {
 	})
 }
 
+// A Mega Evolution card called a Mega Evolution Promo one may be the promotion
+// of its name and number sold apart: refused between them. With no such copy,
+// or called no promo, it is the set's card. The titles are written for the
+// test in the houses' shape.
+func TestPokemonRefusesASetCardCalledItsErasPromoBesideAPromoCopy(t *testing.T) {
+	kyogre := []int64{654373, 670787}
+	expectVerdicts(t, pokemon(t), []verdictAs{
+		{"2025 Pokemon Mega Evolution Black Star Promo Holo Kyogre #34 PSA 10", Ambiguous, ReasonVariant, 0, "", kyogre},
+		{"2025 Pokemon Promo 30th Celebration Holo Kyogre #34 PSA 10", Ambiguous, ReasonVariant, 0, "", kyogre},
+		{"2025 Pokemon Mega Evolution Black Star Promo Holo Cinderace #28 PSA 10", Ambiguous, ReasonVariant, 0, "",
+			[]int64{654367, 671307, 703850, 714565, 716728}},
+		{"2025 Pokemon Mega Evolution Holo Kyogre #34 PSA 10", Matched, "", 654373, "Holofoil", nil},
+		{"2025 Pokemon Mega Evolution Black Star Promo Holo Delibird #152 PSA 10", Matched, "", 654491, "Holofoil", nil},
+	})
+}
+
 // A title naming no stamp family, or one giving no word the plain card cannot
 // explain, keeps the plain card.
 func TestPokemonKeepsThePlainCardWithoutAStampedCopysWords(t *testing.T) {

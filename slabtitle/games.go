@@ -14,11 +14,10 @@ import (
 // a title matches to, and stored verdicts of another version are matched
 // again. A version is the game's family, a dash and a count (SplitVersion).
 const (
-	// PokemonVersion: pokemon-26 reads, in the houses' titles only, their
-	// Pokemon Center ETB wordings (house_variant_words), Alt's "Hs" for the
-	// HeartGold & SoulSilver era and "Celebrations" alone as Celebrations:
-	// Classic Collection too (house_aliases).
-	PokemonVersion = "pokemon-26"
+	// PokemonVersion: pokemon-27 refuses, in the houses' titles only, a
+	// Mega Evolution card called a Mega Evolution Promo one where a promotion
+	// of its name and number is sold apart (house_copy_sets).
+	PokemonVersion = "pokemon-27"
 	// OnePieceVersion: onepiece-17 reads the houses' wordings of a Premium Card
 	// Collection: "Film Red" without "Edition", "Best Selection Vol. N",
 	// "Bandai Games Fest '23-'24" and "Live Action".

@@ -111,8 +111,8 @@ func TestPokemonHouseTraitWordsReachOnlyALoneProduct(t *testing.T) {
 	// A house trait word explains a word only on a card of its promo type
 	// that the catalog sells as one product: no other product of the name and
 	// number in any set, oversized ones included, none of the name in a set
-	// of copies (house_copy_sets: Jumbo Cards, Miscellaneous Cards &
-	// Products) and no stamped copy of the name in any set. Every card the words can reach is listed; a
+	// of copies (house_copy_sets: Blister Exclusives, Jumbo Cards,
+	// Miscellaneous Cards & Products) and no stamped copy of the name in any set. Every card the words can reach is listed; a
 	// catalog adding a copy of one, or a card of the type, fails here.
 	p := pokemon(t)
 	if len(p.houseTraits) == 0 {

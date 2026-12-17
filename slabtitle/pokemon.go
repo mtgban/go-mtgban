@@ -1722,7 +1722,8 @@ func (p *Pokemon) stampFamily(candidate *pokemonCard) string {
 // stampedCopy reads the stamped copies (stampFamily) of the one plain card
 // left whose stamp family the title names outside its name. An undenied stamp
 // word (saysStamp) picks the card's one copy sold apart, else is undecided, as
-// a set card called a promo and a promo with no stamp are; else nil, nil.
+// a set card called a promo and a promo with no stamp are, and a set card
+// called its era's promo (namedByPromoSet) beside a promoCopy; else nil, nil.
 func (p *Pokemon) stampedCopy(cards []*pokemonCard, body string) (*pokemonCard, []int64) {
 	if len(productsOf(cards)) != 1 || len(cards[0].card.PromoTypes) > 0 {
 		return nil, nil
@@ -1749,7 +1750,7 @@ func (p *Pokemon) stampedCopy(cards []*pokemonCard, body string) (*pokemonCard, 
 			others = append(others, other)
 		}
 	}
-	if len(stamped) == 0 {
+	if len(stamped) == 0 && (!p.namedByPromoSet(plain, rest) || !slices.ContainsFunc(others, p.promoCopy)) {
 		return nil, nil
 	}
 	stamp := p.saysStamp(rest)
@@ -1763,6 +1764,24 @@ func (p *Pokemon) stampedCopy(cards []*pokemonCard, body string) (*pokemonCard, 
 		return nil, productsOf(slices.Concat([]*pokemonCard{plain}, stamped))
 	}
 	return nil, nil
+}
+
+// namedByPromoSet reports whether a text names a set card's set inside its
+// era's promo set ("Mega Evolution Promo" of a Mega Evolution card).
+func (p *Pokemon) namedByPromoSet(card *pokemonCard, text string) bool {
+	for set := range p.eraPromoSets {
+		if set != card.set && hasPhrase(set, card.set) && hasPhrase(text, set) {
+			return true
+		}
+	}
+	return false
+}
+
+// promoCopy reports whether a copy is a promotion filed in a set of copies
+// (houseCopySets): a Cosmos Holo in Miscellaneous Cards & Products.
+func (p *Pokemon) promoCopy(copied *pokemonCard) bool {
+	return len(copied.card.PromoTypes) > 0 &&
+		slices.ContainsFunc(p.houseCopySets, func(set string) bool { return hasPhrase(copied.set, set) })
 }
 
 // stampNamed reports whether a stamp word (StampedCopies) stands beside the
