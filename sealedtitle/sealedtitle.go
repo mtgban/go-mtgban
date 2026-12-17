@@ -47,10 +47,10 @@ const MethodSealedName = "sealed_name"
 // A version changes whenever a rule or phrase list changes what a title
 // matches to.
 var versions = map[matcher.Game]string{
-	matcher.GameMagic:    "ebay-sealed-magic-4",
-	matcher.GamePokemon:  "ebay-sealed-pokemon-4",
-	matcher.GameOnePiece: "ebay-sealed-onepiece-4",
-	matcher.GameYuGiOh:   "ebay-sealed-yugioh-4",
+	matcher.GameMagic:    "ebay-sealed-magic-5",
+	matcher.GamePokemon:  "ebay-sealed-pokemon-5",
+	matcher.GameOnePiece: "ebay-sealed-onepiece-5",
+	matcher.GameYuGiOh:   "ebay-sealed-yugioh-5",
 }
 
 // Games answers the games of the sealed pass: Magic, Pokemon, One Piece and
@@ -231,13 +231,17 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 		if kind, part := productKind(name), segmentPart(row.Segment); kind != "" && part != "" && kind != part {
 			return rejected(ReasonWrongType)
 		}
-		return slabtitle.Verdict{
+		v := slabtitle.Verdict{
 			Status:    slabtitle.Matched,
 			ProductID: m.productID(uuid),
 			CardID:    uuid,
 			Method:    MethodSealedName,
 			Score:     1,
 		}
+		if saysDamaged(row.Title, name) {
+			v.Reason = ReasonDamaged
+		}
+		return v
 	case tied != nil:
 		var ids []int64
 		for _, candidate := range tied {

@@ -47,6 +47,10 @@ const (
 	// ReasonWrongType: Rejected, the product reached is a box and the
 	// listing is filed under packs, or the reverse.
 	ReasonWrongType = "wrong_type"
+	// ReasonDamaged: Matched, the title says the product's packaging is
+	// damaged (dented, torn, creased): the product sold, but not at a sound
+	// one's price.
+	ReasonDamaged = "damaged"
 	// ReasonSeveralProducts: Ambiguous, the title names several products
 	// equally well; Candidates holds their TCGplayer ids.
 	ReasonSeveralProducts = "several_products"
@@ -1094,4 +1098,35 @@ func firstFinding(fs []finding) (finding, bool) {
 		}
 	}
 	return finding{}, false
+}
+
+// reDamage is damage to the packaging a title says: "dented", "small tear",
+// "box wear", "holes in the wrap".
+var reDamage = regexp.MustCompile(`\b(?:` + damaged + `|damages|torn|crush|flaws?|flawed|imperfect|imperfections?|holes? in)\b`)
+
+// negations are the words that say a product is free of the damage named
+// within the three words after them: "no tears", "no rips or dents".
+var negations = map[string]bool{"no": true, "not": true, "zero": true, "without": true, "never": true}
+
+// saysDamaged reports whether a title says the packaging of the product
+// named name is damaged. Damage the title denies ("no tears", "damage free")
+// is none, and neither is a word of the product's own name ("Damage Counter
+// Box"). A pack keeps no damage said of the box it came out of.
+func saysDamaged(title, name string) bool {
+	text := line(words(title))
+	if productKind(name) == PartPacks {
+		text = damagedBox.ReplaceAllString(text, " ")
+	}
+	own := words(name)
+	for _, loc := range reDamage.FindAllStringIndex(text, -1) {
+		said := strings.Fields(text[loc[0]:loc[1]])[0]
+		before := strings.Fields(text[:loc[0]])
+		after := strings.Fields(text[loc[1]:])
+		denied := len(after) > 0 && after[0] == "free" ||
+			slices.ContainsFunc(before[max(0, len(before)-3):], func(w string) bool { return negations[w] })
+		if !denied && !slices.Contains(own, said) {
+			return true
+		}
+	}
+	return false
 }

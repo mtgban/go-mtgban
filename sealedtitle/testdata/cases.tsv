@@ -112,20 +112,21 @@ Pokemon/boxes	Set One Elite Trainer Box Promo included	matched		Set One Elite Tr
 Magic/packs	MTG Aetherveil Promo Pack sealed	matched		Aetherveil Promo Pack
 Magic/packs	MTG Aetherveil Pack Promo Pack	matched		Aetherveil Promo Pack
 #
-# Damage to the packaging is still the product; a box said once is the
-# product's own word and stays.
-Pokemon/boxes	Set One Booster Box minor box damage	matched		Set One - Booster Box
-Pokemon/boxes	Set One Elite Trainer Box small defects	matched		Set One Elite Trainer Box
-Pokemon/boxes	Set One Booster Box DENTED	matched		Set One - Booster Box
-Pokemon/boxes	Set One Booster Box crushed corner	matched		Set One - Booster Box
-Pokemon/boxes	Set One Booster Box box wear	matched		Set One - Booster Box
-Pokemon/boxes	Set One Elite Trainer Box w/ shelf wear	matched		Set One Elite Trainer Box
-Pokemon/boxes	Damaged box Set One Elite Trainer Box	matched		Set One Elite Trainer Box
-Pokemon/boxes	Set One Booster Box (tiny hole in the wrap)	matched		Set One - Booster Box
-Pokemon/boxes	Set One Booster box wear	matched		Set One - Booster Box
+# Damage to the packaging is still the product, matched and marked damaged;
+# a box said once is the product's own word and stays.
+Pokemon/boxes	Set One Booster Box minor box damage	matched	damaged	Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box small defects	matched	damaged	Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box DENTED	matched	damaged	Set One - Booster Box
+Pokemon/boxes	Set One Booster Box crushed corner	matched	damaged	Set One - Booster Box
+Pokemon/boxes	Set One Booster Box box wear	matched	damaged	Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box w/ shelf wear	matched	damaged	Set One Elite Trainer Box
+Pokemon/boxes	Damaged box Set One Elite Trainer Box	matched	damaged	Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box (tiny hole in the wrap)	matched	damaged	Set One - Booster Box
+Pokemon/boxes	Set One Booster box wear	matched	damaged	Set One - Booster Box
 Pokemon/packs	Set One Booster box wear	rejected	wrong_type
 Pokemon/packs	Set One Booster damaged box	rejected	wrong_type
-# A pack out of a damaged box is no box: the box goes with its damage.
+# A pack out of a damaged box is no box: the box goes with its damage, and
+# the pack is not marked.
 Pokemon/boxes	Set One Booster Pack box damage	rejected	wrong_type
 Pokemon/boxes	Set One Booster Pack from damaged box	rejected	wrong_type
 Pokemon/boxes	Set One Sleeved Booster Pack minor box damage	rejected	wrong_type

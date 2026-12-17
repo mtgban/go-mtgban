@@ -285,6 +285,33 @@ func TestCleanDamage(t *testing.T) {
 	}
 }
 
+func TestSaysDamaged(t *testing.T) {
+	for _, tt := range []struct {
+		title, name string
+		want        bool
+	}{
+		{"Set One Booster Box DENTED", "Set One - Booster Box", true},
+		{"Set One Elite Trainer Box - small tear", "Set One Elite Trainer Box", true},
+		{"Set One Booster Box (tiny hole in the wrap)", "Set One - Booster Box", true},
+		{"Set One Elite Trainer Box (Tear - No damage)", "Set One Elite Trainer Box", true},
+		{"Set One Elite Trainer Box No Tears!", "Set One Elite Trainer Box", false},
+		{"Set One Booster Box no rips or dents", "Set One - Booster Box", false},
+		{"Set One Booster Box damage free", "Set One - Booster Box", false},
+		// A word of the product's own name is no damage.
+		{"Coin and Damage Counter Box", "Coin and Damage Counter Box", false},
+		{"Coin and Damage Counter Box dented", "Coin and Damage Counter Box", true},
+		// A pack keeps no damage said of the box it came out of.
+		{"Set One Booster Pack from a damaged box", "Set One - Booster Pack", false},
+		{"Set One Booster Pack box wear", "Set One - Booster Pack", false},
+		{"Set One Booster Pack torn wrapper", "Set One - Booster Pack", true},
+		{"Set One Booster Box sealed", "Set One - Booster Box", false},
+	} {
+		if got := saysDamaged(tt.title, tt.name); got != tt.want {
+			t.Errorf("saysDamaged(%q, %q) = %t, want %t", tt.title, tt.name, got, tt.want)
+		}
+	}
+}
+
 // TestHeldAlone pins that held is the one function deciding whether a count
 // is what a product holds: the floor, the small holders and the piece units
 // are read nowhere else. A rule that needs one of them asks held.
