@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/hashicorp/go-retryablehttp"
+
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -86,10 +88,23 @@ type Client struct {
 // NewClient returns a client for the store's catalog, going out through proxy
 // unless it is nil.
 func NewClient(proxy *url.URL) *Client {
+	opts := []mtgban.HTTPOption{mtgban.WithHTTPProxy(proxy)}
+	if proxy != nil {
+		opts = append(opts, mtgban.WithHTTPCheckRetry(retryForbidden))
+	}
 	return &Client{
-		client: mtgban.NewHTTPClient(mtgban.WithHTTPProxy(proxy)),
+		client: mtgban.NewHTTPClient(opts...),
 		tick:   time.NewTicker(pace),
 	}
+}
+
+// retryForbidden adds a 403 to what the default policy retries: the site
+// refuses some addresses outright, and the next attempt has another.
+func retryForbidden(ctx context.Context, resp *http.Response, err error) (bool, error) {
+	if err == nil && resp.StatusCode == http.StatusForbidden {
+		return true, nil
+	}
+	return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
 }
 
 // Sets returns every set in the catalog.
