@@ -71,14 +71,18 @@ func TestWorkerPoolCancelledContext(t *testing.T) {
 	done := make(chan struct{})
 	go func() {
 		defer close(done)
-		WorkerPool(ctx, 2, []int{1, 2, 3},
+		var read int
+		lost := WorkerPool(ctx, 2, []int{1, 2, 3},
 			func(ctx context.Context, item int, results chan<- int) error {
 				results <- item
 				return nil
 			},
-			func(int) {},
+			func(int) { read++ },
 			nil,
 		)
+		if read+lost != 3 {
+			t.Errorf("read %d items and lost %d, want 3 between them", read, lost)
+		}
 	}()
 
 	select {
@@ -92,8 +96,11 @@ func TestWorkerPoolReportsWorkerErrors(t *testing.T) {
 	var mu sync.Mutex
 	var logged int
 
-	WorkerPool(context.Background(), 2, []int{1, 2, 3},
+	lost := WorkerPool(context.Background(), 2, []int{1, 2, 3},
 		func(ctx context.Context, item int, results chan<- int) error {
+			if item == 2 {
+				return nil
+			}
 			return context.DeadlineExceeded
 		},
 		func(int) {},
@@ -104,7 +111,7 @@ func TestWorkerPoolReportsWorkerErrors(t *testing.T) {
 		},
 	)
 
-	if logged != 3 {
-		t.Errorf("logged %d errors, want 3", logged)
+	if logged != 2 || lost != 2 {
+		t.Errorf("logged %d errors and lost %d items, want 2 of each", logged, lost)
 	}
 }
