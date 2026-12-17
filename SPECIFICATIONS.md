@@ -270,9 +270,9 @@ unbuffered item channel and push results to a result channel; a dispatcher
 goroutine feeds items until done or `ctx` is cancelled - cancellation stops
 *dispatch* but lets in-flight workers finish, so partial results are
 preserved. `consume(R)` runs on the caller's goroutine, so consumers need no
-locking. Worker errors go to a `logErr` callback and `WorkerPool` returns
-nothing, so whether a lost item fails a run is each scraper's own choice
-(some count failures and fail the run, others publish a partial walk).
+locking. Worker errors go to a `logErr` callback, and `WorkerPool` returns how
+many items did not finish, failed or never dispatched. Whether a lost item
+fails a run is each scraper's own choice (§3, "Partial loads").
 Logging across the codebase is via injected
 `LogCallbackFunc = func(format string, a ...interface{})` fields, never
 globals.
@@ -1951,15 +1951,17 @@ cardmarket, coolstuffinc and starcitygames also keep a per-game resolver map
 that a new game needs an entry in; cardmarket and coolstuffinc test that
 their maps stay in step with the games registered.
 
-**Partial loads.** `WorkerPool` only logs a worker's error, so each scraper
-chooses what a lost page means. tcgplayer (`loadPages`), coolstuffinc
-(`walkCount`), starcitygames (the sell list), cardgamecorner, manaleak,
-trolltrader, miniaturemarket, abugames, vegassingles, cardrush and games401
-count failures and fail the run; cardtrader, cardmarket's `Index` and
-`Sealed`, Card Kingdom's graded scraper, hareruya, strikezone, mtgseattle,
-toamagic and secretdeskorrigans log and publish what they read; cardmarket's
-`Market` aborts after a run of consecutive failed requests. No scraper
-recovers a panic: a nil dereference fails the run, and the last dump stands.
+**Partial loads.** Each scraper chooses what a lost page means. tcgplayer
+(`loadPages`), coolstuffinc (`walkCount`), starcitygames (the sell list),
+cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames,
+vegassingles, cardrush and games401's retail count failures and fail the run;
+cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
+hareruya, strikezone, mtgseattle, gamenerdz's singles, games401's buylist,
+toamagic and secretdeskorrigans log and publish what they read, and those
+bantool runs, `Index` apart, close with how much they lost ("Lost 3 of 120
+expansions"); cardmarket's `Market` aborts after a run of consecutive failed
+requests. No scraper recovers a panic: a nil dereference fails the run, and
+the last dump stands.
 
 **The preprocess → `b.Match()` contract** (per listing): free text goes
 through `b.Match()`; an outside id through the `MatchID` family
