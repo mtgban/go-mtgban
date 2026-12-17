@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -104,6 +105,11 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		}
 		if row.TCGplayerID == "" {
 			skipped["without an id"]++
+			continue
+		}
+		// A miniature of a deck carries the id of the deck itself.
+		if strings.HasPrefix(row.Name, "World's Smallest") {
+			skipped["of a miniature"]++
 			continue
 		}
 		tcgID, err := strconv.Atoi(row.TCGplayerID)

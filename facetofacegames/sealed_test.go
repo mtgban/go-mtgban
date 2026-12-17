@@ -30,6 +30,8 @@ var sealedRows = []Row{
 	// An id two products share names neither.
 	{Game: "Magic: The Gathering", TCGplayerID: "300", Sell: 30, Qty: 1, Buy: 10},
 	{Game: "Magic: The Gathering", TCGplayerID: "", Sell: 30, Qty: 1, Buy: 10},
+	// A miniature files under the product it copies, here one out of stock.
+	{Game: "Magic: The Gathering", Name: "World's Smallest - Foundations Bundle", TCGplayerID: "200", Sell: 40, Qty: 1},
 }
 
 // TestSealedPricesItsGamesRows prices the rows of the scraper's game whose
@@ -84,7 +86,7 @@ func TestSealedCountsSkippedRows(t *testing.T) {
 	var last string
 	s.logCallback = func(format string, a ...any) { last = fmt.Sprintf(format, a...) }
 	s.price(sealedRows, 1)
-	want := "[F2FSealed] Skipped rows: 1 of an id naming no one product, 1 with nothing to price, 1 without an id"
+	want := "[F2FSealed] Skipped rows: 1 of a miniature, 1 of an id naming no one product, 1 with nothing to price, 1 without an id"
 	if last != want {
 		t.Errorf("closed on %q, want %q", last, want)
 	}
