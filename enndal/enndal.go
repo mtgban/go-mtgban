@@ -122,6 +122,7 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 	// edition's first page says how many listings it has in stock.
 	pace := pacer{name: "store", floor: storePause, pause: storePause, wait: waitPace, logf: en.printf}
 	var listings []Listing
+	var lost int
 	for _, edition := range ids {
 		pages := 1
 		for page := 1; page <= pages; page++ {
@@ -140,6 +141,7 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 			}
 			if err != nil {
 				en.printf("%v", err)
+				lost++
 				break
 			}
 			if page == 1 {
@@ -147,6 +149,9 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 			}
 			listings = append(listings, items...)
 		}
+	}
+	if lost > 0 {
+		en.printf("Lost %d of %d editions", lost, len(ids))
 	}
 	en.printf("Found %d store listings", len(listings))
 

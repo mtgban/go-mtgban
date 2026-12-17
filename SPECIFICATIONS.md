@@ -1975,9 +1975,10 @@ their maps stay in step with the games registered.
 **Partial loads.** Each scraper chooses what a lost page means. tcgplayer
 (`loadPages`), coolstuffinc (`walkCount`), starcitygames (the sell list),
 cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames,
-vegassingles, cardrush and games401's retail count failures and fail the run;
+vegassingles, cardrush, bazaarofmagic's sealed and games401's retail count
+failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
-hareruya, strikezone, mtgseattle, gamenerdz's singles, games401's buylist,
+hareruya, strikezone, mtgseattle, enndal's retail, gamenerdz's singles, games401's buylist,
 bazaarofmagic's Magic singles, toamagic and secretdeskorrigans log and publish what
 they read, and those bantool runs, `Index` apart, close with how much they
 lost ("Lost 3 of 120 expansions"); cardmarket's `Market` aborts after a run of
