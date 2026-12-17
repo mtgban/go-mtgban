@@ -93,8 +93,26 @@ func TestBuylistCard(t *testing.T) {
 		{"MB1-MW-0016-EN-NM-normal", "(MB1-MW)Angelic Destiny/天使の運命【英語】", "PLST", "M12-3", matcher.FinishNonfoil},
 		// A title group headed by a table key is read whole, so its set is UGIN.
 		{"FRF_UGIN-MC-001-EN-NM-normal", "(FRF_UGIN-MC)Ugin, the Spirit Dragon/精霊龍、ウギン【英語】", "UGIN", "1", matcher.FinishNonfoil},
+		// A promo whose year, series, code or art names its set.
+		{"02145-2-Promo-Judge-1-0050-EN-NM-foil", "(Promo-Judge)Demonic Tutor/悪魔の教示者 (2008年度版)【英語】", "G08", "3", matcher.FinishFoil},
+		{"Promo-FNM-1-193-EN-NM-foil", "【Foil】(Promo-FNM)Goblin Warchief/ゴブリンの戦長 (2016)【英語】", "F16", "5", matcher.FinishFoil},
+		{"Promo-APACLand-1-8-EN-NM-normal", "(Promo-APAC2)Swamp/沼 (Illus. Ron Spears)【お墓】【英語】", "PALP", "10", matcher.FinishNonfoil},
+		{"Promo-P02-003-EN-NM-normal", "(Promo-PLAYER_REWARDS)Elephant Token/象トークン (Illus. Arnie Swekel)【英語】", "PR2", "5", matcher.FinishNonfoil},
+		{"Promo-Prerelease-WAR-002-alternate_art-JP-NM-foil", "【絵違い】(Promo-Prerelease)Liliana, Dreadhorde General/戦慄衆の将軍、リリアナ【日本語】", "PWAR", "97s★", matcher.FinishFoil},
+		// A number the store made its own, in either border.
+		{"CHR-CL-115-EN-NM-normal", "(CHR-CL)Urza's Mine/ウルザの鉱山 (口)【英語】", "CHR", "114a", matcher.FinishNonfoil},
+		{"CHR-CL-115-JP-NM-fbb", "(CHR-CL-FBB)Urza's Mine/ウルザの鉱山 (口)【日本語】", "BCHR", "114a", matcher.FinishNonfoil},
+		{"PFIN-RU-0001-1-JP-NM-normal", "(Promo-FIN-RU)『魔女の予見』Force of Negation/否定の力【日本語】", "RFIN", "J1", matcher.FinishNonfoil},
+		{"BRO-RA-238a-EN-NM-foil", "【Foil】(BRO-RA)The Mightstone and Weakstone/マイトストーンとウィークストーン【英語】", "BRO", "238", matcher.FinishFoil},
+		// The title's number, where the code is another card's.
+		{"SLD-RM-1510-EN-NM-foil", "【Foil】(SLD-RU)Counterspell/対抗呪文【No.7010】【英語】", "SLD", "7010", matcher.FinishFoil},
+		{"SLD-RU-478-EN-NM-normal", "(SLD-RU)Unstable Harmonics【No.478】【英語】Rhystic Study/リスティックの研究", "SLD", "478", matcher.FinishNonfoil},
+		{"SLD-RL-208-EN-NM-normal", "(SLD-RL)Dracula's Tomb Phyrexian Tower/ファイレクシアの塔【No.208】【英語】", "SLD", "208", matcher.FinishNonfoil},
+		{"BLC-MM-0102-EN-NM-foil", "【Foil】【レイズド・フォイル仕様】(BLC-MM)(BLC-MM)Hazel of the Rootbloom/根花のヘイゼル【No.0102】【英語】", "BLC", "102", matcher.FinishFoil},
+		// Made in foil alone, and the store lists no foil beside it.
+		{"C17-MM-036-EN-NM-normal", "(C17-MM)Edgar Markov/エドガー・マルコフ【英語】", "C17", "36", matcher.FinishFoil},
 	} {
-		theCard, err := buylistCard(b, tc.name, tc.sku)
+		theCard, err := buylistCard(b, tc.name, tc.sku, false)
 		if err != nil {
 			t.Errorf("%s: %v", tc.sku, err)
 			continue
@@ -133,7 +151,7 @@ func TestBuylistCard(t *testing.T) {
 		{"LTR-RG-402b-EN-NM-normal", "(LTR-RG)Delighted Halfling/陽気なハーフリング【英語】"},
 		{"STA-RB-0999-EN-NM-etched", "(STA-RB)Village Rites/村の儀式【英語】"},
 	} {
-		theCard, err := buylistCard(b, tc.name, tc.sku)
+		theCard, err := buylistCard(b, tc.name, tc.sku, false)
 		if err == nil {
 			cardID, _ := b.Match(theCard)
 			co, _ := b.GetUUID(cardID)
@@ -142,13 +160,25 @@ func TestBuylistCard(t *testing.T) {
 	}
 
 	// SLD 1208 is made in nonfoil alone, a foil of it was never made.
-	_, err := buylistCard(b, "【Foil】(SLD-MG)Esika, God of the Tree/樹の神、エシカ【No.1208】【英語】", "SLD-MG-1208-EN-NM-foil")
+	_, err := buylistCard(b, "【Foil】(SLD-MG)Esika, God of the Tree/樹の神、エシカ【No.1208】【英語】", "SLD-MG-1208-EN-NM-foil", true)
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a foil SLD 1208 gave %v, want ErrUnsupported", err)
 	}
 
+	// SLD 1891 is made in foil alone, and the store lists that foil too.
+	_, err = buylistCard(b, "(SLD-MM)Animar, Soul of Elements/精霊の魂、アニマー【No.1891】【英語】", "SLD-MM-1891-EN-NM-normal", true)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a nonfoil SLD 1891 gave %v, want ErrUnsupported", err)
+	}
+
+	// The same holds where the number is the store's own.
+	_, err = buylistCard(b, "(Promo-Arena)Forest/森 (2002, Betaイラスト)【英語】", "Promo-ArenaLand-2002-5-EN-NM-normal", true)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a nonfoil Beta Forest beside its foil gave %v, want ErrUnsupported", err)
+	}
+
 	// A Japanese copy of a set printed in English alone is dropped quietly.
-	_, err = buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal")
+	_, err = buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal", true)
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a Japanese ECL copy gave %v, want ErrUnsupported", err)
 	}
@@ -224,6 +254,8 @@ func TestStoreCard(t *testing.T) {
 		{"MB1-MR-0991-JP-NM-normal", "(MB1-MR)Kiki-Jiki, Mirror Breaker/鏡割りのキキジキ", "English NM", "PLST", "MM2-121", matcher.FinishNonfoil},
 		// The code names the set the title's tag does not.
 		{"ALA-MM-250-JP-NM-normal", "【黄金時代】(SNC-MM)Rafiq of the Many/数多のラフィーク", "English NM", "ALA", "250", matcher.FinishNonfoil},
+		// A promo whose code stands for a foil-only printing.
+		{"Promo-ArenaLand-2002-5-EN-NM-normal", "(Promo-Arena)Forest/森 (2002, Betaイラスト)", "English NM", "PAL01", "11", matcher.FinishFoil},
 		{"Summer_Magic-CL-297-EN-NM-normal", "(Summer_Magic-CL)Island/島 (C)", "English NM", "SUM", "297", matcher.FinishNonfoil},
 	} {
 		l := Listing{Code: tc.code, Title: tc.title}
