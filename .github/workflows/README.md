@@ -97,7 +97,7 @@ A Cardmarket workflow of any game, Magic included, passes
 
 `run-bantool.yml` gives Magic's sealed stores
 `b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`, the store ids
-MTGJSON lacks, curated in
+MTGJSON lacks, collected by
 [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed).
 
 ## Triggers

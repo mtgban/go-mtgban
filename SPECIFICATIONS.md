@@ -1050,21 +1050,37 @@ A derived token pair (`Identifiers["derivedTokenPair"]`) is filed under its
 own name, either face first, and in each face's bucket, where a search finds
 it; `entry4Name` passes over it at every step, the fallback included.
 
-**Store ids on sealed products.** A sealed product carries at most one id
-per store, in `Identifiers`. Magic's come from MTGJSON. The datastore
-loaders read a sealed entry's optional `identifiers` object, string values
-keyed by go-mtgban's identifier names, where each store has its own, and hand
-`AddSealed` its map through `matcher.SealedIdentifiers`, which fills
-`tcgplayerProductId` from `externalLinks.tcgPlayerId` when the object lacks
-it; `AddSealed` drops empty values. Outside Magic, the sealed scrapers
-try the store's id first, per product, and fall back for the rest:
-Cardmarket to its print runs, the CardTrader bridge and the name, CardTrader
-to the TCGplayer id and the name, Cool Stuff Inc (by the retail row's
-`data-pid` and the buylist's `PID`), Star City Games, Miniature Market and
-Game Nerdz to the name. A fallback never lands on a product holding that store's id (for
-Cardmarket and CardTrader, one that is a number): the listing is refused as
-"product holds its own id" (each store words it its own way), logged and,
-where the scraper tallies drops, counted.
+**Store ids on sealed products.** A sealed product carries at most one id per
+store, in `Identifiers`. Magic's come from MTGJSON, and what it lacks from
+the ancillary file below. The datastore loaders read a sealed entry's
+optional `identifiers` object, string values keyed by go-mtgban's identifier
+names, where each store has its own, and hand `AddSealed` its map through
+`matcher.SealedIdentifiers`, which fills `tcgplayerProductId` from
+`externalLinks.tcgPlayerId` when the object lacks it; `AddSealed` drops empty
+values.
+
+The ids are collected from the scrapers' own output, in every game. A sealed
+scraper publishes the store's product id as each entry's `OriginalID`,
+however it placed the product. Once a day `mtgban/non-mtg-sealed` reads the
+published files of the `*_sealed` scrapers its `stores.yaml` lists, keeps
+each new id beside the product it was priced as, and publishes the ids per
+game; what it cannot settle waits for a person there. datastore-gen puts them
+in the next datastore, except Magic's, which `bantool` reads directly. So a
+product is placed by its name until its id is collected and by the id from
+then on, and no store is read a second time for it. A new sealed scraper
+follows the checklist in `AGENTS.md`, "Adding a sealed scraper".
+
+Outside Magic, the sealed scrapers try the store's id first, per product, and
+fall back for the rest: Cardmarket to its print runs, the CardTrader bridge
+and the name, CardTrader to the TCGplayer id and the name, Cool Stuff Inc (by
+the retail row's `data-pid` and the buylist's `PID`), Star City Games,
+Miniature Market, Game Nerdz and Bazaar of Magic to the name. Game Nerdz and
+Bazaar of Magic do the same for Magic. Cool Stuff Inc, Star City Games and
+Miniature Market skip a Magic product with no id, so a new one of theirs is
+priced only once MTGJSON or a person gives its id. A fallback never lands on
+a product holding that store's id (for Cardmarket and CardTrader, one that is
+a number): the listing is refused as "product holds its own id" (each store
+words it its own way), logged and, where the scraper tallies drops, counted.
 Each of them ends its run, for every game, on the line "Priced <n>
 products by id, <n> through a bridge, <n> by name", counting each store
 product it priced once. It counts distinct store products with a recorded
@@ -1072,8 +1088,8 @@ price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
 
 **Ancillary ids on sealed products.** `matcher.Open` takes
-`matcher.WithSealedIDs(ids, report)`, a curated file read by
-`matcher.ReadSealedIDs` of `{"<sealed uuid>": {"<id name>": "<id>"}}`, every
+`matcher.WithSealedIDs(ids, report)`, the file non-mtg-sealed publishes for
+Magic, read by `matcher.ReadSealedIDs`: `{"<sealed uuid>": {"<id name>": "<id>"}}`, every
 value a non-empty string. It fills gaps only, inside `Open` and before the
 backend is returned: an id a product already holds is never changed, and a
 `tcgplayerProductId` another uuid already owns in the TCGplayer index is
@@ -2128,7 +2144,7 @@ credentials.
   for cardmarket, the bridge for cardgamecorner, the TCGplayer catalog dump
   (`TCGPLAYER_CATALOG_PATH`) for `tcg_index`, `tcg_market`, `tcg_sealed` and
   mintcard, and the SYP catalog. For `-game magic` only, bantool also reads
-  the curated sealed ids file (`MAGIC_SEALED_IDS_PATH`, published at
+  Magic's sealed ids file (`MAGIC_SEALED_IDS_PATH`, published at
   `b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`) through
   `openPath` with the datastore B2 keys, `.xz` supported, and has
   `matcher.Open` fill the sealed products' missing ids from it
@@ -2281,7 +2297,9 @@ target that is not registered. It also checks that each file's
 `repository_dispatch` types are exactly `<game>-<store>, <game>-all`. Set the
 right `ScraperInfo` flags (`MetadataOnly`, `QuantityPriority`,
 `NoQuantityInventory`, `SealedMode`, `GradedMode`, `AuctionMode`,
-`CreditMultiplier`, `CountryFlag`, `Family`, `Game`). The hard part is always
+`CreditMultiplier`, `CountryFlag`, `Family`, `Game`). A sealed scraper must
+also publish the store's ids and match by them (§2.6; the checklist is in
+`AGENTS.md`). The hard part is always
 preprocessing - which is why matcher's typed errors, variant tables, and
 per-set callbacks exist.
 
