@@ -45,9 +45,8 @@ func ReadSealedIDs(r io.Reader) (SealedIDs, error) {
 }
 
 // SealedIDReport counts what merging a SealedIDs file did: ids written,
-// ids already held as given, ids that differ from the one held or that the
-// TCGplayer index gives to another uuid, and uuids that are no sealed
-// product of the backend.
+// ids already held as given, ids that differ from the one held or that another
+// product holds, and uuids that are no sealed product of the backend.
 type SealedIDReport struct {
 	Filled, Redundant, Conflicts, Unknown int
 }
@@ -62,7 +61,8 @@ type OpenOption func(*openConfig)
 
 // WithSealedIDs has Open fill the sealed products' missing ids from ids,
 // before the backend is handed back. An id a product already holds is never
-// changed. report, when not nil, receives the counts. Nil ids merge nothing.
+// changed, nor given to a second product. report, when not nil, receives the
+// counts. Nil ids merge nothing.
 func WithSealedIDs(ids SealedIDs, report *SealedIDReport) OpenOption {
 	return func(cfg *openConfig) {
 		cfg.sealedIDs = ids
@@ -79,6 +79,15 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 		uuids = append(uuids, uuid)
 	}
 	sort.Strings(uuids)
+
+	// A store's id names one product: the scrapers map it to a single uuid.
+	type storeID struct{ name, id string }
+	holders := map[storeID]string{}
+	for _, uuid := range b.AllSealedUUIDs {
+		for name, id := range b.UUIDs[uuid].Identifiers {
+			holders[storeID{name, id}] = uuid
+		}
+	}
 
 	for _, uuid := range uuids {
 		co := b.UUIDs[uuid]
@@ -116,6 +125,11 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 				report.Conflicts++
 				continue
 			}
+			_, taken := holders[storeID{name, id}]
+			if taken {
+				report.Conflicts++
+				continue
+			}
 			// A TCGplayer id is filed for MatchID only in a game whose loader
 			// publishes that space: one that keeps sealed out of MatchID's
 			// reach keeps it out here too, and the id lands in identifiers
@@ -139,6 +153,7 @@ func (b *Backend) mergeSealedIDs(ids SealedIDs) SealedIDReport {
 				}
 			}
 			co.Identifiers[name] = id
+			holders[storeID{name, id}] = uuid
 			if entry != nil {
 				if entry.Identifiers == nil {
 					entry.Identifiers = co.Identifiers
