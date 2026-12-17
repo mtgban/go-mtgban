@@ -276,6 +276,16 @@ func preprocess(b *matcher.Backend, cardName, edition, notes string) (*matcher.I
 		edition, variation = printing[0], printing[1]
 	}
 
+	// "(Signed)" is how the store words a headliner, whose signature is part
+	// of the printing. Any other signed card has no printing of its own.
+	if strings.Contains(variation, "Signed") {
+		headliner, unique := promoPrinting(b, cardName, magic.PromoTypeHeadliner)
+		if !unique {
+			return nil, matcher.ErrUnsupported
+		}
+		edition, variation = headliner.SetCode, headliner.Number
+	}
+
 	switch edition {
 	case "Promotional Cards":
 		if variation == "" {
