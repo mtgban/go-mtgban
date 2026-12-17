@@ -882,7 +882,9 @@ func (tcg *CookieClient) EmptyCart(ctx context.Context, cartKey string) error {
 		return err
 	}
 	defer resp.Body.Close()
-
+	if resp.StatusCode < 200 || resp.StatusCode > 299 {
+		return fmt.Errorf("empty cart status %d", resp.StatusCode)
+	}
 	return nil
 }
 
