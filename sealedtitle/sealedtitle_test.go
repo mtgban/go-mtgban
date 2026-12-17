@@ -332,10 +332,10 @@ func TestVersion(t *testing.T) {
 		game matcher.Game
 		want string
 	}{
-		{matcher.GameMagic, "ebay-sealed-magic-1"},
-		{matcher.GamePokemon, "ebay-sealed-pokemon-1"},
-		{matcher.GameOnePiece, "ebay-sealed-onepiece-1"},
-		{matcher.GameYuGiOh, "ebay-sealed-yugioh-1"},
+		{matcher.GameMagic, "ebay-sealed-magic-2"},
+		{matcher.GamePokemon, "ebay-sealed-pokemon-2"},
+		{matcher.GameOnePiece, "ebay-sealed-onepiece-2"},
+		{matcher.GameYuGiOh, "ebay-sealed-yugioh-2"},
 		{matcher.GameLorcana, ""},
 	} {
 		if got := Version(tt.game); got != tt.want {

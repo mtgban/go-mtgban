@@ -1965,8 +1965,12 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      excuse a finding: it is reported unless every product the
      title reaches says its words, so one of several tied products saying
      them is not enough.
-   - "case fresh", "from a sealed case", an acrylic or a display case,
-     "never opened", "nothing missing" and "assorted art" are no finding.
+   - "case fresh", "from a sealed case", "never opened", "nothing missing"
+     and "assorted art" are no finding, nor is a display case or a
+     protective one said to come with the product, or not to ("in display
+     case", "w/ Acrylic Case", "no protective case"). A protective case
+     named alone ("Acrylic Case for <set> Booster Box") is what is sold, and
+     is refused as a `case`.
 
    A count or a plural that says what a product holds is no finding, and one
    function (`held`) decides that for every place a title says one:
@@ -2067,8 +2071,8 @@ names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-1`, `ebay-sealed-pokemon-1`,
-`ebay-sealed-onepiece-1` and `ebay-sealed-yugioh-1` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-2`, `ebay-sealed-pokemon-2`,
+`ebay-sealed-onepiece-2` and `ebay-sealed-yugioh-2` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
