@@ -167,117 +167,120 @@ func sealedResolveBackend() *Backend {
 	return b
 }
 
+// resolveSealedCases is the table TestResolveSealed runs, shared so other
+// tests can ask the same names.
+var resolveSealedCases = []struct {
+	desc string
+	name string
+	want string
+}{
+	{
+		desc: "marketplace box is our display",
+		name: "Spiritforged Booster Box",
+		want: "", // no spiritforged display in the fixture: unique-or-nothing
+	},
+	{
+		desc: "bare booster is the pack",
+		name: "Vendetta Booster",
+		want: "ven-pack",
+	},
+	{
+		desc: "versus folds onto vs, display variant stays apart",
+		name: "Riftbound: League of Legends TCG - Vendetta Showdown Decks - Zed versus Shen",
+		want: "ven-showdown",
+	},
+	{
+		desc: "box folds onto display",
+		name: "Origins Booster Box",
+		want: "ogn-display",
+	},
+	{
+		desc: "count decorations are safe extras",
+		name: "The First Chapter 4 Booster Box Case",
+		want: "tfc-case",
+	},
+	{
+		desc: "case case picks the most specific candidate",
+		name: "Origins Case (6x Booster Box)",
+		want: "ogn-case",
+	},
+	{
+		desc: "set-name decoration is a safe extra",
+		name: "Lorcana: Azurite Sea - Stitch Collector's Gift Set",
+		want: "stitch-gift",
+	},
+	{
+		desc: "vendor prefix and punctuation are transparent",
+		name: "Lorcana: The First Chapter Illumineer's Trove",
+		want: "tfc-trove",
+	},
+	{
+		desc: "promo booster resolves to the promo pack, not the plain one",
+		name: "Spiritforged Nexus Night Promo Booster",
+		want: "sfd-nexus",
+	},
+	{
+		desc: "negative: prerelease pack must not resolve to the booster pack",
+		name: "Fabled Prerelease Pack",
+		want: "",
+	},
+	{
+		desc: "negative: participation booster is a different product",
+		name: "Fabled Participation Booster",
+		want: "",
+	},
+	{
+		desc: "negative: a promo booster of a set without one stays unresolved",
+		name: "Vendetta Nexus Night Promo Booster",
+		want: "",
+	},
+	{
+		desc: "negative: gold victor's pack is not the quest box",
+		name: "Illumineer's Quest: Deep Trouble Gold Victor's Pack",
+		want: "",
+	},
+	{
+		desc: "negative: sleeved wording must not reach the plain pack",
+		name: "Vendetta Sleeved Booster",
+		want: "",
+	},
+	{
+		desc: "negative: a case without a case product stays unresolved",
+		name: "Riftbound: League of Legends TCG - Vendetta Booster Case",
+		want: "",
+	},
+	{
+		// The promo handed out with a box purchase. Its words are a
+		// rearrangement of the box's own, so counting tokens made the
+		// box look like the better answer - and "promotion" passed as
+		// filing noise because another set is named for the promos.
+		desc: "box promotion booster is the promo, not the box",
+		name: "Paramount War Box Promotion Booster",
+		want: "op02-boxpromo",
+	},
+	{
+		// Same product name in two sets: the set the vendor names is
+		// the one that owns it.
+		desc: "box promotion booster picks the set it is filed under",
+		name: "Romance Dawn Box Promotion Booster",
+		want: "op01-boxpromo",
+	},
+	{
+		desc: "the plain box still resolves to the box",
+		name: "Paramount War Booster Box",
+		want: "op02-display",
+	},
+	{
+		desc: "the case still outranks the box it contains",
+		name: "Paramount War Booster Box Case (12x Booster Box)",
+		want: "op02-case",
+	},
+}
+
 func TestResolveSealed(t *testing.T) {
 	b := sealedResolveBackend()
 
-	tests := []struct {
-		desc string
-		name string
-		want string
-	}{
-		{
-			desc: "marketplace box is our display",
-			name: "Spiritforged Booster Box",
-			want: "", // no spiritforged display in the fixture: unique-or-nothing
-		},
-		{
-			desc: "bare booster is the pack",
-			name: "Vendetta Booster",
-			want: "ven-pack",
-		},
-		{
-			desc: "versus folds onto vs, display variant stays apart",
-			name: "Riftbound: League of Legends TCG - Vendetta Showdown Decks - Zed versus Shen",
-			want: "ven-showdown",
-		},
-		{
-			desc: "box folds onto display",
-			name: "Origins Booster Box",
-			want: "ogn-display",
-		},
-		{
-			desc: "count decorations are safe extras",
-			name: "The First Chapter 4 Booster Box Case",
-			want: "tfc-case",
-		},
-		{
-			desc: "case case picks the most specific candidate",
-			name: "Origins Case (6x Booster Box)",
-			want: "ogn-case",
-		},
-		{
-			desc: "set-name decoration is a safe extra",
-			name: "Lorcana: Azurite Sea - Stitch Collector's Gift Set",
-			want: "stitch-gift",
-		},
-		{
-			desc: "vendor prefix and punctuation are transparent",
-			name: "Lorcana: The First Chapter Illumineer's Trove",
-			want: "tfc-trove",
-		},
-		{
-			desc: "promo booster resolves to the promo pack, not the plain one",
-			name: "Spiritforged Nexus Night Promo Booster",
-			want: "sfd-nexus",
-		},
-		{
-			desc: "negative: prerelease pack must not resolve to the booster pack",
-			name: "Fabled Prerelease Pack",
-			want: "",
-		},
-		{
-			desc: "negative: participation booster is a different product",
-			name: "Fabled Participation Booster",
-			want: "",
-		},
-		{
-			desc: "negative: a promo booster of a set without one stays unresolved",
-			name: "Vendetta Nexus Night Promo Booster",
-			want: "",
-		},
-		{
-			desc: "negative: gold victor's pack is not the quest box",
-			name: "Illumineer's Quest: Deep Trouble Gold Victor's Pack",
-			want: "",
-		},
-		{
-			desc: "negative: sleeved wording must not reach the plain pack",
-			name: "Vendetta Sleeved Booster",
-			want: "",
-		},
-		{
-			desc: "negative: a case without a case product stays unresolved",
-			name: "Riftbound: League of Legends TCG - Vendetta Booster Case",
-			want: "",
-		},
-		{
-			// The promo handed out with a box purchase. Its words are a
-			// rearrangement of the box's own, so counting tokens made the
-			// box look like the better answer - and "promotion" passed as
-			// filing noise because another set is named for the promos.
-			desc: "box promotion booster is the promo, not the box",
-			name: "Paramount War Box Promotion Booster",
-			want: "op02-boxpromo",
-		},
-		{
-			// Same product name in two sets: the set the vendor names is
-			// the one that owns it.
-			desc: "box promotion booster picks the set it is filed under",
-			name: "Romance Dawn Box Promotion Booster",
-			want: "op01-boxpromo",
-		},
-		{
-			desc: "the plain box still resolves to the box",
-			name: "Paramount War Booster Box",
-			want: "op02-display",
-		},
-		{
-			desc: "the case still outranks the box it contains",
-			name: "Paramount War Booster Box Case (12x Booster Box)",
-			want: "op02-case",
-		},
-	}
-	for _, test := range tests {
+	for _, test := range resolveSealedCases {
 		t.Run(test.desc, func(t *testing.T) {
 			uuid, err := b.ResolveSealed(test.name)
 			if test.want == "" {

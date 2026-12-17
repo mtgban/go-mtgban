@@ -1142,7 +1142,14 @@ are a subset of the vendor's (modulo forgiven qualifiers) with safe extras,
 ranked by fewest unexplained vendor words, then most shared words, then
 fewest unsaid brackets. `ResolveSealedWithHint` breaks a remaining tie by
 the hint's run words only. A forgiven candidate must explain every vendor
-word; anything else is `ErrCardDoesNotExist`. `SealedNameSubsumed` tells a
+word; anything else is `ErrCardDoesNotExist`.
+`ResolveSealedTied(name)` returns `ResolveSealed`'s uuid and error for every
+name and, on a refusal that is a tie, the uuids it could not choose between
+(sorted, distinct, two or more): several exact matches the outer container
+did not settle, or several contained candidates level on all three keys that
+the forgiveness rule would each have accepted alone. A name nothing reaches,
+or a candidate refused for what the vendor said beyond it, is no match and
+leaves the list nil. `SealedNameSubsumed` tells a
 scraper when a vendor name strictly over-says a catalog entry
 (`mtgban.DropSealedExtras` asks it of a whole catalog), and
 `SealedIsLanguageVariant` flags non-English wording.
