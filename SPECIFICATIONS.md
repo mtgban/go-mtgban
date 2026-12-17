@@ -1090,12 +1090,14 @@ line, which counts uuids or listings.
 
 **Ancillary ids on sealed products.** `matcher.Open` takes
 `matcher.WithSealedIDs(ids, report)`, the file non-mtg-sealed publishes for
-Magic, read by `matcher.ReadSealedIDs`: `{"<sealed uuid>": {"<id name>": "<id>"}}`, every
-value a non-empty string. It fills gaps only, inside `Open` and before the
-backend is returned: an id a product already holds is never changed, and a
-`tcgplayerProductId` another uuid already owns in the TCGplayer index is
-refused. The report counts ids filled, redundant, in conflict and uuids
-that are no sealed product of the backend.
+Magic, read by `matcher.ReadSealedIDs`:
+`{"<sealed uuid>": {"<id name>": "<id>"}}`, every value a non-empty string. It
+fills gaps only, inside `Open` and before the backend is returned: an id a
+product already holds is never changed, and one another sealed product holds,
+in the datastore or earlier in the file, is refused, as is a
+`tcgplayerProductId` another uuid owns in the TCGplayer index. The report
+counts ids filled, redundant, in conflict and uuids that are no sealed product
+of the backend.
 
 **Store ids on cards.** The datastore loaders read a card's store
 ids from its optional `identifiers` object, string values, first and from
@@ -1926,37 +1928,35 @@ Known limits:
 
 ## 3. Scraper packages
 
-Idealized shape: `NewScraper(b, creds...)`, a `*matcher.Backend` first,
-always, returning a struct that holds `b` alongside unexported fields that
-its `register.go` sets from `mtgban.Options` (`logCallback`,
-`maxConcurrency`, optional `partner`/`affiliate`), `disableRetail`/
-`disableBuylist` set through `SetConfig` where the store can run one half
-alone (bazaarofmagic, cardrush, coolstuffinc, enndal, facetofacegames, gamenerdz, games401,
-hareruya, manaleak, mtgseattle and strikezone; every other two-sided scraper
-runs both), and `inventory`/`buylist` + `inventoryDate`/`buylistDate`. A
-package that fans out does it via `mtgban.WorkerPool`; a store read in one
-request (cardkingdom, manapool, mintcard, merlion, arcanafrisia,
-facetofacegames' export) or paced one page at a time (wisdomguild, enndal,
-mtgseattle) does not. Every client comes from `mtgban.NewHTTPClient` except enndal's
-buylist without a pool, whose cloudscraper transport keeps its own pace, and
-Card Kingdom's storefront clients (cloudscraper too). A store that needs
-another backoff, retry rule, timeout or proxy names it in the options it
-passes there.
-`Options.ProxyPool` reads the pool's URL from `OXYLAB_PROXY_POOL` for
-mtgseattle and enndal's buylist; unset, both go out directly. A `preprocess.go` translates
-store naming into `InputCard` + `b.Match()`, skipping `ErrUnsupported`,
-logging `AliasingError`s; results inserted via the `Add*` family. Every
-scraper has a tagged `printf` helper (`x.logCallback("[TAG] "+format,
-a...)`). File convention: `<store>.go` / `api.go` / `preprocess.go` /
-optional `sealed.go` (a *separate* scraper struct with its own `SealedMode`
-`Info`, holding the same `b`). Deviations: strikezone,
+Idealized shape: `NewScraper(b, creds...)`, a `*matcher.Backend` first, always,
+returning a struct that holds `b` alongside unexported fields that its
+`register.go` sets from `mtgban.Options` (`logCallback`, `maxConcurrency`,
+optional `partner`/`affiliate`), `disableRetail`/ `disableBuylist` set through
+`SetConfig` where the store can run one half alone (bazaarofmagic, cardrush,
+coolstuffinc, enndal, facetofacegames, gamenerdz, games401, hareruya, manaleak,
+mtgseattle and strikezone; every other two-sided scraper runs both), and
+`inventory`/`buylist` + `inventoryDate`/`buylistDate`. A package that fans out
+does it via `mtgban.WorkerPool`; a store read in one request (cardkingdom,
+manapool, mintcard, merlion, arcanafrisia, facetofacegames' export) or paced one
+page at a time (wisdomguild, enndal, mtgseattle) does not. Every client comes
+from `mtgban.NewHTTPClient` except enndal's buylist without a pool, whose
+cloudscraper transport keeps its own pace, and Card Kingdom's storefront clients
+(cloudscraper too). A store that needs another backoff, retry rule, timeout or
+proxy names it in the options it passes there. `Options.ProxyPool` reads the
+pool's URL from `OXYLAB_PROXY_POOL` for mtgseattle and enndal's buylist; unset,
+both go out directly. A `preprocess.go` translates store naming into `InputCard`
+and `b.Match()`, skipping `ErrUnsupported`, logging `AliasingError`s; results
+inserted via the `Add*` family. Every scraper has a tagged `printf` helper
+(`x.logCallback("[TAG] "+format, a...)`). File convention: `<store>.go` /
+`api.go` / `preprocess.go` / optional `sealed.go` (a *separate* scraper struct
+with its own `SealedMode` `Info`, holding the same `b`). Deviations: strikezone,
 miniaturemarket, toamagic and secretdeskorrigans have no `api.go`, and
 cardmarket and cardkingdom take their clients from `go-cardmarket` and
 `go-cardkingdom`; manaleak, wisdomguild, trolltrader, vegassingles, merlion,
 arcanafrisia, cardsphere, miniaturemarket, manapool and sealedev have no
 `preprocess.go`; miniaturemarket keeps its sealed scraper in
-`miniaturemarket.go`; the largest packages add one file per game
-(cardmarket, coolstuffinc, cardtrader).
+`miniaturemarket.go`; the largest packages add one file per game (cardmarket,
+coolstuffinc, cardtrader).
 
 **Constructors and games.** A scraper pricing more than one game keeps one
 `map[matcher.Game]<vendor value>` and refuses a game it does not hold at the
@@ -1971,16 +1971,19 @@ their maps stay in step with the games registered.
 
 **Partial loads.** Each scraper chooses what a lost page means. tcgplayer
 (`loadPages`), coolstuffinc (`walkCount`), starcitygames (the sell list),
-cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames,
-vegassingles, cardrush, bazaarofmagic's sealed and games401's retail count
-failures and fail the run;
+cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames, vegassingles,
+cardrush, games401's retail, bazaarofmagic's Lorcana singles and the sealed
+scrapers of bazaarofmagic and gamenerdz count failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
-hareruya, strikezone, mtgseattle, enndal's retail, gamenerdz's singles, games401's buylist,
-bazaarofmagic's Magic singles, toamagic and secretdeskorrigans log and publish what
-they read, and those bantool runs, `Index` apart, close with how much they
-lost ("Lost 3 of 120 expansions"); cardmarket's `Market` aborts after a run of
-consecutive failed requests. No scraper recovers a panic: a nil dereference
-fails the run, and the last dump stands.
+hareruya, strikezone, mtgseattle, enndal's retail, gamenerdz's singles,
+games401's buylist, bazaarofmagic's Magic singles, toamagic and
+secretdeskorrigans log and publish what they read, and those bantool runs,
+`Index` apart, close with how much they lost ("Lost 3 of 120 expansions").
+bazaarofmagic counts a Magic set short of the total its listing states as lost,
+and cardtrader an expansion whose blueprints fail, on a line of its own.
+cardmarket's `Market` aborts after a run of consecutive failed requests. No
+scraper recovers a panic: a nil dereference fails the run, and the last dump
+stands.
 
 **The preprocess → `b.Match()` contract** (per listing): free text goes
 through `b.Match()`; an outside id through the `MatchID` family
@@ -2068,12 +2071,13 @@ grade is filed at the best offer at it or below, the one PLD skips included,
 `InfoForScraper`, graded slabs as `ABUGraded`), `mtgseattle`
 (the storefront's JSON, matched by TCGplayer product id; the buylist is asked
 for a set at a time, since the site times out on the whole of it, at
-one request a second, since it refuses a faster client for a minute,
-`CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
+one request a second, since it refuses a faster client for a minute; through
+the pool, a 403 is tried again from another address; `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
 Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
-`bazaarofmagic` (EUR, Dutch, Magic and Lorcana, the buylist Magic alone,
-`CreditMultiplier 1.3`, every set walked under the 2,880 rows each listing
+`bazaarofmagic` (EUR, Dutch, Magic and Lorcana, the buylist Magic alone
+and listed in store credit, so a price is divided by the `CreditMultiplier 1.3`
+before it is published as cash; every set walked under the 2,880 rows each listing
 stops at),
 `bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh and Palworld,
 by the store's own id first, then by name),
