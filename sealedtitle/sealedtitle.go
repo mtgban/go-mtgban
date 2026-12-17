@@ -96,6 +96,10 @@ type Matcher struct {
 	// sets are the words naming each set apart from the era it belongs to,
 	// for the sets named by two or more.
 	sets [][]string
+	// characters are the Pokemon named in one word on a card, true for one
+	// sellers may name a product's art by and false for one that names a set
+	// too; nil for the other games.
+	characters map[string]bool
 }
 
 // New builds a game's sealed matcher from its catalogue.
@@ -142,6 +146,9 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 			learn(co.Name)
 		}
 	}
+	if game == matcher.GamePokemon {
+		m.characters = characters(b)
+	}
 	return m, nil
 }
 
@@ -187,6 +194,11 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 	// enough), and the reason reported is the first of those left.
 	c := m.clean(row.Title)
 	uuid, tied := m.reach(c)
+	if uuid == "" && tied == nil || uuid != "" && !m.agrees(c.bare, uuid) {
+		if plain, reached := m.withoutArt(c.bare); reached != "" {
+			c.bare, uuid, tied = plain, reached, nil
+		}
+	}
 	if uuid != "" {
 		if !m.agrees(c.bare, uuid) {
 			uuid = ""
@@ -241,6 +253,105 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 		}
 	}
 	return slabtitle.Verdict{Status: slabtitle.Unmatched, Reason: ReasonNoProduct}
+}
+
+// characters are the Pokemon whose name is one word on a card, apart from
+// the words that name a kind of product; false for one a set's name says.
+func characters(b *matcher.Backend) map[string]bool {
+	out := map[string]bool{}
+	for _, uuid := range b.AllUUIDs {
+		co := b.UUIDs[uuid]
+		if co == nil || len(co.Colors) == 0 {
+			continue
+		}
+		if ws := words(co.Name); len(ws) == 1 && !generic[ws[0]] && !productNouns[ws[0]] {
+			out[ws[0]] = true
+		}
+	}
+	for _, set := range b.Sets {
+		for _, w := range words(set.Name) {
+			if out[w] {
+				out[w] = false
+			}
+		}
+	}
+	return out
+}
+
+// artSuffixes are what a card's name adds to the Pokemon's: "Umbreon ex".
+var artSuffixes = map[string]bool{"ex": true, "gx": true, "v": true, "vmax": true, "vstar": true}
+
+// artNames are the products named by the Pokemon right before them.
+var artNames = map[string]bool{"box": true, "tin": true, "collection": true, "deck": true, "blister": true}
+
+// withoutArt reads a title again without the one Pokemon it names, which
+// sellers say of a product's art: "Ultra-Premium Collection Night Umbreon
+// ex". It answers the title read and the product reached, or nothing when
+// the Pokemon may be what tells the product: the title names a box, a tin or
+// a collection by it ("Dragonite ex Box"), the product is a blister, a deck
+// or a tin, which are told apart by their Pokemon, its own name says one or
+// says nothing of its set, or another product of its set is named with the
+// title's. "Celebrations" is read for either of two sets, and a Pokemon
+// beside it may tell which.
+func (m *Matcher) withoutArt(title string) (string, string) {
+	ws := strings.Fields(title)
+	at := -1
+	for i, w := range ws {
+		if art, named := m.characters[w]; named {
+			if !art || at >= 0 && ws[at] != w {
+				return "", ""
+			}
+			at = i
+		}
+	}
+	if at < 0 || celebrations.MatchString(title) {
+		return "", ""
+	}
+	name := ws[at]
+	next := at + 1
+	for next < len(ws) && (artSuffixes[ws[next]] || ws[next] == "booster") {
+		next++
+	}
+	if next < len(ws) && artNames[ws[next]] && (artSuffixes[ws[at+1]] || next == at+1) {
+		return "", ""
+	}
+	var plain []string
+	for i, w := range ws {
+		mega := w == "mega" && i+1 < len(ws) && ws[i+1] == name
+		suffix := artSuffixes[w] && i > 0 && ws[i-1] == name
+		if w != name && !mega && !suffix {
+			plain = append(plain, w)
+		}
+	}
+	// A title saying both a pack and a box says neither for certain.
+	if slices.Contains(plain, "pack") && slices.ContainsFunc(plain, isBoxWord) {
+		return "", ""
+	}
+	rest := line(plain)
+	names := []string{rest}
+	if m.eras != nil {
+		names = append(names, line(strings.Fields(m.eras.ReplaceAllString(rest, " "))))
+	}
+	uuid, _ := m.reach(cleaned{names: names})
+	if uuid == "" || !m.agrees(rest, uuid) {
+		return "", ""
+	}
+	co := m.b.UUIDs[uuid]
+	for _, w := range words(co.Name) {
+		if _, named := m.characters[w]; named || w == "blister" || w == "deck" || w == "tin" {
+			return "", ""
+		}
+	}
+	set := words(co.Edition)
+	if !slices.ContainsFunc(words(co.Name), func(w string) bool { return !generic[w] && slices.Contains(set, w) }) {
+		return "", ""
+	}
+	for _, other := range m.b.AllSealedUUIDs {
+		if kin := m.b.UUIDs[other]; kin != nil && kin.SetCode == co.SetCode && productSays(kin.Name, name) {
+			return "", ""
+		}
+	}
+	return rest, uuid
 }
 
 // reach asks the resolver the cleaned names in turn. The first name that

@@ -2042,15 +2042,24 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    stays, unless the title names a pack before it or says "packs" or "from"
    right before it ("Booster Pack box damage", "from a damaged box"), where
    it is the box a loose pack came out of. A seller's bracketed tag is not dropped for being bracketed.
+   In Pokemon, "Black Bolt & White Flare" is dropped beside "Unova": the
+   collections holding packs of both are filed under one of the two sets.
 3. Resolve: `matcher.Backend.ResolveSealedTied` is asked the cleaned name,
    then, when that reaches nothing, the name without the counts of what the
    product holds and the box a collection is called ("Figure Collection
    Mewtwo Box"), then the name without the era (Pokemon's "Scarlet &
    Violet", "Mega Evolution"), which may only settle a tie on one of its
-   products. A product reached must agree with the title: a title naming a
+   products. A Pokemon title that still reaches nothing is asked again
+   without the one Pokemon it names, which sellers say of the art
+   ("Elite Trainer Box Rayquaza"), unless that may be what tells the product
+   (`withoutArt`): it names the box ("Dragonite ex Box"), the product is a
+   blister, a deck or a tin, names a Pokemon or says nothing of its set, or
+   another product of the set says it. A product reached must agree with the
+   title: a title naming a
    box alone is no pack, a "blister", "display", "sleeved", "collector" or
    similar word the title says must be said by the product or its set, a
-   display (outside Magic, where a booster display is the box) is reached only
+   display (outside Magic and Pokemon, where a booster display is the box) is
+   reached only
    by a title saying "display", a product line ("Secret Lair") must be the
    product's, and a title naming another set in full, or two of its own
    words, names that set. A product that does not agree is no match. A
