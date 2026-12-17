@@ -22,8 +22,9 @@ time (`Pokemon booster`, `Pokemon tin`) and keeps each product once.
 
 A product is matched by the storefront's `product_id`, which a datastore
 carries as `gamenerdzId`; the store publishes no TCGplayer id for sealed. The
-ids are kept in [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed).
-Magic is matched by id alone, and the other games fall back to the name.
+ids are kept in [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed),
+which collects them from this scraper's prices. A product whose id is not there
+yet is matched by its name.
 Neither mode lists the whole catalog (retail is what is in stock, the buylist
 what has an offer), so `MatchSealedCatalog` reads both.
 
