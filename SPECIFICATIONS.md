@@ -1996,9 +1996,9 @@ log and `Probe()` (several scrapers also use `Probe()` to break the tie:
 abugames, strikezone, cardgamecorner, manaleak, gamenerdz, mintcard); on
 other errors log with context (many scrapers suppress known-noisy editions
 first); then insert with `Add*`. Deliberate exceptions: wisdomguild turns an
-aliasing error into `ErrUnsupported`, facetofacegames skips its own
-`errNoID`/`errNotHeld` sentinels silently, and the id-only scrapers log every
-`MatchID` error. `PriceRatio` is usually computed by reading back
+aliasing error into `ErrUnsupported`, facetofacegames counts its own
+`errNoID`/`errNotHeld` sentinels in one closing line, and the id-only
+scrapers log every `MatchID` error. `PriceRatio` is usually computed by reading back
 `inventory[cardId]` before inserting the buylist row (facetofacegames reads
 the row's own sell price, manaleak a `listedNM` map, and arcanafrisia,
 cardrush, enndal, merlion and vegassingles set none). Two scrapers delete a card's buylist entries: gamenerdz'

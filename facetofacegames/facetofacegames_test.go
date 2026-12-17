@@ -2,6 +2,7 @@ package facetofacegames
 
 import (
 	"errors"
+	"fmt"
 	"slices"
 	"testing"
 
@@ -260,5 +261,24 @@ func TestPriceReadsThePokemonNumber(t *testing.T) {
 				t.Errorf("buylist holds %v, want it priced: %v", f.buylist, tt.priced)
 			}
 		})
+	}
+}
+
+func TestPriceCountsSkippedRows(t *testing.T) {
+	f, err := NewScraper(gametest.Backend(t, matcher.GamePokemon), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var last string
+	f.logCallback = func(format string, a ...any) { last = fmt.Sprintf(format, a...) }
+	f.price([]Row{
+		{Condition: "Near Mint", TCGplayerID: "83509", Sell: 1},
+		{Condition: "Near Mint", Buy: 1},
+		{Condition: "Played", Buy: 1},
+		{Condition: "Near Mint", Buy: 1, TCGplayerID: "1"},
+	}, 1)
+	want := "[F2F] Skipped rows: 1 of an id the datastore lacks, 1 with nothing to price, 2 without an id"
+	if last != want {
+		t.Errorf("closed on %q, want %q", last, want)
 	}
 }
