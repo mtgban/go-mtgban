@@ -303,6 +303,8 @@ func TestSealedIsLanguageVariant(t *testing.T) {
 		"The First Chapter Japanese Booster Box":                    true,
 		"Rise of the Floodborn Simplified Chinese Slim Booster Box": true,
 		"Origins Booster Box (French)":                              true,
+		"Origins Booster Box (Korean)":                              true,
+		"Origins Booster Box (Russian)":                             true,
 		"Origins Booster Box":                                       false,
 		"The First Chapter Illumineer's Trove":                      false,
 		// Cardmarket marks the ones it names no language for this way.
