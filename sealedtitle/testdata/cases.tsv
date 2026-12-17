@@ -1,0 +1,239 @@
+# Hand-written sealed listing titles, every one invented: segment, title,
+# status, reason, the product a match names. The catalogues they read are
+# built in sealedtitle_test.go. A line starting with # is a comment. The
+# counts and plurals a title says (contents or units) are in counts.tsv.
+#
+# The rows the package began with.
+Pokemon/boxes	Pokemon Scarlet & Violet Set One Booster Box Factory Sealed NEW	matched		Set One - Booster Box
+Pokemon/packs	Set One Booster Pack Pokemon TCG sealed	matched		Set One - Booster Pack
+Pokemon/boxes	Lot of 3 Set One Booster Box sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box x2	rejected	several_units
+Pokemon/boxes	Set One Booster Box + Elite Trainer Box bundle	rejected	several_units
+Pokemon/boxes	Set One Booster Box Case of 6	rejected	case
+Pokemon/boxes	Set One Booster Box EMPTY no packs	rejected	opened
+Pokemon/packs	Set One code card from booster pack	rejected	part_of_product
+Pokemon/packs	PSA 10 Set One Booster Pack graded	rejected	graded
+Pokemon/packs	Mystery repack 5 packs Pokemon	rejected	repack
+Pokemon/boxes	Set One Booster Box Japanese	rejected	language
+Pokemon/packs	Set One Booster Box sealed	rejected	wrong_type
+Pokemon/boxes	Booster Box sealed Pokemon	ambiguous	several_products
+Pokemon/boxes	Vintage binder with sleeves	unmatched	no_product
+Pokemon/boxes	PRESALE Set One Booster Box ships 1/29 free shipping	matched		Set One - Booster Box
+#
+# Seller wording the cleaning drops: accents, abbreviations, shipping and
+# condition words, set codes, a date, a single unit said out loud.
+Pokemon/boxes	Pokémon TCG: Set One ETB (Elite Trainer Box) English - Brand New/Sealed	matched		Set One Elite Trainer Box
+Pokemon/boxes	SO1 Set One Booster Box 36 Packs IN HAND ships fast	matched		Set One - Booster Box
+Pokemon/boxes	1x Set One Booster Bundle 6 Packs Sealed Feb 6 pre-order	matched		Set One Booster Bundle
+Pokemon/packs	x1 Set One Booster Pack (1) Random Pack Art - 10 Cards / Pack	matched		Set One - Booster Pack
+Pokemon/packs	ONE (1) Set One Sleeved Booster Pack sealed 🔥	matched		Set One Sleeved Booster Pack
+Pokemon/boxes	Set One Booster Box Case Fresh w/ Acrylic Case - Clean Wrap	matched		Set One - Booster Box
+Pokemon/boxes	Set One Pokemon Center ETB Sealed (PC exclusive)	matched		Set One Pokemon Center Elite Trainer Box (Exclusive)
+Pokemon/boxes	Set One Booster Bundle Box Factory Sealed	matched		Set One Booster Bundle
+#
+# The segment refuses only a product of the other kind; one that says
+# neither box nor pack stands in either.
+Pokemon/packs	Set One Booster Bundle sealed	matched		Set One Booster Bundle
+Pokemon/packs	Set One Elite Trainer Box ETB	rejected	wrong_type
+Pokemon/boxes	Set One 3 Pack Blister sealed	rejected	wrong_type
+#
+# Several units, said in the ways sellers say them.
+Pokemon/packs	36 Set One Booster Packs sealed	rejected	several_units
+Pokemon/packs	Set One Booster Packs x 10 sealed	rejected	several_units
+Pokemon/packs	Set One Booster Packs sealed	rejected	several_units
+Pokemon/boxes	2 x Set One Elite Trainer Box	rejected	several_units
+Pokemon/boxes	Set One Booster Box & Elite Trainer Box sealed	rejected	several_units
+Pokemon/boxes	Set One ETB sealed, Set of 2	rejected	several_units
+Pokemon/boxes	Set One Booster Bundles sealed	rejected	several_units
+Pokemon/boxes	Pair of Set One Elite Trainer Boxes	rejected	several_units
+#
+# A product's own name may say what a gate reads: the product answers for it.
+Pokemon/boxes	Set One Mini Tins Set of 3 sealed	matched		Set One Mini Tins [Set of 3]
+Pokemon/boxes	Set One Mini Tins Set of 4 sealed	rejected	several_units
+Pokemon/packs	2 Booster Packs & Starmie Collector's Pin	matched		2 Booster Packs & Starmie Collector's Pin
+Pokemon/boxes	Sleuth Squad Crack the Case Poster Collection sealed	matched		Sleuth Squad Crack the Case Poster Collection
+Pokemon/boxes	Set One Elite Trainer Box & 4 Bonus Cards (Warehouse Club)	matched		Set One Elite Trainer Box & 4 Bonus Cards (Warehouse Club)
+#
+# Gates the cleaning must not undo.
+Pokemon/boxes	Set One Booster Box opened, packs removed	rejected	opened
+Pokemon/boxes	Set One Elite Trainer Box rip and ship live	rejected	opened
+Pokemon/boxes	Set One Elite Trainer Box PROMO CARDS ONLY no packs	rejected	opened
+Pokemon/packs	Set One promo card pulled from booster box	rejected	part_of_product
+Pokemon/packs	Set One Booster Pack CGC 9.5 slab	rejected	graded
+Pokemon/boxes	Set One Booster Box Korean	rejected	language
+Pokemon/boxes	Set One Booster Box JP version	rejected	language
+Pokemon/boxes	Grail mystery box vintage and modern packs	rejected	repack
+Pokemon/boxes	Set One Booster Box SEALED CASE! 6x boxes	rejected	case
+Pokemon/boxes	Set One Booster Box Case	rejected	case
+Pokemon/packs	Set One Booster Pack Sealed, from fresh case	matched		Set One - Booster Pack
+#
+# Words that are no product's stay, and leave the title unmatched.
+Pokemon/boxes	Set One Booster Box and dice and sleeves	unmatched	no_product
+#
+# Another script: a title saying a letter of kana, Han, Hangul or Thai is not
+# English, whatever its Latin words name. Accented Latin letters are fine.
+Pokemon/boxes	ポケモンカード Set One Booster Box 拡張パック	rejected	language
+Pokemon/boxes	포켓몬 Set One Booster Box 부스터	rejected	language
+Pokemon/boxes	Set One Booster Box การ์ด	rejected	language
+Pokemon/boxes	Покемон Set One Booster Box новый	rejected	language
+Pokemon/boxes	Set One Booster Box κάρτες	rejected	language
+Pokemon/packs	Set One Booster Pack 新品	rejected	language
+Pokemon/boxes	Pokémon Set One Booster Box néuf à collectionner	unmatched	no_product
+Pokemon/boxes	Pokémon Sét Öne Booster Böx	matched		Set One - Booster Box
+#
+# A promo listed among what a box holds, the way catalogue titles list it,
+# is the box; promos sold alone, or a card said to come from a box, are not.
+Pokemon/boxes	Set One Elite Trainer Box Booster Promo	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box Promo, Boosters, EN	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box Sealed Promo English	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box 9 Booster Packs Promo Cards	matched		Set One Elite Trainer Box
+Pokemon/boxes	Lapras ex Special Collection Box - Promo (6 Cards)	matched		Lapras ex Special Collection
+Pokemon/boxes	Set One Booster Bundle Promos	matched		Set One Booster Bundle
+Pokemon/boxes	Set One Elite Trainer Box Promo Cards Only	rejected	part_of_product
+Pokemon/boxes	Starmie promo card from Set One Booster Box	rejected	part_of_product
+Pokemon/boxes	Starmie promo from the Lapras ex Special Collection	rejected	part_of_product
+Pokemon/boxes	Set One Elite Trainer Box w/ Promo	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box + Promo	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box with Promo Card	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box Promo Card Included	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box Promo included	matched		Set One Elite Trainer Box
+Magic/packs	MTG Aetherveil Promo Pack sealed	matched		Aetherveil Promo Pack
+Magic/packs	MTG Aetherveil Pack Promo Pack	matched		Aetherveil Promo Pack
+#
+# Damage to the packaging is still the product; a box said once is the
+# product's own word and stays.
+Pokemon/boxes	Set One Booster Box minor box damage	matched		Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box small defects	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box DENTED	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box crushed corner	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box box wear	matched		Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box w/ shelf wear	matched		Set One Elite Trainer Box
+Pokemon/boxes	Damaged box Set One Elite Trainer Box	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box (tiny hole in the wrap)	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster box wear	matched		Set One - Booster Box
+Pokemon/packs	Set One Booster box wear	rejected	wrong_type
+Pokemon/packs	Set One Booster damaged box	rejected	wrong_type
+# A pack out of a damaged box is no box: the box goes with its damage.
+Pokemon/boxes	Set One Booster Pack box damage	rejected	wrong_type
+Pokemon/boxes	Set One Booster Pack from damaged box	rejected	wrong_type
+Pokemon/boxes	Set One Sleeved Booster Pack minor box damage	rejected	wrong_type
+Pokemon/boxes	Set One Booster Pack sealed from a dented box	rejected	wrong_type
+Pokemon/packs	Set One Booster Pack from a damaged box	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack box wear	matched		Set One - Booster Pack
+# "Celebrations" beside "30th" is the 30th anniversary set, not the earlier
+# set of that name.
+Pokemon/boxes	Pokemon 30th Celebrations Booster Bundle	matched		30th Celebration Booster Bundle
+Pokemon/boxes	Pokemon Celebrations Booster Bundle 30th Anniversary sealed	matched		30th Celebration Booster Bundle
+Pokemon/boxes	Pokemon 30th Anniversary Booster Bundle Celebrations	matched		30th Celebration Booster Bundle
+Pokemon/boxes	Pokemon Celebrations Booster Bundle sealed	matched		Celebrations Booster Bundle
+#
+# A seller's "Booster Pack Box" is the booster box.
+Pokemon/boxes	Set One Booster Pack box	matched		Set One - Booster Box
+Pokemon/packs	Set One Booster Pack box	rejected	wrong_type
+Pokemon/boxes	Set One Booster Packs Box	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box 36 Booster Packs	matched		Set One - Booster Box
+YuGiOh/boxes	Duelist Pack Lantern Booster Box 1st Edition	matched		Duelist Pack: Lantern Booster Box [1st Edition]
+Pokemon/boxes	Set One Heavy Hitters Premium Collection	matched		Set One Heavy Hitters Premium Collection
+Pokemon/boxes	Set One Booster Box opened damaged	rejected	opened
+#
+# Magic: the game's name in its forms, a set code, products named with gate
+# words.
+Magic/boxes	Magic: The Gathering Aetherveil Play Booster Box MTG Sealed	matched		Aetherveil Play Booster Box
+Magic/boxes	Play Booster Box Aetherveil AEV MTG New	matched		Aetherveil Play Booster Box
+Magic/boxes	Aetherveil Collector Booster Box (12 packs) with a Box Topper MTG	matched		Aetherveil Collector Booster Box
+Magic/packs	Aetherveil Box Topper Pack MTG sealed	matched		Aetherveil Box Topper Pack
+Magic/packs	Aetherveil box topper card foil	rejected	part_of_product
+Magic/boxes	MTG Aetherveil Bundle Factory Sealed	matched		Aetherveil Bundle
+Magic/boxes	Aetherveil Bundle Lot of 4 Bundles	rejected	several_units
+Magic/boxes	Mystery Booster Booster Box Magic the Gathering	matched		Mystery Booster Booster Box
+Magic/boxes	Mystery Booster Booster Box x2 MTG	rejected	several_units
+Magic/boxes	Secret Lair Drop A Lot to Learn MTG sealed	matched		Secret Lair Drop A Lot to Learn
+Magic/boxes	Aetherveil Commander Decks Set of 2 MTG	matched		Aetherveil Commander Decks Set of 2
+Magic/boxes	Starlit Commander Deck Limit Break MTG	matched		Starlit Commander Deck Limit Break
+Magic/boxes	Ancient Archive Japanese Booster Box MTG	matched		Ancient Archive Japanese Booster Box
+Magic/boxes	Aetherveil Play Booster Box Japanese MTG	rejected	language
+Magic/boxes	Aetherveil Play Booster Box Case MTG	rejected	case
+Magic/boxes	Aetherveil Play Booster Box + Bundle combo	rejected	several_units
+#
+# One Piece: the set's code beside its name, the Mini Case Set, a Japanese
+# version the catalogue carries.
+OnePiece/boxes	One Piece TCG OP-20 Tides of Fate Booster Box English Sealed	matched		Tides of Fate Booster Box
+OnePiece/boxes	Tides of Fate Booster Box (OP20) Case Fresh	matched		Tides of Fate Booster Box
+OnePiece/packs	Bandai One Piece Card Game Tides of Fate Booster Pack	matched		Tides of Fate Booster Pack
+OnePiece/boxes	Harbor Mini Case Set Vol. 4 One Piece	matched		Harbor Mini Case Set Vol. 4
+OnePiece/boxes	One Piece Japanese Version 9th Anniversary Set	matched		One Piece Japanese Version 9th Anniversary Set
+OnePiece/boxes	One Piece Tides of Fate Booster Box Japanese	rejected	language
+OnePiece/boxes	One Piece Tides of Fate Booster Box English Asia	rejected	language
+OnePiece/boxes	Illustration Box Vol. 7 & Vol. 8 One Piece Set	rejected	several_units
+OnePiece/boxes	Two Captains Booster Box One Piece	matched		Two Captains Booster Box
+OnePiece/boxes	One Piece Gift Box PROMO CARDS ONLY	rejected	part_of_product
+#
+# Yu-Gi-Oh!: the print run in brackets, a count that is the product's own,
+# and a set whose name holds a gate word.
+YuGiOh/boxes	Yu-Gi-Oh! Shadow Vault 1st Edition Booster Box Sealed New	matched		Shadow Vault - Booster Box [1st Edition]
+YuGiOh/boxes	YuGiOh Shadow Vault 1st Ed Booster Box	matched		Shadow Vault - Booster Box [1st Edition]
+YuGiOh/boxes	Yugioh Shadow Vault Booster Box	ambiguous	several_products
+YuGiOh/boxes	Konami Old Crypt Booster Box 24 Packs	matched		Old Crypt - Booster Box (24 packs)
+YuGiOh/boxes	Yu-Gi-Oh! Booster Box Code of the Mirror	matched		Code of the Mirror Booster Box
+YuGiOh/boxes	Yu-Gi-Oh Shadow Vault Booster Box 1st Edition OCG	rejected	language
+YuGiOh/packs	Yugioh Shadow Vault 1st Edition Booster Pack	matched		Shadow Vault - Booster Pack [1st Edition]
+YuGiOh/packs	Yugioh Shadow Vault Booster Pack Lot Of 10	rejected	several_units
+#
+# A product the resolver reaches that is not what the title says: a display
+# for a box, a blister or a sleeved pack for a plain one, a box for a pack, a
+# set named in full beside another's product, a product line the product is
+# not part of. Each was a wrong match once.
+Pokemon/boxes	Set One Build and Battle Display Box - Pokemon, sealed	unmatched	no_product
+Pokemon/boxes	Pokemon Set One Build & Battle Box sealed	matched		Set One Build & Battle Box
+Magic/boxes	Aetherveil Bundle, the Harbor Clue Edition one, MTG	unmatched	no_product
+Magic/boxes	MTG Commander Realms Ashen Gate Collector Booster Box	unmatched	no_product
+Magic/boxes	MTG Commander Realms Siege of Ashen Gate Collector Booster Box	matched		Commander Realms: Siege of Ashen Gate Collector Booster Box
+Magic/boxes	Commander Realms Collector Booster Box MTG sealed	matched		Commander Realms Collector Booster Box
+Magic/packs	Aetherveil secret lair MTG Sealed Bundle	unmatched	no_product
+YuGiOh/packs	Yugioh Lost Harbor Booster Box 1st Edition Sealed	unmatched	no_product
+YuGiOh/packs	Yugioh Shadow Vault 1st Edition Blister Booster Pack Sealed	unmatched	no_product
+YuGiOh/packs	Yugioh Lost Harbor Booster Pack 1st Edition	matched		Lost Harbor Booster Pack [1st Edition]
+OnePiece/boxes	One Piece Treasure Gift Collection 2031 Box Sealed	unmatched	no_product
+OnePiece/boxes	One Piece Treasure Gift Collection 2031 Display Box Sealed	matched		Treasure Gift Collection 2031 Display
+#
+# An era's name before a set's ties the set with the era's first set; read
+# again without it, the title settles on the later set's product.
+Pokemon/boxes	Pokemon Scarlet & Violet Twilight Grove Booster Box Sealed	matched		Twilight Grove Booster Box
+Pokemon/boxes	Pokemon S&V Twilight Grove Booster Box	matched		Twilight Grove Booster Box
+Pokemon/boxes	Scarlet and Violet Booster Box Sealed Pokemon	matched		Scarlet & Violet Booster Box
+#
+# More of the sellers' wording.
+Pokemon/boxes	Booster Bundle Pokemon 30th Anniversary Sealed	matched		30th Celebration Booster Bundle
+Pokemon/boxes	30th Anniversary Celebration Booster Bundle Pokemon	matched		30th Celebration Booster Bundle
+Pokemon/boxes	Set One Elite Trainer Box ETB Sealed	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Bundle Sealed BF Doorbuster 12	matched		Set One Booster Bundle
+Pokemon/packs	Pokemon Set One Booster Pack Pikachu Artwork sealed	matched		Set One - Booster Pack
+Pokemon/boxes	Pokemon Lapras ex Special Collection Box New	matched		Lapras ex Special Collection
+Magic/boxes	MTG Aetherveil Play Booster Display Sealed	matched		Aetherveil Play Booster Box
+Magic/boxes	MTG Rangers Road Play Booster Box	matched		Ranger's Road Play Booster Box
+Magic/boxes	MTG Ranger Road Play Booster Box	matched		Ranger's Road Play Booster Box
+Magic/boxes	MTG TMNT Bundle Sealed	matched		Teenage Mutant Ninja Turtles Bundle
+#
+# Wording a gate word sits in without saying anything against the product.
+Pokemon/packs	Set One Booster Pack Assorted Art	matched		Set One - Booster Pack
+Pokemon/boxes	Set One Booster Box never opened	matched		Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box nothing missing	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box promo card included ships from USA	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box in display case	matched		Set One - Booster Box
+Magic/packs	MTG Aetherveil Intro Pack Kor Outriders	matched		Aetherveil Intro Pack Kor Outriders
+Pokemon/boxes	Set One Booster Box JAP	rejected	language
+Pokemon/boxes	Set One Booster Box Deutsch	rejected	language
+Pokemon/boxes	Set One Booster Box Español	rejected	language
+Pokemon/boxes	Set One Booster Box Français	rejected	language
+Pokemon/boxes	Set One Booster Box Italiano	rejected	language
+Pokemon/boxes	Set One Booster Box Português	rejected	language
+#
+# A finding one tied product answers for and the other does not stands.
+YuGiOh/boxes	Yugioh Grave Gate Booster Box Mystery Vault	rejected	repack
+#
+# A product whose name says pack and then box is a box.
+YuGiOh/packs	Yugioh Duelist Pack Lantern Booster Box 1st Edition	rejected	wrong_type
+YuGiOh/boxes	Yugioh Duelist Pack Lantern Booster Box 1st Edition	matched		Duelist Pack: Lantern Booster Box [1st Edition]
+#
+# A pencil case packed with a product is no case of products.
+Pokemon/boxes	Pokemon Set One Explorer Chest Plus Pencil Case	matched		Set One Explorer Chest Plus Pencil Case

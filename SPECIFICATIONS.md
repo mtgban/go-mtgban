@@ -1929,6 +1929,148 @@ Known limits:
   through `report`, and each fix is a version bump and a re-match of the
   game's rows.
 
+**Sealed listings - `sealedtitle`.** A listing filed under a sealed segment
+(`<Game>/boxes` or `<Game>/packs`) sells a product, not a card, and is read by
+`sealedtitle`, pure and without I/O like the card readings. `New(game,
+backend)` builds the matcher for one of `Games()` (Magic, Pokemon, One Piece,
+Yu-Gi-Oh!); any other game, or no backend, is an error. `Match(Row)` returns
+a `slabtitle.Verdict`. A title is read in three steps, in this order:
+
+1. Gate (`gate.go`): the title as the seller wrote it, before anything is
+   dropped, is read for what refuses it: `graded`, `repack`, `language`,
+   `opened`, `part_of_product`, `case` and `several_units`.
+
+   - `language` is a language's name or code in the title, or any letter of
+     kana, Han, Hangul, Thai, Cyrillic or Greek: the words are read in ASCII, so a title in
+     another script would otherwise be read by its Latin words alone, and no
+     product's name answers for it. Accented Latin letters ("Pokémon") are
+     folded and raise nothing.
+   - `part_of_product` is a code card, a topper or promos sold alone
+     ("Promo Cards Only"), and a card said to come from a product ("promo
+     from <set> Booster Box"). A promo said after the product's name is not
+     read as one: catalogue-style titles list what a box holds that way
+     ("Elite Trainer Box Booster Promo", "Collection Box - Promo (6
+     Cards)"), and no wording tells a lone promo card from them.
+   - `several_units` is a lot, a leading count, "x2" or "×2", "Qty 2",
+     "10 ct", "Booster Box (2)", plural boxes or packs, "Set of 3", or two
+     products joined by "+", "&", "and", "with", "w/" or "plus".
+   - The words a product's own name may carry ("Mini Tins [Set of 3]",
+     "Booster Box Case", "Mystery Booster", "Japanese Booster Box", "Figure
+     Collection", "2 Booster Packs & ... Pin", "... with Two Mini Tins")
+     excuse a finding: it is reported unless every product the
+     title reaches says its words, so one of several tied products saying
+     them is not enough.
+   - "case fresh", "from a sealed case", an acrylic or a display case,
+     "never opened", "nothing missing" and "assorted art" are no finding.
+
+   A count or a plural that says what a product holds is no finding, and one
+   function (`held`) decides that for every place a title says one:
+
+   - Contents are said of a holder named in the same title. A booster box,
+     display, bundle or elite trainer box holds 6 packs or more (no such
+     product in the catalogues states fewer), so "Booster Box 2ct" or "w/ 3
+     packs" is more units unless the product's own count is that number (a
+     collector box the catalogue says holds 4); a tin, blister, collection,
+     kit or mini, tuck or special edition box holds any count said in packs
+     ("3 Pack Blister") but not one said in pieces ("Tin 2ct").
+   - A count said with its unit ("Booster Box 36 Packs", "24ct", "36 x
+     Booster Packs", "with 8 Booster Packs"): the holder stands anywhere
+     before it, or after it with at most the set's or the kind's name
+     between ("36 Play Booster Packs <set> Booster Box"): never past another
+     product, a joiner, a number, "from" or "out", so "36 packs from a
+     booster box" is loose packs. A multiplied plural may carry the kind's
+     name ("36 x Play Boosters").
+   - A plural with no count is contents after its holder or right before it
+     ("Booster Packs Booster Box", not "Booster Packs From Booster Box").
+   - A number in brackets names no unit and is contents only right after a
+     holder that is not small ("Booster Box (36)"), or, from 6 up, after a
+     display, where it is the boxes held ("Booster Display (2)" is two);
+     "Tin (2)" and a "(2)" after the product's whole name are units. Before
+     the product is named, a bracketed number is a set's number only from 6
+     up or after a roman numeral, "vol", "part" or "series" ("Collection II
+     (2) Booster Box"; "<set> (3) Booster Box" is three).
+   - A number of 2 to 5 with no unit right before a box, display, ETB,
+     bundle, tin, collection, kit or deck, or before the holder's own name
+     ("<set> 2 Booster Box", "Booster Box 2 Box", "<set> 4 Elite Trainer
+     Box"), or ending the title right after one of them or a pack, with
+     "sealed" or "new" alone around it ("<set> Booster Box 2", "Elite
+     Trainer Box - 3"), is not reported by the gate, since only the
+     catalogue knows a set's own number; the product reached is refused
+     (`several_units`) unless its name or its set's says the number ("Base
+     Set 2 Booster Box"). Before a holder, a number after a roman numeral or
+     "vol", or counting toppers ("2 Box Toppers"), is left alone.
+   - A number written with a decimal point (a set's code "SV4.5", "3.5")
+     and a weight ("21.35g", "21 g", "21 grams") are no count in any place:
+     "SV4.5 Booster Pack" says no "5 pack", while "SV4.5 5 Booster Packs"
+     still says five.
+   - A number right after "series", "vol" or "volume" is a name's number
+     whatever follows it ("Series 5 Booster Pack"); a count said after it
+     still counts ("Series 5 3 Booster Packs").
+   - A number of three digits is a set's number or a year, except a count
+     said with its unit after its holder ("Bundle Display 120 Packs").
+   - "N Pack", "Pack of N", a number word after a product noun ("Booster Box
+     Two") and "[N]" or "{N}" are read as counts too, and a product whose
+     name says the words ("3 Pack Blister", "Two Legends") answers for them.
+2. Clean (`clean.go`): the game's names, condition, shipping, presale dates,
+   set codes, art and topper words, and a seller's shorthand ("ETB", "UPC",
+   "1st Ed") are dropped or spelled out, so the resolver is handed the
+   product's words; a word a set or product name says beside its neighbour
+   ("New" in "Awakening of the New Era", "Heavy" in "Heavy Hitters") stays.
+   A Pokemon title saying "Celebrations" beside "30th" is read as the 30th
+   anniversary's "30th Celebration", not the earlier set "Celebrations".
+   Damage to the packaging ("dented", "small defects", "shelf wear",
+   "crushed corner", "hole in the seal") and a weighed pack's weight
+   ("Heavy 21.35g") are condition too. A damaged "box" ("minor box damage",
+   "box wear", "damaged box") goes with its damage only when the title
+   names a box elsewhere: said once, it may be the product's own word and
+   stays, unless the title names a pack before it or says "packs" or "from"
+   right before it ("Booster Pack box damage", "from a damaged box"), where
+   it is the box a loose pack came out of. A seller's bracketed tag is not dropped for being bracketed.
+3. Resolve: `matcher.Backend.ResolveSealedTied` is asked the cleaned name,
+   then, when that reaches nothing, the name without the counts of what the
+   product holds, then the name without the era (Pokemon's "Scarlet &
+   Violet", "Mega Evolution"), which may only settle a tie on one of its
+   products. A product reached must agree with the title: a title naming a
+   box alone is no pack, a "blister", "display", "sleeved", "collector" or
+   similar word the title says must be said by the product or its set, a
+   display (outside Magic, where a booster display is the box) is reached only
+   by a title saying "display", a product line ("Secret Lair") must be the
+   product's, and a title naming another set in full, or two of its own
+   words, names that set. A product that does not agree is no match. A
+   title naming a booster box beside the other kind of product it reached
+   ("Booster Box ETB") sells two (`several_units`); every count of packs the
+   gate read as contents, bracketed and multiplied ones included, is checked
+   against what the product holds (its name's count; else the game's
+   standard for its kind, such as a half booster box's 18 or a booster
+   bundle display's 60, with the count Magic's catalogue states added, or in
+   its place when smaller): a multiple of it is more units, and any other
+   count it cannot hold is no match. A number the product is named with
+   ("151") is no count, and a product naming another container after its
+   kind ("Booster Box Case", "Elite Trainer Box and Tin") has no count to
+   check.
+
+One product is `matched` (method `sealed_name`, the product's uuid as
+`CardID`, its TCGplayer id as `ProductID`); several are `ambiguous`
+(`several_products`, their TCGplayer ids as `Candidates`); none is
+`unmatched` (`no_product`). The segment never picks between candidates: it
+only refuses a matched product of the other kind (`wrong_type`), read from
+its name: box or display against pack; a name saying both is what its last
+container word outside brackets says ("Duelist Pack: X Booster Box" is a
+box); a name saying neither, or ending in another container (a bundle, a
+tin, a blister), stands in either segment. A row whose segment is empty or
+names neither part gets no type check: the listings table's column is `NOT
+NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
+edition matches a product whose name carries one only when the catalogue
+holds no other edition of it; when both exist the title is `ambiguous`. The
+version strings are `ebay-sealed-magic-1`, `ebay-sealed-pokemon-1`,
+`ebay-sealed-onepiece-1` and `ebay-sealed-yugioh-1` (`Version`); every change to a rule or a word list
+that changes what a title matches bumps the game's. The hand-written cases
+are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
+each rule's matching wording beside the nearest one it refuses, in
+`sealedtitle/testdata/counts.tsv`; `TestMeasure` runs the matcher over
+saved search pages and real catalogues when `SEALEDTITLE_CATALOGUES` and
+`SEALEDTITLE_TITLES` name their folders, and is skipped otherwise.
+
 ---
 
 ## 3. Scraper packages
