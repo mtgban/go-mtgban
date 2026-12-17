@@ -1,0 +1,26 @@
+name: onepiece / bazaarofmagic_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [onepiece-bazaarofmagic_sealed, onepiece-all]
+  schedule:
+    - cron: "40 14 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-bazaarofmagic
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: bazaarofmagic_sealed
+      game: "onepiece"
+      datastore-filepath: b2://mtgban-datastore/onepiece/onepiece.json.xz
+    secrets: inherit
