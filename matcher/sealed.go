@@ -3,6 +3,7 @@ package matcher
 import (
 	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -575,6 +576,18 @@ func tokensSubsetModulo(sub, super []string, free map[string]bool) (bool, int) {
 // are safe and it is the most specific such candidate. No match, or more
 // than one equally good, is ErrCardDoesNotExist: unique or nothing.
 func (b *Backend) ResolveSealed(name string) (string, error) {
+	uuid, _, err := b.resolveSealed(name, "")
+	return uuid, err
+}
+
+// ResolveSealedTied is ResolveSealed that also says which products a refusal
+// could not choose between. Its uuid and error are ResolveSealed's for every
+// name. When the name reached two or more products equally well - said word
+// for word by several, or contained equally well in it by several that would
+// each have been accepted alone - tied holds their uuids, sorted and distinct.
+// A name nothing answers, or a candidate refused for what the name says
+// beyond it, leaves tied nil: that is no match, not a choice.
+func (b *Backend) ResolveSealedTied(name string) (uuid string, tied []string, err error) {
 	return b.resolveSealed(name, "")
 }
 
@@ -586,7 +599,8 @@ func (b *Backend) ResolveSealed(name string) (string, error) {
 // candidates the name already reached, so a hint can turn a refusal into an
 // answer and can never turn one answer into another.
 func (b *Backend) ResolveSealedWithHint(name, hint string) (string, error) {
-	return b.resolveSealed(name, hint)
+	uuid, _, err := b.resolveSealed(name, hint)
+	return uuid, err
 }
 
 // sealedEntry is everything the resolver reads off one sealed product that
@@ -696,9 +710,12 @@ func (b *Backend) sealedLookup() *sealedIndex {
 	return b.buildSealedIndex()
 }
 
-func (b *Backend) resolveSealed(name, hint string) (string, error) {
+// resolveSealed answers for ResolveSealed and its siblings. On a refusal it
+// also returns the candidates the name could not choose between, when the
+// refusal is a tie: two or more, sorted and distinct, or nil otherwise.
+func (b *Backend) resolveSealed(name, hint string) (string, []string, error) {
 	if b.UUIDs == nil {
-		return "", ErrDatastoreEmpty
+		return "", nil, ErrDatastoreEmpty
 	}
 	idx := b.sealedLookup()
 
@@ -752,7 +769,7 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 	}
 
 	if len(exact) == 1 {
-		return exact[0], nil
+		return exact[0], nil, nil
 	}
 	if len(exact) > 1 {
 		// The fold lets a vendor's Box reach a catalog's Display, so a
@@ -762,9 +779,9 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 		// cancel out and a product the catalog names word for word goes
 		// unpriced.
 		if agreed := sealedOuterAgreement(name, exactEntries); agreed != "" {
-			return agreed, nil
+			return agreed, nil, nil
 		}
-		return "", ErrCardDoesNotExist
+		return "", sealedTiedSet(exact), ErrCardDoesNotExist
 	}
 	if len(contained) > 0 {
 		// The candidate that accounts for most of what the vendor said
@@ -790,6 +807,7 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 			return left < right
 		})
 		var answer string
+		var tied []string
 		if len(contained) == 1 ||
 			unexplained[contained[0]] < unexplained[contained[1]] ||
 			shared[contained[0]] > shared[contained[1]] ||
@@ -797,6 +815,18 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 			answer = contained[0]
 		} else {
 			answer, _ = sealedHintBreaksTie(hint, idx.filler, contained, unexplained, shared, unsaid, qualifiers)
+			if answer == "" {
+				// Only a candidate that would have been accepted had it
+				// stood alone is part of the tie; one the forgiveness rule
+				// below refuses was never a possible answer.
+				var acceptable []string
+				for _, uuid := range sealedTopRanked(contained, unexplained, shared, unsaid) {
+					if !forgiven[uuid] || unexplained[uuid] == 0 {
+						acceptable = append(acceptable, uuid)
+					}
+				}
+				tied = sealedTiedSet(acceptable)
+			}
 		}
 		// Forgiveness runs one way. A candidate the vendor did not say in
 		// full is reachable only because the catalog's own brackets were
@@ -808,10 +838,38 @@ func (b *Backend) resolveSealed(name, hint string) (string, error) {
 		// held to nothing extra, which is what keeps "The First Chapter 4
 		// Booster Box Case" on the case it names.
 		if answer != "" && (!forgiven[answer] || unexplained[answer] == 0) {
-			return answer, nil
+			return answer, nil, nil
 		}
+		return "", tied, ErrCardDoesNotExist
 	}
-	return "", ErrCardDoesNotExist
+	return "", nil, ErrCardDoesNotExist
+}
+
+// sealedTopRanked returns the candidates ranked level with the first on all
+// three of the resolver's keys. contained must already be sorted.
+func sealedTopRanked(contained []string, unexplained, shared, unsaid map[string]int) []string {
+	var out []string
+	for _, uuid := range contained {
+		if unexplained[uuid] != unexplained[contained[0]] ||
+			shared[uuid] != shared[contained[0]] ||
+			unsaid[uuid] != unsaid[contained[0]] {
+			continue
+		}
+		out = append(out, uuid)
+	}
+	return out
+}
+
+// sealedTiedSet returns the distinct uuids sorted, or nil when fewer than two
+// remain: one product is not a tie.
+func sealedTiedSet(uuids []string) []string {
+	out := slices.Clone(uuids)
+	slices.Sort(out)
+	out = slices.Compact(out)
+	if len(out) < 2 {
+		return nil
+	}
+	return out
 }
 
 // sealedHintBreaksTie picks the one candidate among those the sort left
@@ -828,15 +886,7 @@ func sealedHintBreaksTie(hint string, filler map[string]bool, contained []string
 		hintTokens[sealedPrintRunSynonym(tok)] = true
 	}
 
-	var tied []string
-	for _, uuid := range contained {
-		if unexplained[uuid] != unexplained[contained[0]] ||
-			shared[uuid] != shared[contained[0]] ||
-			unsaid[uuid] != unsaid[contained[0]] {
-			continue
-		}
-		tied = append(tied, uuid)
-	}
+	tied := sealedTopRanked(contained, unexplained, shared, unsaid)
 
 	// Only a word one of the tied candidates alone carries can speak for it.
 	// A word they share tells them apart in neither direction: `[1st Edition]`
