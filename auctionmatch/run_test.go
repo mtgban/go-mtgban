@@ -539,7 +539,7 @@ func TestEachGameIsMatchedWithItsOwnVersion(t *testing.T) {
 		game                    matcher.Game
 		stored, version, family string
 	}{
-		{matcher.GamePokemon, "Pokemon", "pokemon-26", "pokemon"},
+		{matcher.GamePokemon, "Pokemon", "pokemon-27", "pokemon"},
 		{matcher.GameOnePiece, "One-Piece", "onepiece-17", "onepiece"},
 		{matcher.GameYuGiOh, "Yugioh", "yugioh-14", "yugioh"},
 		{matcher.GameMagic, "Magic", "magic-14", "magic"},
