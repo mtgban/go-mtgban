@@ -88,6 +88,21 @@ func TestSealedIDsKeepTheDatastoresID(t *testing.T) {
 	}
 }
 
+// A store id another product holds, in the datastore or by an earlier line of
+// the file, is given to no second one.
+func TestSealedIDsLeaveAnotherProductsIDAlone(t *testing.T) {
+	b, report := merged(t, `{"s2":{"csiId":"9","scgId":"X"},"s3":{"scgId":"X"}}`)
+	if got := b.UUIDs["s2"].Identifiers["csiId"]; got != "" {
+		t.Errorf("s2 holds csiId %q, want none", got)
+	}
+	if got := b.UUIDs["s3"].Identifiers["scgId"]; got != "" {
+		t.Errorf("s3 holds scgId %q, want none", got)
+	}
+	if want := (matcher.SealedIDReport{Filled: 1, Conflicts: 2}); report != want {
+		t.Errorf("report = %+v, want %+v", report, want)
+	}
+}
+
 func TestSealedIDsGiveAProductWithNoIdentifiersAMap(t *testing.T) {
 	b, _ := merged(t, `{"s2":{"scgId":"X"}}`)
 	if got := b.UUIDs["s2"].Identifiers["scgId"]; got != "X" {
