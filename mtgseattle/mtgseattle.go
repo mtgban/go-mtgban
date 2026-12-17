@@ -54,6 +54,7 @@ func (ms *MTGSeattle) walk(ctx context.Context, fetch func(page int) (*ProductPa
 		return err
 	}
 	handle(first.Items)
+	var lost int
 	for page := 2; page <= first.Pages; page++ {
 		if ctx.Err() != nil {
 			return ctx.Err()
@@ -61,9 +62,13 @@ func (ms *MTGSeattle) walk(ctx context.Context, fetch func(page int) (*ProductPa
 		next, err := fetch(page)
 		if err != nil {
 			ms.printf("%v", err)
+			lost++
 			continue
 		}
 		handle(next.Items)
+	}
+	if lost > 0 {
+		ms.printf("Lost %d of %d pages", lost, first.Pages)
 	}
 	return nil
 }
@@ -90,6 +95,7 @@ func (ms *MTGSeattle) loadBuylist(ctx context.Context) error {
 	}
 	ms.printf("Found %d sets", len(sets))
 
+	var lost int
 	for _, set := range sets {
 		fetch := func(page int) (*ProductPage, error) {
 			return ms.client.Buylist(ctx, set.ID, page)
@@ -100,7 +106,11 @@ func (ms *MTGSeattle) loadBuylist(ctx context.Context) error {
 		}
 		if err != nil {
 			ms.printf("%s: %v", set.Name, err)
+			lost++
 		}
+	}
+	if lost > 0 {
+		ms.printf("Lost %d of %d sets", lost, len(sets))
 	}
 	if len(ms.buylist) == 0 {
 		return errors.New("no singles found on the buylist")

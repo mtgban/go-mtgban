@@ -398,7 +398,7 @@ func (g *Games401) loadBuylist(ctx context.Context) error {
 	// A set or a batch that will not load is logged, and the run keeps
 	// the rest.
 	cards := map[int64]buylistCard{}
-	mtgban.WorkerPool(ctx, buylistConcurrency, sets,
+	lost := mtgban.WorkerPool(ctx, buylistConcurrency, sets,
 		func(ctx context.Context, set string, results chan<- []buylistCard) error {
 			found, err := g.client.buylistSet(ctx, g.key, set)
 			results <- found
@@ -414,6 +414,9 @@ func (g *Games401) loadBuylist(ctx context.Context) error {
 		},
 		g.printf,
 	)
+	if lost > 0 {
+		g.printf("Lost %d of %d buylist sets", lost, len(sets))
+	}
 	if len(cards) == 0 {
 		return errors.New("buylist offers on no card")
 	}
@@ -423,7 +426,8 @@ func (g *Games401) loadBuylist(ctx context.Context) error {
 	ids := slices.Sorted(maps.Keys(cards))
 	records := map[int64]shopifyProduct{}
 	unread := map[int64]bool{}
-	mtgban.WorkerPool(ctx, g.maxConcurrency, slices.Collect(slices.Chunk(ids, storefrontPage)),
+	batches := slices.Collect(slices.Chunk(ids, storefrontPage))
+	lost = mtgban.WorkerPool(ctx, g.maxConcurrency, batches,
 		func(ctx context.Context, batch []int64, results chan<- map[int64]shopifyProduct) error {
 			found, err := g.client.storefrontByID(ctx, batch)
 			if err != nil {
@@ -446,6 +450,9 @@ func (g *Games401) loadBuylist(ctx context.Context) error {
 		},
 		g.printf,
 	)
+	if lost > 0 {
+		g.printf("Lost %d of %d storefront batches", lost, len(batches))
+	}
 	err = ctx.Err()
 	if err != nil {
 		return err

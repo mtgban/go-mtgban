@@ -1009,7 +1009,7 @@ func (ct *Market) Load(ctx context.Context) error {
 		expItems = append(expItems, expItem{id, name})
 	}
 
-	mtgban.WorkerPool(ctx, ct.maxConcurrency, expItems,
+	lost := mtgban.WorkerPool(ctx, ct.maxConcurrency, expItems,
 		func(ctx context.Context, item expItem, results chan<- resultChan) error {
 			ct.printf("Processing %s [%d]", item.name, item.id)
 			return ct.processExpansion(ctx, results, item.id)
@@ -1022,6 +1022,9 @@ func (ct *Market) Load(ctx context.Context) error {
 		},
 		ct.printf,
 	)
+	if lost > 0 {
+		ct.printf("Lost %d of %d expansions", lost, len(expItems))
+	}
 
 	ct.inventoryDate = time.Now()
 
