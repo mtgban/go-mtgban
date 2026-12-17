@@ -92,16 +92,23 @@ func (s *Sealed) Load(ctx context.Context) error {
 func (s *Sealed) price(rows []Row, rate float64) {
 	products := s.backend.BuildSealedProductMap("tcgplayerProductId")
 	var total, found int
+	skipped := map[string]int{}
 	for _, row := range rows {
 		if row.Game != s.game {
 			continue
 		}
 		total++
-		if row.TCGplayerID == "" || ((s.disableRetail || row.Sell == 0 || row.Qty == 0) && (s.disableBuylist || row.Buy == 0)) {
+		if (s.disableRetail || row.Sell == 0 || row.Qty == 0) && (s.disableBuylist || row.Buy == 0) {
+			skipped["with nothing to price"]++
+			continue
+		}
+		if row.TCGplayerID == "" {
+			skipped["without an id"]++
 			continue
 		}
 		tcgID, err := strconv.Atoi(row.TCGplayerID)
 		if err != nil || len(products[tcgID]) != 1 {
+			skipped["of an id naming no one product"]++
 			continue
 		}
 		uuid := products[tcgID][0]
@@ -136,6 +143,9 @@ func (s *Sealed) price(rows []Row, rate float64) {
 		}
 	}
 	s.printf("Found %d products over %d rows", found, total)
+	if len(skipped) > 0 {
+		s.printf("Skipped rows: %s", skipCounts(skipped))
+	}
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.

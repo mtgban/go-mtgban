@@ -1,6 +1,7 @@
 package facetofacegames
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -71,5 +72,20 @@ func TestSealedPricesItsGamesRows(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestSealedCountsSkippedRows(t *testing.T) {
+	s, err := NewScraperSealed(sealedBackend(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.disableBuylist = true
+	var last string
+	s.logCallback = func(format string, a ...any) { last = fmt.Sprintf(format, a...) }
+	s.price(sealedRows, 1)
+	want := "[F2FSealed] Skipped rows: 1 of an id naming no one product, 1 with nothing to price, 1 without an id"
+	if last != want {
+		t.Errorf("closed on %q, want %q", last, want)
 	}
 }

@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"maps"
+	"slices"
 	"strings"
 	"time"
 
@@ -97,16 +99,25 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 // price records every row of the export, at rate to USD.
 func (f *FaceToFace) price(rows []Row, rate float64) {
 	quoted := quotedFinishes(f.backend.Game, rows)
+	skipped := map[string]int{}
 	for _, row := range rows {
 		if (f.disableRetail || row.Sell == 0 || row.Qty == 0) && (f.disableBuylist || row.Buy == 0) {
+			skipped["with nothing to price"]++
 			continue
 		}
 
 		cardID, err := resolve(f.backend, row, quoted)
-		if errors.Is(err, errNoID) || errors.Is(err, errNotHeld) || errors.Is(err, matcher.ErrCardUnknownID) {
+		switch {
+		case errors.Is(err, errNoID):
+			skipped["without an id"]++
 			continue
-		}
-		if err != nil {
+		case errors.Is(err, errNotHeld):
+			skipped["of a printing the datastore lacks"]++
+			continue
+		case errors.Is(err, matcher.ErrCardUnknownID):
+			skipped["of an id the datastore lacks"]++
+			continue
+		case err != nil:
 			f.printf("%v: %s", err, row.DisplayTitle)
 			continue
 		}
@@ -158,6 +169,19 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 			}
 		}
 	}
+	if len(skipped) > 0 {
+		f.printf("Skipped rows: %s", skipCounts(skipped))
+	}
+}
+
+// skipCounts words how many rows were passed over without a line of their
+// own, by reason.
+func skipCounts(skipped map[string]int) string {
+	var counts []string
+	for _, reason := range slices.Sorted(maps.Keys(skipped)) {
+		counts = append(counts, fmt.Sprintf("%d %s", skipped[reason], reason))
+	}
+	return strings.Join(counts, ", ")
 }
 
 // f2fConditions reads the store's grade, best first. Its Played spans SP
