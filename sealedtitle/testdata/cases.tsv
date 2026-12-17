@@ -259,3 +259,26 @@ Pokemon/boxes	Set One Booster Bundle *PRESALE* 02/06/2027 RELEASE	matched		Set O
 Pokemon/boxes	Lapras ex Special Collection Promo Oversized Sealed Box	matched		Lapras ex Special Collection
 Pokemon/boxes	Lapras ex Collection Special Collection Box	matched		Lapras ex Special Collection
 Pokemon/boxes	Lapras ex Special Collection Booster Box	unmatched	no_product
+Pokemon/boxes	Set One Booster Bundle Box 1 Box English	matched		Set One Booster Bundle
+Pokemon/boxes	Set One Illustration Collection Series 1 Box	matched		Set One Illustration Collection (Series 1)
+Pokemon/boxes	Set One Booster Display Box 36 Packs	matched		Set One - Booster Box
+Pokemon/boxes	30th Anniversary UPC Day Edition Sealed	matched		30th Celebration Ultra-Premium Collection [Day]
+Pokemon/boxes	Twilight Grove Psyduck Tin Box Sealed	matched		Twilight Grove Tin [Psyduck]
+#
+# Black Bolt and White Flare said together on a collection named for Unova,
+# which the catalogue files under one of them.
+Pokemon/boxes	Unova Poster Collection Black Bolt & White Flare	matched		Unova Poster Collection
+Pokemon/boxes	Black Bolt White Flare Booster Bundle	unmatched	no_product
+#
+# The Pokemon of a product's art, unless it may be what tells the product: it
+# names the box, another product of the set, or a product that says nothing
+# of its set.
+Pokemon/boxes	Set One Booster Box Pikachu	matched		Set One - Booster Box
+Pokemon/boxes	Set One Elite Trainer Box ETB Mega Pikachu ex Sealed	matched		Set One Elite Trainer Box
+Pokemon/boxes	30th Celebration UPC Night Umbreon ex	matched		30th Celebration Ultra-Premium Collection [Night]
+Pokemon/boxes	30th Celebration UPC Umbreon	unmatched	no_product
+Pokemon/boxes	Set One Pikachu ex Box	unmatched	no_product
+Pokemon/boxes	Set One Booster Box Pikachu Umbreon	unmatched	no_product
+Pokemon/boxes	Set One Booster Box Starmie	unmatched	no_product
+Pokemon/boxes	Pikachu Collector Trove	unmatched	no_product
+Pokemon/packs	Set One 3 Pack Blister Pikachu	unmatched	no_product

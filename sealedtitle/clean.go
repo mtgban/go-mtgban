@@ -75,8 +75,20 @@ var rewrites = []shorthand{
 var gameRewrites = map[matcher.Game][]shorthand{
 	// Sellers call the 30th anniversary sets by the anniversary; the
 	// catalogue calls them the celebration.
-	matcher.GamePokemon: {{regexp.MustCompile(`\b30th anniversary\b`), "30th celebration", "celebration"}},
+	matcher.GamePokemon: {
+		{regexp.MustCompile(`\b30th anniversary\b`), "30th celebration", "celebration"},
+		{regexp.MustCompile(`\b(day|night) edition\b`), "$1", ""},
+		// The catalogue names no display of boosters: it is the booster box.
+		{regexp.MustCompile(`\bbooster display(?: box)?\b`), "booster box", ""},
+		{regexp.MustCompile(`\b(tin|chest) box\b`), "$1", ""},
+	},
 }
+
+// unovaSets are Pokemon's twin sets, Black Bolt and White Flare, which
+// sellers name together on the collections that hold packs of both. The
+// catalogue files those under one set and names them for Unova, so beside
+// that word the pair names no set.
+var unovaSets = regexp.MustCompile(`\bblack bolt (?:(?:&|and|\+) )?white flare\b`)
 
 // celebrations is the plural sellers give Pokemon's 30th anniversary set,
 // "30th Celebration". Left alone it names the 25th anniversary's set,
@@ -256,6 +268,24 @@ func dropCollectionBox(ws []string) []string {
 	return out
 }
 
+// dropOneBox drops a box counted once after the product is named ("Booster
+// Bundle Box 1 Box"), but not the box of a numbered product ("Illustration
+// Collection Series 1 Box").
+func dropOneBox(text string) string {
+	ws := strings.Fields(text)
+	var out []string
+	named := false
+	for i := 0; i < len(ws); i++ {
+		if named && count(ws[i]) == 1 && i+1 < len(ws) && ws[i+1] == "box" && !reSeries.MatchString(ws[i-1]) {
+			i++
+			continue
+		}
+		named = named || productNouns[ws[i]]
+		out = append(out, ws[i])
+	}
+	return strings.Join(out, " ")
+}
+
 // noiseWords are single words that say nothing about the product. One that a
 // set or product name says beside the next or the previous word of the title
 // is left: "New" in "Awakening of the New Era", "Gift" in "Gift Bundle".
@@ -271,7 +301,7 @@ var noiseWords = map[string]bool{
 	"wizards": true, "sold": true, "available": true, "qty": true, "w": true, "with": true, "from": true,
 	"+": true, "&": true, "brand": true, "listing": true, "item": true, "great": true, "awesome": true,
 	"amazing": true, "rare": true, "htf": true, "oop": true, "uk": true, "dispatch": true, "seal": true,
-	"release": true, "mpn": true,
+	"release": true, "mpn": true, "confirmed": true,
 	// The size of the promo card a collection holds.
 	"oversized": true, "oversize": true,
 	// A weighed pack, and damage to the packaging said in one word.
@@ -310,6 +340,9 @@ func (m *Matcher) clean(title string) cleaned {
 	}
 	if m.game == matcher.GamePokemon {
 		text = pokemonCenter.ReplaceAllString(text, "pokemon center")
+		if strings.Contains(" "+text+" ", " unova ") {
+			text = unovaSets.ReplaceAllString(text, " ")
+		}
 	}
 	if gateTopper(strings.Fields(text)) == nil {
 		text = toppers.ReplaceAllString(text, " ")
@@ -317,6 +350,7 @@ func (m *Matcher) clean(title string) cleaned {
 	text = reCaseKept.ReplaceAllString(text, " ")
 	text = m.names.ReplaceAllString(text, " ")
 	text = dropDamagedBox(noise.ReplaceAllString(text, " "))
+	text = dropOneBox(text)
 	text = extras.ReplaceAllString(text, " ")
 	text = artNamed.ReplaceAllStringFunc(text, func(match string) string {
 		ws := strings.Fields(match)

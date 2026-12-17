@@ -53,6 +53,9 @@ var testCatalogues = map[matcher.Game]struct {
 			// small one a title must not read as units.
 			"N251": "Scarlet & Violet: 251",
 			"BS2":  "Base Set 2",
+			// Pokemon's twin sets, sold together on one collection.
+			"TB": "Scarlet & Violet: Black Bolt",
+			"TW": "Scarlet & Violet: White Flare",
 			// A set named with a series number.
 			"CS5": "Club Series 5",
 		},
@@ -76,6 +79,16 @@ var testCatalogues = map[matcher.Game]struct {
 			{"so-bnb", "Set One Build & Battle Box", "SO", 0},
 			{"so-lapras", "Lapras ex Special Collection", "SO", 0},
 			{"so-starmie-box", "Starmie ex Box", "SO", 0},
+			{"tb-unova", "Unova Poster Collection", "TB", 0},
+			{"tb-bundle", "Black Bolt Booster Bundle", "TB", 0},
+			{"cel-day", "30th Celebration Ultra-Premium Collection [Day]", "CEL", 0},
+			{"cel-night", "30th Celebration Ultra-Premium Collection [Night]", "CEL", 0},
+			{"tg-tin", "Twilight Grove Tin [Psyduck]", "TG", 0},
+			// A product whose name says nothing of its set.
+			{"so-trove", "Collector Trove", "SO", 0},
+			// Collections told apart by a series number.
+			{"so-series-1", "Set One Illustration Collection (Series 1)", "SO", 0},
+			{"so-series-2", "Set One Illustration Collection (Series 2)", "SO", 0},
 			{"sv1-box", "Scarlet & Violet Booster Box", "SV1", 0},
 			{"tg-box", "Twilight Grove Booster Box", "TG", 0},
 			{"cel-bundle", "30th Celebration Booster Bundle", "CEL", 0},
@@ -221,6 +234,13 @@ func testBackend(t *testing.T, game matcher.Game) (*matcher.Backend, map[string]
 			set := b.Sets[product.set]
 			last := &set.SealedProduct[len(set.SealedProduct)-1]
 			last.Contents = map[string][]matcher.SealedContent{"pack": {{Count: product.packs}}}
+		}
+	}
+	// The Pokemon a title may name a product's art by.
+	if game == matcher.GamePokemon {
+		for _, name := range []string{"Pikachu", "Psyduck", "Starmie", "Umbreon"} {
+			b.UUIDs[name] = &matcher.CardObject{Card: matcher.Card{Name: name, SetCode: "SO", Colors: []string{"water"}}}
+			b.AllUUIDs = append(b.AllUUIDs, name)
 		}
 	}
 	b.SortSealed()
