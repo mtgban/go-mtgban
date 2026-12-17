@@ -1,8 +1,10 @@
 package bazaarofmagic
 
 import (
+	"cmp"
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"time"
 
@@ -44,14 +46,17 @@ type BazaarOfMagic struct {
 	buylist       mtgban.BuylistRecord
 }
 
-// NewScraper returns a scraper matching against b.
-func NewScraper(b *matcher.Backend) *BazaarOfMagic {
+// NewScraper returns a singles scraper for the datastore's game.
+func NewScraper(b *matcher.Backend) (*BazaarOfMagic, error) {
+	if singlesCategories[b.Game] == "" {
+		return nil, fmt.Errorf("unsupported game %q", b.Game)
+	}
 	bom := BazaarOfMagic{backend: b}
 	bom.inventory = mtgban.InventoryRecord{}
 	bom.buylist = mtgban.BuylistRecord{}
 	bom.maxConcurrency = defaultConcurrency
 	bom.client = newClient()
-	return &bom
+	return &bom, nil
 }
 
 func (bom *BazaarOfMagic) printf(format string, a ...any) {
@@ -69,7 +74,12 @@ type entry struct {
 
 // match reads one row and resolves it, logging what it cannot resolve.
 func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
-	l, err := preprocess(bom.backend, set, row.Title, row.Finish)
+	read, fits := preprocess, accepts
+	if bom.backend.Game == matcher.GameLorcana {
+		read, fits = preprocessLorcana, acceptsLorcana
+		set.Name = cmp.Or(lorcanaRefiled[row.ID], set.Name)
+	}
+	l, err := read(bom.backend, set, row.Title, row.Finish)
 	if err != nil {
 		return "", nil, false
 	}
@@ -96,10 +106,56 @@ func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
 		return "", nil, false
 	}
 	co, err := bom.backend.GetUUID(cardID)
-	if err != nil || !accepts(bom.backend, set, l, co) {
+	if err != nil || !fits(bom.backend, set, l, co) {
 		return "", nil, false
 	}
 	return cardID, l, true
+}
+
+// priceRetail reads one row for sale.
+func (bom *BazaarOfMagic) priceRetail(set Set, row Listing) (entry, bool) {
+	if row.Price <= 0 {
+		return entry{}, false
+	}
+	cardID, l, ok := bom.match(set, row)
+	if !ok {
+		return entry{}, false
+	}
+	return entry{cardID: cardID, inv: &mtgban.InventoryEntry{
+		Conditions: l.cond,
+		Price:      row.Price * bom.rate,
+		URL:        row.URL,
+		OriginalID: row.ID,
+	}}, true
+}
+
+func (bom *BazaarOfMagic) addRetail(e entry) {
+	err := bom.inventory.Add(e.cardID, e.inv)
+	if err != nil {
+		bom.printf("%v", err)
+	}
+}
+
+// scrapeCategory prices a game sold from one category, which is every one
+// but Magic.
+func (bom *BazaarOfMagic) scrapeCategory(ctx context.Context) error {
+	groups, total, err := GetGroups(ctx, bom.client, singlesCategories[bom.backend.Game])
+	if err != nil {
+		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
+	}
+	var read int
+	for _, group := range groups {
+		read += len(group.Listings)
+		for _, row := range group.Listings {
+			e, ok := bom.priceRetail(group.Set, row)
+			if ok {
+				bom.addRetail(e)
+			}
+		}
+	}
+	bom.printf("Read %d of %d listings in %d sets", read, total, len(groups))
+	bom.inventoryDate = time.Now()
+	return nil
 }
 
 func (bom *BazaarOfMagic) scrapeRetail(ctx context.Context, sets []Set) {
@@ -107,28 +163,14 @@ func (bom *BazaarOfMagic) scrapeRetail(ctx context.Context, sets []Set) {
 		func(ctx context.Context, set Set, results chan<- entry) error {
 			rows, err := GetListings(ctx, bom.client, singlesURL, SinglesQuery(set.Code))
 			for _, row := range rows {
-				if row.Price <= 0 {
-					continue
+				e, ok := bom.priceRetail(set, row)
+				if ok {
+					results <- e
 				}
-				cardID, l, ok := bom.match(set, row)
-				if !ok {
-					continue
-				}
-				results <- entry{cardID: cardID, inv: &mtgban.InventoryEntry{
-					Conditions: l.cond,
-					Price:      row.Price * bom.rate,
-					URL:        row.URL,
-					OriginalID: row.ID,
-				}}
 			}
 			return err
 		},
-		func(e entry) {
-			err := bom.inventory.Add(e.cardID, e.inv)
-			if err != nil {
-				bom.printf("%v", err)
-			}
-		},
+		bom.addRetail,
 		bom.printf,
 	)
 	if lost > 0 {
@@ -199,6 +241,13 @@ func (bom *BazaarOfMagic) Load(ctx context.Context) error {
 		return err
 	}
 	bom.rate = rate
+
+	if bom.backend.Game != matcher.GameMagic {
+		if bom.disableRetail {
+			return nil
+		}
+		return bom.scrapeCategory(ctx)
+	}
 
 	sets, err := GetSets(ctx, bom.client)
 	if err != nil {

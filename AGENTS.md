@@ -233,12 +233,12 @@ to open or parse - a repo integrity fault, not a missing-env-var one.
 (`sharedMatcher` in `matchers_test.go`) on `gametest.Backend`; a test
 calling `ownMatcher` builds a matcher of its own on that same backend.
 
-Scraper suites read the non-Magic datastores too: cardgamecorner,
-cardmarket, cardtrader, coolstuffinc, facetofacegames, gamenerdz, games401,
-miniaturemarket, starcitygames, tcgplayer and vegassingles, all through
-`gametest.Backend(t, game)`, which caches per binary and skips with the
-standard message. Call it directly rather than wrapping it in a helper of
-the package's own.
+Scraper suites read the non-Magic datastores too: bazaarofmagic,
+cardgamecorner, cardmarket, cardtrader, coolstuffinc, facetofacegames,
+gamenerdz, games401, miniaturemarket, starcitygames, tcgplayer and
+vegassingles, all through `gametest.Backend(t, game)`, which caches per binary
+and skips with the standard message. Call it directly rather than wrapping it
+in a helper of the package's own.
 `internal/testrules`' CI-job check follows the games a package hands to
 `gametest.Backend`, so it fails a package missing from a game's job.
 

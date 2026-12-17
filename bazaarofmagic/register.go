@@ -9,9 +9,12 @@ import (
 )
 
 func init() {
-	mtgban.Register("bazaarofmagic", []matcher.Game{matcher.GameMagic},
+	mtgban.Register("bazaarofmagic", slices.Sorted(maps.Keys(singlesCategories)),
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
-			scraper := NewScraper(b)
+			scraper, err := NewScraper(b)
+			if err != nil {
+				return nil, err
+			}
 			scraper.logCallback = opts.LogCallback
 			// The site rate limits, so a caller may only lower the
 			// concurrency, never raise it.

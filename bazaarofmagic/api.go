@@ -45,7 +45,15 @@ const (
 // keeps each slice under maxResults.
 var rarities = []string{"basic", "common", "uncommon", "rare", "mythic", "token", "special"}
 
-// Set is one of the store's Magic expansions, by its own code and name.
+// singlesCategories holds the store's category for each game it sells singles
+// of. It buys Magic alone.
+var singlesCategories = map[matcher.Game]string{
+	matcher.GameMagic:   "1000382",
+	matcher.GameLorcana: "1000647",
+}
+
+// Set is one of the store's sets, by its own code and name. Magic's codes are
+// letters; another game's set has only its category's number.
 type Set struct {
 	Code string
 	Name string
@@ -92,13 +100,23 @@ func get(ctx context.Context, client *http.Client, link string) (*goquery.Docume
 	return goquery.NewDocumentFromReader(resp.Body)
 }
 
+// categoryURL links a category by its number, the name before it being free.
+func categoryURL(category string) string {
+	return baseURL + "/c/stock/" + category
+}
+
+func stockQuery() url.Values {
+	v := url.Values{}
+	v.Set("display", "stock")
+	return v
+}
+
 // GetStock returns every product in stock under the category. A listing that
 // is empty, longer than the site serves, or short of the total it reports is
 // an error, since it would replace a full record with part of one.
 func GetStock(ctx context.Context, client *http.Client, category string) ([]Listing, error) {
-	link := baseURL + "/c/stock/" + category
-	q := url.Values{}
-	q.Set("display", "stock")
+	link := categoryURL(category)
+	q := stockQuery()
 	q.Set("view", "table")
 	q.Set("items", strconv.Itoa(pageSize))
 
@@ -156,7 +174,7 @@ func SinglesQuery(code string) url.Values {
 // BuylistQuery lists what the store buys of one set.
 func BuylistQuery(code string) url.Values {
 	v := url.Values{}
-	v.Set("expansion", sealedCategories[matcher.GameMagic])
+	v.Set("expansion", singlesCategories[matcher.GameMagic])
 	v.Set("sets[]", code)
 	return v
 }
@@ -177,16 +195,9 @@ func GetListings(ctx context.Context, client *http.Client, link string, v url.Va
 	for _, rarity := range rarities {
 		q := clone(v)
 		q.Set(rarity, "1")
-		rows, n, err := walk(ctx, client, link, q, "name")
+		rows, n, err := walkByName(ctx, client, link, q)
 		if err != nil {
 			return nil, err
-		}
-		if n > maxResults {
-			tail, _, err := walk(ctx, client, link, q, "name-desc")
-			if err != nil {
-				return nil, err
-			}
-			rows = append(rows, tail...)
 		}
 		var found int
 		for _, row := range rows {
@@ -207,12 +218,95 @@ func GetListings(ctx context.Context, client *http.Client, link string, v url.Va
 	return out, nil
 }
 
+// Group is a set with its listings.
+type Group struct {
+	Set
+	Listings []Listing
+}
+
+// GetGroups returns the in-stock singles under category by the set the store
+// files them in, and the total the category reports. No page lists the sets,
+// but each card's own page links its set, whose listing holds the others of
+// it: one card's page is read for each set.
+func GetGroups(ctx context.Context, client *http.Client, category string) ([]Group, int, error) {
+	rows, total, err := walkByName(ctx, client, categoryURL(category), stockQuery())
+	if err != nil {
+		return nil, 0, err
+	}
+	if len(rows) == 0 {
+		return nil, 0, fmt.Errorf("%s: no listings", categoryURL(category))
+	}
+
+	var groups []Group
+	byCode := map[string]int{}
+	seen := map[string]bool{}
+	for _, row := range rows {
+		if seen[row.ID] {
+			continue
+		}
+		seen[row.ID] = true
+		set, err := getProductSet(ctx, client, row.URL)
+		if err != nil {
+			return nil, 0, err
+		}
+		i, found := byCode[set.Code]
+		if found {
+			// Its set's listing moved by a row while being read.
+			groups[i].Listings = append(groups[i].Listings, row)
+			continue
+		}
+		byCode[set.Code] = len(groups)
+		group := Group{Set: set, Listings: []Listing{row}}
+		listed, _, err := walkByName(ctx, client, categoryURL(set.Code), stockQuery())
+		if err != nil {
+			return nil, 0, err
+		}
+		for _, other := range listed {
+			if seen[other.ID] {
+				continue
+			}
+			seen[other.ID] = true
+			group.Listings = append(group.Listings, other)
+		}
+		groups = append(groups, group)
+	}
+	return groups, total, nil
+}
+
+// getProductSet reads the set a product's own page files it in.
+func getProductSet(ctx context.Context, client *http.Client, link string) (Set, error) {
+	doc, err := get(ctx, client, link)
+	if err != nil {
+		return Set{}, err
+	}
+	a := doc.Find(`table.productinfo a[href*="/c/"]`).First()
+	href, found := a.Attr("href")
+	if !found {
+		return Set{}, fmt.Errorf("%s: no product group", link)
+	}
+	return Set{Code: path.Base(href), Name: strings.TrimSpace(a.Text())}, nil
+}
+
 func clone(v url.Values) url.Values {
 	out := url.Values{}
 	for k, vals := range v {
 		out[k] = append([]string(nil), vals...)
 	}
 	return out
+}
+
+// walkByName reads a listing by name, from both ends where it runs past
+// maxResults, so a row can come back twice.
+func walkByName(ctx context.Context, client *http.Client, link string, v url.Values) ([]Listing, int, error) {
+	rows, total, err := walk(ctx, client, link, v, "name")
+	if err != nil || total <= maxResults {
+		return rows, total, err
+	}
+	tail, _, err := walk(ctx, client, link, v, "name-desc")
+	if err != nil {
+		return nil, 0, err
+	}
+	return append(rows, tail...), total, nil
 }
 
 // walk reads every page of one listing up to maxResults, returning the rows
