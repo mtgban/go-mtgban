@@ -7,31 +7,51 @@ import (
 	"net/http"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/RomainMichau/CycleTLS/cycletls"
 	"github.com/RomainMichau/cloudscraper_go/cloudscraper"
+	"github.com/hashicorp/go-retryablehttp"
+
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
-// newBuylistClient uses the same browser transport as Card Kingdom. A plain
-// Go client gets local_rate_limited even with a minute between requests.
+// poolRetries is how many more exit IPs a request tries. The buylist refuses
+// about half the pool's, so 16 tries all fail about once in 65,000 requests.
+const poolRetries = 15
+
+// newBuylistClient goes out plainly through the pool, where the buylist
+// refuses the browser transport from nearly every IP. A refusal holds for the
+// exit IP, so a 429 goes again from the next one without its Retry-After.
+//
+// With no pool it uses the same browser transport as Card Kingdom: a plain Go
+// client gets local_rate_limited even with a minute between requests.
 func newBuylistClient(proxy *url.URL) (*http.Client, error) {
+	if proxy != nil {
+		return mtgban.NewHTTPClient(
+			mtgban.WithHTTPProxy(proxy),
+			mtgban.WithHTTPRetries(poolRetries),
+			mtgban.WithHTTPBackoff(func(time.Duration, time.Duration, int, *http.Response) time.Duration {
+				return buylistPause
+			}),
+			mtgban.WithHTTPErrorHandler(retryablehttp.PassthroughErrorHandler),
+		), nil
+	}
 	client, err := cloudscraper.Init(false, false)
 	if err != nil {
 		return nil, err
 	}
-	return &http.Client{Transport: &buylistTransport{client: client, proxy: proxy}}, nil
+	return &http.Client{Transport: &buylistTransport{client: client}}, nil
 }
 
-// errNotSent is a request CycleTLS could not send, one the proxy refused
-// among them, which it answers with a made-up response opening with
-// syscallError.
+// errNotSent is a request CycleTLS could not send, which it answers with a
+// made-up response opening with syscallError.
 var errNotSent = errors.New("request not sent")
 
 const syscallError = "Request returned a Syscall Error"
 
 type buylistTransport struct {
 	client *cloudscraper.CloudScrapper
-	proxy  *url.URL
 }
 
 func (t *buylistTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -44,9 +64,6 @@ func (t *buylistTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		headers[key] = req.Header.Get(key)
 	}
 	options := cycletls.Options{Headers: headers}
-	if t.proxy != nil {
-		options.Proxy = t.proxy.String()
-	}
 	response, err := t.client.Do(req.URL.String(), options, http.MethodGet)
 	if err != nil {
 		return nil, err

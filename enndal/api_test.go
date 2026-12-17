@@ -2,9 +2,14 @@ package enndal
 
 import (
 	"bytes"
+	"context"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"slices"
 	"testing"
+	"time"
 )
 
 func TestParseCollections(t *testing.T) {
@@ -166,5 +171,33 @@ func TestParseRow(t *testing.T) {
 	_, ok := parseRow("Japanese版")
 	if ok {
 		t.Error("a sealed product's row parsed")
+	}
+}
+
+// A 429 holds for the exit IP, so the next try takes a new one without waiting
+// out the Retry-After.
+func TestBuylistClientMovesPastRefusedExit(t *testing.T) {
+	seen := map[string]bool{}
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		seen[r.RemoteAddr] = true
+		if len(seen) == 1 {
+			w.Header().Set("Retry-After", "60")
+			w.WriteHeader(http.StatusTooManyRequests)
+		}
+	}))
+	defer proxy.Close()
+	link, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	client, err := newBuylistClient(link)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_, err = get(ctx, client, "http://buylist.example/")
+	if err != nil || len(seen) != 2 {
+		t.Errorf("got %v over %d connections, want an answer on the second", err, len(seen))
 	}
 }

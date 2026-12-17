@@ -1938,12 +1938,13 @@ package that fans out does it via `mtgban.WorkerPool`; a store read in one
 request (cardkingdom, manapool, mintcard, merlion, arcanafrisia,
 facetofacegames' export) or paced one page at a time (wisdomguild, enndal,
 mtgseattle) does not. Every client comes from `mtgban.NewHTTPClient` except enndal's
-buylist, whose cloudscraper transport keeps its own pace, Card Kingdom's
+buylist without a pool, whose cloudscraper transport keeps its own pace, Card Kingdom's
 storefront clients (cloudscraper too), and the `cleanhttp` clients in
 tcgplayer's site-facing helpers. Clients that change the defaults: toamagic
 (`RateLimitLinearJitterBackoff`), cardsphere and mtgstocks
 (`LinearJitterBackoff`), abugames (`WithHTTPWritesOnce`), games401 (more
-retries), trolltrader (longer timeouts) and mtgseattle (`WithHTTPProxy`).
+retries), trolltrader (longer timeouts), mtgseattle (`WithHTTPProxy`) and enndal's
+pooled buylist (`WithHTTPProxy`, a 429 retried from the next IP).
 `Options.ProxyPool` reads the pool's URL from `OXYLAB_PROXY_POOL` for
 mtgseattle and enndal's buylist; unset, both go out directly. A `preprocess.go` translates
 store naming into `InputCard` + `b.Match()`, skipping `ErrUnsupported`,

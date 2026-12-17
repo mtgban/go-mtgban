@@ -218,7 +218,7 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		err := pace.do(ctx, func() error {
 			var err error
 			items, err = GetCollections(ctx, en.buylistClient, page)
-			// A request the proxy refused goes again, from another exit IP.
+			// A request that never left goes again.
 			if errors.Is(err, errNotSent) {
 				en.printf("%v", err)
 				return &throttle{retryAfter: buylistPause}
