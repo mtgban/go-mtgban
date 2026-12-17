@@ -1,0 +1,282 @@
+# Counts and plurals: is a number or a plural in a title what the product
+# holds, or how many units are sold? Every row is invented, in the columns of
+# cases.tsv, against the catalogues built in sealedtitle_test.go.
+#
+# This is the regression table of gate.go's held, which decides the question
+# in one place. It holds every wording a review of the package has probed,
+# and for each rule the wording that must match beside its nearest neighbour
+# that must be refused. A change to held starts here: add the pair first.
+#
+# == A count said with its unit after the holder: what the holder holds, when
+# == the holder can hold as many and the product does.
+Pokemon/boxes	Set One Booster Box 36 Packs New	matched		Set One - Booster Box
+Pokemon/boxes	SO1 Set One Booster Box 36 Booster Packs Factory Sealed	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box 36ct sealed	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box Pack of 36	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box 72 Packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box 30 Packs	unmatched	no_product
+Pokemon/boxes	Set One Elite Trainer Box 9 Packs sealed	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box 8 booster packs	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box 18 Packs	rejected	several_units
+Pokemon/boxes	1x Set One Booster Bundle 6 Packs Sealed	matched		Set One Booster Bundle
+Pokemon/boxes	Set One Booster Bundle 12 Packs	rejected	several_units
+Pokemon/boxes	Set One Booster Bundle Display 60 Packs Pokemon	matched		Set One Booster Bundle Display
+Pokemon/boxes	Set One Booster Bundle Display 120 Packs Pokemon	rejected	several_units
+Pokemon/boxes	Set One Half Booster Box 18 Packs Pokemon	matched		Set One Half Booster Box
+Pokemon/boxes	Set One Half Booster Box 36 Packs Pokemon	rejected	several_units
+OnePiece/boxes	Tides of Fate Booster Box 24 Packs One Piece	matched		Tides of Fate Booster Box
+OnePiece/boxes	Tides of Fate Booster Box 48 Packs One Piece	rejected	several_units
+YuGiOh/boxes	Konami Old Crypt Booster Box 24 Packs	matched		Old Crypt - Booster Box (24 packs)
+YuGiOh/boxes	Old Crypt Booster Box 36 Packs Yugioh	matched		Old Crypt - Booster Box (36 packs)
+YuGiOh/boxes	Yugioh Booster Box Code of the Mirror 24 Pack En	matched		Code of the Mirror Booster Box
+#
+# == A booster box, a display, a bundle or an elite trainer box holds six packs
+# == or more: a smaller count after one is more units.
+Pokemon/boxes	Set One Booster Box 2ct	rejected	several_units
+Pokemon/boxes	Set One Booster Box 2 pk sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box 3 Count	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box 2ct	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box 2-Pack	rejected	several_units
+Pokemon/boxes	Set One Booster Bundle Display 2ct	rejected	several_units
+Magic/boxes	MTG Aetherveil Collector Booster Box 2 pk	rejected	several_units
+YuGiOh/boxes	Yugioh Shadow Vault 1st Edition Booster Box 2 Packs	rejected	several_units
+#
+# == The product's own count answers for a small one: a collector box the
+# == catalogue says holds four packs, beside one it says holds twelve.
+Magic/boxes	MTG Lantern Masters Collector Booster Box New 4 Packs Inside	matched		Lantern Masters Collector Booster Box
+Magic/boxes	MTG Lantern Masters Collector Booster Box 12 Packs new	rejected	several_units
+Magic/boxes	4 Packs Lantern Masters Collector Booster Box MTG	matched		Lantern Masters Collector Booster Box
+Magic/boxes	MTG Aetherveil Collector Booster Box 12 Packs new	matched		Aetherveil Collector Booster Box
+Magic/boxes	MTG Aetherveil Collector Booster Box 4 Packs sealed	rejected	several_units
+#
+# == A small holder (a tin, a blister, a collection, a mini or special edition
+# == box) holds any count said in packs; a count said in pieces may be more of
+# == the holder.
+Pokemon/boxes	Set One Mini Tin Starmie 2 Packs sealed	matched		Set One Mini Tin [Starmie]
+Pokemon/boxes	Set One Mini Tin Starmie 2ct	rejected	several_units
+YuGiOh/boxes	Yugioh Code of the Mirror Special Edition Box 3 Packs	matched		Code of the Mirror: Special Edition Box
+YuGiOh/boxes	Yugioh Code of the Mirror Special Edition Box 3ct	rejected	several_units
+Pokemon/packs	Set One 3-Pack Blister sealed	matched		Set One 3 Pack Blister
+Pokemon/packs	3 Pack Blister Set One Pokemon	matched		Set One 3 Pack Blister
+Pokemon/packs	Twilight Grove 3 Pack Blister Set of 2 Pokemon	matched		Twilight Grove 3 Pack Blister [Set of 2]
+Pokemon/packs	3 Booster Packs Set One Pokemon sealed	rejected	several_units
+#
+# == A count a title opens with: contents only when it says its unit and the
+# == holder follows, with at most the set's or the kind's name between.
+Pokemon/boxes	36 Packs Booster Box Set One sealed	matched		Set One - Booster Box
+Pokemon/boxes	36 Booster Packs Booster Box Set One Pokemon	matched		Set One - Booster Box
+Pokemon/boxes	36 Booster Packs Set One Booster Box Pokemon	matched		Set One - Booster Box
+Magic/boxes	36 Play Booster Packs Aetherveil Play Booster Box MTG	matched		Aetherveil Play Booster Box
+Magic/boxes	12 Packs Aetherveil Collector Booster Box MTG	matched		Aetherveil Collector Booster Box
+Magic/boxes	MTG Aetherveil 12 Packs Collector Booster Box	matched		Aetherveil Collector Booster Box
+Pokemon/boxes	9 Booster Packs Elite Trainer Box Set One Pokemon	matched		Set One Elite Trainer Box
+Pokemon/boxes	72 Booster Packs Booster Box Set One	rejected	several_units
+Pokemon/boxes	36 Booster Packs Set One Elite Trainer Box	rejected	several_units
+Pokemon/boxes	3 Booster Packs Set One Booster Box	rejected	several_units
+Pokemon/boxes	2 Set One Elite Trainer Boxes	rejected	several_units
+Pokemon/boxes	3 Set One Booster Boxes	rejected	several_units
+Pokemon/boxes	2 Set One ETBs	rejected	several_units
+Pokemon/boxes	2 Boxes Sealed Set One Booster Box	rejected	several_units
+Pokemon/boxes	2 Sealed Boxes Set One Booster Box	rejected	several_units
+Pokemon/boxes	(2) Set One Booster Box	rejected	several_units
+Pokemon/boxes	Two Set One Booster Box sealed	rejected	several_units
+Pokemon/packs	36 Set One Booster Packs sealed	rejected	several_units
+Pokemon/packs	36 Booster Packs Set One Pokemon	rejected	several_units
+OnePiece/boxes	Two Captains Booster Box One Piece	matched		Two Captains Booster Box
+Pokemon/packs	2 Booster Packs & Starmie Collector's Pin	matched		2 Booster Packs & Starmie Collector's Pin
+#
+# == Packs taken out of a product are loose packs, not the product. The cost:
+# == an opening count before a set named with "From" is refused too.
+Pokemon/boxes	Set One Booster Packs From Booster Box	rejected	several_units
+Pokemon/boxes	Set One Booster Packs out of Booster Box	rejected	several_units
+Pokemon/boxes	36 Booster Packs from Set One Booster Box	rejected	several_units
+Pokemon/boxes	Set One 36 Packs From Booster Box	rejected	several_units
+YuGiOh/boxes	24 Packs Echoes From the Past Booster Box 1st Edition Yugioh	rejected	several_units
+YuGiOh/boxes	Yugioh Echoes From the Past Booster Box 24 Packs sealed	matched		Echoes From the Past Booster Box [1st Edition]
+#
+# == A plural with no count: contents after its holder, or right before it.
+Pokemon/boxes	Set One Booster Box Booster Packs sealed	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Packs Booster Box	matched		Set One - Booster Box
+Pokemon/packs	Set One Booster Packs sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Bundles sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box 36 Packs 2 Boxes	rejected	several_units
+#
+# == A number in brackets names no unit: contents only right after a holder
+# == that is not small, and only a count the holder may hold.
+Pokemon/boxes	Set One Booster Box (36)	matched		Set One - Booster Box
+OnePiece/boxes	Tides of Fate Booster Box (24) One Piece	matched		Tides of Fate Booster Box
+Pokemon/boxes	Set One Booster Box (2) sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box [2]	rejected	several_units
+Pokemon/boxes	Set One Booster Box {2}	rejected	several_units
+Pokemon/boxes	Set One Booster Box (72)	rejected	several_units
+Pokemon/boxes	Set One Booster Box (36 Packs) (2)	rejected	several_units
+Pokemon/boxes	Set One Booster Box 2026 (2)	rejected	several_units
+Pokemon/boxes	Set One Mini Tin Starmie (2)	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box (36)	rejected	several_units
+Pokemon/boxes	Set One Booster Box (2026)	matched		Set One - Booster Box
+OnePiece/boxes	One Piece Treasure Gift Collection 2031 Display (8) sealed	matched		Treasure Gift Collection 2031 Display
+Pokemon/packs	x1 Set One Booster Pack (1) Sealed - 10 Cards / Pack	matched		Set One - Booster Pack
+#
+# == A small number with no unit right before a holder: units, unless the
+# == product or its set is named with it, or it follows a roman numeral or
+# == "vol". The same number in brackets before the product is named: units,
+# == unless it follows a roman numeral or is six or more.
+Pokemon/boxes	Set One 2 Booster Box sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box 2 Box	rejected	several_units
+Pokemon/boxes	Set One 3 ETB sealed	rejected	several_units
+Pokemon/boxes	Set One (3) Booster Box	rejected	several_units
+Pokemon/boxes	Set One 4 Elite Trainer Box sealed	rejected	several_units
+Pokemon/boxes	Set One 3 Booster Box promo card included	rejected	several_units
+Pokemon/boxes	Set One 2 Elite Trainer Box promo cards included	rejected	several_units
+Pokemon/boxes	Set One SO4.5 Elite Trainer Box sealed	matched		Set One Elite Trainer Box
+Pokemon/boxes	Scarlet & Violet 3.5 Set One Booster Bundle	matched		Set One Booster Bundle
+Pokemon/boxes	Set One SO4 5 Elite Trainer Box	rejected	several_units
+Magic/boxes	MTG Aetherveil 2 Play Booster Box	rejected	several_units
+Pokemon/boxes	Pokemon Base Set 2 Elite Trainer Box sealed	matched		Base Set 2 Elite Trainer Box
+YuGiOh/boxes	Yugioh Lantern Collection (2) Booster Box	rejected	several_units
+Pokemon/boxes	Pokemon Base Set 2 Booster Box sealed	matched		Base Set 2 Booster Box
+YuGiOh/boxes	Yugioh Lantern Collection II 2 Booster Box	matched		Lantern Collection II Booster Box
+YuGiOh/boxes	Yugioh Lantern Collection II (2) Booster Box	matched		Lantern Collection II Booster Box
+Pokemon/boxes	Set One (36) Booster Box sealed	matched		Set One - Booster Box
+Pokemon/boxes	Set One 36 Booster Box sealed	matched		Set One - Booster Box
+Magic/boxes	Aetherveil Collector Booster Box 12 Packs + 2 Box Toppers MTG	matched		Aetherveil Collector Booster Box
+#
+# == A small number that ends the title right after a holder: units, unless
+# == the product or its set is named with it. One, or six or more, says
+# == nothing.
+Pokemon/boxes	Set One Booster Box 2	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box - 3	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box Sealed 2	rejected	several_units
+Pokemon/boxes	Set One Booster Bundle 4 New	rejected	several_units
+Pokemon/packs	Set One Booster Pack 3	rejected	several_units
+Pokemon/boxes	Set One Booster Box 1	matched		Set One - Booster Box
+Pokemon/boxes	Pokemon Base Set 2 Booster Box 2	matched		Base Set 2 Booster Box
+Pokemon/packs	Pokemon Base Set 2 Booster Pack 2	matched		Base Set 2 Booster Pack
+Pokemon/boxes	Pokemon Base Set 2 Booster Box 3	rejected	several_units
+#
+# == A number written with a decimal point is a set's code, and a weight is a
+# == weight: neither is a count, wherever it stands. A count said beside one
+# == still is.
+Pokemon/packs	Set One SO4.5 Booster Pack	matched		Set One - Booster Pack
+Pokemon/packs	251 SO3.5 Set One Booster Pack sealed	matched		Set One - Booster Pack
+Pokemon/packs	3.5 Set One Booster Pack	matched		Set One - Booster Pack
+Pokemon/packs	Set One SO4.5 5 Booster Packs	rejected	several_units
+Pokemon/packs	Set One SO4 5 Booster Pack	rejected	several_units
+Pokemon/packs	21.35g Set One Booster Pack sealed	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack Heavy 21 g	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack weighed 21 grams	matched		Set One - Booster Pack
+Pokemon/packs	21 Set One Booster Pack sealed	rejected	several_units
+Pokemon/packs	3 Set One Booster Pack 21.35g each	rejected	several_units
+Pokemon/packs	Set One Booster Pack 21.35g x3	rejected	several_units
+#
+# == A number right after "series", "vol" or "volume" is a name's number,
+# == whatever follows it; a count said after it still counts.
+Pokemon/packs	Pokemon Club Series 5 Booster Pack sealed	matched		Club Series 5 Booster Pack
+Pokemon/packs	Pokemon Club Series 5 3 Booster Packs	rejected	several_units
+Pokemon/packs	Pokemon Club Series 5 Booster Pack x2	rejected	several_units
+Pokemon/packs	Pokemon Club 5 Booster Pack	rejected	several_units
+#
+# == After a display a bracketed number is the boxes it holds only from six up.
+Magic/boxes	MTG Aetherveil Play Booster Display (2)	rejected	several_units
+Magic/boxes	MTG Aetherveil Play Booster Display (3)	rejected	several_units
+Pokemon/boxes	Set One Booster Bundle Display (2) Pokemon	rejected	several_units
+Pokemon/boxes	Set One Booster Bundle Display (10) Pokemon	matched		Set One Booster Bundle Display
+#
+# == The kind of pack may stand between an "x" and the plural it multiplies.
+Magic/boxes	MTG Aetherveil Play Booster Box 36 x Play Boosters	matched		Aetherveil Play Booster Box
+Magic/boxes	MTG Aetherveil Play Booster Box 72 x Play Boosters	rejected	several_units
+Magic/boxes	MTG Aetherveil Play Booster Box 2 x Play Boosters	rejected	several_units
+#
+# == A count said with an "x": units, unless it multiplies a plural its holder
+# == holds.
+Pokemon/boxes	Set One Booster Box 36 x Booster Packs	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box 72 x Booster Packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box 2 x 36 Packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box ×2	rejected	several_units
+Pokemon/boxes	Set One Booster Box x 2	rejected	several_units
+Pokemon/boxes	Set One Booster Box (x3)	rejected	several_units
+Pokemon/boxes	Set One Booster Box (2x)	rejected	several_units
+Pokemon/boxes	Set One Booster Box x 2 boxes	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box x2	rejected	several_units
+Pokemon/boxes	2 x Set One Elite Trainer Box	rejected	several_units
+Pokemon/packs	Set One Booster Packs x 10 sealed	rejected	several_units
+#
+# == A count of units of a pack, and a number word with no unit.
+Pokemon/packs	Set One Booster Pack 10 ct sealed	rejected	several_units
+Pokemon/packs	Set One Booster Pack 5pcs	rejected	several_units
+Pokemon/packs	Set One Booster Pack 3 pk	rejected	several_units
+Pokemon/packs	Set One Booster Pack 2ct	rejected	several_units
+Pokemon/packs	Set One Booster Pack 10-Pack	rejected	several_units
+Pokemon/packs	Set One Booster Pack (10 Pack)	rejected	several_units
+Pokemon/packs	Set One Booster Pack Pack of 10	rejected	several_units
+Pokemon/packs	Set One Booster Pack Two Pack	rejected	several_units
+Pokemon/boxes	Set One Booster Box Two (2)	rejected	several_units
+Pokemon/boxes	Set One Booster Box (Two)	rejected	several_units
+Pokemon/boxes	Set One Booster Box Double	rejected	several_units
+Pokemon/boxes	Set One Booster Box Two Sealed	rejected	several_units
+OnePiece/boxes	One Piece Booster Box Two Captains OP21	matched		Two Captains Booster Box
+OnePiece/boxes	One Piece Double Pack Tides of Fate Vol 3 sealed	unmatched	no_product
+Pokemon/packs	Set One Booster Pack 1 pack sealed	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack 10 cards	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack 14 cards per pack	matched		Set One - Booster Pack
+#
+# == A quantity said out loud, and words for more than one.
+Pokemon/boxes	Set One Booster Box Qty 2 sealed	rejected	several_units
+Pokemon/boxes	Set One Booster Box QTY: 3	rejected	several_units
+Pokemon/boxes	Set One Booster Box - Quantity 2	rejected	several_units
+Pokemon/boxes	Set One Booster Box (Qty. 2)	rejected	several_units
+Pokemon/boxes	Set One Booster Box Qty 1	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box - 2 available	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box 2 Count Lot	rejected	several_units
+Pokemon/boxes	Set One Elite Trainer Box Set of 3	rejected	several_units
+#
+# == What follows "with", "w/", "plus" or "+": the holder's contents, a case
+# == it is kept in, or a second product.
+Pokemon/boxes	Set One Elite Trainer Box sealed with 9 Booster Packs	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Elite Trainer Box with 8 Booster Packs	matched		Set One Elite Trainer Box
+Pokemon/boxes	Set One Booster Box w/ 3 packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box with ETB 9 packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box w/ Display Case	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box in display case	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box Sealed Case Fresh	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Box w/ Elite Trainer Box	rejected	several_units
+Pokemon/boxes	Set One Booster Box with Elite Trainer Box	rejected	several_units
+Pokemon/boxes	Set One Booster Box w/ Booster Bundle	rejected	several_units
+Pokemon/boxes	Set One Booster Box plus Elite Trainer Box	rejected	several_units
+Pokemon/boxes	Set One Booster Box plus 2 packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box + free pack	rejected	several_units
+Pokemon/boxes	Set One Booster Box + 11 Packs	rejected	several_units
+Pokemon/boxes	Set One Booster Box and Elite Trainer Box both sealed	rejected	several_units
+Pokemon/boxes	Set One Treasure Chest with Two Mini Tins sealed	matched		Set One Treasure Chest with Two Mini Tins
+Pokemon/boxes	Pokemon Set One Build & Battle Box New	matched		Set One Build & Battle Box
+Pokemon/boxes	Twilight Grove Elite Trainer Box and Tin Warehouse Club	matched		Twilight Grove Elite Trainer Box and Tin (Warehouse Club)
+Magic/boxes	Aetherveil Collector Booster Box w/ Box Topper	matched		Aetherveil Collector Booster Box
+#
+# == Two kinds of product named with nothing joining them.
+Pokemon/boxes	Pokemon Set One Booster Box ETB	rejected	several_units
+Pokemon/boxes	Pokemon Set One Booster Box Elite Trainer Box	rejected	several_units
+#
+# == A case of products is a case, however it is counted.
+Pokemon/boxes	Set One Booster Box Half Case	rejected	case
+Pokemon/boxes	Set One Booster Box 6 Box Case	rejected	case
+Pokemon/boxes	Set One Booster Box Case of 6	rejected	case
+Pokemon/boxes	Set One Booster Box in display case of 6	rejected	case
+Pokemon/boxes	Set One Booster Box Case	rejected	case
+#
+# == Numbers that are no count: a year, a set's number, an edition, an
+# == anniversary.
+Pokemon/boxes	Pokemon 251 Booster Bundle 6 Packs	matched		251 Booster Bundle
+Pokemon/boxes	Pokemon Booster Bundle 251 Booster Packs sealed	matched		251 Booster Bundle
+Pokemon/boxes	Pokemon 251 Booster Bundle 12 Packs	rejected	several_units
+Pokemon/packs	Pokemon Base Set 2 Booster Pack sealed	matched		Base Set 2 Booster Pack
+Pokemon/boxes	Pokemon 30th Celebration Booster Bundle with 6 Packs	matched		30th Celebration Booster Bundle
+YuGiOh/boxes	Yu-Gi-Oh! Shadow Vault 1st Edition Booster Box 2026	matched		Shadow Vault - Booster Box [1st Edition]
+OnePiece/boxes	One Piece Japanese Version 9th Anniversary Set sealed	matched		One Piece Japanese Version 9th Anniversary Set
+#
+# == Wordings that may fall unmatched or ambiguous, pinned as they fall: any
+# == status but matched to a product is right for them.
+Pokemon/boxes	Set One Booster Box and dice and sleeves	unmatched	no_product
+Pokemon/boxes	Set One Booster Box + more	unmatched	no_product
+Pokemon/boxes	Set One Elite Trainer Box Pair	unmatched	no_product
+Pokemon/boxes	Set One Elite Trainer Box Bundle of 2	unmatched	no_product
+Pokemon/boxes	Set One Twilight Grove Booster Box	unmatched	no_product
