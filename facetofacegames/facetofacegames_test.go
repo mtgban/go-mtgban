@@ -234,3 +234,31 @@ func TestResolve(t *testing.T) {
 		})
 	}
 }
+
+// The store files some Pokemon promos under the TCGplayer id of another
+// printing of the same card, which the number in the title gives away.
+func TestPriceReadsThePokemonNumber(t *testing.T) {
+	b := gametest.Backend(t, matcher.GamePokemon)
+	for _, tt := range []struct {
+		desc   string
+		row    Row
+		priced bool
+	}{
+		{"another printing's id", Row{DisplayTitle: "Blaziken - 17/108 - Promo [Blister Pack] [BW5MSP-17]", Finish: "Cosmos Holo", TCGplayerID: "664139"}, false},
+		{"two numbers, the second the card's", Row{DisplayTitle: "Pikachu - 01/30 - 023/128 - Pikachu Rare [30c-023] [Holo]", Finish: "Holo", TCGplayerID: "712934"}, true},
+		{"no number", Row{DisplayTitle: "Alph Lithograph - ONE - Rare Holo [hgss1-ONE]", Finish: "Non-Holo", TCGplayerID: "83509"}, true},
+	} {
+		t.Run(tt.desc, func(t *testing.T) {
+			f, err := NewScraper(b, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			tt.row.Condition = "Near Mint"
+			tt.row.Buy = 1
+			f.price([]Row{tt.row}, 1)
+			if (len(f.buylist) == 1) != tt.priced {
+				t.Errorf("buylist holds %v, want it priced: %v", f.buylist, tt.priced)
+			}
+		})
+	}
+}
