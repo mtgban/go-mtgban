@@ -234,3 +234,33 @@ func TestTheEffectiveQueryJoinsBothVerdictsAndFiltersOnTheGame(t *testing.T) {
 		}
 	}
 }
+
+// The sealed report counts the live sealed listings of the game by their
+// sealed verdict, fresh only (made since the title last changed), and reads
+// nothing of the graded tables or verdicts.
+func TestTheSealedReportCountsLiveSealedListingsByFreshVerdict(t *testing.T) {
+	query := squash(reportSealedQuery)
+	for _, want := range []string{
+		"SELECT 'sealed', coalesce(m.status, 'not matched yet'), coalesce(m.reason, ''), count(*)",
+		"FROM ebaysealedlistingmodel l",
+		"LEFT JOIN ebaymatchmodel m ON m.kind = 'sealed' AND m.item_id = l.item_id AND m.matched_at >= l.title_changed_at",
+		"WHERE l.game = $1 AND l.status = 'live'",
+		"GROUP BY 1, 2, 3",
+	} {
+		if !strings.Contains(query, want) {
+			t.Errorf("reportSealedQuery lacks %q", want)
+		}
+	}
+	for _, unwanted := range []string{"ebaylistingmodel", "ebayproductmodel", "'listing'", "'product'"} {
+		if strings.Contains(query, unwanted) {
+			t.Errorf("reportSealedQuery names %s", unwanted)
+		}
+	}
+	c := &fakeConnector{}
+	db := sql.OpenDB(c)
+	defer db.Close()
+	lines, err := querySealedReport(context.Background(), db, "Pokemon")
+	if err != nil || len(lines) != 0 || len(c.asked) != 1 || c.asked[0] != reportSealedQuery {
+		t.Errorf("lines %v err %v asked %q, want the sealed query asked once", lines, err, c.asked)
+	}
+}

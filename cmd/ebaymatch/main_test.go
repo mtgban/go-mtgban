@@ -13,6 +13,7 @@ import (
 	"github.com/mtgban/go-mtgban/auctionmatch"
 	"github.com/mtgban/go-mtgban/ebaymatch"
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/sealedtitle"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
@@ -429,5 +430,228 @@ func TestTheUsageStatesTheExitCodes(t *testing.T) {
 	run(context.Background(), nil, d)
 	if !strings.Contains(out.String(), "exit 0, 1 on a failure, 2 on a usage error") {
 		t.Errorf("usage: %s", out)
+	}
+}
+
+// sealedFake records what the command asked of the sealed pass: its
+// datastore loads, its runs and its reports.
+type sealedFake struct {
+	loads    []loadCall
+	matches  []sealedCall
+	reported []string
+	lines    []reportLine
+	logLines func(opts ebaymatch.Options)
+}
+
+type sealedCall struct {
+	game  matcher.Game
+	date  time.Time
+	opts  ebaymatch.Options
+	m     *sealedtitle.Matcher
+	dbNil bool
+}
+
+// sealedHarness is harness with the sealed pass standing in too; its
+// matcher is an empty one, which the command only hands on.
+func sealedHarness(t *testing.T, f *fake, s *sealedFake) (*deps, *bytes.Buffer) {
+	t.Helper()
+	d, out := harness(f, "postgres://x")
+	d.sealedLoad = func(game, path string) (*sealedtitle.Matcher, time.Time, error) {
+		s.loads = append(s.loads, loadCall{game: game, path: path})
+		m, err := sealedtitle.New(matcher.Game(game), matcher.NewBackend())
+		return m, datastoreDay, err
+	}
+	d.sealedMatch = func(_ context.Context, db *sql.DB, game matcher.Game, m *sealedtitle.Matcher, date time.Time,
+		opts ebaymatch.Options) (ebaymatch.Counts, error) {
+		s.matches = append(s.matches, sealedCall{game: game, date: date, opts: opts, m: m, dbNil: db == nil})
+		if s.logLines != nil {
+			s.logLines(opts)
+		}
+		return ebaymatch.Counts{}, f.matchErr
+	}
+	d.sealedReport = func(_ context.Context, _ *sql.DB, game string) ([]reportLine, error) {
+		s.reported = append(s.reported, game)
+		return s.lines, f.reportErr
+	}
+	return d, out
+}
+
+// -kind sealed runs the sealed pass alone: it loads the game's catalogue
+// for the sealed matcher, never the slab matchers, and hands the run the
+// flags; neither the listing nor the product pass is run.
+func TestKindSealedRunsTheSealedPassAlone(t *testing.T) {
+	f, s := &fake{}, &sealedFake{}
+	d, out := sealedHarness(t, f, s)
+	args := []string{"match", "-kind", "sealed", "-game", "pokemon", "-datastore", "p.json", "-all", "-dry-run",
+		"-batch", "7"}
+	code := run(context.Background(), args, d)
+	if code != 0 {
+		t.Fatalf("exit %d: %s", code, out)
+	}
+	if len(f.loads) != 0 || len(f.matches) != 0 {
+		t.Errorf("the slab matchers were loaded %d times and run %d times", len(f.loads), len(f.matches))
+	}
+	if want := []loadCall{{game: "pokemon", path: "p.json"}}; !slices.Equal(s.loads, want) {
+		t.Errorf("sealed loads %v, want %v", s.loads, want)
+	}
+	if len(s.matches) != 1 {
+		t.Fatalf("%d sealed runs, want 1", len(s.matches))
+	}
+	call := s.matches[0]
+	if call.game != matcher.GamePokemon || !call.date.Equal(datastoreDay) || call.dbNil || call.m == nil {
+		t.Errorf("game %q date %v database nil %v matcher %v", call.game, call.date, call.dbNil, call.m)
+	}
+	if !call.opts.All || !call.opts.DryRun || call.opts.Batch != 7 || call.opts.Log == nil {
+		t.Errorf("options %+v", call.opts)
+	}
+	if f.opened != 1 {
+		t.Errorf("%d databases opened, want 1", f.opened)
+	}
+}
+
+// Every game of the sealed pass is one -game away.
+func TestKindSealedRunsEverySealedGame(t *testing.T) {
+	for _, game := range sealedtitle.Games() {
+		f, s := &fake{}, &sealedFake{}
+		d, out := sealedHarness(t, f, s)
+		code := run(context.Background(), []string{"match", "-kind", "sealed", "-game", string(game), "-datastore",
+			"m.json"}, d)
+		if code != 0 || len(s.matches) != 1 || s.matches[0].game != game {
+			t.Errorf("%s: exit %d, runs %+v: %s", game, code, s.matches, out)
+		}
+	}
+}
+
+// both is still the listings and the products: it never runs the sealed pass.
+func TestKindBothDoesNotRunTheSealedPass(t *testing.T) {
+	for _, kind := range []string{"both", "listing", "product"} {
+		f, s := &fake{}, &sealedFake{}
+		d, out := sealedHarness(t, f, s)
+		code := run(context.Background(), []string{"match", "-kind", kind, "-game", "pokemon", "-datastore", "p.json"}, d)
+		if code != 0 || len(f.matches) != 1 || len(s.loads) != 0 || len(s.matches) != 0 {
+			t.Errorf("-kind %s: exit %d, %d runs, %d sealed loads, %d sealed runs: %s", kind, code, len(f.matches),
+				len(s.loads), len(s.matches), out)
+		}
+	}
+}
+
+// A game outside the sealed pass is a usage error under -kind sealed, before
+// anything is loaded or opened, and the message names the sealed games.
+func TestKindSealedRefusesAGameOutsideTheSealedPass(t *testing.T) {
+	for _, args := range [][]string{
+		{"match", "-kind", "sealed", "-game", "lorcana", "-datastore", "p.json"},
+		{"match", "-kind", "sealed", "-game", "gundam", "-datastore", "p.json"},
+		{"match", "-kind", "sealed", "-datastore", "p.json"},
+		{"report", "-kind", "sealed", "-game", "lorcana"},
+	} {
+		f, s := &fake{}, &sealedFake{}
+		d, out := sealedHarness(t, f, s)
+		code := run(context.Background(), args, d)
+		if code != 2 {
+			t.Errorf("%v: exit %d, want 2", args, code)
+		}
+		if f.opened != 0 || len(s.loads) != 0 || len(s.matches) != 0 || len(s.reported) != 0 {
+			t.Errorf("%v: opened %d, sealed loads %d, runs %d, reports %d", args, f.opened, len(s.loads),
+				len(s.matches), len(s.reported))
+		}
+		if !strings.Contains(out.String(), "sealed") || !strings.Contains(out.String(), "onepiece") {
+			t.Errorf("%v: the message does not name the sealed games: %s", args, out)
+		}
+	}
+	// A sealed match still needs its datastore.
+	f, s := &fake{}, &sealedFake{}
+	d, _ := sealedHarness(t, f, s)
+	if code := run(context.Background(), []string{"match", "-kind", "sealed", "-game", "pokemon"}, d); code != 2 ||
+		len(s.loads) != 0 {
+		t.Errorf("no -datastore: exit %d, %d loads; want 2 and none", code, len(s.loads))
+	}
+}
+
+// The sealed run's log is printed as the others' are: a heading with the
+// prefix, the counts indented.
+func TestTheSealedRunsLogIsPrintedWithThePrefix(t *testing.T) {
+	f, s := &fake{}, &sealedFake{}
+	s.logLines = func(opts ebaymatch.Options) {
+		opts.Log("%s: %d %s matched with %s (%s)", "Pokemon", 3, "sealed listings", "ebay-sealed-pokemon-1", "saved")
+		opts.Log("  %-28s %d", "matched", 3)
+	}
+	d, out := sealedHarness(t, f, s)
+	code := run(context.Background(), []string{"match", "-kind", "sealed", "-game", "pokemon", "-datastore", "p.json"}, d)
+	want := "[EBAYMATCH] Pokemon: 3 sealed listings matched with ebay-sealed-pokemon-1 (saved)\n" +
+		"  matched                      3\n"
+	if code != 0 || out.String() != want {
+		t.Errorf("exit %d, output %q, want %q", code, out, want)
+	}
+}
+
+// A failure of the sealed run, its datastore or its database exits 1.
+func TestASealedFailureExitsOne(t *testing.T) {
+	args := []string{"match", "-kind", "sealed", "-game", "pokemon", "-datastore", "p.json"}
+	f, s := &fake{matchErr: errors.New("interrupted after 2 sealed listings matched")}, &sealedFake{}
+	d, out := sealedHarness(t, f, s)
+	if code := run(context.Background(), args, d); code != 1 ||
+		!strings.Contains(out.String(), "[EBAYMATCH] interrupted after 2 sealed listings matched") {
+		t.Errorf("a run error: exit %d, output %s", code, out)
+	}
+	f, s = &fake{}, &sealedFake{}
+	d, out = sealedHarness(t, f, s)
+	d.sealedLoad = func(string, string) (*sealedtitle.Matcher, time.Time, error) {
+		return nil, time.Time{}, errors.New("no such file")
+	}
+	if code := run(context.Background(), args, d); code != 1 || len(s.matches) != 0 || f.opened != 0 ||
+		!strings.Contains(out.String(), "datastore: no such file") {
+		t.Errorf("a datastore error: exit %d, %d runs, %d opened, output %s", code, len(s.matches), f.opened, out)
+	}
+	f, s = &fake{}, &sealedFake{}
+	d, out = sealedHarness(t, f, s)
+	d.open = func(string) (*sql.DB, error) { return nil, errors.New("connection refused") }
+	if code := run(context.Background(), args, d); code != 1 || len(s.matches) != 0 ||
+		!strings.Contains(out.String(), "database: connection refused") {
+		t.Errorf("a database error: exit %d, output %s", code, out)
+	}
+}
+
+// report -kind sealed prints the sealed counts by status and reason, and
+// nothing of the listings; report without it does not read the sealed ones.
+func TestReportKindSealedPrintsTheSealedCounts(t *testing.T) {
+	f, s := &fake{}, &sealedFake{lines: []reportLine{
+		{"sealed", "matched", "", 7}, {"sealed", "rejected", "several_units", 3},
+		{"sealed", "not matched yet", "", 1},
+	}}
+	d, out := sealedHarness(t, f, s)
+	code := run(context.Background(), []string{"report", "-kind", "sealed", "-game", "pokemon"}, d)
+	if code != 0 || !slices.Equal(s.reported, []string{"Pokemon"}) || len(f.reported) != 0 {
+		t.Fatalf("exit %d, sealed reported %v, reported %v: %s", code, s.reported, f.reported, out)
+	}
+	want := "[EBAYMATCH] Pokemon sealed verdicts by status and reason (the live sealed listings)\n" +
+		"  sealed   matched                               7\n" +
+		"  sealed   rejected         several_units        3\n" +
+		"  sealed   not matched yet                       1\n"
+	if out.String() != want {
+		t.Errorf("output\n%s\nwant\n%s", out, want)
+	}
+
+	f, s = &fake{}, &sealedFake{}
+	d, out = sealedHarness(t, f, s)
+	code = run(context.Background(), []string{"report", "-kind", "sealed", "-game", "magic"}, d)
+	if code != 0 || out.String() != "[EBAYMATCH] nothing stored for Magic: no live sealed listings\n" {
+		t.Errorf("an empty sealed report: exit %d, output %q", code, out)
+	}
+
+	f, s = &fake{}, &sealedFake{}
+	d, _ = sealedHarness(t, f, s)
+	code = run(context.Background(), []string{"report", "-game", "pokemon"}, d)
+	if code != 0 || len(s.reported) != 0 || len(f.reported) != 1 {
+		t.Errorf("a plain report: exit %d, sealed reported %v, reported %v", code, s.reported, f.reported)
+	}
+}
+
+// Every game of the sealed pass is stored by the newspaper, under the name
+// its sealed rows are read by.
+func TestEverySealedGameIsStored(t *testing.T) {
+	for _, game := range sealedtitle.Games() {
+		if _, known := auctionmatch.StoredName(game); !known {
+			t.Errorf("%s is in the sealed pass but has no stored name", game)
+		}
 	}
 }

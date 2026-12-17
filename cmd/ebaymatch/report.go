@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"fmt"
+	"io"
 	"slices"
 	"strings"
 
@@ -11,7 +12,8 @@ import (
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
-// The report reads ebaylistingmodel, ebayproductmodel and ebaymatchmodel and writes nothing.
+// The report reads ebaylistingmodel, ebayproductmodel and ebaymatchmodel, and
+// under -kind sealed ebaysealedlistingmodel, and writes nothing.
 
 // reportCountsQuery counts the verdicts of a game's live listings, and of the
 // products those listings name, by kind, status and reason. A live listing
@@ -36,6 +38,19 @@ SELECT kind, status, reason, count(*) FROM (
 ) counted
 GROUP BY 1, 2, 3
 ORDER BY 1, 4 DESC, 2, 3`
+
+// reportSealedQuery counts the sealed verdicts of a game's live sealed
+// listings by status and reason, in reportCountsQuery's columns: a live sealed
+// listing with no verdict, or only one made before its title last changed,
+// counts as "not matched yet".
+const reportSealedQuery = `
+SELECT 'sealed', coalesce(m.status, 'not matched yet'), coalesce(m.reason, ''), count(*)
+FROM ebaysealedlistingmodel l
+LEFT JOIN ebaymatchmodel m ON m.kind = 'sealed' AND m.item_id = l.item_id
+  AND m.matched_at >= l.title_changed_at
+WHERE l.game = $1 AND l.status = 'live'
+GROUP BY 1, 2, 3
+ORDER BY 4 DESC, 2, 3`
 
 // reportEffectiveQuery reads each live listing of a game with its listing
 // verdict (one made since the title last changed) and its product's verdict
@@ -91,20 +106,8 @@ type reportData struct {
 // often end without a card.
 func queryReport(ctx context.Context, db *sql.DB, game string) (reportData, error) {
 	var data reportData
-	counts, err := db.QueryContext(ctx, reportCountsQuery, game)
-	if err != nil {
-		return data, err
-	}
-	defer counts.Close()
-	for counts.Next() {
-		var line reportLine
-		err = counts.Scan(&line.kind, &line.status, &line.reason, &line.count)
-		if err != nil {
-			return data, err
-		}
-		data.lines = append(data.lines, line)
-	}
-	err = counts.Err()
+	var err error
+	data.lines, err = readLines(ctx, db, reportCountsQuery, game)
 	if err != nil {
 		return data, err
 	}
@@ -115,6 +118,32 @@ func queryReport(ctx context.Context, db *sql.DB, game string) (reportData, erro
 	}
 	defer found.Close()
 	return tally(found, data)
+}
+
+// querySealedReport counts the sealed verdicts of the game's live sealed
+// listings by status and reason.
+func querySealedReport(ctx context.Context, db *sql.DB, game string) ([]reportLine, error) {
+	return readLines(ctx, db, reportSealedQuery, game)
+}
+
+// readLines runs a counting query for a game, whose columns are a kind, a
+// status, a reason and a count, and answers its rows, closed before it returns.
+func readLines(ctx context.Context, db *sql.DB, query, game string) ([]reportLine, error) {
+	counts, err := db.QueryContext(ctx, query, game)
+	if err != nil {
+		return nil, err
+	}
+	defer counts.Close()
+	var lines []reportLine
+	for counts.Next() {
+		var line reportLine
+		err = counts.Scan(&line.kind, &line.status, &line.reason, &line.count)
+		if err != nil {
+			return nil, err
+		}
+		lines = append(lines, line)
+	}
+	return lines, counts.Err()
 }
 
 // rowReader is the part of *sql.Rows tally reads.
@@ -249,9 +278,7 @@ func report(ctx context.Context, d *deps, dsn, stored string) error {
 		return nil
 	}
 	fmt.Fprintf(d.out, "%s%s verdicts by kind, status and reason (listings: the live ones)\n", logPrefix, stored)
-	for _, line := range data.lines {
-		fmt.Fprintf(d.out, "  %-8s %-16s %-20s %d\n", line.kind, line.status, line.reason, line.count)
-	}
+	printLines(d.out, data.lines)
 	share := 0.0
 	if data.live > 0 {
 		share = 100 * float64(data.effective) / float64(data.live)
@@ -269,5 +296,33 @@ func report(ctx context.Context, d *deps, dsn, stored string) error {
 	for _, title := range data.titles {
 		fmt.Fprintf(d.out, "  %4d  %s\n", title.count, title.title)
 	}
+	return nil
+}
+
+// printLines prints the counts of verdicts by kind, status and reason.
+func printLines(out io.Writer, lines []reportLine) {
+	for _, line := range lines {
+		fmt.Fprintf(out, "  %-8s %-16s %-20s %d\n", line.kind, line.status, line.reason, line.count)
+	}
+}
+
+// reportSealed prints the sealed verdicts of the game's live sealed listings
+// by status and reason.
+func reportSealed(ctx context.Context, d *deps, dsn, stored string) error {
+	db, err := d.open(dsn)
+	if err != nil {
+		return fmt.Errorf("database: %w", err)
+	}
+	defer db.Close()
+	lines, err := d.sealedReport(ctx, db, stored)
+	if err != nil {
+		return err
+	}
+	if len(lines) == 0 {
+		fmt.Fprintf(d.out, "%snothing stored for %s: no live sealed listings\n", logPrefix, stored)
+		return nil
+	}
+	fmt.Fprintf(d.out, "%s%s sealed verdicts by status and reason (the live sealed listings)\n", logPrefix, stored)
+	printLines(d.out, lines)
 	return nil
 }

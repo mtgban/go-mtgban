@@ -1,5 +1,6 @@
 // Command ebaymatch matches the eBay listings and products stored in the
-// newspaper database to cards, and writes one verdict per row back to it.
+// newspaper database to cards, and the sealed listings to sealed products,
+// and writes one verdict per row back to it.
 //
 // The newspaper's eBay job stores every live listing raw, with its title and
 // its eBay product id (epid), and the record eBay keeps for some products.
@@ -16,6 +17,8 @@
 //	AUCTION_DSN=postgres://... ebaymatch match -game magic -datastore AllPrintings.json
 //	AUCTION_DSN=postgres://... ebaymatch match -game yugioh -datastore yugioh.json
 //	AUCTION_DSN=postgres://... ebaymatch match -game onepiece -datastore onepiece.json
+//	AUCTION_DSN=postgres://... ebaymatch match -kind sealed -game pokemon -datastore pokemon.json
+//	AUCTION_DSN=postgres://... ebaymatch report -kind sealed -game pokemon
 //
 // match reads the rows that need a verdict (package ebaymatch says which).
 // A rule of the matcher's data the datastore does not bear out (a Pokemon
@@ -34,8 +37,16 @@
 // titles that most often end without a card: the worklist for new aliases and
 // reject phrases. Its output holds real titles and is for the terminal only.
 //
-// The database role needs SELECT on ebaylistingmodel and ebayproductmodel,
-// and SELECT, INSERT, UPDATE and DELETE on ebaymatchmodel.
+// -kind sealed is a pass of its own, never part of both: match reads the
+// game's sealed listings (ebaysealedlistingmodel) with sealedtitle's matcher,
+// built from the datastore's catalogue alone, and saves verdicts of kind
+// sealed (ebaymatch.RunSealed); its games are sealedtitle.Games(). report
+// -kind sealed prints the sealed verdicts of the game's live sealed listings
+// by status and reason.
+//
+// The database role needs SELECT on ebaylistingmodel, ebayproductmodel and
+// ebaysealedlistingmodel, and SELECT, INSERT, UPDATE and DELETE on
+// ebaymatchmodel.
 package main
 
 import (
@@ -65,6 +76,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 	_ "github.com/mtgban/go-mtgban/matcher/riftbound"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
+	"github.com/mtgban/go-mtgban/sealedtitle"
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
@@ -98,14 +110,23 @@ type deps struct {
 	match func(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, pm slabtitle.ProductMatcher,
 		datastoreDate time.Time, opts ebaymatch.Options) (ebaymatch.Result, error)
 	report func(ctx context.Context, db *sql.DB, game string) (reportData, error)
-	out    io.Writer
+	// sealedLoad builds the game's sealed matcher from its datastore's
+	// catalogue and answers the date of that datastore; sealedMatch and
+	// sealedReport are the sealed pass's run and report.
+	sealedLoad  func(game, path string) (*sealedtitle.Matcher, time.Time, error)
+	sealedMatch func(ctx context.Context, db *sql.DB, game matcher.Game, m *sealedtitle.Matcher,
+		datastoreDate time.Time, opts ebaymatch.Options) (ebaymatch.Counts, error)
+	sealedReport func(ctx context.Context, db *sql.DB, game string) ([]reportLine, error)
+	out          io.Writer
 }
 
 func main() {
 	ctx, stop := matchrun.NotifyContext(context.Background(), signal.NotifyContext)
 	code := run(ctx, os.Args[1:], &deps{
 		getenv: os.Getenv, open: openDB, load: loadMatchers,
-		match: ebaymatch.Run, report: queryReport, out: os.Stdout,
+		match: ebaymatch.Run, report: queryReport,
+		sealedLoad: loadSealedMatcher, sealedMatch: ebaymatch.RunSealed, sealedReport: querySealedReport,
+		out: os.Stdout,
 	})
 	stop()
 	os.Exit(code)
@@ -134,6 +155,21 @@ func loadMatchers(game, path string, products bool) (slabtitle.Matcher, slabtitl
 	return titles, records, date, nil
 }
 
+// loadSealedMatcher reads the datastore and builds the game's sealed matcher
+// from its catalogue alone; the slab matchers are not built. The date is the
+// datastore's own meta.date.
+func loadSealedMatcher(game, path string) (*sealedtitle.Matcher, time.Time, error) {
+	backend, date, err := datastore.ReadDated(matcher.Game(game), path)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	m, err := sealedtitle.New(matcher.Game(game), backend)
+	if err != nil {
+		return nil, time.Time{}, fmt.Errorf("%s: %w", path, err)
+	}
+	return m, date, nil
+}
+
 // openDB opens the newspaper database; the command owns it and closes it,
 // the package only uses it.
 func openDB(dsn string) (*sql.DB, error) {
@@ -146,7 +182,7 @@ func openDB(dsn string) (*sql.DB, error) {
 func run(ctx context.Context, args []string, d *deps) int {
 	if len(args) == 0 {
 		fmt.Fprintln(d.out, "usage: ebaymatch match|report -game GAME [-datastore PATH]"+
-			" [-kind listing|product|both] [-all] [-dry-run] [-batch N]\n"+
+			" [-kind listing|product|both|sealed] [-all] [-dry-run] [-batch N]\n"+
 			"exit 0, 1 on a failure, 2 on a usage error")
 		return exitUsage
 	}
@@ -156,10 +192,12 @@ func run(ctx context.Context, args []string, d *deps) int {
 	}
 	flags := flag.NewFlagSet(args[0], flag.ContinueOnError)
 	flags.SetOutput(d.out)
-	game := flags.String("game", "", fmt.Sprintf("game to match: one of %v", marketplaceGames()))
+	game := flags.String("game", "", fmt.Sprintf("game to match: one of %v; under -kind sealed, one of %v",
+		marketplaceGames(), sealedGames()))
 	path := flags.String("datastore", "",
 		"the game's datastore: a file, a b2:// object or an http(s):// URL, .xz or not (match only)")
-	kind := flags.String("kind", kindBoth, "verdicts to match: listing, product or both; match reads listings first")
+	kind := flags.String("kind", kindBoth, "verdicts to match: listing, product or both, which reads listings "+
+		"first; or sealed, the sealed listings, a pass of its own")
 	all := flags.Bool("all", false,
 		"match every row of the kinds picked again, not only those without a current verdict")
 	dryRun := flags.Bool("dry-run", false, "match and print the counts without saving verdicts or deleting stale ones")
@@ -175,16 +213,23 @@ func run(ctx context.Context, args []string, d *deps) int {
 		fmt.Fprintf(d.out, "unexpected %q: flags go before any other word\n", flags.Arg(0))
 		return exitUsage
 	}
-	if slabtitle.MarketplaceVersion(matcher.Game(*game)) == "" {
+	// The sealed pass has its own games, matcher, run and report.
+	sealed := *kind == ebaymatch.KindSealed
+	switch {
+	case sealed && sealedtitle.Version(matcher.Game(*game)) == "":
+		fmt.Fprintf(d.out, "-game %q has no sealed reading; games with one: %v\n", *game, sealedGames())
+		return exitUsage
+	case !sealed && slabtitle.MarketplaceVersion(matcher.Game(*game)) == "":
 		fmt.Fprintf(d.out, "-game %q has no marketplace reading; games with one: %v\n", *game, marketplaceGames())
 		return exitUsage
 	}
-	// Every game with a marketplace reading is stored (a test holds it to that).
+	// Every game with a marketplace or a sealed reading is stored (tests hold
+	// it to that).
 	stored, _ := auctionmatch.StoredName(matcher.Game(*game))
 	kinds, known := kindsOf[*kind]
-	if !known {
-		fmt.Fprintf(d.out, "-kind %q is not a kind; want %s, %s or %s\n", *kind,
-			ebaymatch.KindListing, ebaymatch.KindProduct, kindBoth)
+	if !known && !sealed {
+		fmt.Fprintf(d.out, "-kind %q is not a kind; want %s, %s, %s or %s\n", *kind,
+			ebaymatch.KindListing, ebaymatch.KindProduct, kindBoth, ebaymatch.KindSealed)
 		return exitUsage
 	}
 	if args[0] == cmdMatch && (*path == "" || *batch < 1) {
@@ -197,11 +242,16 @@ func run(ctx context.Context, args []string, d *deps) int {
 		return exitFailed
 	}
 
-	if args[0] == cmdReport {
+	opts := ebaymatch.Options{Kinds: kinds, All: *all, DryRun: *dryRun, Batch: *batch}
+	switch {
+	case args[0] == cmdReport && sealed:
+		err = reportSealed(ctx, d, dsn, stored)
+	case args[0] == cmdReport:
 		err = report(ctx, d, dsn, stored)
-	} else {
-		err = match(ctx, d, dsn, matcher.Game(*game), *path,
-			ebaymatch.Options{Kinds: kinds, All: *all, DryRun: *dryRun, Batch: *batch})
+	case sealed:
+		err = matchSealed(ctx, d, dsn, matcher.Game(*game), *path, opts)
+	default:
+		err = match(ctx, d, dsn, matcher.Game(*game), *path, opts)
 	}
 	if err != nil {
 		fmt.Fprintf(d.out, "%s%s\n", logPrefix, strings.ReplaceAll(err.Error(), dsn, "<dsn>"))
@@ -216,6 +266,16 @@ const matchBatch = 1000
 func marketplaceGames() []string {
 	var out []string
 	for _, game := range slabtitle.MarketplaceGames() {
+		out = append(out, string(game))
+	}
+	slices.Sort(out)
+	return out
+}
+
+// sealedGames are the games of the sealed pass, sorted.
+func sealedGames() []string {
+	var out []string
+	for _, game := range sealedtitle.Games() {
 		out = append(out, string(game))
 	}
 	slices.Sort(out)
@@ -255,14 +315,37 @@ func match(ctx context.Context, d *deps, dsn string, game matcher.Game, path str
 		return fmt.Errorf("database: %w", err)
 	}
 	defer db.Close()
-	opts.Log = func(format string, args ...any) {
+	opts.Log = printLog(d.out)
+	_, err = d.match(ctx, db, game, m, pm, datastoreDate, opts)
+	return err
+}
+
+// matchSealed loads the game's sealed matcher from its datastore's catalogue
+// and runs the sealed pass, printing what the run logs.
+func matchSealed(ctx context.Context, d *deps, dsn string, game matcher.Game, path string,
+	opts ebaymatch.Options) error {
+	m, datastoreDate, err := d.sealedLoad(string(game), path)
+	if err != nil {
+		return fmt.Errorf("datastore: %w", err)
+	}
+	db, err := d.open(dsn)
+	if err != nil {
+		return fmt.Errorf("database: %w", err)
+	}
+	defer db.Close()
+	opts.Log = printLog(d.out)
+	_, err = d.sealedMatch(ctx, db, game, m, datastoreDate, opts)
+	return err
+}
+
+// printLog answers a run's Log, printing each line to out: a heading with
+// the prefix, the counts under it, which are indented, without.
+func printLog(out io.Writer) func(format string, args ...any) {
+	return func(format string, args ...any) {
 		line := fmt.Sprintf(format, args...)
-		// The counts under a heading are indented and carry no prefix.
 		if !strings.HasPrefix(line, " ") {
 			line = logPrefix + line
 		}
-		fmt.Fprintln(d.out, line)
+		fmt.Fprintln(out, line)
 	}
-	_, err = d.match(ctx, db, game, m, pm, datastoreDate, opts)
-	return err
 }
