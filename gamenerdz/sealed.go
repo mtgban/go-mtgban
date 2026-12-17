@@ -322,7 +322,7 @@ var (
 	sealedAccessory = regexp.MustCompile(`(?i)\b(?:deck box|playmat|portfolio|binder|notebook|card sleeves|puzzle|sticker book)(?: \([^)]*\))*$`)
 	// sealedMerchandise is what the Pokemon and Magic searches reach beside
 	// it.
-	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|sticker|comics|pocket guide|sushi|dice|trainer guess|miniatures|statue|sculpture|plush|figures|figurines|command zone tray|postcard set|token set)\b`)
+	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|stickers|sticker book|epic sticker|comics|pocket guide|sushi|dice|trainer guess|miniatures|statue|sculpture|plush|figures|figurines|command zone tray|postcard set|token set)\b`)
 	// sealedSetOf is how a bundle of several of one product is named, by the
 	// storefront and by the catalog.
 	sealedSetOf = regexp.MustCompile(`(?i)\bset of \d+\b`)
