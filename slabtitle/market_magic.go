@@ -13,7 +13,7 @@ import (
 // titles: the slab read anywhere in the title, sellers' words, tags and marks
 // taken out (data/market.json, data/market_magic.json) and the card read by
 // its name and set as the house reading does.
-const MagicMarketVersion = "ebay-magic-7"
+const MagicMarketVersion = "ebay-magic-8"
 
 // marketMagicData is the Magic marketplace reading's own word list.
 const marketMagicData = "data/market_magic.json"

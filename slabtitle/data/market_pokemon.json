@@ -43,6 +43,9 @@
   "not_languages": ["Ash vs Team Rocket Deck Kit (JP Exclusive)", "JP Illustration Grand Prix Winner 2019"],
   "lots": ["\\bsequential\\b", "\\bconsecutive\\b", "\\bboth\\b"],
   "not_lots": ["both sides", "both side", "both pictured", "both shown"],
+  "no_grader_words": [
+    "twm", "pfl", "asc", "por", "par", "dri", "pre", "meg", "meo", "obf", "wht", "ssp", "svp"
+  ],
   "sales_words": [
     "pokemon game",
     "pokemon card game",

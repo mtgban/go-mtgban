@@ -1,4 +1,4 @@
-# matcher version: ebay-onepiece-8
+# matcher version: ebay-onepiece-9
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
