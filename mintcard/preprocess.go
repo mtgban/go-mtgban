@@ -50,8 +50,15 @@ var name2edition = map[string]map[string]string{
 	},
 }
 
-// codeTable maps the set codes the storefront invents onto the datastore's
+// codeTable maps the set codes the storefront invents onto the datastore's.
+// The first four duel decks are shelved under the codes the datastore gives
+// their Anthology reprints, which the storefront does not stock, and carry the
+// reprints' skus, so a shelf listed here is matched by name and not by sku.
 var codeTable = map[string]string{
+	"DVD": "DDC",
+	"EVG": "DD1",
+	"GVL": "DDD",
+	"JVC": "DD2",
 	"PVC": "DDE",
 }
 

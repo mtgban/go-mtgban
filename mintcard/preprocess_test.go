@@ -229,3 +229,37 @@ func TestProcessEntryAliasing(t *testing.T) {
 		}
 	}
 }
+
+// TestProcessEntryDuelDecks pins that the first four duel decks, shelved under
+// their Anthology reprints' codes and skus, land on the original decks.
+func TestProcessEntryDuelDecks(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, tt := range []struct {
+		name, edition, code       string
+		reprintSet, reprintNumber string
+		wantSet, wantNumber       string
+	}{
+		{"Elephant Token", "Duel Decks: Garruk vs. Liliana", "GVL", "TGVL", "10", "TDDD", "T3"},
+		{"Rude Awakening", "Duel Decks: Garruk vs. Liliana", "GVL", "GVL", "22", "DDD", "22"},
+		{"Wellwisher", "Duel Decks: Elves vs. Goblins", "EVG", "EVG", "15", "DD1", "15"},
+		{"Demonic Tutor", "Duel Decks: Divine vs. Demonic", "DVD", "DVD", "49", "DDC", "49"},
+		{"Fireblast", "Duel Decks: Jace vs. Chandra", "JVC", "JVC", "55", "DD2", "55"},
+	} {
+		reprint := b.MatchInSetNumber(strings.TrimSuffix(tt.name, " Token"), tt.reprintSet, tt.reprintNumber)
+		if len(reprint) != 1 {
+			t.Fatalf("%s %s: %d printings, want one", tt.reprintSet, tt.reprintNumber, len(reprint))
+		}
+		mint := NewScraper(b)
+		card := Card{ID: "1", Name: tt.name, Quantity: 1, Price: "1.00", TCGplayerID: 1}
+		mint.processEntry(map[int]string{1: reprint[0].UUID}, card, "NM", "Regular", "English", tt.edition, tt.code, "1")
+		if len(mint.inventory) != 1 {
+			t.Errorf("processEntry(%q) priced %d ids, want one", tt.name, len(mint.inventory))
+		}
+		for id := range mint.inventory {
+			co, _ := b.GetUUID(id)
+			if co.SetCode != tt.wantSet || co.Number != tt.wantNumber {
+				t.Errorf("processEntry(%q) = %s %s, want %s %s", tt.name, co.SetCode, co.Number, tt.wantSet, tt.wantNumber)
+			}
+		}
+	}
+}

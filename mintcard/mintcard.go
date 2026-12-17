@@ -167,6 +167,11 @@ func (mint *MTGMintCard) processEntry(sku2uuid map[int]string, card Card, condit
 	}
 
 	cardID, found := sku2uuid[card.TCGplayerID]
+	// A shelf whose code is not the datastore's is matched by name, since
+	// its skus can name the wrong set too
+	if _, miscoded := codeTable[setCode]; miscoded {
+		found = false
+	}
 	if found && namesTokenSheet(card.Name) {
 		cardID = mint.sheetOf(cardID, card.Name, finish, setCode)
 		if cardID == "" {
