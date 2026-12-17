@@ -88,6 +88,10 @@ type listing struct {
 	cond mtgban.Condition
 	// retro says the title names a retro frame.
 	retro bool
+	// chase says the title names the borderless art of a Lorcana card, and
+	// edition is the set that card is in, empty for a promo.
+	chase   bool
+	edition string
 }
 
 // storeCodes are the store's set codes the datastore spells another way, or
@@ -153,12 +157,9 @@ var listCodeRe = regexp.MustCompile(`^[A-Z0-9]{3,5}$`)
 // read: "Spirit token (1/1)".
 var ptRe = regexp.MustCompile(`^[0-9*X+]+/[0-9*X+]+$`)
 
-// preprocess reads a listing title in one of the store's sets. The edition
-// comes from the set code where the datastore knows it, and from the
-// store's set name otherwise.
-func preprocess(b *matcher.Backend, set Set, title string, finish string) (*listing, error) {
-	name := title
-	var qualifiers []string
+// splitTitle parts a title from the parenthesised qualifiers that end it.
+func splitTitle(title string) (name string, qualifiers []string) {
+	name = title
 	for {
 		m := qualifierRe.FindStringSubmatchIndex(name)
 		if m == nil || m[0] == 0 {
@@ -167,7 +168,14 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 		qualifiers = append([]string{name[m[2]:m[3]]}, qualifiers...)
 		name = name[:m[0]]
 	}
-	name = strings.TrimSpace(name)
+	return strings.TrimSpace(name), qualifiers
+}
+
+// preprocess reads a Magic listing title in one of the store's sets. The edition
+// comes from the set code where the datastore knows it, and from the
+// store's set name otherwise.
+func preprocess(b *matcher.Backend, set Set, title string, finish string) (*listing, error) {
+	name, qualifiers := splitTitle(title)
 	if strings.HasPrefix(name, "Art Card ") || slices.ContainsFunc(notCards, func(s string) bool { return strings.HasSuffix(name, s) }) {
 		return nil, errSkip
 	}

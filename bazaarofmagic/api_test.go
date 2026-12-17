@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"os"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
@@ -63,6 +64,49 @@ func (s shop) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	fmt.Fprint(&body, `</tbody></table>`)
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(&body), Request: req}, nil
+}
+
+// aisle serves a category of four cards, the set each one's own page names,
+// and the listing of either set. The first set's leaves out card 4.
+type aisle struct{ pages map[string]int }
+
+func (a aisle) RoundTrip(req *http.Request) (*http.Response, error) {
+	a.pages[req.URL.Path]++
+	listings := map[string][]int{"/1": {1, 2, 3, 4}, "/10": {1, 3}, "/20": {2}}
+	sets := map[string]int{"/p/x/1": 10, "/p/x/2": 20, "/p/x/4": 10}
+	var body bytes.Buffer
+	name := strings.TrimPrefix(req.URL.Path, "/en-WW/c/stock")
+	if ids, found := listings[name]; found {
+		fmt.Fprintf(&body, `<div class="pagination">1 - %d of %d</div><table><tbody>`, len(ids), len(ids))
+		for _, id := range ids {
+			fmt.Fprintf(&body, `<tr><td><a class="image-hover" href="https://shop/p/x/%d">x</a></td></tr>`, id)
+		}
+		fmt.Fprint(&body, `</tbody></table>`)
+	} else {
+		fmt.Fprintf(&body, `<table class="productinfo"><tr><td>Product group</td><td><a href="https://shop/c/set/%d">Set %[1]d</a></td></tr></table>`, sets[name])
+	}
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(&body), Request: req}, nil
+}
+
+func TestGetGroups(t *testing.T) {
+	shop := aisle{pages: map[string]int{}}
+	groups, total, err := GetGroups(context.Background(), &http.Client{Transport: shop}, "1")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got []string
+	for _, group := range groups {
+		for _, row := range group.Listings {
+			got = append(got, group.Code+" "+group.Name+" "+row.ID)
+		}
+	}
+	want := []string{"10 Set 10 1", "10 Set 10 3", "10 Set 10 4", "20 Set 20 2"}
+	if !slices.Equal(got, want) || total != 4 {
+		t.Errorf("got %q of %d, want %q", got, total, want)
+	}
+	if shop.pages["/p/x/3"] != 0 {
+		t.Error("read the page of a card its set's listing holds")
+	}
 }
 
 func TestGetStock(t *testing.T) {

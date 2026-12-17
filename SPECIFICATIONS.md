@@ -167,9 +167,10 @@ from: a multi-game scraper reads `b.Game` off its datastore, converts it to the
 vendor's own naming through one unexported map, and reports `Game` back from
 the backend. The vendor's spellings stay exported - each package's API
 helpers take one - but nothing outside has to know them to ask for a game. The scrapers that serve more than one game are
-cardgamecorner, cardmarket, cardtrader, coolstuffinc, facetofacegames,
-gamenerdz, games401, miniaturemarket, starcitygames, strikezone, tcgplayer's
-`TCGGame`/`TCGGameIndex`/`TCGSYPList`, and vegassingles. The behavior flags
+bazaarofmagic, cardgamecorner, cardmarket, cardtrader, coolstuffinc,
+facetofacegames, gamenerdz, games401, miniaturemarket, starcitygames,
+strikezone, tcgplayer's `TCGGame`/`TCGGameIndex`/`TCGSYPList`, and
+vegassingles. The behavior flags
 are `MetadataOnly` (index prices only, no conditions or quantities),
 `QuantityPriority` (a `MetadataOnly` source whose quantities still count;
 set only by `tcg_syplist`), `NoQuantityInventory`,
@@ -1976,7 +1977,7 @@ cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames,
 vegassingles, cardrush and games401's retail count failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
 hareruya, strikezone, mtgseattle, gamenerdz's singles, games401's buylist,
-bazaarofmagic's singles, toamagic and secretdeskorrigans log and publish what
+bazaarofmagic's Magic singles, toamagic and secretdeskorrigans log and publish what
 they read, and those bantool runs, `Index` apart, close with how much they
 lost ("Lost 3 of 120 expansions"); cardmarket's `Market` aborts after a run of
 consecutive failed requests. No scraper recovers a panic: a nil dereference
@@ -2072,8 +2073,9 @@ one request a second, since it refuses a faster client for a minute,
 `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
 Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
-`bazaarofmagic` (EUR, Dutch, Magic, `CreditMultiplier 1.3`, every set walked
-under the 2,880 rows each listing stops at),
+`bazaarofmagic` (EUR, Dutch, Magic and Lorcana, the buylist Magic alone,
+`CreditMultiplier 1.3`, every set walked under the 2,880 rows each listing
+stops at),
 `bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh and Palworld,
 by the store's own id first, then by name),
 `strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no

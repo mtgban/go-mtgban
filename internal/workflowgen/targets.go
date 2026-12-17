@@ -30,6 +30,7 @@ var targets = []workflow{
 	{Game: "gundam", Store: "tcg_sealed", Cron: "10 6,18 * * *", Group: "bantool-tcgplayer", Affiliate: "TCG_PARTNER"},
 	{Game: "gundam", Store: "vegassingles", Cron: "16 3,15 * * *", Group: "bantool-vegassingles"},
 	{Game: "lorcana", Store: "401games", Cron: "40 21 * * *", Group: "bantool-401games"},
+	{Game: "lorcana", Store: "bazaarofmagic", Cron: "45 2 * * *", Group: "bantool-bazaarofmagic"},
 	{Game: "lorcana", Store: "bazaarofmagic_sealed", Cron: "35 14 * * *", Group: "bantool-bazaarofmagic"},
 	{Game: "lorcana", Store: "cardgamecorner", Cron: "19 20 * * *", Group: "bantool-cardgamecorner"},
 	{Game: "lorcana", Store: "cardmarket", Cron: "13 2,14 * * *", Affiliate: "MKM_PARTNER", Catalog: true},
