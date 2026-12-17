@@ -42,6 +42,7 @@ type httpConfig struct {
 	errorHandler  retryablehttp.ErrorHandler
 	checkRedirect func(*http.Request, []*http.Request) error
 	wraps         []func(http.RoundTripper) http.RoundTripper
+	proxy         *url.URL
 }
 
 // WithHTTPLogCallback reports every retry through fn: the method and the
@@ -108,6 +109,13 @@ func WithHTTPTransport(wrap func(http.RoundTripper) http.RoundTripper) HTTPOptio
 	return func(c *httpConfig) { c.wraps = append(c.wraps, wrap) }
 }
 
+// WithHTTPProxy sends every attempt through proxy, each on a connection of
+// its own: a rotating pool picks the exit IP per connection, so a kept one
+// would hold the whole run to a single address. A nil proxy changes nothing.
+func WithHTTPProxy(proxy *url.URL) HTTPOption {
+	return func(c *httpConfig) { c.proxy = proxy }
+}
+
 // NewHTTPClient returns the client scrapers fetch with: it logs nothing,
 // retries a failed request with retryablehttp's policy unless told
 // otherwise, and bounds every attempt, so a server that stops answering
@@ -131,6 +139,10 @@ func NewHTTPClient(opts ...HTTPOption) *http.Client {
 	if ok {
 		transport.ResponseHeaderTimeout = config.headerTimeout
 		transport.DialContext = (&net.Dialer{Timeout: defaultDialTimeout, KeepAlive: defaultKeepAlive}).DialContext
+		if config.proxy != nil {
+			transport.Proxy = http.ProxyURL(config.proxy)
+			transport.DisableKeepAlives = true
+		}
 	}
 	for _, wrap := range config.wraps {
 		client.HTTPClient.Transport = wrap(client.HTTPClient.Transport)

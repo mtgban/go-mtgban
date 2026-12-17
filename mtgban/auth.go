@@ -3,6 +3,9 @@ package mtgban
 import (
 	"errors"
 	"fmt"
+	"net"
+	"net/url"
+	"strings"
 )
 
 // ErrMissingSecret is what an Authenticator answers for a secret it does not
@@ -45,4 +48,42 @@ func (o Options) Secret(name string) (string, error) {
 		return "", fmt.Errorf("%w: %s", ErrMissingSecret, name)
 	}
 	return o.Authenticator.Secret(name)
+}
+
+// rotatingPort is the Oxylabs datacenter port that exits from another IP of
+// the pool on every connection.
+const rotatingPort = "8000"
+
+// ProxyPool reads the OXYLAB_PROXY_POOL secret, the proxy a scraper sends its
+// requests through to leave from many addresses, or nil where it is unset. It
+// is one URL, http when it names no scheme and the rotating port when it
+// names no port. An error never quotes it, since it holds the password.
+func (o Options) ProxyPool() (*url.URL, error) {
+	raw, err := o.Secret("OXYLAB_PROXY_POOL")
+	if errors.Is(err, ErrMissingSecret) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil, nil
+	}
+	if !strings.Contains(raw, "://") {
+		raw = "http://" + raw
+	}
+	link, err := url.Parse(raw)
+	if err != nil || link.Hostname() == "" {
+		return nil, errors.New("OXYLAB_PROXY_POOL is not a proxy URL")
+	}
+	switch link.Scheme {
+	case "http", "https", "socks4", "socks5", "socks5h":
+	default:
+		return nil, fmt.Errorf("OXYLAB_PROXY_POOL: unsupported scheme %q", link.Scheme)
+	}
+	if link.Port() == "" {
+		link.Host = net.JoinHostPort(link.Hostname(), rotatingPort)
+	}
+	return link, nil
 }

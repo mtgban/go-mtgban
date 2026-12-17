@@ -19,7 +19,7 @@ const (
 	// The most products the site puts on a page.
 	pageSize = 100
 
-	// The site refuses a client for a minute after too many requests in one:
+	// The site refuses an address for a minute after too many requests in one:
 	// 68 in a minute went through, two at a time did not.
 	pace = time.Second
 )
@@ -83,10 +83,11 @@ type Client struct {
 	tick   *time.Ticker
 }
 
-// NewClient returns a client for the store's catalog.
-func NewClient() *Client {
+// NewClient returns a client for the store's catalog, going out through proxy
+// unless it is nil.
+func NewClient(proxy *url.URL) *Client {
 	return &Client{
-		client: mtgban.NewHTTPClient(),
+		client: mtgban.NewHTTPClient(mtgban.WithHTTPProxy(proxy)),
 		tick:   time.NewTicker(pace),
 	}
 }

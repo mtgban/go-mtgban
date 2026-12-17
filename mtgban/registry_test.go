@@ -219,3 +219,30 @@ func TestResourceTypes(t *testing.T) {
 		t.Errorf("mismatched resource err = %v", err)
 	}
 }
+
+func TestProxyPool(t *testing.T) {
+	pool := func(raw string) Options {
+		return Options{Authenticator: MapAuthenticator{"OXYLAB_PROXY_POOL": raw}}
+	}
+	for raw, want := range map[string]string{
+		" user-u:p@dc.example ":    "http://user-u:p@dc.example:8000",
+		"socks5://dc.example:1080": "socks5://dc.example:1080",
+	} {
+		proxy, err := pool(raw).ProxyPool()
+		if err != nil || proxy.String() != want {
+			t.Errorf("%q gave %v, %v; want %s", raw, proxy, err, want)
+		}
+	}
+	for _, unset := range []Options{{}, pool(""), pool(" ")} {
+		proxy, err := unset.ProxyPool()
+		if err != nil || proxy != nil {
+			t.Errorf("no proxy gave %v, %v", proxy, err)
+		}
+	}
+	for _, raw := range []string{"ftp://u:secret@dc.example", "http://u:secret@", "http://u:secret@dc.example:80%zz"} {
+		_, err := pool(raw).ProxyPool()
+		if err == nil || strings.Contains(err.Error(), "secret") {
+			t.Errorf("%q gave %v, want a refusal without the password", raw, err)
+		}
+	}
+}

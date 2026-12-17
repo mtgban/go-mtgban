@@ -285,8 +285,9 @@ change one thing each: `WithHTTPLogCallback` (logs each retry, query
 stripped), `WithHTTPTimeout`, `WithHTTPHeaderTimeout`, `WithHTTPRetries`,
 `WithHTTPRetryWait`, `WithHTTPBackoff`, `WithHTTPCheckRetry`,
 `WithHTTPErrorHandler`, `WithHTTPCheckRedirect`, `WithHTTPTransport` (wraps
-inside the retries) and `WithHTTPWritesOnce` (a POST or PATCH is retried
-only on a dial failure or a 429).
+inside the retries), `WithHTTPProxy` (one connection per request, so a
+rotating pool gives each its own IP) and `WithHTTPWritesOnce` (a POST or
+PATCH is retried only on a dial failure or a 429).
 
 **Registry and options** (`registry.go`, `options.go`, `auth.go`). A
 scraper package calls `Register(name, games, Constructor)` from `init`;
@@ -1941,7 +1942,9 @@ storefront clients (cloudscraper too), and the `cleanhttp` clients in
 tcgplayer's site-facing helpers. Clients that change the defaults: toamagic
 (`RateLimitLinearJitterBackoff`), cardsphere and mtgstocks
 (`LinearJitterBackoff`), abugames (`WithHTTPWritesOnce`), games401 (more
-retries) and trolltrader (longer timeouts). A `preprocess.go` translates
+retries), trolltrader (longer timeouts) and mtgseattle (`WithHTTPProxy`).
+`Options.ProxyPool` reads the pool's URL from `OXYLAB_PROXY_POOL` for
+mtgseattle and enndal's buylist; unset, both go out directly. A `preprocess.go` translates
 store naming into `InputCard` + `b.Match()`, skipping `ErrUnsupported`,
 logging `AliasingError`s; results inserted via the `Add*` family. Every
 scraper has a tagged `printf` helper (`x.logCallback("[TAG] "+format,
