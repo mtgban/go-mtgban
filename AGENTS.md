@@ -684,6 +684,43 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
    for some game needs a half override in `targets()` (or, better, to
    disable that half itself from `b.Game`).
 
+### Adding a sealed scraper
+
+A sealed scraper reads the store once: the run that prices a product also
+publishes the store's id for it, `mtgban/non-mtg-sealed` collects that id
+from the price file, and later runs match by it (`SPECIFICATIONS.md` §2.6,
+"Store ids on sealed products"). `bazaarofmagic/sealed.go` is the one to
+copy. On top of the steps above:
+
+1. Register it as `<store>_sealed`. Both halves of the loop go by that
+   ending: non-mtg-sealed reads the price files of `*_sealed` scrapers only,
+   and the workflow hands Magic's id file to those alone.
+2. Set `OriginalID` on every inventory and buylist entry to the store's own
+   product id: the product's, not a variant's or SKU's, and the same on both
+   sides. Without it nothing is collected and the store stays matched by
+   name.
+3. Choose the identifier name, `<store>Id` in the style of `gamenerdzId`,
+   and keep it: the id files and the datastores store it.
+4. Match in this order, in every game: the product whose `Identifiers` hold
+   the store's id; then an outside id the store publishes; then the name.
+   Read names through `b.ResolveSealed`, for Magic too; where a store's
+   Magic titles order their words freely it answers too few of them, and
+   `bazaarofmagic`'s `sealedIndex` is the way out. Do not skip a product for
+   having no id: no price is published for it, so its id is never collected.
+5. Refuse a name match on a product that already holds an id of the store,
+   and refuse what is unsure: an id collected from a wrong match keeps it
+   wrong until a person corrects it.
+6. Return an `mtgban.SealedMatch` from the matching, log the refusals by
+   reason, and end the run on `CountSealedVia`'s "Priced <n> products by id,
+   <n> through a bridge, <n> by name".
+7. Add the store at the end of non-mtg-sealed's `stores.yaml`, its `id` and
+   its `scraper`. That is all the change there, for every game, and the two
+   can merge in either order.
+
+To see it working, run the scraper, then non-mtg-sealed's `sync`: the run
+after that should count its products "by id". Outside Magic the ids come back
+through the datastore, so that takes its next build too.
+
 ### Adding a game
 
 A game is named in `matcher` first and reaches the scrapers from there:
