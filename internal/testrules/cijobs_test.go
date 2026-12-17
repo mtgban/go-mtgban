@@ -156,10 +156,12 @@ func backendGames(files []*ast.File) map[matcher.Game]bool {
 				switch n := n.(type) {
 				case *ast.CompositeLit:
 					for _, elt := range n.Elts {
-						if kv, isKV := elt.(*ast.KeyValueExpr); isKV {
+						kv, isKV := elt.(*ast.KeyValueExpr)
+						if isKV {
 							elt = kv.Value
 						}
-						if game, ok := gameConstant(elt); ok {
+						game, ok := gameConstant(elt)
+						if ok {
 							inLiterals[game] = true
 						}
 					}
@@ -168,9 +170,13 @@ func backendGames(files []*ast.File) map[matcher.Game]bool {
 						return true
 					}
 					for _, arg := range n.Args {
-						if game, ok := gameConstant(arg); ok {
+						game, ok := gameConstant(arg)
+						if ok {
 							games[game] = true
-						} else if name := callName(arg); name != "" && !strings.HasPrefix(name, "matcher.") {
+							continue
+						}
+						name := callName(arg)
+						if name != "" && !strings.HasPrefix(name, "matcher.") {
 							viaField = true
 						}
 					}
