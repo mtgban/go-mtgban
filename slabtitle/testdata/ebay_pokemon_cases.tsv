@@ -1,4 +1,4 @@
-# matcher version: ebay-pokemon-18
+# matcher version: ebay-pokemon-19
 # slab: the grader, grade and grade label key the verdict reads ("PSA 10 gemMint"), empty for none.
 # title	status	product id	printing	reason	slab	grader	grade	stated number	stated year, tab separated. A
 # listing states nothing beside its title, so its last four columns are empty. Every title here was written for
@@ -376,3 +376,7 @@ TCCG 9.5 Umbreon VMAX 215/203 Evolving Skies Alt Art	matched	246723	Holofoil		TC
 Leafeon VMAX 205/203 Evolving Skies PSA 10 POP 3	matched	246696	Holofoil		PSA 10				
 Leafeon VMAX 205/203 Evolving Skies GRADE 10 GEM MINT	rejected	0		not_graded					
 Leafeon VMAX 205/203 Evolving Skies ksa 10	rejected	0		not_graded					
+# a set code or another word in capitals is no grader
+Leafeon VMAX 205/203 TWM English 9	rejected	0		not_graded					
+Leafeon VMAX 205/203 Evolving Skies PFL Grade 10	rejected	0		not_graded					
+Leafeon VMAX 205/203 Evolving Skies QTY 4	rejected	0		not_graded					

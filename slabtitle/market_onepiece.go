@@ -15,7 +15,7 @@ import (
 // Piece titles: the slab read anywhere in the title, sellers' words taken out
 // (data/market.json, data/market_onepiece.json) and the card read as the house
 // reads it, any language other than English refused.
-const OnePieceMarketVersion = "ebay-onepiece-8"
+const OnePieceMarketVersion = "ebay-onepiece-9"
 
 // marketOnePieceData is the One Piece marketplace reading's own word list.
 const marketOnePieceData = "data/market_onepiece.json"
