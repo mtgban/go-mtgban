@@ -114,6 +114,10 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 		if err != nil {
 			continue
 		}
+		if f.backend.Game == matcher.GamePokemon && !titleWritesNumber(row.DisplayTitle, co.Number) {
+			f.printf("id %s is %s %s, another number: %s", row.TCGplayerID, co.SetCode, co.Number, row.DisplayTitle)
+			continue
+		}
 		grades, err := f2fConditions(row.Condition, co.Foil || co.Etched)
 		if err != nil {
 			f.printf("unsupported %s condition", row.Condition)

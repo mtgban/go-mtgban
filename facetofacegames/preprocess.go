@@ -2,9 +2,11 @@ package facetofacegames
 
 import (
 	"errors"
+	"regexp"
 	"slices"
 	"strings"
 
+	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -312,6 +314,22 @@ func finishName(game matcher.Game, row Row) string {
 		return "Normal"
 	}
 	return row.Finish
+}
+
+// titleNumber is a collector number over its set's total: "74a/147".
+var titleNumber = regexp.MustCompile(`(\d+)[a-z]*/[A-Z]*\d+`)
+
+// titleWritesNumber reports whether a title writes number, by its digits
+// alone, or writes no number at all. A title can write two, as "Pikachu -
+// 01/30 - 023/128" does, and either may be the one.
+func titleWritesNumber(title, number string) bool {
+	written := titleNumber.FindAllStringSubmatch(title, -1)
+	for _, match := range written {
+		if storepass.NumberDigits(match[1]) == storepass.NumberDigits(number) {
+			return true
+		}
+	}
+	return len(written) == 0
 }
 
 // pokemonTreatment reads the store's finish, which mixes in the rarity:
