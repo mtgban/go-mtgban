@@ -48,6 +48,9 @@ func newBuylistClient(proxy *url.URL) (*http.Client, error) {
 // made-up response opening with syscallError.
 var errNotSent = errors.New("request not sent")
 
+// errCutShort is an answer whose connection dropped before its end.
+var errCutShort = errors.New("answer cut short")
+
 const syscallError = "Request returned a Syscall Error"
 
 type buylistTransport struct {

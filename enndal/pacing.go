@@ -21,8 +21,8 @@ const (
 // lifts once the rate falls.
 const storeBlock = 5 * time.Minute
 
-// buylistBudget is how long the buylist may spend waiting out throttles in
-// one walk. A blocked runner's 429s last the whole run, and a walk that
+// buylistBudget is how long the buylist may spend on throttled requests and
+// the waits after them in one walk. A blocked runner's 429s last the whole run, and a walk that
 // waits them out loses the store's prices too when the job is killed.
 const buylistBudget = 30 * time.Minute
 
@@ -51,8 +51,8 @@ type pacer struct {
 	wait         func(context.Context, time.Duration) error
 	logf         func(string, ...any)
 
-	// budget caps the time spent waiting out throttles across every call;
-	// zero is no cap.
+	// budget caps the time spent on throttled requests and the waits after
+	// them, across every call; zero is no cap.
 	budget, throttled time.Duration
 }
 
@@ -66,7 +66,9 @@ func (p *pacer) do(ctx context.Context, request func() error) error {
 		if err != nil {
 			return err
 		}
+		start := time.Now()
 		err = request()
+		spent := time.Since(start).Round(time.Second)
 		if err == nil {
 			p.pause = max(p.pause/2, p.floor)
 		}
@@ -82,10 +84,10 @@ func (p *pacer) do(ctx context.Context, request func() error) error {
 		// retrying at it and a few successes bring the pace back.
 		p.pause = max(p.floor, min(p.pause*2, delay))
 		delay = max(delay, p.pause)
-		if p.budget > 0 && p.throttled+delay > p.budget {
-			return fmt.Errorf("%s throttled for %s: %w", p.name, p.throttled, err)
+		if p.budget > 0 && p.throttled+spent+delay > p.budget {
+			return fmt.Errorf("%s throttled for %s: %w", p.name, p.throttled+spent, err)
 		}
-		p.throttled += delay
+		p.throttled += spent + delay
 		if p.logf != nil {
 			p.logf("%s throttled: waiting %s; following requests paced at %s", p.name, delay, p.pause)
 		}
