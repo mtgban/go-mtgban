@@ -105,6 +105,7 @@ func TestSealedMatchProduct(t *testing.T) {
 				"Surging Sparks Booster Box", "Scarlet & Violet Booster Box", "Greninja ex Box",
 				"Pokemon Trading Card Game Classic", "Darkness Ablaze Theme Deck",
 				"Temporal Forces Elite Trainer Box [Set of 2]", "Temporal Forces Elite Trainer Box [Walking Wake]",
+				"Black Bolt Tech Sticker Collection",
 			},
 			[]struct {
 				listed, want string
@@ -115,6 +116,8 @@ func TestSealedMatchProduct(t *testing.T) {
 				{"Pokemon: Scarlet & Violet - Booster Box", "Scarlet & Violet Booster Box", mtgban.SealedByName, ""},
 				{"Pokemon: 30th Celebration - Sylveon ex / Greninja ex Box", "", mtgban.SealedRefused, sealedTwoProducts},
 				{"Pokemon: Pocket Comics - Classic", "", mtgban.SealedSkipped, sealedOffShelf},
+				{"Pokemon: Black Bolt - Tech Sticker Collection", "Black Bolt Tech Sticker Collection", mtgban.SealedByName, ""},
+				{"Pokemon: The Official Sticker Book of the Kanto Region", "", mtgban.SealedSkipped, sealedOffShelf},
 				{"Pokemon: Anything Else - Classic", "", mtgban.SealedRefused, matcher.ErrCardDoesNotExist.Error()},
 				{"Pokemon: Sword & Shield - Darkness Ablaze Theme Deck (Set of 2)", "", mtgban.SealedSkipped, sealedNoBundle},
 				{"Pokemon: Scarlet & Violet - Temporal Forces - Elite Trainer Box (Set of 2)", "Temporal Forces Elite Trainer Box [Set of 2]", mtgban.SealedByName, ""},
