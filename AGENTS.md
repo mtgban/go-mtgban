@@ -101,9 +101,13 @@ slabtitle/                 auction slab titles read against a game's backend,
                            through b.Match (ADR-0009)
 auctionmatch/              matches the auction rows stored in the newspaper
                            database with slabtitle and upserts their verdicts
+sealedtitle/               eBay sealed listing titles read against a game's
+                           sealed catalogue: gate, clean, then the sealed
+                           resolver
 ebaymatch/                 matches the eBay listings and products stored in the
-                           newspaper database with slabtitle's marketplace reading
-                           and upserts their verdicts (ADR-0010)
+                           newspaper database with slabtitle's marketplace reading,
+                           and the sealed listings with sealedtitle, and upserts
+                           their verdicts (ADR-0010)
 internal/matchrun/         the paging, saving and pruning loop auctionmatch and
                            ebaymatch share
 cmd/                       tools; cmd/bantool is the production orchestrator,
@@ -145,7 +149,7 @@ its data file's struct, in `market_pokemon_sets.go`, and its words in
 is `market_yugioh.go`, with its words in `data/market_yugioh.json`; One
 Piece's is `market_onepiece.go`, with its words in `data/market_onepiece.json`.
 SPECIFICATIONS.md §2.8 describes the auction packages, and §2.9 the
-marketplace reading and `ebaymatch`.
+marketplace reading, `sealedtitle` and `ebaymatch`.
 
 Magic's edition aliases, variants, replay corpus and promo dates live in
 `matcher/magic`. Its `CandidateSets` hook owns promo sibling expansion,
@@ -188,10 +192,10 @@ review comment. The tree is gofmt-clean today; keep it that way.
 
 Do not narrow the test or vet invocation to a subset of packages. Tests live
 in `mtgban/`, in `matcher/`, every `matcher/<game>`
-sub-package and `matcher/sealed`, in `slabtitle/`, `auctionmatch/`,
-`ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and `cmd/bantool/`, in
-`internal/` (`datastore`, `matchrun`, `storepass`, `testrules`, `vocabulary`
-and `workflowgen`), and in most of the scraper packages
+sub-package and `matcher/sealed`, in `slabtitle/`, `sealedtitle/`,
+`auctionmatch/`, `ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and
+`cmd/bantool/`, in `internal/` (`datastore`, `matchrun`, `storepass`,
+`testrules`, `vocabulary` and `workflowgen`), and in most of the scraper packages
 (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic`'s tests include
 the Magic replay suite (see "The golden suites" below).

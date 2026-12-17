@@ -2055,7 +2055,8 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    check.
 
 One product is `matched` (method `sealed_name`, the product's uuid as
-`CardID`, its TCGplayer id as `ProductID`); several are `ambiguous`
+`CardID`, its TCGplayer id as `ProductID`, 0 where the catalogue has none, as
+for many Magic products, so a reader goes by `CardID`); several are `ambiguous`
 (`several_products`, their TCGplayer ids as `Candidates`); none is
 `unmatched` (`no_product`). The segment never picks between candidates: it
 only refuses a matched product of the other kind (`wrong_type`), read from
