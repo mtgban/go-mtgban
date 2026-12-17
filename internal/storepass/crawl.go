@@ -44,6 +44,9 @@ type crawlState struct {
 	finishes map[string]bool
 	process  func(Product)
 
+	// missed counts the pages that would not load.
+	missed int
+
 	// lost is the first page that would not load, written by the workers.
 	mu   sync.Mutex
 	lost error
@@ -76,6 +79,9 @@ func (cr *Crawler) Crawl(ctx context.Context, mode string, process func(Product)
 		process:  process,
 	}
 	err := cr.widen(ctx, mode, map[string]string{}, cr.axes(), state)
+	if state.missed > 0 {
+		cr.printf("Lost %d pages of %s", state.missed, mode)
+	}
 	if err == nil && cr.Strict {
 		err = cmp.Or(ctx.Err(), state.lost)
 	}
@@ -226,7 +232,7 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 			pageNums = append(pageNums, page)
 		}
 
-		mtgban.WorkerPool(ctx, cr.MaxConcurrency, pageNums,
+		state.missed += mtgban.WorkerPool(ctx, cr.MaxConcurrency, pageNums,
 			func(ctx context.Context, page int, results chan<- pageResult) error {
 				products, err := cr.Client.page(ctx, mode, page, sortDir, filters)
 				if err != nil {

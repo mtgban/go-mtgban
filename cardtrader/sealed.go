@@ -547,7 +547,7 @@ func (ct *Sealed) priceSealed(ctx context.Context, placed sealedPlacement, expan
 		expItems = append(expItems, expItem{id, name})
 	}
 
-	mtgban.WorkerPool(ctx, ct.maxConcurrency, expItems,
+	lost := mtgban.WorkerPool(ctx, ct.maxConcurrency, expItems,
 		func(ctx context.Context, item expItem, results chan<- resultChan) error {
 			ct.printf("Processing %s [%d]", item.name, item.id)
 			return ct.processEntry(ctx, results, item.id, item.name, productMap)
@@ -560,6 +560,9 @@ func (ct *Sealed) priceSealed(ctx context.Context, placed sealedPlacement, expan
 		},
 		ct.printf,
 	)
+	if lost > 0 {
+		ct.printf("Lost %d of %d expansions", lost, len(expItems))
+	}
 
 	byID, bridged, named := pricedBlueprints(ct.inventory, placed)
 	ct.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)

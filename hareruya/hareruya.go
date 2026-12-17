@@ -837,7 +837,7 @@ func (ha *Hareruya) scrape(ctx context.Context, mode string) error {
 		}
 	}
 
-	mtgban.WorkerPool(ctx, ha.maxConcurrency, items,
+	lost := mtgban.WorkerPool(ctx, ha.maxConcurrency, items,
 		func(ctx context.Context, cardSet string, results chan<- responseChan) error {
 			ha.printf("Processing card set %s", cardSet)
 			if mode == modeInventory {
@@ -850,6 +850,9 @@ func (ha *Hareruya) scrape(ctx context.Context, mode string) error {
 		consume,
 		ha.printf,
 	)
+	if lost > 0 {
+		ha.printf("Lost %d of %d card sets", lost, len(items))
+	}
 
 	if mode == modeInventory {
 		ha.inventoryDate = time.Now()

@@ -212,12 +212,17 @@ func (ck *Graded) Load(ctx context.Context) error {
 
 	start := time.Now()
 
+	var lost int
 	for i := 1; i <= pages; i++ {
 		ck.printf("Scraping page %d", i)
 		err := ck.scrapePage(session, i)
 		if err != nil {
 			ck.printf("%s", err.Error())
+			lost++
 		}
+	}
+	if lost > 0 {
+		ck.printf("Lost %d of %d pages", lost, pages)
 	}
 
 	ck.printf("Took %v", time.Since(start))

@@ -229,7 +229,7 @@ func (mkm *Sealed) Load(ctx context.Context) error {
 	productMap, productIDs := placed.productMap, placed.productIDs
 	mkm.printf("Mapped %d mkm products to sealed products", len(productIDs))
 
-	mtgban.WorkerPool(ctx, mkm.maxConcurrency, productIDs,
+	lost := mtgban.WorkerPool(ctx, mkm.maxConcurrency, productIDs,
 		func(ctx context.Context, idProduct int, channel chan<- responseChan) error {
 			uuids := productMap[idProduct]
 			co, err := mkm.backend.GetUUID(uuids[0])
@@ -244,13 +244,16 @@ func (mkm *Sealed) Load(ctx context.Context) error {
 
 			err = mkm.processProduct(ctx, channel, idProduct, uuids)
 			if err != nil {
-				mkm.printf("%s (%d) %s", co, idProduct, err.Error())
+				return fmt.Errorf("%s (%d) %w", co, idProduct, err)
 			}
 			return nil
 		},
 		mkm.addResult,
 		mkm.printf,
 	)
+	if lost > 0 {
+		mkm.printf("Lost %d of %d products", lost, len(productIDs))
+	}
 
 	mkm.printf("Total number of requests: %d", mkm.client.RequestNo())
 	mkm.printf("Total number of products found: %d", len(mkm.inventory))

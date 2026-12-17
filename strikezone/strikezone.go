@@ -474,12 +474,11 @@ func (sz *Strikezone) processPage(ctx context.Context, channel chan<- respChan, 
 
 	sz.parseRows(doc, pageURL, mode, channel)
 
+	var errs []error
 	for _, child := range sz.childLinks(doc, pageURL, mode) {
-		if err := sz.processPage(ctx, channel, child, mode, visited); err != nil {
-			sz.printf("%v", err)
-		}
+		errs = append(errs, sz.processPage(ctx, channel, child, mode, visited))
 	}
-	return nil
+	return errors.Join(errs...)
 }
 
 func (sz *Strikezone) scrape(ctx context.Context, mode string) error {
@@ -537,13 +536,16 @@ func (sz *Strikezone) scrape(ctx context.Context, mode string) error {
 	// child page links back.
 	visited := newVisitedPages(link)
 
-	mtgban.WorkerPool(ctx, sz.maxConcurrency, links,
+	lost := mtgban.WorkerPool(ctx, sz.maxConcurrency, links,
 		func(ctx context.Context, page string, results chan<- respChan) error {
 			return sz.processPage(ctx, results, page, mode, visited)
 		},
 		consume,
 		sz.printf,
 	)
+	if lost > 0 {
+		sz.printf("Lost %d of %d categories", lost, len(links))
+	}
 
 	if mode == modeRetail {
 		sz.inventoryDate = time.Now()
