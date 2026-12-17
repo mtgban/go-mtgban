@@ -572,12 +572,12 @@ func TestKindSealedRefusesAGameOutsideTheSealedPass(t *testing.T) {
 func TestTheSealedRunsLogIsPrintedWithThePrefix(t *testing.T) {
 	f, s := &fake{}, &sealedFake{}
 	s.logLines = func(opts ebaymatch.Options) {
-		opts.Log("%s: %d %s matched with %s (%s)", "Pokemon", 3, "sealed listings", "ebay-sealed-pokemon-3", "saved")
+		opts.Log("%s: %d %s matched with %s (%s)", "Pokemon", 3, "sealed listings", "ebay-sealed-pokemon-4", "saved")
 		opts.Log("  %-28s %d", "matched", 3)
 	}
 	d, out := sealedHarness(t, f, s)
 	code := run(context.Background(), []string{"match", "-kind", "sealed", "-game", "pokemon", "-datastore", "p.json"}, d)
-	want := "[EBAYMATCH] Pokemon: 3 sealed listings matched with ebay-sealed-pokemon-3 (saved)\n" +
+	want := "[EBAYMATCH] Pokemon: 3 sealed listings matched with ebay-sealed-pokemon-4 (saved)\n" +
 		"  matched                      3\n"
 	if code != 0 || out.String() != want {
 		t.Errorf("exit %d, output %q, want %q", code, out, want)

@@ -75,6 +75,7 @@ var testCatalogues = map[matcher.Game]struct {
 			{"pin-starmie", "2 Booster Packs & Starmie Collector's Pin", "PIN", 0},
 			{"so-bnb", "Set One Build & Battle Box", "SO", 0},
 			{"so-lapras", "Lapras ex Special Collection", "SO", 0},
+			{"so-starmie-box", "Starmie ex Box", "SO", 0},
 			{"sv1-box", "Scarlet & Violet Booster Box", "SV1", 0},
 			{"tg-box", "Twilight Grove Booster Box", "TG", 0},
 			{"cel-bundle", "30th Celebration Booster Bundle", "CEL", 0},
@@ -332,10 +333,10 @@ func TestVersion(t *testing.T) {
 		game matcher.Game
 		want string
 	}{
-		{matcher.GameMagic, "ebay-sealed-magic-3"},
-		{matcher.GamePokemon, "ebay-sealed-pokemon-3"},
-		{matcher.GameOnePiece, "ebay-sealed-onepiece-3"},
-		{matcher.GameYuGiOh, "ebay-sealed-yugioh-3"},
+		{matcher.GameMagic, "ebay-sealed-magic-4"},
+		{matcher.GamePokemon, "ebay-sealed-pokemon-4"},
+		{matcher.GameOnePiece, "ebay-sealed-onepiece-4"},
+		{matcher.GameYuGiOh, "ebay-sealed-yugioh-4"},
 		{matcher.GameLorcana, ""},
 	} {
 		if got := Version(tt.game); got != tt.want {
