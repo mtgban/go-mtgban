@@ -1,7 +1,9 @@
 package magic
 
 import (
+	"slices"
 	"testing"
+	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
 )
@@ -184,5 +186,26 @@ func TestEmblemNamedFirst(t *testing.T) {
 		if err != nil || co.SetCode != tt.setCode || co.Name != tt.want {
 			t.Errorf("Match(%q) = %v, want %s %s", tt.name, co, tt.setCode, tt.want)
 		}
+	}
+}
+
+// TestTokenPrintingsNewestFirst pins a token's printings in the order every
+// card's are in, however the sets were read.
+func TestTokenPrintingsNewestFirst(t *testing.T) {
+	sets := map[string]*Set{}
+	for i, code := range []string{"TAAA", "TBBB", "TCCC", "TDDD"} {
+		sets[code] = &Set{
+			Code:            code,
+			Name:            code,
+			ReleaseDateTime: time.Date(2020+i, 1, 1, 0, 0, 0, 0, time.UTC),
+			Tokens:          []Card{{Name: "Goblin", Types: []string{"Token"}, Identifiers: map[string]string{}}},
+		}
+	}
+	adjustTokens(sets)
+
+	want := []string{"TDDD", "TCCC", "TBBB", "TAAA"}
+	got := sets["TAAA"].Tokens[0].Printings
+	if !slices.Equal(got, want) {
+		t.Errorf("got %v, want %v", got, want)
 	}
 }

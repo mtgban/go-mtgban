@@ -824,8 +824,11 @@ func adjustTokens(sets map[string]*Set) {
 		}
 	}
 
+	for _, codes := range printings {
+		sortPrintings(sets, codes)
+	}
+
 	// Assign printings to tokens
-	// Sorting will happen later
 	for _, set := range sets {
 		for i := range set.Tokens {
 			if set.Tokens[i].Layout != "token" {
@@ -941,12 +944,12 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 		}
 	}
 
-	adjustTokens(ap.Data)
-
 	// Precompute ReleaseDateTime for all sets to avoid repeated time.Parse calls
 	for _, set := range ap.Data {
 		set.ReleaseDateTime, _ = time.Parse("2006-01-02", set.ReleaseDate)
 	}
+
+	adjustTokens(ap.Data)
 
 	for code, set := range ap.Data {
 		var filteredCards []Card
