@@ -22,7 +22,7 @@ cmd/* tools, GitHub Actions                          orchestration & ops
 ─────────────────────────────────────────────
 scraper packages (tcgplayer/, cardkingdom/, ...)     one package per store
 slabtitle/, auctionmatch/                            auction titles → cards (§2.8)
-ebaymatch/                                           eBay listings → cards (§2.9)
+ebaymatch/                                           eBay listings → cards, sealed → products (§2.9)
 internal/matchrun/                                   the loop both share
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
@@ -1594,8 +1594,8 @@ cases in `testdata/ebay_<game>_cases.tsv`, its house-only words split into a
 | Package | Role |
 |---|---|
 | `slabtitle/` (`market*.go`) | reads a seller's title, and a product record, against one game's backend; pure, no I/O |
-| `ebaymatch/` | the run (`Run`): reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `ebaymatchmodel`, prunes; and what the match job and the website share: `Verdict` and `Effective` |
-| `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, prints the matcher's `CatalogProblems` once, calls `ebaymatch.Run`, prints counts and the `report` worklist |
+| `ebaymatch/` | the run (`Run`): reads the pending rows from a `*sql.DB` it is handed, matches them, upserts `ebaymatchmodel`, prunes; the sealed pass (`RunSealed`, below `sealedtitle`); and what the match job and the website share: `Verdict` and `Effective` |
+| `cmd/ebaymatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, prints the matcher's `CatalogProblems` once, calls `ebaymatch.Run` (or, under `-kind sealed`, `ebaymatch.RunSealed`), prints counts and the `report` worklist |
 | `internal/matchrun/` | the loop `auctionmatch` and `ebaymatch` share: page by key, match, save a batch, prune; and `OpenDB` and `NotifyContext`, which both commands open the database and stop on a signal with |
 
 **Why a second reading.** The house reading of §2.8 expects what an auction
@@ -1902,8 +1902,9 @@ only `ebaymatchmodel`: its role needs `SELECT` on `ebaylistingmodel` and
 `ebaymatchmodel`.
 
 **`cmd/ebaymatch`.** `ebaymatch match -game G -datastore PATH [-kind
-listing|product|both] [-all] [-dry-run] [-batch N]` runs `Run` and prints
-the counts. `ebaymatch report -game G` writes nothing: it prints
+listing|product|both|sealed] [-all] [-dry-run] [-batch N]` runs `Run` and prints
+the counts; `-kind sealed` runs `RunSealed` instead, never as part of `both`
+(see the sealed pass below). `ebaymatch report -game G` writes nothing: it prints
 the verdicts by kind, status and reason, the share of live listings with an
 effective match (`Effective` over each listing and its product), how each
 was made (on the listing's own title, beside what its product's verdict
@@ -1914,7 +1915,9 @@ is for the terminal only; never paste it into a pull request, an issue or a
 fixture. The connection string is `AUCTION_DSN`. Exit codes: 0 for success;
 1 for a failure (the datastore, the database, a missing `AUCTION_DSN`, a
 run's error, an interrupted run included); 2 for a usage error (no command,
-an unknown command, flag, game or kind, a word left after the flags, a
+an unknown command, flag, game or kind, a game without a reading for the
+kind asked (`-kind sealed` takes `sealedtitle.Games()`, the others
+`slabtitle.MarketplaceGames()`), a word left after the flags, a
 match without `-datastore` or with a batch under 1). Neither it nor
 `cmd/auctionmatch` prints the DSN: the database's own
 errors are replaced by one fixed message each, and any other error text that
@@ -2072,6 +2075,31 @@ each rule's matching wording beside the nearest one it refuses, in
 `sealedtitle/testdata/counts.tsv`; `TestMeasure` runs the matcher over
 saved search pages and real catalogues when `SEALEDTITLE_CATALOGUES` and
 `SEALEDTITLE_TITLES` name their folders, and is skipped otherwise.
+
+**The sealed pass - `ebaymatch.RunSealed`.** The newspaper's eBay job keeps
+sealed listings in a table of their own, `ebaysealedlistingmodel`: the
+columns of `ebaylistingmodel` and the `segment` the listing was found under
+(`Pokemon/boxes`), its `game` holding the names `auctionmatch.StoredName`
+gives. `RunSealed(ctx, db, game, m, datastoreDate, opts)` is the listings'
+pass over it: through `matchrun.RunKind`, kind `sealed`, it reads the game's
+live sealed listings page by page on `item_id` by `matchrun.PendingCondition`
+(stale when the title changed, `title_changed_at`), matches each row's title
+and segment with `m` (`sealedtitle.Row`), saves each batch through the
+listings' save as kind `sealed` under `sealedtitle.Version(game)`, stamped
+with the read's clock five minutes back, and, unless a dry run, removes the
+sealed verdicts of the game's sealed family (`ebay-sealed-<game>-N`) whose
+listing row the crawl has deleted. `opts.Kinds` is ignored. A game outside
+`sealedtitle.Games()`, no database or no matcher is an error before the
+database is touched. A sealed verdict is never read by `Effective`, the
+listing readers or the product groups, which select kinds `listing` and
+`product` only, and the sealed family's prune pattern takes no marketplace
+version. The role needs `SELECT` on `ebaysealedlistingmodel` too.
+`cmd/ebaymatch match -kind sealed -game G -datastore PATH` loads only the
+game's catalogue (`datastore.ReadDated`, then `sealedtitle.New`), not the
+slab matchers, and runs `RunSealed`; its log names the rows "sealed
+listings". `report -kind sealed -game G` prints the game's live sealed
+listings by their sealed verdict's status and reason, made since the title
+last changed or else "not matched yet".
 
 ---
 
@@ -2326,9 +2354,10 @@ credentials.
   auction sales and live lots, `report` prints their counts and the titles
   that most often end without a card (§2.8).
 - **ebaymatch** - `match` writes the verdicts of one game's stored eBay
-  listings and products, `report` prints their counts, the share of listings
-  with an effective match and the titles that most often end without a card
-  (§2.9).
+  listings and products, or under `-kind sealed` of its sealed listings,
+  `report` prints their counts, the share of listings with an effective match
+  and the titles that most often end without a card, or under `-kind sealed`
+  the sealed counts (§2.9).
 - **manapoolOrders** - Mana Pool buyer-order CSV dumps.
 - **boosterGen / boosterList** - boosterGen draws boosters itself from
   `set.Booster` with weightedrand, not through `matcher/sealed`; boosterList

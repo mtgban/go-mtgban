@@ -11,11 +11,13 @@ import (
 	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
-// The two kinds of verdict ebaymatchmodel holds: one per listing, and one per
-// eBay product (an epid) shared by every listing of it.
+// The kinds of verdict ebaymatchmodel holds: one per graded card listing, one
+// per eBay product (an epid) shared by every listing of it, and one per sealed
+// listing (RunSealed), which Effective and the listing readers never select.
 const (
 	KindListing = "listing"
 	KindProduct = "product"
+	KindSealed  = "sealed"
 )
 
 // Verdict is one row of ebaymatchmodel.
