@@ -1,5 +1,7 @@
-// Command boosterList prints as JSON every card each sealed product of a set
-// can hold, or with -r the products each card can come from.
+// Command boosterList opens each sealed product of a set once, drawing its
+// packs at random, and prints as JSON the cards it held, or with -r the
+// products each card came from. A product sold in several configurations
+// lists them all.
 package main
 
 import (

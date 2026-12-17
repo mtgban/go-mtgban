@@ -461,9 +461,8 @@ from the shelf collision this section is about.
   (`utm_referrer`). It arrives as `opts.Affiliate`, from bantool's
   `AFFILIATE` variable, which CI sets from the repository variable
   `CSI_PARTNER`. Not a credential; nothing here requires auth.
-- Tests load a live datastore per game through `datastore_test.go`'s
-  `readGameDatastore`, which reads each game's file once and skips a test
-  whose variable is unset. Every game has tests here, gated on
+- Tests load a live datastore per game through `gametest.Backend`, which
+  reads each game's file once and skips a test whose variable is unset. Every game has tests here, gated on
   `ALLPRINTINGS5_PATH`, `POKEMON_PATH`, `ONEPIECE_PATH`, `RIFTBOUND_PATH`,
   `YUGIOH_PATH`, `LORCANA_PATH`, `GUNDAM_PATH` and `PALWORLD_PATH`. CI runs
   `coolstuffinc/...` under each non-Magic game's job, and the Magic job's

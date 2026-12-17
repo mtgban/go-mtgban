@@ -235,9 +235,9 @@ calling `ownMatcher` builds a matcher of its own on that same backend.
 
 Scraper suites read the non-Magic datastores too: bazaarofmagic,
 cardgamecorner, cardmarket, cardtrader, coolstuffinc, facetofacegames,
-gamenerdz, games401, miniaturemarket, starcitygames, tcgplayer and
-vegassingles, all through `gametest.Backend(t, game)`, which caches per binary
-and skips with the standard message. Call it directly rather than wrapping it
+gamenerdz, games401, miniaturemarket, starcitygames and vegassingles, all
+through `gametest.Backend(t, game)`, which caches per binary and skips with
+the standard message. Call it directly rather than wrapping it
 in a helper of the package's own.
 `internal/testrules`' CI-job check follows the games a package hands to
 `gametest.Backend`, so it fails a package missing from a game's job.
@@ -792,7 +792,7 @@ beside the datastore. Magic is in that map like every other game.
   edition naming no set that holds the card widens to every printing, and
   Magic's `FilterCards` passes a lone candidate without reading its number.
   Compare the landed `SetCode` and `Number` with what the probe asked for,
-  as `coolstuffinc`'s `pokemonNonHoloDeckExclusive` does.
+  as `coolstuffinc`'s `pokemonLandsAt` does.
 - `Normalize()` has deliberate *protection* entries that map a string to
   itself (`"waste land"`, `"trial and error"`, `"goblin // soldier"`, and
   `"welcome to"` kept whole as `"welcometo"`).

@@ -510,9 +510,8 @@ filed under a set the file does not list. Its `validate.Check` fails with
 `card %q in unknown set %s` (`internal/validate/validate.go`), and each of
 its builders `log.Fatalln`s on a validation error before it writes
 the file. MTGJSON, Magic's source, files every card inside its set and always
-carries the card's `identifiers`. Every datastore loader but Lorcana's skips
-a card whose set is not listed (`b.Sets[code] == nil`); Lorcana's has no such
-guard and would dereference a nil set. The loaders build a name's
+carries the card's `identifiers`. Every datastore loader skips a card whose
+set is not listed (`b.Sets[code] == nil`). The loaders build a name's
 `Printings` from every card without checking its set, the rules read each of
 those codes back through `b.Sets[code]`, and the Magic loader writes its own
 entries (`mtgjsonId`, `tokenSetCode`) into a card's `Identifiers` without
@@ -1128,7 +1127,8 @@ as above.
 
 **The sealed-name resolver** (core `matcher/sealed.go`) places a vendor's
 product name on one catalog product, for the sealed scrapers of cardmarket,
-cardtrader (with a hint), coolstuffinc, starcitygames and miniaturemarket.
+cardtrader (with a hint), coolstuffinc, starcitygames, miniaturemarket,
+gamenerdz and bazaarofmagic.
 Its rule is *unique or nothing*: a wrong sealed match reroutes a product's
 whole price history, while a refusal only loses coverage. `SortSealed`
 builds the index once at load: each product's tokens (ASCII-folded,
@@ -1258,8 +1258,8 @@ pins it directly; (4) **scrapers:
 breadth over depth** - a few fixture table tests for the gnarliest
 preprocessors catch the realistic break; `cardmarket` and `cardtrader` have
 grown well past table-test fixtures into many narrow, named `*_test.go`
-files each. `abugames`, `cardgamecorner`, `cardkingdom`, `cardmarket`,
-`gamenerdz`, `mintcard`, `mtgseattle`, `starcitygames`, `tcgplayer`, and
+files each. `abugames`, `bazaarofmagic`, `cardgamecorner`, `cardkingdom`,
+`cardmarket`, `gamenerdz`, `games401`, `mintcard`, `mtgseattle`, `starcitygames`, `tcgplayer`, and
 `toamagic` have a
 `preprocess_test.go` to copy the table-test shape from; several more
 packages carry tests of some other shape (a `*_test.go` covering a specific
@@ -1484,7 +1484,7 @@ keeps the title `printing`, as does a title with no number.
 
 | Key | Effect | Test |
 |---|---|---|
-| `distributions` | the houses' words for how a promotion was handed out ("Movie Gift") name, and explain a word of, only the products listed, each borne out by the catalog's `PromoSource` or a stated source | `TestLorcanaReadsTheHousesDistributionWords`, `TestLorcanaDistributionsAreBorneOut` |
+| `distributions` | the houses' words for how a promotion was handed out ("Movie Gift") name, and explain a word of, only the products listed, each borne out by the catalog's `PromoSource` or a stated source, or, where the entry gives neither, only by the catalog selling them | `TestLorcanaReadsTheHousesDistributionWords`, `TestLorcanaDistributionsAreBorneOut` |
 | `promo_source_tags` | "Prerelease" names the promotions whose `PromoSource` is the pack given, and the expansion it names is the only one a title may name beside it | `TestLorcanaReadsPrereleaseFromThePromotionSource` |
 | `participation_copies` | the promotions the publisher says every participant got | `TestLorcanaNeverTakesAParticipationCopyForAPlacing` |
 
@@ -1931,20 +1931,17 @@ always, returning a struct that holds `b` alongside unexported fields that
 its `register.go` sets from `mtgban.Options` (`logCallback`,
 `maxConcurrency`, optional `partner`/`affiliate`), `disableRetail`/
 `disableBuylist` set through `SetConfig` where the store can run one half
-alone (cardrush, coolstuffinc, enndal, facetofacegames, gamenerdz, games401,
+alone (bazaarofmagic, cardrush, coolstuffinc, enndal, facetofacegames, gamenerdz, games401,
 hareruya, manaleak, mtgseattle and strikezone; every other two-sided scraper
 runs both), and `inventory`/`buylist` + `inventoryDate`/`buylistDate`. A
 package that fans out does it via `mtgban.WorkerPool`; a store read in one
 request (cardkingdom, manapool, mintcard, merlion, arcanafrisia,
 facetofacegames' export) or paced one page at a time (wisdomguild, enndal,
 mtgseattle) does not. Every client comes from `mtgban.NewHTTPClient` except enndal's
-buylist without a pool, whose cloudscraper transport keeps its own pace, Card Kingdom's
-storefront clients (cloudscraper too), and the `cleanhttp` clients in
-tcgplayer's site-facing helpers. Clients that change the defaults: toamagic
-(`RateLimitLinearJitterBackoff`), cardsphere and mtgstocks
-(`LinearJitterBackoff`), abugames (`WithHTTPWritesOnce`), games401 (more
-retries), trolltrader (longer timeouts), mtgseattle (`WithHTTPProxy`) and enndal's
-pooled buylist (`WithHTTPProxy`, a 429 retried from the next IP).
+buylist without a pool, whose cloudscraper transport keeps its own pace, and
+Card Kingdom's storefront clients (cloudscraper too). A store that needs
+another backoff, retry rule, timeout or proxy names it in the options it
+passes there.
 `Options.ProxyPool` reads the pool's URL from `OXYLAB_PROXY_POOL` for
 mtgseattle and enndal's buylist; unset, both go out directly. A `preprocess.go` translates
 store naming into `InputCard` + `b.Match()`, skipping `ErrUnsupported`,
@@ -1956,7 +1953,7 @@ optional `sealed.go` (a *separate* scraper struct with its own `SealedMode`
 miniaturemarket, toamagic and secretdeskorrigans have no `api.go`, and
 cardmarket and cardkingdom take their clients from `go-cardmarket` and
 `go-cardkingdom`; manaleak, wisdomguild, trolltrader, vegassingles, merlion,
-arcanafrisia, cardsphere, miniaturemarket and manapool have no
+arcanafrisia, cardsphere, miniaturemarket, manapool and sealedev have no
 `preprocess.go`; miniaturemarket keeps its sealed scraper in
 `miniaturemarket.go`; the largest packages add one file per game
 (cardmarket, coolstuffinc, cardtrader).
@@ -2003,8 +2000,8 @@ aliasing error into `ErrUnsupported`, facetofacegames skips its own
 `errNoID`/`errNotHeld` sentinels silently, and the id-only scrapers log every
 `MatchID` error. `PriceRatio` is usually computed by reading back
 `inventory[cardId]` before inserting the buylist row (facetofacegames reads
-the row's own sell price, manaleak a `listedNM` map, and enndal and cardrush
-set none). Two scrapers delete a card's buylist entries: gamenerdz'
+the row's own sell price, manaleak a `listedNM` map, and arcanafrisia,
+cardrush, enndal, merlion and vegassingles set none). Two scrapers delete a card's buylist entries: gamenerdz'
 `dropUnbought` a card with no NM offer, and hareruya the entries of a
 duplicate listing once the card's own listing turns up.
 
@@ -2012,7 +2009,7 @@ duplicate listing once the card's own listing turns up.
 
 | Package | Service & auth | Notes |
 |---|---|---|
-| `tcgplayer` | OAuth via `go-tcgplayer` + cookie-authed marketplace APIs | The table-driven market, index and sealed scrapers every game prices through (see below), plus the SYP-list scraper (Magic, Pokemon, `QuantityPriority`); TCG Direct modeled as a Vendor with net-after-fees pricing. The per-seller scraper and the cookie, cart and seller clients are exported for tools and are not registered; `preprocess.go` is on no scrape path, only `cmd/tcgid4scryfall` calls it |
+| `tcgplayer` | OAuth via `go-tcgplayer` + cookie-authed marketplace APIs | The table-driven market, index and sealed scrapers every game prices through (see below), plus the SYP-list scraper (Magic, Pokemon, `QuantityPriority`; NM, or LP for a card listed in no NM); TCG Direct modeled as a Vendor with net-after-fees pricing. The per-seller scraper and the cookie, cart and seller clients are exported for tools and are not registered; `preprocess.go` is on no scrape path, only `cmd/tcgid4scryfall` calls it |
 | `cardmarket` | `Index` takes no credentials; `Market` and `Sealed` use OAuth 1.0 HMAC-SHA1 (gentle retry) | `Index` is a **Market** (`MarketNames → MKM Low/Trend`, `MetadataOnly`, `Family="MKM"`); `Market` prices live listings as `Cardmarket`/`Cardmarket Powersellers` (`MKM`/`MKMPS`), strictly one request at a time and pre-filtered by the site's price snapshot (`BAN_API_KEY`); `Sealed` prices sealed product; `Index` and `Market` share the `resolver` and need the id catalog (`CARDMARKET_CATALOG_PATH`) and, per `BridgeUseOf`, the CardTrader bridge; EUR→USD; every game but Palworld, each built from an `matcher.Game` and mapped to Cardmarket's id inside the package |
 | `cardtrader` | Bearer token | `Market` (**Market**, seller tiers, each with a graded twin (`CTGraded`, `CT0Graded`, `CT1DRGraded`) whose slabs are read from the listing's description, `Family="CT"`, `CountryFlag="EU"`); every game, each built from a `matcher.Game` and mapped to Card Trader's id inside the package; `Sealed` mirror for all but Palworld; bulk upload + cart APIs |
 | `cardkingdom` | Public pricelist via `go-cardkingdom`; the storefront through cloudscraper for slabs | Buylist at every condition from its published grade schedule, with price ratios; `CreditMultiplier 1.3`; out-of-stock listings kept for their link, with the `Card Kingdom (last known)` (`CKBLLast`) sub-vendor; singles + `sealed.go` + `graded.go` (slabs, as `CKGraded`, read page by page from the storefront) are separate scrapers |
@@ -2135,7 +2132,7 @@ credentials.
   target. `targets()` also holds half overrides: Yu-Gi-Oh and Lorcana
   `coolstuffinc_sealed` run their seller half alone. `-format` json/csv/ndjson, optionally followed by any compression
   extension simplecloud handles (`.xz`, `.bz2`, `.gz`); output through
-  `github.com/mtgban/simplecloud` to local/B2/GCS/S3/HTTP; optional HMAC
+  `github.com/mtgban/simplecloud` to local/B2/GCS/S3; optional HMAC
   signing (`BAN_SECRET`); all credentials via env vars (godotenv autoload).
   It blank-imports `matcher/games`, which is what lets `-datastore` accept
   a file for any game without further configuration. The log
@@ -2181,8 +2178,9 @@ credentials.
 - **manapoolOrders** - Mana Pool buyer-order CSV dumps.
 - **boosterGen / boosterList** - boosterGen draws boosters itself from
   `set.Booster` with weightedrand, not through `matcher/sealed`; boosterList
-  prints, per sealed product, the cards of one random opening, through
-  `sealed.BoosterPicks` for packs. Both, and tcgid4scryfall, read a local
+  prints, per sealed product, the cards of one opening, its packs drawn at
+  random through `sealed.BoosterPicks` and every configuration of a variable
+  product listed. Both, and tcgid4scryfall, read a local
   AllPrintings file, and `ALLPRINTINGS5_PATH` overrides their flag.
 - **tcgid4scryfall** - TCGplayer id → Scryfall id mapping export.
 

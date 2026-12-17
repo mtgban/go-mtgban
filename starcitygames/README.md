@@ -400,8 +400,8 @@ and 50 landed on one face:
 
 - `SCG_API_KEY` - the HawkSearch catalog download. Local: `go-mtgban/.env`.
 - `FLESHANDBLOOD_PATH` / `ALLPRINTINGS5_PATH` / `LORCANA_PATH` /
-  `RIFTBOUND_PATH` - the datastores tests load lazily (`withMagic`,
-  `withGameDatastore`); each CI job sets exactly one, so a test needing a
+  `RIFTBOUND_PATH` - the datastores tests load lazily
+  (`gametest.Backend`); each CI job sets exactly one, so a test needing a
   specific game skips cleanly everywhere else.
 - Rebuilding a fresh Flesh and Blood datastore locally (needed to verify
   anything that reads `Card.Artist`, or any FaB fix generally, against
