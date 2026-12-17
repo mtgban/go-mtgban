@@ -4,6 +4,7 @@ import (
 	"embed"
 	"encoding/json"
 	"fmt"
+	"io"
 	"maps"
 	"regexp"
 	"slices"
@@ -124,7 +125,8 @@ func aliased(text string, aliases []alias) string {
 }
 
 // readData reads one of the data files into the value given. A key the value
-// does not hold is an error, so a misspelled one leaves no list empty.
+// does not hold is an error, so a misspelled one leaves no list empty, and so
+// is anything after the value, as an object closed too early leaves.
 func readData(name string, into any) error {
 	file, err := dataFiles.Open(name)
 	if err != nil {
@@ -136,6 +138,10 @@ func readData(name string, into any) error {
 	err = decoder.Decode(into)
 	if err != nil {
 		return fmt.Errorf("%s: %w", name, err)
+	}
+	_, err = decoder.Token()
+	if err != io.EOF {
+		return fmt.Errorf("%s: data after the JSON value", name)
 	}
 	return nil
 }

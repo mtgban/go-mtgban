@@ -1,9 +1,13 @@
 package slabtitle
 
 import (
+	"embed"
 	"fmt"
 	"testing"
 )
+
+//go:embed testdata/trailing_data.json
+var trailingData embed.FS
 
 // runCase is a row and the verdict its game's matcher answers (verdictLine),
 // so a gate the run reads out of order shows here even where no golden row
@@ -1200,6 +1204,20 @@ func TestInsideOtherReadsOnlyAnotherSetsLongerPhrase(t *testing.T) {
 		if got != want {
 			t.Errorf("insideOther(%s %q) = %v, want %v", candidate.set, spelled[candidate], got, want)
 		}
+	}
+}
+
+// A data file holds one value: what stands after it is refused, not dropped.
+func TestReadDataRefusesDataAfterTheValue(t *testing.T) {
+	files := dataFiles
+	t.Cleanup(func() { dataFiles = files })
+	dataFiles = trailingData
+	var held struct {
+		Phrases []string `json:"phrases"`
+	}
+	err := readData("testdata/trailing_data.json", &held)
+	if err == nil {
+		t.Errorf("readData took a file with data after its value, reading %q", held.Phrases)
 	}
 }
 
