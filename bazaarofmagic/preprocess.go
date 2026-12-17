@@ -25,8 +25,8 @@ var qualifierRe = regexp.MustCompile(`\s*\(([^()]*)\)$`)
 var numberRe = regexp.MustCompile(`^#\s*(\S+)$`)
 
 // artRe matches the art a basic land is, counted in collector number order
-// within its set: "Forest (3)".
-var artRe = regexp.MustCompile(`^[1-9]$`)
+// within its set: "Forest (3)", and past nine in the promo sets.
+var artRe = regexp.MustCompile(`^[1-9][0-9]?$`)
 
 // bomCondition maps the store's grades onto ours. It grades on its own
 // scale, M, NM, EX, VG, GD and Poor, so it keeps its own table.
@@ -340,6 +340,28 @@ func accepts(b *matcher.Backend, set Set, l *listing, co *matcher.CardObject) bo
 	}
 	if l.retro && co.FrameVersion != "1997" && co.FrameVersion != "1993" {
 		return false
+	}
+	if strings.Contains(l.card.Variation, "foil-etched") && !co.Etched {
+		return false
+	}
+	switch set.Code {
+	case "fnm":
+		if !co.HasPromoType(magic.PromoTypeFNM) && !co.HasPromoType(magic.PromoTypePromoPack) {
+			return false
+		}
+	case "pov":
+		// Arena League and Player Rewards cards have sets of their own, the
+		// tokens aside.
+		if co.HasPromoType(magic.PromoTypeArenaLeague) ||
+			co.HasPromoType(magic.PromoTypePlayerRewards) && !co.HasPromoType(magic.PromoTypeToken) {
+			return false
+		}
+		// The 30th Anniversary promos are filed here by name alone, which
+		// the matcher answers with an older promo.
+		plays, err := b.GetSet("P30A")
+		if err == nil && l.card.Variation == "" && co.SetCode != plays.Code && len(numbersOf(b, plays, l.card.Name)) > 0 {
+			return false
+		}
 	}
 	_, pooled := promoSets[set.Code]
 	if !pooled && !strings.HasSuffix(set.Name, " Promo's") {

@@ -58,6 +58,8 @@ func TestPreprocessMatch(t *testing.T) {
 		{Set{"sld", "Secret Lair Drop Series"}, "Sol Ring (Deadpool) (confetti foil)", "11", "SLD#IFIYW-10*", mtgban.NM},
 		{Set{"pov", "Overige promo's"}, "Path of Ancestry (#914) (foil) (borderless)", "1", "SLD#914*", mtgban.NM},
 		{Set{"pov", "Overige promo's"}, "Liliana of the Dark Realms (Comic-Con 2013) (foil)", "1", "PSDC#102★*", mtgban.NM},
+		{Set{"pov", "Overige promo's"}, "Sliver token (1/1)", "0", "P03#3", mtgban.NM},
+		{Set{"fnm", "Friday Night Magic"}, "Infernal Grasp (foil)", "1", "MID#389*", mtgban.NM},
 		{Set{"usg", "Urza's Saga"}, "Karn, Silver Golem (P)", "0", "USG#298", mtgban.PO},
 	}
 	for _, test := range tests {
@@ -99,6 +101,7 @@ func TestPreprocessSkips(t *testing.T) {
 		{Set{"2ed", "Unlimited"}, "Timetwister (BGS 8.5)"},
 		// One of two promos the title does not tell apart.
 		{Set{"pov", "Overige promo's"}, "Serra Angel (2) (foil)"},
+		{Set{"pov", "Overige promo's"}, "Forest (12) (foil)"},
 	} {
 		_, err := preprocess(b, test.set, test.title, "0")
 		if !errors.Is(err, errSkip) {
@@ -122,6 +125,16 @@ func TestAcceptsRefuses(t *testing.T) {
 		{Set{"pov", "Overige promo's"}, "Arcane Signet (retro frame) (foil)", "1"},
 		// No promo at all.
 		{Set{"pov", "Overige promo's"}, "Gandalf the White", "0"},
+		// A 30th Anniversary promo, which lands on an older one.
+		{Set{"pov", "Overige promo's"}, "Eternal Witness (foil)", "1"},
+		{Set{"pov", "Overige promo's"}, "Path of Ancestry (foil)", "1"},
+		// Player Rewards and Arena League have sets of their own.
+		{Set{"pov", "Overige promo's"}, "Pyroclasm", "0"},
+		{Set{"pov", "Overige promo's"}, "Diabolic Edict (foil)", "1"},
+		// No etched finish.
+		{Set{"pov", "Overige promo's"}, "Arcane Signet (foil-etched)", "2"},
+		// A promo pack card, which lands on a later promo.
+		{Set{"fnm", "Friday Night Magic"}, "Expressive Iteration", "0"},
 	} {
 		l, err := preprocess(b, test.set, test.title, test.finish)
 		if err != nil {
