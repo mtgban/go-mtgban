@@ -114,6 +114,25 @@ func TestGetGroups(t *testing.T) {
 	}
 }
 
+// A listing short of its total comes back with what was read and an error.
+func TestGetListingsShort(t *testing.T) {
+	for _, test := range []struct {
+		shop  shop
+		want  int
+		short bool
+	}{
+		{shop{}, 0, false},
+		{shop{total: 20}, 20, false},
+		{shop{total: 300}, 300, false},
+		{shop{total: 300, lost: 2}, pageSize, true},
+	} {
+		rows, err := GetListings(context.Background(), &http.Client{Transport: test.shop}, singlesURL, SinglesQuery("usg"))
+		if len(rows) != test.want || (err != nil) != test.short {
+			t.Errorf("%+v: read %d rows, %v, want %d, short %v", test.shop, len(rows), err, test.want, test.short)
+		}
+	}
+}
+
 func TestGetStock(t *testing.T) {
 	for _, test := range []struct {
 		shop shop

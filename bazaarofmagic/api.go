@@ -181,12 +181,18 @@ func BuylistQuery(code string) url.Values {
 
 // GetListings returns every row of the listing at link with query v,
 // slicing it by rarity, and then walking it by name from both ends, where
-// one listing would run past maxResults. A listing still too long after
-// that is returned as far as it reaches, with an error saying so.
+// one listing would run past maxResults. A listing that comes back short of
+// its total is returned as far as it reaches, with an error saying so.
 func GetListings(ctx context.Context, client *http.Client, link string, v url.Values) ([]Listing, error) {
 	rows, total, err := walk(ctx, client, link, v, "")
-	if err != nil || total <= maxResults {
-		return rows, err
+	if err != nil {
+		return nil, err
+	}
+	if total <= maxResults {
+		if len(rows) < total {
+			return rows, fmt.Errorf("%s?%s: read %d of %d rows", link, v.Encode(), len(rows), total)
+		}
+		return rows, nil
 	}
 
 	seen := map[string]bool{}
