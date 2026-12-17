@@ -2021,8 +2021,9 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      Two") and "[N]" or "{N}" are read as counts too, and a product whose
      name says the words ("3 Pack Blister", "Two Legends") answers for them.
 2. Clean (`clean.go`): the game's names, condition, shipping, presale dates,
-   set codes, art and topper words, and a seller's shorthand ("ETB", "UPC",
-   "1st Ed") are dropped or spelled out, so the resolver is handed the
+   set codes, art and topper words, the size of a promo card, and a seller's
+   shorthand ("ETB", "UPC", "1st Ed") are dropped or spelled out, so the
+   resolver is handed the
    product's words; a word a set or product name says beside its neighbour
    ("New" in "Awakening of the New Era", "Heavy" in "Heavy Hitters") stays.
    A Pokemon title saying "Celebrations" beside "30th" is read as the 30th
@@ -2037,7 +2038,8 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    it is the box a loose pack came out of. A seller's bracketed tag is not dropped for being bracketed.
 3. Resolve: `matcher.Backend.ResolveSealedTied` is asked the cleaned name,
    then, when that reaches nothing, the name without the counts of what the
-   product holds, then the name without the era (Pokemon's "Scarlet &
+   product holds and the box a collection is called ("Figure Collection
+   Mewtwo Box"), then the name without the era (Pokemon's "Scarlet &
    Violet", "Mega Evolution"), which may only settle a tie on one of its
    products. A product reached must agree with the title: a title naming a
    box alone is no pack, a "blister", "display", "sleeved", "collector" or
@@ -2071,8 +2073,8 @@ names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-2`, `ebay-sealed-pokemon-2`,
-`ebay-sealed-onepiece-2` and `ebay-sealed-yugioh-2` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-3`, `ebay-sealed-pokemon-3`,
+`ebay-sealed-onepiece-3` and `ebay-sealed-yugioh-3` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in

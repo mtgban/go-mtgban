@@ -67,6 +67,7 @@ var rewrites = []shorthand{
 	// bundle.
 	{regexp.MustCompile(`\bbundle box\b`), "bundle", ""},
 	{regexp.MustCompile(`\bminibox(es)?\b`), "mini box$1", ""},
+	{regexp.MustCompile(`\bcentre\b`), "center", ""},
 	{regexp.MustCompile(`\btmnt\b`), "teenage mutant ninja turtles", "teenage mutant"},
 }
 
@@ -122,8 +123,9 @@ var displayRewrites = map[bool][]struct {
 	},
 }
 
-// pokemonCenter is Pokemon's shorthand for its own store's editions.
-var pokemonCenter = regexp.MustCompile(`\bpc\b`)
+// pokemonCenter is the sellers' shorthand for the editions Pokemon's own
+// store sells.
+var pokemonCenter = regexp.MustCompile(`\b(?:pc|pkc)\b`)
 
 // reDate is a date written with slashes, read before the slashes become
 // spaces: "1/29", "12/4/26".
@@ -231,10 +233,28 @@ var contents = regexp.MustCompile(`\b(?:` +
 	`\d+ (?:mini )?boxes|\d+ tins` +
 	`)\b`)
 
-// collectionBox is a collection a seller calls a box; the catalogues name the
-// collection. Read, like the contents, only when the title as written reaches
+// dropCollectionBox drops the box a seller calls a collection, said right
+// after it or after the few words it is told apart by ("Figure Collection
+// Mewtwo Box"); the catalogues name the collection. A box naming a product
+// of its own stays ("Binder Collection Booster Box", "Collection Sylveon ex
+// Box"). Read, like the contents, only when the title as written reaches
 // nothing.
-var collectionBox = regexp.MustCompile(`\bcollection box\b`)
+func dropCollectionBox(ws []string) []string {
+	var out []string
+	for i, w := range ws {
+		collection := false
+		for k := i - 1; w == "box" && k >= max(0, i-4); k-- {
+			collection = ws[k] == "collection"
+			if collection || productNouns[ws[k]] || ws[k] == "trainer" || ws[k] == "ex" {
+				break
+			}
+		}
+		if !collection {
+			out = append(out, w)
+		}
+	}
+	return out
+}
 
 // noiseWords are single words that say nothing about the product. One that a
 // set or product name says beside the next or the previous word of the title
@@ -250,7 +270,10 @@ var noiseWords = map[string]bool{
 	"christmas": true, "xmas": true, "holiday": true, "holidays": true, "deadstock": true, "vintage": true,
 	"wizards": true, "sold": true, "available": true, "qty": true, "w": true, "with": true, "from": true,
 	"+": true, "&": true, "brand": true, "listing": true, "item": true, "great": true, "awesome": true,
-	"amazing": true, "rare": true, "htf": true, "oop": true,
+	"amazing": true, "rare": true, "htf": true, "oop": true, "uk": true, "dispatch": true, "seal": true,
+	"release": true, "mpn": true,
+	// The size of the promo card a collection holds.
+	"oversized": true, "oversize": true,
 	// A weighed pack, and damage to the packaging said in one word.
 	"heavy": true, "weighed": true, "damaged": true, "damage": true, "dented": true, "dent": true,
 	"dents": true, "dinged": true, "defect": true, "defects": true, "tear": true, "tears": true,
@@ -307,7 +330,7 @@ func (m *Matcher) clean(title string) cleaned {
 	})
 
 	full := m.keep(strings.Fields(text))
-	bare := m.keep(strings.Fields(collectionBox.ReplaceAllString(contents.ReplaceAllString(full, " "), "collection")))
+	bare := m.keep(dropCollectionBox(strings.Fields(contents.ReplaceAllString(full, " "))))
 	out := cleaned{bare: bare}
 	add := func(name string) {
 		name = strings.Join(strings.Fields(name), " ")

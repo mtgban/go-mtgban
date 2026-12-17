@@ -249,3 +249,13 @@ YuGiOh/boxes	Yugioh Duelist Pack Lantern Booster Box 1st Edition	matched		Duelis
 #
 # A pencil case packed with a product is no case of products.
 Pokemon/boxes	Pokemon Set One Explorer Chest Plus Pencil Case	matched		Set One Explorer Chest Plus Pencil Case
+#
+# Seller words that name no product: where it ships from, the promo card's
+# size, and the box a collection comes in. PKC is the Pokemon Center.
+Pokemon/boxes	Set One PKC ETB Factory Sealed	matched		Set One Pokemon Center Elite Trainer Box (Exclusive)
+Pokemon/boxes	Set One Pokemon Centre Elite Trainer Box PKC	matched		Set One Pokemon Center Elite Trainer Box (Exclusive)
+Pokemon/boxes	Set One Booster Box New Seal UK Fast Dispatch MPN 100-20000	matched		Set One - Booster Box
+Pokemon/boxes	Set One Booster Bundle *PRESALE* 02/06/2027 RELEASE	matched		Set One Booster Bundle
+Pokemon/boxes	Lapras ex Special Collection Promo Oversized Sealed Box	matched		Lapras ex Special Collection
+Pokemon/boxes	Lapras ex Collection Special Collection Box	matched		Lapras ex Special Collection
+Pokemon/boxes	Lapras ex Special Collection Booster Box	unmatched	no_product
