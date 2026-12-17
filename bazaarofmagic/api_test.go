@@ -5,6 +5,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
 	"os"
 	"slices"
@@ -12,6 +13,10 @@ import (
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 func TestParseListing(t *testing.T) {
@@ -123,6 +128,44 @@ func TestGetStock(t *testing.T) {
 		rows, err := GetStock(context.Background(), &http.Client{Transport: test.shop}, "1")
 		if len(rows) != test.want || (err == nil) != (test.want > 0) {
 			t.Errorf("%+v: read %d rows, %v, want %d", test.shop, len(rows), err, test.want)
+		}
+	}
+}
+
+// counter serves a buylist of one card.
+type counter struct{}
+
+func (counter) RoundTrip(req *http.Request) (*http.Response, error) {
+	body := `<div class="pagination">1 - 1 of 1</div><table><tbody><tr>
+		<td><a class="image-hover" href="/p/x/1" data-foil="0">Yawgmoth's Will</a></td>
+		<td class="text-right"><span>€ 111,15</span></td></tr></tbody></table>`
+	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Request: req}, nil
+}
+
+// The buylist lists what it pays in credit, and the record holds cash.
+func TestScrapeBuylistCash(t *testing.T) {
+	bom, err := NewScraper(gametest.Backend(t, matcher.GameMagic))
+	if err != nil {
+		t.Fatal(err)
+	}
+	bom.client = &http.Client{Transport: counter{}}
+	bom.rate = 1
+	bom.scrapeBuylist(context.Background(), []Set{{Code: "usg", Name: "Urza's Saga"}})
+
+	want := map[mtgban.Condition]string{mtgban.NM: "85.50", mtgban.SP: "68.40", mtgban.MP: "51.30", mtgban.HP: "34.20"}
+	if len(bom.Buylist()) != 1 {
+		t.Fatalf("got %d cards, want 1", len(bom.Buylist()))
+	}
+	for _, entries := range bom.Buylist() {
+		got := map[mtgban.Condition]string{}
+		for _, entry := range entries {
+			got[entry.Conditions] = fmt.Sprintf("%.2f", entry.BuyPrice)
+			if entry.Conditions == mtgban.NM && entry.BuyPrice != 85.5 {
+				t.Errorf("NM pays %v, want 85.5", entry.BuyPrice)
+			}
+		}
+		if !maps.Equal(got, want) {
+			t.Errorf("got %v, want %v", got, want)
 		}
 	}
 }

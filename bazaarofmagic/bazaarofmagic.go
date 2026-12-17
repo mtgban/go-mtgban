@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"math"
 	"net/http"
 	"time"
 
@@ -14,6 +15,11 @@ import (
 
 // A full crawl at two takes about five minutes and draws no 429.
 const defaultConcurrency = 2
+
+// creditMultiplier is what store credit pays over cash, by the store's own
+// example of 5.00 euro or 6.50 in credit. The buylist lists the credit price:
+// divided by this, its prices come out in whole cents, the highest whole euro.
+const creditMultiplier = 1.3
 
 // buyGrades is the store's published buy-in schedule: what each grade below
 // NM pays as a share of the NM price.
@@ -191,10 +197,12 @@ func (bom *BazaarOfMagic) scrapeBuylist(ctx context.Context, sets []Set) {
 				if !ok || l.cond != mtgban.NM {
 					continue
 				}
+				// The store sets its cash prices in whole cents.
+				cash := math.Round(row.Price/creditMultiplier*100) / 100
 				for _, grade := range buyGrades {
-					results <- entry{cardID: cardID, nmBuy: row.Price * bom.rate, buy: &mtgban.BuylistEntry{
+					results <- entry{cardID: cardID, nmBuy: cash * bom.rate, buy: &mtgban.BuylistEntry{
 						Conditions: grade.cond,
-						BuyPrice:   row.Price * grade.factor * bom.rate,
+						BuyPrice:   cash * grade.factor * bom.rate,
 						URL:        row.URL,
 						OriginalID: row.ID,
 					}}
@@ -282,9 +290,7 @@ func (bom *BazaarOfMagic) Info() (info mtgban.ScraperInfo) {
 	info.CountryFlag = "EU"
 	info.InventoryTimestamp = &bom.inventoryDate
 	info.BuylistTimestamp = &bom.buylistDate
-	// Store credit pays 1.3 times the cash price, by the store's own
-	// example of 5.00 euro or 6.50 in credit.
-	info.CreditMultiplier = 1.3
+	info.CreditMultiplier = creditMultiplier
 	// The listings show a price but no stock count.
 	info.NoQuantityInventory = true
 	info.Game = bom.backend.Game
