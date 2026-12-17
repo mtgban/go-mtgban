@@ -1016,6 +1016,7 @@ func sealedNameSaysMore(said map[string]bool, words, shorter []string, shelved m
 var sealedLanguageWords = map[string]bool{
 	"chinese": true, "simplified": true, "japanese": true, "french": true,
 	"german": true, "italian": true, "spanish": true, "portuguese": true,
+	"korean": true, "russian": true,
 }
 
 // sealedAsideRe matches the phrases a storefront sets aside from the run of a
