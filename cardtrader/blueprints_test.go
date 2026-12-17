@@ -19,7 +19,7 @@ func (f transportFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 
 // TestBlueprintsForGameIDOrder pins that a pooled fetch returns the
 // blueprints in catalog order however the expansions finish, and skips the
-// one that fails.
+// one that fails, counting it.
 func TestBlueprintsForGameIDOrder(t *testing.T) {
 	expansions := `[{"id":1,"game_id":26,"name":"One"},{"id":2,"game_id":26,"name":"Two"},` +
 		`{"id":9,"game_id":1,"name":"Magic"},{"id":3,"game_id":26,"name":"Three"},` +
@@ -72,7 +72,7 @@ func TestBlueprintsForGameIDOrder(t *testing.T) {
 	if !slices.Equal(ids, want) {
 		t.Errorf("got blueprints %v, want %v", ids, want)
 	}
-	wantLogs := []string{"skipping 4 Four due to boom"}
+	wantLogs := []string{"skipping 4 Four due to boom", "Lost the blueprints of 1 of 5 expansions"}
 	if !slices.Equal(logs, wantLogs) {
 		t.Errorf("got logs %q, want %q", logs, wantLogs)
 	}

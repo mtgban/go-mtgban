@@ -81,7 +81,7 @@ func TestMatchSealedCatalogSkippedExpansion(t *testing.T) {
 	if err == nil {
 		t.Fatalf("got %d matches, want an error", len(got))
 	}
-	if !strings.Contains(err.Error(), "fetch: 1,") || !strings.Contains(err.Error(), "2 Generation Pulse") {
+	if !strings.Contains(err.Error(), "Lost the blueprints of 1 of 2 expansions") || !strings.Contains(err.Error(), "2 Generation Pulse") {
 		t.Errorf("error %q does not name the count and the first skip", err)
 	}
 }
@@ -103,7 +103,7 @@ func TestSealedBridgeStrict(t *testing.T) {
 	if err == nil {
 		t.Fatalf("got %d links, want an error", len(bridge))
 	}
-	if !strings.Contains(err.Error(), "fetch: 1,") || !strings.Contains(err.Error(), "2 Generation Pulse") {
+	if !strings.Contains(err.Error(), "Lost the blueprints of 1 of 2 expansions") || !strings.Contains(err.Error(), "2 Generation Pulse") {
 		t.Errorf("error %q does not name the count and the first skip", err)
 	}
 }
@@ -112,15 +112,15 @@ func TestSealedBridgeStrict(t *testing.T) {
 // when an expansion is skipped, as bantool reads it.
 func TestSealedBridgeLoggedTolerant(t *testing.T) {
 	client := &CTAuthClient{client: &http.Client{Transport: catalogTransport(true)}}
-	var logs []string
+	var logs int
 	_, err := sealedBridge(context.Background(), client, matcher.GameGundam, func(string, ...any) {
-		logs = append(logs, "skip")
+		logs++
 	})
 	if err != nil {
 		t.Fatalf("sealedBridge(): %v", err)
 	}
-	if len(logs) != 1 {
-		t.Errorf("logged %d skips, want 1", len(logs))
+	if logs != 2 {
+		t.Errorf("logged %d lines, want the skip and the count", logs)
 	}
 }
 
