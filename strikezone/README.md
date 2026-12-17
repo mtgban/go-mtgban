@@ -25,6 +25,12 @@ Rejected: reading a promo shelf as a selector for every ambiguous card (it chose
 Vito and Go for the Throat wrongly), and a row for a treatment word the listing
 names but the printing lacks (no listing in the 2026-10-05 capture reaches it).
 
+## Signed cards
+
+"(Signed)" is the store's word for a headliner, whose signature is part of the
+printing, so such a row takes the card's one headliner printing. A signed card
+with none, or with several, is skipped: it has no printing of its own.
+
 ## Secret Lair bare names
 
 A bare Secret Lair name filed under several drops is refused unless the finish

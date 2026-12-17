@@ -28,6 +28,11 @@ yet is matched by its name.
 Neither mode lists the whole catalog (retail is what is in stock, the buylist
 what has an offer), so `MatchSealedCatalog` reads both.
 
+What is no sealed product is skipped without a line by the words of its name:
+accessories (`sealedAccessory`), merchandise (`sealedMerchandise`) and comics
+(`sealedManga`). Before adding a word, check that no sealed product's name in
+any datastore holds it: "calendar" alone would drop Pokemon's Holiday Calendar.
+
 ## Guards on the wording rules
 
 These guards keep the buylist rules from widening:

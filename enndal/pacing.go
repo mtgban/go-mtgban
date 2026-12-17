@@ -22,8 +22,9 @@ const (
 const storeBlock = 5 * time.Minute
 
 // buylistBudget is how long the buylist may spend on throttled requests and
-// the waits after them in one walk. A blocked runner's 429s last the whole run, and a walk that
-// waits them out loses the store's prices too when the job is killed.
+// the waits after them in one walk. A blocked runner's 429s last the whole
+// run, and a walk that waits them out loses the store's prices too when the
+// job is killed.
 const buylistBudget = 30 * time.Minute
 
 // throttle keeps the server's cooldown attached to the failed page.
