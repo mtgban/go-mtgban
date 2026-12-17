@@ -3,8 +3,11 @@ package bazaarofmagic
 import (
 	"testing"
 
+	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
+
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 // sealedBackend is a game of one set holding the named products, each under
@@ -100,7 +103,7 @@ func TestSealedMatchProduct(t *testing.T) {
 }
 
 func TestSealedIndexFind(t *testing.T) {
-	b := realDatastore(t)
+	b := gametest.Backend(t, matcher.GameMagic)
 	index := newSealedIndex(b)
 
 	tests := []struct {
