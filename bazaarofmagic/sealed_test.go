@@ -67,6 +67,7 @@ func TestSealedMatchProduct(t *testing.T) {
 				{"4", "Pokémon: 30th Celebration - Battle Deck (set of 2)", "", mtgban.SealedRefused, sealedNoMatch},
 				{"5", "Pokemon - Scarlet & Violet Journey Together Premium Checklane Blister (set of 2)", "", mtgban.SealedRefused, sealedNoMatch},
 				{"6", "Pokémon - Mini Portfolio: Scarlet & Violet Journey Together", "", mtgban.SealedRefused, sealedNotSealed},
+				{"7", "Pokémon: Mega Evolution - Chaos Rising Booster Box (36 boosters - Korean)", "", mtgban.SealedRefused, sealedLanguage},
 			},
 		},
 		matcher.GameOnePiece: {
@@ -127,6 +128,9 @@ func TestSealedIndexFind(t *testing.T) {
 		// The datastore holds neither a Japanese box nor a land pack.
 		{"Magic: The Gathering - Final Fantasy Collector Booster Box (12 boosters - Japanese)", ""},
 		{"Foil Basic Land Pack Kaldheim (40 cards)", ""},
+		// Nor the English box in another language.
+		{"Boosterbox Theros (36 boosters - Korean)", ""},
+		{"Boosterbox Theros (36 boosters - Italian)", ""},
 	}
 	for _, test := range tests {
 		uuid, found := index.find(test.listing)

@@ -82,6 +82,9 @@ var sealedPrefixRe = regexp.MustCompile(`^magic:? the gathering\s*-?\s*`)
 // rather than which box it is: "(36 boosters)", "(incl. 3 play boosters)".
 var sealedCountRe = regexp.MustCompile(`\((\d+ (boosters?|cards?|packs?)|incl\.?)[^)]*\)`)
 
+// sealedLanguageRe matches the languages a count can name.
+var sealedLanguageRe = regexp.MustCompile(`(?i)\b(?:chinese|french|german|italian|japanese|korean|portuguese|russian|spanish)\b`)
+
 var sealedWordRe = regexp.MustCompile(`[a-z0-9]+`)
 
 // sealedNoise are words one side writes and the other leaves out.
@@ -110,10 +113,7 @@ func sealedWords(name string) []string {
 	name = strings.ToLower(name)
 	name = sealedPrefixRe.ReplaceAllString(name, "")
 	name = sealedCountRe.ReplaceAllStringFunc(name, func(s string) string {
-		if strings.Contains(s, "japanese") {
-			return " japanese "
-		}
-		return " "
+		return " " + strings.Join(sealedLanguageRe.FindAllString(s, -1), " ") + " "
 	})
 	name = strings.ReplaceAll(name, "'", "")
 
