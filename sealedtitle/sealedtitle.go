@@ -340,13 +340,17 @@ const boosterBox = "booster box"
 // Read by: fits alone.
 var productTypes = []string{"elite trainer box", "bundle", "collection", "tin", "blister", "deck", "kit"}
 
+// reFewCards is a count of cards no full Pokemon booster pack holds. The
+// smallest, such as Detective Pikachu's, hold four.
+var reFewCards = regexp.MustCompile(`\b(?:[1-3]|one|two|three) cards?\b`)
+
 // fits reports what keeps a product the title reached from being the one
 // unit it sells: ReasonSeveralUnits for a title naming a booster box beside
 // another kind of product the reached one is, stating a multiple of the
 // packs the product holds, or a small number beside its holder that the
 // product is not named with; ReasonNoProduct for a booster box named beside a
-// product that is none, or a count of packs the product cannot hold; "" when
-// nothing does.
+// product that is none, or a count of packs or cards the product cannot hold;
+// "" when nothing does.
 func (m *Matcher) fits(title, cleaned, uuid string) string {
 	name := " " + line(words(m.b.UUIDs[uuid].Name)) + " "
 	asked := " " + cleaned + " "
@@ -359,6 +363,13 @@ func (m *Matcher) fits(title, cleaned, uuid string) string {
 				return ReasonSeveralUnits
 			}
 		}
+		return ReasonNoProduct
+	}
+	// Pokemon's packs of three cards are products of their own ("<set> Fun
+	// Pack", "Mini Booster Pack", "3-Card Booster Pack"); no other booster
+	// pack holds so few.
+	if m.game == matcher.GamePokemon && reFewCards.MatchString(line(words(title))) &&
+		strings.Contains(name, " booster pack ") && !strings.Contains(name, " mini ") && !reFewCards.MatchString(name) {
 		return ReasonNoProduct
 	}
 	// A small number right before a holder is how many are sold, unless

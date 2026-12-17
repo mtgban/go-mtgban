@@ -60,6 +60,7 @@ var testCatalogues = map[matcher.Game]struct {
 			{"so-box", "Set One - Booster Box", "SO", 0},
 			{"so-pack", "Set One - Booster Pack", "SO", 0},
 			{"so-sleeved", "Set One Sleeved Booster Pack", "SO", 0},
+			{"so-mini-pack", "Set One Mini Booster Pack", "SO", 0},
 			{"so-etb", "Set One Elite Trainer Box", "SO", 0},
 			{"so-half", "Set One Half Booster Box", "SO", 0},
 			{"so-bundle-display", "Set One Booster Bundle Display", "SO", 0},
@@ -77,6 +78,7 @@ var testCatalogues = map[matcher.Game]struct {
 			{"so-lapras", "Lapras ex Special Collection", "SO", 0},
 			{"sv1-box", "Scarlet & Violet Booster Box", "SV1", 0},
 			{"tg-box", "Twilight Grove Booster Box", "TG", 0},
+			{"tg-3-card", "Twilight Grove 3-Card Booster Pack", "TG", 0},
 			{"cel-bundle", "30th Celebration Booster Bundle", "CEL", 0},
 			{"c25-bundle", "Celebrations Booster Bundle", "C25", 0},
 			// A product whose own name joins a second with "with".

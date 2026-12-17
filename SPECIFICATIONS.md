@@ -2052,7 +2052,9 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    count it cannot hold is no match. A number the product is named with
    ("151") is no count, and a product naming another container after its
    kind ("Booster Box Case", "Elite Trainer Box and Tin") has no count to
-   check.
+   check. A Pokemon title counting three cards or fewer ("3-Card Booster
+   Pack") is no booster pack unless the product's name says the count or
+   "mini": packs of three are products of their own ("<set> Fun Pack").
 
 One product is `matched` (method `sealed_name`, the product's uuid as
 `CardID`, its TCGplayer id as `ProductID`); several are `ambiguous`

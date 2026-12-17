@@ -219,6 +219,11 @@ OnePiece/boxes	One Piece Double Pack Tides of Fate Vol 3 sealed	unmatched	no_pro
 Pokemon/packs	Set One Booster Pack 1 pack sealed	matched		Set One - Booster Pack
 Pokemon/packs	Set One Booster Pack 10 cards	matched		Set One - Booster Pack
 Pokemon/packs	Set One Booster Pack 14 cards per pack	matched		Set One - Booster Pack
+Pokemon/packs	Set One Booster Pack 4 cards	matched		Set One - Booster Pack
+Pokemon/packs	Set One 3-Card Booster Pack	unmatched	no_product
+Pokemon/packs	Set One Booster Pack 3 cards	unmatched	no_product
+Pokemon/packs	Set One 3 Card Mini Booster Pack	matched		Set One Mini Booster Pack
+Pokemon/packs	Twilight Grove 3 Card Booster Pack	matched		Twilight Grove 3-Card Booster Pack
 #
 # == A quantity said out loud, and words for more than one.
 Pokemon/boxes	Set One Booster Box Qty 2 sealed	rejected	several_units
