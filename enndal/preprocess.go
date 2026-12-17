@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -80,6 +81,9 @@ type title struct {
 	Group string
 	Set   string
 	Name  string
+
+	// Year tells a promo's printings apart, "Wasteland/不毛の大地 (2010年度版)".
+	Year string
 }
 
 var (
@@ -88,6 +92,7 @@ var (
 	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|\([^)]*\)|\[[^\]]*\])\s*$`)
 	reSetPrefix = regexp.MustCompile(`^[A-Za-z0-9]+`)
 	reQuoted    = regexp.MustCompile(`^『[^』]*』\s*`)
+	reYear      = regexp.MustCompile(`\(((?:19|20)[0-9]{2})(?:年度版)?\)`)
 
 	// reFlavorFace is the other face's flavor name a Godzilla card carries,
 	// "Spacegodzilla, Death Corona[Spacegodzilla, Void Invader]".
@@ -103,8 +108,10 @@ func parseTitle(s string) (title, bool) {
 	for _, tag := range reTag.FindAllStringSubmatch(m[1], -1) {
 		tags = append(tags, tag[1])
 	}
+	// A few titles repeat the group: "(BLC-MM)(BLC-MM)Hazel of the Rootbloom".
+	name := strings.TrimPrefix(m[3], "("+m[2]+")")
 	// A source-material card names its piece first: "『ドナテロの六尺棒』Shadowspear".
-	name := reQuoted.ReplaceAllString(m[3], "")
+	name = reQuoted.ReplaceAllString(name, "")
 	var trailing []string
 	for {
 		trimmed := reTrailing.ReplaceAllString(name, "")
@@ -115,6 +122,17 @@ func parseTitle(s string) (title, bool) {
 			trailing = append(trailing, tag[1])
 		}
 		name = trimmed
+	}
+	// A flavor name can stand before the tags and the card's own name after:
+	// "Unstable Harmonics【No.478】【英語】Rhystic Study".
+	flavor, _, _ := strings.Cut(name, "【")
+	if flavor != "" {
+		name = flavor
+	}
+	var year string
+	y := reYear.FindStringSubmatch(m[3])
+	if y != nil {
+		year = y[1]
 	}
 	// A set code with an underscore, "Summer_Magic", is read whole.
 	set := reSetPrefix.FindString(m[2])
@@ -129,7 +147,13 @@ func parseTitle(s string) (title, bool) {
 		Group:    m[2],
 		Set:      set,
 		Name:     englishName(name),
+		Year:     year,
 	}, true
+}
+
+// nonFoil reports whether the title says the card is not foil.
+func (t title) nonFoil() bool {
+	return slices.ContainsFunc(slices.Concat(t.Tags, t.Trailing), nonFoilTag)
 }
 
 // titleFinishes are the special foils a title's tag names, which the code
@@ -246,8 +270,8 @@ type finish struct {
 	// alone.
 	FoilOnly bool
 
-	// Offer is a buylist SKU, whose template offers foils of printings never
-	// made in foil.
+	// Offer is a buylist SKU, whose template offers printings in finishes they
+	// were never made in.
 	Offer bool
 }
 
@@ -392,7 +416,23 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		number = base + "★"
 	}
 
+	// A meld card's front is the store's "163a", the catalog's "163".
+	base, found = strings.CutSuffix(number, "a")
+	if found && slices.ContainsFunc(atNumber(b, t.Name, set, base), func(card matcher.Card) bool { return card.Layout == "meld" }) {
+		number = base
+	}
+
 	printed := atNumber(b, t.Name, set, number)
+	// A code copied from another card, under a title numbered right.
+	if len(printed) == 0 {
+		for _, tag := range t.Trailing {
+			no, found := strings.CutPrefix(tag, "No.")
+			if found && len(atNumber(b, t.Name, set, strings.TrimLeft(no, "0"))) > 0 {
+				number = strings.TrimLeft(no, "0")
+				printed = atNumber(b, t.Name, set, number)
+			}
+		}
+	}
 	// The set the code names wins over the title's, which is a parent's for
 	// "BRR" and "BOT" under "BRO", or another set's (ALA 250 under an SNC title).
 	codeSet := setCode(c.Set)
@@ -478,7 +518,7 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 			return &matcher.InputCard{Name: t.Name, Edition: set, Variation: variation, Foil: f.Foil, Language: language}, nil
 		}
 	}
-	if f.Offer && f.Foil && len(f.Promos) == 0 && len(printed) > 0 && !slices.ContainsFunc(printed, func(card matcher.Card) bool { return card.HasFinish(matcher.FinishFoil) }) {
+	if f.Offer && !f.Etched && len(f.Promos) == 0 && len(printed) > 0 && !slices.ContainsFunc(printed, func(card matcher.Card) bool { return card.HasFinish(finishName(f)) }) {
 		return nil, matcher.ErrUnsupported
 	}
 	// The name alone would land on the set's plain printing, so a number with a
@@ -621,10 +661,11 @@ func atNumber(b *matcher.Backend, name, set, number string) []matcher.Card {
 			cards = b.MatchInSetNumber(token, set, number)
 		}
 	}
-	// A card sold under its flavor name, "Babygodzilla, Ruin Reborn".
+	// A card sold under its flavor name, "Babygodzilla, Ruin Reborn", or under
+	// both, "Dracula's Tomb Phyrexian Tower".
 	if len(cards) == 0 {
 		for _, card := range b.MatchWithNumber("", set, number) {
-			if card.FlavorName == name || card.FaceFlavorName == name {
+			if card.FlavorName == name || card.FaceFlavorName == name || card.FlavorName+" "+card.Name == name {
 				cards = append(cards, card)
 			}
 		}
@@ -729,12 +770,55 @@ func (p printing) promo() bool {
 	return p.title.Set == "Promo" || p.code.Set == "Promo"
 }
 
+// recoded are the codes whose number, and sometimes set, is not the catalog's,
+// by codeKey. One applies only where the card is there.
+var recoded = map[string]struct{ set, number string }{
+	// Chronicles' Urza lands are numbered in the order of the arts the titles
+	// name: clawed sphere, mouth, pulley, tower; bug, columns, rock in pot,
+	// sphere; forest, mountains, plains, shore.
+	"CHR-CL-114": {"CHR", "114b"},
+	"CHR-CL-115": {"CHR", "114a"},
+	"CHR-CL-116": {"CHR", "114c"},
+	"CHR-CL-117": {"CHR", "114d"},
+	"CHR-CL-118": {"CHR", "115c"},
+	"CHR-CL-119": {"CHR", "115b"},
+	"CHR-CL-120": {"CHR", "115a"},
+	"CHR-CL-121": {"CHR", "115d"},
+	"CHR-CL-122": {"CHR", "116a"},
+	"CHR-CL-123": {"CHR", "116c"},
+	"CHR-CL-124": {"CHR", "116b"},
+	"CHR-CL-125": {"CHR", "116d"},
+
+	// The Ice Age art, then the Beta one, both filed under 2001.
+	"Promo-ArenaLand-2001-5": {"PAL01", "1"},
+	"Promo-ArenaLand-2002-5": {"PAL01", "11"},
+
+	"PFIN-RU-0001-1": {"RFIN", "J1"},
+	"PFIN-RU-0001-2": {"RFIN", "J2"},
+	"PFIN-RU-0001-3": {"RFIN", "J2"},
+
+	"LTC-ML-748":   {"LTR", "748"},
+	"RVR-MU-0312z": {"RVR", "313z"},
+	"RVR-RG-0333z": {"RVR", "344z"},
+	"RVR-RG-0349z": {"RVR", "350z"},
+}
+
+func codeKey(c code) string {
+	return c.Set + "-" + c.Qualifier + "-" + c.Number
+}
+
 // card finds the card a printing stands for in the language: a store promo by
 // name among its kind unless its code names a set and number, anything else
 // by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
+	fix, found := recoded[codeKey(p.code)]
+	if found && len(atNumber(b, p.title.Name, fix.set, fix.number)) > 0 {
+		t, c := p.title, p.code
+		t.Set, c.Set, c.Number = fix.set, fix.set, fix.number
+		return resolve(b, t, c, language, p.finish)
+	}
 	if p.promo() {
-		t, c, found := promoSet(b, p.title, p.code, p.finish)
+		t, c, found := promoSet(b, p.title, p.code, language, p.finish)
 		if !found {
 			return promoCard(p.title, p.code, language, p.finish), nil
 		}
@@ -747,15 +831,27 @@ func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard,
 // "promo-SLP-0020", as that set's printing where the card is at the number.
 // Where the number is the store's own, "Promo-PF25-0001", the card's one
 // printing in the set is taken, among those with the finish's promo type.
-func promoSet(b *matcher.Backend, t title, c code, f finish) (title, code, bool) {
+func promoSet(b *matcher.Backend, t title, c code, language string, f finish) (title, code, bool) {
 	set, rest, _ := strings.Cut(c.Qualifier, "-")
 	set = setCode(set)
+	named := namedPromoSet(b, t, c)
+	if named != "" {
+		set = named
+	}
 	_, err := b.GetSet(set)
 	if err != nil {
 		return t, c, false
 	}
 	if len(atNumber(b, t.Name, set, strings.TrimLeft(c.Number, "0"))) == 0 {
-		cards := inPromo(b.MatchInSet(t.Name, set), f)
+		cards := inPromo(b.MatchInSet(strings.TrimSuffix(t.Name, " Token"), set), f)
+		if named != "" {
+			cards = inLanguage(b, cards, language)
+		}
+		// The APAC and Euro lands come in three series of five, numbered in
+		// another order in each.
+		if set == "PALP" || set == "PELP" {
+			cards = slices.DeleteFunc(cards, func(card matcher.Card) bool { return landSeries(card.Number) != landSeries(c.Number) })
+		}
 		if len(cards) != 1 {
 			return t, c, false
 		}
@@ -763,6 +859,40 @@ func promoSet(b *matcher.Backend, t title, c code, f finish) (title, code, bool)
 	}
 	t.Set, c.Qualifier = set, rest
 	return t, c, true
+}
+
+// rewardSets are the Player Rewards years whose codes are not the catalog's.
+var rewardSets = map[string]string{"P01": "MPR", "P02": "PR2", "PRW": "P04"}
+
+// namedPromoSet answers the set of a promo whose code or title names it in
+// words: a Judge or FNM card by its year, a Player Rewards token by its code,
+// War of the Spark's Japanese prerelease planeswalkers by their art. It is ""
+// for any other.
+func namedPromoSet(b *matcher.Backend, t title, c code) string {
+	var sets []string
+	kind, _, _ := strings.Cut(c.Qualifier, "-")
+	switch {
+	case t.Group == "Promo-PLAYER_REWARDS":
+		return rewardSets[kind]
+	case c.Qualifier == "Prerelease-WAR" && c.Variant == "alternate_art":
+		return "PWAR"
+	case t.Year != "" && t.Group == "Promo-Judge":
+		sets = []string{"G" + t.Year[2:], "J" + t.Year[2:]}
+	case t.Year != "" && t.Group == "Promo-FNM":
+		sets = []string{"F" + t.Year[2:]}
+	}
+	for _, set := range sets {
+		if len(b.MatchInSet(t.Name, set)) > 0 {
+			return set
+		}
+	}
+	return ""
+}
+
+// landSeries answers which series of five an APAC or Euro land's number is in.
+func landSeries(number string) int {
+	n, _ := strconv.Atoi(number)
+	return (n - 1) / 5
 }
 
 // inPromo keeps the printings carrying one of the finish's promo types, all
@@ -777,8 +907,9 @@ func inPromo(cards []matcher.Card, f finish) []matcher.Card {
 }
 
 // buylistCard reads a buylist product's title and its variant's code into the
-// card it buys, in the language the code names.
-func buylistCard(b *matcher.Backend, name, sku string) (*matcher.InputCard, error) {
+// card it buys, in the language the code names. Where the store lists no foil
+// beside it, a nonfoil SKU of a foil-only printing is the foil.
+func buylistCard(b *matcher.Backend, name, sku string, foilListed bool) (*matcher.InputCard, error) {
 	p, err := readPrinting(name, sku)
 	if err != nil {
 		return nil, err
@@ -788,6 +919,7 @@ func buylistCard(b *matcher.Backend, name, sku string) (*matcher.InputCard, erro
 		return nil, matcher.ErrUnsupported
 	}
 	p.finish.Offer = true
+	p.finish.FoilOnly = !foilListed && !p.title.nonFoil()
 	return p.card(b, cmp.Or(p.title.language(), language))
 }
 
@@ -830,8 +962,10 @@ func storeCard(b *matcher.Backend, l Listing, label string) (*matcher.InputCard,
 
 	t, f := p.title, p.finish
 	// A store row of a foil-only printing is the foil, unless the title says it
-	// is not; a promo's own finish is refused.
-	if !p.promo() && !slices.ContainsFunc(slices.Concat(t.Tags, t.Trailing), nonFoilTag) {
+	// is not; a promo's own finish is refused, but for one whose printing is
+	// known by its code.
+	_, known := recoded[codeKey(p.code)]
+	if (!p.promo() || known) && !t.nonFoil() {
 		p.finish.FoilOnly = true
 	}
 	switch {

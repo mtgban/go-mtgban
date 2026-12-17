@@ -98,6 +98,9 @@ func TestParseTitle(t *testing.T) {
 		{"(ARN-UW)Shahrazad", "ARN", "Shahrazad", nil},
 		{"(LEA-CL)Forest/森(A)", "LEA", "Forest", nil},
 		{"(SLD-RM)Lightning Bolt/稲妻【No.003】", "SLD", "Lightning Bolt", nil},
+		{"(SLD-RU)Unstable Harmonics【No.478】【英語】Rhystic Study/リスティックの研究", "SLD", "Unstable Harmonics", nil},
+		{"(BLC-MM)(BLC-MM)Hazel of the Rootbloom/根花のヘイゼル【No.0102】", "BLC", "Hazel of the Rootbloom", nil},
+		{"(Promo-MOM-Platoken)【プラスチック製】Knight Token/騎士トークン【No.003】", "Promo", "【プラスチック製】Knight Token", nil},
 	} {
 		got, ok := parseTitle(tc.in)
 		if !ok || got.Set != tc.set || got.Name != tc.name || !slices.Equal(got.Tags, tc.tags) {

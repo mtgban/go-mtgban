@@ -9,6 +9,7 @@ import (
 	"net/http"
 	"net/url"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -35,6 +36,10 @@ type Enndal struct {
 
 	// buylistProxy is what the buylist's requests go out through.
 	buylistProxy *url.URL
+
+	// foilSKUs are the buylist's SKUs listed in a finish other than nonfoil,
+	// without that finish.
+	foilSKUs map[string]bool
 }
 
 // NewScraper returns a scraper matching against b.
@@ -270,6 +275,16 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 	}
 	en.printf("Found %d buylist products", len(products))
 
+	en.foilSKUs = map[string]bool{}
+	for _, product := range products {
+		for _, variant := range product.Variants {
+			base, finish := cutFinish(variant.SKU)
+			if finish != "normal" {
+				en.foilSKUs[base] = true
+			}
+		}
+	}
+
 	// A card bought in several collections is listed in each.
 	seen := map[int64]bool{}
 	for _, product := range products {
@@ -316,6 +331,15 @@ func (en *Enndal) match(theCard *matcher.InputCard, err error, label string) (st
 	return "", false
 }
 
+// cutFinish splits the finish off a SKU, "ECL-MW-0004-EN-NM" and "normal".
+func cutFinish(sku string) (string, string) {
+	i := strings.LastIndex(sku, "-")
+	if i < 0 {
+		return sku, ""
+	}
+	return sku[:i], strings.ToLower(strings.Trim(sku[i+1:], "_"))
+}
+
 func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rate float64) {
 	c, _ := parseCode(variant.SKU)
 	// An MT price is above what an NM copy fetches, so it is not bought.
@@ -331,7 +355,8 @@ func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rat
 		return
 	}
 
-	theCard, err := buylistCard(en.backend, product.Title, variant.SKU)
+	base, _ := cutFinish(variant.SKU)
+	theCard, err := buylistCard(en.backend, product.Title, variant.SKU, en.foilSKUs[base])
 	cardID, found := en.match(theCard, err, product.Title)
 	if !found {
 		return
