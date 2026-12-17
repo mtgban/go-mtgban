@@ -28,7 +28,8 @@ const (
 	// ReasonSeveralUnits: Rejected, the title sells more than one unit (a
 	// lot, "x2", "set of 3", two products joined by "+").
 	ReasonSeveralUnits = "several_units"
-	// ReasonCase: Rejected, the title sells a case of boxes or packs.
+	// ReasonCase: Rejected, the title sells a case of boxes or packs, or a
+	// protective case for one.
 	ReasonCase = "case"
 	// ReasonOpened: Rejected, the product is opened, emptied or sold to be
 	// opened (rip and ship).
@@ -164,14 +165,19 @@ var reSaysNothing = regexp.MustCompile(`\b(?:(?:random|assorted|various) (?:pack
 	`(?:art|arts|artwork|artworks|cover|covers)|never (?:been )?opened|not opened|nothing missing|none missing|` +
 	`not missing)\b`)
 
+// protectiveCase is a case a seller keeps a product in.
+const protectiveCase = `(?:(?:(?:acrylic|magnetic|protective|plastic|hard|uv) )+(?:display )?(?:case|protector)|case protector)s?`
+
 // reCaseKept are the ways a title says "case" about something other than
 // what it sells: the case a box came out of, and the acrylic case a seller
-// puts one in. The cleaning drops them too.
+// puts one in. A protective case is one only where the title says it comes
+// with the product, or does not: named alone ("Acrylic Case for <set>
+// Booster Box") it is what is sold. The cleaning drops them too.
 var reCaseKept = regexp.MustCompile(`\b(?:case fresh|fresh (?:from |out of )?(?:a |the )?(?:sealed )?case|` +
 	`(?:from|out of) (?:a |the )?(?:sealed |fresh |factory |new |master )*case|` +
-	`(?:w |with )?(?:an? )?(?:acrylic|magnetic|protective|plastic|hard|uv) (?:display )?(?:case|cases|protector|protectors)|` +
-	`(?:in|inside|with|w) (?:an? |the |its |own )*display case|` +
-	`case protectors?)\b`)
+	`(?:in|inside|with|w) (?:an? |the |its |own )*display case)\b|` +
+	`(?:[+&]|\b(?:in|inside|with|w|and|plus|no|without)) (?:an? )?(?:(?:free|bonus|new) )?` + protectiveCase + `\b|` +
+	`\b` + protectiveCase + ` (?:included|incl)\b`)
 
 // reCase is the word a case is sold under once those are set aside.
 var reCase = regexp.MustCompile(`\bcases?\b`)
