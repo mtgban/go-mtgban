@@ -243,7 +243,6 @@ func (s *Sealed) addBuylist(uuid string, product GNProduct) bool {
 // Why a product is left out, or refused, for a reason the resolver does not
 // word itself.
 const (
-	sealedNoID     = "no datastore id"
 	sealedOffShelf = "not the game's sealed product"
 	sealedLanguage = "language variant"
 	sealedNoBundle = "a set the catalog does not sell"
@@ -254,9 +253,8 @@ const (
 )
 
 // matchProduct decides which sealed product a storefront product is, by the
-// id the datastore records. Magic stops there; in the other games a product
-// whose id the datastore lacks is resolved by name, and never lands on a
-// product holding an id of its own.
+// id the datastore records. A product whose id the datastore lacks is
+// resolved by name, and never lands on a product holding an id of its own.
 func (s *Sealed) matchProduct(product GNProduct) mtgban.SealedMatch {
 	id := strconv.FormatInt(product.ProductID, 10)
 	match := mtgban.SealedMatch{StoreID: id, Name: product.DisplayName}
@@ -268,10 +266,6 @@ func (s *Sealed) matchProduct(product GNProduct) mtgban.SealedMatch {
 	}
 
 	match.Via = mtgban.SealedSkipped
-	if s.backend.Game == matcher.GameMagic {
-		match.Reason = sealedNoID
-		return match
-	}
 	name := sealedName(s.backend.Game, product.DisplayName)
 	if name == "" {
 		match.Reason = sealedOffShelf
@@ -326,8 +320,9 @@ var (
 	// sealedAccessory is a name ending in something that is not a sealed
 	// product, whatever game it is decorated with.
 	sealedAccessory = regexp.MustCompile(`(?i)\b(?:deck box|playmat|portfolio|binder|notebook|card sleeves|puzzle|sticker book)(?: \([^)]*\))*$`)
-	// sealedMerchandise is what the Pokemon searches reach beside it.
-	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|sticker|comics|pocket guide|sushi|dice|trainer guess)\b`)
+	// sealedMerchandise is what the Pokemon and Magic searches reach beside
+	// it.
+	sealedMerchandise = regexp.MustCompile(`(?i)\b(?:model kit|mug|tumbler|wall art|sticker|comics|pocket guide|sushi|dice|trainer guess|miniatures|statue|sculpture|plush|figures|figurines|command zone tray|postcard set|token set)\b`)
 	// sealedSetOf is how a bundle of several of one product is named, by the
 	// storefront and by the catalog.
 	sealedSetOf = regexp.MustCompile(`(?i)\bset of \d+\b`)
@@ -365,12 +360,8 @@ func sealedName(game matcher.Game, listed string) string {
 // buylist, and answers what the scraper's matching decides for each product,
 // by id. It prices nothing. Neither list holds the whole catalog: the retail
 // one is what is in stock, the buylist one what the store has an offer on. A
-// page that fails in either is an error rather than a short answer. It
-// refuses Magic, which is matched by id alone.
+// page that fails in either is an error rather than a short answer.
 func MatchSealedCatalog(ctx context.Context, b *matcher.Backend) ([]mtgban.SealedMatch, error) {
-	if b.Game == matcher.GameMagic {
-		return nil, errors.New("magic sealed is matched by id alone")
-	}
 	s, err := NewScraperSealed(b)
 	if err != nil {
 		return nil, err

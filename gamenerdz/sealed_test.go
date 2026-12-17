@@ -52,14 +52,22 @@ func TestSealedMatchProduct(t *testing.T) {
 		{
 			matcher.GameMagic,
 			map[string]string{"Aetherdrift Play Booster Box": "1"},
-			[]string{"Aetherdrift Play Booster Box", "Bloomburrow Bundle"},
+			[]string{
+				"Aetherdrift Play Booster Box", "Bloomburrow Bundle", "Bloomburrow Commander Deck Peace Offering",
+				"Bloomburrow Commander Deck (Set of 4)",
+			},
 			[]struct {
 				listed, want string
 				via          mtgban.SealedVia
 				reason       string
 			}{
 				{"Anything the id names", "Aetherdrift Play Booster Box", mtgban.SealedByID, ""},
-				{"Bloomburrow Bundle", "", mtgban.SealedSkipped, sealedNoID},
+				{"Magic: The Gathering - Bloomburrow - Bundle", "Bloomburrow Bundle", mtgban.SealedByName, ""},
+				{"Magic: The Gathering - Bloomburrow - Peace Offering - Commander Deck", "Bloomburrow Commander Deck Peace Offering", mtgban.SealedByName, ""},
+				{"Magic: The Gathering - Bloomburrow - Bundle (Set of 2)", "", mtgban.SealedSkipped, sealedNoBundle},
+				{"Magic: The Gathering: Aetherdrift - Play Booster Box", "", mtgban.SealedRefused, sealedHoldsOwnID},
+				{"Magic: The Gathering Deep Cuts Unpainted Miniatures: Nahiri", "", mtgban.SealedSkipped, sealedOffShelf},
+				{"Magic: The Gathering - Fblthp ARTY Deck Box", "", mtgban.SealedSkipped, sealedOffShelf},
 			},
 		},
 		{
@@ -230,11 +238,6 @@ func TestSealedLoadLostPage(t *testing.T) {
 }
 
 func TestMatchSealedCatalog(t *testing.T) {
-	_, err := MatchSealedCatalog(context.Background(), sealedBackend(t, matcher.GameMagic, nil, "Box"))
-	if err == nil {
-		t.Error("Magic was not refused")
-	}
-
 	rows := sealedRows()
 	rows[modeRetail] = append(rows[modeRetail], GNProduct{ID: "c", ProductID: 9, DisplayName: "Disney Lorcana TCG: Scar - Playmat"})
 	matches, err := sealedScraper(t, &sealedFeed{rows: rows}).matchSealedCatalog(context.Background())
