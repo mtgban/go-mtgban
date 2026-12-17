@@ -191,7 +191,11 @@ func get(ctx context.Context, client *http.Client, link string) ([]byte, error) 
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("%s: %s", link, resp.Status)
 	}
-	return io.ReadAll(resp.Body)
+	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w: %w", link, errCutShort, err)
+	}
+	return body, nil
 }
 
 func parseEditions(r io.Reader) ([]Edition, error) {

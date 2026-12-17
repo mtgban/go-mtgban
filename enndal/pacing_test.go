@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"slices"
 	"testing"
+	"testing/synctest"
 	"time"
 )
 
@@ -104,6 +105,25 @@ func TestPacerCancellation(t *testing.T) {
 	}
 }
 
+// TestPacerBudget checks the requests count against the budget too: a proxy
+// that never answers takes 15s to say so, and the wait after it one.
+func TestPacerBudget(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		pace := pacer{floor: buylistPause, pause: buylistPause, budget: buylistBudget, wait: waitPace}
+		start := time.Now()
+		err := pace.do(t.Context(), func() error {
+			time.Sleep(15 * time.Second)
+			return &throttle{retryAfter: buylistPause}
+		})
+		if !errors.Is(err, errTooManyRequests) {
+			t.Errorf("got %v, want the throttle", err)
+		}
+		if spent := time.Since(start); spent > buylistBudget+time.Minute {
+			t.Errorf("gave up after %s, want about %s", spent, buylistBudget)
+		}
+	})
+}
+
 func TestGetKeepsRetryAfter(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Retry-After", "130")
@@ -133,6 +153,18 @@ func TestGetForbidden(t *testing.T) {
 	_, err := get(context.Background(), server.Client(), server.URL)
 	if !errors.Is(err, errForbidden) || errors.Is(err, errTooManyRequests) {
 		t.Errorf("got %v, want a 403 that is not a throttle", err)
+	}
+}
+
+func TestGetCutShort(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		w.Header().Set("Content-Length", "100")
+		_, _ = w.Write([]byte("half"))
+	}))
+	defer server.Close()
+	_, err := get(context.Background(), server.Client(), server.URL)
+	if !errors.Is(err, errCutShort) {
+		t.Errorf("got %v, want errCutShort", err)
 	}
 }
 

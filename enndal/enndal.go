@@ -218,8 +218,8 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		err := pace.do(ctx, func() error {
 			var err error
 			items, err = GetCollections(ctx, en.buylistClient, page)
-			// A request that never left goes again.
-			if errors.Is(err, errNotSent) {
+			// A request that got no whole answer goes again.
+			if errors.Is(err, errNotSent) || errors.Is(err, errCutShort) {
 				en.printf("%v", err)
 				return &throttle{retryAfter: buylistPause}
 			}
@@ -250,7 +250,7 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 			err := pace.do(ctx, func() error {
 				var err error
 				items, err = GetCollectionProducts(ctx, en.buylistClient, collection.Handle, page)
-				if errors.Is(err, errNotSent) {
+				if errors.Is(err, errNotSent) || errors.Is(err, errCutShort) {
 					en.printf("%v", err)
 					return &throttle{retryAfter: buylistPause}
 				}
