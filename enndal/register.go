@@ -10,8 +10,7 @@ func init() {
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 			scraper := NewScraper(b)
 			scraper.logCallback = opts.LogCallback
-			raw, _ := opts.Secret("OXYLAB_PROXY_POOL")
-			proxy, err := parseProxy(raw)
+			proxy, err := opts.ProxyPool()
 			if err != nil {
 				return nil, err
 			}

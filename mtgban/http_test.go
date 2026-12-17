@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -182,5 +183,34 @@ func TestNewHTTPClientWritesOnceRetriesAFailedDial(t *testing.T) {
 	}
 	if retries != 2 {
 		t.Errorf("retried %d times, want 2", retries)
+	}
+}
+
+// A rotating pool picks the exit IP per connection, so each request needs its
+// own.
+func TestWithHTTPProxyConnectsPerRequest(t *testing.T) {
+	seen := map[string]bool{}
+	proxy := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		if r.URL.Host != "store.example" {
+			t.Errorf("proxy asked for %s", r.URL)
+		}
+		seen[r.RemoteAddr] = true
+	}))
+	defer proxy.Close()
+	link, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	client := NewHTTPClient(WithHTTPProxy(link), WithHTTPRetries(0))
+	for range 3 {
+		resp, err := client.Get("http://store.example/")
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+	}
+	if len(seen) != 3 {
+		t.Errorf("3 requests used %d connections", len(seen))
 	}
 }

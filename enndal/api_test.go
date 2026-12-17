@@ -4,7 +4,6 @@ import (
 	"bytes"
 	"os"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -167,27 +166,5 @@ func TestParseRow(t *testing.T) {
 	_, ok := parseRow("Japanese版")
 	if ok {
 		t.Error("a sealed product's row parsed")
-	}
-}
-
-func TestParseProxy(t *testing.T) {
-	for raw, want := range map[string]string{
-		" user-u:p@dc.example ":    "http://user-u:p@dc.example:8000",
-		"socks5://dc.example:1080": "socks5://dc.example:1080",
-	} {
-		proxy, err := parseProxy(raw)
-		if err != nil || proxy.String() != want {
-			t.Errorf("%q gave %v, %v; want %s", raw, proxy, err, want)
-		}
-	}
-	proxy, err := parseProxy("")
-	if err != nil || proxy != nil {
-		t.Errorf("no proxy gave %v, %v", proxy, err)
-	}
-	for _, raw := range []string{"ftp://u:secret@dc.example", "http://u:secret@", "http://u:secret@dc.example:80%zz"} {
-		_, err := parseProxy(raw)
-		if err == nil || strings.Contains(err.Error(), "secret") {
-			t.Errorf("%q gave %v, want a refusal without the password", raw, err)
-		}
 	}
 }

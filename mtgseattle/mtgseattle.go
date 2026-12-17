@@ -34,7 +34,7 @@ type MTGSeattle struct {
 func NewScraper(b *matcher.Backend) *MTGSeattle {
 	return &MTGSeattle{
 		backend:   b,
-		client:    NewClient(),
+		client:    NewClient(nil),
 		inventory: mtgban.InventoryRecord{},
 		buylist:   mtgban.BuylistRecord{},
 	}
