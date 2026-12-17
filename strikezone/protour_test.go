@@ -72,3 +72,44 @@ func TestAutographedRefusal(t *testing.T) {
 		t.Errorf("preprocess(%q) = %v, want ErrUnsupported", name, err)
 	}
 }
+
+// TestSignedHeadliner pins that a card listed "(Signed)" is its headliner
+// printing, and is refused where it has none.
+func TestSignedHeadliner(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+
+	tests := []struct {
+		name, edition, want string
+	}{
+		{"Captain Jean-Luc Picard (Borderless) (Signed)", "Star Trek", "1701D"},
+		{"Lieutenant Commander Data (Borderless) (Signed)", "Star Trek", "1703"},
+		{"Mr. Spock, Science Officer (Borderless) (Signed)", "Star Trek", "1702"},
+		{"Lightning Bolt (Signed)", "Magic 2010", ""},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			card, err := preprocess(b, tt.name, tt.edition, "Near Mint Foil English")
+			if tt.want == "" {
+				if !errors.Is(err, matcher.ErrUnsupported) {
+					t.Fatalf("got %v, %v, want ErrUnsupported", card, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			card.Foil = true
+			cardID, err := b.Match(card)
+			if err != nil {
+				t.Fatal(err)
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if co.SetCode != "TRK" || co.Number != tt.want {
+				t.Errorf("got %s #%s, want TRK #%s", co.SetCode, co.Number, tt.want)
+			}
+		})
+	}
+}
