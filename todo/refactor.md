@@ -1,118 +1,17 @@
 # Refactor plan
 
-A whole-repository review of master 52e00b025 (2026-12-13), in these slices:
-`mtgban/` with `cmd/`, `internal/` and CI; core `matcher/`; the game
-packages; `slabtitle` with the auction and eBay packages; the large API
-scrapers; the other scrapers. The documentation drift it found is
-fixed in the same change as this file. What is left is below, as one
-checklist.
+What a whole-repository review of December 2026 left open, and what it
+decided against.
 
-How to work it:
+## Open
 
-- One pull request per item, branched off `master`, never stacked.
-- Each item names its proof. A refactor that claims no behaviour change
-  proves it: the golden suites byte-identical (the Magic corpus always),
-  the backend-equivalence harness (`docs/agents/loader-cleanup/`), a
-  per-listing diff of a scraper's output, or a catalog replay
-  (`internal/vocabulary`'s `TestReplayCatalogNames`). Run only the packages
-  the change reaches.
-- **Decision** marks an item that needs a maintainer's call before any code.
-- Priority is high, medium or low; effort is S (an hour or two), M (a day)
-  or L (several days).
-- When an item's pull request merges, tick it, add the PR number and cut
-  it to one line.
-
-## Phase 0 - defects the review found
-
-- [x] 0.1 Card Kingdom prints Match's own aliasing candidates (#1739).
-- [x] 0.2 CardTrader's Magic `Preprocess` skips with `ErrUnsupported` and
-  logs its other errors (#1740).
-- [x] 0.3 CI runs facetofacegames' Pokemon, Lorcana and Yu-Gi-Oh tests, and
-  `internal/testrules` follows `gametest.Backend` (#1741).
-- [x] 0.4 auctionmatch and ebaymatch share `matchrun.OpenDB` and
-  `NotifyContext`; no DSN in an error (#1742).
-- [x] 0.5 bantool refuses an `http(s)` datastore that answers an error
-  (#1743).
-- [ ] **0.6 Decision: `Language: "English"` is not the default language**.
+- [ ] **Decision: one partial-load policy.** The stores that publish a partial
+  walk log how much it lost ("Lost 3 of 120 expansions"); no run fails for it
+  until there are numbers. Read a month of scheduled logs in mid-January 2027,
+  then decide. A failure on one product or one row must not fail a run.
+- [ ] **Decision: `Language: "English"` is not the default language**.
   Deferred: folding it into the default (#1744, closed) fixed nothing
   measurable and let English listings land on foreign-only printings.
-- [x] 0.7 tcgplayer's site-facing calls have timeouts and check their
-  status (#1745).
-- [x] 0.8 A replay fails a seed the corpus does not hold (#1746). Magic's
-  `-u` keeps writing when a case fails: that failure may be intentional.
-- [x] 0.9 Lorcana's loader skips a card in an unlisted set (#1747).
-- [x] 0.10 strikezone's unregistered Yu-Gi-Oh code is removed (#1748).
-
-## Phase 1 - tests and CI memory
-
-- [x] 1.1 Every scraper and slabtitle suite reads its datastore through
-  `gametest.Backend`, Magic included (#1750).
-- [x] 1.2 `internal/vocabulary` reads each datastore once per test binary
-  (#1751).
-- [x] 1.3 A test pins the order `Match` asks the game's hooks in (#1753).
-- [x] 1.4 `UnfoldScrapers`' Market and Trader paths and `CountScrapers` are
-  tested (#1754).
-- [x] 1.5 Hareruya, ABU and Face to Face sealed, Arcana Frisia's mapping and
-  Star City Games' resolvers are tested (#1756).
-
-## Phase 2 - shared mechanisms
-
-Each removes a copy that has already cost repeated edits.
-
-- [x] 2.1 Every marketplace reading of slabtitle is built on one `marketBase`
-  (#1758).
-- [ ] **2.2 Decision: one partial-load policy** (medium-high, M). The stores
-  that publish a partial walk log how much it lost ("Lost 3 of 120
-  expansions"); no run fails for it until there are numbers. Read a month of
-  scheduled logs in mid-January 2027, then decide. A failure on one product
-  or one row must not fail a run.
-- [x] 2.3 Cardmarket's `Index` and `Market` walk the catalog through one set of
-  `resolver` methods (#1759).
-- [x] 2.4 abugames, facetofacegames and strikezone fill better buylist grades
-  through `BuylistRecord.FloorGrades` (#1761).
-- [x] 2.5 `matcher/magic` reads "Emblem X" as "X Emblem" in `AdjustName`, and
-  "Emblem - X" too in a token face; games401, hareruya and mintcard dropped
-  their own copies (#1764).
-- [x] 2.6 Small duplicated helpers now have one copy each:
-  `mtgban.DropSealedExtras`, `InventoryRecord.AddCheapest`,
-  `magic.NamesTwoFaces`, and cardkingdom's and manapool's own (#1765).
-- [x] 2.7 Card Kingdom's and Mana Pool's sealed scrapers use
-  `BuildSealedProductMap` in place of a nested loop and a skip list (#1769).
-- [x] **2.8 slabtitle house constructors.** One `titleDefaults.loadGates`
-  reads every game's rejects, serial patterns and grade words. Every data
-  file is read strictly, notes on its entries moved to the fields' docs;
-  `grader_labels` is in `grade_words.json`, read by both readings.
-- [x] **2.9 One game-prefix and "Singles" trim for `AliasEdition`.**
-  `matcher.TrimEdition`, called by every non-Magic game.
-- [x] 2.10 Core and `matcher/sealed` small loops: closed (#1773), the churn is
-  not worth the gain.
-- [x] 2.11 auctionmatch and ebaymatch consistency: `Result` aliased, one batch
-  check, nil guards in ebaymatch. `kindsRun` and the suites' SQL drivers stay
-  apart: they differ in what they answer.
-- [x] 2.13 boosterGen draws only from the cards a sheet can still give, and
-  stops with an error when none is left.
-
-## Phase 4 - API surface and conventions
-
-- [x] 4.4 Dead code is gone: Palworld's `AdjustEdition`, cardgamecorner's
-  `verboseLog` and the fields Lorcana's loader never read.
-- [x] 4.5 mtgseattle's buylist half runs again, on the new storefront (#1766).
-- [x] 4.7 The SYP list publishes the cards it names only in Lightly Played, and
-  logs what it skips (#1778).
-- [x] 4.8 starcitygames no longer recovers a panic per product (#1780).
-- [x] 4.10 The comments that said something false about the code are corrected
-  (#1781).
-
-## Phase 5 - documentation left for later
-
-- [x] 5.1 SPECIFICATIONS.md §2.8 and §2.9 keep the architecture, and each
-  game's wording rules are a table of data key, effect and test (#1783).
-- [x] 5.2 ADR-0006, ADR-0007 and ADR-0009 say what has changed since (#1784).
-- [x] 5.3 bantool reads the B2 credentials under the secrets' names, as a local
-  `.env` and `internal/datastore` do (#1785).
-- [x] 5.4 SPECIFICATIONS.md §7 describes what mtgban-website does today (#1787).
-- [x] 5.5 cardmarket/README.md says `Sealed` matches without the resolver, and
-  how (#1788).
 
 ## Not proposed
 
