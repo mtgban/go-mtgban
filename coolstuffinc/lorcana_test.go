@@ -164,9 +164,12 @@ func TestLorcanaSealedWording(t *testing.T) {
 	csiSearchURL = srv.URL
 	t.Cleanup(func() { csiSearchURL = saved })
 
-	csi := Sealed{client: newCSIHTTPClient(), shelf: GameLorcana, backend: b}
+	csi, err := newSealedMatcher(b)
+	if err != nil {
+		t.Fatal(err)
+	}
 	results := make(chan responseChan, 3)
-	_, err := csi.processSealedSearch(context.Background(), results, "deck")
+	_, err = csi.processSealedSearch(context.Background(), results, "deck")
 	if err != nil {
 		t.Fatalf("processSealedSearch(): %v", err)
 	}
