@@ -21,7 +21,7 @@ type Crawler struct {
 	Client         *Client
 	MaxConcurrency int
 	// Strict makes a crawl that lost a page, or was cancelled, an error
-	// rather than a short answer.
+	// rather than a short answer, and ends it after the round that lost it.
 	Strict bool
 	// Logf reports what the crawl decided and the pages that would not
 	// load. A nil one stays quiet.
@@ -83,9 +83,18 @@ func (cr *Crawler) Crawl(ctx context.Context, mode string, process func(Product)
 		cr.printf("Lost %d pages of %s", state.missed, mode)
 	}
 	if err == nil && cr.Strict {
-		err = cmp.Or(ctx.Err(), state.lost)
+		err = cr.stopped(ctx, state)
 	}
 	return len(state.seen), err
+}
+
+// stopped is why a crawl should ask for nothing more: its context is done,
+// or it is Strict and a page is already lost.
+func (cr *Crawler) stopped(ctx context.Context, state *crawlState) error {
+	if !cr.Strict {
+		return ctx.Err()
+	}
+	return cmp.Or(ctx.Err(), state.lost)
 }
 
 // sliceAxis is one way a slice too deep for the crawl windows can be split
@@ -126,6 +135,10 @@ func (cr *Crawler) axes() []sliceAxis {
 // new proves the opposite, whatever the page edges looked like, and the
 // slice is done.
 func (cr *Crawler) widen(ctx context.Context, mode string, filters map[string]string, axes []sliceAxis, state *crawlState) error {
+	err := cr.stopped(ctx, state)
+	if err != nil {
+		return err
+	}
 	hint, err := cr.Client.pages(ctx, mode, filters)
 	if err != nil {
 		return err
@@ -182,9 +195,10 @@ func (cr *Crawler) widen(ctx context.Context, mode string, filters map[string]st
 // this feed ends. The bound is not a page the crawl expects to reach; it
 // only keeps a misbehaving feed finite.
 //
-// A page that will not load does not stop the walk: the pool logs it and
-// carries on, and the walk still ends at the first empty page behind it. The
-// state remembers it, for a Strict crawl to report.
+// A page that will not load does not stop the walk unless the crawl is
+// Strict: the pool logs it and carries on, and the walk still ends at the
+// first empty page behind it. A Strict crawl, and any whose context is done,
+// asks for no round after the one it stopped in.
 func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[string]string, hint int, state *crawlState) bool {
 	if hint < 1 {
 		hint = 1
@@ -226,7 +240,7 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 	// A round asks for no more pages than a few per worker, since a feed
 	// can report ten times the pages its window serves.
 	round := min(hint, 4*max(cr.MaxConcurrency, 1))
-	for start := 1; !sawEmpty && start <= maxPages; start += round {
+	for start := 1; !sawEmpty && start <= maxPages && cr.stopped(ctx, state) == nil; start += round {
 		pageNums := make([]int, 0, round)
 		for page := start; page < start+round && page <= maxPages; page++ {
 			pageNums = append(pageNums, page)

@@ -11,6 +11,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 )
 
@@ -223,5 +224,70 @@ func TestCrawlStrictReportsALostPage(t *testing.T) {
 		if seen == 0 {
 			t.Errorf("%s: handed over nothing", mode)
 		}
+	}
+}
+
+// A Strict crawl whose pages stop loading asks for no page past the round it
+// lost one in, and one that loses a page of a wide pass does not split it.
+func TestCrawlStrictStopsAtALostPage(t *testing.T) {
+	var requests atomic.Int64
+	dead := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Query().Get("with_count") == "true" {
+			_ = json.NewEncoder(w).Encode(Response{Pages: 100})
+			return
+		}
+		requests.Add(1)
+		http.Error(w, "boom", http.StatusBadRequest)
+	}))
+	defer dead.Close()
+
+	crawler := Crawler{Client: NewClient(dead.URL, "store", "line"), MaxConcurrency: 4, Strict: true}
+	_, err := crawler.Crawl(context.Background(), ModeRetail, func(Product) {})
+	if err == nil {
+		t.Error("a feed serving no page is no error")
+	}
+	if requests.Load() > 16 {
+		t.Errorf("%d page requests, want one round of 16", requests.Load())
+	}
+
+	fake := &fakeFeed{
+		products: feedFixture(),
+		window:   4,
+		pageSize: map[string]int{ModeRetail: 10, ModeBuylist: 12},
+		requests: map[string]int{},
+	}
+	server := httptest.NewServer(fake)
+	defer server.Close()
+
+	crawler.Client = NewClient(server.URL, "store", "line")
+	_, err = crawler.Crawl(context.Background(), ModeBuylist, func(Product) {})
+	if err == nil {
+		t.Error("a lost page is no error")
+	}
+	for slice := range fake.requests {
+		if strings.Contains(slice, "rarity") {
+			t.Errorf("asked for %s after a lost page", slice)
+		}
+	}
+}
+
+// A crawl whose context is done counts as lost only what the round it was
+// in left unread.
+func TestCrawlStopsWhenCancelled(t *testing.T) {
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_ = json.NewEncoder(w).Encode(Response{Pages: 100, Products: []Product{{ID: r.URL.Query().Get("page")}}})
+	}))
+	defer server.Close()
+
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	lost := 0
+	crawler := Crawler{Client: NewClient(server.URL, "store", "line"), MaxConcurrency: 4}
+	crawler.Logf = func(format string, a ...any) {
+		_, _ = fmt.Sscanf(fmt.Sprintf(format, a...), "Lost %d pages", &lost)
+	}
+	_, _ = crawler.Crawl(ctx, ModeRetail, func(Product) { cancel() })
+	if lost > 16 {
+		t.Errorf("lost %d pages, want at most one round of 16", lost)
 	}
 }
