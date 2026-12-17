@@ -5,8 +5,11 @@ import (
 	"errors"
 	"io"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -114,5 +117,30 @@ func TestLoadFailsWhenEmpty(t *testing.T) {
 		if !errors.Is(err, mtgban.ErrInventoryLoad) || !errors.Is(err, mtgban.ErrBuylistLoad) {
 			t.Errorf("sets %s: got %v, want both halves to fail", sets, err)
 		}
+	}
+}
+
+// The site refuses some of the pool's addresses, and the next try leaves from
+// another.
+func TestClientMovesPastRefusedExit(t *testing.T) {
+	var requests atomic.Int32
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if requests.Add(1) == 1 {
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	defer proxy.Close()
+	link, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := NewClient(link).client.Get("http://mtgseattle.example/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	served := requests.Load()
+	if resp.StatusCode != http.StatusOK || served != 2 {
+		t.Errorf("got %s after %d requests, want an answer on the second", resp.Status, served)
 	}
 }
