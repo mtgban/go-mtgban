@@ -2074,12 +2074,7 @@ calibration fitted from the same snapshot being priced. That fit is per game
 and not portable, and Pokemon and Yu-Gi-Oh do not estimate well
 enough to publish, for reasons upstream of the scaling.
 
-**Not templates.** Some directories in a working tree are untracked WIP and
-are not part of the committed module - `synthetic/` (a *computed* buylist with
-no site behind it, synthesizing prices from TCG/CK/SCG, `MetadataOnly`) and
-`mvpsportsandgames/`, whose non-conforming `Inventory() (record, error)` does
-**not** satisfy `mtgban.Seller`. For new work, copy `starcitygames` (API) or
-`strikezone` (HTML) - never an untracked orphan.
+For new work, copy `starcitygames` (API) or `strikezone` (HTML).
 
 ---
 
