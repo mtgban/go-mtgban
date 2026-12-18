@@ -1950,6 +1950,9 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      another script would otherwise be read by its Latin words alone, and no
      product's name answers for it. Accented Latin letters ("Pokémon") are
      folded and raise nothing.
+   - `repack` is a repack, a mystery, custom or proxy product, random packs,
+     and a seller's own Christmas or holiday bundle ("Christmas Bundle"),
+     which holds whatever the seller put in it.
    - `part_of_product` is a code card, a topper or promos sold alone
      ("Promo Cards Only"), and a card said to come from a product ("promo
      from <set> Booster Box"). A promo said after the product's name is not
@@ -2095,8 +2098,8 @@ names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-5`, `ebay-sealed-pokemon-5`,
-`ebay-sealed-onepiece-5` and `ebay-sealed-yugioh-5` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-6`, `ebay-sealed-pokemon-6`,
+`ebay-sealed-onepiece-6` and `ebay-sealed-yugioh-6` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
