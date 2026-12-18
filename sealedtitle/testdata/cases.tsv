@@ -293,3 +293,11 @@ Pokemon/boxes	Set One Booster Bundle Christmas Gift	matched		Set One Booster Bun
 Pokemon/boxes	Pokémon 2 Set One Heavy Hitters Premium Collection	rejected	several_units
 Pokemon/boxes	Pokemon TCG 25 Set One Heavy Hitters Premium Collection	matched		Set One Heavy Hitters Premium Collection
 Pokemon/boxes	Pokemon TCG SV4.5 Set One Heavy Hitters Premium Collection	matched		Set One Heavy Hitters Premium Collection
+#
+# Boxes the catalogue tells apart by their wave, which sellers name by its
+# colour or leave out.
+OnePiece/boxes	One Piece Morning Tide Booster Box	ambiguous	several_products
+OnePiece/boxes	Morning Tide Booster Box Blue Sealed	matched		Morning Tide - Booster Box (Wave 1 - Blue)
+OnePiece/boxes	One Piece OP19 Morning Tide Booster Box Wave 2	matched		Morning Tide - Booster Box (Wave 2 - White)
+OnePiece/boxes	Morning Tide Booster Box Case Blue	rejected	case
+OnePiece/boxes	Morning Tide Booster Box Red	unmatched	no_product

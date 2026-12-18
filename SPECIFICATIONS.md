@@ -2062,7 +2062,12 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    ("Elite Trainer Box Rayquaza"), unless that may be what tells the product
    (`withoutArt`): it names the box ("Dragonite ex Box"), the product is a
    blister, a deck or a tin, names a Pokemon or says nothing of its set, or
-   another product of the set says it. A product reached must agree with the
+   another product of the set says it. A title that still reaches nothing is
+   asked again with the words of each wave a product is named in ("Booster
+   Box (Wave 1 - Blue)"), which sellers leave out or say by the colour
+   alone (`byWave`): a title saying "wave" or a wave's colour is read with
+   the waves it names ("wave" and the number, or the colour) and no other;
+   one saying neither ties the products the waves reach. A product reached must agree with the
    title: a title naming a
    box alone is no pack, a "blister", "display", "sleeved", "collector" or
    similar word the title says must be said by the product or its set, a
