@@ -160,6 +160,7 @@ var testCatalogues = map[matcher.Game]struct {
 			"TS-04": "Harbor Tins",
 			"OP-AN": "Anniversary Sets",
 			"GC":    "Treasure Promotions",
+			"OP19":  "Morning Tide",
 		},
 		products: []testProduct{
 			{"op20-box", "Tides of Fate Booster Box", "OP20", 0},
@@ -169,6 +170,10 @@ var testCatalogues = map[matcher.Game]struct {
 			{"an-jp", "One Piece Japanese Version 9th Anniversary Set", "OP-AN", 0},
 			// Only the display of a gift collection is catalogued.
 			{"gc-display", "Treasure Gift Collection 2031 Display", "GC", 0},
+			// Boxes told apart by their wave alone.
+			{"op19-blue", "Morning Tide - Booster Box (Wave 1 - Blue)", "OP19", 0},
+			{"op19-white", "Morning Tide - Booster Box (Wave 2 - White)", "OP19", 0},
+			{"op19-blue-case", "Morning Tide - Booster Box Case (Wave 1 - Blue)", "OP19", 0},
 		},
 	},
 	matcher.GameYuGiOh: {

@@ -100,6 +100,9 @@ type Matcher struct {
 	// sellers may name a product's art by and false for one that names a set
 	// too; nil for the other games.
 	characters map[string]bool
+	// waves are the waves a product is named in ("wave", its number and its
+	// colour), each once.
+	waves [][]string
 }
 
 // New builds a game's sealed matcher from its catalogue.
@@ -142,8 +145,16 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 		}
 	}
 	for _, uuid := range b.AllSealedUUIDs {
-		if co := b.UUIDs[uuid]; co != nil {
-			learn(co.Name)
+		co := b.UUIDs[uuid]
+		if co == nil {
+			continue
+		}
+		learn(co.Name)
+		for _, match := range reWave.FindAllStringSubmatch(fold(co.Name), -1) {
+			wave := []string{"wave", match[1], match[2]}
+			if !slices.ContainsFunc(m.waves, func(w []string) bool { return slices.Equal(w, wave) }) {
+				m.waves = append(m.waves, wave)
+			}
 		}
 	}
 	if game == matcher.GamePokemon {
@@ -198,6 +209,9 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 		if plain, reached := m.withoutArt(c.bare); reached != "" {
 			c.bare, uuid, tied = plain, reached, nil
 		}
+	}
+	if uuid == "" && tied == nil {
+		uuid, tied = m.byWave(c)
 	}
 	if uuid != "" {
 		if !m.agrees(c.bare, uuid) {
@@ -356,6 +370,51 @@ func (m *Matcher) withoutArt(title string) (string, string) {
 		}
 	}
 	return rest, uuid
+}
+
+// reWave is how a catalogue names the wave a product was printed in, by
+// its number and the colour of its box: "Booster Box (Wave 1 - Blue)".
+var reWave = regexp.MustCompile(`\(wave (\d+) - ([a-z]+)\)`)
+
+// byWave reads a title that reached nothing again with the words of each
+// wave a product is named in, which sellers leave out or say by the colour
+// alone. A title saying "wave" or a wave's colour is read with the waves it
+// names ("wave" and the number, or the colour) and no other; one saying
+// neither is read with each, and ties the products they reach.
+func (m *Matcher) byWave(c cleaned) (string, []string) {
+	said := strings.Fields(c.bare)
+	says := func(wave []string) bool {
+		return slices.Contains(said, wave[2]) || slices.Contains(said, wave[0]) && slices.Contains(said, wave[1])
+	}
+	named := slices.Contains(said, "wave") || slices.ContainsFunc(m.waves, says)
+	var reached []string
+	for _, wave := range m.waves {
+		if named && !says(wave) {
+			continue
+		}
+		var names []string
+		for _, name := range c.names {
+			ws := strings.Fields(name)
+			for _, w := range wave {
+				if !slices.Contains(ws, w) {
+					ws = append(ws, w)
+				}
+			}
+			names = append(names, line(ws))
+		}
+		uuid, _ := m.reach(cleaned{names: names})
+		if uuid != "" && !slices.Contains(reached, uuid) {
+			reached = append(reached, uuid)
+		}
+	}
+	switch len(reached) {
+	case 0:
+		return "", nil
+	case 1:
+		return reached[0], nil
+	}
+	slices.Sort(reached)
+	return "", reached
 }
 
 // reach asks the resolver the cleaned names in turn. The first name that
