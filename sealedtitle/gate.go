@@ -39,7 +39,8 @@ const (
 	ReasonPartOfProduct = "part_of_product"
 	// ReasonGraded: Rejected, the product is graded or slabbed.
 	ReasonGraded = "graded"
-	// ReasonRepack: Rejected, a repack, mystery or custom product.
+	// ReasonRepack: Rejected, a repack, mystery or custom product, a seller's
+	// own Christmas bundle included.
 	ReasonRepack = "repack"
 	// ReasonLanguage: Rejected, the title says the product is not English,
 	// or is written partly in another script.
@@ -143,7 +144,8 @@ type gateRule struct {
 var gateRules = []gateRule{
 	{ReasonGraded, regexp.MustCompile(`\b(?:psa|bgs|cgc|sgc|beckett|graded|grade|slab|slabbed|gem mint)\b`)},
 	{ReasonRepack, regexp.MustCompile(`\b(?:repack|repacks|repacked|re pack|mystery|custom|grab bag|grail|grails|` +
-		`assorted|handmade|proxy|proxies|replica|orica|random (?:booster )?(?:packs|boosters))\b`)},
+		`assorted|handmade|proxy|proxies|replica|orica|random (?:booster )?(?:packs|boosters)|` +
+		`(?:christmas|xmas|holiday) bundles?)\b`)},
 	// The crawl asks for English listings; these are the sellers who file
 	// another language as English anyway. Asian English prints are their own
 	// products, which the catalogues do not carry.

@@ -283,3 +283,7 @@ Pokemon/boxes	Set One Booster Box Pikachu Umbreon	unmatched	no_product
 Pokemon/boxes	Set One Booster Box Starmie	unmatched	no_product
 Pokemon/boxes	Pikachu Collector Trove	unmatched	no_product
 Pokemon/packs	Set One 3 Pack Blister Pikachu	unmatched	no_product
+#
+# A seller's own Christmas bundle, whatever product it holds.
+Pokemon/boxes	POKEMON GIFT Christmas Bundle Pikachu ex Set One Booster	rejected	repack
+Pokemon/boxes	Set One Booster Bundle Christmas Gift	matched		Set One Booster Bundle
