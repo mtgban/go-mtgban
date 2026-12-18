@@ -287,3 +287,9 @@ Pokemon/packs	Set One 3 Pack Blister Pikachu	unmatched	no_product
 # A seller's own Christmas bundle, whatever product it holds.
 Pokemon/boxes	POKEMON GIFT Christmas Bundle Pikachu ex Set One Booster	rejected	repack
 Pokemon/boxes	Set One Booster Bundle Christmas Gift	matched		Set One Booster Bundle
+#
+# A digit right after the game's name is how many are sold; two digits there
+# are the game's anniversary.
+Pokemon/boxes	Pokémon 2 Set One Heavy Hitters Premium Collection	rejected	several_units
+Pokemon/boxes	Pokemon TCG 25 Set One Heavy Hitters Premium Collection	matched		Set One Heavy Hitters Premium Collection
+Pokemon/boxes	Pokemon TCG SV4.5 Set One Heavy Hitters Premium Collection	matched		Set One Heavy Hitters Premium Collection
