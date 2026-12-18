@@ -16,6 +16,14 @@ func init() {
 				return nil, err
 			}
 			scraper.logCallback = opts.LogCallback
+			proxy, err := opts.ProxyPool()
+			if err != nil {
+				return nil, err
+			}
+			if proxy != nil {
+				scraper.client = newClient(proxy)
+				scraper.printf("Requests go out through %s", proxy.Hostname())
+			}
 			// The site rate limits, so a caller may only lower the
 			// concurrency, never raise it.
 			if opts.MaxConcurrency != 0 && opts.MaxConcurrency < scraper.maxConcurrency {
@@ -30,6 +38,14 @@ func init() {
 				return nil, err
 			}
 			scraper.logCallback = opts.LogCallback
+			proxy, err := opts.ProxyPool()
+			if err != nil {
+				return nil, err
+			}
+			if proxy != nil {
+				scraper.client = newClient(proxy)
+				scraper.printf("Requests go out through %s", proxy.Hostname())
+			}
 			return scraper, nil
 		})
 }

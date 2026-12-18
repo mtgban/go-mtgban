@@ -54,7 +54,7 @@ func NewScraperSealed(b *matcher.Backend) (*Sealed, error) {
 	}
 	bom := &Sealed{
 		backend:    b,
-		client:     newClient(),
+		client:     newClient(nil),
 		productMap: map[string]string{},
 		index:      newSealedIndex(b),
 		inventory:  mtgban.InventoryRecord{},

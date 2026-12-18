@@ -7,9 +7,12 @@ import (
 	"io"
 	"maps"
 	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
@@ -186,5 +189,30 @@ func TestScrapeBuylistCash(t *testing.T) {
 		if !maps.Equal(got, want) {
 			t.Errorf("got %v, want %v", got, want)
 		}
+	}
+}
+
+// The site refuses some of the pool's addresses, and the next try leaves from
+// another.
+func TestClientMovesPastRefusedExit(t *testing.T) {
+	var requests atomic.Int32
+	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		if requests.Add(1) == 1 {
+			w.WriteHeader(http.StatusForbidden)
+		}
+	}))
+	defer proxy.Close()
+	link, err := url.Parse(proxy.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp, err := newClient(link).Get("http://bazaarofmagic.example/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	served := requests.Load()
+	if resp.StatusCode != http.StatusOK || served != 2 {
+		t.Errorf("got %s after %d requests, want an answer on the second", resp.Status, served)
 	}
 }
