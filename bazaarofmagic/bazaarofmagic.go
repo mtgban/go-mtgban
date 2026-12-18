@@ -61,7 +61,7 @@ func NewScraper(b *matcher.Backend) (*BazaarOfMagic, error) {
 	bom.inventory = mtgban.InventoryRecord{}
 	bom.buylist = mtgban.BuylistRecord{}
 	bom.maxConcurrency = defaultConcurrency
-	bom.client = newClient()
+	bom.client = newClient(nil)
 	return &bom, nil
 }
 
