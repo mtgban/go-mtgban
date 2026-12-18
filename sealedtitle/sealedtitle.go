@@ -485,6 +485,9 @@ func (m *Matcher) fits(title, cleaned, uuid string) string {
 			return ReasonSeveralUnits
 		}
 	}
+	if n := m.openingCount(title); n > 0 && !slices.Contains(named, strconv.Itoa(n)) {
+		return ReasonSeveralUnits
+	}
 	known := m.contentsOf(uuid)
 	if len(known) == 0 {
 		return ""
@@ -503,6 +506,31 @@ func (m *Matcher) fits(title, cleaned, uuid string) string {
 		return ReasonNoProduct
 	}
 	return ""
+}
+
+// openingCount is a digit a title says right after the game's name, with no
+// unit, product or other number after it: "Pokemon 2 Unova Heavy Hitters
+// Premium Collection" sells two. Two digits there are the game's anniversary
+// ("Pokemon 25 Celebrations"). It answers 0 for any other title.
+func (m *Matcher) openingCount(title string) int {
+	text := line(words(title))
+	rest := text
+	for {
+		loc := m.names.FindStringIndex(rest)
+		if loc == nil || loc[0] != 0 {
+			break
+		}
+		rest = strings.TrimSpace(rest[loc[1]:])
+	}
+	ws := strings.Fields(rest)
+	if rest == text || len(ws) < 2 || len(ws[0]) != 1 || !reNumber.MatchString(ws[0]) {
+		return 0
+	}
+	n, next := count(ws[0]), ws[1]
+	if n < 2 || productNouns[next] || unitWords[next] || reNumber.MatchString(next) || next == "x" {
+		return 0
+	}
+	return n
 }
 
 // reNamedContents is the count of packs a product's name states: "(24

@@ -2017,6 +2017,11 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
      (`several_units`) unless its name or its set's says the number ("Base
      Set 2 Booster Box"). Before a holder, a number after a roman numeral or
      "vol", or counting toppers ("2 Box Toppers"), is left alone.
+   - A digit right after the game's name, with no unit, product or other
+     number after it ("Pokemon 2 Unova Heavy Hitters Premium Collection"),
+     is how many are sold: the product reached is refused (`several_units`)
+     unless its name or its set's says the number. Two digits there are the
+     game's anniversary ("Pokemon 25 Celebrations").
    - A number written with a decimal point (a set's code "SV4.5", "3.5")
      and a weight ("21.35g", "21 g", "21 grams") are no count in any place:
      "SV4.5 Booster Pack" says no "5 pack", while "SV4.5 5 Booster Packs"
