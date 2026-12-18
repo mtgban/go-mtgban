@@ -393,6 +393,17 @@ go test ./slabtitle/ -run TestYuGiOhMarketGolden   -update-ebay-yugioh
 The private golden is pinned to the latest version: a bisect over commits
 that change a marketplace reading leaves `EBAY_GOLDEN_DIR` unset.
 
+`sealedtitle`'s `TestGolden` reads `ebay_sealed_<game>_golden.tsv` of real
+sealed listing titles from the same directory, against the game's datastore,
+skipped likewise. Its version line is the game's `sealedtitle.Version`, and
+`-update-ebay-sealed-<game>` rewrites the table, logging each changed row;
+a row holding only a segment and a title is filled in, which is how a table
+is first built:
+
+```sh
+go test ./sealedtitle/ -run TestGolden -update-ebay-sealed-pokemon
+```
+
 ## Conventions
 
 - **gofmt always.** CI enforces it; `gofmt -s -l .` must print nothing.

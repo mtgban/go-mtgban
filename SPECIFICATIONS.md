@@ -2103,6 +2103,9 @@ each rule's matching wording beside the nearest one it refuses, in
 `sealedtitle/testdata/counts.tsv`; `TestMeasure` runs the matcher over
 saved search pages and real catalogues when `SEALEDTITLE_CATALOGUES` and
 `SEALEDTITLE_TITLES` name their folders, and is skipped otherwise.
+`TestGolden` pins a verdict per real sealed listing title, from the tables
+`EBAY_GOLDEN_DIR` holds (`ebay_sealed_<game>_golden.tsv`, kept out of the
+repository like the marketplace's), and is skipped where there are none.
 
 **The sealed pass - `ebaymatch.RunSealed`.** The newspaper's eBay job keeps
 sealed listings in a table of their own, `ebaysealedlistingmodel`: the
