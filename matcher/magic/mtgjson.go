@@ -1249,38 +1249,6 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 				card.SourceProducts[finish] = filtered
 			}
 
-			// Upstream cannot represent the foils of the Secret Lair Countdown
-			// drops: every card in them has only a chance to come in traditional
-			// foil, and a fractional chance to come in halo foil (which is a
-			// separate number entirely), so the products can only ever list the
-			// non-foil printings without distorting pull probabilities.
-			//
-			// Synthesize the missing foil sources from the non-foil ones. This has
-			// to happen *after* the filter above, which is finish-strict and would
-			// otherwise discard everything set here.
-			if set.Code == "SLC" {
-				if card.SourceProducts == nil {
-					card.SourceProducts = map[string][]string{}
-				}
-
-				// Never overwrite a source upstream already got right: the
-				// foil-only bonus cards (#27 and #2023) are declared as foil in
-				// their product and would be orphaned by a blind assignment.
-				if len(card.SourceProducts["foil"]) == 0 {
-					num, _ := strconv.Atoi(card.Number)
-					switch {
-					// Traditional foils share the product of their non-foil printing
-					case (num >= 1 && num <= 26) || (num >= 1993 && num <= 2022):
-						card.SourceProducts["foil"] = card.SourceProducts["nonfoil"]
-					// Halo foils have no non-foil printing of their own; they come
-					// from the same drop as the base cards (allCards[0] is #1, and
-					// its sources are already filtered by the time we get here).
-					case num >= 28 && num <= 53:
-						card.SourceProducts["foil"] = allCards[0].SourceProducts["nonfoil"]
-					}
-				}
-			}
-
 			// Custom properties for tokens
 			if card.IsOversized {
 				card.Rarity = "oversize"
@@ -1341,6 +1309,10 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 				colors = append(colors, "multicolor")
 			}
 
+		}
+
+		if set.Code == "SLC" {
+			fillCountdownFoilSources(filteredCards)
 		}
 
 		// Replace the original array with the filtered one
@@ -1785,6 +1757,46 @@ func isBaseSealed(sets map[string]*Set, products map[string]*SealedProduct, prod
 		return false
 	}
 	return contentsContainCard(sets, product.Contents, cardUUID, finish)
+}
+
+// Countdown Kit decks list nonfoil cards, although each can come in foil.
+// Inherit the filtered sources from the corresponding base printing, after
+// the finish-strict source filter has run for every card in the set.
+func fillCountdownFoilSources(cards []Card) {
+	byNumber := make(map[string]*Card, len(cards))
+	for i := range cards {
+		byNumber[cards[i].Number] = &cards[i]
+	}
+
+	for i := range cards {
+		card := &cards[i]
+		if !slices.Contains(card.Finishes, "foil") || len(card.SourceProducts["foil"]) != 0 {
+			continue
+		}
+		num, err := strconv.Atoi(card.Number)
+		if err != nil {
+			continue
+		}
+		switch {
+		case num >= 1 && num <= 26, num >= 54 && num <= 83, num >= 1993 && num <= 2022:
+			// Traditional foil uses the same collector number.
+		case num >= 28 && num <= 53:
+			num -= 27 // Encyclopedia Halo foil.
+		case num >= 85 && num <= 114:
+			num -= 31 // Marvel surge foil.
+		default:
+			// Guaranteed bonus foils and other printings have their own sources.
+			continue
+		}
+		base := byNumber[strconv.Itoa(num)]
+		if base == nil || len(base.SourceProducts["nonfoil"]) == 0 {
+			continue
+		}
+		if card.SourceProducts == nil {
+			card.SourceProducts = map[string][]string{}
+		}
+		card.SourceProducts["foil"] = base.SourceProducts["nonfoil"]
+	}
 }
 
 func contentsContainCard(sets map[string]*Set, contents map[string][]SealedContent, cardUUID, finish string) bool {
