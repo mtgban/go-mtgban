@@ -88,6 +88,9 @@ type listing struct {
 	cond mtgban.Condition
 	// retro says the title names a retro frame.
 	retro bool
+	// listSet and listNumber are the printing a card on The List names.
+	listSet    string
+	listNumber string
 	// chase says the title names the borderless art of a Lorcana card, and
 	// edition is the set that card is in, empty for a promo.
 	chase   bool
@@ -149,6 +152,7 @@ var deadpoolDrop = map[string]int{
 
 // notCards end the names of the inserts a store sells beside its cards,
 // which the datastore does not hold.
+// The case matters: Codsworth, Handy Helper is a card.
 var notCards = []string{" front card", " Front Card", " helper", " helper card", " reminder card", " substitute card", " sticker sheet"}
 
 // landArts is the art each color of a basic land program names, in collector
@@ -156,6 +160,19 @@ var notCards = []string{" front card", " Front Card", " helper", " helper card",
 var landArts = map[string]map[string]string{
 	"apa": {"red": "1", "blue": "2", "clear": "3"},
 	"eur": {"blue": "1", "red": "2", "purple": "3"},
+}
+
+// neverMade are the cards the store lists on The List that were never printed
+// there, as the name and the number the title gives, or the set where it gives
+// no number. Scryfall's catalog has dropped them: not printed, or merged into
+// the number beside it.
+var neverMade = []string{
+	"Plains 267", "Plains 277", "Plains 393",
+	"Island 270", "Island 280", "Island 395",
+	"Swamp 272", "Swamp 281", "Swamp 397",
+	"Mountain 399",
+	"Forest 275", "Forest 286", "Forest 291", "Forest 402",
+	"Tetsuko Umezawa, Fugitive MOC",
 }
 
 // listCodeRe matches the set a card on The List was first printed in, which
@@ -280,6 +297,12 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 		number = "IFIYW-" + strconv.Itoa(drop)
 	}
 
+	if set.Code == "plist" {
+		if slices.Contains(neverMade, name+" "+cmp.Or(number, listCode)) {
+			return nil, errSkip
+		}
+		out.listSet, out.listNumber = listCode, number
+	}
 	if listCode != "" && number != "" {
 		number = listCode + "-" + number
 	} else if listCode != "" {
@@ -355,6 +378,16 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 func accepts(b *matcher.Backend, set Set, l *listing, co *matcher.CardObject) bool {
 	if l.card.Foil != (co.Foil || co.Etched) {
 		return false
+	}
+	// The List holds some cards in one printing only, whatever the title says.
+	if co.SetCode == "PLST" {
+		code, number, _ := strings.Cut(co.Number, "-")
+		_, err := b.GetSet(l.listSet)
+		wrongNumber := l.listNumber != "" && strings.TrimLeft(l.listNumber, "0") != number
+		wrongSet := err == nil && l.listSet != code && "T"+l.listSet != code
+		if wrongNumber || wrongSet {
+			return false
+		}
 	}
 	// The store files prerelease promos in sets of their own.
 	prerelease := strings.Contains(set.Name, "Prerelease")
