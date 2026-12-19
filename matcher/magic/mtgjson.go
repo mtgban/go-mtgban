@@ -325,6 +325,8 @@ const (
 	PromoTypeTourney           = "tourney"
 	PromoTypeWPN               = "wizardsplaynetwork"
 
+	PromoTypePlaneswalkerStamped = "planeswalkerstamped"
+
 	BorderColorBorderless = "borderless"
 
 	LanguageJapanese  = "Japanese"
