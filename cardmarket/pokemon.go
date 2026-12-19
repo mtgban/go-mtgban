@@ -434,7 +434,7 @@ func twinsAmong(results []resolved, same func(a, b *cm.Product) bool, face func(
 	// sells numbered too, or the version of a promo the name alone cannot
 	// tell from the versions already priced.
 	for i, r := range results {
-		if r.err == nil || errors.Is(r.err, errForeign) {
+		if r.err == nil || errors.Is(r.err, errForeign) || errors.Is(r.err, errNoSet) {
 			continue
 		}
 		for _, j := range holders {

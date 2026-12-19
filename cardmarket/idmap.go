@@ -67,7 +67,7 @@ type resolved struct {
 // and one added since the walk waits for the next.
 //
 // The Pokemon and Yu-Gi-Oh lists also keep the products Cardmarket retired,
-// which the map no longer holds; one added before the walk and absent from
+// which the walk no longer lists; one added before the walk and absent from
 // it is one of those, so it is left out, except on a shelf the walk did not
 // reach.
 // Magic's list holds live products the map lacks, so it keeps them all.
@@ -165,7 +165,7 @@ func (r *resolver) priceExpansion(exp cm.Expansion, ids []int, products map[int]
 	// card sold as several products refuses as one card.
 	var refused []string
 	named := map[string]int{}
-	var twins, foreign, refusals, matchErrs int
+	var twins, noSet, refusals, matchErrs int
 	var unpriced []int
 	for i := range results {
 		res := &results[i]
@@ -180,7 +180,9 @@ func (r *resolver) priceExpansion(exp cm.Expansion, ids []int, products map[int]
 		case errors.Is(err, errTwin):
 			twins++
 		case errors.Is(err, errForeign):
-			foreign++
+			// A product of a language or catalog we do not carry is not ours.
+		case errors.Is(err, errNoSet):
+			noSet++
 		case errors.Is(err, errNoGuide):
 			unpriced = append(unpriced, id)
 		case errors.Is(err, errNoPrinting):
@@ -198,8 +200,8 @@ func (r *resolver) priceExpansion(exp cm.Expansion, ids []int, products map[int]
 		}
 	}
 
-	r.reportRefused(exp.Name, len(ids), refused, twins, foreign)
-	return responseChan{tally: true, walked: len(ids), refused: refusals + twins + foreign + matchErrs, foreign: foreign, unpriced: unpriced}, nil
+	r.reportRefused(exp.Name, len(ids), refused, twins, noSet)
+	return responseChan{tally: true, walked: len(ids), refused: refusals + twins + noSet + matchErrs, noSet: noSet, unpriced: unpriced}, nil
 }
 
 // walkCatalog prices every product of the id map, and of the product list
@@ -218,7 +220,7 @@ func (mkm *Index) priceProducts(ctx context.Context, products map[int]cm.Catalog
 	items, byExpansion := mkm.expansions(products)
 	mkm.printf("Parsing %d expansion ids from the id map", len(items))
 
-	walked, refused, foreign := mkm.collectPrices(ctx, items,
+	walked, refused, noSet := mkm.collectPrices(ctx, items,
 		func(ctx context.Context, exp cm.Expansion, channel chan<- responseChan) error {
 			mkm.printf("Processing %s (%d)", exp.Name, exp.IDExpansion)
 			tally, err := mkm.priceExpansion(exp, byExpansion[exp.IDExpansion], products, func(r *resolved) error {
@@ -232,8 +234,8 @@ func (mkm *Index) priceProducts(ctx context.Context, products map[int]cm.Catalog
 		})
 
 	mkm.printf("Walked %d products, %d of which named no printing of ours", walked, refused)
-	if foreign > 0 {
-		mkm.printf("%d of those were products of a catalog we do not carry", foreign)
+	if noSet > 0 {
+		mkm.printf("%d of those sat on a shelf naming no set of ours", noSet)
 	}
 	mkm.inventoryDate = time.Now()
 	return nil

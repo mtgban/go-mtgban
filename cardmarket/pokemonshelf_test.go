@@ -42,7 +42,7 @@ func TestMatchPokemonShelves(t *testing.T) {
 		{"Sun & Moon", "Rowlet ", "9", "9-149_126880", nil},
 		{"Sun & Moon", "Rowlet [Tackle | Leafage]", "9", "9-149_126880", nil},
 		{"Sun & Moon", "Litten", "24", "", errNoPrinting},
-		{"Shiny Treasure ex", "Pikachu", "04", "", errForeign},
+		{"Shiny Treasure ex", "Pikachu", "04", "", errNoSet},
 		{"XY Promos", "Pikachu", "", "", errForeign},
 	} {
 		product := cm.Product{Name: tt.name, Number: tt.number, ExpansionName: tt.expansion}

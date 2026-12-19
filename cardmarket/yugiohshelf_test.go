@@ -53,7 +53,7 @@ func TestMatchYugiohShelves(t *testing.T) {
 		{"Legend of Blue Eyes White Dragon", "Tri-Horned Dragon (V.3 - Secret Rare)", "A000", "", errForeign},
 		{"2018 Mega-Tin Mega Pack", "Topologic Bomber Dragon", "065", "mp18-en065_1", nil},
 		{"2018 Mega-Tin Mega Pack", "Gouki Re-Match", "070", "", errNoPrinting},
-		{"Legend of Blue Eyes White Dragon (LDD)", "Tri-Horned Dragon", "000", "", errForeign},
+		{"Legend of Blue Eyes White Dragon (LDD)", "Tri-Horned Dragon", "000", "", errNoSet},
 	} {
 		product := cm.Product{Name: tt.name, Number: tt.number, ExpansionName: tt.expansion}
 		got, err := mkm.matchYugioh(&product)
@@ -162,8 +162,8 @@ func TestMatchYugiohShelfCode(t *testing.T) {
 		{"The Sacred Cards", "TSC", "Skull Dice", "E003", "tsc-e003_236745_unlimited", nil},
 		{"Speed Duel: Trials of the Pharaoh Promos", "OPTP", "Floodgate Trap Hole", "001", "optp-en001_228593_limited", nil},
 		{"5D's Tag Force 4 Promotional Cards", "TF04", "Warm Worm (V.1 - Ultra Rare)", "001", "tf04-en001_80164_unlimited", nil},
-		{"5D's Tag Force 4 Promotional Cards", "TF04", "Warm Worm (V.2 - Super Rare)", "001", "", errForeign},
-		{"5D's Tag Force 4 Promotional Cards", "TF04", "Warm Worm (V.3 - Rare)", "001", "", errForeign},
+		{"5D's Tag Force 4 Promotional Cards", "TF04", "Warm Worm (V.2 - Super Rare)", "001", "", errNoSet},
+		{"5D's Tag Force 4 Promotional Cards", "TF04", "Warm Worm (V.3 - Rare)", "001", "", errNoSet},
 	} {
 		product := cm.Product{Name: tt.name, Number: tt.number, ExpansionName: tt.expansion, ExpansionCode: tt.code}
 		got, err := mkm.matchYugioh(&product)

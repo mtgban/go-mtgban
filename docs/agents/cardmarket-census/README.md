@@ -58,7 +58,7 @@ own Cardmarket id where it has one, and CardTrader's link otherwise:
   names the product.
 - **`DISAGREE`**: the walk and the anchor name different printings. Either
   side can be wrong (§4).
-- **foreign, refused, twin, error**: unpriced, by shelf and by the guide's
+- **foreign, noset, refused, twin, error**: unpriced, by shelf and by the guide's
   trend. `bridged` counts the products CardTrader links to a row the
   datastore carries. A foreign or refused product there is the first
   thing to check.

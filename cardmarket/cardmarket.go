@@ -46,10 +46,10 @@ type responseChan struct {
 	tally   bool
 	walked  int
 	refused int
-	// foreign is how many of the refused were products of a catalog we do
-	// not carry, which the run reports as its own figure: they are shelves
-	// nobody can act on, where the rest of the refusals are work.
-	foreign int
+	// noSet is how many of the refused sat on a shelf naming no set of
+	// ours, which the run reports as its own figure: most are catalogs we
+	// do not carry, but a set lagging upstream looks the same.
+	noSet int
 	// unpriced lists the products that resolved but had no guide row yet,
 	// which are no refusal: the guide trails the product list by a day.
 	unpriced []int
@@ -91,7 +91,7 @@ type namedLast struct {
 	// runs on one goroutine, so plain counts are all this takes.
 	walked  int
 	refused int
-	foreign int
+	noSet   int
 	// unpriced gathers the editions' products the guide does not price yet.
 	unpriced []int
 }
@@ -106,7 +106,7 @@ func (n *namedLast) collect(result responseChan) {
 	if result.tally {
 		n.walked += result.walked
 		n.refused += result.refused
-		n.foreign += result.foreign
+		n.noSet += result.noSet
 		n.unpriced = append(n.unpriced, result.unpriced...)
 		return
 	}
@@ -663,7 +663,7 @@ func (mkm *Index) Load(ctx context.Context) error {
 // wait namedLast describes is actually taken: the pool hands its results to
 // the collector rather than to the inventory, so a named price cannot win a
 // printing merely by being walked first.
-func (mkm *Index) collectPrices(ctx context.Context, items []cm.Expansion, worker func(context.Context, cm.Expansion, chan<- responseChan) error) (walked, refused, foreign int) {
+func (mkm *Index) collectPrices(ctx context.Context, items []cm.Expansion, worker func(context.Context, cm.Expansion, chan<- responseChan) error) (walked, refused, noSet int) {
 	// The bridge is keyed by the Cardmarket id and valued by the TCGplayer
 	// one, and a cardtrader blueprint names every Cardmarket product it
 	// sells as, so nothing stops two products from resolving to one
@@ -704,7 +704,7 @@ func (mkm *Index) collectPrices(ctx context.Context, items []cm.Expansion, worke
 		slices.Sort(collector.unpriced)
 		mkm.printf("%d product(s) not in the price guide yet: %v", len(collector.unpriced), collector.unpriced)
 	}
-	return collector.walked, collector.refused, collector.foreign
+	return collector.walked, collector.refused, collector.noSet
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
