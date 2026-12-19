@@ -201,6 +201,15 @@ func TestBuylistCard(t *testing.T) {
 		t.Errorf("a nonfoil Beta Forest beside its foil gave %v, want ErrUnsupported", err)
 	}
 
+	// A language tag after a flavor name is the card's: the English SLD 7004 is not it.
+	theCard, err := buylistCard(b, "【FOIL】(SLD-MW)Solitude/孤独【7004】【日本語】ヨウジンボウ", "SLD-MU-808-EN-NM-foil", true)
+	if err == nil {
+		_, err = b.Match(theCard)
+	}
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a Japanese SLD 7004 gave %v, want ErrUnsupported", err)
+	}
+
 	// A Japanese copy of a set printed in English alone is dropped quietly.
 	_, err = buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal", true)
 	if !errors.Is(err, matcher.ErrUnsupported) {
