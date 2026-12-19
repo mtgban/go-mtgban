@@ -103,6 +103,18 @@ func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
 		return "", nil, false
 	}
 	cardID, err := bom.backend.Match(l.card)
+	if bom.backend.Game == matcher.GameMagic && l.card.Language == "" {
+		co, lookupErr := bom.backend.GetUUID(cardID)
+		if err != nil || lookupErr != nil || !fits(bom.backend, set, l, co) {
+			code, number := solePromo(bom.backend, set, l)
+			if number != "" {
+				promoID, promo, ok := bom.matchPrinting(row, code, number)
+				if ok {
+					return promoID, promo, true
+				}
+			}
+		}
+	}
 	if errors.Is(err, matcher.ErrUnsupported) {
 		return "", nil, false
 	}

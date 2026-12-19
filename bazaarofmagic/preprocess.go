@@ -471,3 +471,53 @@ func setNumber(b *matcher.Backend, set *matcher.Set, name, number string) string
 	}
 	return number
 }
+
+// setPromoTypes are the promos of a set its own catalog lists beside its other
+// cards, which the store files apart.
+var setPromoTypes = []string{magic.PromoTypePromoPack, magic.PromoTypeBundle, magic.PromoTypeBuyABox}
+
+// solePromo returns the one promo of l's name and finish the store's promo set
+// can hold, or "" where it holds none or several: a Friday Night Magic card or
+// the promo pack card handed out there, or a set's own promos.
+func solePromo(b *matcher.Backend, set Set, l *listing) (string, string) {
+	base, isSetPromo := strings.CutSuffix(strings.TrimSuffix(set.Name, "'s"), " Promo")
+	if !isSetPromo {
+		base, isSetPromo = strings.CutSuffix(set.Name, " Promos")
+	}
+	var code string
+	if isSetPromo {
+		known, err := b.GetSetByName(base)
+		if err != nil {
+			return "", ""
+		}
+		code = known.Code
+	} else if set.Code != "fnm" {
+		return "", ""
+	}
+	var foundCode, found string
+	for _, setCode := range b.AllSets {
+		if code != "" && setCode != code {
+			continue
+		}
+		in, err := b.GetSet(setCode)
+		if err != nil {
+			continue
+		}
+		numbers := numbersWhere(b, in, l.card.Name, func(card matcher.Card) bool {
+			if card.HasPromoType(magic.PromoTypePlaneswalkerStamped) || l.card.Foil && !card.HasFinish(matcher.FinishFoil) || !l.card.Foil && !card.HasFinish(matcher.FinishNonfoil) {
+				return false
+			}
+			if code == "" {
+				return card.HasPromoType(magic.PromoTypeFNM) || card.HasPromoType(magic.PromoTypePromoPack)
+			}
+			return slices.ContainsFunc(setPromoTypes, card.HasPromoType)
+		})
+		if len(numbers) > 1 || len(numbers) == 1 && found != "" {
+			return "", ""
+		}
+		if len(numbers) == 1 {
+			foundCode, found = setCode, numbers[0]
+		}
+	}
+	return foundCode, found
+}
