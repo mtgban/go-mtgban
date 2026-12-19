@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [pokemon-coolstuffinc, pokemon-all]
   schedule:
-    - cron: "36 7,19 * * *"
+    - cron: "36 7 * * *"
+    - cron: "36 19 * * *"
 
 permissions:
   contents: read

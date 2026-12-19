@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-cardtrader_sealed, riftbound-all]
   schedule:
-    - cron: "34 7,19 * * *"
+    - cron: "34 7 * * *"
+    - cron: "34 19 * * *"
 
 permissions:
   contents: read

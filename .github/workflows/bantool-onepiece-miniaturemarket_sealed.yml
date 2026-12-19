@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [onepiece-miniaturemarket_sealed, onepiece-all]
   schedule:
-    - cron: "58 2,14 * * *"
+    - cron: "58 2 * * *"
+    - cron: "58 14 * * *"
 
 permissions:
   contents: read

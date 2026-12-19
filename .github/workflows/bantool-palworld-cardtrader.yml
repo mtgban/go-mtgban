@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [palworld-cardtrader, palworld-all]
   schedule:
-    - cron: "44 5,17 * * *"
+    - cron: "44 5 * * *"
+    - cron: "44 17 * * *"
 
 permissions:
   contents: read

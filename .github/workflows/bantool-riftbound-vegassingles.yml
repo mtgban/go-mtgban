@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-vegassingles, riftbound-all]
   schedule:
-    - cron: "21 5,17 * * *"
+    - cron: "21 5 * * *"
+    - cron: "21 17 * * *"
 
 permissions:
   contents: read

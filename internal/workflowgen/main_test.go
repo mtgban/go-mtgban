@@ -59,3 +59,28 @@ func TestTargetsAreInFileNameOrder(t *testing.T) {
 		t.Error("targets is not sorted by file name")
 	}
 }
+
+func TestCronsNameOneHourEach(t *testing.T) {
+	tests := []struct {
+		cron string
+		want []string
+	}{
+		{"45 14 * * *", []string{"45 14 * * *"}},
+		{"20 4,16 * * *", []string{"20 4 * * *", "20 16 * * *"}},
+		{"*/20 */12 * * 1", []string{"*/20 0 * * 1", "*/20 12 * * 1"}},
+		{"7 */12 * * *; 37 1-9/4 * * *", []string{"7 0 * * *", "7 12 * * *", "37 1 * * *", "37 5 * * *", "37 9 * * *"}},
+	}
+	for _, test := range tests {
+		got, err := workflow{Cron: test.cron}.Crons()
+		if err != nil || !slices.Equal(got, test.want) {
+			t.Errorf("%q: got %q, %v, want %q", test.cron, got, err, test.want)
+		}
+	}
+
+	for _, cron := range []string{"", "0 24 * * *", "0 5-2 * * *", "0 */0 * * *", "0 4/2 * * *", "0 x * * *"} {
+		got, err := workflow{Cron: cron}.Crons()
+		if err == nil {
+			t.Errorf("%q: got %q, want an error", cron, got)
+		}
+	}
+}

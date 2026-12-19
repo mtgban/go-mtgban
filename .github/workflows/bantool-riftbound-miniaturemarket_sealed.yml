@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-miniaturemarket_sealed, riftbound-all]
   schedule:
-    - cron: "9 0,12 * * *"
+    - cron: "9 0 * * *"
+    - cron: "9 12 * * *"
 
 permissions:
   contents: read

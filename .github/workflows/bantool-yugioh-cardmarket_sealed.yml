@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [yugioh-cardmarket_sealed, yugioh-all]
   schedule:
-    - cron: "7 11,23 * * *"
+    - cron: "7 11 * * *"
+    - cron: "7 23 * * *"
 
 permissions:
   contents: read

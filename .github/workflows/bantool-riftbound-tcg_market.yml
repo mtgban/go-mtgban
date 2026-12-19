@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-tcg_market, riftbound-all]
   schedule:
-    - cron: "48 2,14 * * *"
+    - cron: "48 2 * * *"
+    - cron: "48 14 * * *"
 
 permissions:
   contents: read

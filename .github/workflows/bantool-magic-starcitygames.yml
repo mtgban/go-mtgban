@@ -5,7 +5,18 @@ on:
   repository_dispatch:
     types: [magic-starcitygames, magic-all]
   schedule:
-    - cron: "35 1-23/2 * * *"
+    - cron: "35 1 * * *"
+    - cron: "35 3 * * *"
+    - cron: "35 5 * * *"
+    - cron: "35 7 * * *"
+    - cron: "35 9 * * *"
+    - cron: "35 11 * * *"
+    - cron: "35 13 * * *"
+    - cron: "35 15 * * *"
+    - cron: "35 17 * * *"
+    - cron: "35 19 * * *"
+    - cron: "35 21 * * *"
+    - cron: "35 23 * * *"
 
 permissions:
   contents: read

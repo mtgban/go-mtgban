@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-tcg_index, riftbound-all]
   schedule:
-    - cron: "35 0,12 * * *"
+    - cron: "35 0 * * *"
+    - cron: "35 12 * * *"
 
 permissions:
   contents: read

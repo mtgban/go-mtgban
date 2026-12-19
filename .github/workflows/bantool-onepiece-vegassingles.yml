@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [onepiece-vegassingles, onepiece-all]
   schedule:
-    - cron: "34 4,16 * * *"
+    - cron: "34 4 * * *"
+    - cron: "34 16 * * *"
 
 permissions:
   contents: read

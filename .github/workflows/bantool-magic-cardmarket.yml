@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-cardmarket, magic-all]
   schedule:
-    - cron: "58 5,17 * * *"
+    - cron: "58 5 * * *"
+    - cron: "58 17 * * *"
 
 permissions:
   contents: read

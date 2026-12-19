@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [onepiece-cardmarket_sealed, onepiece-all]
   schedule:
-    - cron: "46 11,23 * * *"
+    - cron: "46 11 * * *"
+    - cron: "46 23 * * *"
 
 permissions:
   contents: read

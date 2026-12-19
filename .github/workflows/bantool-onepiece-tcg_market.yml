@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [onepiece-tcg_market, onepiece-all]
   schedule:
-    - cron: "28 10,22 * * *"
+    - cron: "28 10 * * *"
+    - cron: "28 22 * * *"
 
 permissions:
   contents: read

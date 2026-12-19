@@ -5,7 +5,18 @@ on:
   repository_dispatch:
     types: [magic-cardkingdom_sealed, magic-all]
   schedule:
-    - cron: "44 */2 * * *"
+    - cron: "44 0 * * *"
+    - cron: "44 2 * * *"
+    - cron: "44 4 * * *"
+    - cron: "44 6 * * *"
+    - cron: "44 8 * * *"
+    - cron: "44 10 * * *"
+    - cron: "44 12 * * *"
+    - cron: "44 14 * * *"
+    - cron: "44 16 * * *"
+    - cron: "44 18 * * *"
+    - cron: "44 20 * * *"
+    - cron: "44 22 * * *"
 
 permissions:
   contents: read

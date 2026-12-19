@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-hareruya, magic-all]
   schedule:
-    - cron: "40 6,18 * * *"
+    - cron: "40 6 * * *"
+    - cron: "40 18 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [fleshandblood-tcg_market, fleshandblood-all]
   schedule:
-    - cron: "19 11,23 * * *"
+    - cron: "19 11 * * *"
+    - cron: "19 23 * * *"
 
 permissions:
   contents: read
