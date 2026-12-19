@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -40,6 +41,9 @@ type Enndal struct {
 	// foilSKUs are the buylist's SKUs listed in a finish other than nonfoil,
 	// without that finish.
 	foilSKUs map[string]bool
+
+	// foilTitles holds each foil product's SKU and title without its foil tag.
+	foilTitles map[string]bool
 }
 
 // NewScraper returns a scraper matching against b.
@@ -281,8 +285,13 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 	en.printf("Found %d buylist products", len(products))
 
 	en.foilSKUs = map[string]bool{}
+	en.foilTitles = map[string]bool{}
 	for _, product := range products {
+		plain, foil := cutFoilTag(product.Title)
 		for _, variant := range product.Variants {
+			if foil {
+				en.foilTitles[variant.SKU+plain] = true
+			}
 			base, finish := cutFinish(variant.SKU)
 			if finish != "normal" {
 				en.foilSKUs[base] = true
@@ -345,8 +354,27 @@ func cutFinish(sku string) (string, string) {
 	return sku[:i], strings.ToLower(strings.Trim(sku[i+1:], "_"))
 }
 
+var reFoilTag = regexp.MustCompile(`^(?i)【foil】`)
+
+// cutFoilTag takes the foil tag off a title and reports whether it had one.
+func cutFoilTag(title string) (string, bool) {
+	plain := reFoilTag.ReplaceAllString(title, "")
+	return plain, plain != title
+}
+
+// readSKU answers the SKU a variant stands for. The store gives a few
+// nonfoils their foil's SKU, which only the foil product's title tells apart.
+func (en *Enndal) readSKU(title, sku string) string {
+	if !en.foilTitles[sku+title] {
+		return sku
+	}
+	base, _ := cutFinish(sku)
+	return base + "-normal"
+}
+
 func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rate float64) {
-	c, _ := parseCode(variant.SKU)
+	sku := en.readSKU(product.Title, variant.SKU)
+	c, _ := parseCode(sku)
 	// An MT price is above what an NM copy fetches, so it is not bought.
 	if c.Grade == "MT" {
 		return
@@ -360,8 +388,8 @@ func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rat
 		return
 	}
 
-	base, _ := cutFinish(variant.SKU)
-	theCard, err := buylistCard(en.backend, product.Title, variant.SKU, en.foilSKUs[base])
+	base, _ := cutFinish(sku)
+	theCard, err := buylistCard(en.backend, product.Title, sku, en.foilSKUs[base])
 	cardID, found := en.match(theCard, err, product.Title)
 	if !found {
 		return
