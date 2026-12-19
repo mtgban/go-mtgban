@@ -41,6 +41,8 @@ type Row struct {
 	TCGplayerID  string  `json:"tcg_player_id"`
 	ScryfallID   string  `json:"scryfall_id"`
 	SetName      string  `json:"set_name"`
+	SetCode      string  `json:"set_code"`
+	Number       string  `json:"collector_number"`
 
 	// Name and Game are a sealed product's, in place of the card fields.
 	Name string `json:"name"`

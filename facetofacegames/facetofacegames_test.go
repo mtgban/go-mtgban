@@ -151,6 +151,13 @@ func TestResolve(t *testing.T) {
 			"", "", "",
 		},
 		{
+			"a Revised foreign dual the ids do not reach",
+			matcher.GameMagic,
+			Row{DisplayTitle: "Underground Sea - German [290] [Revised Edition] [Non-Foil] / HP", CardName: "Underground Sea", Finish: "Non-Foil",
+				SetCode: "3ED", Number: "290", TCGplayerID: "110105"},
+			"FWBDE", "290", "",
+		},
+		{
 			"an oversized card under the regular one's ids",
 			matcher.GameMagic,
 			Row{DisplayTitle: "Two-Headed Dragon - OVERSIZED [Eighth Edition]/PL/NF", CardName: "Two-Headed Dragon", Finish: "Non-Foil",

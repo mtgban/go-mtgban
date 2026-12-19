@@ -167,3 +167,19 @@ func pinProducts(game matcher.Game, rows []Row) {
 		}
 	}
 }
+
+// magicSets are the set codes the store writes that the datastore files under
+// others: Revised's foreign copies, which sit in sets of their own, and the
+// Fourth Edition Black Border copies of each language.
+var magicSets = map[string][]string{
+	"3ED":  {"FWBDE", "FWBFR", "FWB"},
+	"4BBj": {"4BB"},
+	"4BBk": {"4BBKO"},
+	"FBBi": {"FBB"},
+}
+
+// magicNumbers are the collector numbers the store writes without the suffix
+// the datastore files them under, by set code and number.
+var magicNumbers = map[string]string{
+	"SCH 23": "23e",
+}

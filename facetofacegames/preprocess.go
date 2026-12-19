@@ -226,6 +226,12 @@ func resolveMagic(b *matcher.Backend, row Row) (string, error) {
 		return "", errNotHeld
 	}
 	cardID, err := magicID(b, row)
+	if errors.Is(err, errNoID) || errors.Is(err, matcher.ErrCardUnknownID) {
+		byNumber := magicByNumber(b, row)
+		if byNumber != "" {
+			cardID, err = byNumber, nil
+		}
+	}
 	if err != nil {
 		return "", err
 	}
@@ -326,6 +332,47 @@ func magicID(b *matcher.Backend, row Row) (string, error) {
 		return tcgID, nil
 	}
 	return "", errIDsDisagree
+}
+
+// magicByNumber answers the one printing a row's set code and collector
+// number name, in the row's language and finish, for a row whose ids reach
+// no printing. A Revised copy needs a language, as the sets of the foreign
+// ones are told apart by it.
+func magicByNumber(b *matcher.Backend, row Row) string {
+	codes := magicSets[row.SetCode]
+	if codes == nil {
+		codes = []string{strings.ToUpper(row.SetCode)}
+	}
+	lang := magicLanguage(row.DisplayTitle)
+	if row.SetCode == "3ED" && lang == "" {
+		return ""
+	}
+	if lang == "" {
+		lang = "English"
+	}
+	number := row.Number
+	alias, found := magicNumbers[row.SetCode+" "+number]
+	if found {
+		number = alias
+	}
+	foil, etched := magicFinish(row.Finish)
+	name, _, _ := strings.Cut(row.CardName, " - ")
+	var matches []string
+	for _, code := range codes {
+		for _, cardID := range b.GetUUIDsInSet(code) {
+			co, err := b.GetUUID(cardID)
+			if err != nil || co.Number != number || co.Language != lang || co.Foil != foil || co.Etched != etched {
+				continue
+			}
+			if namesCard(b, cardID, name) {
+				matches = append(matches, cardID)
+			}
+		}
+	}
+	if len(matches) != 1 {
+		return ""
+	}
+	return matches[0]
 }
 
 // errIDsDisagree is a row whose two ids land on different cards, neither of
