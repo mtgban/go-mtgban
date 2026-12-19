@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-vegassingles, magic-all]
   schedule:
-    - cron: "50 5,17 * * *"
+    - cron: "50 5 * * *"
+    - cron: "50 17 * * *"
 
 permissions:
   contents: read

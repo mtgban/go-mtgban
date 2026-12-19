@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [onepiece-coolstuffinc, onepiece-all]
   schedule:
-    - cron: "15 11,23 * * *"
+    - cron: "15 11 * * *"
+    - cron: "15 23 * * *"
 
 permissions:
   contents: read

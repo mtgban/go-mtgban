@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-cardmarket, riftbound-all]
   schedule:
-    - cron: "53 8,20 * * *"
+    - cron: "53 8 * * *"
+    - cron: "53 20 * * *"
 
 permissions:
   contents: read

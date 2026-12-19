@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [riftbound-starcitygames, riftbound-all]
   schedule:
-    - cron: "38 1,13 * * *"
+    - cron: "38 1 * * *"
+    - cron: "38 13 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [gundam-cardmarket, gundam-all]
   schedule:
-    - cron: "29 9,21 * * *"
+    - cron: "29 9 * * *"
+    - cron: "29 21 * * *"
 
 permissions:
   contents: read

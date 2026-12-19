@@ -5,7 +5,12 @@ on:
   repository_dispatch:
     types: [magic-strikezone, magic-all]
   schedule:
-    - cron: "20 */4 * * *"
+    - cron: "20 0 * * *"
+    - cron: "20 4 * * *"
+    - cron: "20 8 * * *"
+    - cron: "20 12 * * *"
+    - cron: "20 16 * * *"
+    - cron: "20 20 * * *"
 
 permissions:
   contents: read

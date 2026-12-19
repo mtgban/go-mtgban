@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [lorcana-starcitygames, lorcana-all]
   schedule:
-    - cron: "32 2,14 * * *"
+    - cron: "32 2 * * *"
+    - cron: "32 14 * * *"
 
 permissions:
   contents: read

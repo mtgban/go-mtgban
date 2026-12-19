@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [lorcana-coolstuffinc, lorcana-all]
   schedule:
-    - cron: "2 1,13 * * *"
+    - cron: "2 1 * * *"
+    - cron: "2 13 * * *"
 
 permissions:
   contents: read

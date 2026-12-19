@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-starcitygames_sealed, magic-all]
   schedule:
-    - cron: "52 5,17 * * *"
+    - cron: "52 5 * * *"
+    - cron: "52 17 * * *"
 
 permissions:
   contents: read

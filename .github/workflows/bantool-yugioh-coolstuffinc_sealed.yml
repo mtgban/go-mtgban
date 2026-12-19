@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [yugioh-coolstuffinc_sealed, yugioh-all]
   schedule:
-    - cron: "28 6,18 * * *"
+    - cron: "28 6 * * *"
+    - cron: "28 18 * * *"
 
 permissions:
   contents: read

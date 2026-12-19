@@ -9,9 +9,11 @@ import (
 	"bytes"
 	"errors"
 	"flag"
+	"fmt"
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"text/template"
 )
@@ -44,9 +46,60 @@ func (w workflow) FileName() string {
 	return "bantool-" + w.Game + "-" + w.Store + ".yml"
 }
 
-// Crons is every schedule in Cron.
-func (w workflow) Crons() []string {
-	return strings.Split(w.Cron, "; ")
+// Crons is every schedule in Cron, split into one per hour it names. GitHub
+// starts only a few runs a day for each schedule, however often it asks, so
+// an hourly run needs 24 of them.
+func (w workflow) Crons() ([]string, error) {
+	var crons []string
+	for cron := range strings.SplitSeq(w.Cron, "; ") {
+		fields := strings.Fields(cron)
+		if len(fields) != 5 {
+			return nil, fmt.Errorf("%s: cron %q does not have five fields", w.FileName(), cron)
+		}
+		hours, err := cronHours(fields[1])
+		if err != nil {
+			return nil, fmt.Errorf("%s: cron %q: %w", w.FileName(), cron, err)
+		}
+		for _, hour := range hours {
+			fields[1] = strconv.Itoa(hour)
+			crons = append(crons, strings.Join(fields, " "))
+		}
+	}
+	return crons, nil
+}
+
+// cronHours lists the hours a cron's hour field names: a comma separated
+// list of "*", "8" or "8-20", where "*" and a range may take a "/step".
+func cronHours(field string) ([]int, error) {
+	var hours []int
+	for part := range strings.SplitSeq(field, ",") {
+		span, stepText, hasStep := strings.Cut(part, "/")
+		first, last, isRange := strings.Cut(span, "-")
+		if span == "*" {
+			first, last, isRange = "0", "23", true
+		}
+		if !isRange {
+			last = first
+		}
+		if !hasStep {
+			stepText = "1"
+		}
+
+		from, errFrom := strconv.Atoi(first)
+		to, errTo := strconv.Atoi(last)
+		step, errStep := strconv.Atoi(stepText)
+		err := errors.Join(errFrom, errTo, errStep)
+		if err != nil {
+			return nil, err
+		}
+		if from < 0 || to > 23 || from > to || step < 1 || (hasStep && !isRange) {
+			return nil, fmt.Errorf("unsupported hour %q", part)
+		}
+		for hour := from; hour <= to; hour += step {
+			hours = append(hours, hour)
+		}
+	}
+	return hours, nil
 }
 
 // CacheDatastore reports whether the run downloads the Magic datastore in

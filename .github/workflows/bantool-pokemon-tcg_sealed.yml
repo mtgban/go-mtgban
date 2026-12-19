@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [pokemon-tcg_sealed, pokemon-all]
   schedule:
-    - cron: "26 11,23 * * *"
+    - cron: "26 11 * * *"
+    - cron: "26 23 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,30 @@ on:
   repository_dispatch:
     types: [magic-tcg_sealed, magic-all]
   schedule:
-    - cron: "50 * * * *"
+    - cron: "50 0 * * *"
+    - cron: "50 1 * * *"
+    - cron: "50 2 * * *"
+    - cron: "50 3 * * *"
+    - cron: "50 4 * * *"
+    - cron: "50 5 * * *"
+    - cron: "50 6 * * *"
+    - cron: "50 7 * * *"
+    - cron: "50 8 * * *"
+    - cron: "50 9 * * *"
+    - cron: "50 10 * * *"
+    - cron: "50 11 * * *"
+    - cron: "50 12 * * *"
+    - cron: "50 13 * * *"
+    - cron: "50 14 * * *"
+    - cron: "50 15 * * *"
+    - cron: "50 16 * * *"
+    - cron: "50 17 * * *"
+    - cron: "50 18 * * *"
+    - cron: "50 19 * * *"
+    - cron: "50 20 * * *"
+    - cron: "50 21 * * *"
+    - cron: "50 22 * * *"
+    - cron: "50 23 * * *"
 
 permissions:
   contents: read

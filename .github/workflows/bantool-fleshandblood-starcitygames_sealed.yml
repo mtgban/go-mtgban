@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [fleshandblood-starcitygames_sealed, fleshandblood-all]
   schedule:
-    - cron: "3 0,12 * * *"
+    - cron: "3 0 * * *"
+    - cron: "3 12 * * *"
 
 permissions:
   contents: read

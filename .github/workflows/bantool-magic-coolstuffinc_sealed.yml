@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-coolstuffinc_sealed, magic-all]
   schedule:
-    - cron: "9 10,22 * * *"
+    - cron: "9 10 * * *"
+    - cron: "9 22 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [pokemon-vegassingles, pokemon-all]
   schedule:
-    - cron: "30 3,15 * * *"
+    - cron: "30 3 * * *"
+    - cron: "30 15 * * *"
 
 permissions:
   contents: read

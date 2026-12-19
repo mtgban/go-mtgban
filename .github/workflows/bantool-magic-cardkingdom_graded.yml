@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [magic-cardkingdom_graded, magic-all]
   schedule:
-    - cron: "2 */12 * * *"
+    - cron: "2 0 * * *"
+    - cron: "2 12 * * *"
 
 permissions:
   contents: read

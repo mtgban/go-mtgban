@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [pokemon-cardtrader, pokemon-all]
   schedule:
-    - cron: "43 2,14 * * *"
+    - cron: "43 2 * * *"
+    - cron: "43 14 * * *"
 
 permissions:
   contents: read

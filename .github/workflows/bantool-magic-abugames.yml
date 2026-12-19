@@ -5,7 +5,9 @@ on:
   repository_dispatch:
     types: [magic-abugames, magic-all]
   schedule:
-    - cron: "31 7,15,23 * * *"
+    - cron: "31 7 * * *"
+    - cron: "31 15 * * *"
+    - cron: "31 23 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [lorcana-cardtrader, lorcana-all]
   schedule:
-    - cron: "13 0,12 * * *"
+    - cron: "13 0 * * *"
+    - cron: "13 12 * * *"
 
 permissions:
   contents: read

@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [fleshandblood-strikezone, fleshandblood-all]
   schedule:
-    - cron: "0 5,17 * * *"
+    - cron: "0 5 * * *"
+    - cron: "0 17 * * *"
 
 permissions:
   contents: read

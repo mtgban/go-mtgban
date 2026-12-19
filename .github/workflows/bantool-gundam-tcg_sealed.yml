@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [gundam-tcg_sealed, gundam-all]
   schedule:
-    - cron: "10 6,18 * * *"
+    - cron: "10 6 * * *"
+    - cron: "10 18 * * *"
 
 permissions:
   contents: read

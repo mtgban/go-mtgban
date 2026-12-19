@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [lorcana-miniaturemarket_sealed, lorcana-all]
   schedule:
-    - cron: "37 1,13 * * *"
+    - cron: "37 1 * * *"
+    - cron: "37 13 * * *"
 
 permissions:
   contents: read

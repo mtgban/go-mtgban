@@ -24,7 +24,8 @@ on:
   repository_dispatch:
     types: [lorcana-tcg_index, lorcana-all]
   schedule:
-    - cron: "17 1,13 * * *"
+    - cron: "17 1 * * *"
+    - cron: "17 13 * * *"
 
 permissions:
   contents: read
@@ -102,8 +103,11 @@ MTGJSON lacks, collected by
 
 ## Triggers
 
-- **`schedule`:** each workflow has its own cron, or several where one
-  expression cannot describe the cadence (Card Kingdom's every 45 minutes).
+- **`schedule`:** each workflow has one cron per hour it runs in. GitHub
+  starts only a few runs a day for each cron, however often it asks, so the
+  generator splits a row's `Cron` by the hour. A row may hold several
+  expressions where one cannot describe the cadence (Card Kingdom's every 45
+  minutes).
 - **`workflow_dispatch`:** the "Run workflow" button on the workflow's page,
   or `gh workflow run bantool-<game>-<store>.yml -R mtgban/go-mtgban`.
 - **`repository_dispatch`:** `<game>-<store>` reruns one store, which is

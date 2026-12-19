@@ -5,7 +5,8 @@ on:
   repository_dispatch:
     types: [yugioh-tcg_index, yugioh-all]
   schedule:
-    - cron: "50 3,15 * * *"
+    - cron: "50 3 * * *"
+    - cron: "50 15 * * *"
 
 permissions:
   contents: read
