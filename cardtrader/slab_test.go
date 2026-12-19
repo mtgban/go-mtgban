@@ -166,3 +166,27 @@ func TestInfoForScraper(t *testing.T) {
 		}
 	}
 }
+
+func TestListedAsSlab(t *testing.T) {
+	for _, tt := range []struct {
+		description string
+		graded      bool
+		want        bool
+	}{
+		{"anything at all", true, true},
+		{"BGS 8.5 (9 - 8 - 8.5 - 8.5)", false, true},
+		{"[PSA 10.0 Gem-Mint] PSA 10", false, true},
+		{"Graded CGC 9.5 - feel free to make an offer", false, true},
+		{"Mint Condition (Possible PSA 10)", false, false},
+		{"EASY PSA 8 POSSIBLE PSA 9", false, false},
+		{"Cracked out of BGS 8.5 slab", false, false},
+		{"PSA 9?", false, false},
+		{"PSA 10 or better, want to grade it?", false, false},
+		{"Near mint, light play", false, false},
+	} {
+		got := listedAsSlab(Product{Graded: tt.graded, Description: tt.description})
+		if got != tt.want {
+			t.Errorf("listedAsSlab(%q, graded %v) = %v, want %v", tt.description, tt.graded, got, tt.want)
+		}
+	}
+}
