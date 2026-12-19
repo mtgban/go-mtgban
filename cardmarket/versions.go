@@ -402,6 +402,9 @@ var versionPrintings = map[int]struct{ set, number string }{
 	706603: {"TMOM", "17"}, // Incubator // Phyrexian (V.2), shifted
 	706604: {"TMOM", "18"}, // Incubator // Phyrexian (V.3), shifted
 
+	// Strixhaven: School of Mages: Promos
+	560927: {"PSTX", "245p"}, // Velomachus Lorehold (V.2), CardTrader
+
 	// Lorwyn Eclipsed: Promos
 	866276: {"PECL", "244p"}, // Sygg's Command, CardTrader
 }
