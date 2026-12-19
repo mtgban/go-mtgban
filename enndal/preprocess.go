@@ -429,6 +429,11 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 		number = base
 	}
 
+	// Commander's Arsenal shares the Anthology's code, and is all foil.
+	if set == "CMA" && f.Foil && len(atNumber(b, t.Name, "CM1", number)) > 0 {
+		set = "CM1"
+	}
+
 	printed := atNumber(b, t.Name, set, number)
 	// A code copied from another card, under a title numbered right.
 	if len(printed) == 0 {

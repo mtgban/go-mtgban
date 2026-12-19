@@ -295,6 +295,8 @@ func TestStoreCard(t *testing.T) {
 		// The store numbers its basic lands in another order than the catalog.
 		{"POR-CL-197-JP-NM-normal", "(POR-CL)Plains/平地 (B)", "English NM", "POR", "198", matcher.FinishNonfoil},
 		{"4ED-CL-366-JP-NM-fbb", "(4ED-CL-FBB)Plains/平地 (C)", "Japanese NM", "4BB", "365", matcher.FinishNonfoil},
+		// Commander's Arsenal shares the Anthology's code, and is all foil.
+		{"CMA-RR-001-EN-NM-foil", "(CMA-RR)Chaos Warp/混沌のねじれ", "English NM", "CM1", "1", matcher.FinishFoil},
 	} {
 		l := Listing{Code: tc.code, Title: tc.title}
 		theCard, err := storeCard(b, l, tc.label)
