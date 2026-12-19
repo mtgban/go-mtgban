@@ -20,6 +20,8 @@ func sealedBackend() *matcher.Backend {
 	b.AddSealed("deck1", "Foundations Starter Deck", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
 	b.AddSealed("deck2", "Foundations Starter Deck Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
 	b.AddSealed("etb", "Foundations Elite Trainer Box", "FDN", "", map[string]string{"tcgplayerProductId": "242434"})
+	b.AddSealed("pack", "Foundations Jumpstart Booster Pack", "FDN", "", map[string]string{"mcmId": "400"})
+	b.AddSealed("foilpack", "Foundations Collector Booster Pack", "FDN", "", map[string]string{"mcmId": "500"})
 	return b
 }
 
@@ -93,24 +95,34 @@ func TestSealedCountsSkippedRows(t *testing.T) {
 	}
 }
 
-// The store files the plain Evolving Skies trainer boxes under the Pokemon
-// Center ones' ids.
-func TestSealedMapsAPokemonCenterID(t *testing.T) {
+// A row without a TCGplayer id is priced by its Cardmarket id or, for Magic,
+// its name, and never as a language or a foil the product is not.
+func TestSealedMatchesRowsWithoutATCGplayerID(t *testing.T) {
 	s, err := NewScraperSealed(sealedBackend(), "")
 	if err != nil {
 		t.Fatal(err)
 	}
 	byTCG := s.backend.BuildSealedProductMap("tcgplayerProductId")
+	byMkm := s.backend.BuildSealedProductMap("mcmId")
 	for _, tt := range []struct {
 		desc string
 		row  Row
 		want string
 	}{
-		{"the plain box", Row{Name: "Foundations Elite Trainer Box - Leafeon", TCGplayerID: "245376"}, "etb"},
-		{"a Center box", Row{Name: "Foundations Elite Trainer Box - Pokemon Center", TCGplayerID: "245376"}, ""},
+		{"its Cardmarket id", Row{Name: "Jumpstart Pack", CardmarketID: "400"}, "pack"},
+		{"its name", Row{Name: "Foundations Bundle"}, "bundle"},
+		{"a Pokemon Center id on the plain box", Row{Name: "Foundations Elite Trainer Box - Leafeon", TCGplayerID: "245376"}, "etb"},
+		{"a Pokemon Center id on a Center box", Row{Name: "Foundations Elite Trainer Box - Pokemon Center", TCGplayerID: "245376"}, ""},
+		{"a name another product's Cardmarket id contradicts", Row{Name: "Foundations Bundle", CardmarketID: "400"}, ""},
+		{"a language the product is not", Row{Name: "Foundations Jumpstart Booster Pack - Japanese", CardmarketID: "400"}, ""},
+		{"a copy in no named language", Row{Name: "Jumpstart Pack (Non-English)", CardmarketID: "400"}, ""},
+		{"an English product naming Japan", Row{Name: "Jumpstart Pack (JP Exclusive)", CardmarketID: "400"}, "pack"},
+		{"a count the id's is not", Row{Name: "Core Set Jumpstart Pack - Set of 4", CardmarketID: "400"}, ""},
+		{"a kind of product the id's is not", Row{Name: "Foundations Jumpstart Booster Box", CardmarketID: "400"}, ""},
+		{"a foil the product is not", Row{Name: "Foundations Collector Booster Pack - Foil Edition", CardmarketID: "500"}, ""},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			uuid, _, _ := s.match(tt.row, byTCG)
+			uuid, _, _ := s.match(tt.row, byTCG, byMkm)
 			if uuid != tt.want {
 				t.Errorf("match = %q, want %q", uuid, tt.want)
 			}
