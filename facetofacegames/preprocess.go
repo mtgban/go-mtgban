@@ -245,6 +245,11 @@ func resolveMagic(b *matcher.Backend, row Row) (string, error) {
 	if co.Foil != foil || co.Etched != etched {
 		return "", errNotHeld
 	}
+	// The four foil Store Championship prizes stamped with the store's name
+	// are cards the datastore does not carry, and the plain foil is another.
+	if foil && strings.Contains(row.DisplayTitle, " - Store Stamp ") {
+		return "", errNotHeld
+	}
 	// An oversized card is filed under the regular one's ids, and a token
 	// sheet can land on one of its faces.
 	if strings.Contains(row.DisplayTitle, "OVERSIZED") && !co.IsOversized {
@@ -323,6 +328,10 @@ func magicID(b *matcher.Backend, row Row) (string, error) {
 		return cardID, err
 	}
 	if sameCard(b, cardID, tcgID) {
+		// An English row can carry a foreign copy's scryfall id.
+		if magicLanguage(row.DisplayTitle) == "" && !english(b, cardID) && english(b, tcgID) {
+			return tcgID, nil
+		}
 		return cardID, nil
 	}
 	if namesCard(b, cardID, row.CardName) {
@@ -332,6 +341,12 @@ func magicID(b *matcher.Backend, row Row) (string, error) {
 		return tcgID, nil
 	}
 	return "", errIDsDisagree
+}
+
+// english reports whether a uuid is a printing in English.
+func english(b *matcher.Backend, cardID string) bool {
+	co, err := b.GetUUID(cardID)
+	return err == nil && co.Language == "English"
 }
 
 // magicByNumber answers the one printing a row's set code and collector
