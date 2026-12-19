@@ -37,6 +37,7 @@ var EditionTable = map[string]string{
 	"The Lord of the Rings: Tales of Middle-earth - Commander Variants": "Tales of Middle-earth Commander",
 	"LOTR - Realms and Relic Box Topper":                                "Tales of Middle-earth Commander",
 
+	"Star Trek: Stardates":            "Stardates",
 	"Doctor Who Commander":            "Doctor Who",
 	"Fallout Commander":               "Fallout",
 	"Warhammer 40K":                   "Warhammer 40,000 Commander",
