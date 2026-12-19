@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sort"
 	"time"
 
@@ -64,11 +65,18 @@ type resolved struct {
 // left empty: its collector number. A product of an expansion the catalog
 // does not name is dropped: the catalog leaves some shelves out on purpose,
 // and one added since the walk waits for the next.
-func mergeList(catalog *cm.Catalog, list []cm.ProductList, printf func(string, ...any)) map[int]cm.CatalogProduct {
+//
+// The Pokemon and Yu-Gi-Oh lists also keep the products Cardmarket retired,
+// which the map no longer holds; one added before the walk and absent from
+// it is one of those, so it is left out, except on a shelf the walk did not
+// reach.
+// Magic's list holds live products the map lacks, so it keeps them all.
+func mergeList(gameID cm.Game, catalog *cm.Catalog, list []cm.ProductList, printf func(string, ...any)) map[int]cm.CatalogProduct {
 	products := make(map[int]cm.CatalogProduct, len(catalog.Data.Products))
 	for id, product := range catalog.Data.Products {
 		products[id] = product
 	}
+	retires := gameID == cm.GamePokemon || gameID == cm.GameYuGiOh
 	var unmapped, unnamed int
 	for _, entry := range list {
 		if _, found := products[entry.IDProduct]; found {
@@ -76,6 +84,9 @@ func mergeList(catalog *cm.Catalog, list []cm.ProductList, printf func(string, .
 		}
 		if _, named := catalog.Data.Expansions[entry.ExpansionID]; !named {
 			unnamed++
+			continue
+		}
+		if retires && entry.DateAdded != "" && entry.DateAdded < catalog.Meta.Date && !slices.Contains(catalog.Meta.Unwalked, entry.ExpansionID) {
 			continue
 		}
 		products[entry.IDProduct] = cm.CatalogProduct{ExpansionID: entry.ExpansionID, Name: entry.Name}
@@ -198,7 +209,7 @@ func (mkm *Index) walkCatalog(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	return mkm.priceProducts(ctx, mergeList(mkm.catalog, list, mkm.printf))
+	return mkm.priceProducts(ctx, mergeList(mkm.gameID, mkm.catalog, list, mkm.printf))
 }
 
 // priceProducts walks the merged products expansion by expansion, resolving
