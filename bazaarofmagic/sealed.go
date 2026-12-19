@@ -331,7 +331,11 @@ func (bom *Sealed) Load(ctx context.Context) error {
 		}
 		match := bom.matchProduct(row)
 		if match.UUID == "" {
-			dropped[match.Reason]++
+			// What is no sealed product is not ours; a language mark can
+			// still sit in a real product's name, so that stays counted.
+			if match.Reason != sealedNotSealed {
+				dropped[match.Reason]++
+			}
 			continue
 		}
 		err := bom.inventory.AddUnique(match.UUID, &mtgban.InventoryEntry{
