@@ -488,5 +488,11 @@ func TestYugiohPromoLinks(t *testing.T) {
 		{611464, "Ally of Justice Searcher (V.2 - Parallel Rare)", "081", "Hidden Arsenal: Chapter 1", "HAC1", "HAC1-EN081", "Duel Terminal Technology Common"},
 		{611467, "Ally of Justice Reverse Break (V.2 - Parallel Rare)", "085", "Hidden Arsenal: Chapter 1", "HAC1", "HAC1-EN085", "Duel Terminal Technology Common"},
 		{611468, "Ally of Justice Unlimiter (V.2 - Parallel Rare)", "086", "Hidden Arsenal: Chapter 1", "HAC1", "HAC1-EN086", "Duel Terminal Technology Common"},
+		{103836, "Harpie Lady (V.2 - Common)", "008", "Metal Raiders", "MRD", "MRD-008", "Common"},
+		{104846, "Null and Void", "057", "Soul of the Duelist", "SOD", "SOD-EN057", "Super Rare"},
+		{109435, "Synchronized Realm", "022", "Starter Deck: Yu-Gi-Oh! 5D's", "5DS1", "5DS1-EN022", "Common"},
+		{245084, "Tyhone #2 (V.3 - Common)", "017", "Spell Ruler", "SRL-EN", "SRL-EN017", "Common"},
+		{244148, "Synchro Blast Wave", "Y03", "Duelist Pack Collection Tin 2010", "DPCT", "DPCT-ENY03", "Super Rare"},
+		{270421, "Synchro Blast Wave", "250", "Legendary Collection 5D's: Mega Pack", "LC05", "LC5D-EN250", "Common"},
 	})
 }
