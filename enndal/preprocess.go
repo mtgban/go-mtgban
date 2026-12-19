@@ -381,19 +381,23 @@ var rowLanguages = map[string]string{
 // rarity and colour ("TRK-PLAYPROMO-RR") is refused.
 func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*matcher.InputCard, error) {
 	set := setCode(t.Set)
+	number := strings.TrimLeft(c.Number, "0")
+	land, found := landNumbers[set][number]
+	if found && magic.IsBasicLand(t.Name) {
+		number = land
+	}
 	// The matcher files a black-bordered copy by its language.
 	if f.BlackBorder || strings.HasPrefix(c.Qualifier, "FBB") {
 		black, found := blackBorders[set]
 		if !found {
 			return nil, fmt.Errorf("no black-bordered %s for %s", set, t.Name)
 		}
-		return &matcher.InputCard{Name: t.Name, Edition: black, Variation: strings.TrimLeft(c.Number, "0"), Language: language}, nil
+		return &matcher.InputCard{Name: t.Name, Edition: black, Variation: number, Language: language}, nil
 	}
 	_, err := b.GetSet(set)
 	if err != nil {
 		return nil, fmt.Errorf("unknown edition %s for %s", set, t.Name)
 	}
-	number := strings.TrimLeft(c.Number, "0")
 	topper, found := boxToppers[set]
 	if found && strings.Contains(c.Qualifier, "Box_Topper") {
 		set, number = topper.set, topper.prefix+number
@@ -597,6 +601,54 @@ func marked(b *matcher.Backend, t title, set, number, language string, f finish)
 		return cards, nil
 	}
 	return nil, nil
+}
+
+// landNumbers are the catalog's numbers of the basic lands the store numbers
+// in another order, read off the art of both. It reads before the black-border
+// branch, so a black-bordered land goes through its white-bordered set's row.
+var landNumbers = map[string]map[string]string{
+	"2ED": {
+		"289": "288", "294": "295",
+	},
+	"3ED": {
+		"292": "293", "293": "292", "295": "296", "296": "295", "298": "299", "299": "298",
+		"301": "302", "302": "301", "304": "305", "305": "304",
+	},
+	"4ED": {
+		"365": "366", "366": "365", "367": "369", "368": "367", "369": "368", "370": "371",
+		"371": "372", "372": "370", "373": "375", "375": "373", "377": "378", "378": "377",
+	},
+	"5ED": {
+		"431": "432", "432": "433", "433": "431", "435": "437", "437": "435", "438": "440",
+		"440": "441", "441": "438", "443": "445", "445": "443", "447": "448", "448": "447",
+	},
+	"BRB": {
+		"101": "124", "102": "125", "103": "126", "104": "127", "105": "128", "106": "129",
+		"107": "130", "108": "131", "109": "132", "115": "133", "116": "134", "117": "135",
+		"118": "136", "119": "115", "120": "116", "121": "117", "122": "118", "123": "119",
+		"124": "120", "125": "121", "126": "122", "127": "123", "128": "101", "129": "102",
+		"130": "103", "131": "104", "132": "105", "133": "106", "134": "107", "135": "108",
+		"136": "109",
+	},
+	"ICE": {
+		"367": "368", "368": "369", "369": "370", "370": "373", "371": "374", "372": "375",
+		"373": "376", "374": "377", "375": "378", "376": "380", "377": "381", "378": "382",
+	},
+	"LEA": {
+		"288": "286", "289": "287", "291": "288", "292": "289", "294": "291", "295": "290",
+		"297": "293", "298": "292", "300": "295", "301": "294",
+	},
+	"LEB": {
+		"294": "295", "295": "294", "297": "298", "298": "297", "300": "301", "301": "300",
+	},
+	"P02": {
+		"151": "153", "153": "151", "154": "156", "155": "154", "156": "155", "157": "158",
+		"158": "159", "159": "157", "160": "162", "162": "160", "163": "165", "165": "163",
+	},
+	"POR": {
+		"197": "198", "198": "197", "205": "207", "206": "205", "207": "206", "210": "211",
+		"211": "210", "213": "215", "214": "213", "215": "214",
+	},
 }
 
 // blackBorders are the black-bordered printings of white-bordered sets.

@@ -257,6 +257,9 @@ func TestStoreCard(t *testing.T) {
 		// A promo whose code stands for a foil-only printing.
 		{"Promo-ArenaLand-2002-5-EN-NM-normal", "(Promo-Arena)Forest/森 (2002, Betaイラスト)", "English NM", "PAL01", "11", matcher.FinishFoil},
 		{"Summer_Magic-CL-297-EN-NM-normal", "(Summer_Magic-CL)Island/島 (C)", "English NM", "SUM", "297", matcher.FinishNonfoil},
+		// The store numbers its basic lands in another order than the catalog.
+		{"POR-CL-197-JP-NM-normal", "(POR-CL)Plains/平地 (B)", "English NM", "POR", "198", matcher.FinishNonfoil},
+		{"4ED-CL-366-JP-NM-fbb", "(4ED-CL-FBB)Plains/平地 (C)", "Japanese NM", "4BB", "365", matcher.FinishNonfoil},
 	} {
 		l := Listing{Code: tc.code, Title: tc.title}
 		theCard, err := storeCard(b, l, tc.label)
