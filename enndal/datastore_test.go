@@ -364,4 +364,11 @@ func TestAddListing(t *testing.T) {
 	if !slices.Equal(got, want) {
 		t.Errorf("sold %q, want %q", got, want)
 	}
+
+	// A Simplified Chinese copy keeps its language through Match.
+	en = NewScraper(gametest.Backend(t, matcher.GameMagic))
+	en.addListing(Listing{ID: "1", Title: "【中国語簡体字】(POR-CL)Plains/平地【No.196】", Code: "POR-CL-196s-CS-NM-normal", Rows: []Row{{Label: "Chinese Simplified NM", Price: 3999, Stock: 1}}}, 1)
+	if len(en.inventory) != 1 {
+		t.Errorf("sold %d Chinese Portal Plains, want 1", len(en.inventory))
+	}
 }
