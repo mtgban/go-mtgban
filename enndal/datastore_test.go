@@ -283,6 +283,8 @@ func TestStoreCard(t *testing.T) {
 		{"V09-MA-007-EN-NM-normal", "(V09-MA)Lotus Petal/水蓮の花びら", "English NM", "V09", "7", matcher.FinishFoil},
 		{"Promo-PF25-0001-JP-NM-foil", "【Foil】(Promo-Command_Fest)Swords to Plowshares/剣を鍬に", "English NM", "PF25", "12", matcher.FinishFoil},
 		{"MB1-MW-0016-JP-NM-normal", "(MB1-MW)Angelic Destiny/天使の運命", "English NM", "PLST", "M12-3", matcher.FinishNonfoil},
+		// A List index the store recodes lands on PLST's own number.
+		{"PLIST-CU-0065-EN-NM-normal", "(PLIST-CU)Man-o'-War/大クラゲ", "English NM", "PLST", "VIS-37", matcher.FinishNonfoil},
 		// A Mystery Booster card of several List printings takes the booster's own.
 		{"MB1-MR-0991-JP-NM-normal", "(MB1-MR)Kiki-Jiki, Mirror Breaker/鏡割りのキキジキ", "English NM", "PLST", "MM2-121", matcher.FinishNonfoil},
 		// The code names the set the title's tag does not.
@@ -321,7 +323,7 @@ func TestStoreCard(t *testing.T) {
 	}
 
 	// A bare List index names no printing of a card the List holds several times.
-	list := Listing{Code: "PLIST-CU-0065-EN-NM-normal", Title: "(PLIST-CU)Man-o'-War/大クラゲ"}
+	list := Listing{Code: "PLIST-CU-9999-EN-NM-normal", Title: "(PLIST-CU)Man-o'-War/大クラゲ"}
 	_, listErr := storeCard(b, list, "English NM")
 	if !errors.Is(listErr, matcher.ErrUnsupported) {
 		t.Errorf("a bare List index gave %v, want ErrUnsupported", listErr)

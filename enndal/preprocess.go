@@ -551,6 +551,10 @@ func listPrinting(b *matcher.Backend, t title, c code, set, number string, f fin
 		}
 		return "PLST", plst, nil
 	}
+	// The number is PLST's own where recoded gave one.
+	if len(atNumber(b, t.Name, set, number)) > 0 {
+		return set, number, nil
+	}
 	origin := ""
 	for _, tag := range slices.Concat(t.Tags, t.Trailing) {
 		m := reSymbolTag.FindStringSubmatch(tag)
@@ -862,6 +866,33 @@ var recoded = map[string]struct{ set, number string }{
 	"Promo-Judge-P23-003":        {"P23", "8"},
 	"Promo-Judge-P23-004":        {"P23", "9"},
 	"Promo-Judge-P23-005":        {"P23", "10"},
+
+	"PLIST-CA-0278": {"PLST", "5DN-165"},
+	"PLIST-CL-403":  {"PLST", "JMP-50"},
+	"PLIST-CR-323":  {"PLST", "DDG-70"},
+	"PLIST-CU-0044": {"PLST", "LRW-51"},
+	"PLIST-CU-0065": {"PLST", "VIS-37"},
+	"PLIST-MU-416":  {"PLST", "KHM-305"},
+	"PLIST-MW-412":  {"PLST", "E01-21"},
+	"PLIST-RB-0848": {"PLST", "NPH-73"},
+	"PLIST-RB-0851": {"PLST", "MH2-402"},
+	"PLIST-RB-594":  {"PLST", "DDD-48"},
+	"PLIST-RL-0291": {"PLST", "TSP-275"},
+	"PLIST-RR-0860": {"PLST", "EXO-93"},
+	"PLIST-RR-684":  {"PLST", "CHK-175"},
+	"PLIST-RU-0052": {"PLST", "LRW-56"},
+	"PLIST-UA-0255": {"PLST", "C15-254"},
+	"PLIST-UA-0270": {"PLST", "CMD-260"},
+	"PLIST-UB-316":  {"PLST", "M21-298"},
+	"PLIST-UG-0166": {"PLST", "5DN-86"},
+	"PLIST-UG-702":  {"PLST", "C20-189"},
+	"PLIST-UL-575":  {"PLST", "C14-303"},
+	"PLIST-UM-437":  {"PLST", "INV-233"},
+	"PLIST-UR-479":  {"PLST", "DD2-56"},
+	"PLIST-UR-614":  {"PLST", "CMR-209"},
+	"PLIST-UU-0075": {"PLST", "C19-92"},
+	"PLIST-UU-589":  {"PLST", "CMR-60"},
+	"PLST-RU-1030":  {"PLST", "ZEN-61"},
 
 	"LTC-ML-748":   {"LTR", "748"},
 	"RVR-MU-0312z": {"RVR", "313z"},
