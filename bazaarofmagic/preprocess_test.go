@@ -90,6 +90,39 @@ func TestPreprocessMatch(t *testing.T) {
 	}
 }
 
+// TestMatchRows reads rows through the whole of the scraper's matching, where
+// the store's own id and the promo shelves settle what a title leaves open.
+func TestMatchRows(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	bom := &BazaarOfMagic{backend: b}
+	for _, test := range []struct {
+		set  Set
+		row  Listing
+		want string // SET#number, foil marked with *, empty where it must not land
+	}{
+		// The id names the Game Day List printing the title misnumbers.
+		{Set{"plist", "The List"}, Listing{ID: "9050721", Title: "Abrade (Game Day) (full art)", Finish: "0"}, "PLST#HOU-83"},
+		// Made nonfoil alone, whatever the store calls it.
+		{Set{"sld", "Secret Lair Drop Series"}, Listing{ID: "9128243", Title: "Swords to Plowshares (#713) (foil) (borderless)", Finish: "1"}, "SLD#713"},
+	} {
+		cardID, _, ok := bom.match(test.set, test.row)
+		got := ""
+		if ok {
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = co.SetCode + "#" + co.Number
+			if co.Foil {
+				got += "*"
+			}
+		}
+		if got != test.want {
+			t.Errorf("%s: got %q, want %q", test.row.Title, got, test.want)
+		}
+	}
+}
+
 func TestPreprocessSkips(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, test := range []struct {

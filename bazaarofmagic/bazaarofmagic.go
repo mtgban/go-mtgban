@@ -7,6 +7,8 @@ import (
 	"fmt"
 	"math"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -85,6 +87,17 @@ func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
 		read, fits = preprocessLorcana, acceptsLorcana
 		set.Name = cmp.Or(lorcanaRefiled[row.ID], set.Name)
 	}
+	if bom.backend.Game == matcher.GameMagic {
+		printing, found := printings[row.ID]
+		if found {
+			code, number, _ := strings.Cut(printing, " ")
+			cardID, l, ok := bom.matchPrinting(row, code, number)
+			if !ok {
+				bom.printf("%s (%s) does not land at %s", row.Title, row.ID, printing)
+			}
+			return cardID, l, ok
+		}
+	}
 	l, err := read(bom.backend, set, row.Title, row.Finish)
 	if err != nil {
 		return "", nil, false
@@ -113,6 +126,39 @@ func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
 	}
 	co, err := bom.backend.GetUUID(cardID)
 	if err != nil || !fits(bom.backend, set, l, co) {
+		return "", nil, false
+	}
+	return cardID, l, true
+}
+
+// matchPrinting resolves a row to the printing it is known to be.
+func (bom *BazaarOfMagic) matchPrinting(row Listing, code, number string) (string, *listing, bool) {
+	l, err := preprocess(bom.backend, Set{Code: code}, row.Title, row.Finish)
+	if err != nil {
+		return "", nil, false
+	}
+	set, err := bom.backend.GetSet(code)
+	if err != nil {
+		return "", nil, false
+	}
+	i := slices.IndexFunc(set.Cards, func(card matcher.Card) bool { return card.Number == number })
+	if i < 0 {
+		return "", nil, false
+	}
+	// The store calls the serialized Secret Lair cards foil, which they are not.
+	if !set.Cards[i].HasFinish(matcher.FinishFoil) && !set.Cards[i].HasFinish(matcher.FinishEtched) {
+		l.card.Foil = false
+	}
+	l.card = &matcher.InputCard{
+		Name: set.Cards[i].Name, Edition: set.Name, Variation: number,
+		Language: set.Cards[i].Language, Foil: l.card.Foil,
+	}
+	cardID, err := bom.backend.Match(l.card)
+	if err != nil {
+		return "", nil, false
+	}
+	co, err := bom.backend.GetUUID(cardID)
+	if err != nil || co.SetCode != code || co.Number != number || l.card.Foil != (co.Foil || co.Etched) {
 		return "", nil, false
 	}
 	return cardID, l, true
