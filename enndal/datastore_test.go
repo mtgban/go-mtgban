@@ -172,7 +172,7 @@ func TestBuylistCard(t *testing.T) {
 		{"4ED-RW-034-JP-NM-normal", "(4ED-RW)Land Tax/土地税【日本語】"},
 		// A number with a letter, or an etched copy, the set does not hold is
 		// not its plain printing (LTR 158, STA 35).
-		{"LTR-RG-402b-EN-NM-normal", "(LTR-RG)Delighted Halfling/陽気なハーフリング【英語】"},
+		{"LTR-RG-158b-EN-NM-normal", "(LTR-RG)Delighted Halfling/陽気なハーフリング【英語】"},
 		{"STA-RB-0999-EN-NM-etched", "(STA-RB)Village Rites/村の儀式【英語】"},
 	} {
 		theCard, err := buylistCard(b, tc.name, tc.sku, false)
@@ -297,6 +297,14 @@ func TestStoreCard(t *testing.T) {
 		{"4ED-CL-366-JP-NM-fbb", "(4ED-CL-FBB)Plains/平地 (C)", "Japanese NM", "4BB", "365", matcher.FinishNonfoil},
 		// Commander's Arsenal shares the Anthology's code, and is all foil.
 		{"CMA-RR-001-EN-NM-foil", "(CMA-RR)Chaos Warp/混沌のねじれ", "English NM", "CM1", "1", matcher.FinishFoil},
+		// ZEN's regular-art "b" is the catalog's "a", and 30A runs one number short.
+		{"ZEN-CL-230b-JP-NM-normal", "(ZEN-CL)Plains/平地【No.230, Regular Art】", "English NM", "ZEN", "230a", matcher.FinishNonfoil},
+		{"A30-CG-502-EN-NM-normal", "【旧枠】(30A-CG)Llanowar Elves/ラノワールのエルフ", "English NM", "30A", "503", matcher.FinishNonfoil},
+		// A title giving two groups, and one the title says is not foil.
+		{"MID-UR-390-JP-NM-foil", "【Foil】(MID-promo)(MID-UR)Play with Fire/火遊び", "English NM", "MID", "390", matcher.FinishFoil},
+		{"Promo-GP-1-015-EN-NM-foil", "(Promo-MagicFest)Lightning Bolt/稲妻【Non-Foil】", "English NM", "PF19", "1", matcher.FinishNonfoil},
+		// A recode keyed by finish.
+		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
 		l := Listing{Code: tc.code, Title: tc.title}
 		theCard, err := storeCard(b, l, tc.label)
