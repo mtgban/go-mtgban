@@ -40,6 +40,7 @@ type Row struct {
 	ShopifyURL   string  `json:"shopify_url"`
 	TCGplayerID  string  `json:"tcg_player_id"`
 	ScryfallID   string  `json:"scryfall_id"`
+	CardmarketID string  `json:"mkm_id"`
 	SetName      string  `json:"set_name"`
 	SetCode      string  `json:"set_code"`
 	Number       string  `json:"collector_number"`

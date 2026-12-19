@@ -187,6 +187,13 @@ func TestResolve(t *testing.T) {
 			"", "", "",
 		},
 		{
+			"an Extended Art foil carrying the plain card's product",
+			matcher.GameLorcana,
+			Row{DisplayTitle: "Iduna - Alarmed Queen  (Extended Art) - 113/204 [Winterspell] [Cold Foil]", Finish: "Cold Foil",
+				TCGplayerID: "675499", CardmarketID: "879285"},
+			"11", "113★", "",
+		},
+		{
 			"an unlimited Base Set holo, a product sold plain",
 			matcher.GamePokemon,
 			Row{DisplayTitle: "Alakazam - 1/102 - Rare - Unlimited [base1U-1]", Finish: "Holo", TCGplayerID: "42346"},
