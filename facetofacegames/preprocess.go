@@ -38,8 +38,17 @@ func resolve(b *matcher.Backend, row Row, quoted map[string]map[string]bool) (st
 	if b.Game == matcher.GameMagic {
 		return resolveMagic(b, row)
 	}
+	if row.TCGplayerID == "" && b.Game == matcher.GameYuGiOh {
+		return yugiohByNumber(b, row)
+	}
 	if row.TCGplayerID == "" {
 		return "", errNoID
+	}
+	if b.Game == matcher.GameYuGiOh {
+		sibling := statedRarity(b, row)
+		if sibling != "" {
+			return sibling, nil
+		}
 	}
 	cardID, err := b.MatchIDFinish(row.TCGplayerID, finishName(b.Game, row))
 	if !errors.Is(err, matcher.ErrCardWrongFinish) {
@@ -114,12 +123,94 @@ func runSoldAtNumber(b *matcher.Backend, co *matcher.CardObject, slug string) bo
 	for _, card := range b.MatchInSetNumber(co.Name, co.SetCode, co.Number) {
 		for _, uuid := range card.FoilUUIDs {
 			sibling, err := b.GetUUID(uuid)
-			if err == nil && sibling.Finish == slug {
+			if err == nil && sibling.Finish == slug && sibling.Rarity == co.Rarity {
 				return true
 			}
 		}
 	}
 	return false
+}
+
+// yugiohTitle reads the number and rarity a Yu-Gi-Oh! title states, with or
+// without the print run that ends it.
+var yugiohTitle = regexp.MustCompile(` - ([A-Z0-9]+-[A-Z]*[0-9]+[A-Za-z]*) - (.+?)(?: - (?:1st Edition|Unlimited|Limited|Duel Terminal))?$`)
+
+// yugiohRarity reads the rarity a title states, "Emblazoned" included.
+func yugiohRarity(title string) string {
+	m := yugiohTitle.FindStringSubmatch(title)
+	if m == nil {
+		return ""
+	}
+	if strings.Contains(title, " - Emblazoned - ") {
+		return "Emblazoned " + m[2]
+	}
+	return m[2]
+}
+
+// saysRarity reports whether a stated rarity is label: the early promos the
+// store calls Prismatic Secret Rare are filed as Secret Rare.
+func saysRarity(stated, label string) bool {
+	stated, label = matcher.Normalize(stated), matcher.Normalize(label)
+	return stated == label || strings.TrimPrefix(stated, "prismatic") == label
+}
+
+// statedRarity answers the printing at the id's own set, number and name
+// whose rarity is the one the title states, where the export gave two
+// rarities of a number the same product. It answers "" to keep the id.
+func statedRarity(b *matcher.Backend, row Row) string {
+	stated := yugiohRarity(row.DisplayTitle)
+	cardID, err := b.MatchID(row.TCGplayerID)
+	if err != nil || stated == "" {
+		return ""
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil || matcher.Normalize(b.RarityLabel(co.Rarity)) == matcher.Normalize(stated) {
+		return ""
+	}
+	slug := matcher.FinishSlug(finishName(b.Game, row))
+	var found []string
+	for _, card := range b.MatchWithNumber(co.Name, co.SetCode, co.Number) {
+		if !matcher.Equals(card.Name, co.Name) {
+			continue
+		}
+		for _, uuid := range card.FoilUUIDs {
+			sibling, err := b.GetUUID(uuid)
+			if err != nil || matcher.Normalize(b.RarityLabel(sibling.Rarity)) != matcher.Normalize(stated) {
+				continue
+			}
+			if (sibling.Finish == slug || soldOnce(sibling)) && !slices.Contains(found, uuid) {
+				found = append(found, uuid)
+			}
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	return found[0]
+}
+
+// yugiohByNumber matches a row without an id on its name, set and the number
+// and rarity its title states, and keeps the answer only where it lands on
+// that number and rarity.
+func yugiohByNumber(b *matcher.Backend, row Row) (string, error) {
+	m := yugiohTitle.FindStringSubmatch(row.DisplayTitle)
+	if m == nil {
+		return "", errNoID
+	}
+	cardID, err := b.Match(&matcher.InputCard{
+		Name:      row.CardName,
+		Edition:   row.SetName,
+		Variation: m[1] + " " + m[2],
+		Finish:    finishName(b.Game, row),
+	})
+	if err != nil {
+		return "", errNoID
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil || co.Number != m[1] || !saysRarity(yugiohRarity(row.DisplayTitle), b.RarityLabel(co.Rarity)) {
+		return "", errNoID
+	}
+	return cardID, nil
 }
 
 // resolveMagic answers the printing a Magic row prices, in the row's own

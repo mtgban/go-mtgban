@@ -40,6 +40,7 @@ type Row struct {
 	ShopifyURL   string  `json:"shopify_url"`
 	TCGplayerID  string  `json:"tcg_player_id"`
 	ScryfallID   string  `json:"scryfall_id"`
+	SetName      string  `json:"set_name"`
 
 	// Name and Game are a sealed product's, in place of the card fields.
 	Name string `json:"name"`
