@@ -131,17 +131,17 @@ const (
 
 // reSlab reads a grader and its score off a listing's description, the only
 // place Card Trader names them: "[PSA 10.0 Gem-Mint]", "bgs 8,5", "CGC grade 9".
-var reSlab = regexp.MustCompile(`(?i)\b` + slabGraderExpr + `[\s:\]-]*` +
-	`(?:(?:GEM|MINT|MT|NEAR|NM|EX|VG|GOOD|FAIR|FR|POOR|PR|PR[IE]STINE|BLACK|LABEL|UNIVERSAL|GRADED|GRADE|GRADING|GRADAT[AO]|VOTO)[\s:+-]+)*` +
+var reSlab = regexp.MustCompile(`(?i)\b` + slabGraderExpr + `[\s:=\]-]*` +
+	`(?:(?:GEM|MINT|MT|NEAR|NM|EX|VG|GOOD|FAIR|FR|POOR|PR|PR[IE]STINE|BLACK|LABEL|BLACKLABEL|UNIVERSAL|GRADED|GRADE|GRADING|GRADAT[AO]|VOTO)[\s:+/-]+)*` +
 	slabScoreExpr + slabScoreEnd)
 
 // reSlabScoreFirst reads a score worded ahead of its grader: "Graded 9 by
 // PSA". The number can count copies, "graded 2 PSA cards", so without the "by"
-// no word follows the grader, and without a word for the grade it is the whole
-// description, "9.5 bgs".
+// no word follows the grader, and without a word for the grade the two end the
+// description, "9.5 bgs", "MANGA 10 AIGRADING".
 var reSlabScoreFirst = regexp.MustCompile(`(?i)(?:\b(?:GRADED?|GRADAT[AO])\s+` +
 	slabScoreExpr + `\s+(?:BY\s+` + slabGraderExpr + `\b|` + slabGraderExpr + `(?:\s*[^\s\pL\pN]|\s*$))` +
-	`|^` + slabScoreExpr + `\s+(?:GEM\s+)?(?:MINT\s+)?` + slabGraderExpr + `$)`)
+	`|(?:^|\s)` + slabScoreExpr + `\s+(?:GEM\s+)?(?:MINT\s+)?` + slabGraderExpr + `$)`)
 
 // reSlabGrader is the first grader a description names, which may compare
 // its slab to another's: "GRAAD 10, PSA 10 equivalent". TAG is a word of its
@@ -177,7 +177,7 @@ func ctSlab(description string) (slab *mtgban.Slab, grade mtgban.Condition, unre
 	slab = &mtgban.Slab{}
 	slab.Grader, slab.Score = slabGrade(description)
 	if slab.Score == 10 {
-		wording := strings.NewReplacer("-", " ", "prestine", "pristine").Replace(strings.ToLower(description))
+		wording := strings.NewReplacer("-", " ", "prestine", "pristine", "blacklabel", "black label").Replace(strings.ToLower(description))
 		for _, label := range slabLabels[slab.Grader] {
 			if strings.Contains(wording, strings.ToLower(label)) {
 				slab.Label = label

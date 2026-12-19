@@ -61,6 +61,10 @@ func TestCTSlab(t *testing.T) {
 		{"graded 8 by Becket", "BGS", 8, "", mtgban.SP},
 		{"9.5 bgs", "BGS", 9.5, "", mtgban.NM},
 		{"9.5 GEM MINT BECKETT", "BGS", 9.5, "", mtgban.NM},
+		{"MANGA 10 AIGRADING", "AiGrading", 10, "", mtgban.NM},
+		{"GRADED by AiGrading = 4.5 = PSA Very good / Excellent + (see pic)", "AiGrading", 4.5, "", mtgban.MP},
+		{"PSA MINT/ 9", "PSA", 9, "", mtgban.NM},
+		{"BGS BlackLabel Pristine 10", "BGS", 10, "Black Label", mtgban.NM},
 
 		// No score to read, the grader kept
 		{"grade 9 PSA non-retro foil", "PSA", 0, "grade 9 PSA non-retro foil", ""},
