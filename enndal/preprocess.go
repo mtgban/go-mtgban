@@ -91,6 +91,7 @@ var (
 	reTag       = regexp.MustCompile(`【([^】]*)】`)
 	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|\([^)]*\)|\[[^\]]*\])\s*$`)
 	reSetPrefix = regexp.MustCompile(`^[A-Za-z0-9]+`)
+	reGroup     = regexp.MustCompile(`^\([A-Z0-9]+-[A-Z]{1,3}\)`)
 	reQuoted    = regexp.MustCompile(`^『[^』]*』\s*`)
 	reYear      = regexp.MustCompile(`\(((?:19|20)[0-9]{2})(?:年度版)?\)`)
 
@@ -108,8 +109,8 @@ func parseTitle(s string) (title, bool) {
 	for _, tag := range reTag.FindAllStringSubmatch(m[1], -1) {
 		tags = append(tags, tag[1])
 	}
-	// A few titles repeat the group: "(BLC-MM)(BLC-MM)Hazel of the Rootbloom".
-	name := strings.TrimPrefix(m[3], "("+m[2]+")")
+	// A few titles give two groups: "(MID-Promo)(MID-CU)Consider".
+	name := reGroup.ReplaceAllString(m[3], "")
 	// A source-material card names its piece first: "『ドナテロの六尺棒』Shadowspear".
 	name = reQuoted.ReplaceAllString(name, "")
 	var trailing []string
@@ -149,7 +150,7 @@ func parseTitle(s string) (title, bool) {
 		Trailing: trailing,
 		Group:    m[2],
 		Set:      set,
-		Name:     englishName(name),
+		Name:     cardName(name),
 		Year:     year,
 	}, true
 }
@@ -193,6 +194,9 @@ func (t title) apply(f finish) finish {
 	if slices.ContainsFunc(tags, foilTag) && !f.Foil && !f.Etched {
 		f.Foil = true
 	}
+	if t.nonFoil() {
+		f.Foil = false
+	}
 	if len(f.Promos) > 0 || !f.Foil {
 		return f
 	}
@@ -204,6 +208,22 @@ func (t title) apply(f finish) finish {
 		}
 	}
 	return f
+}
+
+// cardNames are the names the store spells or translates its own way.
+var cardNames = map[string]string{
+	"Battra, the Dark Destruction Beast":      "Dirge Bat",
+	"Mothra's Giant Cocoon":                   "Mysterious Egg",
+	"Plans":                                   "Plains",
+	"Ultimate Fighting Weapon, Mechagodzilla": "Crystalline Giant",
+	"Wernog, Rider's Chaptain":                "Wernog, Rider's Chaplain",
+	"真髄の針":                                    "Pithing Needle",
+	"秘本に縛られし者、プロスパー":                          "Prosper, Tome-Bound",
+}
+
+func cardName(s string) string {
+	name := englishName(s)
+	return cmp.Or(cardNames[name], name)
 }
 
 // englishName reads the English name off "English/日本語", where a split card
@@ -243,6 +263,7 @@ var setAliases = map[string]string{
 	"MPS_HOU": "MP2",
 	// Vendor spellings of catalog sets.
 	"V08":          "DRB",
+	"ANN":          "E01",
 	"FRF_UGIN":     "UGIN",
 	"EVG":          "DD1",
 	"DD3_EVG":      "EVG",
@@ -252,6 +273,9 @@ var setAliases = map[string]string{
 	"Summer_Magic": "SUM",
 	// Promo kinds the store names, filed in a catalog set of their own.
 	"GURULand":               "PGRU",
+	"30th":                   "P30A",
+	"MCQ":                    "PPRO",
+	"PSPL2026":               "PSPL",
 	"Champs":                 "PCMP",
 	"Standard_Showdown_2017": "PSS2",
 	"GP":                     "PGPX",
@@ -309,6 +333,10 @@ var finishes = map[string]finish{
 	"silver_scroll_foil":  special(magic.PromoTypeSilverScroll),
 	// The matte Invention is the glossy SKU's printing, as sameNotes says of the store.
 	"mat": {Foil: true},
+	// Modern Horizons 3's textured foil, filed as etched where the printing is.
+	"other": {Foil: true},
+	// A foreign white-bordered copy.
+	"euro": {},
 }
 
 var finishTypos = map[string]string{
@@ -405,8 +433,14 @@ func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*m
 	if found && strings.Contains(c.Qualifier, "Box_Topper") {
 		set, number = topper.set, topper.prefix+number
 	}
-	// BFZ's regular-art lands are the store's "b", the catalog's "a".
-	if set == "BFZ" && strings.HasSuffix(number, "b") {
+	n, err := strconv.Atoi(number)
+	// 30th Anniversary Edition's cards are numbered one short from 136 to the
+	// lands.
+	if err == nil && set == "30A" && len(atNumber(b, t.Name, set, number)) == 0 && len(atNumber(b, t.Name, set, strconv.Itoa(n+1))) > 0 {
+		number = strconv.Itoa(n + 1)
+	}
+	// BFZ's and ZEN's regular-art lands are the store's "b", the catalog's "a".
+	if (set == "BFZ" || set == "ZEN") && strings.HasSuffix(number, "b") {
 		number = strings.TrimSuffix(number, "b") + "a"
 	}
 
@@ -899,6 +933,38 @@ var recoded = map[string]struct{ set, number string }{
 	"PLIST-UU-589":  {"PLST", "CMR-60"},
 	"PLST-RU-1030":  {"PLST", "ZEN-61"},
 
+	"AFR-promo-003":          {"PLG21", "J3"},
+	"BRC-MM-039":             {"BRC", "48"},
+	"CN2-MM-075-foil":        {"CN2", "222"},
+	"DMU-promo-history-004":  {"P30H", "4"},
+	"DMU-promo-history-009":  {"P30H", "4"},
+	"DMU-promo-history-014":  {"P30H", "4★"},
+	"DMU-promo-history-015":  {"P30H", "5★"},
+	"HML-CR-065a":            {"HML", "66a"},
+	"HML-CR-066a":            {"HML", "67a"},
+	"IKO-alternate-MM-304":   {"IKO", "306"},
+	"IKO-alternate-MM-306":   {"IKO", "308"},
+	"LTR-RG-402":             {"PLTR", "402s"},
+	"LTR-RG-402b":            {"LTR", "402"},
+	"PL26-RG-0001":           {"PF26", "2"},
+	"Promo-30th-RW-0001":     {"P30T", "1"},
+	"Promo-30th-RR-0002":     {"P30T", "2"},
+	"Promo-GP-1-015":         {"PF19", "1"},
+	"Promo-MPS-032":          {"PMPS07", "2"},
+	"Promo-PLG22-RA-001":     {"PLG22", "1"},
+	"Promo-PMDA-0001":        {"PMDA", "1"},
+	"Promo-PORI-RR-157":      {"PORI", "157"},
+	"Promo-PW24-0012":        {"PW24", "12"},
+	"Promo-Prerelease-1-047": {"PAVR", "32★"},
+	"Promo-Prerelease-1-087": {"PSHM", "222★"},
+	"Promo-Prerelease-1-089": {"PMOR", "60★"},
+	"SLD-RA-057":             {"SLD", "56"},
+	"SLD-RA-1010":            {"SLD", "1011"},
+	"SLU-RL-SQ4":             {"SLU", "504"},
+	"THB-alternate-RW-295":   {"THB", "298"},
+	"promo_pack--0142":       {"PRNA", "245p"},
+	"Promo-aniki-002":        {"PMEI", "2019-4"},
+
 	"LTC-ML-748":   {"LTR", "748"},
 	"RVR-MU-0312z": {"RVR", "313z"},
 	"RVR-RG-0333z": {"RVR", "344z"},
@@ -913,7 +979,10 @@ func codeKey(c code) string {
 // name among its kind unless its code names a set and number, anything else
 // by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
-	fix, found := recoded[codeKey(p.code)]
+	fix, found := recoded[codeKey(p.code)+"-"+p.code.Finish]
+	if !found {
+		fix, found = recoded[codeKey(p.code)]
+	}
 	if found && len(atNumber(b, p.title.Name, fix.set, fix.number)) > 0 {
 		t, c := p.title, p.code
 		t.Set, c.Set, c.Number = fix.set, fix.set, fix.number
