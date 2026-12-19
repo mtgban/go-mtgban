@@ -151,6 +151,20 @@ func TestResolve(t *testing.T) {
 			"", "", "",
 		},
 		{
+			"a stamped foil prize the datastore does not carry",
+			matcher.GameMagic,
+			Row{DisplayTitle: "Dark Confidant - Store Stamp [3] [Textless] [Store Championships] [Foil] / NM", CardName: "Dark Confidant", Finish: "Foil",
+				TCGplayerID: "279088", ScryfallID: "dd3b4ad5-6687-400e-b5c1-a04f577a2415"},
+			"", "", "",
+		},
+		{
+			"an English row carrying a foreign copy's scryfall id",
+			matcher.GameMagic,
+			Row{DisplayTitle: "Gigantosaurus [M19-185] [The List] [Non-Foil] / NM", CardName: "Gigantosaurus", Finish: "Non-Foil",
+				TCGplayerID: "222411", ScryfallID: "c3289fae-6cdd-4e8d-999f-a17d5c6d08c0"},
+			"PLST", "M19-185", "",
+		},
+		{
 			"a Revised foreign dual the ids do not reach",
 			matcher.GameMagic,
 			Row{DisplayTitle: "Underground Sea - German [290] [Revised Edition] [Non-Foil] / HP", CardName: "Underground Sea", Finish: "Non-Foil",
