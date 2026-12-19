@@ -746,6 +746,7 @@ func foilOnlyShelf(product *cm.Product, setCode string) bool {
 	switch product.ExpansionName {
 	case "Commander: FINAL FANTASY: Collector's Edition",
 		"Commander: Marvel Super Heroes: Collector's Edition",
+		"Commander: Star Trek: Collector's Edition",
 		"Commander: Teenage Mutant Ninja Turtles: Extras":
 		return true
 	case "Commander: Modern Horizons 3: Extras":
@@ -764,6 +765,7 @@ func foilOnlyShelf(product *cm.Product, setCode string) bool {
 var foilApartShelves = map[string]string{
 	"Commander: Modern Horizons 3":            "Commander: Modern Horizons 3: Extras",
 	"Commander: Modern Horizons 3: Extras":    "Commander: Modern Horizons 3: Extras",
+	"Commander: Star Trek":                    "Commander: Star Trek: Collector's Edition",
 	"Commander: Teenage Mutant Ninja Turtles": "Commander: Teenage Mutant Ninja Turtles: Extras",
 	"Universes Beyond: Warhammer 40,000":      "Universes Beyond: Warhammer 40,000",
 }
