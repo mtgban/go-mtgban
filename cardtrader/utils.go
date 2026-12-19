@@ -784,8 +784,18 @@ func gameEdition(b *matcher.Backend, gameID int, bp *Blueprint) string {
 	return bp.Expansion.Name
 }
 
+// unsupportedBlueprints are the blueprints whose printing no datastore
+// carries: the Japanese Nami EB02-017, whose name alone would answer with
+// another printing.
+var unsupportedBlueprints = map[int]bool{
+	354468: true,
+}
+
 // unsupportedBlueprint reports a blueprint no datastore carries a card for.
 func unsupportedBlueprint(gameID int, bp *Blueprint) bool {
+	if unsupportedBlueprints[bp.ID] {
+		return true
+	}
 	switch gameID {
 	case GamePokemon:
 		return pkmInserts[bp.Name] || pkmUnrowedShelves[bp.Expansion.Name]
