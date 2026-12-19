@@ -98,6 +98,7 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 
 // price records every row of the export, at rate to USD.
 func (f *FaceToFace) price(rows []Row, rate float64) {
+	pinProducts(f.backend.Game, rows)
 	quoted := quotedFinishes(f.backend.Game, rows)
 	skipped := map[string]int{}
 	for _, row := range rows {
