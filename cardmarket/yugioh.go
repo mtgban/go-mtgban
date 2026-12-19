@@ -310,9 +310,15 @@ func yugiohPrintNumber(product *cm.Product) (*cm.Product, error) {
 // yugiohPromoLinks names, by Cardmarket product id, the TCGplayer product of
 // the products CardTrader links no TCGplayer id for: the Reshef of Destruction
 // promos, which the datastore files in the video game promos as ROD-EN001 and
-// ROD-EN002 (Cardmarket numbers them EN1 and 001), and three Hidden Arsenal 1
-// Parallel Rares, which TCGplayer calls Duel Terminal.
+// ROD-EN002 (Cardmarket numbers them EN1 and 001), three Hidden Arsenal 1
+// Parallel Rares, which TCGplayer calls Duel Terminal, and the products whose
+// name or version the datastore spells otherwise: two misspelt names, the
+// original artwork of a card and the current name of another.
 var yugiohPromoLinks = map[int]int{
+	104846: 23402, 245084: 478836,
+	103836: 22062,
+	109435: 32958,
+	270421: 94086, 244148: 57131,
 	244606: 23322, 244607: 23323, 363275: 130171, 363276: 130170,
 	611464: 265618, 611467: 265616, 611468: 265620,
 }
@@ -320,6 +326,10 @@ var yugiohPromoLinks = map[int]int{
 // yugiohNoRow lists the products of a printing the datastore does not carry,
 // which the bridge or the name would land on a sibling's row.
 var yugiohNoRow = map[int]bool{
+	// Oversized copies and Super Rare versions, which CardTrader links to the
+	// standard or Ultra Rare card, so the sibling's price would land here.
+	327232: true, 327235: true, 245258: true, 245260: true, 250335: true,
+	250337: true, 250345: true, 250347: true, 250349: true,
 	// 25YC World Championship Qualifier copies: TCGplayer's one product per
 	// number is the YCS Stamp, and only Blue-Eyes has a Qualifier product.
 	829741: true, 829742: true, 829744: true, 829745: true, 829746: true,
