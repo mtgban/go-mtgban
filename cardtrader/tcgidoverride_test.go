@@ -25,6 +25,10 @@ func TestTCGplayerIDOverrides(t *testing.T) {
 		{"Cintari Saber FAB184 Golden, id sent was the Cardmarket one", &Blueprint{ID: 281847, TCGplayerID: 760040}, 580614},
 		{"Portal Monstrous Growth 173a, no id sent at all", &Blueprint{ID: 33476, TCGplayerID: 0}, 720},
 		{"WCD 2001 Mountain tvdl343b, id named tvdl337", &Blueprint{ID: 28287, TCGplayerID: 164323}, 164322},
+		{"Fabled Passage Odds and Ends, id named Reality Fracture", &Blueprint{ID: 415464, TCGplayerID: 717741}, 721435},
+		{"One Piece Championship 26-27 Buggy Event Pack Finalist, no id sent at all", &Blueprint{ID: 408746, TCGplayerID: 0}, 710254},
+		{"Crown Zenith Grass Energy reverse holo, no id sent at all", &Blueprint{ID: 241352, TCGplayerID: 0}, 264247},
+		{"Riftbound K/DA Couture Collection, no id sent at all", &Blueprint{ID: 421573, TCGplayerID: 0}, 732653},
 		{"an ordinary blueprint outside the table", &Blueprint{ID: 999999, TCGplayerID: 12345}, 12345},
 	}
 	for _, tt := range tests {
