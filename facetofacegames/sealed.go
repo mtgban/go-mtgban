@@ -3,9 +3,11 @@ package facetofacegames
 import (
 	"context"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
+	"unicode"
 
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
@@ -91,7 +93,7 @@ func (s *Sealed) Load(ctx context.Context) error {
 // price records the rows of this scraper's game, at rate to USD. Only a
 // product the datastore files alone under the row's TCGplayer id is priced.
 func (s *Sealed) price(rows []Row, rate float64) {
-	products := s.backend.BuildSealedProductMap("tcgplayerProductId")
+	byTCG := s.backend.BuildSealedProductMap("tcgplayerProductId")
 	var total, found int
 	skipped := map[string]int{}
 	for _, row := range rows {
@@ -103,21 +105,13 @@ func (s *Sealed) price(rows []Row, rate float64) {
 			skipped["with nothing to price"]++
 			continue
 		}
-		if row.TCGplayerID == "" {
-			skipped["without an id"]++
+		uuid, originalID, reason := s.match(row, byTCG)
+		if uuid == "" {
+			if reason != "" {
+				skipped[reason]++
+			}
 			continue
 		}
-		// A miniature of a deck carries the id of the deck itself.
-		if strings.HasPrefix(row.Name, "World's Smallest") {
-			skipped["of a miniature"]++
-			continue
-		}
-		tcgID, err := strconv.Atoi(row.TCGplayerID)
-		if err != nil || len(products[tcgID]) != 1 {
-			skipped["of an id naming no one product"]++
-			continue
-		}
-		uuid := products[tcgID][0]
 		found++
 		link := siteLink(affiliateLink(row.ShopifyURL, s.partner), "buy")
 
@@ -126,7 +120,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 				Quantity:   row.Qty,
 				Price:      row.Sell * rate,
 				URL:        link,
-				OriginalID: row.TCGplayerID,
+				OriginalID: originalID,
 			})
 			if err != nil {
 				s.printf("%v", err)
@@ -141,7 +135,7 @@ func (s *Sealed) price(rows []Row, rate float64) {
 				BuyPrice:   row.Buy * rate,
 				PriceRatio: ratio,
 				URL:        siteLink(affiliateLink(row.ShopifyURL, s.partner), "sell"),
-				OriginalID: row.TCGplayerID,
+				OriginalID: originalID,
 			})
 			if err != nil {
 				s.printf("%v", err)
@@ -152,6 +146,67 @@ func (s *Sealed) price(rows []Row, rate float64) {
 	if len(skipped) > 0 {
 		s.printf("Skipped rows: %s", skipCounts(skipped))
 	}
+}
+
+// match answers the product a row prices and the id of the store's it was
+// reached by, or why it prices none: an empty reason is a row that is not
+// ours, which is skipped without a count.
+func (s *Sealed) match(row Row, byTCG map[int][]string) (uuid, originalID, reason string) {
+	// A miniature of a deck carries the id of the deck itself.
+	if strings.HasPrefix(row.Name, "World's Smallest") {
+		return "", "", ""
+	}
+	reason = "without an id"
+	if row.TCGplayerID != "" {
+		id := row.TCGplayerID
+		fixed, found := pokemonCenterBoxes[id]
+		if found && !strings.Contains(row.Name, "Center") {
+			id = fixed
+		}
+		tcgID, err := strconv.Atoi(id)
+		if err == nil && len(byTCG[tcgID]) == 1 {
+			if id != row.TCGplayerID {
+				return byTCG[tcgID][0], "", ""
+			}
+			return byTCG[tcgID][0], id, ""
+		}
+		reason = "of an id naming no one product"
+	}
+	if s.lacksLanguageProduct(row.Name) {
+		return "", "", ""
+	}
+	return "", "", reason
+}
+
+// lacksLanguageProduct reports whether a name states a language and no
+// product the datastore holds in a language says every other word of it: the
+// copy is a foreign product the datastore does not carry.
+func (s *Sealed) lacksLanguageProduct(name string) bool {
+	if !matcher.SealedIsLanguageVariant(name) {
+		return false
+	}
+	words := nameWords(name)
+	for _, uuid := range s.backend.GetSealedUUIDs() {
+		co, err := s.backend.GetUUID(uuid)
+		if err != nil || !matcher.SealedIsLanguageVariant(co.Name) {
+			continue
+		}
+		have := nameWords(co.Name)
+		if slices.ContainsFunc(words, func(w string) bool { return !slices.Contains(have, w) }) {
+			continue
+		}
+		return false
+	}
+	return true
+}
+
+// nameWords are the words of a name other than the ones that state a
+// language.
+func nameWords(name string) []string {
+	words := strings.FieldsFunc(strings.ToLower(name), func(r rune) bool {
+		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
+	})
+	return slices.DeleteFunc(words, matcher.SealedIsLanguageVariant)
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
