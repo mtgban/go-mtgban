@@ -19,6 +19,7 @@ func sealedBackend() *matcher.Backend {
 	b.AddSealed("bundle", "Foundations Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "200"})
 	b.AddSealed("deck1", "Foundations Starter Deck", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
 	b.AddSealed("deck2", "Foundations Starter Deck Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
+	b.AddSealed("etb", "Foundations Elite Trainer Box", "FDN", "", map[string]string{"tcgplayerProductId": "242434"})
 	return b
 }
 
@@ -86,8 +87,33 @@ func TestSealedCountsSkippedRows(t *testing.T) {
 	var last string
 	s.logCallback = func(format string, a ...any) { last = fmt.Sprintf(format, a...) }
 	s.price(sealedRows, 1)
-	want := "[F2FSealed] Skipped rows: 1 of a miniature, 1 of an id naming no one product, 1 with nothing to price, 1 without an id"
+	want := "[F2FSealed] Skipped rows: 1 of an id naming no one product, 1 with nothing to price, 1 without an id"
 	if last != want {
 		t.Errorf("closed on %q, want %q", last, want)
+	}
+}
+
+// The store files the plain Evolving Skies trainer boxes under the Pokemon
+// Center ones' ids.
+func TestSealedMapsAPokemonCenterID(t *testing.T) {
+	s, err := NewScraperSealed(sealedBackend(), "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	byTCG := s.backend.BuildSealedProductMap("tcgplayerProductId")
+	for _, tt := range []struct {
+		desc string
+		row  Row
+		want string
+	}{
+		{"the plain box", Row{Name: "Foundations Elite Trainer Box - Leafeon", TCGplayerID: "245376"}, "etb"},
+		{"a Center box", Row{Name: "Foundations Elite Trainer Box - Pokemon Center", TCGplayerID: "245376"}, ""},
+	} {
+		t.Run(tt.desc, func(t *testing.T) {
+			uuid, _, _ := s.match(tt.row, byTCG)
+			if uuid != tt.want {
+				t.Errorf("match = %q, want %q", uuid, tt.want)
+			}
+		})
 	}
 }

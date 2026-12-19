@@ -183,3 +183,11 @@ var magicSets = map[string][]string{
 var magicNumbers = map[string]string{
 	"SCH 23": "23e",
 }
+
+// pokemonCenterBoxes are the Pokemon Center products the store files the
+// plain Evolving Skies trainer boxes under, by the product each is: its own
+// Cardmarket ids name the plain ones. Applied while the name lacks "Center".
+var pokemonCenterBoxes = map[string]string{
+	"245376": "242434",
+	"245352": "242443",
+}
