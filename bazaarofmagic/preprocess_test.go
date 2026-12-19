@@ -70,6 +70,7 @@ func TestPreprocessMatch(t *testing.T) {
 		// The Chinese alternate arts are not counted for an English listing.
 		{Set{"por", "Portal"}, "Forest (2)", "0", "POR#213", mtgban.NM},
 		{Set{"por", "Portal"}, "Forest (4)", "0", "POR#215", mtgban.NM},
+		{Set{"plist", "The List"}, "Plains (#394) (LCI)", "0", "PLST#LCI-394", mtgban.NM},
 	}
 	for _, test := range tests {
 		l, err := preprocess(b, test.set, test.title, test.finish)
@@ -148,6 +149,9 @@ func TestPreprocessSkips(t *testing.T) {
 		// One of two promos the title does not tell apart.
 		{Set{"pov", "Overige promo's"}, "Serra Angel (2) (foil)"},
 		{Set{"pov", "Overige promo's"}, "Forest (12) (foil)"},
+		// Cards The List never printed.
+		{Set{"plist", "The List"}, "Plains (#393) (LCI)"},
+		{Set{"plist", "The List"}, "Tetsuko Umezawa, Fugitive (MOC)"},
 	} {
 		_, err := preprocess(b, test.set, test.title, "0")
 		if !errors.Is(err, errSkip) {
@@ -179,6 +183,8 @@ func TestAcceptsRefuses(t *testing.T) {
 		{Set{"pov", "Overige promo's"}, "Diabolic Edict (foil)", "1"},
 		// No etched finish.
 		{Set{"pov", "Overige promo's"}, "Arcane Signet (foil-etched)", "2"},
+		// The List holds the showcase card alone.
+		{Set{"plist", "The List"}, "Canyon Jerboa (#7)", "0"},
 		// A promo pack card, which lands on a later promo.
 		{Set{"fnm", "Friday Night Magic"}, "Expressive Iteration", "0"},
 	} {
