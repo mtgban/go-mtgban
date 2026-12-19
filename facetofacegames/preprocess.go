@@ -74,16 +74,24 @@ func resolve(b *matcher.Backend, row Row, quoted map[string]map[string]bool) (st
 			return holoID, nil
 		}
 	}
+	// A POP Series common sold in Normal and Reverse Holofoil has no holo, and
+	// the store's Holo is that reverse where the export quotes none.
+	if treatment == "Holofoil" && !quoted[row.TCGplayerID]["reverseholofoil"] {
+		reverseID, reverseErr := b.MatchIDFinish(row.TCGplayerID, "Reverse Holofoil")
+		if reverseErr == nil {
+			return reverseID, nil
+		}
+	}
 	return soleFinish(b, row, quoted, err)
 }
 
 // soleFinish lands a row whose finish its printing is not sold in on that
 // printing where it is sold in one finish alone, or answers err: the store
 // calls a holo-only promo Non-Holo, and a Yu-Gi-Oh card's edition one it was
-// not printed in. It does not where the export quotes the printing's own
-// finish too, as it prices Pegasus 1/C2 both Holofoil and Non-Foil. A row
-// naming a foil stays off a plain-only printing, and a print run off a
-// printing where another at its number is sold in that run.
+// not printed in, or a holo one TCGplayer sells plain. It does not where the
+// export quotes the printing's own finish too, as it prices Pegasus 1/C2
+// both Holofoil and Non-Foil, and a print run stays off a printing where
+// another at its number is sold in that run.
 func soleFinish(b *matcher.Backend, row Row, quoted map[string]map[string]bool, err error) (string, error) {
 	cardID, idErr := b.MatchID(row.TCGplayerID)
 	if idErr != nil {
@@ -94,9 +102,6 @@ func soleFinish(b *matcher.Backend, row Row, quoted map[string]map[string]bool, 
 		return "", err
 	}
 	slug := matcher.FinishSlug(finishName(b.Game, row))
-	if matcher.IsFoilFinish(slug) && !matcher.IsFoilFinish(co.Finish) {
-		return "", err
-	}
 	if runSoldAtNumber(b, co, slug) {
 		return "", err
 	}
