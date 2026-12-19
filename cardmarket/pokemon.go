@@ -60,6 +60,10 @@ var pokemonCrossedLinks = map[int]bool{
 	883858: true, // Gardevoir ex, linked to Scream Tail
 	883865: true, // Scream Tail, linked to Gardevoir ex
 	651753: true, // Metal Energy, linked to the HGSS basic
+	// The Crown Zenith reverse-only basic energies, linked to the 2022
+	// Unnumbered energies, whose own products carry the plain prices.
+	695862: true, 695863: true, 695864: true, 695865: true,
+	695866: true, 695867: true, 695868: true, 695869: true,
 }
 
 // pokemonStampLinks names, by Cardmarket product id, the TCGplayer product
