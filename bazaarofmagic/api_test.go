@@ -117,6 +117,27 @@ func TestGetGroups(t *testing.T) {
 	}
 }
 
+// A subset the form lists beside its parent shares the parent's code.
+func TestGetSets(t *testing.T) {
+	page := `<select name="sets[]"><option value="">All</option><option value="war">War of the Spark</option>` +
+		`<option value="war">War of the Spark Japanese Alternate-Art Planeswalkers</option><option value="usg">Urza's Saga</option></select>`
+	client := &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(page)), Request: req}, nil
+	})}
+	sets, err := GetSets(context.Background(), client)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []Set{{"war", "War of the Spark"}, {"usg", "Urza's Saga"}}
+	if !slices.Equal(sets, want) {
+		t.Errorf("got %v, want %v", sets, want)
+	}
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(req *http.Request) (*http.Response, error) { return f(req) }
+
 // A listing short of its total comes back with what was read and an error.
 func TestGetListingsShort(t *testing.T) {
 	for _, test := range []struct {

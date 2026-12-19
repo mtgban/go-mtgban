@@ -163,11 +163,14 @@ func GetSets(ctx context.Context, client *http.Client) ([]Set, error) {
 		return nil, err
 	}
 	var sets []Set
+	seen := map[string]bool{}
 	doc.Find(`select[name="sets[]"] option`).Each(func(_ int, s *goquery.Selection) {
 		code, _ := s.Attr("value")
-		if code == "" {
+		// A subset shares its parent's code, whose listing holds both.
+		if code == "" || seen[code] {
 			return
 		}
+		seen[code] = true
 		sets = append(sets, Set{Code: code, Name: strings.TrimSpace(s.Text())})
 	})
 	if len(sets) == 0 {
