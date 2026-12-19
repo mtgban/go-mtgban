@@ -104,6 +104,10 @@ func TestMatchRows(t *testing.T) {
 		{Set{"plist", "The List"}, Listing{ID: "9050721", Title: "Abrade (Game Day) (full art)", Finish: "0"}, "PLST#HOU-83"},
 		// Made nonfoil alone, whatever the store calls it.
 		{Set{"sld", "Secret Lair Drop Series"}, Listing{ID: "9128243", Title: "Swords to Plowshares (#713) (foil) (borderless)", Finish: "1"}, "SLD#713"},
+		// The one promo of the name the store's promo set can hold.
+		{Set{"fnm", "Friday Night Magic"}, Listing{ID: "9063041", Title: "Expressive Iteration (foil)", Finish: "1"}, "STX#379*"},
+		// Two promos of the name, which the title does not tell apart.
+		{Set{"pmh2", "Modern Horizons 2 Promos"}, Listing{ID: "x", Title: "Swamp", Finish: "0"}, ""},
 	} {
 		cardID, _, ok := bom.match(test.set, test.row)
 		got := ""
