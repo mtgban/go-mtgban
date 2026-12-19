@@ -80,17 +80,6 @@ func TestMagicLanguage(t *testing.T) {
 	}
 }
 
-// A holo row stays off a printing sold plain alone: TCGplayer sells some holo
-// promos so, but the id can as well name a plain card of the holo's.
-func TestResolveKeepsAHoloOffAPlainPrinting(t *testing.T) {
-	b := gametest.Backend(t, matcher.GamePokemon)
-	row := Row{DisplayTitle: "Bastiodon - 14/16 - Promo [ru1-14]", Finish: "Holo", TCGplayerID: "83737"}
-	cardID, err := resolve(b, row, nil)
-	if !errors.Is(err, matcher.ErrCardWrongFinish) {
-		t.Errorf("resolve = %s, %v, want %v", cardID, err, matcher.ErrCardWrongFinish)
-	}
-}
-
 // A plain row stays off a foil-only printing where the export prices that
 // foil under the same product too.
 func TestResolveKeepsARowOffAFinishTheExportQuotes(t *testing.T) {
@@ -205,6 +194,18 @@ func TestResolve(t *testing.T) {
 			matcher.GamePokemon,
 			Row{DisplayTitle: "Accelgor - 12/101 - Championships 2011 Promo", Finish: "Holo", TCGplayerID: "213060"},
 			"PR-1539", "012", "",
+		},
+		{
+			"a holo of a product TCGplayer sells plain alone",
+			matcher.GamePokemon,
+			Row{DisplayTitle: "Espeon Star - 16/17 - Rare [pop5-16]", Finish: "Ultra", TCGplayerID: "85329"},
+			"POP-1439", "016", "",
+		},
+		{
+			"a holo of a product sold plain and as a reverse holo",
+			matcher.GamePokemon,
+			Row{DisplayTitle: "Riolu - 16/17 - Common [pop8-16]", Finish: "Holo", TCGplayerID: "88755"},
+			"POP-1450", "016", "",
 		},
 		{
 			"a Duel Terminal card, sold as Limited",
