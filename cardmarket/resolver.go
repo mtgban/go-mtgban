@@ -141,8 +141,14 @@ var errNoPrinting = errors.New("named no printing of ours")
 // leaving the catalog silent on which variant of the card it is.
 var errTwin = errors.New("twin of another product")
 
-// errForeign marks a product of a catalog the datastore does not carry.
+// errForeign marks a product known to be of a language or catalog the
+// datastore does not carry, which is no refusal and is not reported.
 var errForeign = errors.New("of a catalog we do not carry")
+
+// errNoSet marks a product whose shelf names no set of ours. Most are
+// catalogs we do not carry, but a new set the datastore lacks looks the
+// same, so the run counts them.
+var errNoSet = errors.New("on a shelf naming no set of ours")
 
 // noPrinting answers the error a product no route named a printing for
 // refuses with - which for a Pokemon basic energy, or a Yu-Gi-Oh product no
@@ -1209,8 +1215,7 @@ func (r *resolver) checkCatalog() error {
 
 // matchPokemon names a Pokemon product's printing from what the catalog
 // says of it, held to the sets its expansion may hold. An expansion naming
-// no set of ours is a catalog we do not carry, and a miss in one is said so
-// rather than reported product by product.
+// no set of ours is counted rather than reported product by product.
 func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 	if pokemonForeignDenied(product.ExpansionName, product.Number) {
 		return "", errForeign
@@ -1252,7 +1257,7 @@ func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 	}
 	// Only the rarity tells an oversized card from the set's own at its
 	// number, and the datastore files it in the Jumbo Cards set. A shelf
-	// of a catalog we do not carry stays foreign.
+	// naming no set of ours stays counted.
 	if product.Rarity == "Oversized" {
 		onShelf := slices.ContainsFunc(candidates, func(c candidate) bool {
 			_, err := r.backend.GetSetByName(c.edition)
@@ -1294,8 +1299,11 @@ func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 		}
 		return id, nil
 	}
-	if !carried || pokemonForeign(product.ExpansionName) {
+	if pokemonForeign(product.ExpansionName) {
 		return "", errForeign
+	}
+	if !carried {
+		return "", errNoSet
 	}
 	return "", errNoPrinting
 }
@@ -1303,9 +1311,10 @@ func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 // matchYugioh names a Yu-Gi-Oh product's printing from what the catalog
 // says of it, held to the sets its expansion may hold. A number written with
 // a region prefix names a print run of its own ("EN000" is the European
-// print, "A000" the Asian), carried only where the catalog has a set for it;
-// an expansion naming no set of ours, or a run we have no set for, is a
-// catalog we do not carry rather than a product that named nothing.
+// print, "A000" the Asian), carried only where the catalog has a set for it.
+// An expansion naming no set of ours is counted, and a run of one of the
+// oldest shelves we have no set for (yugiohIndexPrints) is foreign; any
+// other lettered number that lands nowhere is a refusal.
 func (r *resolver) matchYugioh(product *cm.Product) (string, error) {
 	name := yugiohArtToken.ReplaceAllString(versionTail.ReplaceAllString(product.Name, ""), "Art Token: $1")
 	var rarity string
@@ -1411,8 +1420,11 @@ func (r *resolver) matchYugioh(product *cm.Product) (string, error) {
 			return id, nil
 		}
 	}
-	if !carried || region != "" {
+	if carried && region != "" && yugiohIndexPrints[product.ExpansionName] != nil {
 		return "", errForeign
+	}
+	if !carried {
+		return "", errNoSet
 	}
 	if strings.HasPrefix(product.ExpansionName, "OTS Tournament Pack") && r.yugiohPastEnd(product.ExpansionName, tail) {
 		return "", errForeign
@@ -1552,25 +1564,26 @@ func (r *resolver) yugiohEuropean(name, tail string) bool {
 // count is the whole story, where naming each of its products would be tens
 // of thousands of lines saying it again.
 //
-// A shelf whose every refusal is a foreign one is not worth even that line.
+// A shelf whose every refusal is of a shelf naming no set of ours is not
+// worth even that line.
 // Cardmarket files the Japanese and other Asian Pokemon catalogs under the
 // same game as the English one - 535 of its 774 shelves, 43,603 products -
 // and those are programs we do not carry rather than printings we failed to
 // find, so a run saying so shelf by shelf is 532 lines that name no work.
 // The run's own tally still counts them, and the caller's walk says how
 // many in one line at the end.
-func (r *resolver) reportRefused(expansion string, total int, refused []string, twins, foreign int) {
+func (r *resolver) reportRefused(expansion string, total int, refused []string, twins, noSet int) {
 	if len(refused) == 0 && twins == 0 {
 		return
 	}
-	count := len(refused) + twins + foreign
+	count := len(refused) + twins + noSet
 	line := fmt.Sprintf("%s: %d of %d products named no printing of ours", expansion, count, total)
 	var why []string
 	if twins > 0 {
 		why = append(why, fmt.Sprintf("%d twins of another product", twins))
 	}
-	if foreign > 0 {
-		why = append(why, fmt.Sprintf("%d of a catalog we do not carry", foreign))
+	if noSet > 0 {
+		why = append(why, fmt.Sprintf("%d on a shelf naming no set of ours", noSet))
 	}
 	if len(why) > 0 {
 		line += " (" + strings.Join(why, ", ") + ")"

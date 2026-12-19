@@ -164,6 +164,8 @@ func TestZZCensusWalk(t *testing.T) {
 				verdict = "twin"
 			case errors.Is(r.err, errForeign):
 				verdict = "foreign"
+			case errors.Is(r.err, errNoSet):
+				verdict = "noset"
 			case errors.Is(r.err, errNoPrinting):
 				verdict = "refused"
 			case r.err != nil:

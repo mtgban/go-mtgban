@@ -291,7 +291,7 @@ func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) 
 
 	total := len(items)
 	var processed int
-	walked, refused, foreign := mkm.collectPrices(ctx, items, func(ctx context.Context, exp cm.Expansion, channel chan<- responseChan) error {
+	walked, refused, noSet := mkm.collectPrices(ctx, items, func(ctx context.Context, exp cm.Expansion, channel chan<- responseChan) error {
 		processed++
 		err := mkm.walkExpansion(ctx, exp, byExpansion[exp.IDExpansion], products, candidates, channel, processed, total)
 		if errors.Is(err, errTooManyBounces) {
@@ -305,8 +305,8 @@ func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) 
 	}
 
 	mkm.printf("Walked %d products, %d of which named no printing of ours", walked, refused)
-	if foreign > 0 {
-		mkm.printf("%d of those were products of a catalog we do not carry", foreign)
+	if noSet > 0 {
+		mkm.printf("%d of those sat on a shelf naming no set of ours", noSet)
 	}
 	mkm.printf("Total number of requests: %d", mkm.client.RequestNo())
 	mkm.printf("Total number of prices found: %d", len(mkm.inventory))
@@ -332,14 +332,14 @@ func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) 
 // Sequential by construction (concurrency 1, not a configurable field):
 // the API tolerates almost no in-flight parallelism per token, so pooling
 // workers the way Sealed does would only manufacture 429s here.
-func (mkm *Market) collectPrices(ctx context.Context, items []cm.Expansion, worker func(context.Context, cm.Expansion, chan<- responseChan) error) (walked, refused, foreign int) {
+func (mkm *Market) collectPrices(ctx context.Context, items []cm.Expansion, worker func(context.Context, cm.Expansion, chan<- responseChan) error) (walked, refused, noSet int) {
 	fedBy := map[string]int{}
 	shared := map[string]bool{}
 	mtgban.WorkerPool(ctx, 1, items, worker, func(result responseChan) {
 		if result.tally {
 			walked += result.walked
 			refused += result.refused
-			foreign += result.foreign
+			noSet += result.noSet
 			return
 		}
 		id, seen := fedBy[result.cardID]
@@ -361,7 +361,7 @@ func (mkm *Market) collectPrices(ctx context.Context, items []cm.Expansion, work
 			mkm.inventory[cardID][i].Available = 0
 		}
 	}
-	return walked, refused, foreign
+	return walked, refused, noSet
 }
 
 // walkExpansion prices every product of one expansion through

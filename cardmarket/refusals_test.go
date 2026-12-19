@@ -42,8 +42,8 @@ func TestProcessProductRefusal(t *testing.T) {
 		Number:        "001",
 		ExpansionName: "Beginner's Edition 1",
 	})
-	if !errors.Is(err, errForeign) {
-		t.Errorf("a product of a catalog we carry no set for returned %v, want %v", err, errForeign)
+	if !errors.Is(err, errNoSet) {
+		t.Errorf("a product of a shelf naming no set of ours returned %v, want %v", err, errNoSet)
 	}
 
 	err = mkm.processProduct(channel, &cm.Product{
@@ -62,8 +62,8 @@ func TestProcessProductRefusal(t *testing.T) {
 // already can - except in an expansion nothing resolved in, which is a
 // catalog we carry no set for and says so once instead of once per product.
 //
-// A shelf whose refusals are all foreign ones says nothing at all. The line
-// would name no work: Cardmarket files whole Japanese and other Asian
+// A shelf whose refusals are all of a shelf naming no set of ours says
+// nothing at all. The line would name no work: Cardmarket files whole Japanese and other Asian
 // programs beside the English catalog, and those are sets we do not carry
 // rather than printings we failed to find. The run's closing tally counts
 // them instead.
@@ -73,7 +73,7 @@ func TestReportRefused(t *testing.T) {
 		total   int
 		refused []string
 		twins   int
-		foreign int
+		noSet   int
 		want    []string
 	}{
 		{
@@ -99,20 +99,18 @@ func TestReportRefused(t *testing.T) {
 			want:    []string{"[MKMIndex] Terminal World: 2 of 2 products named no printing of ours"},
 		},
 		{
-			name:    "a shelf of a catalog we do not carry says nothing",
-			total:   115,
-			foreign: 115,
-			want:    nil,
+			name:  "a shelf naming no set of ours says nothing",
+			total: 115,
+			noSet: 115,
+			want:  nil,
 		},
 		{
-			// Whether the shelf priced anything does not change what it
-			// refused: XY Promos sells twelve English promos beside 399
-			// Japanese ones, and the 399 are still a catalog we do not
-			// carry.
-			name:    "nor does it when some of the shelf was priced",
-			total:   411,
-			foreign: 399,
-			want:    nil,
+			// Whether the shelf priced anything does not change what its
+			// other products refused.
+			name:  "nor does it when some of the shelf was priced",
+			total: 411,
+			noSet: 399,
+			want:  nil,
 		},
 		{
 			name:  "a twin is work, and the line says why",
@@ -121,14 +119,14 @@ func TestReportRefused(t *testing.T) {
 			want:  []string{"[MKMIndex] Terminal World: 1 of 3 products named no printing of ours (1 twins of another product)"},
 		},
 		{
-			// A shelf refusing both ways is reported, its foreign half
+			// A shelf refusing both ways is reported, its half
 			// counted among the reasons rather than silencing the line.
-			name:    "foreign products are counted beside a real refusal",
+			name:    "products of a shelf naming no set are counted beside a real refusal",
 			total:   5,
 			refused: []string{"first"},
-			foreign: 2,
+			noSet:   2,
 			want: []string{
-				"[MKMIndex] Terminal World: 3 of 5 products named no printing of ours (2 of a catalog we do not carry)",
+				"[MKMIndex] Terminal World: 3 of 5 products named no printing of ours (2 on a shelf naming no set of ours)",
 				"[MKMIndex] no printing for first",
 			},
 		},
@@ -137,7 +135,7 @@ func TestReportRefused(t *testing.T) {
 			var sink logSink
 			mkm := &Index{logCallback: sink.callback}
 			mkm.resolver.printf = mkm.printf
-			mkm.reportRefused("Terminal World", tt.total, tt.refused, tt.twins, tt.foreign)
+			mkm.reportRefused("Terminal World", tt.total, tt.refused, tt.twins, tt.noSet)
 
 			if len(sink.lines) != len(tt.want) {
 				t.Fatalf("said %d lines %q, want %d", len(sink.lines), sink.lines, len(tt.want))
