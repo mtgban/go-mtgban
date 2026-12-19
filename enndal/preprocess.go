@@ -852,6 +852,17 @@ var recoded = map[string]struct{ set, number string }{
 	"PFIN-RU-0001-2": {"RFIN", "J2"},
 	"PFIN-RU-0001-3": {"RFIN", "J2"},
 
+	"02265-2-Promo-Judge-1-0170": {"P23", "6"},
+	"02266-2-Promo-Judge-1-0171": {"P23", "7"},
+	"02267-2-Promo-Judge-1-0172": {"P23", "8"},
+	"02268-2-Promo-Judge-1-0173": {"P23", "9"},
+	"02269-2-Promo-Judge-1-0174": {"P23", "10"},
+	"Promo-Judge-P23-001":        {"P23", "6"},
+	"Promo-Judge-P23-002":        {"P23", "7"},
+	"Promo-Judge-P23-003":        {"P23", "8"},
+	"Promo-Judge-P23-004":        {"P23", "9"},
+	"Promo-Judge-P23-005":        {"P23", "10"},
+
 	"LTC-ML-748":   {"LTR", "748"},
 	"RVR-MU-0312z": {"RVR", "313z"},
 	"RVR-RG-0333z": {"RVR", "344z"},
