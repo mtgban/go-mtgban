@@ -124,6 +124,9 @@ const (
 	slabGraderExpr = `(PSA|BGS|BEC?KETT?|CGC|SGC|CERTIFIED\s+GUARANTY\s+COMPANY|GRAAD|AI\s*GRAD(?:ING)?|TAG)`
 	slabScoreExpr  = `(10(?:[.,’]\d+)?|[1-9](?:[.,’]\d+)?)`
 
+	// The words that may stand between a description's opening and its slab.
+	slabOpeningWords = `(?:(?:GRADED|GRADAT[AO]|SLAB|MINT)[\s:-]+)*`
+
 	// A score ends short of any letter, digit or ordinal mark, past the quad and
 	// basic subgrade marks of BGS: "9.5Q+", "9quad++".
 	slabScoreEnd = `(?:QUAD|Q|B)?(?:[.,’](?:\D|$)|[^\pL\pN.,’°]|$)`
@@ -157,6 +160,27 @@ var slabLabels = map[string][]string{
 
 // reSlabTag is the bracketed opening of a description, "[GRAAD 9.5]".
 var reSlabTag = regexp.MustCompile(`^\[([^\]]+)\]`)
+
+// reSlabOpening is a description that opens by naming the slab and its score,
+// "BGS 8.5 (9 - 8 - 8.5 - 8.5)", "[PSA 10] graded": sellers who leave the
+// graded flag off still word it so.
+var reSlabOpening = regexp.MustCompile(`(?i)^\s*\[?\s*` + slabOpeningWords + slabGraderExpr + `[\s:=\]-]*` +
+	slabOpeningWords + slabScoreExpr + slabScoreEnd)
+
+// listedAsSlab says a listing is a slab: the seller flagged it graded, or its
+// description opens with a grader and a score and does not question it,
+// "PSA 9?". A slab named later in the text is not read, "Possible PSA 10".
+func listedAsSlab(product Product) bool {
+	if product.Graded {
+		return true
+	}
+	loc := reSlabOpening.FindStringSubmatchIndex(product.Description)
+	if loc == nil || strings.Contains(product.Description[loc[5]:], "?") {
+		return false
+	}
+	_, score := slabGrade(product.Description)
+	return score != 0
+}
 
 // crackedOut says a graded listing is of a copy taken out of its slab,
 // "Cracked PSA 8 with label", which is not the slab with a "cracked case".
@@ -687,7 +711,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 
 		var slab *mtgban.Slab
 		var unread string
-		if product.Graded {
+		if listedAsSlab(product) {
 			slab, conditions, unread = ctSlab(product.Description)
 		}
 

@@ -121,6 +121,10 @@ read one wording as one slab, each in its own helper:
   score is unread.
 - A CardTrader graded listing with an empty description is an unread slab
   published as NM without a log line: there is no wording to read.
+- Some CardTrader sellers leave the `graded` flag unset: a singles listing
+  whose description opens with a grader and a score, and has no question
+  mark after the score, is a slab as well. A grader named later in the text
+  ("Possible PSA 10", "Cracked out of BGS 8.5 slab") is not.
 - A grader outside the list is an unread slab, also at ABU, where a slab that
   names no grader at all is graded by its shelf condition.
 
