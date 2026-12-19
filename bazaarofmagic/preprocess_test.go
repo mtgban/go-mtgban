@@ -61,6 +61,15 @@ func TestPreprocessMatch(t *testing.T) {
 		{Set{"pov", "Overige promo's"}, "Sliver token (1/1)", "0", "P03#3", mtgban.NM},
 		{Set{"fnm", "Friday Night Magic"}, "Infernal Grasp (foil)", "1", "MID#389*", mtgban.NM},
 		{Set{"usg", "Urza's Saga"}, "Karn, Silver Golem (P)", "0", "USG#298", mtgban.PO},
+		// A land program's colors are its arts.
+		{Set{"apa", "Apac Lands"}, "Forest (clear)", "0", "PALP#11", mtgban.NM},
+		{Set{"eur", "Euro Lands"}, "Swamp (purple)", "0", "PELP#15", mtgban.NM},
+		{Set{"sld", "Secret Lair Drop Series"}, "Command Tower (#806) (Hatsune Miku) (foil) (full art) (Japanese)", "1", "SLD#806★jpn*", mtgban.NM},
+		// The number after the slash is the copy's serial number.
+		{Set{"cwho", "Doctor Who Variants"}, "The First Doctor (#398/501) (double rainbow foil) (showcase)", "10", "WHO#552z*", mtgban.NM},
+		// The Chinese alternate arts are not counted for an English listing.
+		{Set{"por", "Portal"}, "Forest (2)", "0", "POR#213", mtgban.NM},
+		{Set{"por", "Portal"}, "Forest (4)", "0", "POR#215", mtgban.NM},
 	}
 	for _, test := range tests {
 		l, err := preprocess(b, test.set, test.title, test.finish)
