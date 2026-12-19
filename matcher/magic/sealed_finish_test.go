@@ -32,3 +32,32 @@ func TestContentsContainCardFinish(t *testing.T) {
 		}
 	}
 }
+
+// Countdown foil sources must come from the corresponding kit even when
+// collector numbers are not presented in order.
+func TestCountdownFoilSources(t *testing.T) {
+	cards := []Card{
+		{Number: "85", Finishes: []string{"foil"}},
+		{Number: "28", Finishes: []string{"foil"}},
+		{Number: "84", Finishes: []string{"foil"}, SourceProducts: map[string][]string{"foil": {"marvel"}}},
+		{Number: "1", Finishes: []string{"nonfoil", "foil"}, SourceProducts: map[string][]string{"nonfoil": {"encyclopedia"}}},
+		{Number: "54", Finishes: []string{"nonfoil", "foil"}, SourceProducts: map[string][]string{"nonfoil": {"marvel"}}},
+		{Number: "1993", Finishes: []string{"nonfoil", "foil"}, SourceProducts: map[string][]string{"nonfoil": {"anniversary"}}},
+		{Number: "86", Finishes: []string{"foil"}, SourceProducts: map[string][]string{"foil": {"explicit"}}},
+		{Number: "114", Finishes: []string{"foil"}},
+	}
+
+	fillCountdownFoilSources(cards)
+
+	want := []string{"marvel", "encyclopedia", "marvel", "encyclopedia", "marvel", "anniversary", "explicit", ""}
+	for i, card := range cards {
+		got := card.SourceProducts["foil"]
+		if want[i] == "" {
+			if len(got) != 0 {
+				t.Errorf("#%s: unexpected foil sources %v", card.Number, got)
+			}
+		} else if len(got) != 1 || got[0] != want[i] {
+			t.Errorf("#%s: foil sources %v, want %s", card.Number, got, want[i])
+		}
+	}
+}
