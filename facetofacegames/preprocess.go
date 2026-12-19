@@ -227,7 +227,9 @@ func yugiohByNumber(b *matcher.Backend, row Row) (string, error) {
 }
 
 // resolveMagic answers the printing a Magic row prices, in the row's own
-// finish and language, or errNotHeld where the datastore carries neither.
+// finish and language, errNotHeld where the datastore carries neither the
+// printing nor its finish, or matcher.ErrUnsupported for a copy in a language
+// the datastore holds none in.
 func resolveMagic(b *matcher.Backend, row Row) (string, error) {
 	// A retired listing still carries the ids of the one replacing it.
 	if strings.HasPrefix(row.DisplayTitle, "[Deprecated]") {
@@ -274,7 +276,7 @@ func resolveMagic(b *matcher.Backend, row Row) (string, error) {
 	if lang != "" && !strings.Contains(co.Language, lang) {
 		cardID, err = b.MatchIDLanguage(cardID, lang)
 		if err != nil {
-			return "", errNotHeld
+			return "", matcher.ErrUnsupported
 		}
 	}
 	return cardID, nil

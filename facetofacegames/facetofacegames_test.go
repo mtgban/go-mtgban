@@ -143,14 +143,6 @@ func TestResolve(t *testing.T) {
 			"4BBKO", "319", "",
 		},
 		{
-			"a language the datastore holds no copy in",
-			matcher.GameMagic,
-			Row{DisplayTitle: "Borrowing 100,000 Arrows - Chinese [35] [Chinese Portal Three Kingdoms] [Non-Foil] / NM",
-				CardName: "Borrowing 100,000 Arrows (Chinese)", Finish: "Non-Foil",
-				TCGplayerID: "430", ScryfallID: "3f641b39-664c-4a61-931a-3a1ec0bccf52"},
-			"", "", "",
-		},
-		{
 			"a stamped foil prize the datastore does not carry",
 			matcher.GameMagic,
 			Row{DisplayTitle: "Dark Confidant - Store Stamp [3] [Textless] [Store Championships] [Foil] / NM", CardName: "Dark Confidant", Finish: "Foil",
@@ -286,6 +278,22 @@ func TestResolve(t *testing.T) {
 				t.Errorf("landed on %s, want %s", rarity, tt.rarity)
 			}
 		})
+	}
+}
+
+// A copy in a language the datastore holds none in is skipped with
+// matcher.ErrUnsupported, which price leaves out of every tally.
+func TestResolveSkipsForeignCopies(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, row := range []Row{
+		{DisplayTitle: "Borrowing 100,000 Arrows - Chinese [35] [Chinese Portal Three Kingdoms] [Non-Foil] / NM",
+			CardName: "Borrowing 100,000 Arrows (Chinese)", Finish: "Non-Foil",
+			TCGplayerID: "430", ScryfallID: "3f641b39-664c-4a61-931a-3a1ec0bccf52"},
+	} {
+		cardID, err := resolve(b, row, nil)
+		if !errors.Is(err, matcher.ErrUnsupported) {
+			t.Errorf("resolve(%q) = %s, %v, want %v", row.DisplayTitle, cardID, err, matcher.ErrUnsupported)
+		}
 	}
 }
 
