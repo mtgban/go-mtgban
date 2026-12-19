@@ -51,6 +51,14 @@ func resolve(b *matcher.Backend, row Row, quoted map[string]map[string]bool) (st
 		}
 	}
 	cardID, err := b.MatchIDFinish(row.TCGplayerID, finishName(b.Game, row))
+	if err != nil && b.Game == matcher.GameLorcana && row.CardmarketID != "" {
+		// Winterspell's Extended Art foils carry the plain card's product, and
+		// their own Cardmarket id.
+		mkmID, mkmErr := b.MatchIDFinish(b.ConvertID(matcher.IDSpaceCardmarket, row.CardmarketID), finishName(b.Game, row))
+		if mkmErr == nil {
+			return mkmID, nil
+		}
+	}
 	if !errors.Is(err, matcher.ErrCardWrongFinish) {
 		return cardID, err
 	}
