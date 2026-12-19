@@ -151,7 +151,7 @@ func TestZZCensusWalk(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	products := mergeList(mkm.catalog, list, nil)
+	products := mergeList(mkm.gameID, mkm.catalog, list, nil)
 	items, byExpansion := mkm.expansions(products)
 
 	lines := []string{"product_id\texp_id\texp_name\tname\tnumber\trarity\tverdict\terr\tcard_id\tcard_id_foil\tby_name\tcands"}

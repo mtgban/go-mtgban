@@ -277,7 +277,7 @@ func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) 
 	if err != nil {
 		return err
 	}
-	products := mergeList(mkm.catalog, list, mkm.printf)
+	products := mergeList(mkm.gameID, mkm.catalog, list, mkm.printf)
 	items, byExpansion := mkm.expansions(products)
 	mkm.printf("Parsing %d expansion ids from the id map", len(items))
 

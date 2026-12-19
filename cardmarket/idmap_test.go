@@ -192,32 +192,57 @@ func TestCheckCatalog(t *testing.T) {
 	}
 }
 
-// TestMergeList pins how the product list fills out the catalog, for every
-// game: a catalog product stays as the catalog has it, a product only the
-// list carries joins on a shelf the catalog names, with no number, and one on
-// a shelf the catalog does not name is dropped.
+// TestMergeList pins how the product list fills out the catalog: a catalog
+// product stays as the catalog has it, a product only the list carries joins
+// on a shelf the catalog names, with no number, and one on a shelf the
+// catalog does not name is dropped. For Pokemon and Yu-Gi-Oh a list product
+// added before the catalog was walked is a retired one and stays out, unless
+// its shelf was not walked.
 func TestMergeList(t *testing.T) {
 	catalog := &cm.Catalog{}
-	catalog.Data.Expansions = map[int]cm.CatalogExpansion{1: {Name: "Alpha", Code: "LEA"}}
+	catalog.Meta.Date = "2026-12-18"
+	catalog.Meta.Unwalked = []int{2}
+	catalog.Data.Expansions = map[int]cm.CatalogExpansion{
+		1: {Name: "Alpha", Code: "LEA"},
+		2: {Name: "Beta", Code: "LEB"},
+	}
 	catalog.Data.Products = map[int]cm.CatalogProduct{
 		10: {ExpansionID: 1, Name: "Black Lotus", Number: "232", Rarity: "Rare"},
 	}
 	list := []cm.ProductList{
 		{IDProduct: 10, Name: "Black Lotus (renamed)", ExpansionID: 1},
-		{IDProduct: 11, Name: "Mox Pearl", ExpansionID: 1},
+		{IDProduct: 11, Name: "Mox Pearl", ExpansionID: 1, DateAdded: "2026-12-19 08:00:00"},
 		{IDProduct: 12, Name: "Alfie's Token", ExpansionID: 5571},
-	}
-
-	got := mergeList(catalog, list, nil)
-	want := map[int]cm.CatalogProduct{
-		10: {ExpansionID: 1, Name: "Black Lotus", Number: "232", Rarity: "Rare"},
-		11: {ExpansionID: 1, Name: "Mox Pearl"},
+		{IDProduct: 13, Name: "Mox Ruby", ExpansionID: 1, DateAdded: "2020-01-01 00:00:00"},
+		{IDProduct: 14, Name: "Mox Jet", ExpansionID: 2, DateAdded: "2020-01-01 00:00:00"},
 	}
 	same := func(a, b cm.CatalogProduct) bool {
 		return a.ExpansionID == b.ExpansionID && a.Name == b.Name && a.Number == b.Number && a.Rarity == b.Rarity
 	}
-	if !maps.EqualFunc(got, want, same) {
-		t.Errorf("mergeList = %v, want %v", got, want)
+
+	for _, tt := range []struct {
+		name string
+		game cm.Game
+		want map[int]cm.CatalogProduct
+	}{
+		{"Magic keeps every product of a named shelf", cm.GameMagic, map[int]cm.CatalogProduct{
+			10: {ExpansionID: 1, Name: "Black Lotus", Number: "232", Rarity: "Rare"},
+			11: {ExpansionID: 1, Name: "Mox Pearl"},
+			13: {ExpansionID: 1, Name: "Mox Ruby"},
+			14: {ExpansionID: 2, Name: "Mox Jet"},
+		}},
+		{"Pokemon drops a product retired before the walk", cm.GamePokemon, map[int]cm.CatalogProduct{
+			10: {ExpansionID: 1, Name: "Black Lotus", Number: "232", Rarity: "Rare"},
+			11: {ExpansionID: 1, Name: "Mox Pearl"},
+			14: {ExpansionID: 2, Name: "Mox Jet"},
+		}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got := mergeList(tt.game, catalog, list, nil)
+			if !maps.EqualFunc(got, tt.want, same) {
+				t.Errorf("mergeList = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }
 
