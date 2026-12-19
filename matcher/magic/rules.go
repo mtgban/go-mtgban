@@ -809,7 +809,9 @@ func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
 					variation = "75"
 				}
 			}
-			if strings.HasSuffix(variation, "s") || strings.HasSuffix(variation, "p") {
+			// A collector number ending in s or p is a promo's
+			num = matcher.ExtractNumber(variation)
+			if strings.HasSuffix(num, "s") || strings.HasSuffix(num, "p") {
 				edition = "Core Set 2021 Promos"
 			}
 		case "Mind Stone":
