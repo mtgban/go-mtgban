@@ -104,6 +104,7 @@ func TestFoilOnlyShelf(t *testing.T) {
 	}{
 		{"FIC Collector's Edition", cm.Product{Name: "Summon: Esper Valigarmanda", ExpansionName: "Commander: FINAL FANTASY: Collector's Edition"}, "FIC", true},
 		{"MSC Collector's Edition", cm.Product{Name: "Iron Man, Armored Avenger", ExpansionName: "Commander: Marvel Super Heroes: Collector's Edition"}, "MSC", true},
+		{"TRC Collector's Edition", cm.Product{Name: "Captain Janeway, Endgame", ExpansionName: "Commander: Star Trek: Collector's Edition"}, "TRC", true},
 		{"TMC Extras", cm.Product{Name: "Baxter, Fly in the Ointment", ExpansionName: "Commander: Teenage Mutant Ninja Turtles: Extras"}, "TMC", true},
 		{"M3C Extras with no (V.N) suffix", cm.Product{Name: "Drowner of Hope", ExpansionName: "Commander: Modern Horizons 3: Extras"}, "M3C", true},
 		{"M3C Extras (V.2)", cm.Product{Name: "Localized Destruction (V.2)", ExpansionName: "Commander: Modern Horizons 3: Extras"}, "M3C", true},
