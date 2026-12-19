@@ -109,6 +109,8 @@ func (f *FaceToFace) price(rows []Row, rate float64) {
 
 		cardID, err := resolve(f.backend, row, quoted)
 		switch {
+		case errors.Is(err, matcher.ErrUnsupported):
+			continue
 		case errors.Is(err, errNoID):
 			skipped["without an id"]++
 			continue
