@@ -1251,7 +1251,7 @@ func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 	// Only the rarity tells an oversized card from the set's own at its
 	// number, and the datastore files it in the Jumbo Cards set. A shelf
 	// of a catalog we do not carry stays foreign.
-	if product.Rarity == "Oversized" && !pokemonJumboHeld[product.IDProduct] {
+	if product.Rarity == "Oversized" {
 		onShelf := slices.ContainsFunc(candidates, func(c candidate) bool {
 			_, err := r.backend.GetSetByName(c.edition)
 			return err == nil
