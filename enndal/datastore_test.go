@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"maps"
 	"os"
 	"slices"
 	"testing"
@@ -61,6 +62,29 @@ func TestAddBuylist(t *testing.T) {
 	}
 	if got != len(want) {
 		t.Errorf("bought %d copies, want %d", got, len(want))
+	}
+
+	// A nonfoil the store lists under its foil's SKU is read by its plain title.
+	en = NewScraper(gametest.Backend(t, matcher.GameMagic))
+	const sku = "Promo-PEWK-2024a-EN-NM-foil"
+	const plain = "(Promo-PEWK)Tendrils of Agony/苦悶の触手【英語】"
+	en.foilTitles = map[string]bool{sku + plain: true}
+	en.foilSKUs = map[string]bool{"Promo-PEWK-2024a-EN-NM": true}
+	en.addBuylist(BuylistProduct{Handle: "foil", Title: "【Foil】" + plain}, BuylistVariant{ID: 1, Price: "600000", SKU: sku, Available: true}, 1)
+	en.addBuylist(BuylistProduct{Handle: "plain", Title: plain}, BuylistVariant{ID: 2, Price: "120000", SKU: sku, Available: true}, 1)
+	finishes := map[string]float64{}
+	for cardID, entries := range en.buylist {
+		co, err := en.backend.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, entry := range entries {
+			finishes[fmt.Sprintf("%s %s foil=%v", co.SetCode, co.Number, co.Foil)] = entry.BuyPrice
+		}
+	}
+	wantFinishes := map[string]float64{"PEWK 2025a foil=true": 600000, "PEWK 2025a foil=false": 120000}
+	if !maps.Equal(finishes, wantFinishes) {
+		t.Errorf("bought %v, want %v", finishes, wantFinishes)
 	}
 }
 
