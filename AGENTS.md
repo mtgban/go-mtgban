@@ -726,7 +726,8 @@ copy. On top of the steps above:
    and refuse what is unsure: an id collected from a wrong match keeps it
    wrong until a person corrects it.
 6. Return an `mtgban.SealedMatch` from the matching, log the refusals by
-   reason, and end the run on `CountSealedVia`'s "Priced <n> products by id,
+   reason (a product that is no sealed product at all is skipped without a
+   line), and end the run on `CountSealedVia`'s "Priced <n> products by id,
    <n> through a bridge, <n> by name".
 7. Add the store at the end of non-mtg-sealed's `stores.yaml`, its `id` and
    its `scraper`. That is all the change there, for every game, and the two
