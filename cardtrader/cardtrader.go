@@ -332,6 +332,53 @@ var tcgIDOverrides = map[int]int{
 	419003: 727951, // Nami, Participation, Heroines Battle Vol.2
 	// One Piece: the id names another event's print of the card.
 	326797: 712033, // O-Nami, Dash Pack 2025, sent the Illustration Box's 623070
+	// Magic: the id names Commander: Reality Fracture's Fabled Passage.
+	415464: 721435, // Fabled Passage, Secret Lair Odds and Ends, PLST BLB-252
+	// Riftbound: the K/DA Couture Collection, no id sent at all.
+	421572: 732651, // Ahri, Nine-Tailed Fox, 001
+	421573: 732653, // Agony's Embrace, 002
+	421574: 732652, // 003
+	421575: 732654, // 004
+	421576: 732655, // 005
+	// Riftbound: a promo filed with no id that answers with the plain card.
+	415895: 724468, // Heimerdinger, Prerelease Stamped, 132
+	// One Piece: Championship 26-27 Event Pack and Event Pack Finalist are
+	// named the wrong way round, and no id is sent.
+	408746: 710254, // Buggy, P-098
+	408732: 710212,
+	408734: 710213,
+	408735: 710214, // Shirahoshi, P-091
+	408736: 710215,
+	408737: 710216,
+	408738: 710218,
+	408739: 710219,
+	408740: 710221,
+	// One Piece: promos with no id that answer with the plain card.
+	408525: 733596, // Saint Gunko, Manga Panel Alternate Art, OP18-065m
+	423273: 733375, // Monkey.D.Luffy, 4th Anniversary, P-161
+	// Pokemon: promos with no id that answer with the plain card, or none.
+	413231: 717729, // Mewtwo, What's Your Favorite Pokemon, 063/128
+	291073: 620552, // Skeledirge, Starlight Holo, 038/198
+	421360: 728528, // Kyogre, Delta Reign
+	421361: 728534, // Groudon
+	421363: 728590, // Giratina
+	422990: 729817, // Basic Fire Energy, 30th Celebration Reverse, MEE 002
+	422991: 729816,
+	422993: 729818,
+	422994: 729815, // Basic Darkness Energy, MEE 007
+	133447: 153249, // Grass Energy, Pokemon Organized Play
+	// Pokemon: Crown Zenith's reverse holo energies are the 2022 Unnumbered
+	// ones, filed under Brilliant Stars.
+	241352: 264247, // Grass
+	241351: 264248, // Fire
+	241353: 264249, // Water
+	241354: 264250, // Lightning
+	241355: 264251, // Psychic
+	241356: 264252, // Fighting
+	241357: 264253, // Darkness
+	241358: 264254, // Metal
+	// Yu-Gi-Oh!: no id sent.
+	66151: 26690, // Darklord Nurse Reficule, GX Tag Force Evolution
 	// Riftbound: the T1 2025 Worlds Signature Edition Bundle, T1S002.
 	400778: 716016, // Xin Zhao, Vigilant, 002 Showcase
 	400783: 716018, // Xin Zhao, Vigilant, 002s Showcase, Signed Serialized
