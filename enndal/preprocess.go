@@ -127,6 +127,9 @@ func parseTitle(s string) (title, bool) {
 	// "Unstable Harmonics【No.478】【英語】Rhystic Study".
 	flavor, _, _ := strings.Cut(name, "【")
 	if flavor != "" {
+		for _, tag := range reTag.FindAllStringSubmatch(name[len(flavor):], -1) {
+			trailing = append(trailing, tag[1])
+		}
 		name = flavor
 	}
 	var year string
