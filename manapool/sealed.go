@@ -92,7 +92,7 @@ func (mp *Sealed) Inventory() mtgban.InventoryRecord {
 
 // Info describes this scraper. See mtgban.Scraper.
 func (mp *Sealed) Info() (info mtgban.ScraperInfo) {
-	info.Name = "Manapool"
+	info.Name = "Mana Pool"
 	info.Shorthand = "MPSealed"
 	info.Family = family
 	info.InventoryTimestamp = &mp.inventoryDate
