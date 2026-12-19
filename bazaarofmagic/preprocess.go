@@ -99,6 +99,7 @@ type listing struct {
 // reprint. The store dates cmb1 2019, but playtest cards without the
 // planeswalker symbol are the 2021 printing.
 var storeCodes = map[string]string{
+	"apa":     "PALP",
 	"avb":     "DDH",
 	"clc":     "CLB",
 	"cmb1":    "CMB2",
@@ -109,6 +110,7 @@ var storeCodes = map[string]string{
 	"dd3_jvc": "JVC",
 	"dvd":     "DDC",
 	"ecmr":    "CMR",
+	"eur":     "PELP",
 	"evg":     "DD1",
 	"evt":     "DDF",
 	"gvl":     "DDD",
@@ -148,6 +150,13 @@ var deadpoolDrop = map[string]int{
 // notCards end the names of the inserts a store sells beside its cards,
 // which the datastore does not hold.
 var notCards = []string{" front card", " Front Card", " helper", " helper card", " reminder card", " substitute card", " sticker sheet"}
+
+// landArts is the art each color of a basic land program names, in collector
+// number order.
+var landArts = map[string]map[string]string{
+	"apa": {"red": "1", "blue": "2", "clear": "3"},
+	"eur": {"blue": "1", "red": "2", "purple": "3"},
+}
 
 // listCodeRe matches the set a card on The List was first printed in, which
 // with its number makes the List's own number: "(#393) (LCI)" is LCI-393.
@@ -198,6 +207,10 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 			art = q
 			continue
 		}
+		if landArts[set.Code][q] != "" {
+			art = landArts[set.Code][q]
+			continue
+		}
 		if ptRe.MatchString(q) {
 			continue
 		}
@@ -210,11 +223,21 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 		}
 		if languages[q] {
 			out.card.Language = q
+			// Where a card's Japanese printing is its own, the matcher
+			// looks for the word.
+			if q == magic.LanguageJapanese {
+				variants = append(variants, q)
+			}
 			continue
 		}
 		m := numberRe.FindStringSubmatch(q)
 		if m != nil {
 			number = m[1]
+			// "#398/501" is the copy's serial number.
+			if strings.Contains(number, "/") {
+				number = ""
+				variants = append(variants, "Serialized")
+			}
 			continue
 		}
 		if set.Code == "plist" && listCodeRe.MatchString(q) {
@@ -307,7 +330,7 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 	}
 	if known != nil {
 		if art != "" && number == "" {
-			number = nthPrinting(b, known, name, art, variants)
+			number = nthPrinting(b, known, name, art, out.card.Language, variants)
 		} else if number != "" {
 			number = setNumber(b, known, name, number)
 		} else if set.Code == "m3c" && !slices.Contains(variants, "foil-etched") {
@@ -432,20 +455,26 @@ func notDigit(r rune) bool {
 // nthPrinting returns the collector number of the nth art of name in set,
 // which is how the store tells apart a set's alternate arts, or "" where
 // the set holds fewer. Showcase and borderless printings are counted on their
-// own, and full-art lands before the others.
-func nthPrinting(b *matcher.Backend, set *matcher.Set, name, nth string, variants []string) string {
+// own, and full-art lands before the others. A listing naming no language
+// counts the English printings only.
+func nthPrinting(b *matcher.Backend, set *matcher.Set, name, nth, language string, variants []string) string {
 	n, _ := strconv.Atoi(nth)
 	// The store calls every Strixhaven Mystical Archive card a showcase.
 	showcase := slices.ContainsFunc(variants, isShowcase) && set.Code != "STA"
 	borderless := slices.Contains(variants, "borderless")
-	numbers := numbersWhere(b, set, name, func(card matcher.Card) bool {
+	counted := func(keep func(matcher.Card) bool) func(matcher.Card) bool {
+		return func(card matcher.Card) bool {
+			return keep(card) && (language != "" || card.Language == "" || card.Language == "English")
+		}
+	}
+	numbers := numbersWhere(b, set, name, counted(func(card matcher.Card) bool {
 		return showcase && card.HasFrameEffect(magic.FrameEffectShowcase) ||
 			borderless && card.BorderColor == "borderless"
-	})
+	}))
 	if len(numbers) == 0 {
 		fullArt := func(card matcher.Card) bool { return card.IsFullArt && !strings.HasSuffix(name, " token") }
-		numbers = append(numbersWhere(b, set, name, fullArt),
-			numbersWhere(b, set, name, func(card matcher.Card) bool { return !fullArt(card) })...)
+		numbers = append(numbersWhere(b, set, name, counted(fullArt)),
+			numbersWhere(b, set, name, counted(func(card matcher.Card) bool { return !fullArt(card) }))...)
 	}
 	// A starred number is the foil copy of an art already counted.
 	numbers = slices.DeleteFunc(numbers, func(number string) bool {
