@@ -240,8 +240,9 @@ func (r *resolver) notPreErrata(product *cm.Product, cardID string) bool {
 
 // resolveFab names a Flesh and Blood product's printing. The catalog
 // carries no collector number to tell its same-name products apart, so a
-// product resolves through the TCGplayer id the bridge knows it by first, and
-// only falls back on what the catalog says of it.
+// product resolves through an id first - the datastore's, then the TCGplayer
+// id the bridge knows it by - and only falls back on what the catalog says of
+// it.
 //
 // The id names the card, and the product's own wording names the printing:
 // Cardmarket sells each treatment as its own product and each print run as
@@ -251,7 +252,11 @@ func (r *resolver) notPreErrata(product *cm.Product, cardID string) bool {
 // nothing carries it does the id's own printing stand, the card being agreed
 // on and the finish the one disagreement.
 func resolveFab(r *resolver, product *cm.Product) (string, string, bool, error) {
-	var cardID, loose string
+	cardID := r.backend.ConvertID(matcher.IDSpaceCardmarket, fmt.Sprint(product.IDProduct))
+	if cardID != "" {
+		return cardID, cardID, false, nil
+	}
+	var loose string
 	tcgID, found := r.tcgProduct(product)
 	if found {
 		cardID, _ = r.backend.MatchID(fmt.Sprint(tcgID), false)
