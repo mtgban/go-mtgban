@@ -13,6 +13,12 @@ import (
 // the store's "(V.N)" index; some are written without the dash.
 var listedCodeRe = regexp.MustCompile(`\(([A-Za-z]+[0-9]*-?[0-9]+[a-zA-Z]*)\)`)
 
+// swappedImageIDs holds the image ids the store crossed between two products
+// of one card: its ST02-001 Kid leaders, where the plain card's picture is
+// named after the Super Pre-Release product and the stamped one after the
+// plain product.
+var swappedImageIDs = map[string]string{"691015": "691016", "691016": "691015"}
+
 // matchByProductImage answers a listing from the Cardmarket product id its
 // image is named after: the id the datastore publishes, else the TCGplayer id
 // the bridge links it to. The store numbers its versions the way Cardmarket
@@ -20,15 +26,25 @@ var listedCodeRe = regexp.MustCompile(`\(([A-Za-z]+[0-9]*-?[0-9]+[a-zA-Z]*)\)`)
 // the printing carries a collector number the listing itself states, since
 // the store also reuses one image across products.
 func (cgc *Cardgamecorner) matchByProductImage(card *Card, input *matcher.InputCard) (string, bool) {
+	return cgc.matchImage(card, input, false)
+}
+
+// matchImage is matchByProductImage, which with unnumbered also takes a
+// listing stating no number at all on its name.
+func (cgc *Cardgamecorner) matchImage(card *Card, input *matcher.InputCard, unnumbered bool) (string, bool) {
 	image := mcmImageIDRe.FindStringSubmatch(card.Extra)
 	if image == nil {
 		return "", false
 	}
 
 	b := cgc.backend
-	id := b.ConvertID(matcher.IDSpaceCardmarket, image[1])
+	imageID := image[1]
+	if swapped, found := swappedImageIDs[imageID]; found {
+		imageID = swapped
+	}
+	id := b.ConvertID(matcher.IDSpaceCardmarket, imageID)
 	if id == "" {
-		productID, err := strconv.Atoi(image[1])
+		productID, err := strconv.Atoi(imageID)
 		if err != nil {
 			return "", false
 		}
@@ -50,7 +66,7 @@ func (cgc *Cardgamecorner) matchByProductImage(card *Card, input *matcher.InputC
 		return "", false
 	}
 	co, err := b.GetUUID(cardID)
-	if err != nil || !cgc.statesNumber(card, co.Number) {
+	if err != nil || !cgc.statesNumber(card, co.Number) && !(unnumbered && namesUnnumbered(card, co.Name)) {
 		return "", false
 	}
 	return cardID, true
@@ -100,6 +116,21 @@ func (cgc *Cardgamecorner) statesNumber(card *Card, number string) bool {
 		return listed != "" && trailingNumber(number) == listed
 	}
 	return false
+}
+
+// versionFieldRe matches a number field holding only the store's version tag.
+var versionFieldRe = regexp.MustCompile(`^(?:V[0-9]+)?$`)
+
+// namesUnnumbered reports whether a listing's name and number field state no
+// collector number, only an optional version tag, leaving the card's name as
+// what its image has to agree with. Pokemon takes digits in a SKU as a stated
+// number, so it reaches here only for the listings whose number field is empty.
+func namesUnnumbered(card *Card, name string) bool {
+	if listedCodeRe.MatchString(card.Name) || !versionFieldRe.MatchString(strings.TrimSpace(card.Number)) {
+		return false
+	}
+	listed, _, _ := strings.Cut(card.Name, " (")
+	return matcher.Equals(listed, name)
 }
 
 // sameCode reports whether two collector codes are one, ignoring dashes.

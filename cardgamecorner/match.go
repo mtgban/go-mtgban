@@ -31,16 +31,25 @@ func matchOnePiece(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputC
 	if found {
 		return cardID, nil
 	}
-	return cgc.backend.Match(input)
+	retry := *input
+	cardID, err := cgc.backend.Match(input)
+	if err != nil && !errors.Is(err, matcher.ErrUnsupported) {
+		id, found := cgc.matchImage(card, &retry, true)
+		if found {
+			return id, nil
+		}
+	}
+	return cardID, err
 }
 
 // matchPokemon answers from the product image what the wording cannot
-// place.
+// place. Only the store's own Promo shelf, whose SKU digits are its own
+// index, takes an image on the card's name alone.
 func matchPokemon(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputCard) (string, error) {
 	retry := *input
 	cardID, err := cgc.backend.Match(input)
 	if err != nil && !errors.Is(err, matcher.ErrUnsupported) {
-		id, found := cgc.matchByProductImage(card, &retry)
+		id, found := cgc.matchImage(card, &retry, card.Edition == "Pokémon Promo")
 		if found {
 			return id, nil
 		}
