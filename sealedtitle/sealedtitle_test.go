@@ -71,6 +71,8 @@ var testCatalogues = map[matcher.Game]struct {
 			{"so-pc-etb", "Set One Pokemon Center Elite Trainer Box (Exclusive)", "SO", 0},
 			{"so-bundle", "Set One Booster Bundle", "SO", 0},
 			{"hb-bundle", "Haunted Booster Bundle 2031 (35 mini packs)", "HB", 0},
+			// Packs sold together for their art, named with "Art".
+			{"so-art-bundle", "Set One Booster Pack Art Bundle [Set of 3]", "SO", 0},
 			{"so-blister", "Set One 3 Pack Blister", "SO", 0},
 			{"so-tins", "Set One Mini Tins [Set of 3]", "SO", 0},
 			{"so-club", "Set One Elite Trainer Box & 4 Bonus Cards (Warehouse Club)", "SO", 0},
@@ -361,10 +363,10 @@ func TestVersion(t *testing.T) {
 		game matcher.Game
 		want string
 	}{
-		{matcher.GameMagic, "ebay-sealed-magic-7"},
-		{matcher.GamePokemon, "ebay-sealed-pokemon-7"},
-		{matcher.GameOnePiece, "ebay-sealed-onepiece-7"},
-		{matcher.GameYuGiOh, "ebay-sealed-yugioh-7"},
+		{matcher.GameMagic, "ebay-sealed-magic-9"},
+		{matcher.GamePokemon, "ebay-sealed-pokemon-9"},
+		{matcher.GameOnePiece, "ebay-sealed-onepiece-9"},
+		{matcher.GameYuGiOh, "ebay-sealed-yugioh-9"},
 		{matcher.GameLorcana, ""},
 	} {
 		if got := Version(tt.game); got != tt.want {
