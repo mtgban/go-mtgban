@@ -491,3 +491,45 @@ func TestBuildProductMapUnusableIDHoldsNothing(t *testing.T) {
 		}
 	}
 }
+
+// TestBuildProductMapRoutesPrintRuns pins that a Yu-Gi-Oh blueprint sold in
+// both print runs prices each on its own product, by the flag a listing
+// carries, while a blueprint of a run the datastore has no twin for keeps it.
+func TestBuildProductMapRoutesPrintRuns(t *testing.T) {
+	b := &matcher.Backend{
+		Game:           matcher.GameYuGiOh,
+		UUIDs:          map[string]*matcher.CardObject{},
+		Hashes:         map[string][]string{},
+		SetSealedUUIDs: map[string][]string{},
+		Sets: map[string]*matcher.Set{
+			"POTE": {Name: "Power of the Elements", Code: "POTE"},
+			"PTDN": {Name: "Phantom Darkness", Code: "PTDN"},
+		},
+	}
+	b.AddSealed("pote-1", "Power of the Elements - Booster Pack [1st Edition]", "POTE", "", nil)
+	b.AddSealed("pote-u", "Power of the Elements - Booster Pack [Unlimited Edition]", "POTE", "", map[string]string{"cardtraderId": "1"})
+	b.AddSealed("ptdn-1", "Phantom Darkness - Booster Pack [1st Edition]", "PTDN", "", map[string]string{"cardtraderId": "2"})
+	b.SortSealed()
+	b.IndexSets()
+
+	ct, err := NewScraperSealed(b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	productMap := ct.buildProductMap(map[int]*Blueprint{
+		1: {ID: 1, Name: "Power of the Elements Booster"},
+		2: {ID: 2, Name: "Phantom Darkness Booster"},
+	})
+	if want := []string{"pote-u", "pote-1"}; !slices.Equal(productMap[1], want) {
+		t.Errorf("blueprint 1 prices %v, want %v", productMap[1], want)
+	}
+	if want := []string{"ptdn-1"}; !slices.Equal(productMap[2], want) {
+		t.Errorf("blueprint 2 prices %v, want %v", productMap[2], want)
+	}
+
+	var first Product
+	first.Properties.FirstEdition = true
+	if !ct.namesSecondUUID(first) || ct.namesSecondUUID(Product{}) {
+		t.Error("a Yu-Gi-Oh listing names the 1st Edition run by its edition flag")
+	}
+}
