@@ -321,10 +321,10 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 		t.Error("a tag naming another card than the title was kept")
 	}
 
-	// A prerelease listing tagged with the plain card's id.
+	// A stamped double-faced prerelease card that was never printed.
 	_, err = g.resolve(row("Aclazotz, Deepest Betrayal // Temple of the Dead - Prerelease Promo (Foil) (PLCI)", "foil", "MTGF-F099-PRELCI-088", "TCG_524352"))
-	if err == nil || !strings.Contains(err.Error(), "not the title's set PLCI") {
-		t.Errorf("a prerelease listing tagged with the plain card's id: %v", err)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a prerelease listing of a double-faced card Scryfall deleted: %v", err)
 	}
 
 	cardID, err := g.resolve(row("Abundant Harvest - Japanese (STA)", "nonfoil", "MTGN-SEB_001-STA-111", "TCG_235174"))
@@ -357,10 +357,15 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 		t.Errorf("a decklist card was not unsupported: %v", err)
 	}
 
-	// Without the sku's number "Island" would alias every printing.
-	_, err = g.resolve(row("Island (A) - Summer Magic - PSA Graded 8 101370270", "Normal", "MTG-999-540"))
+	// Without the sku's number "Plateau" would alias every printing.
+	_, err = g.resolve(row("Plateau - Unlimited Edition - SP", "Normal", "MTG-999-658"))
 	if err == nil || !strings.Contains(err.Error(), "no sku number") {
-		t.Errorf("a slab title with no sku number: %v", err)
+		t.Errorf("a hand-written title with no sku number: %v", err)
+	}
+
+	_, err = g.resolve(row("Island (A) - Summer Magic - PSA Graded 8 101370270", "Normal", "MTG-999-540", "Collector's Corner"))
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a graded slab was not unsupported: %v", err)
 	}
 
 	_, err = g.resolve(row("Ojer Taq, Deepest Foundation (004) - Art Series (Gold-Stamped Signature) (ALCI)", "Normal", "MTGA-099-ALCI-004", "TCG_526463"))

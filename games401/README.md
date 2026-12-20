@@ -47,7 +47,9 @@ Commander sheet backed by its expansion's token lands `TFIN` under
 "(TFIC)". A title code the datastore does not know (`RMH1` for
 its `H1R`) says nothing, but a promo code over the landed set does: a promo
 pack or prerelease listing tagged with the plain card's id writes `(PECL)`
-or `(PLCI)` and lands `ECL` or `LCI`, and is refused. The reverse, a promo
+or `(PLCI)` and lands `ECL` or `LCI`, and is refused, silently where it is
+a double-faced card those two sets hold no printing of: Scryfall deleted
+those stamped copies as never printed. The reverse, a promo
 the title files under its set (`Intro Pack (SOI)` landing `PSOI`), is kept.
 So is a Launch Party or Release Event promo whose id lands in the
 expansion MTGJSON files it in, `(P2X2)` for a `2X2` printing with the
@@ -164,7 +166,10 @@ store's conditions spell ("NM-") is refused loudly.
 - World Championship biography, decklist and advertisement cards, and Ultra
   Pro Puzzle Quest pieces (`Black Lotus (1 of 9)`, accessories TCGplayer files
   under Media Promos), are not cards and are skipped. So are art series
-  cards and art card sets, which the Magic loader does not load.
+  cards and art card sets, which the Magic loader does not load. So are bulk
+  lots (`BulkCards`), graded slabs (a `Cert Number_` tag, or a grader in the
+  title of a `Collector's Corner` product), theme cards (`Card Type_Theme
+  Card`), misprints listed as error cards, and Lorcana's puzzle inserts.
 - Each mode closes with a line counting what it skipped and why: products
   of another type, unsupported products, variants out of stock or at no
   price, offers at no price or in a condition not bought, products the
