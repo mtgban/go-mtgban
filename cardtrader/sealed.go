@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"strconv"
 	"strings"
@@ -161,6 +162,10 @@ type blueprintMatch struct {
 	reason string
 }
 
+// looseCardSetRe is the version of a blueprint that sells the cards of a drop
+// as a set: "4 Card Set".
+var looseCardSetRe = regexp.MustCompile(`(?i)^\d+ cards? set$`)
+
 // sealedUnlinked is the reason for a Magic blueprint no id links. Load never
 // counts it, and MatchSealedCatalog does not match Magic.
 const sealedUnlinked = "unlinked id"
@@ -197,6 +202,11 @@ const sealedHoldsOwnID = "product holds its own CardTrader id"
 
 // matchUnlinked settles a blueprint whose id the datastore lacks.
 func (ct *Sealed) matchUnlinked(bp *Blueprint, index sealedIndex) blueprintMatch {
+	// A complete set of loose cards can carry the TCGplayer id of the sealed
+	// drop it was cut from, and would price the drop at the cards' price.
+	if bp.CategoryID == CategoryMagicCompleteSets && looseCardSetRe.MatchString(bp.Version) {
+		return blueprintMatch{how: mtgban.SealedSkipped, reason: "loose cards"}
+	}
 	// An unlinked blueprint carries a zero id; the singles path skips
 	// those, and looking one up would funnel every such listing onto
 	// whatever product shares the missing link.
