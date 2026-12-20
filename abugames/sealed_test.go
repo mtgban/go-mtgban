@@ -23,7 +23,7 @@ func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 	b := matcher.NewBackend()
 	b.Sets["10E"] = &matcher.Set{Code: "10E", Name: "Tenth Edition"}
 	b.AddSealed("box", "Tenth Edition Booster Box", "10E", "", map[string]string{"abuId": "1107726"})
-	b.AddSealed("pack", "Tenth Edition Booster Pack", "10E", "", map[string]string{"abuId": "1100041"})
+	b.AddSealed("pack", "Tenth Edition Booster Pack", "10E", "", map[string]string{"abuId": "1100051"})
 	b.AddSealed("fat", "Tenth Edition Fat Pack", "10E", "", map[string]string{"abuId": "1100042"})
 
 	abu := NewScraperSealed(b)
@@ -35,8 +35,12 @@ func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(abu.inventory) != 2 {
-		t.Errorf("inventory holds %v, want the box and the fat pack", abu.inventory)
+	if len(abu.inventory) != 3 {
+		t.Errorf("inventory holds %v, want the box, the fat pack and the fresh pack", abu.inventory)
+	}
+	pack := abu.inventory["pack"]
+	if len(pack) != 1 || pack[0].Price != 34.99 || pack[0].Quantity != 3 || pack[0].OriginalID != "1100052" {
+		t.Errorf("pack the loose twin neither sells nor buys sold as %+v, want the fresh English pack", pack)
 	}
 	box := abu.inventory["box"]
 	if len(box) != 1 || box[0].Price != 899.99 || box[0].Quantity != 2 || box[0].OriginalID != "1107726" ||

@@ -1,6 +1,8 @@
-{"response":{"numFound":4,"start":0,"docs":[
-{"id":"1107726","display_title":"10th Edition Booster Box","price":899.99,"quantity":2,"buy_list_quantity":2,"buy_price":491.4,"trade_price":810.0},
-{"id":"1100041","display_title":"10th Edition Booster Pack","price":29.99,"quantity":0,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
-{"id":"1100042","display_title":"10th Edition Fat Pack","price":59.99,"quantity":4,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
-{"id":"9999999","display_title":"Unfiled Booster Box","price":99.99,"quantity":1,"buy_list_quantity":1,"buy_price":50.0,"trade_price":60.0}
+{"response":{"numFound":6,"start":0,"docs":[
+{"id":"1107726","title":"Booster Box","simple_title":"10th Edition","display_title":"10th Edition Booster Box","price":899.99,"quantity":2,"buy_list_quantity":2,"buy_price":491.4,"trade_price":810.0},
+{"id":"1100042","title":"Fat Pack","simple_title":"10th Edition","display_title":"10th Edition Fat Pack","price":59.99,"quantity":4,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"1100051","title":"Booster Pack (Loose)","simple_title":"10th Edition","display_title":"10th Edition Booster Pack (Loose)","price":19.99,"quantity":0,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"1100053","title":"Booster Pack - German WB","simple_title":"10th Edition","display_title":"10th Edition Booster Pack","price":21.99,"quantity":5,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"1100052","title":"Booster Pack","simple_title":"10th Edition","display_title":"10th Edition Booster Pack","price":34.99,"quantity":3,"buy_list_quantity":0,"buy_price":0.0,"trade_price":0.0},
+{"id":"9999999","title":"Unfiled Booster Box","simple_title":"Unfiled","display_title":"Unfiled Booster Box","price":99.99,"quantity":1,"buy_list_quantity":1,"buy_price":50.0,"trade_price":60.0}
 ]}}
