@@ -2063,9 +2063,11 @@ func packLike(sets map[string]*Set, code, like, language string) {
 		sheets := make(map[string]Sheet, len(booster.Sheets))
 		for sheetName, sheet := range booster.Sheets {
 			cards := make(map[string]int, len(sheet.Cards))
+			sheet.TotalWeight = 0
 			for uuid, weight := range sheet.Cards {
 				if copied, found := copies[uuid]; found {
 					cards[copied] = weight
+					sheet.TotalWeight += weight
 				}
 			}
 			sheet.Cards = cards
@@ -2092,14 +2094,22 @@ func packLike(sets map[string]*Set, code, like, language string) {
 	}
 
 	products := slices.Clone(set.SealedProduct)
-	for _, product := range base.SealedProduct {
-		if language == "" || !strings.Contains(product.Name, language) {
+	for i := range base.SealedProduct {
+		product := &base.SealedProduct[i]
+		productLanguage := product.Language
+		if productLanguage == "" && strings.Contains(product.Name, language) {
+			productLanguage = language
+		}
+		if language == "" || productLanguage != language {
 			continue
 		}
-		for i := range product.Contents["pack"] {
-			product.Contents["pack"][i].Set = strings.ToLower(code)
+		for j := range product.Contents["pack"] {
+			pack := &product.Contents["pack"][j]
+			if strings.EqualFold(pack.Set, like) {
+				pack.Set = strings.ToLower(code)
+			}
 		}
-		products = append(products, product)
+		products = append(products, *product)
 	}
 
 	for i := range set.Cards {

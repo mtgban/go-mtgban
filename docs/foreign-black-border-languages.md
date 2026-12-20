@@ -55,17 +55,23 @@ sold language would send those listings to the copy instead. Every reader of
 
 ## Sealed products
 
-mtgjson derives a reprint set's boosters from its parent's, as it does for
-BCHR, but not where a number is printed in several languages (FBB, 4BB), and
-it has no cards for FWB or for the sets made here. `packedLike` in
-`matcher/magic/table.go` names the set each of these is packed like, and the
-loader draws that set's boosters from its own cards. A set mtgjson gives
-boosters to keeps them.
+mtgjson provides booster sheets for FBB and 4BB, and it has no cards for
+FWB or for the sets made here. `packedLike` in `matcher/magic/table.go`
+names the set each of these is packed like, and the loader draws that set's
+boosters from its own cards. A set mtgjson gives boosters to keeps them.
 
-- FBB, FWB and 4BB have products of their own, opened from the set in the
-  language it stands for. Their other languages' sets name no product.
+- FBB, FWB and 4BB have shared marketplace product listings and separate
+  language-specific products. The shared product keeps its original
+  identifiers and default-language booster. A language-specific product
+  stays filed under the original set, but its pack references point to the
+  appropriate language set. Its cards name that product in `SourceProducts`.
 - Legends Italian, The Dark Italian and the German Renaissance have theirs
-  filed under the original set, told by the language in the product's name.
+  filed under the original set, routed by the product's language.
 - Alternate Fourth Edition has no product.
+
+The copied sheets retain their weights and omit collector numbers absent
+from that language (for example, the 370-card Korean and Traditional Chinese
+Fourth Edition printings). Language-specific sealed products can exist
+without an independent marketplace identifier or price.
 
 A card names in `SourceProducts` only the products that draw it.
