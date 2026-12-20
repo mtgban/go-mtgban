@@ -132,6 +132,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"11", "Holofoil",
 		},
 		{
+			"an EB Games promo that also wears a Cosmos Holo sibling",
+			matcher.GamePokemon,
+			gameRow("Suicune - 026/094 - Promo (EB Games) (Cosmos Holo)", "Reverse Holofoil", "Pokemon Singles", "TCG_671234"),
+			"026", "Holofoil",
+		},
+		{
 			"a reverse holo of a product sold in one holo",
 			matcher.GamePokemon,
 			gameRow("Croagunk - 13/17 - Shattered Reverse Holo", "Normal", "Pokemon Singles", "TCG_84475"),
@@ -265,6 +271,12 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			"a staff copy tagged with the plain copy's id",
 			matcher.GamePokemon,
 			gameRow("Tropius - 5/101 - Promo (Staff National Championships 2013-14)", "Normal", "Pokemon Singles", "TCG_227404"),
+			false,
+		},
+		{
+			"a staff copy the datastore holds no row for, tagged with the plain copy's id",
+			matcher.GamePokemon,
+			gameRow("Exploud - 3/106 - Promo (Staff National Championships)", "Normal", "Pokemon Singles", "TCG_251243"),
 			false,
 		},
 		{
