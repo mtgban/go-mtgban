@@ -174,6 +174,8 @@ func TestPreprocessPromoShelves(t *testing.T) {
 			"Zendikar Rising Promos", "Sea Gate Restoration // Sea Gate, Reborn", "", "333", "", 0, "ZNR", "333"},
 		{"a promo shelf card with no Promo Pack printing is not its set's prerelease", 147606, CategoryMagicSingles,
 			"Zendikar Rising Promos", "Emeria's Call // Emeria, Shattered Skyclave", "", "012", "", 0, "", ""},
+		{"a promo shelf card that was never printed is skipped", 147674, CategoryMagicSingles,
+			"Zendikar Rising Promos", "Kazandu Mammoth // Kazandu Valley", "", "189", "", 0, "", ""},
 		{"an unresolved vendor id is not guessed at by wording", 245681, CategoryMagicSingles,
 			"March of the Machine Promos", "Essence of Orthodoxy", "", "323", "", 492886, "", ""},
 		{"a promo-shelf token stays refused", 240405, CategoryMagicTokens,
@@ -198,9 +200,18 @@ func TestPreprocessPromoShelves(t *testing.T) {
 			"Welcome Deck 2024", "Charmed Sleep", "", "040", "9aba5b08-ba40-4c67-bf0d-dedbef0af1cc", 0, "PLST", "ELD-40"},
 		{"a Welcome Deck 2024 reprint whose id resolves nowhere is skipped", 331102, CategoryMagicSingles,
 			"Welcome Deck 2024", "Serra Angel", "", "025", "b804473a-0dc6-473a-89c2-0b35ef6856de", 0, "", ""},
+		{"an oversized insert shelf holds no printing", 51757, CategoryMagicOversized,
+			"Oversized 6x9 Promos", "Serra Angel (vers. 1)", "", "", "", 0, "", ""},
+		{"a life counter is not a printing", 40864, CategoryMagicTokens,
+			"The Duelist Promos", "Selenia Lifecounter", "", "", "", 0, "", ""},
+		{"a Theme Card is not a printing", 375845, CategoryMagicTokens,
+			"Teenage Mutant Ninja Turtles Promos", "Theme Card: Donatello", "", "", "", 682150, "", ""},
 		{"a prerelease set whose own name says Prerelease keeps its id", 12106, CategoryMagicOversized,
 			"M15 Prerelease Challenge", "Garruk the Slayer", "Oversized", "", "c18e2175-ec42-47f2-a40f-426ccaa1e89e", 91617, "PPC1", "1"},
 	}
+	// Refusals not listed here stay logged: a dead id is the alarm for a new
+	// set's promo.
+	silent := map[int]bool{147674: true, 331102: true, 51757: true, 40864: true, 375845: true}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
 			bp := &Blueprint{
@@ -218,6 +229,9 @@ func TestPreprocessPromoShelves(t *testing.T) {
 			if tt.wantSet == "" {
 				if err == nil {
 					t.Fatalf("Preprocess = %+v, want a refusal", in)
+				}
+				if errors.Is(err, matcher.ErrUnsupported) != silent[tt.id] {
+					t.Errorf("Preprocess error %v, silent skip want %v", err, silent[tt.id])
 				}
 				return
 			}
