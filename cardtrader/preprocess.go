@@ -35,6 +35,30 @@ var tcgplayerIDWins = map[int]bool{
 	30519:  true, // Swamp, WC99 js340b, carries js339's id
 }
 
+// neverPrintedPromos lists "<Set> Promos" blueprints no printing answers to,
+// and which are refused without a line only once no promo pack printing of
+// the card exists. The double-faced ones are promo-pack copies Scryfall
+// deleted as never printed; the single-faced Crimson Vow ones are simply
+// unprinted so far, so a later printing still lands by name.
+var neverPrintedPromos = map[int]bool{
+	147674: true, // Kazandu Mammoth // Kazandu Valley
+	226878: true, // Kessig Wolfrider
+	226898: true, // Savior of Ollenbock
+	245623: true, // Invasion of Shandalar // Leyline Surge
+	245627: true, // Polukranos Reborn // Polukranos, Engine of Ruin
+	245631: true, // Vorinclex // The Grand Evolution
+	245653: true, // Invasion of Alara // Awaken the Maelstrom
+	245655: true, // Invasion of New Phyrexia // Teferi Akosa of Zhalfir
+	245657: true, // Invasion of Tolvada // The Broken Sky
+	366336: true, // Brigid, Clachan's Heart // Brigid, Doun's Mind, PECL 7p
+	366339: true, // Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight, PECL 13p
+	366354: true, // Oko, Lorwyn Liege // Oko, Shadowmoor Scion, PECL 61p
+	366357: true, // Sygg, Wanderwine Wisdom // Sygg, Wanderbrine Shield, PECL 76p
+	366363: true, // Grub, Storied Matriarch // Grub, Notorious Auntie, PECL 105p
+	366368: true, // Ashling, Rekindled // Ashling, Rimebound, PECL 124p
+	366389: true, // Trystan, Callous Cultivator // Trystan, Penitent Culler, PECL 199p
+}
+
 // namedID picks between the uuids a blueprint's two ids convert to,
 // preferring the scryfall one as before and only weighing the blueprint's own
 // wording where the vendor's ids contradict each other.
@@ -253,6 +277,12 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 		!b.HasPrinting(cardName, "promo_type", magic.PromoTypePrerelease, code) {
 		return nil, matcher.ErrUnsupported
 	}
+	// Preprocess fails on a shelf the datastore has no set for before Match
+	// runs, so both words are asked here (Match itself knows only Theme Card).
+	if strings.HasPrefix(cardName, "Theme Card: ") ||
+		strings.HasSuffix(cardName, " Lifecounter") {
+		return nil, matcher.ErrUnsupported
+	}
 	number := strings.TrimLeft(bp.Properties.Number, "0")
 	variant := ""
 
@@ -432,6 +462,10 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 	// Every blueprint here with no resolving id is a reprint Scryfall
 	// deleted as never printed.
 	case "Welcome Deck 2024":
+		return nil, matcher.ErrUnsupported
+	// OLEP and O90P, which the loader skips, hold most of the oversized ones;
+	// the 9x12 three and the Spanish magazine's tokens are in no set at all.
+	case "Oversized 6x9 Promos", "Oversized 9x12 Promos", "Revista Serra Promos":
 		return nil, matcher.ErrUnsupported
 	case "Arabian Nights":
 		if strings.HasSuffix(number, "b") {
@@ -724,6 +758,8 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 						// Only guess the base edition when the vendor gave
 						// no id to distrust; an unresolved id stays refused.
 						edition = strings.TrimSuffix(edition, " Promos")
+					case neverPrintedPromos[bp.ID]:
+						return nil, matcher.ErrUnsupported
 					default:
 						return nil, fmt.Errorf("unknown edition %q for %q", edition, cardName)
 					}
