@@ -58,6 +58,8 @@ var testCatalogues = map[matcher.Game]struct {
 			"TW": "Scarlet & Violet: White Flare",
 			// A set named with a series number.
 			"CS5": "Club Series 5",
+			// A set named for its bundle, whose name counts its packs.
+			"HB": "Haunted Booster Bundle 2031",
 		},
 		products: []testProduct{
 			{"so-box", "Set One - Booster Box", "SO", 0},
@@ -68,6 +70,7 @@ var testCatalogues = map[matcher.Game]struct {
 			{"so-bundle-display", "Set One Booster Bundle Display", "SO", 0},
 			{"so-pc-etb", "Set One Pokemon Center Elite Trainer Box (Exclusive)", "SO", 0},
 			{"so-bundle", "Set One Booster Bundle", "SO", 0},
+			{"hb-bundle", "Haunted Booster Bundle 2031 (35 mini packs)", "HB", 0},
 			{"so-blister", "Set One 3 Pack Blister", "SO", 0},
 			{"so-tins", "Set One Mini Tins [Set of 3]", "SO", 0},
 			{"so-club", "Set One Elite Trainer Box & 4 Bonus Cards (Warehouse Club)", "SO", 0},
@@ -358,10 +361,10 @@ func TestVersion(t *testing.T) {
 		game matcher.Game
 		want string
 	}{
-		{matcher.GameMagic, "ebay-sealed-magic-6"},
-		{matcher.GamePokemon, "ebay-sealed-pokemon-6"},
-		{matcher.GameOnePiece, "ebay-sealed-onepiece-6"},
-		{matcher.GameYuGiOh, "ebay-sealed-yugioh-6"},
+		{matcher.GameMagic, "ebay-sealed-magic-7"},
+		{matcher.GamePokemon, "ebay-sealed-pokemon-7"},
+		{matcher.GameOnePiece, "ebay-sealed-onepiece-7"},
+		{matcher.GameYuGiOh, "ebay-sealed-yugioh-7"},
 		{matcher.GameLorcana, ""},
 	} {
 		if got := Version(tt.game); got != tt.want {

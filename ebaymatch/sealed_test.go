@@ -246,7 +246,7 @@ func TestTheSealedLogSaysWhatItDid(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"Pokemon: 1 sealed listings matched with ebay-sealed-pokemon-6 (saved)",
+		"Pokemon: 1 sealed listings matched with ebay-sealed-pokemon-7 (saved)",
 		"  matched                      1",
 		"Pokemon: 3 verdicts of sealed listings no longer stored removed",
 	} {

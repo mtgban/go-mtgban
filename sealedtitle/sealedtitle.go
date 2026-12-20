@@ -47,10 +47,10 @@ const MethodSealedName = "sealed_name"
 // A version changes whenever a rule or phrase list changes what a title
 // matches to.
 var versions = map[matcher.Game]string{
-	matcher.GameMagic:    "ebay-sealed-magic-6",
-	matcher.GamePokemon:  "ebay-sealed-pokemon-6",
-	matcher.GameOnePiece: "ebay-sealed-onepiece-6",
-	matcher.GameYuGiOh:   "ebay-sealed-yugioh-6",
+	matcher.GameMagic:    "ebay-sealed-magic-7",
+	matcher.GamePokemon:  "ebay-sealed-pokemon-7",
+	matcher.GameOnePiece: "ebay-sealed-onepiece-7",
+	matcher.GameYuGiOh:   "ebay-sealed-yugioh-7",
 }
 
 // Games answers the games of the sealed pass: Magic, Pokemon, One Piece and
@@ -768,16 +768,19 @@ func saysKind(ws []string) string {
 // productKind reads from a product's name whether it is a box or a pack:
 // PartBoxes for a name saying box or display, PartPacks for one saying pack,
 // and "" for one saying neither (a booster bundle, a tin), which stands in
-// either segment. A name saying both is what its last container word,
-// outside brackets, says: "Duelist Pack: Crow Booster Box" is a box, "Box
-// Topper Pack" a pack, and "... Trainer Box and Booster Bundle" a bundle,
-// which stands in either.
+// either segment. The words outside brackets are read, or the whole name
+// when those say no container: "Booster Bundle (35 mini packs)" is a bundle.
+// A name saying both is what its last container word says: "Duelist Pack:
+// Crow Booster Box" is a box, "Box Topper Pack" a pack, and "... Trainer Box
+// and Booster Bundle" a bundle, which stands in either.
 func productKind(name string) string {
-	ws := words(name)
+	ws := words(reAside.ReplaceAllString(name, " "))
+	if !slices.ContainsFunc(ws, func(w string) bool { return containerWords[w] }) {
+		ws = words(name)
+	}
 	if kind := saysKind(ws); kind != "" || !slices.ContainsFunc(ws, isBoxWord) {
 		return kind
 	}
-	ws = words(reAside.ReplaceAllString(name, " "))
 	for i := len(ws) - 1; i >= 0; i-- {
 		switch {
 		case isBoxWord(ws[i]):

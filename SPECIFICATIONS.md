@@ -2109,16 +2109,18 @@ none. Several are `ambiguous`
 a product with none, so a tie can list fewer than two); none is
 `unmatched` (`no_product`). The segment never picks between candidates: it
 only refuses a matched product of the other kind (`wrong_type`), read from
-its name: box or display against pack; a name saying both is what its last
-container word outside brackets says ("Duelist Pack: X Booster Box" is a
-box); a name saying neither, or ending in another container (a bundle, a
-tin, a blister), stands in either segment. A row whose segment is empty or
+its name's words outside brackets, or the whole name when those say no
+container ("Booster Bundle (35 mini packs)" is a bundle): box or display
+against pack; a name saying both is what its last container word says
+("Duelist Pack: X Booster Box" is a box); a name saying neither, or ending
+in another container (a bundle, a tin, a blister), stands in either segment.
+A row whose segment is empty or
 names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-6`, `ebay-sealed-pokemon-6`,
-`ebay-sealed-onepiece-6` and `ebay-sealed-yugioh-6` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-7`, `ebay-sealed-pokemon-7`,
+`ebay-sealed-onepiece-7` and `ebay-sealed-yugioh-7` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
