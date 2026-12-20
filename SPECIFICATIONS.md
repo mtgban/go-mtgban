@@ -1173,7 +1173,7 @@ functions take the backend first:
   magic-search-engine) and per-sheet `AllowDuplicates`; a weight below one is
   never drawn, and the published `totalWeight`/`boostersTotalWeight` are not
   read. A sheet allowing no duplicates is drawn among the cards
-  not yet drawn, and asking for more cards than it holds is an error.
+  not yet drawn, its balanced slots included, and asking for more cards than it holds is an error.
 - `ProductPicks` recursively expands product contents
   (card/pack/deck/sealed/variable), opening the config a variable entry
   draws with the same code as the product, and `DeckCards` lists a named
