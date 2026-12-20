@@ -380,7 +380,8 @@ type sealedPlacement struct {
 	// resolved counts the products the resolver placed by name and the
 	// pruning kept.
 	resolved int
-	// dropped counts the products left unpriced, by reason.
+	// dropped counts the products left unpriced, by reason: the refused
+	// ones, and the Magic products no id links.
 	dropped map[string]int
 	// matches holds what each product settled as, by Cardmarket id, with
 	// the pruned ones refused: what MatchSealedCatalog reports.
@@ -391,7 +392,8 @@ type sealedPlacement struct {
 const subsumedReason = "subsumed by another listing"
 
 // placeProducts settles every product of the catalog through matchProduct,
-// logging each one it cannot place, and prunes the names that reached a
+// logging each one it cannot place - a skipped product is not ours and says
+// nothing - and prunes the names that reached a
 // product another entry names in fewer words.
 func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLookup) sealedPlacement {
 	var resolved int
@@ -423,10 +425,12 @@ func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLook
 		}
 		switch match.how {
 		case settledSkipped:
+			// A skipped product is not ours and says nothing, but a Magic
+			// product no id links is a real one left unpriced.
 			if match.reason == sealedUnlinked {
 				mkm.printf("%q (%d): no id links it to a product", product.Name, product.IDProduct)
+				dropped[match.reason]++
 			}
-			dropped[match.reason]++
 			continue
 		case settledRefused:
 			// A name the resolver turns down is the whole reason this
@@ -571,6 +575,9 @@ func (mkm *Sealed) matchUnlinked(product cm.ProductList, lookup sealedLookup) se
 	if holds {
 		return sealedMatch{how: settledSkipped, reason: reason}
 	}
+	if sealedNotOurs(mkm.gameID, product.Name) {
+		return sealedMatch{how: settledSkipped, reason: "not a product of the English datastore"}
+	}
 	// The English-only datastores never carry the printings made for
 	// another market, whose prices must not land on the English product's
 	// uuid - and the bridge links them there, since a blueprint lists an
@@ -706,29 +713,62 @@ const asiaRegionMark = "asia region"
 
 // sealedShelves are the catalog's own headings for the things it sells that no
 // datastore holds a product for: the collectible coins packed inside a Pokemon
-// box rather than sold as one, and the event tickets. Each game prefixes its
-// own name onto the heading, so the tail is what names the shelf.
+// box rather than sold as one, the event tickets, and the shelves of loose
+// cards and complete sets of them. Each game prefixes its own name onto the
+// heading, so the tail is what names the shelf, and a shelf of one game's own
+// is named whole.
 //
 // A heading earns its place here only by resolving nothing at all - 689 rows
 // across the games, every one of them otherwise reported as a name nobody
-// could place. The lots stay off it, 2 of some 200 resolving: Cardmarket files
-// the Basic Energy Box and the Charizard Ultra-Premium Collection under Lot,
-// and shelving the heading would stop pricing two products to quiet a log. What
-// the datastore is merely missing stays off this list and keeps saying so.
+// could place. The lots of One Piece and the sets of Lorcana stay off it, each
+// holding a real product among the loose cards: shelving the heading would stop
+// pricing it to quiet a log. What the datastore is merely missing stays off
+// this list and keeps saying so.
 var sealedShelves = map[string]string{
-	"Coins":         "coins, which are not a sealed product",
-	"Event Tickets": "an event ticket rather than a product",
+	"Coins":                "coins, which are not a sealed product",
+	"Event Tickets":        "an event ticket rather than a product",
+	"RB Set":               "loose cards, not a sealed product",
+	"Flesh And Blood Lots": "loose cards, not a sealed product",
+	"PCG Set":              "loose cards, not a sealed product",
 }
 
 // sealedShelfHoldsNoProduct reports whether a catalog heading is one of them,
-// and what to say about it.
+// and what to say about it. A heading is the shelf itself or ends on it.
 func sealedShelfHoldsNoProduct(category string) (string, bool) {
 	for shelf, reason := range sealedShelves {
-		if strings.HasSuffix(category, " "+shelf) {
+		if category == shelf || strings.HasSuffix(category, " "+shelf) {
 			return reason, true
 		}
 	}
 	return "", false
+}
+
+// sealedNotOursMarks are the words of a product name that no datastore product
+// carries: Yu-Gi-Oh's Rush Duel, OCG and Japanese structure decks, and the
+// loose cards a listing says are not sealed.
+var sealedNotOursMarks = map[cm.Game][]string{
+	cm.GameYuGiOh: {"rush duel", "(ocg)", "structure deck r:", "(non-sealed)"},
+}
+
+// sealedNotOursEndings are the same for a name that ends on them. A deck's own
+// "Card Pack" is its loose cards; the same words inside a name ("Card Pack
+// Booster", "Decks Only (4 Card Packs)") are products the datastore may lack.
+var sealedNotOursEndings = map[cm.Game][]string{
+	cm.GameYuGiOh: {" card pack"},
+}
+
+// sealedNotOurs reports whether a product name is empty packaging, or carries
+// one of its game's marks.
+func sealedNotOurs(gameID cm.Game, name string) bool {
+	if matcher.SealedIsEmptyPackaging(name) {
+		return true
+	}
+	lower := strings.ToLower(name)
+	return slices.ContainsFunc(sealedNotOursMarks[gameID], func(mark string) bool {
+		return strings.Contains(lower, mark)
+	}) || slices.ContainsFunc(sealedNotOursEndings[gameID], func(mark string) bool {
+		return strings.HasSuffix(lower, mark)
+	})
 }
 
 // sealedIsForeignPrinting reports whether a storefront's product name marks a

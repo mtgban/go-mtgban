@@ -57,7 +57,8 @@ public sealed list by the first of these that answers:
 4. its name, through the matcher's `ResolveSealed` (what `sealed.go` calls the
    resolver), as written and then as the datastore spells it.
 
-Coins, event tickets and foreign printings are skipped before step 2, and an
+Coins, event tickets, the shelves and names that are loose cards or empty
+packaging, and foreign printings are skipped before step 2, silently, and an
 answer of steps 2 to 4 is refused where the datastore gives that product a
 Cardmarket id of its own.
 
