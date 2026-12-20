@@ -555,7 +555,9 @@ func TestMatchBasicByImage(t *testing.T) {
 }
 
 // A Holiday Release or Secret Lair Promo SKU counts the store's own index, so
-// the number the listing states names the printing over its version tag.
+// the number the listing states names the printing over its version tag. On a
+// promo shelf the image of the base or boosterfun card does not outrank the
+// promo the listing is.
 func TestNumberedSKUPrefix(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
@@ -570,6 +572,8 @@ func TestNumberedSKUPrefix(t *testing.T) {
 		{"Defiant Strike (V.3)", "Mystical Archive", "3", "STA0003ETCH", "STA 3 etched", "/prodotti/1/sta/mystical-archive-defiant-strike-v3-559252.jpg", "Foil"},
 		{"Horned Loch-Whale // Lagoon Breach", "Wilds of Eldraine: Promos", "53", "PWOE0053V1", "PWOE 53s", "/prodotti/singles/magic/pwoe/horned-loch-whale-lagoon-breach-v1_730621.jpg", "Foil"},
 		{"Caves of Chaos Adventurer", "Commander Legends: Battle for Baldur's Gate: Promos", "167", "PCLB0167", "PCLB 167p", "/prodotti/1/pclb/commander-legends-battle-for-baldurs-gate-promos-caves-of-chaos-adventurer-662171.jpg", ""},
+		{"Horned Loch-Whale // Lagoon Breach", "Wilds of Eldraine: Promos", "53", "PWOE0053", "PWOE 53p", "/prodotti/1/pwoe/horned-loch-whale-lagoon-breach_729941.jpg", "Foil"},
+		{"Lasyd Prowler", "Tarkir: Dragonstorm Promos", "149", "PTDM0149", "PTDM 149p", "/prodotti/1/ptdm/lasyd-prowler_818657.jpg", ""},
 	} {
 		card := Card{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Extra: tt.extra, Variants: []Variant{{Foil: cmp.Or(tt.finish, "Non Foil"), Language: "EN"}}}
 		input, err := preprocess(b, &card, 0)
