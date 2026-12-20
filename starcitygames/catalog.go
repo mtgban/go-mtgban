@@ -1222,9 +1222,14 @@ var riftboundEventHeadings = map[string]string{
 // product's generic set drops. A lettered number that the named set carries
 // exactly is that set's printing: the Spiritforged runes "R01b" are filed in
 // Spiritforged itself, not beside the Vendetta runes of the same wording.
-// Otherwise the event prefix picks the promo shelf. The vendor ids answer
+// Otherwise the event prefix picks the promo shelf. A two-segment "SET_NNN"
+// sku is accepted only where the match lands in that set. The vendor ids answer
 // first, where the printing they name carries the sku's own set and number.
 func resolveRiftbound(b *matcher.Backend, p CatalogProduct, foil bool) (string, error) {
+	// The datastore carries no Riftbound printing in another language
+	if p.Language != "" && p.Language != "English" {
+		return "", matcher.ErrUnsupported
+	}
 	out, found := vendorPrinting(b, GameRiftbound, p, foil, false)
 	if found && carriesSkuNumber(b, GameRiftbound, p, out) && !idContradictsProduct(b, p, out) {
 		return resalePrinting(b, out, p, foil, false), nil
@@ -1232,6 +1237,28 @@ func resolveRiftbound(b *matcher.Backend, p CatalogProduct, foil bool) (string, 
 
 	edition := p.Set
 	segments := strings.Split(skuNumber(p.SKU), "_")
+	if skuSetCode(p.SKU) == "PRM" && len(segments) == 2 {
+		set, found := b.Sets[segments[0]]
+		if found {
+			id, err := b.Match(&matcher.InputCard{
+				Name:      p.Name,
+				Edition:   set.Name,
+				Variation: p.CollectorNumber,
+				Foil:      foil,
+			})
+			if err != nil {
+				return "", err
+			}
+			co, err := b.GetUUID(id)
+			if err != nil {
+				return "", err
+			}
+			if co.SetCode != segments[0] {
+				return "", fmt.Errorf("sku names %s but %q landed in %s", segments[0], p.Name, co.SetCode)
+			}
+			return id, nil
+		}
+	}
 	if skuSetCode(p.SKU) == "PRM" && len(segments) == 3 {
 		id, found := riftboundLetteredPrinting(b, p.Name, segments[1], segments[2], foil)
 		if found {
