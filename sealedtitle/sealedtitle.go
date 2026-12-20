@@ -47,10 +47,10 @@ const MethodSealedName = "sealed_name"
 // A version changes whenever a rule or phrase list changes what a title
 // matches to.
 var versions = map[matcher.Game]string{
-	matcher.GameMagic:    "ebay-sealed-magic-7",
-	matcher.GamePokemon:  "ebay-sealed-pokemon-7",
-	matcher.GameOnePiece: "ebay-sealed-onepiece-7",
-	matcher.GameYuGiOh:   "ebay-sealed-yugioh-7",
+	matcher.GameMagic:    "ebay-sealed-magic-9",
+	matcher.GamePokemon:  "ebay-sealed-pokemon-9",
+	matcher.GameOnePiece: "ebay-sealed-onepiece-9",
+	matcher.GameYuGiOh:   "ebay-sealed-yugioh-9",
 }
 
 // Games answers the games of the sealed pass: Magic, Pokemon, One Piece and

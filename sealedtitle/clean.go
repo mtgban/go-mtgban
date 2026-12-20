@@ -231,6 +231,30 @@ var extras = regexp.MustCompile(`(?:^| )(?:w|with|\+|and|&) (?:\d+ )?(?:foil )?`
 // ("Booster Box Alt Art" keeps "Booster Box").
 var artNamed = regexp.MustCompile(`\b(pack|booster|blister)(?: [a-z0-9]+){1,5}? (?:pack )?art(?:work)?s?\b`)
 
+// dropArt drops the art named after a pack, unless "art" and the word after
+// it are said together in a product name ("Booster Pack Art Bundle").
+func (m *Matcher) dropArt(text string) string {
+	var b strings.Builder
+	last := 0
+	for _, loc := range artNamed.FindAllStringIndex(text, -1) {
+		ws := strings.Fields(text[loc[0]:loc[1]])
+		end := 0
+		for i, w := range ws {
+			if productNouns[w] {
+				end = i
+			}
+		}
+		next := strings.Fields(text[loc[1]:])
+		if len(next) > 0 && m.bigrams[ws[len(ws)-1]+" "+next[0]] {
+			end = len(ws) - 1
+		}
+		b.WriteString(text[last:loc[0]])
+		b.WriteString(strings.Join(ws[:end+1], " "))
+		last = loc[1]
+	}
+	return b.String() + text[last:]
+}
+
 // toppers are the box toppers a title lists among what its box holds; the gate
 // reads a topper named with no other box as sold alone.
 var toppers = regexp.MustCompile(`\b(?:\d+ )?(?:foil )?(?:box )?toppers?(?: cards?)?\b`)
@@ -352,16 +376,7 @@ func (m *Matcher) clean(title string) cleaned {
 	text = dropDamagedBox(noise.ReplaceAllString(text, " "))
 	text = dropOneBox(text)
 	text = extras.ReplaceAllString(text, " ")
-	text = artNamed.ReplaceAllStringFunc(text, func(match string) string {
-		ws := strings.Fields(match)
-		last := 0
-		for i, w := range ws {
-			if productNouns[w] {
-				last = i
-			}
-		}
-		return strings.Join(ws[:last+1], " ")
-	})
+	text = m.dropArt(text)
 
 	full := m.keep(strings.Fields(text))
 	bare := m.keep(dropCollectionBox(strings.Fields(contents.ReplaceAllString(full, " "))))

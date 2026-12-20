@@ -2047,7 +2047,9 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    shorthand ("ETB", "UPC", "1st Ed") are dropped or spelled out, so the
    resolver is handed the
    product's words; a word a set or product name says beside its neighbour
-   ("New" in "Awakening of the New Era", "Heavy" in "Heavy Hitters") stays.
+   ("New" in "Awakening of the New Era", "Heavy" in "Heavy Hitters") stays,
+   and so does the art named after a pack when a product name says "Art"
+   with the word after it ("Booster Pack Art Bundle").
    A Pokemon title saying "Celebrations" beside "30th" is read as the 30th
    anniversary's "30th Celebration", not the earlier set "Celebrations".
    Damage to the packaging ("dented", "small defects", "shelf wear",
@@ -2119,8 +2121,8 @@ names neither part gets no type check: the listings table's column is `NOT
 NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
 edition matches a product whose name carries one only when the catalogue
 holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-7`, `ebay-sealed-pokemon-7`,
-`ebay-sealed-onepiece-7` and `ebay-sealed-yugioh-7` (`Version`); every change to a rule or a word list
+version strings are `ebay-sealed-magic-9`, `ebay-sealed-pokemon-9`,
+`ebay-sealed-onepiece-9` and `ebay-sealed-yugioh-9` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
