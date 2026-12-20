@@ -187,6 +187,10 @@ func (ct *Sealed) matchBlueprint(id int, bp *Blueprint, index sealedIndex) bluep
 	return match
 }
 
+// sealedOtherEdition is the refusal of a name whose blueprint version says it
+// is another edition than the one the name reaches.
+const sealedOtherEdition = "version names another edition"
+
 // sealedHoldsOwnID is the refusal of a blueprint that its TCGplayer id or its
 // name puts on a product whose cardtraderId the datastore already lists.
 const sealedHoldsOwnID = "product holds its own CardTrader id"
@@ -215,6 +219,17 @@ func (ct *Sealed) matchUnlinked(bp *Blueprint, index sealedIndex) blueprintMatch
 	if skipped {
 		return blueprintMatch{how: mtgban.SealedSkipped, reason: why}
 	}
+	// The version is where CardTrader writes what the name leaves out: an
+	// 18-booster box is the datastore's half box, and an EU edition is not
+	// the plain product its name reaches.
+	switch {
+	case bp.Version == "18 Boosters":
+		half := *bp
+		half.Name = strings.Replace(bp.Name, "Booster Box", "Half Booster Box", 1)
+		bp = &half
+	case matcher.Equals(bp.Version, "EU Version"):
+		return blueprintMatch{how: mtgban.SealedRefused, reason: sealedOtherEdition}
+	}
 	// The expansion is the other half of what CardTrader knows about
 	// a product: it shelves the two print runs of a Flesh and Blood
 	// set apart ("Crucible of War - Unlimited") while naming both
@@ -235,6 +250,14 @@ func (ct *Sealed) matchUnlinked(bp *Blueprint, index sealedIndex) blueprintMatch
 	}
 	if err != nil {
 		return blueprintMatch{how: mtgban.SealedRefused, reason: err.Error()}
+	}
+	// A Pokemon Center version is the edition only when the product reached
+	// names it; a plain product reached by the same words is another one.
+	if matcher.Equals(bp.Version, "Pokémon Center") {
+		co, err := ct.backend.GetUUID(uuid)
+		if err != nil || !matcher.Contains(co.Name, "Pokemon Center") {
+			return blueprintMatch{how: mtgban.SealedRefused, reason: sealedOtherEdition}
+		}
 	}
 	return blueprintMatch{uuids: []string{uuid}, how: mtgban.SealedByName}
 }
