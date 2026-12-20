@@ -178,15 +178,15 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 			}
 			channel <- out
 
-			// Only keep the first price found
-			// or update what we have found
-			if len(uuids) == 1 || (foundNF && foundF) {
-				done = true
-				break
-			} else if second {
+			// Only keep the first price found for each uuid
+			if second {
 				foundF = true
 			} else {
 				foundNF = true
+			}
+			if len(uuids) == 1 || (foundNF && foundF) {
+				done = true
+				break
 			}
 		}
 
