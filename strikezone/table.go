@@ -258,6 +258,8 @@ var shelfPrintings = map[[3]string][2]string{
 
 	{"Secret Lair", "Counterspell", "0002"}: {"PURL", "2"},
 
+	{"Promos: WPN and Gateway", "Sol Ring", "Retro Frame"}: {"PLG22", "1"},
+
 	{"Promos: Unique and Miscellaneous", "Jace Beleren", ""}:                  {"PSPL", "13"},
 	{"Promos: Unique and Miscellaneous", "Lightning Bolt", "0002 Borderless"}: {"PW26", "5"},
 
