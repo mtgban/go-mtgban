@@ -84,3 +84,35 @@ func TestBoosterPicksRefusesAColorWithNoWeight(t *testing.T) {
 		t.Fatal("opened a balanced booster whose white cards weigh nothing")
 	}
 }
+
+// A sheet that allows no duplicates can be drawn to exhaustion: every card
+// comes out exactly once, however the weights fall, and asking for one more
+// is an error.
+func TestBoosterPicksDrawsASheetToExhaustion(t *testing.T) {
+	cards := map[string]int{"a": 1, "b": 2, "c": 3, "d": 4, "e": 5, "f": 6, "g": 7, "h": 8}
+	colors := map[string][]string{}
+	for id := range cards {
+		colors[id] = nil
+	}
+	b := boosterBackend(matcher.Sheet{Cards: cards}, len(cards), 1, colors)
+
+	for range 2000 {
+		picks, err := sealed.BoosterPicks(b, "AAA", "draft")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, pick := range picks {
+			seen[pick] = true
+		}
+		if len(picks) != len(cards) || len(seen) != len(cards) {
+			t.Fatalf("drew %v, want each of %d cards once", picks, len(cards))
+		}
+	}
+
+	b = boosterBackend(matcher.Sheet{Cards: cards}, len(cards)+1, 1, colors)
+	_, err := sealed.BoosterPicks(b, "AAA", "draft")
+	if err == nil {
+		t.Fatal("drew more cards than the sheet holds")
+	}
+}

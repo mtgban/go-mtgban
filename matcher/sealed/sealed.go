@@ -15,8 +15,6 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-const maxRerollThreshold = 50
-
 // BoosterPicks opens one booster of the given type, drawing from the set's
 // sheets with the weights the real product uses, and returns what came out.
 //
@@ -83,45 +81,37 @@ func BoosterPicks(b *matcher.Backend, setCode, boosterType string) ([]string, er
 			return nil, fmt.Errorf("sheet '%s' has no weight to draw by", sheetName)
 		}
 
-		// Cards already drawn, where the sheet allows no duplicates
+		// A sheet allowing no duplicates is drawn among the cards not yet
+		// drawn, left being their weight
 		var drawn []string
+		var keep func(cardID string) bool
+		if !sheet.AllowDuplicates {
+			keep = func(cardID string) bool { return !slices.Contains(drawn, cardID) }
+		}
+		left := total
 
 		// Pick a card uuid as many times as defined by its count
 		// (count may have been adjusted due to balanceColors)
 		for j := 0; j < count; j++ {
-			var uuid string
-			var e int
-
-			// Repeat rerolls up to the specified threshold
-			for e = 0; e < maxRerollThreshold; e++ {
-				item := drawCard(sheet.Cards, total, nil)
-
-				// Validate card exists (ie in case of online-only printing)
-				_, found := b.UUIDs[item]
-				if !found {
-					return nil, fmt.Errorf("sheet '%s' contains an unknown id (%s)", sheetName, item)
-				}
-
-				// Check if the sheet allows duplicates, and, if not, pick again
-				// in case the uuid was already picked
-				if !sheet.AllowDuplicates {
-					if slices.Contains(drawn, item) {
-						continue
-					}
-					drawn = append(drawn, item)
-				}
-
-				// Convert to custom IDs
-				uuid, err = b.MatchID(item, sheet.Foil, isEtched)
-				if err != nil {
-					return nil, err
-				}
-
-				// Gotem
-				break
+			if left <= 0 {
+				return nil, fmt.Errorf("sheet '%s' has no card left to draw", sheetName)
 			}
-			if e == maxRerollThreshold {
-				return nil, errors.New("reroll threshold reached")
+			item := drawCard(sheet.Cards, left, keep)
+
+			// Validate card exists (ie in case of online-only printing)
+			_, found := b.UUIDs[item]
+			if !found {
+				return nil, fmt.Errorf("sheet '%s' contains an unknown id (%s)", sheetName, item)
+			}
+			if keep != nil {
+				drawn = append(drawn, item)
+				left -= sheet.Cards[item]
+			}
+
+			// Convert to custom IDs
+			uuid, err := b.MatchID(item, sheet.Foil, isEtched)
+			if err != nil {
+				return nil, err
 			}
 
 			picks = append(picks, uuid)
