@@ -32,6 +32,8 @@ What is no sealed product is skipped without a line by the words of its name:
 accessories (`sealedAccessory`), merchandise (`sealedMerchandise`) and comics
 (`sealedManga`). Before adding a word, check that no sealed product's name in
 any datastore holds it: "calendar" alone would drop Pokemon's Holiday Calendar.
+A name no word reaches (a figure box, a toy, a book, an "(Assorted)" listing
+that is no one product) goes in `notSealed`, keyed by product id.
 
 ## Guards on the wording rules
 

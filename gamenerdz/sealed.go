@@ -175,6 +175,9 @@ func (s *Sealed) price(mode string, products []GNProduct, add func(string, GNPro
 	for _, product := range products {
 		match := s.matchProduct(product)
 		if match.UUID == "" {
+			if match.Reason == sealedOffShelf || match.Reason == sealedLanguage {
+				continue
+			}
 			dropped[match.Reason]++
 			if match.Via == mtgban.SealedRefused {
 				s.printf("%s %q: %s", match.StoreID, match.Name, match.Reason)
@@ -266,6 +269,10 @@ func (s *Sealed) matchProduct(product GNProduct) mtgban.SealedMatch {
 	}
 
 	match.Via = mtgban.SealedSkipped
+	if notSealed[product.ProductID] {
+		match.Reason = sealedOffShelf
+		return match
+	}
 	name := sealedName(s.backend.Game, product.DisplayName)
 	if name == "" {
 		match.Reason = sealedOffShelf
@@ -314,6 +321,19 @@ func (s *Sealed) matchProduct(product GNProduct) mtgban.SealedMatch {
 	match.UUID = uuid
 	match.Via = mtgban.SealedByName
 	return match
+}
+
+// notSealed are the products the name filters below do not reach and the
+// game does not sell sealed: Magic's miniature starter sets, a Lolth figure
+// and a toy mystery box; Pokemon's sleeves, deck boxes and dividers, an empty
+// box, online codes, books, a phonics set and an energy pack taken out of an
+// Elite Trainer Box, and the random "(Assorted)" listings that name no one
+// product. Keyed by id: a word such as "Starter Set" names real products too.
+var notSealed = map[int64]bool{
+	49931: true, 49932: true, 49933: true, 331514: true,
+	31416: true, 41439: true, 41443: true, 41820: true, 57367: true,
+	88879: true, 88880: true, 88882: true, 316988: true, 364304: true,
+	369622: true, 376401: true, 353302: true, 360026: true, 371670: true,
 }
 
 var (
