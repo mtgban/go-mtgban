@@ -40,13 +40,16 @@ func (g *Games401) resolve(product product) (string, error) {
 // where neither does. A language copy is the English printing's, since
 // TCGplayer sells it under the English product.
 func (g *Games401) resolveMagic(product product) (string, error) {
-	if notACard(product.DisplayName) {
+	if notACard(product) {
 		return "", matcher.ErrUnsupported
 	}
 	finish := magicFinish(product)
 	code, sku, number := magicPrinting(product)
 	name := magicName(product.DisplayName)
 	language := magicLanguage(product)
+	if g.neverPrinted(name, code) {
+		return "", matcher.ErrUnsupported
+	}
 
 	// Wording is read only where no id is known: where one is and lands
 	// elsewhere, wording would only file the price on a printing the id
@@ -133,6 +136,17 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 		return "", fmt.Errorf("wording landed %s %s, not %s %s", co.SetCode, co.Number, code, number)
 	}
 	return cardID, nil
+}
+
+// unprintedPromoSets are the promo sets whose stamped double-faced cards the
+// store lists although Scryfall deleted them as never printed.
+var unprintedPromoSets = []string{"PLCI", "PECL"}
+
+// neverPrinted reports a double-faced card of one of those sets the datastore
+// holds no printing of: a new set's missing promo is still refused loudly.
+func (g *Games401) neverPrinted(name, code string) bool {
+	return strings.Contains(name, " // ") && slices.Contains(unprintedPromoSets, code) &&
+		len(g.backend.MatchInSet(name, code)) == 0
 }
 
 // listReprint is the List printing a sku names by its origin, PLST DMR-24,
@@ -401,10 +415,22 @@ func languageName(word string) string {
 // notACard reports a World Championship deck's biography, decklist or
 // advertisement card, sold with the deck but never played, an Ultra Pro
 // accessory puzzle piece, which no Magic datastore carries, or an art card,
-// which the Magic loader does not load.
-func notACard(display string) bool {
+// which the Magic loader does not load. So are a bulk lot, a graded slab, a
+// theme card and a misprint listed as an error card.
+func notACard(product product) bool {
+	display := product.DisplayName
 	if strings.Contains(display, "(Ultra Pro Puzzle Quest)") ||
-		strings.Contains(display, "Art Series") || strings.Contains(display, "Art Card") {
+		strings.Contains(display, "Art Series") || strings.Contains(display, "Art Card") ||
+		strings.Contains(display, "Error Card") {
+		return true
+	}
+	for _, tag := range product.Tags {
+		if tag == "BulkCards" || tag == "Card Type_Theme Card" || strings.HasPrefix(tag, "Cert Number_") {
+			return true
+		}
+	}
+	// The store's graded slabs are filed under its Collector's Corner.
+	if slices.Contains(product.Tags, "Collector's Corner") && slabWording.MatchString(display) {
 		return true
 	}
 	head := strings.TrimSpace(bracketed.ReplaceAllString(display, ""))
@@ -456,6 +482,10 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 		}
 		if !g.titleNamesCard(cardID, product.DisplayName) && !g.respelledAs(co, product.DisplayName) {
 			refused = fmt.Errorf("id %s names %q", id, co.Name)
+			// Lorcana's puzzle inserts are no cards, however the store words them.
+			if strings.Contains(co.Name, "Puzzle Insert") {
+				refused = fmt.Errorf("%w: %w", matcher.ErrUnsupported, refused)
+			}
 			continue
 		}
 		if !g.titleNumberLands(co, product.DisplayName) {
@@ -487,7 +517,7 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 }
 
 // slabWording marks a title graded by a company, whose copy is no raw card.
-var slabWording = regexp.MustCompile(`(?i)\b(PSA|BGS|CGC|TAG|Beckett|Graded|Gem Mint)\b`)
+var slabWording = regexp.MustCompile(`\b(PSA|BGS|CGC|TAG|Graded|GEM MT)\b`)
 
 // titleNumber is the collector number a title writes before the set size,
 // "189*" of "189*/166".
