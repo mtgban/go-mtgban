@@ -254,6 +254,7 @@ func (g *Games401) processProduct(mode string, product product) {
 	}
 
 	priced := 0
+	grade, oneOff := g.oneOffGrade(product)
 	link := storefront + "/products/" + product.Handle
 	for _, variant := range product.Variants {
 		if variant.Price <= 0 {
@@ -264,9 +265,13 @@ func (g *Games401) processProduct(mode string, product product) {
 			g.skip("variants out of stock")
 			continue
 		}
-		cond, err := games401Condition(variant.Title)
+		title := variant.Title
+		if oneOff {
+			title = grade
+		}
+		cond, err := games401Condition(title)
 		if err != nil {
-			g.printf("unsupported %s condition", variant.Title)
+			g.printf("unsupported %s condition", title)
 			continue
 		}
 		// The storefront says whether a variant is in stock, not how many.
