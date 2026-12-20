@@ -790,6 +790,14 @@ var unsupportedBlueprints = map[int]bool{
 	354468: true, // Nami EB02-017, Japanese
 	76010:  true, // Tour Bus From the Underworld, Oversized, sent ORCS-EN086's id
 	76619:  true, // Shadow of the Six Samurai - Shien, Oversized, sent SDWA-EN041's id
+	// Video game promos sold as Super Rare; TCGplayer sells the Ultra Rare only.
+	80134: true, // Supersonic Skull Flame, WB01-EN001
+	80138: true, // Burning Skull Head, WB01-EN003
+	75603: true, // Samurai Sword Baron, WC10-EN001
+	75607: true, // Stygian Sergeants, WC10-EN003
+	77187: true, // Necro Fleur, WC11-EN001
+	77186: true, // Sorcière de Fleur, WC11-EN002
+	77188: true, // Z-One, WC11-EN003
 }
 
 // unsupportedBlueprint reports a blueprint no datastore carries a card for.
