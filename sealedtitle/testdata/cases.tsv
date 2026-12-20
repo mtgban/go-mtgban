@@ -48,6 +48,8 @@ Pokemon/boxes	Set One Booster Bundle Box Factory Sealed	matched		Set One Booster
 Pokemon/packs	Set One Booster Bundle sealed	matched		Set One Booster Bundle
 Pokemon/packs	Set One Elite Trainer Box ETB	rejected	wrong_type
 Pokemon/boxes	Set One 3 Pack Blister sealed	rejected	wrong_type
+# A pack said only in the name's brackets is no pack.
+Pokemon/boxes	Haunted Booster Bundle 2031 35 Mini Packs	matched		Haunted Booster Bundle 2031 (35 mini packs)
 #
 # Several units, said in the ways sellers say them.
 Pokemon/packs	36 Set One Booster Packs sealed	rejected	several_units
