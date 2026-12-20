@@ -87,6 +87,13 @@ func TestPromoShelf(t *testing.T) {
 			wantSet: "IKO", wantNumber: "373",
 		},
 		{
+			desc: "the commander deck promo shelf of the retail line",
+			jp:   "【Foil】《ミッドガルの傭兵、クラウド/Cloud, Midgar Mercenary》(統率者デッキプロモ)[流星マーク] 白",
+			en:   "【Foil】《Cloud, Midgar Mercenary》[Commander Deck Promo]",
+			card: "Cloud, Midgar Mercenary", foil: "1",
+			wantSet: "PMEI", wantNumber: "2025-21",
+		},
+		{
 			desc: "a game day promo filed by its set's tag",
 			jp:   "■テキストボックスレス■《傲慢な完全者/Imperious Perfect》(ゲームデー)[LRW-P] 緑U",
 			en:   "《Imperious Perfect》[Game Day Promos]",

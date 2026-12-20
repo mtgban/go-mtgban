@@ -1092,6 +1092,7 @@ var cardTable = map[string]string{
 	"Chicken ? la King":                  "Chicken à la King",
 	"Adorable | KittenAdorable | Kitten": "Adorable Kitten",
 	"Tyrannosaurs Rex":                   "Tyrannosaurus Rex",
+	"Spacegodzilla, Void Invader":        "Void Beckoner",
 }
 
 // doubleRainbow is the treatment every serialized printing is sold in, and
@@ -1556,7 +1557,8 @@ var promoMap = map[string]map[string]map[string]struct {
 		},
 	},
 	"Magic Presents Promo": {
-		"Ultimate Green Goblin": {"マジック・プレゼンツプロモ": {Edition: "PW25", Variant: "12"}},
+		"Ultimate Green Goblin":   {"マジック・プレゼンツプロモ": {Edition: "PW25", Variant: "12"}},
+		"Leyline of Anticipation": {"マジック・プレゼンツプロモ": {Edition: "PW26", Variant: "23"}},
 		"Hellcat, Undying Vigilante": {
 			"マジック・プレゼンツプロモ": {
 				Edition: "PW26",
@@ -1626,6 +1628,10 @@ var promoMap = map[string]map[string]map[string]struct {
 				Edition: "IKO",
 				Variant: "373",
 			},
+			"ゴジラ 373a": {
+				Edition: "IKO",
+				Variant: "373",
+			},
 		},
 	},
 	"Standard Showdown Promo": {
@@ -1647,7 +1653,15 @@ var promoMap = map[string]map[string]map[string]struct {
 	// The buylist names the promo shelf by its shooting-star mark, and
 	// the wording beside the card by the program that handed it out.
 	"流星マーク": {
-		"Cloud, Midgar Mercenary": {"統率者デッキプロモ": {Edition: "PMEI", Variant: "2025-21"}},
+		"Cloud, Midgar Mercenary":         {"統率者デッキプロモ": {Edition: "PMEI", Variant: "2025-21"}},
+		"Stocking Tiger":                  {"日付箔押し無し": {Edition: "HHO", Variant: "13†"}},
+		"Shuri, Wakandan Inventor":        {"その他イベント記念系": {Edition: "PMEI", Variant: "2026-15"}},
+		"Picard, Steadfast Captain":       {"拡張アート その他イベント記念系": {Edition: "PMEI", Variant: "2026-22"}},
+		"Spock, Logical Choice":           {"拡張アート その他イベント記念系": {Edition: "PMEI", Variant: "2026-23"}},
+		"Benjamin Sisko, Besieged":        {"拡張アート その他イベント記念系": {Edition: "PMEI", Variant: "2026-24"}},
+		"Kirk, Enterprising Captain":      {"拡張アート その他イベント記念系": {Edition: "PURL", Variant: "2026-2"}},
+		"Borg Queen, Perfection Manifest": {"拡張アート その他イベント記念系": {Edition: "PURL", Variant: "2026-3"}},
+		"Sol Ring":                        {"旧枠 2025年": {Edition: "PW26", Variant: "25"}},
 		"Unstoppable Slasher": {
 			"ジャパンスタンダードカッププロモ": {Edition: "PJSC", Variant: "2026-2"},
 		},
@@ -1833,6 +1847,12 @@ var promoMap = map[string]map[string]map[string]struct {
 	"DOM": {
 		"Zahid, Djinn of the Lamp": {"Draft Weekend": {Edition: "PDOM", Variant: "76"}},
 	},
+	"HOU": {
+		"Ramunap Excavator": {"Draft Weekend": {Edition: "PHOU", Variant: "129"}},
+	},
+	"Commander Deck Promo": {
+		"Cloud, Midgar Mercenary": {"統率者デッキプロモ": {Edition: "PMEI", Variant: "2025-21"}},
+	},
 	"GRN": {
 		"Firemind's Research": {"Draft Weekend": {Edition: "PGRN", Variant: "171"}},
 	},
@@ -1956,6 +1976,7 @@ var promoMap = map[string]map[string]map[string]struct {
 	},
 	"USG": {
 		"Forest": {"アリーナFoilランド": {Edition: "PAL99", Variant: "1"}},
+		"Island": {"アリーナFoilランド": {Edition: "PAL99", Variant: "3"}},
 		"Plains": {"アリーナFoilランド": {Edition: "PAL99", Variant: "7"}},
 		"Swamp":  {"アリーナFoilランド": {Edition: "PAL99", Variant: "9"}},
 	},
@@ -2049,6 +2070,7 @@ var promoMap = map[string]map[string]map[string]struct {
 		},
 	},
 	"The List": {
+		"Sign in Blood":      {"褒賞プログラム": {Edition: "PLST", Variant: "P10-3"}},
 		"Lightning Bolt":     {"Textless Magic Fest": {Edition: "PLST", Variant: "PF19-1"}},
 		"Imperious Perfect":  {"ゲームデー": {Edition: "PLST", Variant: "PCMP-9"}},
 		"Strangleroot Geist": {"ゲームデー": {Edition: "PLST", Variant: "PDKA-127"}},
