@@ -340,6 +340,20 @@ func TestSealedIsLanguageVariant(t *testing.T) {
 	}
 }
 
+func TestSealedIsEmptyPackaging(t *testing.T) {
+	for name, want := range map[string]bool{
+		"V Powers Tins: Eevee V Empty Tin":   true,
+		"Empty Legendary Decks II Box":       true,
+		"Scarlet & Violet Elite Trainer Box": false,
+		"Emptyhanded Booster Box":            false,
+	} {
+		got := SealedIsEmptyPackaging(name)
+		if got != want {
+			t.Errorf("SealedIsEmptyPackaging(%q) = %t, want %t", name, got, want)
+		}
+	}
+}
+
 // TestSealedTokensFoldAccents pins that an accented letter reads as a letter
 // rather than a word break. The token pattern is plain ASCII, so without the
 // fold "Pokémon" splits into "pok" and "mon" and matches nothing the catalog

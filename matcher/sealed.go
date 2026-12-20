@@ -1123,6 +1123,12 @@ func SealedIsLanguageVariant(name string) bool {
 	return sealedMarksJapanPrinting(name)
 }
 
+// SealedIsEmptyPackaging reports whether a storefront's product name says the
+// box, tin or tube is sold without what it holds ("Eevee V Empty Tin").
+func SealedIsEmptyPackaging(name string) bool {
+	return slices.Contains(sealedTokenRe.FindAllString(strings.ToLower(name), -1), "empty")
+}
+
 // AddSealed files a sealed product in the sealed namespace: its uuid in
 // AllSealedUUIDs and in its set's bucket, its name in the sealed name index,
 // and its store ids as Identifiers for BuildSealedProductMap rather than
