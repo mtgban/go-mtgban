@@ -214,7 +214,7 @@ func TestScrapeBuylistCash(t *testing.T) {
 }
 
 // The site refuses some of the pool's addresses, and the next try leaves from
-// another.
+// another, logged as a retry.
 func TestClientMovesPastRefusedExit(t *testing.T) {
 	var requests atomic.Int32
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
@@ -227,7 +227,9 @@ func TestClientMovesPastRefusedExit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	resp, err := newClient(link).Get("http://bazaarofmagic.example/")
+	var logged []string
+	logf := func(format string, a ...any) { logged = append(logged, fmt.Sprintf(format, a...)) }
+	resp, err := newClient(link, logf).Get("http://bazaarofmagic.example/")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,5 +237,8 @@ func TestClientMovesPastRefusedExit(t *testing.T) {
 	served := requests.Load()
 	if resp.StatusCode != http.StatusOK || served != 2 {
 		t.Errorf("got %s after %d requests, want an answer on the second", resp.Status, served)
+	}
+	if len(logged) != 1 || !strings.Contains(logged[0], "retry 1 of") {
+		t.Errorf("logged %q, want the one retry", logged)
 	}
 }
