@@ -489,6 +489,7 @@ var unplacedProducts = map[int]bool{
 
 	// Duplicates of products that land
 	790994: true, // Flesh and Blood Heatbeat of Candlehold, misspelt copy of 794820
+	900561: true, // One Piece Koala, named OP13-019, deck reprint of 857286 (OP13-081)
 	747346: true, // Flesh and Blood Popped Collar Pollo, number-less copy of 747347-747349
 	244609: true, // Yu-Gi-Oh Perfectly Ultimate Great Moth, The Sacred Cards copy of 104966
 	244610: true, // Yu-Gi-Oh Riryoku, The Sacred Cards copy of 105273

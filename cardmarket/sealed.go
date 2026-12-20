@@ -770,10 +770,13 @@ var sealedNotOursMarks = map[cm.Game][]string{
 }
 
 // sealedNotOursEndings are the same for a name that ends on them. A deck's own
-// "Card Pack" is its loose cards; the same words inside a name ("Card Pack
-// Booster", "Decks Only (4 Card Packs)") are products the datastore may lack.
+// "Card Pack" or "Deck Pack" is its loose cards; the same words inside a name
+// ("Card Pack Booster", "Decks Only (4 Card Packs)") are products the
+// datastore may lack.
 var sealedNotOursEndings = map[cm.Game][]string{
-	cm.GameYuGiOh: {" card pack"},
+	cm.GameGundam:   {" deck pack"},
+	cm.GameOnePiece: {" deck pack"},
+	cm.GameYuGiOh:   {" card pack"},
 }
 
 // sealedNotOurs reports whether a product name is empty packaging, or carries
