@@ -283,7 +283,7 @@ func TestPlaceProductsPrunesBesideAnID(t *testing.T) {
 }
 
 // TestPlaceProductsTallies pins what the loop counts: a foreign printing is
-// a drop of its own, and a print run's answer is placed without counting as
+// skipped without a drop, and a print run's answer is placed without counting as
 // resolved by name.
 func TestPlaceProductsTallies(t *testing.T) {
 	b := sealedFallbackBackend()
@@ -300,9 +300,8 @@ func TestPlaceProductsTallies(t *testing.T) {
 	mkm := &Sealed{backend: b, gameID: cm.GameOnePiece}
 	placed := mkm.placeProducts(catalog, lookup)
 
-	want := map[string]int{"foreign printing": 2}
-	if !maps.Equal(placed.dropped, want) {
-		t.Errorf("dropped %v, want %v", placed.dropped, want)
+	if len(placed.dropped) != 0 {
+		t.Errorf("dropped %v, want nothing", placed.dropped)
 	}
 	if placed.resolved != 1 {
 		t.Errorf("resolved %d by name, want 1", placed.resolved)
