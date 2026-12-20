@@ -25,8 +25,8 @@ import (
 // PendingCondition, the last change being the title's (title_changed_at), $3
 // the id of the last row read and $2 named only so that the statement takes
 // matchrun's eight arguments. A sealed listing is read as its title and its
-// segment ("" when the crawl stored none). The last column is the database's
-// clock for the read (readClock).
+// segment, which the table holds on every row (coalesced only as a guard).
+// The last column is the database's clock for the read (readClock).
 var pendingSealedQuery = `
 SELECT l.item_id, l.title, coalesce(l.segment, ''), ` + readClock + `
 FROM ebaysealedlistingmodel l
