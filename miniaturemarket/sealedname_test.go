@@ -125,11 +125,6 @@ func TestSealedNameFleshAndBlood(t *testing.T) {
 			"Flesh & Blood TCG: Armory Deck - Azalea",
 			"Armory Deck: Azalea",
 		},
-		// A chapter's full set is named for what it is.
-		{
-			"Flesh & Blood TCG: Silver Age Chapter 2 Deck - Set of 5",
-			"Silver Age Chapter 2 Deck Display",
-		},
 		// The Silver Age decks keep both their dash and their
 		// parenthetical: the canon spells them the same way, so the
 		// rewrites above must not reach them.

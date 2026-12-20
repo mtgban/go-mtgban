@@ -95,10 +95,6 @@ var (
 // Age decks depend on keeping, since theirs names the hero's class.
 var fabPackCount = regexp.MustCompile(`\s*\(\d+\)`)
 
-// fabDeckSet matches the storefront's name for a chapter's full deck
-// display, which the canon calls a display rather than a set of its count.
-var fabDeckSet = regexp.MustCompile(`\s+Deck - Set of \d+`)
-
 // sealedName rewrites a storefront listing toward the shape its game's
 // canonical names use, where the two differ by more than the trailing
 // decoration the resolve retry already sees past.
@@ -123,9 +119,6 @@ func sealedName(game matcher.Game, name string) string {
 		// canon's own.
 		name = strings.Replace(name, " - Booster ", " Booster ", 1)
 		name = strings.Replace(name, "Armory Deck - ", "Armory Deck: ", 1)
-		// A display of every deck in a chapter is sold as a set of its
-		// count, and named for what it is.
-		name = fabDeckSet.ReplaceAllString(name, " Deck Display")
 		if unlimited {
 			name += " [Unlimited Edition]"
 		}
