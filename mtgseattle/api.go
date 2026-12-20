@@ -39,8 +39,10 @@ type Product struct {
 	Finish string `json:"finish"`
 	// TCGProductID is 0 on the cards TCGplayer does not sell and on the
 	// copies the store lists one by one.
-	TCGProductID int64       `json:"tcg_product_id"`
-	Conditions   []Condition `json:"conditions"`
+	TCGProductID int64 `json:"tcg_product_id"`
+	// Image's path names the Scryfall id of the printing it shows.
+	Image      string      `json:"image_uri_small"`
+	Conditions []Condition `json:"conditions"`
 
 	// CustomGraded is set on a slab, a listing of its own.
 	CustomGraded *Graded `json:"custom_graded"`
