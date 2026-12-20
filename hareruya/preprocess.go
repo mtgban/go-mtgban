@@ -526,7 +526,10 @@ func Preprocess(b *matcher.Backend, product Product) (*matcher.InputCard, error)
 	if strings.Contains(product.ProductName, "シリアル入り") {
 		variant += " Serialized"
 	}
-	if strings.Contains(product.ProductNameEN, "Normal Border") {
+	// Zendikar's regular-art basics say so; Battle for Zendikar's say nothing
+	// where the full-art ones do.
+	if strings.Contains(product.ProductNameEN, "Normal Border") ||
+		edition == "BFZ" && magic.IsBasicLand(cardName) && !foil && !strings.Contains(product.ProductName, "フルアート") {
 		variant += " non-full art"
 	}
 	variant = strings.Replace(variant, "FT無し", "No Flavor Text", 1)
