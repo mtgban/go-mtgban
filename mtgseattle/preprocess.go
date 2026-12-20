@@ -1,6 +1,7 @@
 package mtgseattle
 
 import (
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -15,7 +16,27 @@ func resolve(b *matcher.Backend, product Product) (string, error) {
 	if product.TCGProductID != 0 {
 		return b.MatchIDFinish(strconv.FormatInt(product.TCGProductID, 10), product.Finish)
 	}
-	return b.Match(preprocess(product))
+	cardID, err := b.Match(preprocess(product))
+	if err == nil {
+		return cardID, nil
+	}
+	return pictured(b, product, err)
+}
+
+var scryfallImage = regexp.MustCompile(`/scryfall/([0-9a-f-]{36})_`)
+
+// pictured answers a product with no TCGplayer id, whose wording places no
+// card, by the printing its photo shows, and the wording's error otherwise.
+func pictured(b *matcher.Backend, product Product, err error) (string, error) {
+	shown := scryfallImage.FindStringSubmatch(product.Image)
+	if shown == nil {
+		return "", err
+	}
+	cardID, shownErr := b.MatchIDFinish(shown[1], product.Finish)
+	if shownErr != nil {
+		return "", err
+	}
+	return cardID, nil
 }
 
 // preprocess reads a product carrying no identifier from its wording, "Jace,

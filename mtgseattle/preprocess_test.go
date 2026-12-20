@@ -29,6 +29,8 @@ func TestResolve(t *testing.T) {
 		// No TCGplayer product: read from the wording.
 		{Product{CardName: "Crusade", SetName: "Alpha Edition", Number: "16", Finish: "nonfoil"}, "LEA", "16", matcher.FinishNonfoil},
 		{Product{CardName: "Chaoslace (Retro Frame)", SetName: "30th Anniversary Edition", Finish: "nonfoil"}, "30A", "433", matcher.FinishNonfoil},
+		// No TCGplayer product and wording that places no card: the photo names the printing.
+		{Product{CardName: "Turtle Lair (Costco Bundle) (Foil)", Finish: "foil", Image: "https://cdn.example/scryfall/05533bc2-9045-43ab-82e9-dbe541537f0c_small.jpg?v=1"}, "PMEI", "2026-12", matcher.FinishFoil},
 	}
 	for _, test := range tests {
 		cardID, err := resolve(b, test.product)
@@ -49,6 +51,7 @@ func TestResolve(t *testing.T) {
 	if err == nil {
 		t.Error("a finish the product is not sold in resolved")
 	}
+
 }
 
 // A slab is listed apart from the card's raw copies and is not priced as one.
