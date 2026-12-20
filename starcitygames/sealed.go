@@ -175,7 +175,9 @@ func (scg *Sealed) processProduct(p CatalogProduct) {
 		if match.Via == mtgban.SealedRefused {
 			scg.printf("%q (sku=%s): %s", sealedProductName(p), p.SKU, match.Reason)
 		}
-		scg.drop(match.Reason)
+		if match.Reason != sealedForeign && match.Reason != sealedLanguageVariant {
+			scg.drop(match.Reason)
+		}
 		return
 	}
 	uuid := match.UUID
@@ -236,6 +238,13 @@ func (scg *Sealed) processProduct(p CatalogProduct) {
 // dropped; Magic sealed is matched by sku alone.
 const sealedUnlisted = "sku the datastore does not carry"
 
+// The two skips below are products that are not ours to price: another
+// language's, which the datastore does not carry, so they are not tallied.
+const (
+	sealedForeign         = "not sold in English"
+	sealedLanguageVariant = "language variant"
+)
+
 // matchProduct decides which datastore product a sealed catalog product is,
 // before anything about its stock or price is read. Sealed products are keyed
 // by their SKU, which mtgban stores as the scgId; outside Magic a SKU the
@@ -255,12 +264,12 @@ func (scg *Sealed) matchProduct(p CatalogProduct) mtgban.SealedMatch {
 	}
 	if p.Language != "" && p.Language != "English" {
 		match.Via = mtgban.SealedSkipped
-		match.Reason = "not sold in English"
+		match.Reason = sealedForeign
 		return match
 	}
 	if matcher.SealedIsLanguageVariant(p.Name) {
 		match.Via = mtgban.SealedSkipped
-		match.Reason = "language variant"
+		match.Reason = sealedLanguageVariant
 		return match
 	}
 	uuid, err := scg.backend.ResolveSealed(sealedProductName(p))
