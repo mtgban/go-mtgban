@@ -918,6 +918,11 @@ var gradedScryfallIDs = map[string]string{
 	"337445": "2c7ea1c6-30b2-4612-8911-03fde5ecbb2a", // SLD 1451
 	"337513": "e12857ca-54af-453a-a2ad-b5622e7c9b0c", // SLD 2464
 	"337515": "8f69a74a-778c-4a1d-99ad-6ca04771fb23", // SLD 2467
+	"337571": "a4adb258-381e-4e64-9f93-9fcf943be360", // HOB 244
+	"337572": "efc66a6b-8ac7-4cb7-82f1-710fb0e86f82", // HOB 242
+	"337573": "0c13e282-bbfb-4601-94ff-803874634371", // HOB 241
+	"337576": "2401d2a5-f65b-4a13-906c-999990589a1e", // HOB 243
+	"337584": "c5318275-48bb-4fa8-b751-916836970dc4", // SLD 7097
 }
 
 var supportedScores = []string{
