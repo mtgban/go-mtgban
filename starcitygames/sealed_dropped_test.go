@@ -57,8 +57,9 @@ func TestSealedDropAccounting(t *testing.T) {
 	scg.logCallback = func(format string, a ...any) { logs = append(logs, fmt.Sprintf(format, a...)) }
 	scg.productMap = map[string]string{}
 
-	// A gift set the datastore does not carry, a Japanese box, and a product
-	// of another game entirely, which is not this run's to account for.
+	// A gift set the datastore does not carry, a Japanese box (not ours, so
+	// not tallied), and a product of another game entirely, which is not
+	// this run's to account for.
 	scg.processProduct(CatalogProduct{
 		SKU: "SLD-LOR-BXS-011-EN", Name: "Lorcana: Winterspell - Scrooge McDuck Gift Set",
 		Game: "Disney Lorcana", ProductType: ProductTypeSealed, Language: "English",
@@ -72,15 +73,15 @@ func TestSealedDropAccounting(t *testing.T) {
 		Game: "Magic: The Gathering", ProductType: ProductTypeSealed, Language: "English",
 	})
 
-	if got := scg.dropped["not sold in English"]; got != 1 {
-		t.Errorf("counted %d non-English drops, want 1", got)
+	if got := scg.dropped[sealedForeign]; got != 0 {
+		t.Errorf("counted %d non-English drops, want none", got)
 	}
 	total := 0
 	for _, count := range scg.dropped {
 		total += count
 	}
-	if total != 2 {
-		t.Errorf("counted %d drops in %v, want 2", total, scg.dropped)
+	if total != 1 {
+		t.Errorf("counted %d drops in %v, want 1", total, scg.dropped)
 	}
 	var named int
 	for _, entry := range logs {
