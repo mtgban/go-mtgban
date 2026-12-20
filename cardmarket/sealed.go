@@ -131,13 +131,15 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 				continue
 			}
 
+			// The second uuid is the foil printing, or the 1st Edition run.
+			second := mkm.namesSecondUUID(article)
 			uuid := uuids[0]
-			if article.IsFoil && len(uuids) > 1 {
+			if second && len(uuids) > 1 {
 				uuid = uuids[1]
 			}
 
 			// Skip if we already found the related price
-			if len(uuids) > 1 && ((foundNF && !article.IsFoil) || (foundF && article.IsFoil)) {
+			if len(uuids) > 1 && ((foundNF && !second) || (foundF && second)) {
 				continue
 			}
 
@@ -181,9 +183,9 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 			if len(uuids) == 1 || (foundNF && foundF) {
 				done = true
 				break
-			} else if article.IsFoil {
+			} else if second {
 				foundF = true
-			} else if !article.IsFoil {
+			} else {
 				foundNF = true
 			}
 		}
@@ -196,6 +198,16 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 	}
 
 	return nil
+}
+
+// namesSecondUUID reports whether a listing prices the second of a product's
+// uuids: the foil printing, or in Yu-Gi-Oh the 1st Edition run, which has no
+// foil.
+func (mkm *Sealed) namesSecondUUID(article cm.Article) bool {
+	if mkm.gameID == cm.GameYuGiOh {
+		return article.IsFirstEd
+	}
+	return article.IsFoil
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
@@ -473,6 +485,9 @@ func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLook
 			matches[id] = match
 		}
 	}
+	if mkm.gameID == cm.GameYuGiOh {
+		mkm.backend.RoutePrintRuns(productMap, lookup.holders)
+	}
 	return sealedPlacement{
 		productMap: productMap,
 		productIDs: productIDs,
@@ -534,7 +549,9 @@ type sealedMatch struct {
 }
 
 // shared is the answer as every sealed scraper reports it. Of several uuids,
-// it names the first, the one processProduct prices a nonfoil listing onto.
+// it names the first, the one the landing settled on, which for a product
+// routed across print runs is not always the one processProduct prices a
+// listing onto.
 func (match sealedMatch) shared(product cm.ProductList) mtgban.SealedMatch {
 	out := mtgban.SealedMatch{
 		StoreID: strconv.Itoa(product.IDProduct),
