@@ -306,6 +306,13 @@ func TestRetailEnglishLineWording(t *testing.T) {
 			wantSet: "ZEN", wantNumber: "237a",
 		},
 		{
+			desc: "a Battle for Zendikar basic that says nothing of its art is the regular one",
+			jp:   "(252)《平地/Plains》[BFZ] 土地",
+			en:   "(252)《Plains》[BFZ]",
+			card: "Plains", foil: "0",
+			wantSet: "BFZ", wantNumber: "252a",
+		},
+		{
 			desc: "a Portal starter without flavor text",
 			jp:   "《アナコンダ/Anaconda》(FT無し)[POR-P] 緑U",
 			en:   "《Anaconda》[Basic Set Promos](POR) Starter Ver.",
