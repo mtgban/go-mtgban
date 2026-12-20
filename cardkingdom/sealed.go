@@ -3,6 +3,7 @@ package cardkingdom
 import (
 	"context"
 	"net/url"
+	"strconv"
 	"strings"
 	"time"
 
@@ -104,6 +105,7 @@ func (ck *Sealed) price(pricelist []cardkingdom.Product) {
 				Price:      sealed.PriceRetail,
 				Quantity:   sealed.QtyRetail,
 				URL:        link,
+				OriginalID: strconv.Itoa(sealed.ID),
 			}
 			err := ck.inventory.Add(uuid, out)
 			if err != nil {
@@ -112,7 +114,8 @@ func (ck *Sealed) price(pricelist []cardkingdom.Product) {
 		} else if ck.preserveOOS {
 			// Only save URL information
 			out := &mtgban.InventoryEntry{
-				URL: link,
+				URL:        link,
+				OriginalID: strconv.Itoa(sealed.ID),
 			}
 			err := ck.inventory.AddUnique(uuid, out)
 			if err != nil {
@@ -142,6 +145,7 @@ func (ck *Sealed) price(pricelist []cardkingdom.Product) {
 				Quantity:   sealed.QtyBuying,
 				PriceRatio: priceRatio,
 				URL:        u.String(),
+				OriginalID: strconv.Itoa(sealed.ID),
 			}
 			err := ck.buylist.Add(uuid, out)
 			if err != nil {
