@@ -21,7 +21,7 @@ func init() {
 				return nil, err
 			}
 			if proxy != nil {
-				scraper.client = newClient(proxy)
+				scraper.client = newClient(proxy, scraper.printf)
 				scraper.printf("Requests go out through %s", proxy.Hostname())
 			}
 			// The site rate limits, so a caller may only lower the
@@ -43,7 +43,7 @@ func init() {
 				return nil, err
 			}
 			if proxy != nil {
-				scraper.client = newClient(proxy)
+				scraper.client = newClient(proxy, scraper.printf)
 				scraper.printf("Requests go out through %s", proxy.Hostname())
 			}
 			return scraper, nil

@@ -15,7 +15,8 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
-// A full crawl at two takes about five minutes and draws no 429.
+// A direct crawl at two takes minutes and draws no 429; through the proxy
+// pool, as production runs it, the same crawl takes hours.
 const defaultConcurrency = 2
 
 // creditMultiplier is what store credit pays over cash, by the store's own
@@ -63,7 +64,7 @@ func NewScraper(b *matcher.Backend) (*BazaarOfMagic, error) {
 	bom.inventory = mtgban.InventoryRecord{}
 	bom.buylist = mtgban.BuylistRecord{}
 	bom.maxConcurrency = defaultConcurrency
-	bom.client = newClient(nil)
+	bom.client = newClient(nil, bom.printf)
 	return &bom, nil
 }
 

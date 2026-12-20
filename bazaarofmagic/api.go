@@ -72,14 +72,16 @@ type Listing struct {
 }
 
 // newClient waits out the site's 429s, which it sends without a
-// Retry-After, rather than giving up within seconds. With a proxy it goes
-// out through it and retries a 403 too: the site refuses some addresses
-// outright, and the next attempt leaves from another.
-func newClient(proxy *url.URL) *http.Client {
+// Retry-After, rather than giving up within seconds, logging each retry
+// through logf. With a proxy it goes out through it and retries a 403 too:
+// the site refuses some addresses outright, and the next attempt leaves from
+// another.
+func newClient(proxy *url.URL, logf mtgban.LogCallbackFunc) *http.Client {
 	opts := []mtgban.HTTPOption{
 		mtgban.WithHTTPBackoff(retryablehttp.RateLimitLinearJitterBackoff),
 		mtgban.WithHTTPRetryWait(5*time.Second, 30*time.Second),
 		mtgban.WithHTTPRetries(10),
+		mtgban.WithHTTPLogCallback(logf),
 	}
 	if proxy != nil {
 		opts = append(opts, mtgban.WithHTTPProxy(proxy), mtgban.WithHTTPCheckRetry(retryForbidden))

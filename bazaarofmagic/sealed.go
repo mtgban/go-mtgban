@@ -54,11 +54,11 @@ func NewScraperSealed(b *matcher.Backend) (*Sealed, error) {
 	}
 	bom := &Sealed{
 		backend:    b,
-		client:     newClient(nil),
 		productMap: map[string]string{},
 		index:      newSealedIndex(b),
 		inventory:  mtgban.InventoryRecord{},
 	}
+	bom.client = newClient(nil, bom.printf)
 	for _, uuid := range b.GetSealedUUIDs() {
 		co, err := b.GetUUID(uuid)
 		if err != nil || co.Identifiers[sealedIDName] == "" {
