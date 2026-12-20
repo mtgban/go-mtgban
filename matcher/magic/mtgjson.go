@@ -517,6 +517,20 @@ func fileTokensUnderTokenSet(sets map[string]*Set) {
 	}
 }
 
+// correctIdentifiers puts the ids of scryfallCorrections on the cards that
+// still carry the wrong ones.
+func correctIdentifiers(sets map[string]*Set) {
+	for _, set := range sets {
+		for _, card := range set.Cards {
+			fix, found := scryfallCorrections[card.Identifiers["scryfallId"]]
+			if !found || card.Identifiers[fix.tag] != fix.was {
+				continue
+			}
+			card.Identifiers[fix.tag] = fix.is
+		}
+	}
+}
+
 func skipSet(set *Set) bool {
 	// Skip unsupported sets
 	switch set.Code {
@@ -892,6 +906,8 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 	cardOracles := map[string][]string{}
 	var tokens []string
 	var allSets []string
+
+	correctIdentifiers(ap.Data)
 
 	for code, set := range ap.Data {
 		// Filter out unneeded data

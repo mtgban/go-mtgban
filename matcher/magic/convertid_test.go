@@ -57,3 +57,49 @@ func TestConvertIDFilesTheBaseSibling(t *testing.T) {
 		t.Errorf("a TCGplayer id resolved through the scryfall space, to %q", uuid)
 	}
 }
+
+// uncorrected holds what the datastore itself gives each printing of
+// scryfallCorrections, read before the loader corrects it.
+var uncorrected map[string]string
+
+func readUncorrected(sets map[string]*Set) map[string]string {
+	ids := map[string]string{}
+	for _, set := range sets {
+		for _, card := range set.Cards {
+			scryfallID := card.Identifiers["scryfallId"]
+			fix, found := scryfallCorrections[scryfallID]
+			if found {
+				ids[scryfallID] = card.Identifiers[fix.tag]
+			}
+		}
+	}
+	return ids
+}
+
+// Every scryfallCorrections row reaches its printing, and a TCGplayer
+// product resolves to it. A row the datastore already agrees with is
+// logged as due to be deleted.
+func TestScryfallCorrections(t *testing.T) {
+	realDatastore(t)
+	for scryfallID, fix := range scryfallCorrections {
+		if uncorrected[scryfallID] == fix.is {
+			t.Logf("due: scryfall id %s already carries %s %s; delete its scryfallCorrections row", scryfallID, fix.tag, fix.is)
+		}
+		uuid := testBackend.ConvertID(matcher.IDSpaceScryfall, scryfallID)
+		co, err := testBackend.GetUUID(uuid)
+		if err != nil {
+			t.Errorf("scryfall id %s: %v", scryfallID, err)
+			continue
+		}
+		if co.Identifiers[fix.tag] != fix.is {
+			t.Errorf("%s %s: %s is %q, want %q", co.SetCode, co.Number, fix.tag, co.Identifiers[fix.tag], fix.is)
+		}
+		if fix.tag != "tcgplayerProductId" {
+			continue
+		}
+		got := testBackend.ConvertID(matcher.IDSpaceTCGplayer, fix.is)
+		if got != uuid {
+			t.Errorf("%s %s: product %s resolved to %q, want %q", co.SetCode, co.Number, fix.is, got, uuid)
+		}
+	}
+}
