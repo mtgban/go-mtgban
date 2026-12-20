@@ -1,6 +1,9 @@
 package matcher
 
-import "testing"
+import (
+	"slices"
+	"testing"
+)
 
 // The fixture and every expectation below come from the real Cardmarket
 // and StarCityGames catalogs as of 2026-08-10, run against the published
@@ -350,6 +353,49 @@ func TestSealedIsEmptyPackaging(t *testing.T) {
 		got := SealedIsEmptyPackaging(name)
 		if got != want {
 			t.Errorf("SealedIsEmptyPackaging(%q) = %t, want %t", name, got, want)
+		}
+	}
+}
+
+// TestRoutePrintRuns pins that a store product sold in both print runs of a
+// sealed product takes both, and that one whose twin another listing prices,
+// or that has none, keeps the one it landed on.
+func TestRoutePrintRuns(t *testing.T) {
+	b := &Backend{
+		UUIDs:          map[string]*CardObject{},
+		Hashes:         map[string][]string{},
+		SetSealedUUIDs: map[string][]string{},
+		Sets: map[string]*Set{
+			"POTE": {Name: "Power of the Elements", Code: "POTE"},
+			"PTDN": {Name: "Phantom Darkness", Code: "PTDN"},
+			"YGLD": {Name: "King of Games", Code: "YGLD"},
+		},
+	}
+	b.AddSealed("pote-1", "Power of the Elements - Booster Pack [1st Edition]", "POTE", "", nil)
+	b.AddSealed("pote-u", "Power of the Elements - Booster Pack [Unlimited Edition]", "POTE", "", nil)
+	b.AddSealed("pote-box", "Power of the Elements - Booster Box [1st Edition]", "POTE", "", nil)
+	b.AddSealed("ptdn-1", "Phantom Darkness - Booster Pack [1st Edition]", "PTDN", "", nil)
+	b.AddSealed("ptdn-u", "Phantom Darkness - Booster Pack [Unlimited Edition]", "PTDN", "", nil)
+	b.AddSealed("ygld-1", "Yugi's Legendary Decks [2015 1st Edition]", "YGLD", "", nil)
+	b.AddSealed("ygld-u", "Yugi's Legendary Decks [2019 Unlimited Edition]", "YGLD", "", nil)
+	b.SortSealed()
+	b.IndexSets()
+
+	productMap := map[int][]string{
+		1: {"pote-1"}, 2: {"pote-box"}, 3: {"ptdn-u"}, 4: {"ptdn-1"}, 5: {"ygld-u"},
+	}
+	// Product 3 and 4 are each a run of their own; 2 has no twin.
+	b.RoutePrintRuns(productMap, map[string]bool{"ptdn-1": true, "ptdn-u": true})
+	want := map[int][]string{
+		1: {"pote-u", "pote-1"},
+		2: {"pote-box"},
+		3: {"ptdn-u"},
+		4: {"ptdn-1"},
+		5: {"ygld-u", "ygld-1"},
+	}
+	for id, uuids := range want {
+		if !slices.Equal(productMap[id], uuids) {
+			t.Errorf("product %d prices %v, want %v", id, productMap[id], uuids)
 		}
 	}
 }
