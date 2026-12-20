@@ -1123,6 +1123,81 @@ func SealedIsLanguageVariant(name string) bool {
 	return sealedMarksJapanPrinting(name)
 }
 
+// sealedRunRe matches the bracket a datastore closes a sealed name with when it
+// files the product in two print runs: "[1st Edition]", "[2019 Unlimited
+// Edition]".
+var sealedRunRe = regexp.MustCompile(`\s*\[(?:\d{4} )?(1st|Unlimited) Edition\]`)
+
+// sealedPrintRuns names the two print runs a datastore files a sealed product
+// in, "X [1st Edition]" beside "X [Unlimited Edition]", for the uuid of either
+// one: the unlimited run first, then the 1st edition. It answers false for a
+// product with no such twin in its set, or with more than one.
+func (b *Backend) sealedPrintRuns(uuid string) (unlimited, first string, found bool) {
+	co, err := b.GetUUID(uuid)
+	if err != nil {
+		return "", "", false
+	}
+	mark := sealedRunRe.FindStringSubmatch(co.Name)
+	if mark == nil {
+		return "", "", false
+	}
+	base := sealedRunRe.ReplaceAllString(co.Name, "")
+	var twin string
+	for _, other := range b.GetSealedUUIDsInSet(co.SetCode) {
+		otherCard, err := b.GetUUID(other)
+		if err != nil || other == uuid {
+			continue
+		}
+		otherMark := sealedRunRe.FindStringSubmatch(otherCard.Name)
+		if otherMark == nil || otherMark[1] == mark[1] || sealedRunRe.ReplaceAllString(otherCard.Name, "") != base {
+			continue
+		}
+		if twin != "" {
+			return "", "", false
+		}
+		twin = other
+	}
+	if twin == "" {
+		return "", "", false
+	}
+	if mark[1] == "1st" {
+		return twin, uuid, true
+	}
+	return uuid, twin, true
+}
+
+// RoutePrintRuns lets a store product sold in both print runs of a sealed
+// product price each run on its own product: wherever the product it landed
+// on has a twin in the other run, which holds no id of the store and is not
+// another product's landing, productMap takes both, the unlimited one first.
+// A product with no such twin keeps its landing, whatever its listings say.
+// holders is every product a store id reaches.
+func (b *Backend) RoutePrintRuns(productMap map[int][]string, holders map[string]bool) {
+	placed := map[string]bool{}
+	for _, uuids := range productMap {
+		for _, uuid := range uuids {
+			placed[uuid] = true
+		}
+	}
+	for id, uuids := range productMap {
+		if len(uuids) != 1 {
+			continue
+		}
+		unlimited, first, found := b.sealedPrintRuns(uuids[0])
+		if !found {
+			continue
+		}
+		twin := unlimited
+		if uuids[0] == unlimited {
+			twin = first
+		}
+		if placed[twin] || holders[twin] {
+			continue
+		}
+		productMap[id] = []string{unlimited, first}
+	}
+}
+
 // SealedIsEmptyPackaging reports whether a storefront's product name says the
 // box, tin or tube is sold without what it holds ("Eevee V Empty Tin").
 func SealedIsEmptyPackaging(name string) bool {
