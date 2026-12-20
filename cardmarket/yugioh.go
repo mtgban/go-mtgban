@@ -464,16 +464,19 @@ func rarityNames(worded, rarity string) bool {
 
 // resolveYugioh names a Yu-Gi-Oh product's printing. The catalog carries no
 // collector number to tell its same-name products apart, so a product
-// resolves through an id first - the one yugiohByID reads, then the
-// TCGplayer id the bridge knows it by - and only falls back on what the
-// catalog says of it. Its second column is the first edition's.
+// resolves through an id first - the datastore's, the one yugiohByID reads,
+// then the TCGplayer id the bridge knows it by - and only falls back on what
+// the catalog says of it. Its second column is the first edition's.
 func resolveYugioh(r *resolver, product *cm.Product) (string, string, bool, error) {
-	if yugiohNoRow[product.IDProduct] {
+	// A product named by id, the datastore's or yugiohByID's, is that
+	// printing; its wording reads as a European print or another card.
+	cardID := r.backend.ConvertID(matcher.IDSpaceCardmarket, fmt.Sprint(product.IDProduct))
+	if cardID == "" && yugiohNoRow[product.IDProduct] {
 		return "", "", false, errNoPrinting
 	}
-	// A product named by id is that printing; its wording reads as a
-	// European print or another card.
-	cardID := r.yugiohByID(product)
+	if cardID == "" {
+		cardID = r.yugiohByID(product)
+	}
 	byID := cardID != ""
 	if !byID {
 		var err error
