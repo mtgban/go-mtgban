@@ -183,6 +183,19 @@ func TestListedAsSlab(t *testing.T) {
 		{"PSA 9?", false, false},
 		{"PSA 10 or better, want to grade it?", false, false},
 		{"Near mint, light play", false, false},
+		{"PSA 10 candidate", false, false},
+		{"PSA 10 ready", false, false},
+		{"PSA 9-10 quality", false, false},
+		{"Mint PSA 10 potential", false, false},
+		{"PSA 10 worthy, raw", false, false},
+		{"BGS 9.5 candidate - raw card", false, false},
+		{"PSA 10 condition, not graded", false, false},
+		{"PSA 10 condition, ungraded", false, false},
+		{"GRAAD 7,5 RAW PRICE - NM CARD", false, true},
+		{"PSA 9 // monday ready", false, true},
+		{"PSA 10 - Authentic, top seller quality", false, true},
+		{"CGC 8.5 [ Cracked Case ]", false, true},
+		{"PSA 9 candidate", true, true},
 	} {
 		got := listedAsSlab(Product{Graded: tt.graded, Description: tt.description})
 		if got != tt.want {
