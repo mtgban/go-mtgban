@@ -49,9 +49,6 @@ type resultChan struct {
 	invEntry   *mtgban.InventoryEntry
 	buyEntry   *mtgban.BuylistEntry
 	tradeEntry *mtgban.BuylistEntry
-
-	// err is a page that failed, counted where results are consumed
-	err error
 }
 
 func (abu *ABUGames) printf(format string, a ...any) {
