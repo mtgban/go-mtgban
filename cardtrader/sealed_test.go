@@ -187,10 +187,10 @@ func TestBuildProductMapSkipsSilently(t *testing.T) {
 	ct.logCallback = func(format string, a ...any) {
 		logged = append(logged, fmt.Sprintf(format, a...))
 	}
-	abroad := []EditableProperty{{Name: "fab_language", PossibleValues: []any{"fr", "de"}}}
+	abroad := BlueprintLanguages{"fr", "de"}
 	productMap := ct.buildProductMap(map[int]*Blueprint{
 		1: {ID: 1, Name: "Crucible of War Japanese Booster Box"},
-		2: {ID: 2, Name: "Crucible of War Booster Box", EditableProperties: abroad},
+		2: {ID: 2, Name: "Crucible of War Booster Box", Languages: abroad},
 		3: {ID: 3, Name: "Crucible of War Empty Box"},
 		4: {ID: 4, Name: "Nothing The Resolver Knows"},
 	})

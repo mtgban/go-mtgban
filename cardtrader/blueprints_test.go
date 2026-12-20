@@ -2,6 +2,7 @@ package cardtrader
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"io"
 	"net/http"
@@ -75,5 +76,30 @@ func TestBlueprintsForGameIDOrder(t *testing.T) {
 	wantLogs := []string{"skipping 4 Four due to boom", "Lost the blueprints of 1 of 5 expansions"}
 	if !slices.Equal(logs, wantLogs) {
 		t.Errorf("got logs %q, want %q", logs, wantLogs)
+	}
+}
+
+// TestBlueprintLanguages pins that a blueprint keeps the choices of its first
+// language property alone, and none where it names no language.
+func TestBlueprintLanguages(t *testing.T) {
+	data := `[` +
+		`{"id":1,"editable_properties":[` +
+		`{"name":"condition","type":"string","default_value":"Near Mint","possible_values":["Near Mint","Played"]},` +
+		`{"name":"mtg_foil","type":"boolean","default_value":"false","possible_values":[true,false]},` +
+		`{"name":"mtg_language","type":"string","default_value":"en","possible_values":["en","fr","jp"]},` +
+		`{"name":"fab_language","type":"string","default_value":"de","possible_values":["de"]}]},` +
+		`{"id":2,"editable_properties":[{"name":"signed","type":"boolean","possible_values":[true,false]}]},` +
+		`{"id":3,"editable_properties":null},` +
+		`{"id":4}]`
+	var blueprints []Blueprint
+	err := json.Unmarshal([]byte(data), &blueprints)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[int][]string{1: {"en", "fr", "jp"}}
+	for _, bp := range blueprints {
+		if !slices.Equal(bp.Languages, want[bp.ID]) {
+			t.Errorf("blueprint %d: languages %q, want %q", bp.ID, bp.Languages, want[bp.ID])
+		}
 	}
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -298,17 +299,43 @@ type Blueprint struct {
 		Number   string `json:"collector_number"`
 		Language string `json:"mtg_language"`
 	} `json:"fixed_properties"`
-	// EditableProperties are what a listing of this blueprint may state, the
-	// languages it is sold in among them.
-	EditableProperties []EditableProperty `json:"editable_properties"`
+	// Languages are the languages a listing of this blueprint may be sold
+	// in, the one editable property read.
+	Languages BlueprintLanguages `json:"editable_properties"`
 	// Needed to extract year for certain sets
 	Slug string `json:"slug"`
 }
 
-// EditableProperty is one property a listing may set, with its choices.
-type EditableProperty struct {
-	Name           string `json:"name"`
-	PossibleValues []any  `json:"possible_values"`
+// BlueprintLanguages are the choices of a blueprint's "<game>_language"
+// editable property, decoded from the list of all of them; nil where the
+// blueprint names none.
+type BlueprintLanguages []string
+
+// UnmarshalJSON keeps the string choices of the first language property and
+// drops the other properties.
+func (languages *BlueprintLanguages) UnmarshalJSON(data []byte) error {
+	var properties []struct {
+		Name           string `json:"name"`
+		PossibleValues []any  `json:"possible_values"`
+	}
+	err := json.Unmarshal(data, &properties)
+	if err != nil {
+		return err
+	}
+	*languages = nil
+	for _, property := range properties {
+		if !strings.HasSuffix(property.Name, "_language") {
+			continue
+		}
+		for _, value := range property.PossibleValues {
+			language, ok := value.(string)
+			if ok {
+				*languages = append(*languages, language)
+			}
+		}
+		break
+	}
+	return nil
 }
 
 // ProductProperties are what a listing says about its copy: condition,
