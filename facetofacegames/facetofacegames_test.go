@@ -164,6 +164,20 @@ func TestResolve(t *testing.T) {
 			"FWBDE", "290", "",
 		},
 		{
+			"a Fourth Edition Black Border copy with no ids, its language named in part",
+			matcher.GameMagic,
+			Row{DisplayTitle: "Alabaster Potion - Chinese [1] [Fourth Edition Black Border: Chinese] [Non-Foil] / NM", CardName: "Alabaster Potion", Finish: "Non-Foil",
+				SetCode: "4BBc", Number: "1"},
+			"4BBZHT", "1", "",
+		},
+		{
+			"a Foreign Black Border copy with no ids",
+			matcher.GameMagic,
+			Row{DisplayTitle: "Animate Wall - German [1] [Foreign Black Border: German] [Non-Foil] / NM", CardName: "Animate Wall", Finish: "Non-Foil",
+				SetCode: "FBBg", Number: "1"},
+			"FBBDE", "1", "",
+		},
+		{
 			"an oversized card under the regular one's ids",
 			matcher.GameMagic,
 			Row{DisplayTitle: "Two-Headed Dragon - OVERSIZED [Eighth Edition]/PL/NF", CardName: "Two-Headed Dragon", Finish: "Non-Foil",
