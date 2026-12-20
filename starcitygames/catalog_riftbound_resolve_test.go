@@ -1,6 +1,7 @@
 package starcitygames
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -78,6 +79,8 @@ func TestRiftboundPromoSkuEvent(t *testing.T) {
 		{"SGL-RIFT-PRM-NN_SFD_R04b-ENF", "Body Rune", "R04b", "SFD", "R4b"},
 		{"SGL-RIFT-PRM-NN_VEN_R04b-ENF", "Body Rune", "R04b", "VEN", "R4b"},
 		{"SGL-RIFT-PRM-NN_SFD_007-ENF", "Gem Jammer", "007", "OPP", "7"},
+		{"SGL-RIFT-PRM-SGN_003-ENF", "Ultrasoft Poro", "003", "SGN", "3"},
+		{"SGL-RIFT-PRM-OPP_275-ENF", "Altar to Unity", "275", "", ""},
 	} {
 		t.Run(tt.sku, func(t *testing.T) {
 			p := CatalogProduct{
@@ -86,6 +89,12 @@ func TestRiftboundPromoSkuEvent(t *testing.T) {
 				CollectorNumber: tt.number, ProductType: ProductTypeSingles,
 			}
 			id, err := resolveProduct(b, GameRiftbound, p)
+			if tt.wantSet == "" {
+				if err == nil {
+					t.Errorf("%s resolved to %s, want a refusal", tt.sku, id)
+				}
+				return
+			}
 			if err != nil {
 				t.Fatalf("resolveProduct(%s) = %v", tt.sku, err)
 			}
@@ -97,5 +106,21 @@ func TestRiftboundPromoSkuEvent(t *testing.T) {
 				t.Errorf("%s resolved to %s #%s, want %s #%s", tt.sku, co.SetCode, co.Number, tt.wantSet, tt.wantNo)
 			}
 		})
+	}
+}
+
+// TestRiftboundForeignIsSilent pins that a product sold in another language is
+// skipped without a refusal: the datastore carries Riftbound in English only.
+func TestRiftboundForeignIsSilent(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameRiftbound)
+
+	p := CatalogProduct{
+		SKU: "SGL-RIFT-PRM-TFT_OGN_275a-FRF", Name: "Altar to Unity", Game: "Riftbound",
+		Set: "Promotional Cards", Finish: "Foil", FinishGroup: "Foil", Language: "French",
+		CollectorNumber: "275a", ProductType: ProductTypeSingles,
+	}
+	_, err := resolveProduct(b, GameRiftbound, p)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("resolveProduct(%s) = %v, want ErrUnsupported", p.SKU, err)
 	}
 }
