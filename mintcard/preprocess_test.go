@@ -282,6 +282,7 @@ func TestProcessEntryTitle(t *testing.T) {
 		{Card{ID: "1", Name: "Volcanic Island (DMG)", Price: "400", BuyPrice: "300", Quantity: 1}, "NM", "Regular", "Revised Edition", "3ED", mtgban.PO, false, "3ED", "291"},
 		{Card{ID: "2", Name: "Plateau (MP)", Price: "200", BuyPrice: "150", Quantity: 1}, "NM", "Regular", "Revised Edition", "3ED", mtgban.MP, false, "3ED", "284"},
 		{Card{ID: "4", Name: "Tundra", Price: "400", BuyPrice: "320", Quantity: 1}, "Used", "Regular", "Revised Edition", "3ED", mtgban.MP, false, "3ED", "289"},
+		{Card{ID: "3", Name: "Island (2144)", Number: "102", Price: "5", BuyPrice: "2", Quantity: 1}, "NM", "Foil", "Secret Lair", "SLD", mtgban.NM, true, "SLD", "2144"},
 	} {
 		mint := NewScraper(b)
 		mint.processEntry(map[int]string{}, tt.card, tt.feedCond, tt.finish, "English", tt.edition, tt.code, "1")

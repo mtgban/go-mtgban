@@ -3,6 +3,7 @@ package mintcard
 import (
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -182,6 +183,15 @@ func preprocess(b *matcher.Backend, cardName, number, finish, langauge, edition,
 		// The shelf holds the drops, the convention promos and the
 		// commander decks alike, and only the card says which
 		edition = setCode
+		// The title's own number is the one the set holds for the name,
+		// where the number field can repeat another drop's
+		for _, v := range s[1:] {
+			v = strings.TrimLeft(v, "0")
+			_, err := strconv.Atoi(v)
+			if err == nil && len(b.MatchInSetNumber(cardName, setCode, v)) == 1 {
+				number = v
+			}
+		}
 		if len(b.MatchInSet(cardName, "SLD")) == 0 && len(b.MatchInSet(cardName, "SLP")) > 0 {
 			edition = "SLP"
 		}
