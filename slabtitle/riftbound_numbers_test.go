@@ -153,11 +153,9 @@ func TestRiftboundReadsACatalogWithoutSubtitles(t *testing.T) {
 // Every overnumbered copy is read as Yone #233 is, whether or not
 // the catalog lists a signed twin under it: an overnumbered title that does
 // not call the copy signed matches the unsigned product only beside
-// Fanatics' own stated number without the star. The catalog files the
-// signed Jarvan IV of Radiance as "Jarvan IV, Exemplar of Demacia" #179*,
-// not #176*, and lists no signed Ekko at all; neither is evidence that the
-// slab is unsigned. A title in the run's overnumbered range that leaves out
-// the word is read the same.
+// Fanatics' own stated number without the star. The catalog lists no signed
+// Ekko at all, which is not evidence that the slab is unsigned. A title in
+// the run's overnumbered range that leaves out the word is read the same.
 func TestRiftboundNeedsTheStatedNumberOnEveryOvernumberedCard(t *testing.T) {
 	r := riftbound(t)
 	const (
@@ -190,6 +188,6 @@ func TestRiftboundNeedsTheStatedNumberOnEveryOvernumberedCard(t *testing.T) {
 	}
 	// A title naming the signed copy still matches it.
 	checkRiftboundAt(t, r, "alt", []riftboundCase{
-		{"2026 Riftbound League of Legends Radiance Signature Overnumber Jarvan IV Exemplar of Demacia #179* PSA 10", "179*", Matched, 724641, "Foil", ""},
+		{"2026 Riftbound League of Legends Radiance Signature Overnumber Agony's Embrace #175* PSA 10", "175*", Matched, 724642, "Foil", ""},
 	})
 }
