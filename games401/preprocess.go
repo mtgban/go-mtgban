@@ -62,8 +62,12 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 		}
 		err = g.idLands(cardID, product.DisplayName, name, code, sku, number)
 		if err != nil {
-			refused = fmt.Errorf("id %s %w", id, err)
-			continue
+			listed, found := g.listReprint(name, code, number, finish)
+			if !found {
+				refused = fmt.Errorf("id %s %w", id, err)
+				continue
+			}
+			cardID = listed
 		}
 		// The id can name the copy itself, whose language the datastore
 		// spells in full: "Portuguese (Brazil)", "Chinese Simplified".
@@ -129,6 +133,22 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 		return "", fmt.Errorf("wording landed %s %s, not %s %s", co.SetCode, co.Number, code, number)
 	}
 	return cardID, nil
+}
+
+// listReprint is the List printing a sku names by its origin, PLST DMR-24,
+// where the tag names another origin's: the title spells it out too, "DMR
+// Reprint (PLST)".
+func (g *Games401) listReprint(name, code, number, finish string) (string, bool) {
+	if !strings.Contains(number, "-") {
+		return "", false
+	}
+	for _, card := range g.backend.MatchInSet(name, code) {
+		if numbersAgree(card.Number, number) {
+			cardID, err := g.backend.MatchIDFinish(card.UUID, finish)
+			return cardID, err == nil
+		}
+	}
+	return "", false
 }
 
 // copyOfSet reports whether a printing is in the set a title names, or in
