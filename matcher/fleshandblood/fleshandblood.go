@@ -106,6 +106,10 @@ type DatastoreCard struct {
 		// FabID is the official Legend Story Studios card identifier,
 		// annotated where the builder could align the two sources.
 		FabID string `json:"fabId,omitempty"`
+
+		// CardmarketID is the Cardmarket product a printing only Cardmarket
+		// sells is priced by.
+		CardmarketID int `json:"cardmarketId,omitempty"`
 	} `json:"externalLinks"`
 
 	// Identifiers are the store ids by name; they win over ExternalLinks.
@@ -302,7 +306,7 @@ func qualifiedName(card *DatastoreCard, printingsByName map[string][]string) str
 }
 
 func (payload *Datastore) newBackend() *matcher.Backend {
-	b := matcher.NewBackend(matcher.IDSpaceTCGplayer)
+	b := matcher.NewBackend(matcher.IDSpaceTCGplayer, matcher.IDSpaceCardmarket)
 
 	for code, set := range payload.Sets {
 		b.AllSets = append(b.AllSets, code)
@@ -426,7 +430,12 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		if id := card.ExternalLinks.FabID; id != "" {
 			identifiers["fabId"] = id
 		}
-		// A printing with neither keeps the nil map it had, so nothing is
+		if card.ExternalLinks.CardmarketID != 0 {
+			mcmID := fmt.Sprint(card.ExternalLinks.CardmarketID)
+			identifiers["mcmId"] = mcmID
+			b.ExternalIdentifiers[matcher.IDSpaceCardmarket][mcmID] = card.ID
+		}
+		// A printing with none keeps the nil map it had, so nothing is
 		// stamped with an empty string for want of a value.
 		if len(identifiers) > 0 {
 			convertedCard.Identifiers = identifiers
@@ -482,4 +491,5 @@ func (card *DatastoreCard) readIdentifiers() {
 	links := &card.ExternalLinks
 	links.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", links.TcgPlayerID)
 	links.FabID = matcher.LinkString(card.Identifiers, "fabId", links.FabID)
+	links.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", links.CardmarketID)
 }

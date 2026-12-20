@@ -60,3 +60,22 @@ func TestFabIDAlternateNumber(t *testing.T) {
 		}
 	}
 }
+
+// TestCardmarketIDIsIndexed pins that a printing published with a Cardmarket
+// id is found by it, as the Cardmarket scrapers look it up.
+func TestCardmarketIDIsIndexed(t *testing.T) {
+	fixture := strings.Replace(fabIDFixture, `"cards": [`, `"cards": [
+		{"identifiers": {"mcmId": "821689"}, "finish": "Cold Foil", "id": "jdg037_mkm821689_coldfoil", "name": "Intellect Penalty", "number": "JDG037", "rarity": "Promo", "setCode": "MST"},`, 1)
+	b, err := Load(strings.NewReader(fixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := b.ConvertID(matcher.IDSpaceCardmarket, "821689")
+	if got != "jdg037_mkm821689_coldfoil" {
+		t.Errorf("Cardmarket 821689 resolved to %q, want jdg037_mkm821689_coldfoil", got)
+	}
+	co, err := b.GetUUID(got)
+	if err != nil || co.Identifiers["mcmId"] != "821689" {
+		t.Errorf("the printing carries identifiers %v (%v), want mcmId 821689", co, err)
+	}
+}
