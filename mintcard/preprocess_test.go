@@ -8,6 +8,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
@@ -260,6 +261,41 @@ func TestProcessEntryDuelDecks(t *testing.T) {
 			if co.SetCode != tt.wantSet || co.Number != tt.wantNumber {
 				t.Errorf("processEntry(%q) = %s %s, want %s %s", tt.name, co.SetCode, co.Number, tt.wantSet, tt.wantNumber)
 			}
+		}
+	}
+}
+
+// TestProcessEntryTitle pins that a grade a title or the feed states is the
+// copy's grade and leaves no Near Mint buylist offer, and that a Secret Lair
+// title's number outranks the number field.
+func TestProcessEntryTitle(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, tt := range []struct {
+		card             Card
+		feedCond         string
+		finish, edition  string
+		code             string
+		wantCond         mtgban.Condition
+		wantBuy          bool
+		wantSet, wantNum string
+	}{
+		{Card{ID: "1", Name: "Volcanic Island (DMG)", Price: "400", BuyPrice: "300", Quantity: 1}, "NM", "Regular", "Revised Edition", "3ED", mtgban.PO, false, "3ED", "291"},
+		{Card{ID: "2", Name: "Plateau (MP)", Price: "200", BuyPrice: "150", Quantity: 1}, "NM", "Regular", "Revised Edition", "3ED", mtgban.MP, false, "3ED", "284"},
+		{Card{ID: "4", Name: "Tundra", Price: "400", BuyPrice: "320", Quantity: 1}, "Used", "Regular", "Revised Edition", "3ED", mtgban.MP, false, "3ED", "289"},
+	} {
+		mint := NewScraper(b)
+		mint.processEntry(map[int]string{}, tt.card, tt.feedCond, tt.finish, "English", tt.edition, tt.code, "1")
+		if len(mint.inventory) != 1 {
+			t.Fatalf("%s: inventory = %v", tt.card.Name, mint.inventory)
+		}
+		for id, entries := range mint.inventory {
+			co, _ := b.GetUUID(id)
+			if co.SetCode != tt.wantSet || co.Number != tt.wantNum || entries[0].Conditions != tt.wantCond {
+				t.Errorf("%s: landed %s %s %s, want %s %s %s", tt.card.Name, co.SetCode, co.Number, entries[0].Conditions, tt.wantSet, tt.wantNum, tt.wantCond)
+			}
+		}
+		if (len(mint.buylist) > 0) != tt.wantBuy {
+			t.Errorf("%s: buylist = %v, want an offer: %v", tt.card.Name, mint.buylist, tt.wantBuy)
 		}
 	}
 }
