@@ -61,6 +61,13 @@ func TestResolvePromoShelfPrinting(t *testing.T) {
 		// and the MagicCon Tifa reads as the Final Fantasy prerelease.
 		{"Game Edition Cloud, whose ids name the Pro Tour promo", "SGL-MTG-PRM-GAME_2025_001-ENF", "Cloud, Midgar Mercenary", true, "570ca3e8-1563-4cef-8559-776982a78838", "PMEI", "2025-21"},
 		{"MagicCon's Tifa Lockhart", "SGL-MTG-PRM-PTQ_2025_002-ENF", "Tifa Lockhart", true, "", "PF25", "9"},
+
+		// 2026 shelves: ids that name another printing or none, shelves the
+		// sku prefix tables did not know, and two Star Trek numbers swapped.
+		{"Marvel's Swords to Plowshares, whose id names the judge promo", "SGL-MTG-PRM-PSA_2026_001-ENF", "Swords to Plowshares", true, "e136f064-459a-49b1-a501-9b935db11e35", "PMEI", "2026-4"},
+		{"Japan Standard Cup", "SGL-MTG-PRM-JSC_2026_002-ENF", "Unstoppable Slasher", true, "", "PJSC", "2026-2"},
+		{"MagicFest 2026", "SGL-MTG-PRM-MF_2026_008-ENF", "Explore", true, "", "PF26", "13"},
+		{"Spock carries McCoy's number", "SGL-MTG-TRK2-329-ENF", "Spock, Always Your Friend", true, "", "TRK", "331"},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			finish, group := "Non-foil", "Non-foil"

@@ -130,14 +130,14 @@ var playPromoPrefixes = map[string]bool{
 // goes with them. Each names a year, and the year's promos are one PF<yy> set
 // whatever the convention was called that year.
 var conventionPrefixes = map[string]bool{
-	"FEST": true, "CF": true, "MC": true, "MFCMD": true,
+	"FEST": true, "CF": true, "MC": true, "MF": true, "MFCMD": true,
 }
 
 // soleShelfSets maps the SCG SKU prefixes of promo shelves that each hold one
 // printing of a card to the set that shelf is, the collector number being the
 // card's place in that set rather than the sku's own count.
 var soleShelfSets = map[string]string{
-	"DM": "PMDA", "JSS": "PSUS", "30C": "P30T", "MLF": "LMAR",
+	"DM": "PMDA", "JSC": "PJSC", "JSS": "PSUS", "30C": "P30T", "MLF": "LMAR",
 }
 
 // isPlayPromoSet reports whether a set code is one of the Wizards Play Network /

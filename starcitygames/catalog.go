@@ -1067,7 +1067,11 @@ func resolveMagic(b *matcher.Backend, p CatalogProduct, foil bool) (string, erro
 
 	// A promo-shelf printing is steered by its sku for the same reason the
 	// Portal pair is: the identifiers name another printing entirely.
-	if printing, found := promoShelfPrintings[skuNumber(p.SKU)]; found {
+	printing, found := promoShelfPrintings[skuNumber(p.SKU)]
+	if !found {
+		printing, found = swappedSkuNumbers[skuSetCode(p.SKU)+"-"+skuNumber(p.SKU)]
+	}
+	if found {
 		out := b.MatchWithNumber("", printing.set, printing.number)
 		if len(out) == 1 {
 			return b.MatchID(out[0].UUID, foil, etched)
@@ -1333,6 +1337,11 @@ var promoShelfPrintings = map[string]struct{ set, number string }{
 	"GAME_2025_001": {"PMEI", "2025-21"},
 	"PTQ_2025_002":  {"PF25", "9"},
 
+	// Command Tower carries no id and its wording finds the other PMEI one;
+	// Swords to Plowshares carries the judge promo's scryfall id.
+	"GEV_MSH_001b": {"PMEI", "2026-13"},
+	"PSA_2026_001": {"PMEI", "2026-4"},
+
 	// Japanese promos with no identifier at all, each the only printing of
 	// its name in that language: Final Fantasy's buy-a-box pair and the
 	// Pro Tour Eternal Wanderer.
@@ -1379,6 +1388,13 @@ func catalogFinish(game int, p CatalogProduct) string {
 		return lorcanaFinish(p.Finish)
 	}
 	return ""
+}
+
+// swappedSkuNumbers names the printing behind a sku whose number is another
+// card's in the same set, keyed by set segment and number.
+var swappedSkuNumbers = map[string]struct{ set, number string }{
+	"TRK2-329": {"TRK", "331"},
+	"TRK2-331": {"TRK", "329"},
 }
 
 // carriesSkuNumber reports whether the printing a vendor id lands on carries
