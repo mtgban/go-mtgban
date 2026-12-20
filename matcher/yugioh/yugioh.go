@@ -98,6 +98,9 @@ type DatastoreCard struct {
 	ExternalLinks struct {
 		TcgPlayerID int `json:"tcgPlayerId"`
 		KonamiID    int `json:"konamiId"`
+		// CardmarketID is the Cardmarket product a printing no TCGplayer
+		// product sells is priced by.
+		CardmarketID int `json:"cardmarketId,omitempty"`
 	} `json:"externalLinks"`
 
 	// Identifiers are the store ids by name; they win over ExternalLinks.
@@ -193,7 +196,7 @@ func qualifiedName(card *DatastoreCard, printingsByName map[string][]string) str
 }
 
 func (payload *Datastore) newBackend() *matcher.Backend {
-	b := matcher.NewBackend(matcher.IDSpaceTCGplayer)
+	b := matcher.NewBackend(matcher.IDSpaceTCGplayer, matcher.IDSpaceCardmarket)
 
 	for code, set := range payload.Sets {
 		b.AllSets = append(b.AllSets, code)
@@ -306,7 +309,8 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		}
 		convertedCard.FoilUUIDs = foilUUIDs
 
-		if card.ExternalLinks.TcgPlayerID != 0 || card.ExternalLinks.KonamiID != 0 {
+		links := card.ExternalLinks
+		if links.TcgPlayerID != 0 || links.KonamiID != 0 || links.CardmarketID != 0 {
 			convertedCard.Identifiers = map[string]string{}
 		}
 		if card.ExternalLinks.TcgPlayerID != 0 {
@@ -322,6 +326,11 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 			// through ExternalIdentifiers, since nothing looks it up by
 			// itself the way a vendor id is looked up.
 			convertedCard.Identifiers["konamiId"] = fmt.Sprint(card.ExternalLinks.KonamiID)
+		}
+		if links.CardmarketID != 0 {
+			mcmID := fmt.Sprint(links.CardmarketID)
+			convertedCard.Identifiers["mcmId"] = mcmID
+			b.ExternalIdentifiers[matcher.IDSpaceCardmarket][mcmID] = card.ID
 		}
 
 		b.Sets[card.SetCode].Cards = append(b.Sets[card.SetCode].Cards, convertedCard)
@@ -351,9 +360,10 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 
 // productKey names the product an entry is a printing of, read off what the
 // entry publishes. A product the catalog sells stamps its product id on every
-// printing of it; an entry the builder mints carries none, and names the
-// European code its print runs were minted together from as its number. An
-// entry naming neither is a product of one printing, and stands for itself.
+// printing of it, and one minted from a Cardmarket product that product's id;
+// an entry the builder mints from neither names the European code its print
+// runs were minted together from as its number. An entry naming none of them
+// is a product of one printing, and stands for itself.
 //
 // Nothing here takes an id apart. The tail an id ends in is the builder's to
 // spell, and a loader that reads one stops folding the day the spelling
@@ -361,6 +371,9 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 func (card *DatastoreCard) productKey() string {
 	if card.ExternalLinks.TcgPlayerID != 0 {
 		return fmt.Sprint(card.ExternalLinks.TcgPlayerID)
+	}
+	if card.ExternalLinks.CardmarketID != 0 {
+		return "cardmarket " + fmt.Sprint(card.ExternalLinks.CardmarketID)
 	}
 	if card.Number != "" {
 		return "number " + card.Number
@@ -373,4 +386,5 @@ func (card *DatastoreCard) readIdentifiers() {
 	links := &card.ExternalLinks
 	links.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", links.TcgPlayerID)
 	links.KonamiID = matcher.LinkID(card.Identifiers, "konamiId", links.KonamiID)
+	links.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", links.CardmarketID)
 }

@@ -134,3 +134,30 @@ func TestMintedRunsShareAPrinting(t *testing.T) {
 		}
 	}
 }
+
+// TestCardmarketIDIsIndexed pins that a printing published with a Cardmarket
+// id is found by it, and that two at one number stay two products.
+func TestCardmarketIDIsIndexed(t *testing.T) {
+	fixture := strings.Replace(mintedRunsFixture, `"externalLinks": {"konamiId": 5318639}}`,
+		`"identifiers": {"mcmId": "829739"}}`, 1)
+	fixture = strings.Replace(fixture, `"externalLinks": {"konamiId": 5318639}}`,
+		`"identifiers": {"mcmId": "829740"}}`, 1)
+	b, err := Load(strings.NewReader(fixture))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for mcmID, want := range map[string]string{"829739": "mrl-e047_unlimited", "829740": "mrl-e047_1stedition"} {
+		got := b.ConvertID(matcher.IDSpaceCardmarket, mcmID)
+		if got != want {
+			t.Errorf("Cardmarket %s resolved to %q, want %q", mcmID, got, want)
+		}
+		co, err := b.GetUUID(got)
+		if err != nil || co.Identifiers["mcmId"] != mcmID {
+			t.Errorf("%s carries identifiers %v (%v), want mcmId %s", want, co, err, mcmID)
+		}
+	}
+	n := len(b.Sets["MRL"].Cards)
+	if n != 2 {
+		t.Errorf("two Cardmarket products loaded as %d printings, want 2", n)
+	}
+}
