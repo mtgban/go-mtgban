@@ -159,7 +159,7 @@ nothing - the EV is the value of the openable rest.
 
 Whole products are skipped earlier, in `Load`:
 
-- Products of category `land_station`.
+- Products of subtype `land_station`.
 - Products with `Japanese` in the name that open to a card in another
   language, as War of the Spark's do.
 
