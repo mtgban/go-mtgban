@@ -18,6 +18,17 @@ import (
 	api "github.com/mtgban/go-tcgplayer"
 )
 
+// titleGrades maps the grades a listing's title states onto conditions.
+var titleGrades = []struct {
+	text string
+	cond mtgban.Condition
+}{
+	{"(HP)", mtgban.HP},
+	{"(MP)", mtgban.MP},
+	{"(DMG)", mtgban.PO},
+	{"(Damaged)", mtgban.PO},
+}
+
 // MTGMintCard prices MTG Mint Card's singles, both what they sell and what
 // they buy.
 type MTGMintCard struct {
@@ -154,11 +165,10 @@ func (mint *MTGMintCard) processEntry(sku2uuid map[int]string, card Card, condit
 		mint.printf("unsupported %s condition", condition)
 		return
 	}
-	if strings.Contains(card.Name, "(HP)") {
-		cond = mtgban.HP
-	}
-	if strings.Contains(card.Name, "(DMG)") || strings.Contains(card.Name, "(Damaged)") {
-		cond = mtgban.PO
+	for _, tag := range titleGrades {
+		if strings.Contains(card.Name, tag.text) {
+			cond = tag.cond
+		}
 	}
 
 	link := "https://www.mtgmintcard.com/index.php?main_page=product_info&products_id=" + card.ID
@@ -234,7 +244,8 @@ func (mint *MTGMintCard) processEntry(sku2uuid map[int]string, card Card, condit
 		}
 	}
 
-	if card.BuyPrice != "" {
+	// The buylist prices only the offer for a Near Mint copy
+	if card.BuyPrice != "" && cond == mtgban.NM {
 		buyPrice, err := strconv.ParseFloat(card.BuyPrice, 64)
 		if err != nil {
 			mint.printf("%v", err)
