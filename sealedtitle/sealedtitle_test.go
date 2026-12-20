@@ -192,6 +192,7 @@ var testCatalogues = map[matcher.Game]struct {
 			"MYVA": "Mystery Vault",
 			"ECPA": "Echoes From the Past",
 			"LAC2": "Lantern Collection II",
+			"DRLE": "Dragon Legacy",
 		},
 		products: []testProduct{
 			{"shva-box-1e", "Shadow Vault - Booster Box [1st Edition]", "SHVA", 0},
@@ -218,6 +219,10 @@ var testCatalogues = map[matcher.Game]struct {
 			// A set numbered with a roman numeral, which sellers say again
 			// in digits.
 			{"lac2-box", "Lantern Collection II Booster Box", "LAC2", 0},
+			// The same box in a named run and with none named, told apart
+			// by its count of packs.
+			{"drle-box-24", "Dragon Legacy Booster Box (24 count)", "DRLE", 0},
+			{"drle-box-unl", "Dragon Legacy Booster Box [Unlimited Edition]", "DRLE", 0},
 		},
 	},
 }
@@ -363,10 +368,10 @@ func TestVersion(t *testing.T) {
 		game matcher.Game
 		want string
 	}{
-		{matcher.GameMagic, "ebay-sealed-magic-9"},
-		{matcher.GamePokemon, "ebay-sealed-pokemon-9"},
-		{matcher.GameOnePiece, "ebay-sealed-onepiece-9"},
-		{matcher.GameYuGiOh, "ebay-sealed-yugioh-9"},
+		{matcher.GameMagic, "ebay-sealed-magic-8"},
+		{matcher.GamePokemon, "ebay-sealed-pokemon-8"},
+		{matcher.GameOnePiece, "ebay-sealed-onepiece-8"},
+		{matcher.GameYuGiOh, "ebay-sealed-yugioh-8"},
 		{matcher.GameLorcana, ""},
 	} {
 		if got := Version(tt.game); got != tt.want {

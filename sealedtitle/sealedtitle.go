@@ -47,10 +47,10 @@ const MethodSealedName = "sealed_name"
 // A version changes whenever a rule or phrase list changes what a title
 // matches to.
 var versions = map[matcher.Game]string{
-	matcher.GameMagic:    "ebay-sealed-magic-9",
-	matcher.GamePokemon:  "ebay-sealed-pokemon-9",
-	matcher.GameOnePiece: "ebay-sealed-onepiece-9",
-	matcher.GameYuGiOh:   "ebay-sealed-yugioh-9",
+	matcher.GameMagic:    "ebay-sealed-magic-8",
+	matcher.GamePokemon:  "ebay-sealed-pokemon-8",
+	matcher.GameOnePiece: "ebay-sealed-onepiece-8",
+	matcher.GameYuGiOh:   "ebay-sealed-yugioh-8",
 }
 
 // Games answers the games of the sealed pass: Magic, Pokemon, One Piece and
@@ -103,6 +103,9 @@ type Matcher struct {
 	// waves are the waves a product is named in ("wave", its number and its
 	// colour), each once.
 	waves [][]string
+	// unbracketed are the sealed products of each set by their name's words
+	// outside brackets, keyed by the set's code and those words.
+	unbracketed map[string][]string
 }
 
 // New builds a game's sealed matcher from its catalogue.
@@ -121,6 +124,7 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 		bigrams:     map[string]bool{},
 		possessives: map[string]bool{},
 		codes:       map[string]bool{},
+		unbracketed: map[string][]string{},
 	}
 	if eras := eraNames[game]; eras != "" {
 		m.eras = regexp.MustCompile(`\b(?:` + eras + `)\b`)
@@ -150,6 +154,8 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 			continue
 		}
 		learn(co.Name)
+		key := unbracketedKey(co)
+		m.unbracketed[key] = append(m.unbracketed[key], uuid)
 		for _, match := range reWave.FindAllStringSubmatch(fold(co.Name), -1) {
 			wave := []string{"wave", match[1], match[2]}
 			if !slices.ContainsFunc(m.waves, func(w []string) bool { return slices.Equal(w, wave) }) {
@@ -223,6 +229,12 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 				findings = append(findings, finding{ReasonSeveralUnits, "", 0})
 			}
 			uuid = ""
+		}
+	}
+	if uuid != "" {
+		runs := m.otherRuns(row.Title, c.bare, uuid)
+		if runs != nil {
+			uuid, tied = "", runs
 		}
 	}
 	reached := tied
@@ -370,6 +382,42 @@ func (m *Matcher) withoutArt(title string) (string, string) {
 		}
 	}
 	return rest, uuid
+}
+
+// runWords are the words a catalogue's bracket names a print run by:
+// "[1st Edition]", "[Unlimited Edition]".
+var runWords = []string{"1st", "unlimited", "limited"}
+
+// unbracketedKey is a product's set code and the words of its name outside
+// brackets and parentheses.
+func unbracketedKey(co *matcher.CardObject) string {
+	return co.SetCode + "|" + line(words(reAside.ReplaceAllString(co.Name, " ")))
+}
+
+// otherRuns answers the products a title stating no print run ties: the one
+// it reached, named with a run ("Booster Box [Unlimited Edition]"), and those
+// of its set named the same outside brackets ("Booster Box (24 count)") that
+// the title agrees with and fits. It answers nil when there are none.
+func (m *Matcher) otherRuns(title, cleaned, uuid string) []string {
+	co := m.b.UUIDs[uuid]
+	inside := words(strings.Join(reAside.FindAllString(co.Name, -1), " "))
+	said := strings.Fields(cleaned)
+	named := slices.ContainsFunc(runWords, func(w string) bool { return slices.Contains(inside, w) })
+	stated := slices.ContainsFunc(runWords, func(w string) bool { return slices.Contains(said, w) })
+	if !named || stated {
+		return nil
+	}
+	runs := []string{uuid}
+	for _, other := range m.unbracketed[unbracketedKey(co)] {
+		if other != uuid && m.agrees(cleaned, other) && m.fits(title, cleaned, other) == "" {
+			runs = append(runs, other)
+		}
+	}
+	if len(runs) < 2 {
+		return nil
+	}
+	slices.Sort(runs)
+	return runs
 }
 
 // reWave is how a catalogue names the wave a product was printed in, by
