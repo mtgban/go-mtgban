@@ -3,6 +3,8 @@ package cardmarket
 import (
 	"slices"
 	"testing"
+
+	cm "github.com/mtgban/go-cardmarket"
 )
 
 // TestSealedNameTokens pins what makes two names comparable: the print-run
@@ -76,4 +78,17 @@ func TestPrintRunIndexResolve(t *testing.T) {
 		}
 	}
 	_ = slices.Contains([]string{}, "")
+}
+
+// TestNamesSecondUUID pins that a Yu-Gi-Oh listing names its print run by the
+// edition flag, which that game has instead of a foil.
+func TestNamesSecondUUID(t *testing.T) {
+	mkm := &Sealed{gameID: cm.GameYuGiOh}
+	if !mkm.namesSecondUUID(cm.Article{IsFirstEd: true}) || mkm.namesSecondUUID(cm.Article{IsFoil: true}) {
+		t.Error("a Yu-Gi-Oh listing names the 1st Edition run by its edition flag")
+	}
+	mkm.gameID = cm.GamePokemon
+	if !mkm.namesSecondUUID(cm.Article{IsFoil: true}) || mkm.namesSecondUUID(cm.Article{IsFirstEd: true}) {
+		t.Error("another game's listing names its second uuid by the foil flag")
+	}
 }

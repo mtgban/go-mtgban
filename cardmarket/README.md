@@ -60,7 +60,9 @@ public sealed list by the first of these that answers:
 Coins, event tickets, the shelves and names that are loose cards or empty
 packaging, and foreign printings are skipped before step 2, silently, and an
 answer of steps 2 to 4 is refused where the datastore gives that product a
-Cardmarket id of its own.
+Cardmarket id of its own. A Yu-Gi-Oh product whose id covers both print runs
+prices a listing flagged 1st Edition on the 1st Edition run and the rest on the
+Unlimited one.
 
 **A shared mcmId can name the wrong printing, and `Preprocess`'s own default
 could throw away the one thing that would have caught it.** Found from a
