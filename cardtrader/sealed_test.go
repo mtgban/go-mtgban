@@ -174,11 +174,11 @@ func TestBuildProductMapReadsExpansion(t *testing.T) {
 	}
 }
 
-// TestBuildProductMapNamesLanguageDrops pins that a blueprint dropped for
-// being a non-English printing says which one it was, the way every other
-// drop in this pass does. A count with no names behind it cannot be checked
-// against the catalog.
-func TestBuildProductMapNamesLanguageDrops(t *testing.T) {
+// TestBuildProductMapSkipsSilently pins that a blueprint that is not ours - a
+// foreign printing, by its name or by the languages it is sold in, or empty
+// packaging - is neither priced nor logged, while a name the resolver turns
+// down still is. A blueprint naming no language says nothing about one.
+func TestBuildProductMapSkipsSilently(t *testing.T) {
 	var logged []string
 	ct, err := NewScraperSealed(sealedRunsBackend(), "")
 	if err != nil {
@@ -187,19 +187,28 @@ func TestBuildProductMapNamesLanguageDrops(t *testing.T) {
 	ct.logCallback = func(format string, a ...any) {
 		logged = append(logged, fmt.Sprintf(format, a...))
 	}
-	ct.buildProductMap(map[int]*Blueprint{
+	abroad := []EditableProperty{{Name: "fab_language", PossibleValues: []any{"fr", "de"}}}
+	productMap := ct.buildProductMap(map[int]*Blueprint{
 		1: {ID: 1, Name: "Crucible of War Japanese Booster Box"},
+		2: {ID: 2, Name: "Crucible of War Booster Box", EditableProperties: abroad},
+		3: {ID: 3, Name: "Crucible of War Empty Box"},
+		4: {ID: 4, Name: "Nothing The Resolver Knows"},
 	})
-
-	var named bool
-	for _, line := range logged {
-		if strings.Contains(line, "Crucible of War Japanese Booster Box") &&
-			strings.Contains(line, "language variant") {
-			named = true
+	for _, id := range []int{1, 2, 3} {
+		_, found := productMap[id]
+		if found {
+			t.Errorf("blueprint %d was priced", id)
 		}
 	}
-	if !named {
-		t.Errorf("the language-variant drop named no product: %v", logged)
+	for _, line := range logged {
+		for _, name := range []string{"Japanese", "Crucible of War Booster Box", "Empty", "language variant"} {
+			if strings.Contains(line, name) {
+				t.Errorf("a skipped blueprint was logged: %q", line)
+			}
+		}
+	}
+	if !slices.ContainsFunc(logged, func(line string) bool { return strings.Contains(line, "Nothing The Resolver Knows") }) {
+		t.Errorf("the refused blueprint was not logged: %v", logged)
 	}
 }
 

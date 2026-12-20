@@ -271,7 +271,8 @@ func (ct *Sealed) buildProductMap(blueprints map[int]*Blueprint) map[int][]strin
 }
 
 // placeBlueprints settles every blueprint through matchBlueprint, logging
-// each one the name pass drops, and prunes the names that reached a product
+// each one the resolver refuses - a skipped blueprint is not ours and says
+// nothing - and prunes the names that reached a product
 // another blueprint names in fewer words. Every blueprint is settled before
 // the pruning looks at any of them, as it was when the id, bridge and name
 // passes ran one after the other.
@@ -316,7 +317,7 @@ func (ct *Sealed) placeBlueprints(blueprints map[int]*Blueprint) sealedPlacement
 	for _, id := range ids {
 		match := settled[id]
 		switch match.how {
-		case mtgban.SealedSkipped, mtgban.SealedRefused:
+		case mtgban.SealedRefused:
 			// A name the resolver turns down is the whole reason this
 			// scraper prices a fraction of the catalog, so say which
 			// name and which refusal, the way the singles path does.
@@ -449,11 +450,12 @@ func sealedNameWithoutShelfCode(bp *Blueprint) string {
 }
 
 // accessoryWords name what CardTrader files in each of its accessory
-// categories. A category alone is not enough to turn a blueprint down:
-// CardTrader files real sealed product in them by mistake often enough to
-// matter - the Snorlax and Morpeko Pin Collections sit under Memorabilia, and
-// Legendary Collection's Gameboard Editions beside them - and a blueprint
-// resolving to the product it actually is should keep doing so.
+// categories. An empty word skips the whole category: no blueprint filed there
+// lands on a product by id, bridge or name, and every refusal in it is an
+// accessory. For the rest a category alone is not enough to turn a blueprint
+// down, since CardTrader files real sealed product among the accessories by
+// mistake often enough to matter, and a blueprint resolving to the product it
+// actually is should keep doing so.
 //
 // A blueprint that is filed as an accessory and named as one is the case
 // there is no doubt about. Every sealed product a set holds shares its
@@ -463,45 +465,61 @@ func sealedNameWithoutShelfCode(bp *Blueprint) string {
 // Tournament Collection Box, whatever the resolver forgives.
 var accessoryWords = map[int]string{
 	CategoryMagicDeckBoxes: "deck box", CategoryYuGiOhDeckBoxes: "deck box",
-	CategoryPokemonDeckBoxes: "deck box", CategoryLorcanaDeckBoxes: "deck box",
+	CategoryPokemonDeckBoxes: "", CategoryLorcanaDeckBoxes: "deck box",
 	CategoryOnePieceDeckBoxes: "deck box", CategoryRiftboundDeckBoxes: "deck box",
 	CategoryGundamDeckBoxes: "deck box", CategoryPalworldDeckBoxes: "deck box",
 
 	CategoryMagicSleeves: "sleeve", CategoryYuGiOhSleeves: "sleeve",
-	CategoryPokemonSleeves: "sleeve", CategoryLorcanaSleeves: "sleeve",
+	CategoryPokemonSleeves: "", CategoryLorcanaSleeves: "sleeve",
 	CategoryOnePieceSleeves: "sleeve", CategoryRiftboundSleeves: "sleeve",
 	CategoryFleshAndBloodSleeves: "sleeve",
 	CategoryGundamSleeves:        "sleeve", CategoryPalworldSleeves: "sleeve",
 
-	CategoryMagicPlaymats: "playmat", CategoryYuGiOhPlaymats: "playmat",
-	CategoryPokemonPlaymats: "playmat", CategoryLorcanaPlaymats: "playmat",
+	CategoryMagicPlaymats: "playmat", CategoryYuGiOhPlaymats: "",
+	CategoryPokemonPlaymats: "", CategoryLorcanaPlaymats: "playmat",
 	CategoryOnePiecePlaymats: "playmat", CategoryRiftboundPlaymats: "playmat",
 	CategoryFleshAndBloodPlaymats: "playmat",
 	CategoryGundamPlaymats:        "playmat", CategoryPalworldPlaymats: "playmat",
 
-	CategoryMagicAlbums: "album", CategoryYuGiOhAlbums: "album",
-	CategoryPokemonAlbums: "album", CategoryLorcanaAlbums: "album",
+	CategoryMagicAlbums: "album", CategoryYuGiOhAlbums: "",
+	CategoryPokemonAlbums: "", CategoryLorcanaAlbums: "album",
 	CategoryOnePieceAlbums: "album", CategoryRiftboundAlbums: "album",
 
-	CategoryMagicDice: "dice", CategoryYuGiOhDice: "dice",
-	CategoryPokemonDice: "dice", CategoryFleshAndBloodDice: "dice",
+	CategoryMagicDice: "dice", CategoryYuGiOhDice: "",
+	CategoryPokemonDice: "", CategoryFleshAndBloodDice: "dice",
 	CategoryGundamDice: "dice",
 
 	CategoryMagicDividers: "divider", CategoryYuGiOhDividers: "divider",
 	CategoryPokemonDividers: "divider",
+
+	CategoryPokemonMemorabilia: "", CategoryPokemonEmptyBoxsStorage: "",
 }
 
 // sealedNamePassSkips reports whether a blueprint must not be asked of the
 // sealed-name resolver at all, and what to call the refusal in the tally.
 func sealedNamePassSkips(bp *Blueprint) (bool, string) {
-	if matcher.SealedIsLanguageVariant(bp.Name) {
+	if matcher.SealedIsLanguageVariant(bp.Name) || bp.soldOnlyAbroad() {
 		return true, "language variant"
 	}
+	if matcher.SealedIsEmptyPackaging(bp.Name) {
+		return true, "empty packaging"
+	}
 	word, filed := accessoryWords[bp.CategoryID]
-	if filed && strings.Contains(strings.ToLower(bp.Name), word) {
+	if filed && (word == "" || strings.Contains(strings.ToLower(bp.Name), word)) {
 		return true, "accessory"
 	}
 	return false, ""
+}
+
+// soldOnlyAbroad reports whether a blueprint names the languages it is sold in
+// and English is not one of them. A blueprint naming none says nothing.
+func (bp *Blueprint) soldOnlyAbroad() bool {
+	for _, property := range bp.EditableProperties {
+		if strings.HasSuffix(property.Name, "_language") {
+			return len(property.PossibleValues) > 0 && !slices.Contains(property.PossibleValues, any("en"))
+		}
+	}
+	return false
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
