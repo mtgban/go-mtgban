@@ -33,18 +33,7 @@ type sealedResult struct {
 	buyEntry   *mtgban.BuylistEntry
 	tradeEntry *mtgban.BuylistEntry
 
-	// twin names the document a fresh pack pairs with, set only for a document
-	// no product is filed under; the others carry the key they are known by
-	twin string
-	key  string
-
 	err error
-}
-
-// sealedKey names a document by its edition and its own title, which says
-// the language and print run that the display title leaves out.
-func sealedKey(doc ABUCard, title string) string {
-	return doc.SimpleTitle + "\x00" + title
 }
 
 // NewScraperSealed returns a sealed scraper.
@@ -84,21 +73,10 @@ func (abu *Sealed) processEntry(ctx context.Context, channel chan<- sealedResult
 	}
 
 	for _, doc := range response.Response.Docs {
+		// A booster pack is filed under its loose document, the one ABU
+		// buys; the fresh one, sold at a premium, is another item
 		productID, found := abu.productMap[doc.ID]
 		if !found {
-			// MTGJSON files a booster pack under its loose document only,
-			// so the fresh pack is priced on its loose twin's product
-			if doc.SellQuantity > 0 && doc.SellPrice > 0 {
-				channel <- sealedResult{
-					twin: sealedKey(doc, doc.Title+" (Loose)"),
-					invEntry: &mtgban.InventoryEntry{
-						Price:      doc.SellPrice,
-						Quantity:   doc.SellQuantity,
-						URL:        sealedURL("/magic-the-gathering/packs", doc.DisplayTitle),
-						OriginalID: doc.ID,
-					},
-				}
-			}
 			continue
 		}
 
@@ -147,7 +125,6 @@ func (abu *Sealed) processEntry(ctx context.Context, channel chan<- sealedResult
 
 		channel <- sealedResult{
 			cardID:     productID,
-			key:        sealedKey(doc, doc.Title),
 			invEntry:   invEntry,
 			buyEntry:   buyEntry,
 			tradeEntry: tradeEntry,
@@ -180,8 +157,6 @@ func (abu *Sealed) Load(ctx context.Context) error {
 	}
 
 	var failed int
-	known := map[string]string{}
-	var fresh []sealedResult
 	mtgban.WorkerPool(ctx, abu.maxConcurrency, pageNums,
 		func(ctx context.Context, page int, results chan<- sealedResult) error {
 			err := abu.processEntry(ctx, results, page)
@@ -196,11 +171,6 @@ func (abu *Sealed) Load(ctx context.Context) error {
 				failed++
 				return
 			}
-			if result.twin != "" {
-				fresh = append(fresh, result)
-				return
-			}
-			known[result.key] = result.cardID
 			if result.invEntry != nil {
 				err := abu.inventory.AddRelaxed(result.cardID, result.invEntry)
 				if err != nil {
@@ -222,18 +192,6 @@ func (abu *Sealed) Load(ctx context.Context) error {
 		},
 		abu.printf,
 	)
-
-	// A fresh pack fills a product only when nothing else priced it
-	for _, result := range fresh {
-		productID, found := known[result.twin]
-		if !found || len(abu.inventory[productID]) > 0 {
-			continue
-		}
-		err := abu.inventory.AddRelaxed(productID, result.invEntry)
-		if err != nil {
-			abu.printf("%s", err.Error())
-		}
-	}
 
 	// A walk missing pages would publish part of the catalog as all of it
 	err = ctx.Err()

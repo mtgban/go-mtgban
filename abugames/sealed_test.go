@@ -14,7 +14,9 @@ import (
 
 // TestSealedPricesTheProductsFiledUnderAnID loads a page holding a product
 // sold and bought, one neither, one only sold and one the datastore does not
-// file: the cash and the credit offer go to their own vendors.
+// file: the cash and the credit offer go to their own vendors. The fresh packs
+// in stock beside the pack's loose document, filed under the product, are
+// other items and price nothing.
 func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 	page, err := os.ReadFile("testdata/sealed_page.json")
 	if err != nil {
@@ -35,12 +37,8 @@ func TestSealedPricesTheProductsFiledUnderAnID(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if len(abu.inventory) != 3 {
-		t.Errorf("inventory holds %v, want the box, the fat pack and the fresh pack", abu.inventory)
-	}
-	pack := abu.inventory["pack"]
-	if len(pack) != 1 || pack[0].Price != 34.99 || pack[0].Quantity != 3 || pack[0].OriginalID != "1100052" {
-		t.Errorf("pack the loose twin neither sells nor buys sold as %+v, want the fresh English pack", pack)
+	if len(abu.inventory) != 2 {
+		t.Errorf("inventory holds %v, want the box and the fat pack", abu.inventory)
 	}
 	box := abu.inventory["box"]
 	if len(box) != 1 || box[0].Price != 899.99 || box[0].Quantity != 2 || box[0].OriginalID != "1107726" ||
