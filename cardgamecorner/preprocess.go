@@ -291,8 +291,7 @@ func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, 
 			said = ""
 		}
 		id = imageProductID(b, shelf, card.Extra, cardName, edition, said, isFoil)
-		if id != "" && imageFirst && !isFoil && !hasNonfoil(b, id) {
-			// A nonfoil copy cannot be a foil-only printing: keep the guess
+		if id != "" && imageFirst && !outranksGuess(b, id, isFoil) {
 			said = variation
 			id = imageProductID(b, shelf, card.Extra, cardName, edition, said, isFoil)
 		}
@@ -402,10 +401,12 @@ func sameFinish(b *matcher.Backend, id string, isFoil bool) bool {
 	return err == nil && (!isFoil || co.Foil || co.Etched)
 }
 
-// hasNonfoil reports whether a printing is sold in a nonfoil finish.
-func hasNonfoil(b *matcher.Backend, id string) bool {
+// outranksGuess reports whether the image's printing outranks the guess on a
+// promo shelf: a promo, not the base or boosterfun card the store also shows
+// there, and sold nonfoil where the copy is.
+func outranksGuess(b *matcher.Backend, id string, isFoil bool) bool {
 	co, err := b.GetUUID(id)
-	return err == nil && co.HasFinish(matcher.FinishNonfoil)
+	return err == nil && co.IsPromo && (isFoil || co.HasFinish(matcher.FinishNonfoil))
 }
 
 // borderLanguages are the languages of the Revised EU editions beside the
@@ -440,8 +441,8 @@ func scryfallImageID(imagePath string) string {
 // a uuid. It is accepted only when it names the listing's card, under the
 // wording's own language, and in the wording's set unless the wording failed or
 // the shelf names no set - this store also reuses one image across unrelated
-// products. On a promo shelf, a "<set> Promos" one included, the image is taken
-// before the wording's own guess.
+// products. On a promo shelf the image is taken before the wording's own guess,
+// on a "<set> Promos" one only where it names a promo printing.
 func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition, variation string, isFoil bool) string {
 	// The wording of these shelves names no set, so it lands on whichever
 	// printing of the card it finds first and the image is the better witness.
@@ -457,8 +458,6 @@ func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition
 	case "Promo", "DCI Promo", "Judge Rewards Promos", "MagicFest Promos", "Marvel's Spider-Man Promos", "MagicCon Products":
 		imageFirst = true
 	}
-	_, _, promoShelf := promoSetBase(b, rawEdition)
-	imageFirst = imageFirst || promoShelf
 	if cardName == "" {
 		return ""
 	}
@@ -539,7 +538,8 @@ func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition
 	// Where the wording failed, the image's id is the only witness left. A
 	// wording refused as unsupported is a verdict, not a failure.
 	failed := wordingErr != nil && !errors.Is(wordingErr, matcher.ErrUnsupported)
-	if !sameSet && !failed && !imageFirst {
+	_, _, promoShelf := promoSetBase(b, rawEdition)
+	if !sameSet && !failed && !imageFirst && !(promoShelf && hit.IsPromo) {
 		return ""
 	}
 
