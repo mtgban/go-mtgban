@@ -336,6 +336,10 @@ func (mm *Miniaturemarket) matchListing(id, listed string) mtgban.SealedMatch {
 	return match
 }
 
+// languageVariant is the skip of a listing for another language's printing,
+// which is not ours to price and is left out of the run's report.
+const languageVariant = "language variant"
+
 // sealedHoldsOwnID is the refusal of a listing whose name reaches a product
 // the datastore already lists an id for.
 const sealedHoldsOwnID = "product holds its own id"
@@ -355,7 +359,7 @@ func (mm *Miniaturemarket) matchListingName(match mtgban.SealedMatch, listed str
 	}
 	if matcher.SealedIsLanguageVariant(name) {
 		match.Via = mtgban.SealedSkipped
-		match.Reason = "language variant"
+		match.Reason = languageVariant
 		return match
 	}
 	// A trailing parenthetical is the storefront's decoration on some
@@ -413,6 +417,7 @@ type respChan struct {
 	// listed under. A record carrying one prices nothing; it is there so
 	// the run can say what it left behind instead of dropping it in
 	// silence, which is what a run pricing none of a game looked like.
+	// A language variant is the one skip a run does not report.
 	drop string
 	name string
 
@@ -597,6 +602,9 @@ func (mm *Miniaturemarket) Load(ctx context.Context) error {
 			return nil
 		},
 		func(record respChan) {
+			if record.drop == languageVariant {
+				return
+			}
 			listed++
 			if record.drop != "" {
 				dropped[record.drop]++

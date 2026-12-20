@@ -155,9 +155,9 @@ func TestSealedNameOtherGamesUntouched(t *testing.T) {
 }
 
 // TestResolveListing pins that every listing this scraper does not price
-// says why. The reasons are what a run reports, and a run reporting none of
-// them while pricing nothing is indistinguishable from a catalog with
-// nothing in it.
+// says why. The reasons are what a run reports (a language variant
+// aside), and a run reporting none of them while pricing nothing is
+// indistinguishable from a catalog with nothing in it.
 func TestResolveListing(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameLorcana)
 
