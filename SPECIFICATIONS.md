@@ -2118,11 +2118,13 @@ against pack; a name saying both is what its last container word says
 in another container (a bundle, a tin, a blister), stands in either segment.
 A row whose segment is empty or
 names neither part gets no type check: the listings table's column is `NOT
-NULL`, so this is a guard, not a path rows take. A Yu-Gi-Oh! title that states no
-edition matches a product whose name carries one only when the catalogue
-holds no other edition of it; when both exist the title is `ambiguous`. The
-version strings are `ebay-sealed-magic-9`, `ebay-sealed-pokemon-9`,
-`ebay-sealed-onepiece-9` and `ebay-sealed-yugioh-9` (`Version`); every change to a rule or a word list
+NULL`, so this is a guard, not a path rows take. A title that states no
+print run ("1st", "Unlimited", "Limited") matches a product whose name
+brackets one only when its set holds the product in no other run, nor with
+none named ("Booster Box (24 count)" beside "Booster Box [Unlimited
+Edition]"); when both exist the title is `ambiguous`. The
+version strings are `ebay-sealed-magic-8`, `ebay-sealed-pokemon-8`,
+`ebay-sealed-onepiece-8` and `ebay-sealed-yugioh-8` (`Version`); every change to a rule or a word list
 that changes what a title matches bumps the game's. The hand-written cases
 are in `sealedtitle/testdata/cases.tsv`, and those on counts and plurals,
 each rule's matching wording beside the nearest one it refuses, in
