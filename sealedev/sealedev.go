@@ -667,7 +667,7 @@ func (ss *Scraper) Load(ctx context.Context) error {
 
 		for _, product := range set.SealedProduct {
 			// Skip unsupported types
-			if product.Category == "land_station" {
+			if product.Subtype == "land_station" {
 				continue
 			}
 
