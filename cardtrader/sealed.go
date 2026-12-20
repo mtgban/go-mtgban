@@ -76,7 +76,7 @@ func (ct *Sealed) processEntry(ctx context.Context, channel chan<- resultChan, e
 			}
 
 			uuid := uuids[0]
-			if gameFoil(ct.gameID, product) && len(uuids) > 1 {
+			if ct.namesSecondUUID(product) && len(uuids) > 1 {
 				uuid = uuids[1]
 			}
 
@@ -139,6 +139,16 @@ func (ct *Sealed) processEntry(ctx context.Context, channel chan<- resultChan, e
 	}
 
 	return nil
+}
+
+// namesSecondUUID reports whether a listing prices the second of a blueprint's
+// uuids: the foil printing, or in Yu-Gi-Oh the 1st Edition run, which has no
+// foil.
+func (ct *Sealed) namesSecondUUID(product Product) bool {
+	if ct.gameID == GameYuGiOh {
+		return product.Properties.FirstEdition
+	}
+	return gameFoil(ct.gameID, product)
 }
 
 // sealedIndex is what the datastore's sealed identifiers say about a
@@ -273,7 +283,9 @@ func (ct *Sealed) matchUnlinked(bp *Blueprint, index sealedIndex) blueprintMatch
 }
 
 // shared is the answer as every sealed scraper reports it. Of several uuids,
-// it names the first, the one processEntry prices a nonfoil listing onto.
+// it names the first, the one the landing settled on, which for a product
+// routed across print runs is not always the one processEntry prices a
+// listing onto.
 func (match blueprintMatch) shared(id int, bp *Blueprint) mtgban.SealedMatch {
 	out := mtgban.SealedMatch{
 		StoreID: strconv.Itoa(id),
@@ -384,6 +396,9 @@ func (ct *Sealed) placeBlueprints(blueprints map[int]*Blueprint) sealedPlacement
 			match.UUID, match.Via, match.Reason = "", mtgban.SealedRefused, subsumedReason
 			matches[id] = match
 		}
+	}
+	if ct.gameID == GameYuGiOh {
+		ct.backend.RoutePrintRuns(productMap, index.holders)
 	}
 	return sealedPlacement{productMap: productMap, matches: matches}
 }
