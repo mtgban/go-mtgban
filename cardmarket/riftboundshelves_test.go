@@ -65,7 +65,7 @@ func TestRiftboundPromoRunes(t *testing.T) {
 		{898192, "Vendetta: Promos", cm.CatalogProduct{Name: "Order Rune", Number: "R06b", Rarity: "Showcase"}, "709750"},
 		{874112, "Spiritforged: Promos", cm.CatalogProduct{Name: "Order Rune", Number: "R06b", Rarity: "Showcase"}, "680432"},
 		{917613, "Radiance: Promos", cm.CatalogProduct{Name: "Order Rune", Number: "R06b", Rarity: "Showcase"}, "732645"},
-		{900504, "Origins: Promos", cm.CatalogProduct{Name: "Yasuo, Remorseful", Number: "076a", Rarity: "Showcase"}, ""},
+		{1, "Origins: Promos", cm.CatalogProduct{Name: "Yasuo, Remorseful", Number: "076a", Rarity: "Showcase"}, ""},
 	} {
 		got := mkm.resolveMapped(tt.id, tt.product, cm.Expansion{Name: tt.shelf})
 		if tt.want == "" {
