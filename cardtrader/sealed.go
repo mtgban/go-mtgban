@@ -562,12 +562,7 @@ func sealedNamePassSkips(bp *Blueprint) (bool, string) {
 // soldOnlyAbroad reports whether a blueprint names the languages it is sold in
 // and English is not one of them. A blueprint naming none says nothing.
 func (bp *Blueprint) soldOnlyAbroad() bool {
-	for _, property := range bp.EditableProperties {
-		if strings.HasSuffix(property.Name, "_language") {
-			return len(property.PossibleValues) > 0 && !slices.Contains(property.PossibleValues, any("en"))
-		}
-	}
-	return false
+	return len(bp.Languages) > 0 && !slices.Contains(bp.Languages, "en")
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.

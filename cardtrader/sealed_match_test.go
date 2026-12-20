@@ -59,9 +59,7 @@ func sealedMatchBlueprints() map[int]*Blueprint {
 		600: {ID: 600, Name: "Freedom Ascension Japanese Booster Box"},
 		700: {ID: 700, Name: "Freedom Ascension Booster Box Sleeves", CategoryID: CategoryGundamSleeves},
 		800: {ID: 800, Name: "Nothing The Resolver Knows"},
-		900: {ID: 900, Name: "Freedom Ascension Booster Pack Display", EditableProperties: []EditableProperty{
-			{Name: "gundam_language", PossibleValues: []any{"jp", "zh-CN"}},
-		}},
+		900: {ID: 900, Name: "Freedom Ascension Booster Pack Display", Languages: BlueprintLanguages{"jp", "zh-CN"}},
 		910: {ID: 910, Name: "Freedom Ascension Empty Booster Box"},
 		930: {ID: 930, Name: "Freedom Ascension Booster Box", Version: "18 Boosters"},
 		940: {ID: 940, Name: "Freedom Ascension Booster Pack", Version: "EU Version"},
