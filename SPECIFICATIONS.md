@@ -454,7 +454,10 @@ heavyweight path, and it lives entirely in `matcher/magic/mtgjson.go`
 (the missing PALP/PELP tag lists, `forcedLanguages`, `languageSets`,
 `packedLike`, `commanderKeywords`, `sldJPNLangDupes`, the guild lists and the
 Magic color-name map) and the two-sided token minting in
-`matcher/magic/tokenpairs.go`. Core's `matcher/table.go` retains only the
+`matcher/magic/tokenpairs.go`. Before anything is indexed,
+`correctIdentifiers` puts the store ids of `scryfallCorrections` on the
+printings Scryfall gives them wrongly or not at all, only where the
+printing still carries the wrong value. Core's `matcher/table.go` retains only the
 language maps (`LanguageCode2LanguageTag` and its inverse).
 
 - `skipSet()` drops online-only / art-series / empty sets. Tokens are filed
@@ -1153,8 +1156,13 @@ the forgiveness rule would each have accepted alone. A name nothing reaches,
 or a candidate refused for what the vendor said beyond it, is no match and
 leaves the list nil. `SealedNameSubsumed` tells a
 scraper when a vendor name strictly over-says a catalog entry
-(`mtgban.DropSealedExtras` asks it of a whole catalog), and
-`SealedIsLanguageVariant` flags non-English wording.
+(`mtgban.DropSealedExtras` asks it of a whole catalog),
+`SealedIsLanguageVariant` flags non-English wording, and
+`SealedIsEmptyPackaging` flags a box, tin or tube sold without what it
+holds. `RoutePrintRuns` lets a store product sold in both print runs of a
+sealed product (a Yu-Gi-Oh! 1st Edition and Unlimited box) price each run:
+where the product it landed on has a twin in the other run that no store id
+reaches, the store product takes both.
 
 Sealed products are modeled end-to-end, in `matcher/sealed`, whose
 functions take the backend first:
@@ -2071,7 +2079,7 @@ a `slabtitle.Verdict`. A title is read in three steps, in this order:
    title: a title naming a
    box alone is no pack, a "blister", "display", "sleeved", "collector" or
    similar word the title says must be said by the product or its set, a
-   display (outside Magic and Pokemon, where a booster display is the box) is
+   display (outside Magic, where a booster display is the box) is
    reached only
    by a title saying "display", a product line ("Secret Lair") must be the
    product's, and a title naming another set in full, or two of its own
@@ -2097,7 +2105,8 @@ price, so a reader pricing the product leaves it out. Damage the title denies
 ("no tears", "damage free"), a word of the product's own name ("Damage
 Counter Box") and, for a pack, damage said of the box it came out of are
 none. Several are `ambiguous`
-(`several_products`, their TCGplayer ids as `Candidates`); none is
+(`several_products`, their TCGplayer ids as `Candidates`, which leave out
+a product with none, so a tie can list fewer than two); none is
 `unmatched` (`no_product`). The segment never picks between candidates: it
 only refuses a matched product of the other kind (`wrong_type`), read from
 its name: box or display against pack; a name saying both is what its last
