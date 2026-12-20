@@ -34,7 +34,9 @@ func sealedMatchBackend() *matcher.Backend {
 		map[string]string{"cardtraderId": "101"})
 	b.AddSealed("gd05-pack", "Freedom Ascension Booster Pack", "GD05", "",
 		map[string]string{"tcgplayerProductId": "555"})
+	b.AddSealed("gd05-center", "Freedom Ascension Pokemon Center Booster Bundle (Exclusive)", "GD05", "", nil)
 	b.AddSealed("gd05-case", "Freedom Ascension Booster Box Case", "GD05", "", nil)
+	b.AddSealed("gd05-half", "Freedom Ascension Half Booster Box", "GD05", "", nil)
 	b.AddSealed("st10-deck", "Starter Deck 10: Generation Pulse", "ST10", "", nil)
 	b.SortSealed()
 	b.IndexSets()
@@ -61,6 +63,10 @@ func sealedMatchBlueprints() map[int]*Blueprint {
 			{Name: "gundam_language", PossibleValues: []any{"jp", "zh-CN"}},
 		}},
 		910: {ID: 910, Name: "Freedom Ascension Empty Booster Box"},
+		930: {ID: 930, Name: "Freedom Ascension Booster Box", Version: "18 Boosters"},
+		940: {ID: 940, Name: "Freedom Ascension Booster Pack", Version: "EU Version"},
+		945: {ID: 945, Name: "Freedom Ascension Pokémon Center Booster Bundle", Version: "Pokémon Center"},
+		946: {ID: 946, Name: "Freedom Ascension Booster Pack", Version: "Pokémon Center"},
 		920: {ID: 920, Name: "Freedom Ascension Booster Pin", CategoryID: CategoryPokemonMemorabilia},
 		971: {ID: 971, Name: "Freedom Ascension Binder", CategoryID: CategoryPokemonAlbums},
 		972: {ID: 972, Name: "Freedom Ascension Cards", CategoryID: CategoryPokemonSleeves},
@@ -120,6 +126,10 @@ func TestMatchSealedCatalogRows(t *testing.T) {
 		{StoreID: "900", Name: "Freedom Ascension Booster Pack Display", Via: mtgban.SealedSkipped, Reason: "language variant"},
 		{StoreID: "910", Name: "Freedom Ascension Empty Booster Box", Via: mtgban.SealedSkipped, Reason: "empty packaging"},
 		{StoreID: "920", Name: "Freedom Ascension Booster Pin", Via: mtgban.SealedSkipped, Reason: "accessory"},
+		{StoreID: "930", Name: "Freedom Ascension Booster Box", UUID: "gd05-half", Via: mtgban.SealedByName},
+		{StoreID: "940", Name: "Freedom Ascension Booster Pack", Via: mtgban.SealedRefused, Reason: sealedOtherEdition},
+		{StoreID: "945", Name: "Freedom Ascension Pokémon Center Booster Bundle", UUID: "gd05-center", Via: mtgban.SealedByName},
+		{StoreID: "946", Name: "Freedom Ascension Booster Pack", Via: mtgban.SealedRefused, Reason: sealedOtherEdition},
 		{StoreID: "971", Name: "Freedom Ascension Binder", Via: mtgban.SealedSkipped, Reason: "accessory"},
 		{StoreID: "972", Name: "Freedom Ascension Cards", Via: mtgban.SealedSkipped, Reason: "accessory"},
 		{StoreID: "973", Name: "Freedom Ascension Storage", Via: mtgban.SealedSkipped, Reason: "accessory"},
