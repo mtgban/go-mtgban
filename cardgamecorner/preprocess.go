@@ -236,6 +236,22 @@ func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, 
 		}
 	}
 
+	shelf := card.Edition
+	// Cardmarket files the Double Masters and Commander Legends release,
+	// prerelease and buy-a-box promos among its promo packs, where neither
+	// the shelf nor the number names their set
+	if strings.HasPrefix(card.SKU, "GDC") {
+		shelf, edition = "Promo", "Promo"
+	}
+	stated := variation
+	if edition == "Promo" {
+		for _, st := range promoSKUStamps {
+			if st.sku.MatchString(card.SKU) {
+				variation, stated = st.stamp, st.stamp
+				break
+			}
+		}
+	}
 	cardName, edition, variation = internalPreprocess(b, cardName, edition, variation, extra)
 
 	var id string
@@ -261,8 +277,28 @@ func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, 
 		variation = card.Number
 	}
 
-	if id == "" {
-		id = imageProductID(b, card.Edition, card.Extra, cardName, edition, variation, isFoil)
+	etched := strings.HasSuffix(card.SKU, "ETCH")
+	if etched {
+		variation = card.Number + " Foil Etched"
+	}
+
+	if id == "" && !etched {
+		// A stamp the listing does not state is a guess the image outranks
+		said := variation
+		_, _, promoShelf := promoSetBase(b, shelf)
+		imageFirst := promoShelf && stated == ""
+		if imageFirst {
+			said = ""
+		}
+		id = imageProductID(b, shelf, card.Extra, cardName, edition, said, isFoil)
+		if id != "" && imageFirst && !isFoil && !hasNonfoil(b, id) {
+			// A nonfoil copy cannot be a foil-only printing: keep the guess
+			said = variation
+			id = imageProductID(b, shelf, card.Extra, cardName, edition, said, isFoil)
+		}
+		if id != "" {
+			variation = said
+		}
 	}
 
 	return &matcher.InputCard{
@@ -273,6 +309,17 @@ func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, 
 		Foil:      isFoil,
 		Language:  borderLanguages[card.Variants[index].Language],
 	}, nil
+}
+
+// promoSKUStamps are the codes a SKU of the catch-all Promo shelf carries for
+// the event that gave the card out, where the name only counts versions:
+// "p2015ORIINTRO01" is an Intro Pack card and "p2018REL04" a Release one.
+var promoSKUStamps = []struct {
+	sku   *regexp.Regexp
+	stamp string
+}{
+	{regexp.MustCompile(`(?i)^p\d{4}[A-Z0-9]{2,4}INTRO\d+$`), "Intro Pack"},
+	{regexp.MustCompile(`(?i)^p\d{4}REL\d+$`), "Release"},
 }
 
 // tokenPairNumbersRe reads the collector numbers a two-sided token lists,
@@ -355,6 +402,12 @@ func sameFinish(b *matcher.Backend, id string, isFoil bool) bool {
 	return err == nil && (!isFoil || co.Foil || co.Etched)
 }
 
+// hasNonfoil reports whether a printing is sold in a nonfoil finish.
+func hasNonfoil(b *matcher.Backend, id string) bool {
+	co, err := b.GetUUID(id)
+	return err == nil && co.HasFinish(matcher.FinishNonfoil)
+}
+
 // borderLanguages are the languages of the Revised EU editions beside the
 // Italian both are filed in.
 var borderLanguages = map[string]string{
@@ -387,11 +440,12 @@ func scryfallImageID(imagePath string) string {
 // a uuid. It is accepted only when it names the listing's card, under the
 // wording's own language, and in the wording's set unless the wording failed or
 // the shelf names no set - this store also reuses one image across unrelated
-// products.
+// products. On a promo shelf, a "<set> Promos" one included, the image is taken
+// before the wording's own guess.
 func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition, variation string, isFoil bool) string {
 	// The wording of these shelves names no set, so it lands on whichever
 	// printing of the card it finds first and the image is the better witness.
-	imageFirst := strings.HasPrefix(rawEdition, "Secret Lair Commander Deck")
+	imageFirst := strings.HasPrefix(rawEdition, "Secret Lair Commander Deck") || strings.HasPrefix(rawEdition, "Secret Lair Drop Series: ")
 	language := "English"
 	switch rawEdition {
 	case warSparkJapaneseEdition:
@@ -400,9 +454,11 @@ func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition
 	// Italian-only one on sale, so only an Italian hit is the listing's.
 	case "Rinascimento", "Revised EU FBB", "Revised EU FWB", "L'Oscurità", "Leggende":
 		language = "Italian"
-	case "Promo", "DCI Promo", "Judge Rewards Promos", "MagicFest Promos":
+	case "Promo", "DCI Promo", "Judge Rewards Promos", "MagicFest Promos", "Marvel's Spider-Man Promos", "MagicCon Products":
 		imageFirst = true
 	}
+	_, _, promoShelf := promoSetBase(b, rawEdition)
+	imageFirst = imageFirst || promoShelf
 	if cardName == "" {
 		return ""
 	}
@@ -413,7 +469,9 @@ func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition
 		return ""
 	}
 
-	ids, err := b.SearchContains(cardName)
+	// A card printed on both sides is filed under one face's name
+	front, _, _ := strings.Cut(cardName, " /")
+	ids, err := b.SearchContains(front)
 	if err != nil {
 		return ""
 	}
@@ -436,7 +494,7 @@ func imageProductID(b *matcher.Backend, rawEdition, imagePath, cardName, edition
 		// The store sells Phyrexian printings on the English shelf, so
 		// those hits are accepted too. This check, not the twin rule
 		// below, keeps a Japanese twin out: PlainNumber drops "jpn".
-		if co.Language != language && co.Language != magic.LanguagePhyrexian {
+		if co.Language != language && co.Language != magic.LanguagePhyrexian && co.Language != "Klingon" {
 			continue
 		}
 		if hit == nil {
@@ -575,9 +633,9 @@ func internalPreprocess(b *matcher.Backend, cardName, edition, variation, extra 
 			}
 		} else {
 			switch variation {
-			case "V.1":
+			case "V.1", "Version 1":
 				variation = "Promo Pack"
-			case "V.2":
+			case "V.2", "Version 2":
 				variation = "Prerelease"
 			default:
 				if magic.HasPromoPackPrinting(b, cardName) {
@@ -658,7 +716,10 @@ func internalPreprocess(b *matcher.Backend, cardName, edition, variation, extra 
 	// Use the tag information if available
 	case "Promo":
 		switch variation {
-		case "War of the Spark: Extras", "Version1", "Version 2", "V.2":
+		case "War of the Spark: Extras":
+			edition = "War of the Spark Promos"
+			variation = "Prerelease"
+		case "Version1", "Version 2", "V.2":
 			// Naming a prerelease for a card that never had one names a
 			// printing that does not exist, and vetoes the image's hit.
 			variation = ""
@@ -896,9 +957,10 @@ var storeOrderBasics = []string{"Collector's Edition", "Foreign Black Border"}
 
 // basicSKUNumber answers the number a basic land is placed by. The image of a
 // land is sometimes another SKU's picture, so where the SKU spells a number of
-// its own it replaces the one the image gave.
+// its own it replaces the one the image gave, and a land with no image takes
+// the SKU's number.
 func basicSKUNumber(cardName, edition, variation, extra, sku string) string {
-	if !magic.IsBasicLand(cardName) || variation == "" || variation != basicImageNumber(extra) {
+	if !magic.IsBasicLand(cardName) || variation == "" || extra != "noimage" && variation != basicImageNumber(extra) {
 		return variation
 	}
 	if slices.Contains(storeOrderBasics, edition) {

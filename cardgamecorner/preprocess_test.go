@@ -335,6 +335,8 @@ func TestImageProductID(t *testing.T) {
 		for _, tt := range []struct{ shelf, image, name, want string }{
 			{"Promo", "/prodotti/singles/magic/pmf/lightning-bolt-v1_367404.jpg", "Lightning Bolt", "PF19 1"},
 			{"MagicFest Promos", "/prodotti/singles/magic/pmf/swords-to-plowshares-v1_755366.jpg", "Swords to Plowshares", "SLP 20"},
+			{"Marvel's Spider-Man Promos", "/prodotti/1/pw25/mary-jane-watson_a513b54a.jpg", "Mary Jane Watson", "PW25 11"},
+			{"Star Trek", "/prodotti/1/trk/storied-veteran-v2_918830.jpg", "Storied Veteran", "TRK 439"},
 		} {
 			got := imageProductID(b, tt.shelf, tt.image, tt.name, tt.shelf, "", false)
 			co, err := b.GetUUID(got)
@@ -364,6 +366,15 @@ func TestImageProductID(t *testing.T) {
 		co, err = b.GetUUID(got)
 		if err != nil || co.SetCode != "MH3" || co.Number != "381z" {
 			t.Errorf("imageProductID resolved to %v, want MH3 381z", co)
+		}
+	})
+
+	t.Run("a Promos shelf with no stated variation takes the id's printing", func(t *testing.T) {
+		got := imageProductID(b, "Wilds of Eldraine: Promos", "/prodotti/1/pwoe/horned-loch-whale_730621.jpg",
+			"Horned Loch-Whale // Lagoon Breach", "Wilds of Eldraine", "", false)
+		co, err := b.GetUUID(got)
+		if err != nil || co.SetCode != "PWOE" || co.Number != "53s" {
+			t.Errorf("imageProductID resolved to %v, want PWOE 53s", co)
 		}
 	})
 
@@ -488,6 +499,7 @@ func TestBasicSKUNumber(t *testing.T) {
 		{"Lightning Bolt", "Invasion", "335", "IV335", "IV337", "335"},
 		{"Plains", "Foreign Black Border", "293", "FBB293", "FBB294", "293"},
 		{"Swamp", "Collector's Edition", "295", "CED295", "CED296", "295"},
+		{"Plains", "Modern Horizons 3", "V.2", "noimage", "MH30310", "310"},
 	}
 
 	for _, tt := range tests {
@@ -547,13 +559,19 @@ func TestMatchBasicByImage(t *testing.T) {
 func TestNumberedSKUPrefix(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
-		name, edition, number, sku, want string
+		name, edition, number, sku, want, extra, finish string
 	}{
-		{"Goldberry, River-Daughter (V.1)", "The Lord of The Rings: Tales of Middle-earth Holiday Release", "503", "LTRH0503A", "LTR 503"},
-		{"Innkeeper's Talent", "DCI Promo", "45", "SLP0040", "SLP 45"},
-		{"Sawhorn Nemesis", "Commander: Modern Horizons 3: Extras", "60", "XM3C0060", "M3C 60"},
+		{"Goldberry, River-Daughter (V.1)", "The Lord of The Rings: Tales of Middle-earth Holiday Release", "503", "LTRH0503A", "LTR 503", "", ""},
+		{"Innkeeper's Talent", "DCI Promo", "45", "SLP0040", "SLP 45", "", ""},
+		{"Sawhorn Nemesis", "Commander: Modern Horizons 3: Extras", "60", "XM3C0060", "M3C 60", "", ""},
+		{"Sanctifier of Souls (Version 2)", "Promo", "", "p2016EMNINTRO01", "PEMN 39s", "/prodotti/singles/magic/promo/sanctifier-of-souls-version-2_290940.jpg", "Foil"},
+		{"Hixus, Prison Warden (Version 2)", "Promo", "", "p2015ORIINTRO01", "PORI 19", "/prodotti/singles/magic/promo/hixus-prison-warden-version-2_283794.jpg", "Foil"},
+		{"Ass Whuppin'", "Promo", "", "p2004REL01", "PUNH 117★", "/prodotti/singles/magic/rel/ass-whuppin_17729.jpg", "Foil"},
+		{"Defiant Strike (V.3)", "Mystical Archive", "3", "STA0003ETCH", "STA 3 etched", "/prodotti/1/sta/mystical-archive-defiant-strike-v3-559252.jpg", "Foil"},
+		{"Horned Loch-Whale // Lagoon Breach", "Wilds of Eldraine: Promos", "53", "PWOE0053V1", "PWOE 53s", "/prodotti/singles/magic/pwoe/horned-loch-whale-lagoon-breach-v1_730621.jpg", "Foil"},
+		{"Caves of Chaos Adventurer", "Commander Legends: Battle for Baldur's Gate: Promos", "167", "PCLB0167", "PCLB 167p", "/prodotti/1/pclb/commander-legends-battle-for-baldurs-gate-promos-caves-of-chaos-adventurer-662171.jpg", ""},
 	} {
-		card := Card{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Variants: []Variant{{Foil: "Non Foil", Language: "EN"}}}
+		card := Card{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Extra: tt.extra, Variants: []Variant{{Foil: cmp.Or(tt.finish, "Non Foil"), Language: "EN"}}}
 		input, err := preprocess(b, &card, 0)
 		if err != nil {
 			t.Fatal(err)
@@ -563,8 +581,15 @@ func TestNumberedSKUPrefix(t *testing.T) {
 			t.Fatal(err)
 		}
 		co, err := b.GetUUID(id)
-		if err != nil || co.SetCode+" "+co.Number != tt.want {
-			t.Errorf("%s (%s) = %v, want %s", tt.name, tt.sku, co, tt.want)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got := co.SetCode + " " + co.Number
+		if co.Etched {
+			got += " etched"
+		}
+		if got != tt.want {
+			t.Errorf("%s (%s) = %v, want %s", tt.name, tt.sku, got, tt.want)
 		}
 	}
 }
