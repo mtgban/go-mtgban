@@ -161,9 +161,9 @@ func (s *Sealed) match(row Row, byTCG, byMkm map[int][]string) (uuid, originalID
 	reason = "without an id"
 	if row.TCGplayerID != "" {
 		id := row.TCGplayerID
-		fixed, found := pokemonCenterBoxes[id]
-		if found && !strings.Contains(row.Name, "Center") {
-			id = fixed
+		fixed, found := siblingIDs[id]
+		if found && !strings.Contains(row.Name, fixed.sibling) {
+			id = fixed.product
 		}
 		tcgID, err := strconv.Atoi(id)
 		if err == nil && len(byTCG[tcgID]) == 1 {

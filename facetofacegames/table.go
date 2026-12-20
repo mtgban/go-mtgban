@@ -184,10 +184,11 @@ var magicNumbers = map[string]string{
 	"SCH 23": "23e",
 }
 
-// pokemonCenterBoxes are the Pokemon Center products the store files the
-// plain Evolving Skies trainer boxes under, by the product each is: its own
-// Cardmarket ids name the plain ones. Applied while the name lacks "Center".
-var pokemonCenterBoxes = map[string]string{
-	"245376": "242434",
-	"245352": "242443",
+// siblingIDs are the TCGplayer ids the store files a product under that name
+// a sibling of it: the product each is, applied while the name lacks the word
+// naming the sibling. The row's own Cardmarket id names the product.
+var siblingIDs = map[string]struct{ product, sibling string }{
+	"245376": {"242434", "Center"}, // Evolving Skies trainer box, not the Pokemon Center one
+	"245352": {"242443", "Center"},
+	"678690": {"679041", "Event"}, // Spiritforged Pre-Rift Kit, not the Event Kit
 }
