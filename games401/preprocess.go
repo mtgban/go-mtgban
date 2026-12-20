@@ -447,6 +447,10 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 			refused = fmt.Errorf("id %s names %s, not the printing the title labels", id, co)
 			continue
 		}
+		if g.backend.Game == matcher.GamePokemon && namesUnwornRank(co, product.DisplayName) {
+			refused = fmt.Errorf("id %s names %s, without the rank the title brackets", id, co)
+			continue
+		}
 		if language == "" {
 			return cardID, nil
 		}
@@ -851,8 +855,26 @@ func (g *Games401) titleNamesSibling(co *matcher.CardObject, display string) boo
 	return false
 }
 
+// namesUnwornRank reports whether a bracket of the title says Staff or
+// Quarter-Finalist where no label of the printing does: a stamped copy the
+// datastore holds no row for, which must not price the plain card.
+func namesUnwornRank(co *matcher.CardObject, display string) bool {
+	groups := strings.Join(bracketGroups(display), " ")
+	for _, rank := range []string{"staff", "quarterfinalist"} {
+		worn := slices.ContainsFunc(co.PromoTypes, func(promoType string) bool {
+			return strings.Contains(promoType, rank)
+		})
+		if matcher.SlugDescribes(groups, rank) && !worn {
+			return true
+		}
+	}
+	return false
+}
+
 // splitLabels parts a printing's labels into those a title names and the rest.
+// The store's "(EB Games)" is the label's "(EB Games Exclusive)".
 func splitLabels(promoTypes []string, display string) (named, unnamed []string) {
+	display = strings.ReplaceAll(display, "(EB Games)", "(EB Games Exclusive)")
 	for _, promoType := range promoTypes {
 		if matcher.SlugDescribes(display, promoType) {
 			named = append(named, promoType)
@@ -907,6 +929,14 @@ var storefrontTCGIDs = map[int64]int64{
 	7774294671547: 279155, // Boss's Orders - 132/172 - Theme Deck Exclusive, tagged Pikachu
 	7801740394683: 88335,  // Potion (Latias) - 08/10, tagged Energy Search
 	7801740656827: 88336,  // Potion (Latios) - 08/10, tagged Energy Search
+	4672355565643: 254761, // Zapdos - 15/62 (Cosmos Holo), tagged the Fossil card
+	5954293006523: 86435,  // Keldeo - BW60 - Holo Promo, tagged the plain card
+	6821299486907: 90051,  // Tropical Tidal Wave - 036 - Worlds '06, tagged Top 16
+	6925360103611: 179683, // Dragonite - 52/108 - Alternate Holo, tagged the plain card
+	7277885817019: 497048, // Flapple - 022/192 - Holo Promo (EB Games), tagged GameStop's
+	7771218575547: 200193, // PokeGear 3.0 - 182a/214 (Staff League Cup), tagged the plain one
+	7747482517691: 227405, // Tropius - 5/101 (National Championships) [Staff], tagged the plain copy
+	8410497351867: 681244, // Celebratory Fanfare (Ace Trainer), tagged no id
 	// Reality Fracture's promo pack pair, each tagged with the other's id.
 	15459619078331: 719580, // Dark Matter Manipulator - Promo Pack (PFRA)
 	15459619111099: 719580, // Dark Matter Manipulator - Promo Pack (Foil) (PFRA)
