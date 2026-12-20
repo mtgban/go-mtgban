@@ -57,6 +57,15 @@ func sealedMatchBlueprints() map[int]*Blueprint {
 		600: {ID: 600, Name: "Freedom Ascension Japanese Booster Box"},
 		700: {ID: 700, Name: "Freedom Ascension Booster Box Sleeves", CategoryID: CategoryGundamSleeves},
 		800: {ID: 800, Name: "Nothing The Resolver Knows"},
+		900: {ID: 900, Name: "Freedom Ascension Booster Pack Display", EditableProperties: []EditableProperty{
+			{Name: "gundam_language", PossibleValues: []any{"jp", "zh-CN"}},
+		}},
+		910: {ID: 910, Name: "Freedom Ascension Empty Booster Box"},
+		920: {ID: 920, Name: "Freedom Ascension Booster Pin", CategoryID: CategoryPokemonMemorabilia},
+		971: {ID: 971, Name: "Freedom Ascension Binder", CategoryID: CategoryPokemonAlbums},
+		972: {ID: 972, Name: "Freedom Ascension Cards", CategoryID: CategoryPokemonSleeves},
+		973: {ID: 973, Name: "Freedom Ascension Storage", CategoryID: CategoryPokemonEmptyBoxsStorage},
+		974: {ID: 974, Name: "Freedom Ascension Counters", CategoryID: CategoryYuGiOhDice},
 	}
 }
 
@@ -108,6 +117,13 @@ func TestMatchSealedCatalogRows(t *testing.T) {
 		{StoreID: "600", Name: "Freedom Ascension Japanese Booster Box", Via: mtgban.SealedSkipped, Reason: "language variant"},
 		{StoreID: "700", Name: "Freedom Ascension Booster Box Sleeves", Via: mtgban.SealedSkipped, Reason: "accessory"},
 		{StoreID: "800", Name: "Nothing The Resolver Knows", Via: mtgban.SealedRefused, Reason: refusal},
+		{StoreID: "900", Name: "Freedom Ascension Booster Pack Display", Via: mtgban.SealedSkipped, Reason: "language variant"},
+		{StoreID: "910", Name: "Freedom Ascension Empty Booster Box", Via: mtgban.SealedSkipped, Reason: "empty packaging"},
+		{StoreID: "920", Name: "Freedom Ascension Booster Pin", Via: mtgban.SealedSkipped, Reason: "accessory"},
+		{StoreID: "971", Name: "Freedom Ascension Binder", Via: mtgban.SealedSkipped, Reason: "accessory"},
+		{StoreID: "972", Name: "Freedom Ascension Cards", Via: mtgban.SealedSkipped, Reason: "accessory"},
+		{StoreID: "973", Name: "Freedom Ascension Storage", Via: mtgban.SealedSkipped, Reason: "accessory"},
+		{StoreID: "974", Name: "Freedom Ascension Counters", Via: mtgban.SealedSkipped, Reason: "accessory"},
 	}
 
 	got := ct.matchCatalog(sealedMatchBlueprints())

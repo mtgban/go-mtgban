@@ -298,8 +298,17 @@ type Blueprint struct {
 		Number   string `json:"collector_number"`
 		Language string `json:"mtg_language"`
 	} `json:"fixed_properties"`
+	// EditableProperties are what a listing of this blueprint may state, the
+	// languages it is sold in among them.
+	EditableProperties []EditableProperty `json:"editable_properties"`
 	// Needed to extract year for certain sets
 	Slug string `json:"slug"`
+}
+
+// EditableProperty is one property a listing may set, with its choices.
+type EditableProperty struct {
+	Name           string `json:"name"`
+	PossibleValues []any  `json:"possible_values"`
 }
 
 // ProductProperties are what a listing says about its copy: condition,
