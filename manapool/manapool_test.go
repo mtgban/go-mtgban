@@ -441,3 +441,29 @@ func TestPriceResolvesReversibleCardInTokenLookalikeSet(t *testing.T) {
 	}
 	t.Fatal("listing produced no inventory entry")
 }
+
+// TestSealedPlacedBySetAndName pins a sealed row with no TCGplayer id landing
+// on the one product of its set named as the row is.
+func TestSealedPlacedBySetAndName(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	mp := NewScraperSealed(b)
+
+	row := Product{
+		URL:     "https://manapool.com/sealed/blb/promo-pack",
+		SetCode: "BLB", Name: "Bloomburrow Promo Pack",
+	}
+	uuids := mp.byName(row)
+	if len(uuids) != 1 {
+		t.Fatalf("byName(%q) = %v, want one product", row.Name, uuids)
+	}
+	co, err := b.GetUUID(uuids[0])
+	if err != nil || co.Name != row.Name {
+		t.Errorf("landed on %v (%v), want %q", co, err, row.Name)
+	}
+
+	row.Name = "Bloomburrow Not A Product"
+	uuids = mp.byName(row)
+	if len(uuids) != 0 {
+		t.Errorf("byName(%q) = %v, want none", row.Name, uuids)
+	}
+}

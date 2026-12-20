@@ -48,6 +48,10 @@ func (mp *Sealed) Load(ctx context.Context) error {
 	for _, sealed := range pricelist {
 		uuids := productMap[sealed.TcgplayerProductID]
 		if len(uuids) == 0 {
+			uuids = mp.byName(sealed)
+		}
+		if len(uuids) == 0 {
+			mp.printf("no product for %q (%s, id %d)", sealed.Name, sealed.SetCode, sealed.TcgplayerProductID)
 			continue
 		}
 
@@ -83,6 +87,22 @@ func (mp *Sealed) Load(ctx context.Context) error {
 	mp.inventoryDate = time.Now()
 
 	return nil
+}
+
+// byName answers the one product of the row's set named as the row is, for a
+// row whose id finds no product. Two products answering is no answer.
+func (mp *Sealed) byName(sealed Product) []string {
+	var found []string
+	for _, uuid := range mp.backend.GetSealedUUIDsInSet(sealed.SetCode) {
+		co, err := mp.backend.GetUUID(uuid)
+		if err == nil && matcher.Equals(co.Name, sealed.Name) {
+			found = append(found, uuid)
+		}
+	}
+	if len(found) != 1 {
+		return nil
+	}
+	return found
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
