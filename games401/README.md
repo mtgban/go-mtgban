@@ -60,7 +60,9 @@ numbers some printings its own way (Mystery Booster 2's test cards,
 Portal), so a plain number that differs refuses the id only where it names
 another printing of the card in that set; one the SKU writes without the
 catalog's promo letter (`164` for a prerelease `164s`) agrees. A List number
-names its origin (`EVG-33`) and has to agree outright.
+names its origin (`EVG-33`) and has to agree outright; where the tag's
+printing is another origin's, the printing of that name at the SKU's own
+number is the one.
 
 Wording is read only for a row whose ids the datastore does not know. Where
 an id is known and lands elsewhere, wording would only file the price on a
@@ -174,4 +176,5 @@ store's conditions spell ("NM-") is refused loudly.
   (staff, sealed and retailer-exclusive stamps, Cosmos and Starlight holo)
   land on one printing.
 
-- List reprints whose tag names another origin than the SKU are refused.
+- List reprints whose tag names another origin than the SKU, where the
+  datastore holds no printing at the SKU's number, are refused.

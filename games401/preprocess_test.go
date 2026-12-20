@@ -295,10 +295,18 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The tag names The List's A25-33 reprint; the sku its DMR-24 one.
-	_, err = g.resolve(row("Savannah Lions - DMR Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24", "TCG_203299"))
-	if err == nil || !strings.Contains(err.Error(), "not the sku's number DMR-24") {
-		t.Errorf("a tag naming another List reprint than the sku: %v", err)
+	// The tag names The List's A25-33 reprint; the sku and title its DMR-24 one.
+	listedID, err := g.resolve(row("Savannah Lions - DMR Reprint (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24", "TCG_203299"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	listed, err := b.GetUUID(listedID)
+	if err != nil || listed.SetCode != "PLST" || listed.Number != "DMR-24" {
+		t.Errorf("a tag naming another List reprint than the sku: %s, %v", listed, err)
+	}
+	_, err = g.resolve(row("Savannah Lions - DMR Reprint Italian (PLST)", "nonfoil", "MTGN-SEA_000-PLST-DMR-24_ITALIAN", "TCG_203299"))
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a language copy of that reprint the datastore does not carry: %v", err)
 	}
 
 	// A plain listing tagged with a Game Day promo's id.
