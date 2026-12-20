@@ -687,6 +687,8 @@ func (mkm *Sealed) Info() (info mtgban.ScraperInfo) {
 // is left over is not a different product but the same one spelled the way the
 // marketplace spells it, so the two spellings it differs by are tried in turn.
 func (mkm *Sealed) resolveSealedName(name string) (string, error) {
+	// Cardmarket counts the boosters of the box the datastore calls half.
+	name = strings.Replace(name, "Booster Box (18 Boosters)", "Half Booster Box", 1)
 	uuid, err := mkm.backend.ResolveSealed(name)
 	if err == nil {
 		return uuid, nil

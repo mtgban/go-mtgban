@@ -217,7 +217,7 @@ func sealedPlaceBackend(t *testing.T, byID bool) *matcher.Backend {
 	b.AddSealed("ogn-box", "Booster Box", "OGN", "", ids)
 	b.SortSealed()
 	b.IndexSets()
-	for _, name := range []string{"Booster Box", "Booster Box (18 Boosters)"} {
+	for _, name := range []string{"Booster Box", "Booster Box (36 Boosters)"} {
 		uuid, err := b.ResolveSealed(name)
 		if err != nil || uuid != "ogn-box" {
 			t.Fatalf("%q resolved to (%q, %v), so the fixture proves nothing", name, uuid, err)
@@ -242,19 +242,19 @@ func TestPlaceProductsPrunesBesideAnID(t *testing.T) {
 		{
 			"both by name: the longer name loses the box",
 			false,
-			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box"}, {IDProduct: 2, Name: "Booster Box (18 Boosters)"}},
+			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box"}, {IDProduct: 2, Name: "Booster Box (36 Boosters)"}},
 			[]int{1}, 1, 1, 0,
 		},
 		{
 			"the box by id: the longer name is refused",
 			true,
-			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box"}, {IDProduct: 2, Name: "Booster Box (18 Boosters)"}},
+			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box"}, {IDProduct: 2, Name: "Booster Box (36 Boosters)"}},
 			[]int{1}, 0, 0, 1,
 		},
 		{
 			"the longer name by id is never pruned, and the shorter is refused",
 			true,
-			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box (18 Boosters)"}, {IDProduct: 2, Name: "Booster Box"}},
+			[]cm.ProductList{{IDProduct: 1, Name: "Booster Box (36 Boosters)"}, {IDProduct: 2, Name: "Booster Box"}},
 			[]int{1}, 0, 0, 1,
 		},
 	} {
@@ -400,6 +400,33 @@ func TestPlaceProductsUnusableIDHoldsNothing(t *testing.T) {
 		placed := mkm.placeProducts(catalog, fallbackLookup(b, nil, catalog))
 		if !slices.Equal(placed.productMap[1], []string{"ogn-box"}) {
 			t.Errorf("mcmId %q: placed %v, dropped %v, want ogn-box by name", id, placed.productMap, placed.dropped)
+		}
+	}
+}
+
+// TestResolveSealedNameHalfBox pins that Cardmarket's 18-booster box is the
+// half box the datastore names so, not the box of 36.
+func TestResolveSealedNameHalfBox(t *testing.T) {
+	b := &matcher.Backend{
+		UUIDs:          map[string]*matcher.CardObject{},
+		Hashes:         map[string][]string{},
+		SetSealedUUIDs: map[string][]string{},
+		Sets: map[string]*matcher.Set{
+			"OGN": {Name: "Origins", Code: "OGN"},
+		},
+	}
+	b.AddSealed("ogn-box", "Origins Booster Box", "OGN", "", nil)
+	b.AddSealed("ogn-half", "Origins Half Booster Box", "OGN", "", nil)
+	b.SortSealed()
+	b.IndexSets()
+	mkm := &Sealed{backend: b, gameID: cm.GamePokemon}
+	for name, want := range map[string]string{
+		"Origins Booster Box":               "ogn-box",
+		"Origins Booster Box (18 Boosters)": "ogn-half",
+	} {
+		uuid, err := mkm.resolveSealedName(name)
+		if err != nil || uuid != want {
+			t.Errorf("%q resolved to (%q, %v), want %q", name, uuid, err, want)
 		}
 	}
 }
