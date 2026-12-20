@@ -162,6 +162,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"8", "Normal",
 		},
 		{
+			"a one-off copy with no tag, graded at the end of its title",
+			matcher.GameRiftbound,
+			oneOff("Akali - Rogue Assassin (Signature) - 189*/166 - Showcase - SP", "Foil"),
+			"189*", "Foil",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
@@ -188,6 +194,16 @@ func TestResolveTCGTitle(t *testing.T) {
 				t.Errorf("landed %s %s %s, want %s %s", co.SetCode, co.Number, co.Finish, tt.number, tt.finish)
 			}
 		})
+	}
+}
+
+// oneOff is a copy the store lists alone: one variant, no TCG_ tag.
+func oneOff(display, finish string) product {
+	return product{
+		DisplayName: display,
+		Finish:      finish,
+		ProductType: "Riftbound: League of Legends Singles",
+		Variants:    []variant{{Title: "Default Title", SKU: "RFB-999-023", Price: 1750, Available: true}},
 	}
 }
 
@@ -277,6 +293,26 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			"a staff copy the datastore holds no row for, tagged with the plain copy's id",
 			matcher.GamePokemon,
 			gameRow("Exploud - 3/106 - Promo (Staff National Championships)", "Normal", "Pokemon Singles", "TCG_251243"),
+			false,
+		},
+		{
+			// The name and variants land RAD 179*, the title writes 176*.
+			"a one-off copy whose number the wording lands elsewhere",
+			matcher.GameRiftbound,
+			oneOff("Jarvan IV, Exemplar of Demacia (Signature) - Radiance - 176*/167 - Showcase - NM", "Foil"),
+			false,
+		},
+		{
+			// The name lands TP4-002, the title brackets TP2.
+			"a one-off copy whose set the wording lands elsewhere",
+			matcher.GameYuGiOh,
+			oneOff("Morphing Jar - Tournament Pack 2 (TP2) - SP", "Normal"),
+			false,
+		},
+		{
+			"a one-off copy stating no grade",
+			matcher.GameRiftbound,
+			oneOff("Ziggs - Hexplosives Expert (Signature) - 169*/167 - Showcase", "Foil"),
 			false,
 		},
 		{

@@ -135,6 +135,14 @@ ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
 the products tagged with another card's, any game's: Reality Fracture's
 promo pack Dark Matter Manipulator and Darklight Phoenix carry each other's.
 
+A copy the store lists alone, with one `Default Title` variant under a
+`-999-` SKU and no `TCG_` tag, is read only for Riftbound and Yu-Gi-Oh!: the
+grade is the title's last word and the card is placed by name. Where the
+title writes a collector number the landing has to carry it, star included
+("176*" landing 179* is refused); where it writes none the landing has to be
+in a set the title brackets. A title with a collector number and no grade the
+store's conditions spell ("NM-") is refused loudly.
+
 ## Feed facts
 
 - A product whose `productType` is not the game's singles is skipped, and so

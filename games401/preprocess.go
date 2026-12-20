@@ -411,6 +411,10 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 	language := titleLanguage(product.DisplayName)
 	ids := tcgIDs(product)
 	if len(ids) == 0 {
+		grade, oneOff := g.oneOffGrade(product)
+		if oneOff {
+			return g.resolveOneOff(product, grade)
+		}
 		// A printing the datastore holds with no id of its own stays loud.
 		if g.holdsTitleNumber(product.DisplayName) {
 			return "", errors.New("no TCGplayer id, and the datastore holds the printing without one")
@@ -460,6 +464,81 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 		return "", refused
 	}
 	return "", errors.New("no TCGplayer id the datastore knows")
+}
+
+// slabWording marks a title graded by a company, whose copy is no raw card.
+var slabWording = regexp.MustCompile(`(?i)\b(PSA|BGS|CGC|TAG|Beckett|Graded|Gem Mint)\b`)
+
+// titleNumber is the collector number a title writes before the set size,
+// "189*" of "189*/166".
+var titleNumber = regexp.MustCompile(`\b(\w+\*?)/\d+\b`)
+
+// oneOffGrade reads the grade of a copy the store lists on its own, with no
+// TCG_ tag: a single "Default Title" variant under a 999 sku, the grade the
+// title's last word, "Akali - Rogue Assassin (Signature) - 189*/166 -
+// Showcase - SP". Only games whose singles have no id to place a title by
+// read them. The word is the title's last, whether or not it is a grade.
+func (g *Games401) oneOffGrade(product product) (string, bool) {
+	if g.backend.Game != matcher.GameRiftbound && g.backend.Game != matcher.GameYuGiOh {
+		return "", false
+	}
+	if len(product.Variants) != 1 || product.Variants[0].Title != "Default Title" ||
+		!strings.Contains(product.Variants[0].SKU, "-999-") || slabWording.MatchString(product.DisplayName) {
+		return "", false
+	}
+	words := strings.Fields(product.DisplayName)
+	if len(words) == 0 {
+		return "", false
+	}
+	return words[len(words)-1], true
+}
+
+// resolveOneOff places a one-off copy by its name and number, and refuses a
+// printing whose number is not the title's: Jarvan IV's 176* would land 179*.
+func (g *Games401) resolveOneOff(product product, grade string) (string, error) {
+	_, err := games401Condition(grade)
+	if err != nil {
+		// A title with no collector number is no card, a bundle or an envelope.
+		if !titleNumber.MatchString(product.DisplayName) {
+			return "", matcher.ErrUnsupported
+		}
+		return "", fmt.Errorf("one-off copy closes on %q, no grade the store maps", grade)
+	}
+	display := strings.TrimSpace(strings.TrimSuffix(product.DisplayName, grade))
+	segments := strings.Split(strings.TrimSuffix(display, " -"), " - ")
+	name, rest := segments[0], segments[1:]
+	// Riftbound's "Akali - Rogue Assassin" is the card "Akali, Rogue Assassin".
+	if g.backend.Game == matcher.GameRiftbound && !strings.Contains(name, ",") && len(rest) > 1 {
+		name += ", " + rest[0]
+		rest = rest[1:]
+	}
+	// The number places the printing; a title without one names its set.
+	written := titleNumber.FindStringSubmatch(display)
+	parts := matcher.SplitVariants(name)
+	variation := strings.Join(append(parts[1:], rest...), " ")
+	if written != nil {
+		variation = strings.Join(append(parts[1:], written[1]), " ")
+	}
+	cardID, err := g.backend.Match(&matcher.InputCard{
+		Name:      parts[0],
+		Variation: variation,
+		Foil:      product.Finish == matcher.FinishFoil,
+	})
+	if err != nil {
+		return "", err
+	}
+	co, err := g.backend.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	if written != nil && (!numbersAgree(co.Number, written[1]) ||
+		strings.HasSuffix(co.Number, "*") != strings.HasSuffix(written[1], "*")) {
+		return "", fmt.Errorf("wording landed %s %s, not the title's %s", co.SetCode, co.Number, written[1])
+	}
+	if written == nil && !slices.Contains(bracketGroups(display), co.SetCode) {
+		return "", fmt.Errorf("wording landed %s %s, in no set the title brackets", co.SetCode, co.Number)
+	}
+	return cardID, nil
 }
 
 // titlePrintings lists the printings of the card a title names, by its name
