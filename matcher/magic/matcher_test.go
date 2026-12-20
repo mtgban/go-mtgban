@@ -65,11 +65,13 @@ func realDatastore(t testing.TB) {
 			return
 		}
 		defer reader.Close()
-		b, err := Load(reader)
+		payload, err := decodeAllPrintings(reader)
 		if err != nil {
 			datastoreErr = err
 			return
 		}
+		uncorrected = readUncorrected(payload.Data)
+		b := payload.newBackend()
 		b.Logger = log.New(os.Stderr, "", 0)
 		testBackend = b
 	})
