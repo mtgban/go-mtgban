@@ -206,6 +206,17 @@ func (ct *Sealed) matchBlueprint(id int, bp *Blueprint, index sealedIndex) bluep
 // is another edition than the one the name reaches.
 const sealedOtherEdition = "version names another edition"
 
+// namesEUEdition says one part of a blueprint's version, which CardTrader
+// joins with " | ", names a European edition: "Empty Tin | European Version".
+func namesEUEdition(part string) bool {
+	for _, eu := range []string{"EU Version", "European Version", "European Edition"} {
+		if matcher.Equals(part, eu) {
+			return true
+		}
+	}
+	return false
+}
+
 // sealedHoldsOwnID is the refusal of a blueprint that its TCGplayer id or its
 // name puts on a product whose cardtraderId the datastore already lists.
 const sealedHoldsOwnID = "product holds its own CardTrader id"
@@ -247,7 +258,7 @@ func (ct *Sealed) matchUnlinked(bp *Blueprint, index sealedIndex) blueprintMatch
 		half := *bp
 		half.Name = strings.Replace(bp.Name, "Booster Box", "Half Booster Box", 1)
 		bp = &half
-	case matcher.Equals(bp.Version, "EU Version"):
+	case slices.ContainsFunc(strings.Split(bp.Version, "|"), namesEUEdition):
 		return blueprintMatch{how: mtgban.SealedRefused, reason: sealedOtherEdition}
 	}
 	// The expansion is the other half of what CardTrader knows about
