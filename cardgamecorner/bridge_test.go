@@ -14,7 +14,7 @@ import (
 // printing carries the code the listing's own name or number field states.
 func TestMatchByProductImage(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameOnePiece)
-	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{747537: 527020, 760553: 541619, 747879: 527027}}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{747537: 527020, 760553: 541619, 747879: 527027, 691016: 288249, 911351: 712746}}
 
 	tests := []struct {
 		desc   string
@@ -28,6 +28,7 @@ func TestMatchByProductImage(t *testing.T) {
 		{"the published id needs no bridge", "Card (OP05-060)", "/prodotti/one_piece/814902.png", "", "op05-060_594591_foil"},
 		{"a code the printing does not carry", "Eustass \"Captain\" Kid (OP05-075) (V.3)", "/prodotti/one_piece/747537.png", "", ""},
 		{"a code written without its dash", "Eustass \"Captain\" Kid (OP05074) (V.3)", "/prodotti/one_piece/747537.png", "", "op05-074_527020_foil"},
+		{"the store's crossed Kid pictures", "Eustass\"Captain\"Kid (ST02-001) (V.1)", "/prodotti/singles/onepiece/st02/eustasscaptainkid-st02-001-v1_691015.jpg", "", "st02-001_288249_foil"},
 		{"a name stating no code", "Eustass \"Captain\" Kid", "/prodotti/one_piece/747537.png", "", ""},
 		{"an id no source links", "Eustass \"Captain\" Kid (OP05-074)", "/prodotti/one_piece/999999.png", "", ""},
 		{"an image naming no id", "Eustass \"Captain\" Kid (OP05-074)", "/noimage.png", "", ""},
@@ -45,11 +46,41 @@ func TestMatchByProductImage(t *testing.T) {
 	}
 }
 
+// A listing stating no number takes its image's printing only where the names
+// agree and its number field states nothing else.
+func TestMatchImageUnnumbered(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameOnePiece)
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{911351: 712746}}
+	image := "/prodotti/singles/onepiece/p/monkeydluffy-v7_911351.jpg"
+
+	tests := []struct {
+		desc, name, number string
+		want               bool
+	}{
+		{"the names agree", "Monkey.D.Luffy (V.7)", "", true},
+		{"the image is another card's", "Roronoa Zoro (V.7)", "", false},
+		{"the number field states another number", "Monkey.D.Luffy (V.7)", "ST01-012", false},
+	}
+	for _, tt := range tests {
+		t.Run(tt.desc, func(t *testing.T) {
+			card := &Card{Name: tt.name, Extra: image, Number: tt.number}
+			id, found := cgc.matchImage(card, &matcher.InputCard{Name: "Monkey.D.Luffy"}, true)
+			if found != tt.want {
+				t.Errorf("matchImage() = %q, %v, want %v", id, found, tt.want)
+			}
+			_, plain := cgc.matchByProductImage(card, &matcher.InputCard{Name: "Monkey.D.Luffy"})
+			if plain {
+				t.Error("matchByProductImage() accepted an unnumbered listing")
+			}
+		})
+	}
+}
+
 // A Pokemon listing the wording refused is placed by its image, where the
 // printing's number is the listing's, or the SKU's where the listing has none.
 func TestMatchByProductImagePokemon(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
-	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{512480: 226508, 576743: 248731}}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{512480: 226508, 576743: 248731, 275577: 108589}}
 
 	leon := "/products/pokemon/leo/leon-vix-154/vivid-voltage-leon-viv-154-512480.jpg"
 	greninja := "/products/pokemon/gre/greninja/greninja-576743.jpg"
@@ -74,6 +105,20 @@ func TestMatchByProductImagePokemon(t *testing.T) {
 				t.Errorf("matchByProductImage() = %q, %v, want %q", id, found, tt.want)
 			}
 		})
+	}
+}
+
+// A Pokemon promo the store numbers by no code is placed by its image where
+// the names agree.
+func TestMatchImageUnnumberedPokemon(t *testing.T) {
+	b := gametest.Backend(t, matcher.GamePokemon)
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{275577: 108589}}
+	image := "/products/pokemon/anc/ancient-mew-pokmon-the-movie/pokemon-promo-ancient-mew-pokmon-the-movie-275577.jpg"
+
+	card := &Card{Name: "Ancient Mew (Pokémon The Movie)", Extra: image, SKU: "PR0011V1"}
+	id, found := cgc.matchImage(card, &matcher.InputCard{Name: "Ancient Mew", Finish: "Holofoil"}, true)
+	if !found || id != "1_108589_holofoil" {
+		t.Errorf("matchImage() = %q, %v, want 1_108589_holofoil", id, found)
 	}
 }
 

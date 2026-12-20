@@ -118,6 +118,7 @@ var gameNames = map[matcher.Game]map[string]string{
 		"The Virtuos Vestals":                   "The Virtuous Vestals",
 		"Urubonus, the Avatar of the Malice":    "Urubonus, the Avatar of Malice",
 		"Xyz Posiedon Splash":                   "Xyz Poseidon Splash",
+		"Zenet-Mose Nehkbet":                    "Zenet-Mose Nekhbet",
 	},
 	matcher.GameLorcana: {
 		"Balu - Lively Bear": "Baloo - Fun-Loving Bear",
