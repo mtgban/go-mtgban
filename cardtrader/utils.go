@@ -785,10 +785,11 @@ func gameEdition(b *matcher.Backend, gameID int, bp *Blueprint) string {
 }
 
 // unsupportedBlueprints are the blueprints whose printing no datastore
-// carries: the Japanese Nami EB02-017, whose name alone would answer with
-// another printing.
+// carries, whose name or id alone would answer with another printing.
 var unsupportedBlueprints = map[int]bool{
-	354468: true,
+	354468: true, // Nami EB02-017, Japanese
+	76010:  true, // Tour Bus From the Underworld, Oversized, sent ORCS-EN086's id
+	76619:  true, // Shadow of the Six Samurai - Shien, Oversized, sent SDWA-EN041's id
 }
 
 // unsupportedBlueprint reports a blueprint no datastore carries a card for.

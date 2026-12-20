@@ -38,8 +38,9 @@ var tcgplayerIDWins = map[int]bool{
 // neverPrintedPromos lists "<Set> Promos" blueprints no printing answers to,
 // and which are refused without a line only once no promo pack printing of
 // the card exists. The double-faced ones are promo-pack copies Scryfall
-// deleted as never printed; the single-faced Crimson Vow ones are simply
-// unprinted so far, so a later printing still lands by name.
+// deleted as never printed; the single-faced Crimson Vow and March of the
+// Machine ones are simply unprinted so far, so a later printing still lands
+// by name.
 var neverPrintedPromos = map[int]bool{
 	147674: true, // Kazandu Mammoth // Kazandu Valley
 	226878: true, // Kessig Wolfrider
@@ -50,6 +51,11 @@ var neverPrintedPromos = map[int]bool{
 	245653: true, // Invasion of Alara // Awaken the Maelstrom
 	245655: true, // Invasion of New Phyrexia // Teferi Akosa of Zhalfir
 	245657: true, // Invasion of Tolvada // The Broken Sky
+	245681: true, // Essence of Orthodoxy
+	245683: true, // Interdisciplinary Mascot
+	245685: true, // Terror of Towashi
+	245687: true, // Orthion, Hero of Lavabrink
+	245689: true, // Surrak and Goreclaw
 	366336: true, // Brigid, Clachan's Heart // Brigid, Doun's Mind, PECL 7p
 	366339: true, // Eirdu, Carrier of Dawn // Isilu, Carrier of Twilight, PECL 13p
 	366354: true, // Oko, Lorwyn Liege // Oko, Shadowmoor Scion, PECL 61p

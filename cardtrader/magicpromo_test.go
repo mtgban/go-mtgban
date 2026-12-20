@@ -176,7 +176,7 @@ func TestPreprocessPromoShelves(t *testing.T) {
 			"Zendikar Rising Promos", "Emeria's Call // Emeria, Shattered Skyclave", "", "012", "", 0, "", ""},
 		{"a promo shelf card that was never printed is skipped", 147674, CategoryMagicSingles,
 			"Zendikar Rising Promos", "Kazandu Mammoth // Kazandu Valley", "", "189", "", 0, "", ""},
-		{"an unresolved vendor id is not guessed at by wording", 245681, CategoryMagicSingles,
+		{"a never-printed promo with an unresolved id is not guessed at by wording", 245681, CategoryMagicSingles,
 			"March of the Machine Promos", "Essence of Orthodoxy", "", "323", "", 492886, "", ""},
 		{"a promo-shelf token stays refused", 240405, CategoryMagicTokens,
 			"Dominaria United Promos", "Angel", "SEA Exclusive", "002", "", 477481, "", ""},
@@ -211,7 +211,7 @@ func TestPreprocessPromoShelves(t *testing.T) {
 	}
 	// Refusals not listed here stay logged: a dead id is the alarm for a new
 	// set's promo.
-	silent := map[int]bool{147674: true, 331102: true, 51757: true, 40864: true, 375845: true}
+	silent := map[int]bool{147674: true, 245681: true, 331102: true, 51757: true, 40864: true, 375845: true}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
 			bp := &Blueprint{
