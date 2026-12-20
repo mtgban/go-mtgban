@@ -283,8 +283,10 @@ var unmadeProducts = map[string]bool{
 	"28jqwxx3NZ": true,
 }
 
-// storefrontTCGIDs are the TCGplayer ids of buylist products whose retail
-// twin is out of stock, so the in-stock crawl never reads the id it carries: a
+// storefrontTCGIDs are the TCGplayer ids of products whose own id is missing
+// or names another card, and win over the feed's: a buylist product whose
+// retail twin is out of stock, so the in-stock crawl never reads the id it
+// carries, a Prize Pack holofoil listed under its plain card's id or none, a
 // Store Championship Maleficent, The List's Aerial Responder written over
 // E01's 106 cards, a Foundations Burrog Befuddler whose tag names no set,
 // Timeshifts shelved as the plain Modern Horizons, a Beta card carrying a
@@ -334,6 +336,8 @@ var storefrontTCGIDs = map[string]int64{
 	"qDDiZhz6ye": 127387,
 	"C7WaBhkt8w": 127387,
 	"0HceS18MjX": 127388,
+	"nAZ3GZzuZx": 703844,
+	"NB16AWIwJC": 703846,
 }
 
 // resolveProduct names the printing a product is, by the way its game reads
@@ -352,7 +356,7 @@ func (gn *Gamenerdz) resolveProduct(mode string, product GNProduct) (string, err
 		tcgID = gn.retailIDs[product.ID]
 	}
 	fixed, ok := storefrontTCGIDs[product.ID]
-	if ok && tcgID == 0 {
+	if ok {
 		tcgID = fixed
 	}
 	live, found := staleTCGIDs[tcgID]

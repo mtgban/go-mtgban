@@ -71,8 +71,9 @@ Converting every `[...]` to `(...)` is wrong as well: `Dragapult - 091/192
   skipped by its storefront id with other listings for printings never made,
   or for products that are not cards (`unmadeProducts`).
 - Buylist products whose retail twin is out of stock have no id from the
-  crawl; the ids those twins publish are kept in `storefrontTCGIDs`, keyed by
-  storefront id.
+  crawl, and a few retail ids name the plain card of a holofoil; the ids
+  those products should carry are kept in `storefrontTCGIDs`, keyed by
+  storefront id, and win over the feed's.
 - Aquapolis listings written over a plain number (`Drowzee 74/147`) name two
   printings (74a, 74b) and stay refused unless an id names one.
 - A few retail ids name another card than their display: `Seel 41` carries
