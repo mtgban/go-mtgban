@@ -145,6 +145,17 @@ func TestSealedMatchProduct(t *testing.T) {
 	}
 }
 
+func TestSealedNotSealedByID(t *testing.T) {
+	s, err := NewScraperSealed(sealedBackend(t, matcher.GamePokemon, nil))
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := s.matchProduct(GNProduct{ProductID: 57367, DisplayName: "Pokemon: Trainer Mission"})
+	if got.UUID != "" || got.Via != mtgban.SealedSkipped || got.Reason != sealedOffShelf {
+		t.Errorf("a listed non-product = %+v, want an off-shelf skip", got)
+	}
+}
+
 // sealedFeed serves one page of rows per mode and fails the mode named by
 // broken, recording the words each request searched for.
 type sealedFeed struct {
