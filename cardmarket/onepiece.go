@@ -34,8 +34,6 @@ var onePieceDons = map[int]struct{ edition, label string }{
 	873730: {"", "Heroines Special Set"},
 	873731: {"", "Heroines Special Set Gold"},
 	873738: {"", "Boa Hancock"},
-	873739: {"", "Boa Hancock Gold"},
-	877822: {"One Piece Promotion Cards", "Japanese Version 3rd Anniversary Set"},
 	882449: {"One Piece Promotion Cards", "Japanese Version 3rd Anniversary Set"},
 	906844: {"One Piece Promotion Cards", "Flame-Flame Fruit Coliseum"},
 	906864: {"One Piece Promotion Cards", "English Version 3rd Anniversary Set Ace, Luffy, Sabo"},
@@ -44,12 +42,12 @@ var onePieceDons = map[int]struct{ edition, label string }{
 // onePieceNonEnglish holds the products Cardmarket shelves among the English
 // cards that were printed in another language alone: the Première Édition
 // starter leaders, the French 1st Anniversary Pack, the French-exclusive
-// Treasure Rares, the Japanese DON!! cards listed as the V.2 of an
-// English one, and the Japanese and Chinese event DON!! cards (Kumamoto,
-// Saikyo Jump, the Chinese anniversaries) the datastore carries no row of,
-// and the promos CardTrader files under Asian Promos, Chinese Exclusives or
-// French Promos with no TCGplayer id. Their wording reaches the English
-// printing.
+// Treasure Rares, the Japanese Mini Promo Cards, the Japanese DON!! cards
+// listed as the V.2 of an English one, and the Japanese and Chinese event
+// DON!! cards (Kumamoto, Saikyo Jump, the Chinese anniversaries) the
+// datastore carries no row of, and the promos CardTrader files under Asian
+// Promos, Chinese Exclusives or French Promos with no TCGplayer id. Their
+// wording reaches the English printing.
 var onePieceNonEnglish = map[int]bool{
 	818082: true, 818083: true, 818084: true, 818085: true, 818086: true, 818087: true,
 	818088: true, 818089: true, 818090: true, 818091: true, 818092: true, 818093: true,
@@ -65,10 +63,24 @@ var onePieceNonEnglish = map[int]bool{
 	916744: true, 912173: true, 895114: true, 911350: true, 916704: true, 916706: true,
 	916708: true, 916709: true, 916710: true, 916711: true, 703710: true, 722781: true,
 	732337: true, 732342: true,
+	722808: true, 894246: true, 896432: true, 873851: true, 873852: true, 873853: true,
+	873856: true, 873860: true, 873862: true, 873863: true, 873864: true, 873865: true,
+	873866: true, 873867: true, 873868: true, 873869: true, 888528: true, 914399: true,
+	914400: true, 792766: true, 804813: true, 804814: true, 804815: true, 804816: true,
+	872486: true, 872487: true, 872488: true, 916736: true, 916737: true, 916738: true,
+	923973: true, 923974: true, 782359: true, 707722: true, 707725: true, 732339: true,
+	732341: true, 732345: true, 732346: true, 732347: true, 732348: true, 858544: true,
+	866415: true, 866416: true, 894406: true, 892386: true, 904428: true, 925834: true,
+	816881: true, 874457: true, 894430: true, 894431: true, 818078: true, 818079: true,
+	818081: true, 836705: true, 850410: true, 871468: true, 708275: true, 708276: true,
+	773382: true, 792759: true, 845912: true, 845701: true, 865613: true, 867221: true,
+	867222: true, 877822: true, 883575: true, 914397: true, 914398: true, 916720: true,
+	828467: true, 871470: true,
 }
 
 // onePieceEventLinks names, by Cardmarket product id, the TCGplayer product
-// of the event promos CardTrader links with an id of 0: the datastore
+// of the event promos and alternate arts CardTrader links with an id of 0
+// (Official Playmats, Top 64 prizes, the OP18 alternate arts): the datastore
 // labels each with its event, or files it on another shelf than the one
 // Cardmarket sells it on, and neither the wording nor the bridge says which
 // one a product sells. The bridge answers first.
@@ -102,6 +114,10 @@ var onePieceEventLinks = map[int]int{
 	904418: 710729, 904421: 710730, 904424: 710731, 912181: 710271,
 	912182: 710270, 914111: 722631, 914113: 722640, 914116: 722634,
 	914117: 722637, 708380: 509460, 762653: 539175, 867186: 672377,
+	894408: 694713, 923868: 735329, 923869: 735328, 901284: 710740,
+	923740: 731746, 923749: 733596, 897441: 738958, 923861: 738747,
+	752070: 525340, 826292: 561656, 794690: 588178, 794691: 588179,
+	873739: 677571,
 	902492: 714352, 780210: 552137, 867223: 552137, 911351: 712746, 895479: 705727,
 }
 

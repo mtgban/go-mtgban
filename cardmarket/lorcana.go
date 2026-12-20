@@ -18,9 +18,10 @@ var lorcanaRenames = map[int]string{
 
 // lorcanaNonEnglish holds the products Cardmarket shelves among the English
 // cards that were printed in another language alone: the Chinese Exclusive
-// Snow White and Stitch promos.
+// Snow White and Stitch promos and the Japanese promos.
 var lorcanaNonEnglish = map[int]bool{
 	835454: true, 895480: true,
+	891468: true, 891469: true, 891472: true, 912787: true, 912788: true,
 }
 
 // resolveLorcana names a Lorcana product's printing: the one the datastore

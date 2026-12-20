@@ -43,8 +43,10 @@ const riftboundChineseShelf = 6480
 
 // riftboundNonEnglish holds the products Cardmarket shelves among the English
 // cards that were printed in another language alone: the Korean Ahri,
-// Nine-Tailed Fox showcases (303a), and the Chinese Exclusive Kennen and
-// Seraphine showcases and Master Yi, Tempered (113b).
+// Nine-Tailed Fox showcases (303a) and Jinx and Yasuo promos, the Chinese
+// Exclusive Kennen and Seraphine showcases and Master Yi, Tempered (113b),
+// the Chinese regional top-cut promos and Secret Garden tokens, and the
+// French Altar to Unity.
 var riftboundNonEnglish = map[int]bool{
 	907588: true,
 	916878: true,
@@ -52,6 +54,27 @@ var riftboundNonEnglish = map[int]bool{
 	917605: true,
 	917606: true,
 	924950: true,
+	866421: true,
+	900480: true,
+	900504: true,
+	873230: true,
+	891137: true,
+	914323: true,
+	914324: true,
+	914325: true,
+	914326: true,
+	891913: true,
+	916668: true,
+	916669: true,
+	916670: true,
+	914327: true,
+	867775: true,
+	891138: true,
+	900392: true,
+	900393: true,
+	900394: true,
+	900395: true,
+	900396: true,
 }
 
 // riftboundFoilLinks names the TCGplayer product of the Vendetta: Promos

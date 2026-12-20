@@ -71,7 +71,7 @@ func TestOnePieceDonAliasing(t *testing.T) {
 	exp := cm.Expansion{IDExpansion: 5244, Name: "One Piece Products"}
 	product := cm.CatalogProduct{ExpansionID: 5244, Name: "Don!! (Elbaph)", Rarity: "DON!!"}
 
-	got := mkm.resolver.resolveMapped(858544, product, exp)
+	got := mkm.resolver.resolveMapped(1, product, exp)
 	var alias *matcher.AliasingError
 	if !errors.As(got.err, &alias) || got.cardID != "" {
 		t.Errorf("resolveMapped = (%q, %v), want an aliasing error", got.cardID, got.err)
