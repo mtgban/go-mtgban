@@ -386,7 +386,7 @@ func magicByNumber(b *matcher.Backend, row Row) string {
 	for _, code := range codes {
 		for _, cardID := range b.GetUUIDsInSet(code) {
 			co, err := b.GetUUID(cardID)
-			if err != nil || co.Number != number || co.Language != lang || co.Foil != foil || co.Etched != etched {
+			if err != nil || co.Number != number || !strings.Contains(co.Language, lang) || co.Foil != foil || co.Etched != etched {
 				continue
 			}
 			if namesCard(b, cardID, name) {
