@@ -81,6 +81,9 @@ func TestCatalogFabShapes(t *testing.T) {
 		{"misspelt name", product("SGL-FAB-PEN-190-ENN", "Deep Recess of Existence", "Compendium of Rathe", "Non-foil", "Non-foil"), "pen190_676395"},
 		{"art card named as the card", product("SGL-FAB-PRM-FAB_404-ENC", "Peace Art Card", "Promotional Cards", "Cold Foil", "Alt Foil"), "fab404_685513_coldfoil"},
 		{"misspelt number", product("SGL-FAB-APS-056-ENR", "Attention Grabbers", "Armory Deck: Pleiades", "Rainbow Foil", "Foil"), "aps006_653806_rainbowfoil"},
+		{"printed number where TCGplayer files the deck elsewhere", withTCGPlayerID(product("SGL-FAB-AUA-018-ENN", "Electrostatic Discharge (Red)", "Aurora Blitz Deck", "Non-foil", "Non-foil"), "577191"), "ara018_577191"},
+		{"a wrong vendor id from a sibling is not the sku's number", withTCGPlayerID(product("SGL-FAB-SUP-273-ENC", "Virtuoso Bodice", "Supporter Pack", "Cold Foil", "Alt Foil"), "654091"), "sup273_654090_coldfoil"},
+		{"cold foil filed under the main set", product("SGL-FAB-IAR-162-ENC", "Robe of Repentance", "Usurp the Shadow Throne", "Cold Foil", "Alt Foil"), "iar162_707172_coldfoil"},
 		{"lettered marvels", product("SGL-FAB-MPG2-112b-ENC", "Seismic Surge", "Mastery Pack Guardian", "Cold Foil", "Alt Foil"), "mpg112_647746_coldfoil"},
 	} {
 		got, err := resolveProduct(b, GameFleshAndBlood, tt.p)

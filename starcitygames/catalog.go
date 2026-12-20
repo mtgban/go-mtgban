@@ -1178,6 +1178,9 @@ func resolveFleshAndBlood(b *matcher.Backend, p CatalogProduct, foil bool) (stri
 		name = spelled
 	}
 	edition, finish := fabPrintRun(p.Set, p.Finish)
+	if spelled, found := fabEditions[p.SKU]; found {
+		edition = spelled
+	}
 	numbers := fabNumbers(p.SKU)
 	if position := fabArtPosition(name, p.SKU); position != "" {
 		numbers = []string{position}
@@ -1402,7 +1405,9 @@ var swappedSkuNumbers = map[string]struct{ set, number string }{
 // the card at times (the other pitch of a pair, one face of a double-faced
 // pair, the base of a misprint, the card a signature signs), and the sku's
 // number is what tells them apart. A Flesh and Blood number carries its
-// set's letters, read the way the wording path reads them (fabNumbers).
+// set's letters, read the way the wording path reads them (fabNumbers); the
+// row also answers to its fabId, the number printed on it, when that is the
+// same number under another set code (AUA018 filed as ARA018).
 // Elsewhere the sku's raw number segment is compared, so a prefixed promo
 // sku ("P04_013") never agrees and is left to the wording, which lands it.
 func carriesSkuNumber(b *matcher.Backend, game int, p CatalogProduct, uuid string) bool {
@@ -1415,6 +1420,10 @@ func carriesSkuNumber(b *matcher.Backend, game int, p CatalogProduct, uuid strin
 			if strings.EqualFold(number, co.Number) {
 				return true
 			}
+			printed := co.Identifiers["fabId"]
+			if number != "" && strings.EqualFold(number, printed) && fabDigits(number) == fabDigits(co.Number) {
+				return true
+			}
 		}
 		return false
 	}
@@ -1424,6 +1433,11 @@ func carriesSkuNumber(b *matcher.Backend, game int, p CatalogProduct, uuid strin
 		return false
 	}
 	return strings.EqualFold(strings.TrimLeft(co.Number, "0"), strings.TrimLeft(skuNumber(p.SKU), "0"))
+}
+
+// fabDigits is a Flesh and Blood number without its set letters.
+func fabDigits(number string) string {
+	return strings.TrimLeft(strings.TrimLeftFunc(number, func(r rune) bool { return !unicode.IsDigit(r) }), "0")
 }
 
 // idContradictsProduct reports whether the resolved printing lacks what the
@@ -1960,6 +1974,14 @@ var fabWordings = map[string]string{
 	"MPG112a": "forest",
 	"MPG112b": "crystal",
 	"MPG112c": "lava",
+}
+
+// fabEditions names the set of the products whose shelf is not the one that
+// holds their printing: the cold foils of two prerelease cards, filed under
+// the main set.
+var fabEditions = map[string]string{
+	"SGL-FAB-IAR-162-ENC": "Usurp the Shadow Throne Pre-release Cards",
+	"SGL-FAB-IAR-163-ENC": "Usurp the Shadow Throne Pre-release Cards",
 }
 
 // fabInserts are the products the catalog sells as Flesh and Blood singles
