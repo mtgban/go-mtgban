@@ -66,9 +66,10 @@ func BoosterPicks(b *matcher.Backend, setCode, boosterType string) ([]string, er
 		// The first N cards (where N is the number of colors) get picked
 		// from these special sheets.
 		// See https://github.com/taw/magic-search-engine/blob/master/search-engine/lib/color_balanced_card_sheet.rb
+		var drawn []string
 		if sheet.BalanceColors {
 			before := len(picks)
-			picks, err = drawBalanced(b, picks, sheet, sheetName, count)
+			picks, drawn, err = drawBalanced(b, picks, sheet, sheetName, count)
 			if err != nil {
 				return nil, err
 			}
@@ -83,12 +84,14 @@ func BoosterPicks(b *matcher.Backend, setCode, boosterType string) ([]string, er
 
 		// A sheet allowing no duplicates is drawn among the cards not yet
 		// drawn, left being their weight
-		var drawn []string
 		var keep func(cardID string) bool
 		if !sheet.AllowDuplicates {
 			keep = func(cardID string) bool { return !slices.Contains(drawn, cardID) }
 		}
 		left := total
+		for _, cardID := range drawn {
+			left -= sheet.Cards[cardID]
+		}
 
 		// Pick a card uuid as many times as defined by its count
 		// (count may have been adjusted due to balanceColors)
@@ -181,8 +184,9 @@ func inBalance(co *matcher.CardObject, color string) bool {
 
 // drawBalanced fills one slot of a color-balanced sheet from each color on
 // it, appending to picks. A multicolor card stands in every color of its
-// identity, at its own weight.
-func drawBalanced(b *matcher.Backend, picks []string, sheet matcher.Sheet, sheetName string, count int) ([]string, error) {
+// identity, at its own weight. On a sheet allowing no duplicates it also
+// returns the sheet ids it drew, and never draws one twice.
+func drawBalanced(b *matcher.Backend, picks []string, sheet matcher.Sheet, sheetName string, count int) ([]string, []string, error) {
 	var colors []string
 	var totals []int
 	add := func(color string, weight int) {
@@ -197,7 +201,7 @@ func drawBalanced(b *matcher.Backend, picks []string, sheet matcher.Sheet, sheet
 	for cardID, weight := range sheet.Cards {
 		co, found := b.UUIDs[cardID]
 		if !found {
-			return nil, fmt.Errorf("sheet '%s' contains an unknown id (%s)", sheetName, cardID)
+			return nil, nil, fmt.Errorf("sheet '%s' contains an unknown id (%s)", sheetName, cardID)
 		}
 		weight = max(weight, 0)
 		for _, color := range co.ColorIdentity {
@@ -210,26 +214,37 @@ func drawBalanced(b *matcher.Backend, picks []string, sheet matcher.Sheet, sheet
 
 	// Sanity check
 	if count < len(colors) {
-		return nil, fmt.Errorf("fewer slots (%d) than colors (%d) for %s", count, len(colors), sheetName)
+		return nil, nil, fmt.Errorf("fewer slots (%d) than colors (%d) for %s", count, len(colors), sheetName)
 	}
 
 	isEtched := strings.Contains(strings.ToLower(sheetName), "etched")
+	var drawn []string
 	for i, color := range colors {
-		if totals[i] <= 0 {
-			return nil, fmt.Errorf("sheet '%s' has no weight to draw color '%s' by", sheetName, color)
+		// A multicolor card already drawn for another color is out
+		total := totals[i]
+		for _, cardID := range drawn {
+			if inBalance(b.UUIDs[cardID], color) {
+				total -= sheet.Cards[cardID]
+			}
 		}
-		item := drawCard(sheet.Cards, totals[i], func(cardID string) bool {
-			return inBalance(b.UUIDs[cardID], color)
+		if total <= 0 {
+			return nil, nil, fmt.Errorf("sheet '%s' has no weight to draw color '%s' by", sheetName, color)
+		}
+		item := drawCard(sheet.Cards, total, func(cardID string) bool {
+			return inBalance(b.UUIDs[cardID], color) && !slices.Contains(drawn, cardID)
 		})
+		if !sheet.AllowDuplicates {
+			drawn = append(drawn, item)
+		}
 
 		// Convert to custom IDs
 		uuid, err := b.MatchID(item, sheet.Foil, isEtched)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		picks = append(picks, uuid)
 	}
-	return picks, nil
+	return picks, drawn, nil
 }
 
 // DeckCards returns the uuids a preconstructed deck contains: the printings

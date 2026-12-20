@@ -116,3 +116,26 @@ func TestBoosterPicksDrawsASheetToExhaustion(t *testing.T) {
 		t.Fatal("drew more cards than the sheet holds")
 	}
 }
+
+// A color-balanced sheet that allows no duplicates draws each card once,
+// whether its balanced slots or its free ones drew it, and a multicolor card
+// fills one color's slot only.
+func TestBoosterPicksBalancedNeverRepeats(t *testing.T) {
+	cards := map[string]int{"w": 1, "u": 1, "wu": 100, "x": 1, "y": 1}
+	colors := map[string][]string{"w": {"W"}, "u": {"U"}, "wu": {"W", "U"}, "x": nil, "y": nil}
+	b := boosterBackend(matcher.Sheet{BalanceColors: true, Cards: cards}, len(cards), 1, colors)
+
+	for range 2000 {
+		picks, err := sealed.BoosterPicks(b, "AAA", "draft")
+		if err != nil {
+			t.Fatal(err)
+		}
+		seen := map[string]bool{}
+		for _, pick := range picks {
+			seen[pick] = true
+		}
+		if len(picks) != len(cards) || len(seen) != len(cards) {
+			t.Fatalf("drew %v, want each of %d cards once", picks, len(cards))
+		}
+	}
+}
