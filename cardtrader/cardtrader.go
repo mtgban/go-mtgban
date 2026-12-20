@@ -167,15 +167,26 @@ var reSlabTag = regexp.MustCompile(`^\[([^\]]+)\]`)
 var reSlabOpening = regexp.MustCompile(`(?i)^\s*\[?\s*` + slabOpeningWords + slabGraderExpr + `[\s:=\]-]*` +
 	slabOpeningWords + slabScoreExpr + slabScoreEnd)
 
+// reSlabRaw reads the rest of a description past its opening score as calling
+// the card raw: "PSA 10 candidate", "PSA 9-10 quality", "condition, not
+// graded". A word set apart from the score can be a slab's, "PSA 9 // monday
+// ready", and so can "raw", "GRAAD 7,5 RAW PRICE - NM CARD".
+var reSlabRaw = regexp.MustCompile(`(?i)^[\s\d.,-]*(?:CANDIDATE|POTENTIAL|READY|WORTHY|QUALITY)\b|\b(?:NOT\s+GRADED|UNGRADED|RAW\s+CARD)\b`)
+
 // listedAsSlab says a listing is a slab: the seller flagged it graded, or its
 // description opens with a grader and a score and does not question it,
-// "PSA 9?". A slab named later in the text is not read, "Possible PSA 10".
+// "PSA 9?", or call the card raw. A slab named later in the text is not read,
+// "Possible PSA 10".
 func listedAsSlab(product Product) bool {
 	if product.Graded {
 		return true
 	}
 	loc := reSlabOpening.FindStringSubmatchIndex(product.Description)
-	if loc == nil || strings.Contains(product.Description[loc[5]:], "?") {
+	if loc == nil {
+		return false
+	}
+	rest := product.Description[loc[5]:]
+	if strings.Contains(rest, "?") || reSlabRaw.MatchString(rest) {
 		return false
 	}
 	_, score := slabGrade(product.Description)
