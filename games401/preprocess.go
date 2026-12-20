@@ -544,7 +544,8 @@ func (g *Games401) oneOffGrade(product product) (string, bool) {
 }
 
 // resolveOneOff places a one-off copy by its name and number, and refuses a
-// printing whose number is not the title's: Jarvan IV's 176* would land 179*.
+// printing whose number is not the title's: the wording alone lands a card's
+// only signed copy whatever number the title gives.
 func (g *Games401) resolveOneOff(product product, grade string) (string, error) {
 	_, err := games401Condition(grade)
 	if err != nil {

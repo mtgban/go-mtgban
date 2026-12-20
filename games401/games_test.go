@@ -296,10 +296,10 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			false,
 		},
 		{
-			// The name and variants land RAD 179*, the title writes 176*.
+			// The name and variants land VEN 189*, the title writes 188*.
 			"a one-off copy whose number the wording lands elsewhere",
 			matcher.GameRiftbound,
-			oneOff("Jarvan IV, Exemplar of Demacia (Signature) - Radiance - 176*/167 - Showcase - NM", "Foil"),
+			oneOff("Akali - Rogue Assassin (Signature) - 188*/166 - Showcase - SP", "Foil"),
 			false,
 		},
 		{
