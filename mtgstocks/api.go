@@ -59,7 +59,6 @@ type Interests struct {
 const (
 	stksAverageURL = "https://api.mtgstocks.com/interests/average"
 	stksMarketURL  = "https://api.mtgstocks.com/interests/market"
-	stksSetsURL    = "https://api.mtgstocks.com/card_sets"
 
 	stksUserAgent = "curl/8.5.0"
 )
