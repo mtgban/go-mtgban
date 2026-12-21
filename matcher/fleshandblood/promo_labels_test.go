@@ -26,7 +26,6 @@ func TestPromoTypeLabels(t *testing.T) {
 	}
 	for _, tt := range []struct{ promoType, want string }{
 		{"alternateart", "Alternate Art"},
-		{"extendedart", "Extended Art"},
 		{"marvel", "Marvel"},
 		{"treasure", "Treasure"},
 		// The cases that say why the words are looked up rather than

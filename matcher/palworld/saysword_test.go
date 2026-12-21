@@ -15,7 +15,7 @@ func TestSaysWordMatchesPattern(t *testing.T) {
 		{"(Prototype)", "Prototype"}, {"C+", "C"}, {"RC", "C"}, {"", "C"}, {"C", ""},
 		{"Über Rare", "Rare"}, {"Kind", "kind"}, {"kind", "Kind"}, {"pre-R", "R"},
 		{"R R", "R"}, {"x 1P y", "1P"}, {"01P", "1P"},
-		{"\u017f0", "0"}, {"\u212aInd", "ind"}, {"ind\u017f", "ind"}, {"\u212a", "k"}, {"C+", "C"},
+		{"\u017f0", "0"}, {"\u212aInd", "ind"}, {"ind\u017f", "ind"}, {"\u212a", "k"},
 	} {
 		want := false
 		if tc.word != "" {

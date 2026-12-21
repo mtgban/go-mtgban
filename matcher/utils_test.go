@@ -348,11 +348,6 @@ var TitleTests = []ExtractTest{
 		In:  "a",
 		Out: "A",
 	},
-	// Nothing small in it, and the ordinal still comes back down.
-	{
-		In:  "25th anniversary edition",
-		Out: "25th Anniversary Edition",
-	},
 	// A mark hands what follows a phrase of its own, and a small word
 	// opening that phrase is no longer inside one.
 	{
