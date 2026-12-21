@@ -101,7 +101,8 @@ func TestCopiedCardsNameTheirOwnProducts(t *testing.T) {
 
 // A set packed like another opens like it, from its own cards alone, and each
 // card names the products that draw it, and no others, as where it comes from.
-// The other sets copied from one of the two name no product.
+// A language copy of one of the two comes from its language's products, which
+// draw it alone, and 4EDALT, never sold apart, names no product.
 func TestCopiedSetsPackLikeTheOriginal(t *testing.T) {
 	realDatastore(t)
 	b := testBackend
@@ -179,11 +180,34 @@ func TestCopiedSetsPackLikeTheOriginal(t *testing.T) {
 		}
 	}
 
-	for _, code := range []string{"FBBFR", "FBBDE", "FWBFR", "FWBDE", "4BBES", "4BBPT", "4BBKO", "4BBZHT", "4EDALT"} {
+	opened := map[string]bool{}
+	for _, code := range []string{"FBBFR", "FBBDE", "FWBFR", "FWBDE", "4BBES", "4BBPT", "4BBKO", "4BBZHT"} {
 		for _, card := range b.Sets[code].Cards {
-			if len(card.SourceProducts) > 0 {
-				t.Errorf("%s %s comes from %v", code, card.Name, card.SourceProducts)
+			if len(card.SourceProducts["nonfoil"]) == 0 {
+				t.Errorf("%s %s names no product", code, card.Name)
 			}
+			for _, source := range card.SourceProducts["nonfoil"] {
+				if opened[source] {
+					continue
+				}
+				opened[source] = true
+				product, err := b.GetUUID(source)
+				if err != nil {
+					t.Fatal(err)
+				}
+				_, drawn := total(product.Name)
+				for uuid := range drawn {
+					co, err := b.GetUUID(uuid)
+					if err != nil || co.SetCode != code {
+						t.Errorf("%s draws %v", product.Name, co)
+					}
+				}
+			}
+		}
+	}
+	for _, card := range b.Sets["4EDALT"].Cards {
+		if len(card.SourceProducts) > 0 {
+			t.Errorf("4EDALT %s comes from %v", card.Name, card.SourceProducts)
 		}
 	}
 }
