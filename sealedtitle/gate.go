@@ -82,7 +82,8 @@ var foldAccents = transform.Chain(norm.NFD, runes.Remove(runes.In(unicode.Mn)), 
 
 // fold lower-cases a title with its accents dropped.
 func fold(s string) string {
-	if out, _, err := transform.String(foldAccents, s); err == nil {
+	out, _, err := transform.String(foldAccents, s)
+	if err == nil {
 		s = out
 	}
 	return strings.ToLower(s)
@@ -364,7 +365,8 @@ func gate(title string) []finding {
 		}
 	}
 	out = append(out, gateTopper(ws)...)
-	if bare := reCaseKept.ReplaceAllString(text, " "); reCase.MatchString(bare) {
+	bare := reCaseKept.ReplaceAllString(text, " ")
+	if reCase.MatchString(bare) {
 		out = append(out, finding{ReasonCase, reCase.FindString(bare), 0})
 	} else if reCaseOf.MatchString(text) {
 		out = append(out, finding{ReasonCase, "", 0})
@@ -373,7 +375,8 @@ func gate(title string) []finding {
 	for _, m := range mentions(title, ws) {
 		// A number beside a holder, or after one at a title's end, waits
 		// for the product (besideUnits).
-		if ok, answer := held(ws, m); !ok && m.place != placeBeside && m.place != placeTrailing {
+		ok, answer := held(ws, m)
+		if !ok && m.place != placeBeside && m.place != placeTrailing {
 			out = append(out, finding{ReasonSeveralUnits, m.excuse, answer})
 		}
 	}
@@ -521,7 +524,8 @@ func mentions(title string, ws []string) []mention {
 	for _, loc := range reBracketCount.FindAllStringSubmatchIndex(folded, -1) {
 		// A bracket a title opens with is its opening count, read below.
 		raw := folded[loc[2]:loc[3]]
-		if at := len(words(folded[:loc[0]])) - 1; at >= 0 && at+1 < len(ws) {
+		at := len(words(folded[:loc[0]])) - 1
+		if at >= 0 && at+1 < len(ws) {
 			bracketed[at+1] = true
 			out = append(out, mention{placeBracketed, at, at, count(raw), "", "packs", ws[at] + " " + raw})
 		}
@@ -550,7 +554,8 @@ func mentions(title string, ws []string) []mention {
 		}
 		units[unit] = n
 		m := mention{placeCounted, start, end, n, ws[unit], "packs", line(ws[start : end+1])}
-		if match := reJoinedCount.FindStringSubmatch(ws[unit]); match != nil {
+		match := reJoinedCount.FindStringSubmatch(ws[unit])
+		if match != nil {
 			m.unit = match[2]
 		}
 		if start == 0 {
@@ -618,7 +623,8 @@ func mentions(title string, ws []string) []mention {
 			// "Packs of 7 Cards" counts cards, not packs.
 			counted(i, i+2, i, count(ws[i+2]))
 		}
-		if m, found := multiplier(ws, i); found {
+		m, found := multiplier(ws, i)
+		if found {
 			out = append(out, m)
 		}
 	}
@@ -669,7 +675,8 @@ func said(ws []string, i, j int) mention {
 		m.noun = ws[j+1]
 	}
 	for k := i + 1; k < j; k++ {
-		if n := count(ws[k]); n > 0 {
+		n := count(ws[k])
+		if n > 0 {
 			m.n = n
 			break
 		}
@@ -818,14 +825,16 @@ func held(ws []string, m mention) (ok bool, packs int) {
 			k = after(m.end+1, true)
 		}
 	case placeCounted:
-		if k = before(m.at); m.n < 2 || m.n >= maxCount {
+		k = before(m.at)
+		if m.n < 2 || m.n >= maxCount {
 			if m.n >= maxCount && m.n < 1000 && k >= 0 {
 				return true, m.n
 			}
 			return true, 0
 		}
 		if k < 0 || !mayHold(k) {
-			if a := after(m.end+1, true); a >= 0 {
+			a := after(m.end+1, true)
+			if a >= 0 {
 				k = a
 			}
 		}
@@ -861,7 +870,8 @@ func held(ws []string, m mention) (ok bool, packs int) {
 		if m.n >= 2 && m.n < maxCount {
 			return true, 0
 		}
-		if k = before(m.at); k < 0 && unitWords[m.noun] {
+		k = before(m.at)
+		if k < 0 && unitWords[m.noun] {
 			k = after(m.at+1, false)
 		}
 	case placeWith:
@@ -885,7 +895,8 @@ func statedContents(title string) []int {
 	ws := words(title)
 	var out []int
 	for _, m := range mentions(title, ws) {
-		if ok, packs := held(ws, m); ok && packs > 0 {
+		ok, packs := held(ws, m)
+		if ok && packs > 0 {
 			out = append(out, packs)
 		}
 	}
@@ -899,7 +910,8 @@ func besideUnits(title string) []int {
 	ws := words(title)
 	var out []int
 	for _, m := range mentions(title, ws) {
-		if ok, _ := held(ws, m); !ok && (m.place == placeBeside || m.place == placeTrailing) {
+		ok, _ := held(ws, m)
+		if !ok && (m.place == placeBeside || m.place == placeTrailing) {
 			out = append(out, m.n)
 		}
 	}
@@ -955,7 +967,8 @@ func gateSeveral(ws []string, text string) []finding {
 	}
 	for i, w := range ws {
 		if joiners[w] {
-			if end, joined := joinsProducts(ws, i); joined {
+			end, joined := joinsProducts(ws, i)
+			if joined {
 				out = append(out, finding{ReasonSeveralUnits, joinExcuse(ws, i, end), 0})
 			}
 		}
@@ -993,7 +1006,8 @@ func joinsProducts(ws []string, i int) (int, bool) {
 		return 0, false
 	}
 	// A case the product is kept in ("w/ Display Case") is no second product.
-	if loc := reCaseKept.FindStringIndex(line(ws[i:])); loc != nil && loc[0] == 0 {
+	loc := reCaseKept.FindStringIndex(line(ws[i:]))
+	if loc != nil && loc[0] == 0 {
 		return 0, false
 	}
 	for j := i + 1; j < min(len(ws), i+5); j++ {
@@ -1011,7 +1025,8 @@ func joinsProducts(ws []string, i int) (int, bool) {
 			return 0, false
 		}
 		if ws[i] == "with" || ws[i] == "w" {
-			if ok, _ := held(ws, said(ws, i, j)); ok {
+			ok, _ := held(ws, said(ws, i, j))
+			if ok {
 				return 0, false
 			}
 		}

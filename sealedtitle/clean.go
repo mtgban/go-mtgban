@@ -176,7 +176,8 @@ func dropDamagedBox(text string) string {
 	for _, loc := range damagedBox.FindAllStringIndex(text, -1) {
 		// start is where the phrase begins, its article included.
 		start := loc[0]
-		if at := reArticles.FindStringIndex(text[last:start]); at != nil {
+		at := reArticles.FindStringIndex(text[last:start])
+		if at != nil {
 			start = last + at[0]
 		}
 		before := strings.Fields(text[:start])

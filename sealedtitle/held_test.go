@@ -206,7 +206,8 @@ func TestBesideUnits(t *testing.T) {
 		{"Set One Booster Box Charizard 2", nil},
 		{"Set One Booster Box 2.5", nil},
 	} {
-		if got := besideUnits(tt.title); !slices.Equal(got, tt.want) {
+		got := besideUnits(tt.title)
+		if !slices.Equal(got, tt.want) {
 			t.Errorf("besideUnits(%q) = %v, want %v", tt.title, got, tt.want)
 		}
 		// The gate never reports one: only the product reached can tell.
@@ -279,7 +280,8 @@ func TestCleanDamage(t *testing.T) {
 		{"Set One Booster Box [B grade]", "set one booster box b grade"},
 		{"Set One Booster Box 21 Gyarados", "set one booster box 21 gyarados"},
 	} {
-		if got := m.clean(tt.title).bare; got != tt.want {
+		got := m.clean(tt.title).bare
+		if got != tt.want {
 			t.Errorf("clean(%q) = %q, want %q", tt.title, got, tt.want)
 		}
 	}
@@ -306,7 +308,8 @@ func TestSaysDamaged(t *testing.T) {
 		{"Set One Booster Pack torn wrapper", "Set One - Booster Pack", true},
 		{"Set One Booster Box sealed", "Set One - Booster Box", false},
 	} {
-		if got := saysDamaged(tt.title, tt.name); got != tt.want {
+		got := saysDamaged(tt.title, tt.name)
+		if got != tt.want {
 			t.Errorf("saysDamaged(%q, %q) = %t, want %t", tt.title, tt.name, got, tt.want)
 		}
 	}
@@ -350,7 +353,8 @@ func TestHeldAlone(t *testing.T) {
 				if !isIdent {
 					return true
 				}
-				if owner, guarded := owners[ident.Name]; guarded && owner != fn.Name.Name {
+				owner, guarded := owners[ident.Name]
+				if guarded && owner != fn.Name.Name {
 					t.Errorf("%s: %s reads %s, which only %s may: ask held whether a count is contents",
 						fset.Position(ident.Pos()), fn.Name.Name, ident.Name, owner)
 				}
@@ -385,7 +389,8 @@ func TestContentsOf(t *testing.T) {
 		if uuid == "" {
 			t.Fatalf("the test catalogue lacks %q", tt.name)
 		}
-		if got := m.contentsOf(uuid); !slices.Equal(got, tt.want) {
+		got := m.contentsOf(uuid)
+		if !slices.Equal(got, tt.want) {
 			t.Errorf("contentsOf(%q) = %v, want %v", tt.name, got, tt.want)
 		}
 	}

@@ -356,7 +356,8 @@ func runCases(t *testing.T, path string) {
 			}
 		})
 	}
-	if err := scanner.Err(); err != nil {
+	err = scanner.Err()
+	if err != nil {
 		t.Fatal(err)
 	}
 }
@@ -374,7 +375,8 @@ func TestVersion(t *testing.T) {
 		{matcher.GameYuGiOh, "ebay-sealed-yugioh-8"},
 		{matcher.GameLorcana, ""},
 	} {
-		if got := Version(tt.game); got != tt.want {
+		got := Version(tt.game)
+		if got != tt.want {
 			t.Errorf("Version(%s) = %q, want %q", tt.game, got, tt.want)
 		}
 	}
@@ -383,7 +385,8 @@ func TestVersion(t *testing.T) {
 // TestGames pins the games of the sealed pass, each with a version.
 func TestGames(t *testing.T) {
 	want := []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameOnePiece, matcher.GameYuGiOh}
-	if got := Games(); !slices.Equal(got, want) {
+	got := Games()
+	if !slices.Equal(got, want) {
 		t.Errorf("Games() = %v, want %v", got, want)
 	}
 	for _, game := range Games() {
@@ -397,13 +400,16 @@ func TestGames(t *testing.T) {
 // and only from a catalogue.
 func TestNew(t *testing.T) {
 	b, _ := testBackend(t, matcher.GamePokemon)
-	if _, err := New(matcher.GameLorcana, b); err == nil {
+	_, err := New(matcher.GameLorcana, b)
+	if err == nil {
 		t.Error("New(lorcana) = nil error, want one: Lorcana is no game of the sealed pass")
 	}
-	if _, err := New(matcher.GamePokemon, nil); err == nil {
+	_, err = New(matcher.GamePokemon, nil)
+	if err == nil {
 		t.Error("New(pokemon, nil) = nil error, want one")
 	}
-	if _, err := New(matcher.GamePokemon, b); err != nil {
+	_, err = New(matcher.GamePokemon, b)
+	if err != nil {
 		t.Errorf("New(pokemon) = %v, want nil", err)
 	}
 }

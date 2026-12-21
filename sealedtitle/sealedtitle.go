@@ -126,7 +126,8 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 		codes:       map[string]bool{},
 		unbracketed: map[string][]string{},
 	}
-	if eras := eraNames[game]; eras != "" {
+	eras := eraNames[game]
+	if eras != "" {
 		m.eras = regexp.MustCompile(`\b(?:` + eras + `)\b`)
 	}
 	learn := func(name string) {
@@ -144,7 +145,8 @@ func New(game matcher.Game, b *matcher.Backend) (*Matcher, error) {
 	for code, set := range b.Sets {
 		m.codes[strings.ReplaceAll(strings.ToLower(code), "-", "")] = true
 		learn(set.Name)
-		if own := m.ownWords(set.Name); len(own) >= 2 {
+		own := m.ownWords(set.Name)
+		if len(own) >= 2 {
 			m.sets = append(m.sets, own)
 		}
 	}
@@ -212,22 +214,25 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 	c := m.clean(row.Title)
 	uuid, tied := m.reach(c)
 	if uuid == "" && tied == nil || uuid != "" && !m.agrees(c.bare, uuid) {
-		if plain, reached := m.withoutArt(c.bare); reached != "" {
+		plain, reached := m.withoutArt(c.bare)
+		if reached != "" {
 			c.bare, uuid, tied = plain, reached, nil
 		}
 	}
 	if uuid == "" && tied == nil {
 		uuid, tied = m.byWave(c)
 	}
+	if uuid != "" && !m.agrees(c.bare, uuid) {
+		uuid = ""
+	}
 	if uuid != "" {
-		if !m.agrees(c.bare, uuid) {
-			uuid = ""
-		} else if reason := m.fits(row.Title, c.bare, uuid); reason != "" {
-			// A product the title says more of, or says beside another,
-			// is refused for that; one it cannot be is no match.
-			if reason == ReasonSeveralUnits {
-				findings = append(findings, finding{ReasonSeveralUnits, "", 0})
-			}
+		// A product the title says more of, or says beside another,
+		// is refused for that; one it cannot be is no match.
+		reason := m.fits(row.Title, c.bare, uuid)
+		if reason == ReasonSeveralUnits {
+			findings = append(findings, finding{ReasonSeveralUnits, "", 0})
+		}
+		if reason != "" {
 			uuid = ""
 		}
 	}
@@ -247,14 +252,16 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 			left = append(left, f)
 		}
 	}
-	if f, found := firstFinding(left); found {
+	f, found := firstFinding(left)
+	if found {
 		return rejected(f.reason)
 	}
 
 	switch {
 	case uuid != "":
 		name := m.b.UUIDs[uuid].Name
-		if kind, part := productKind(name), segmentPart(row.Segment); kind != "" && part != "" && kind != part {
+		kind, part := productKind(name), segmentPart(row.Segment)
+		if kind != "" && part != "" && kind != part {
 			return rejected(ReasonWrongType)
 		}
 		v := slabtitle.Verdict{
@@ -271,7 +278,8 @@ func (m *Matcher) Match(row Row) slabtitle.Verdict {
 	case tied != nil:
 		var ids []int64
 		for _, candidate := range tied {
-			if id := m.productID(candidate); id != 0 {
+			id := m.productID(candidate)
+			if id != 0 {
 				ids = append(ids, id)
 			}
 		}
@@ -294,7 +302,8 @@ func characters(b *matcher.Backend) map[string]bool {
 		if co == nil || len(co.Colors) == 0 {
 			continue
 		}
-		if ws := words(co.Name); len(ws) == 1 && !generic[ws[0]] && !productNouns[ws[0]] {
+		ws := words(co.Name)
+		if len(ws) == 1 && !generic[ws[0]] && !productNouns[ws[0]] {
 			out[ws[0]] = true
 		}
 	}
@@ -368,7 +377,8 @@ func (m *Matcher) withoutArt(title string) (string, string) {
 	}
 	co := m.b.UUIDs[uuid]
 	for _, w := range words(co.Name) {
-		if _, named := m.characters[w]; named || w == "blister" || w == "deck" || w == "tin" {
+		_, named := m.characters[w]
+		if named || w == "blister" || w == "deck" || w == "tin" {
 			return "", ""
 		}
 	}
@@ -377,7 +387,8 @@ func (m *Matcher) withoutArt(title string) (string, string) {
 		return "", ""
 	}
 	for _, other := range m.b.AllSealedUUIDs {
-		if kin := m.b.UUIDs[other]; kin != nil && kin.SetCode == co.SetCode && productSays(kin.Name, name) {
+		kin := m.b.UUIDs[other]
+		if kin != nil && kin.SetCode == co.SetCode && productSays(kin.Name, name) {
 			return "", ""
 		}
 	}
@@ -515,7 +526,8 @@ func (m *Matcher) agrees(title, uuid string) bool {
 	// for the display that holds boxes; either is a box here. A title saying
 	// both box and pack ("Booster Box 12 Pack") is read as neither, since a
 	// seller's word order says less than a catalogue's.
-	if kind := saysKind(words(title)); kind != "" && productKind(co.Name) != "" && kind != productKind(co.Name) {
+	kind := saysKind(words(title))
+	if kind != "" && productKind(co.Name) != "" && kind != productKind(co.Name) {
 		return false
 	}
 	for _, w := range distinct {
@@ -592,7 +604,8 @@ func (m *Matcher) fits(title, cleaned, uuid string) string {
 			return ReasonSeveralUnits
 		}
 	}
-	if n := m.openingCount(title); n > 0 && !slices.Contains(named, strconv.Itoa(n)) {
+	n := m.openingCount(title)
+	if n > 0 && !slices.Contains(named, strconv.Itoa(n)) {
 		return ReasonSeveralUnits
 	}
 	known := m.contentsOf(uuid)
@@ -686,7 +699,8 @@ var standardContents = map[matcher.Game][]struct {
 // else the stated count alone; or none.
 func (m *Matcher) contentsOf(uuid string) []int {
 	says := line(words(m.b.UUIDs[uuid].Name))
-	if match := reNamedContents.FindStringSubmatch(says); match != nil {
+	match := reNamedContents.FindStringSubmatch(says)
+	if match != nil {
 		return []int{count(match[1])}
 	}
 	stated := m.statedPacks(uuid)
@@ -826,7 +840,8 @@ func productKind(name string) string {
 	if !slices.ContainsFunc(ws, func(w string) bool { return containerWords[w] }) {
 		ws = words(name)
 	}
-	if kind := saysKind(ws); kind != "" || !slices.ContainsFunc(ws, isBoxWord) {
+	kind := saysKind(ws)
+	if kind != "" || !slices.ContainsFunc(ws, isBoxWord) {
 		return kind
 	}
 	for i := len(ws) - 1; i >= 0; i-- {
