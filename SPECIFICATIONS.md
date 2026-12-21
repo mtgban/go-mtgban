@@ -2302,7 +2302,10 @@ links stand in for the products the datastore names no card for.
 1.25`, the slabs as `CSIGraded`, one-off copies as `CSIUnique`), `hareruya`
 (JPY, **bespoke 403 → 5-min backoff**, slabs as `HAGraded`), `cardgamecorner`
 (EUR, Italian, retail alone, with the CardTrader bridge for
-One Piece, Pokemon and Yu-Gi-Oh),
+One Piece, Pokemon and Yu-Gi-Oh), `cardgamecorner_sealed` (English
+listings alone, by the store's own id, then the Cardmarket id its image is
+named after, then by name, refused unless the product accounts for every
+word),
 `abugames` (Solr, MINT-aware grading, each buylist grade a floor, so every
 grade is filed at the best offer at it or below, the one PLD skips included,
 `InfoForScraper`, graded slabs as `ABUGraded`), `mtgseattle`

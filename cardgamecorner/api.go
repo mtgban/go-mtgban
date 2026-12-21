@@ -115,6 +115,7 @@ const (
 	editionsEndpt     = "mcexpansions/%s/it"
 	singlesEndpt      = "productssearch-singles"
 	variantsEndpt     = "productssearch-variants"
+	productsEndpt     = "productssearch_2026"
 	singlesPageSize   = 1000
 	variantsBatchSize = 200 // the most the variants search accepts
 
@@ -230,4 +231,73 @@ func (cgc *Client) GetVariants(ctx context.Context, skus []string) ([]Variant, e
 		return nil, err
 	}
 	return variants, nil
+}
+
+// SealedProduct is one sealed product on sale, in one language: the store
+// lists each language of a product on its own.
+type SealedProduct struct {
+	ID       string
+	SKU      string
+	Name     string
+	Language string
+	Price    float64
+	URL      string
+	Image    string
+}
+
+type sealedResult struct {
+	ID       raw[string]  `json:"id"`
+	SKU      raw[string]  `json:"sku"`
+	ModelEn  raw[string]  `json:"modelen"`
+	Language raw[string]  `json:"language"`
+	MinPrice raw[float64] `json:"minprice"`
+	URLEn    raw[string]  `json:"urlen"`
+	Image    raw[string]  `json:"image"`
+}
+
+type productsResponse struct {
+	Meta struct {
+		Page struct {
+			TotalPages int `json:"total_pages"`
+		} `json:"page"`
+	} `json:"meta"`
+	Results []sealedResult `json:"results"`
+}
+
+// GetSealed returns the sealed products in stock. A product's price is the
+// one it sells at, after any discount.
+func (cgc *Client) GetSealed(ctx context.Context) ([]SealedProduct, error) {
+	var search searchQuery
+	search.Filters.All = []map[string]any{
+		{"game": cgc.game},
+		{"issingle": 0},
+		{"quantity": map[string]int{"from": 1}},
+	}
+	search.Page.Size = singlesPageSize
+
+	var products []SealedProduct
+	for page := 1; ; page++ {
+		search.Page.Current = page
+
+		var response productsResponse
+		err := cgc.do(ctx, http.MethodPost, productsEndpt, searchRequest{JSON: search}, &response)
+		if err != nil {
+			return nil, err
+		}
+		for _, r := range response.Results {
+			products = append(products, SealedProduct{
+				ID:       r.ID.Raw,
+				SKU:      r.SKU.Raw,
+				Name:     r.ModelEn.Raw,
+				Language: r.Language.Raw,
+				Price:    r.MinPrice.Raw,
+				URL:      "https://www.cardgamecorner.com" + r.URLEn.Raw,
+				Image:    r.Image.Raw,
+			})
+		}
+
+		if page >= response.Meta.Page.TotalPages || len(response.Results) == 0 {
+			return products, nil
+		}
+	}
 }
