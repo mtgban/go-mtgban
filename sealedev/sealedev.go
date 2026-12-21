@@ -35,7 +35,9 @@ const (
 // its contents against singles prices rather than reading any storefront.
 type Scraper struct {
 	logCallback    mtgban.LogCallbackFunc
-	affiliate      string
+	tcgAffiliate   string
+	mkmAffiliate   string
+	ctAffiliate    string
 	targetEdition  string
 	targetProduct  string
 	maxConcurrency int
@@ -587,17 +589,24 @@ func (ss *Scraper) retailLink(co *matcher.CardObject, store string) string {
 	case tcgItemLowStore, "TCGDirectNet", "TCGDirectSYPNet":
 		tcgID, _ := strconv.Atoi(co.Identifiers["tcgplayerProductId"])
 		if tcgID != 0 {
-			return tcgplayer.GenerateProductURL(tcgID, "", ss.affiliate, "", "", store == "TCGDirectNet")
+			return tcgplayer.GenerateProductURL(tcgID, "", ss.tcgAffiliate, "", "", store == "TCGDirectNet")
 		}
 	case "CT0":
 		id := co.Identifiers["cardtraderId"]
 		if id != "" {
-			return "https://www.cardtrader.com/cards/" + id
+			link := "https://www.cardtrader.com/cards/" + id
+			if ss.ctAffiliate != "" {
+				link += "?share_code=" + url.QueryEscape(ss.ctAffiliate)
+			}
+			return link
 		}
 	case "MKM":
 		id, _ := strconv.Atoi(co.Identifiers["mcmId"])
 		if id != 0 {
-			return cm.BuildURL(cm.GameMagic, id, cm.URLOption{Language: cm.LanguageEnglish})
+			return cm.BuildURL(cm.GameMagic, id, cm.URLOption{
+				Language:  cm.LanguageEnglish,
+				Affiliate: ss.mkmAffiliate,
+			})
 		}
 	}
 	return contentsLink(co)
