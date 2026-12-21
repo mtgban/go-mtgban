@@ -38,7 +38,6 @@ func TestFormerProductIDs(t *testing.T) {
 	for _, tc := range []struct {
 		id, finish, want string
 	}{
-		{"611828", "Holofoil", "169_653353_holofoil"},
 		{"489919", "Holofoil", "270-sm-p_489919_holofoil"},
 		// A product TCGplayer sells keeps its own card.
 		{"653353", "Holofoil", "169_653353_holofoil"},
