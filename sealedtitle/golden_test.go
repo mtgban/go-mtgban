@@ -148,7 +148,8 @@ func rewriteGolden(t *testing.T, path string, lines []string, version string, m 
 		if len(cols) >= 5 {
 			was = strings.Join(cols[2:5], " ")
 		}
-		if now := strings.Join(verdict[:3], " "); now != was {
+		now := strings.Join(verdict[:3], " ")
+		if now != was {
 			t.Logf("line %d %q (%s): %s -> %s %s", i+1, cols[1], cols[0], was, now, verdict[3])
 			changed++
 		}

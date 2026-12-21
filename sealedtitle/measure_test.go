@@ -32,7 +32,8 @@ func TestMeasure(t *testing.T) {
 		t.Skip("SEALEDTITLE_CATALOGUES and SEALEDTITLE_TITLES name the folders to measure against")
 	}
 	var dump *bufio.Writer
-	if path := os.Getenv("SEALEDTITLE_DUMP"); path != "" {
+	path := os.Getenv("SEALEDTITLE_DUMP")
+	if path != "" {
 		file, err := os.Create(path)
 		if err != nil {
 			t.Fatal(err)
@@ -117,7 +118,8 @@ func measureTitles(t *testing.T, path string) []string {
 			Title string `json:"title"`
 		} `json:"itemSummaries"`
 	}
-	if err := json.Unmarshal(data, &page); err != nil {
+	err = json.Unmarshal(data, &page)
+	if err != nil {
 		t.Fatalf("%s: %v", path, err)
 	}
 	out := make([]string, 0, len(page.ItemSummaries))
