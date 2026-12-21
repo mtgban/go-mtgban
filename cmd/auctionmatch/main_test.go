@@ -42,7 +42,6 @@ type matchCall struct {
 	date time.Time
 	opts auctionmatch.Options
 	db   *sql.DB
-	m    slabtitle.Matcher
 }
 
 // datastoreDay is the meta.date the harness's datastore states.
@@ -67,8 +66,8 @@ func harness(f *fake, dsn string) (*deps, *bytes.Buffer) {
 			f.loaded = append(f.loaded, loadCall{game, path})
 			return nil, datastoreDay, nil
 		},
-		match: func(_ context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, date time.Time, opts auctionmatch.Options) (auctionmatch.Result, error) {
-			f.matchCalls = append(f.matchCalls, matchCall{game: game, date: date, opts: opts, db: db, m: m})
+		match: func(_ context.Context, db *sql.DB, game matcher.Game, _ slabtitle.Matcher, date time.Time, opts auctionmatch.Options) (auctionmatch.Result, error) {
+			f.matchCalls = append(f.matchCalls, matchCall{game: game, date: date, opts: opts, db: db})
 			if f.logLines != nil {
 				f.logLines(opts)
 			}

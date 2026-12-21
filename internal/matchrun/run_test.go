@@ -31,10 +31,10 @@ var day = time.Date(2026, 12, 7, 0, 0, 0, 0, time.UTC)
 func readTime(n int) time.Time { return day.Add(time.Duration(n) * time.Minute) }
 
 // item is the test kind's row.
-type item struct{ Source, ID, Title, Game string }
+type item struct{ Source, ID, Title string }
 
-func scanItem(rows *sql.Rows, game string) (item, time.Time, error) {
-	row := item{Game: game}
+func scanItem(rows *sql.Rows, _ string) (item, time.Time, error) {
+	var row item
 	var readAt time.Time
 	err := rows.Scan(&row.Source, &row.ID, &row.Title, &readAt)
 	return row, readAt, err
