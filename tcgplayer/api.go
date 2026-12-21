@@ -267,33 +267,28 @@ func LatestSales(ctx context.Context, tcgProductID string, flags ...bool) ([]Lat
 // itself shows.
 const (
 	SellersPageURL     = "https://infinite-api.tcgplayer.com/sm/sellers"
+	SellerMetadataURL  = "https://infinite-api.tcgplayer.com/sm/seller/"
 	SellerInventoryURL = "https://mp-search-api.tcgplayer.com/v1/search/request?q=&isList=true&mpfev=1953"
 	SellerListingURL   = "https://mp-search-api.tcgplayer.com/v1/product/%d/listings"
 
 	DefaultSellerRequestSize = 50
 )
 
-// SellerKeyExists reports whether the storefront still serves a page for the
-// seller key.
+// SellerKeyExists reports whether the storefront knows a seller by the key.
 func SellerKeyExists(ctx context.Context, sellerKey string) bool {
-	// Do not follow redirects
-	client := mtgban.NewHTTPClient(mtgban.WithHTTPCheckRedirect(func(req *http.Request, via []*http.Request) error {
-		return http.ErrUseLastResponse
-	}))
-
-	link := "https://shop.tcgplayer.com/sellerfeedback/" + sellerKey
+	link := SellerMetadataURL + url.PathEscape(sellerKey)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
 	if err != nil {
 		return false
 	}
 
-	resp, err := client.Do(req)
+	resp, err := mtgban.NewHTTPClient().Do(req)
 	if err != nil {
 		return false
 	}
 	defer resp.Body.Close()
 
-	return resp.StatusCode == 200
+	return resp.StatusCode == http.StatusOK
 }
 
 // SellerSearchResponse is what the seller search endpoint answers with.
