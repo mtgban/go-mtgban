@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/montanaflynn/stats"
+	cm "github.com/mtgban/go-cardmarket"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/matcher/sealed"
@@ -543,28 +544,15 @@ func (ss *Scraper) runEV(ctx context.Context, uuid string) ([]result, []string) 
 		}
 
 		if evParameters[i].TargetsBuylist {
-			var link string
-			co, err := ss.backend.GetUUID(productUUID)
-			if err == nil {
-				link = "/search?q=contents:" + url.QueryEscape("\""+co.Name+"\"")
-			}
-
 			res.buyEntry = &mtgban.BuylistEntry{
 				BuyPrice: price,
-				URL:      link,
+				URL:      contentsLink(co),
 			}
 		} else {
-			var link string
-			tcgID, _ := strconv.Atoi(co.Identifiers["tcgplayerProductId"])
-			if tcgID != 0 {
-				isDirect := slices.Contains(evParameters[i].SourceStores, "TCGDirectNet")
-				link = tcgplayer.GenerateProductURL(tcgID, "", ss.affiliate, "", "", isDirect)
-			}
-
 			res.invEntry = &mtgban.InventoryEntry{
 				Price:      price,
 				SellerName: evParameters[i].Name,
-				URL:        link,
+				URL:        ss.retailLink(co, evParameters[i].SourceStores[0]),
 			}
 
 			if evParameters[i].Simulation {
@@ -590,6 +578,34 @@ func (ss *Scraper) runEV(ctx context.Context, uuid string) ([]result, []string) 
 	}
 
 	return out, allTheErrors
+}
+
+// retailLink is the product on the store an EV is priced from, or the search
+// for its contents where the product carries no id of that store.
+func (ss *Scraper) retailLink(co *matcher.CardObject, store string) string {
+	switch store {
+	case tcgItemLowStore, "TCGDirectNet", "TCGDirectSYPNet":
+		tcgID, _ := strconv.Atoi(co.Identifiers["tcgplayerProductId"])
+		if tcgID != 0 {
+			return tcgplayer.GenerateProductURL(tcgID, "", ss.affiliate, "", "", store == "TCGDirectNet")
+		}
+	case "CT0":
+		id := co.Identifiers["cardtraderId"]
+		if id != "" {
+			return "https://www.cardtrader.com/cards/" + id
+		}
+	case "MKM":
+		id, _ := strconv.Atoi(co.Identifiers["mcmId"])
+		if id != 0 {
+			return cm.BuildURL(cm.GameMagic, id, cm.URLOption{Language: cm.LanguageEnglish})
+		}
+	}
+	return contentsLink(co)
+}
+
+// contentsLink searches for the cards a product holds.
+func contentsLink(co *matcher.CardObject) string {
+	return "/search?q=contents:" + url.QueryEscape("\""+co.Name+"\"")
 }
 
 // heldWhole marks the products held whole by another that opens from what it
