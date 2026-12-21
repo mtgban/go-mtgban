@@ -563,9 +563,10 @@ datastore id is opaque: no loader or lookup parses it for shape.
 (UUID → `*CardObject`); `CanonicalNames` (normalized → canonical); `Tokens`;
 `Hashes` (normalized name → UUID list); `ExternalIdentifiers`, one map per
 `IDSpace` (`idspace.go`): MTGJSON, Scryfall, TCGplayer (Magic's etched
-product ids included), Multiverse (Magic) and Cardmarket (Lorcana, One Piece,
-Pokemon). A bare id walks MTGJSON, then Scryfall, then TCGplayer; Multiverse
-and Cardmarket ids answer only through `ConvertID`. Then `AlternateProps`
+product ids included), Multiverse (Magic) and Cardmarket (Flesh and Blood,
+Lorcana, One Piece, Pokemon, Yu-Gi-Oh). A bare id walks MTGJSON, then
+Scryfall, then TCGplayer; Multiverse and Cardmarket ids answer only through
+`ConvertID`. Then `AlternateProps`
 (flavor and face names); `PromoTypeLabels` and `RarityLabels` (the words a
 datastore published); the sorted name and sealed-name arrays backing prefix
 and contains search (`SearchRegexp` scans card names over `AllUUIDs`
@@ -1113,7 +1114,7 @@ zero).
 | `identifiers` name | Fills | Games |
 |---|---|---|
 | `tcgplayerProductId` | `tcgPlayerId` | all |
-| `mcmId` | `cardmarketId` | Lorcana, One Piece, Pokemon |
+| `mcmId` | `cardmarketId` | Flesh and Blood, Lorcana, One Piece, Pokemon, Yu-Gi-Oh |
 | `cardtraderId` | `cardTraderId` | Lorcana |
 | `fabId`, `bandaiId`, `konamiId`, `tcgdexId` | the link of the same name | Flesh and Blood, One Piece, Yu-Gi-Oh, Pokemon |
 | `formerTcgPlayerId` | `formerTcgPlayerIds` | Pokemon |
