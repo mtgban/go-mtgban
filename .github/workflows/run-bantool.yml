@@ -82,6 +82,9 @@ jobs:
         id: run_bantool
         env:
           AFFILIATE: "${{ inputs.affiliate }}"
+          TCG_PARTNER: "${{ vars.TCG_PARTNER }}"
+          MKM_PARTNER: "${{ vars.MKM_PARTNER }}"
+          CT_PARTNER: "${{ vars.CT_PARTNER }}"
           MAX_CONCURRENCY: "${{ vars.MAX_CONCURRENCY }}"
 
           CARDMARKET_CATALOG_PATH: "${{ inputs.cardmarket-catalog-filepath }}"

@@ -26,7 +26,6 @@ jobs:
     with:
       store: sealed_ev
       game: "magic"
-      affiliate: ${{ vars.TCG_PARTNER }}
       datastore-filepath: ${{ needs.cache-datastore.outputs.filepath }}
       datastore-cache-key: ${{ needs.cache-datastore.outputs.key }}
     secrets: inherit

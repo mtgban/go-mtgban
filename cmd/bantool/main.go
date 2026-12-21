@@ -37,6 +37,7 @@ import (
 	"github.com/mtgban/go-mtgban/cardtrader"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
+	"github.com/mtgban/go-mtgban/sealedev"
 	"github.com/mtgban/go-mtgban/tcgplayer"
 	"github.com/mtgban/simplecloud"
 
@@ -58,7 +59,6 @@ import (
 	_ "github.com/mtgban/go-mtgban/miniaturemarket"
 	_ "github.com/mtgban/go-mtgban/mintcard"
 	_ "github.com/mtgban/go-mtgban/mtgseattle"
-	_ "github.com/mtgban/go-mtgban/sealedev"
 	_ "github.com/mtgban/go-mtgban/starcitygames"
 	_ "github.com/mtgban/go-mtgban/strikezone"
 	_ "github.com/mtgban/go-mtgban/trolltrader"
@@ -335,6 +335,17 @@ func scraperResources(b *matcher.Backend, key string) ([]mtgban.Option, error) {
 			return nil, err
 		}
 		opts = append(opts, tcgplayer.WithCatalog(catalog))
+
+	case "sealed_ev":
+		if v := os.Getenv("TCG_PARTNER"); v != "" {
+			opts = append(opts, sealedev.WithTCGplayerAffiliate(v))
+		}
+		if v := os.Getenv("MKM_PARTNER"); v != "" {
+			opts = append(opts, sealedev.WithCardmarketAffiliate(v))
+		}
+		if v := os.Getenv("CT_PARTNER"); v != "" {
+			opts = append(opts, sealedev.WithCardTraderAffiliate(v))
+		}
 
 	case "tcg_syplist":
 		catalog, err := tcgSYPCatalog()
