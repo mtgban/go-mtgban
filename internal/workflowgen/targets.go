@@ -107,6 +107,7 @@ the later Pokemon and YuGiOh jobs use the same group too.`,
 	{Game: "magic", Store: "tcg_market", Cron: "*/30 * * * *", Group: "bantool-tcgplayer", Affiliate: "TCG_PARTNER"},
 	{Game: "magic", Store: "tcg_sealed", Cron: "50 * * * *", Group: "bantool-tcgplayer", Affiliate: "TCG_PARTNER"},
 	{Game: "magic", Store: "tcg_syplist", Cron: "8 12 * * *", Group: "bantool-tcgplayer", Affiliate: "TCG_PARTNER"},
+	{Game: "magic", Store: "tokyomtg", Cron: "20 8 * * *"},
 	{Game: "magic", Store: "trolltrader", Cron: "40 2 * * *"},
 	{Game: "magic", Store: "vegassingles", Cron: "50 5,17 * * *", Group: "bantool-vegassingles"},
 	{

@@ -61,6 +61,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/mtgseattle"
 	_ "github.com/mtgban/go-mtgban/starcitygames"
 	_ "github.com/mtgban/go-mtgban/strikezone"
+	_ "github.com/mtgban/go-mtgban/tokyomtg"
 	_ "github.com/mtgban/go-mtgban/trolltrader"
 	_ "github.com/mtgban/go-mtgban/vegassingles"
 	_ "github.com/mtgban/go-mtgban/wisdomguild"

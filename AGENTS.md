@@ -211,9 +211,9 @@ environment variables:
   arcanafrisia, bazaarofmagic, cardgamecorner, cardkingdom, cardmarket,
   cardrush, cardtrader, coolstuffinc, enndal, facetofacegames, gamenerdz,
   games401, hareruya, manaleak, manapool, mintcard, mtgseattle, sealedev,
-  starcitygames, strikezone, tcgplayer, toamagic, trolltrader, vegassingles,
-  and wisdomguild), and `slabtitle`'s Magic tests. Magic is the one game whose
-  datastore is not built by `datastore-gen`.
+  starcitygames, strikezone, tcgplayer, toamagic, tokyomtg, trolltrader,
+  vegassingles, and wisdomguild), and `slabtitle`'s Magic tests. Magic is the
+  one game whose datastore is not built by `datastore-gen`.
 - `LORCANA_PATH`, `RIFTBOUND_PATH`, `ONEPIECE_PATH`, `YUGIOH_PATH`,
   `FLESHANDBLOOD_PATH`, `POKEMON_PATH`, `GUNDAM_PATH`, and `PALWORLD_PATH` -
   one datastore per remaining game, all built by

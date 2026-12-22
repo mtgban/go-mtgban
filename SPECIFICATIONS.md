@@ -2209,7 +2209,7 @@ their maps stay in step with the games registered.
 **Partial loads.** Each scraper chooses what a lost page means. tcgplayer
 (`loadPages`), coolstuffinc (`walkCount`), starcitygames (the sell list),
 cardgamecorner, manaleak, trolltrader, miniaturemarket, abugames, vegassingles,
-cardrush, games401's retail, bazaarofmagic's Lorcana singles and the sealed
+cardrush, tokyomtg, games401's retail, bazaarofmagic's Lorcana singles and the sealed
 scrapers of bazaarofmagic and gamenerdz count failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
 hareruya, strikezone, mtgseattle, enndal's retail, gamenerdz's singles,
@@ -2314,7 +2314,9 @@ for a set at a time, since the site times out on the whole of it, at
 one request a second, since it refuses a faster client for a minute; through
 the pool, a 403 is tried again from another address; `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
-Hippolink by TCGplayer product id), `manaleak` (GBP), `miniaturemarket` (sealed-only, `MM_PARTNER`),
+Hippolink by TCGplayer product id), `manaleak` (GBP), `tokyomtg` (Japanese, priced in USD, shorthand `TMTG`, English Magic retail
+alone, the copies sold by photo as `TMTGUnique`; no collector numbers, so a name with several printings is placed by its
+listing id; see [tokyomtg/README.md](tokyomtg/README.md)), `miniaturemarket` (sealed-only, `MM_PARTNER`),
 `bazaarofmagic` (EUR, Dutch, Magic and Lorcana, the buylist Magic alone
 and listed in store credit, so a price is divided by the `CreditMultiplier 1.3`
 before it is published as cash; every set walked under the 2,880 rows each listing
