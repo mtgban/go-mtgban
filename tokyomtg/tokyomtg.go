@@ -19,17 +19,17 @@ const (
 
 	listingURL = baseURL + "/carddetails.html?sc="
 
-	storeName  = "Tokyo MTG"
-	uniqueName = "Tokyo MTG (unique)"
+	storeName = "Tokyo MTG"
+	scansName = "Tokyo MTG Scans"
 )
 
 // availableMarketNames are the store's graded stock and the copies it sells
 // one by one from a photo, whose price is not their printing's.
-var availableMarketNames = []string{storeName, uniqueName}
+var availableMarketNames = []string{storeName, scansName}
 
 var name2shorthand = map[string]string{
-	storeName:  "TMTG",
-	uniqueName: "TMTGUnique",
+	storeName: "TM",
+	scansName: "TMScans",
 }
 
 // TokyoMTG prices the English singles Tokyo MTG sells, in the dollars its
@@ -56,7 +56,7 @@ func NewScraper(b *matcher.Backend) *TokyoMTG {
 
 func (tm *TokyoMTG) printf(format string, a ...any) {
 	if tm.logCallback != nil {
-		tm.logCallback("[TMTG] "+format, a...)
+		tm.logCallback("[TM] "+format, a...)
 	}
 }
 
@@ -126,9 +126,9 @@ func (tm *TokyoMTG) processShelf(s shelf) {
 		switch {
 		case unsupported(listing):
 		// A set's shelf repeats some of the copies the high-end page holds
-		case isUnique(listing) != (s.id == highEndID):
-		case isUnique(listing):
-			tm.addUnique(listing)
+		case isScan(listing) != (s.id == highEndID):
+		case isScan(listing):
+			tm.addScan(listing)
 		default:
 			listings = append(listings, listing)
 		}
@@ -141,11 +141,11 @@ func (tm *TokyoMTG) processShelf(s shelf) {
 	}
 }
 
-// addUnique files a copy sold by its photo, which has no place in its set's
+// addScan files a copy sold by its photo, which has no place in its set's
 // run of ids. The storefront quotes every one as a nonfoil, also where its
 // printing only came in foil.
-func (tm *TokyoMTG) addUnique(listing tmListing) {
-	named, grade, err := readUnique(listing)
+func (tm *TokyoMTG) addScan(listing tmListing) {
+	named, grade, err := readScan(listing)
 	if err != nil {
 		tm.printf("%v", err)
 		tm.printf("%q [%s] %s", listing.Name, listing.SetName, listingURL+listing.ID)
@@ -156,7 +156,7 @@ func (tm *TokyoMTG) addUnique(listing tmListing) {
 		if errors.Is(err, matcher.ErrCardWrongFinish) {
 			offer.Foil = true
 		}
-		tm.addOffer(named.SetName, named, offer, nil, uniqueName, grade)
+		tm.addOffer(named.SetName, named, offer, nil, scansName, grade)
 	}
 }
 
@@ -296,7 +296,7 @@ func (tm *TokyoMTG) InfoForScraper(name string) mtgban.ScraperInfo {
 func (tm *TokyoMTG) Info() (info mtgban.ScraperInfo) {
 	info.Name = storeName
 	info.Shorthand = name2shorthand[storeName]
-	info.Family = "TMTG"
+	info.Family = "TM"
 	info.CountryFlag = "JP"
 	info.InventoryTimestamp = &tm.inventoryDate
 	info.Game = tm.backend.Game

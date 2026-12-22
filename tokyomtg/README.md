@@ -1,6 +1,6 @@
 # Tokyo MTG
 
-A Japanese Magic store, shorthand `TMTG`. English singles, retail alone, in
+A Japanese Magic store, shorthand `TM`. English singles, retail alone, in
 the dollars its storefront converts its yen prices to.
 
 ## Retail
@@ -17,7 +17,7 @@ results, so each is walked on its own.
 - Regular is NM and Played is MP.
 - High-end copies are sold one by one from their own photos, `Mox Jet
   (14735)`, with no grade. They are a seller of their own, `Tokyo MTG
-  (unique)`, shorthand `TMTGUnique`, so that none passes for its printing's
+  Scans`, shorthand `TMScans`, so that none passes for its printing's
   price. Each is filed at NM for want of a grade, at PO where its name says
   `(Inked)` and at HP where it says `(Signed)`: the photo its link opens tells
   the condition.

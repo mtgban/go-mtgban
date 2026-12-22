@@ -95,8 +95,8 @@ func TestReadShelfSlidingPages(t *testing.T) {
 	}
 }
 
-// TestUniqueSeller files the copies sold by photo apart from the graded stock.
-func TestUniqueSeller(t *testing.T) {
+// TestScansSeller files the copies sold by photo apart from the graded stock.
+func TestScansSeller(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	photo := "//tokyomtg.com" + highEnd + "1a.jpg"
 	copyOf := func(id, name, set string, price float64) tmListing {
@@ -136,8 +136,8 @@ func TestUniqueSeller(t *testing.T) {
 		}
 	}
 	for seller, want := range map[string][]string{
-		storeName:  {"row5 MP"},
-		uniqueName: {"row1 NM", "row2 NM", "row3 PO", "row6 NM", "row7 HP"},
+		storeName: {"row5 MP"},
+		scansName: {"row1 NM", "row2 NM", "row3 PO", "row6 NM", "row7 HP"},
 	} {
 		slices.Sort(got[seller])
 		if !slices.Equal(got[seller], want) {
@@ -148,7 +148,7 @@ func TestUniqueSeller(t *testing.T) {
 	var market mtgban.Market = tm
 	for _, name := range market.MarketNames() {
 		info := market.InfoForScraper(name)
-		if info.Name != name || info.Shorthand == "" || info.Family != "TMTG" {
+		if info.Name != name || info.Shorthand == "" || info.Family != "TM" {
 			t.Errorf("%s: described as %+v", name, info)
 		}
 	}

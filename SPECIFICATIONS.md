@@ -2314,8 +2314,8 @@ for a set at a time, since the site times out on the whole of it, at
 one request a second, since it refuses a faster client for a minute; through
 the pool, a 403 is tried again from another address; `CreditMultiplier 1.2`), `mintcard` (rides TCG SKUs and
 requires the TCGplayer catalog, `CreditMultiplier 1.1`), `vegassingles` (buylist alone, read from
-Hippolink by TCGplayer product id), `manaleak` (GBP), `tokyomtg` (Japanese, priced in USD, shorthand `TMTG`, English Magic retail
-alone, the copies sold by photo as `TMTGUnique`; no collector numbers, so a name with several printings is placed by its
+Hippolink by TCGplayer product id), `manaleak` (GBP), `tokyomtg` (Japanese, priced in USD, shorthand `TM`, English Magic retail
+alone, the copies sold by photo as `TMScans`; no collector numbers, so a name with several printings is placed by its
 listing id; see [tokyomtg/README.md](tokyomtg/README.md)), `miniaturemarket` (sealed-only, `MM_PARTNER`),
 `bazaarofmagic` (EUR, Dutch, Magic and Lorcana, the buylist Magic alone
 and listed in store credit, so a price is divided by the `CreditMultiplier 1.3`
