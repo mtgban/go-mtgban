@@ -208,13 +208,13 @@ environment variables:
 - `ALLPRINTINGS5_PATH` - MTGJSON `AllPrintings.json`. Feeds the core `matcher`
   suite and `matcher/magic`, both of which load it through `magic.Load`, as
   well as every scraper suite that needs a real Magic datastore (abugames,
-  arcanafrisia, bazaarofmagic, cardgamecorner, cardkingdom, cardmarket,
-  cardrush, cardtrader, coolstuffinc, crystalcommerce, enndal, facetofacegames,
-  gamenerdz, games401, hareruya, ideal808, magicstronghold, manaleak, manapool,
-  mintcard, mtgseattle, sealedev, shopify, starcitygames, strikezone,
-  tcgplayer, toamagic, tokyomtg, trolltrader, vegassingles, and wisdomguild),
-  and `slabtitle`'s Magic tests. Magic is the one game whose datastore is not built
-  by `datastore-gen`.
+  arcanafrisia, bazaarofmagic, bigcommerce, cardgamecorner, cardkingdom,
+  cardmarket, cardrush, cardtrader, coolstuffinc, crystalcommerce, enndal,
+  facetofacegames, gamenerdz, games401, hareruya, ideal808, magicstronghold,
+  manaleak, manapool, mintcard, mtgseattle, sealedev, shopify, starcitygames,
+  strikezone, tcgplayer, toamagic, tokyomtg, trolltrader, vegassingles, and
+  wisdomguild), and `slabtitle`'s Magic tests. Magic is the one game whose
+  datastore is not built by `datastore-gen`.
 - `LORCANA_PATH`, `RIFTBOUND_PATH`, `ONEPIECE_PATH`, `YUGIOH_PATH`,
   `FLESHANDBLOOD_PATH`, `POKEMON_PATH`, `GUNDAM_PATH`, and `PALWORLD_PATH` -
   one datastore per remaining game, all built by
@@ -238,7 +238,7 @@ to open or parse - a repo integrity fault, not a missing-env-var one.
 (`sharedMatcher` in `matchers_test.go`) on `gametest.Backend`; a test
 calling `ownMatcher` builds a matcher of its own on that same backend.
 
-Scraper suites read the non-Magic datastores too: bazaarofmagic,
+Scraper suites read the non-Magic datastores too: bazaarofmagic, bigcommerce,
 cardgamecorner, cardmarket, cardtrader, coolstuffinc, crystalcommerce,
 facetofacegames, gamenerdz, games401, ideal808, magicstronghold,
 miniaturemarket, shopify, starcitygames and vegassingles, all through

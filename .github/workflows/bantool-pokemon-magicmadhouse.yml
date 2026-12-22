@@ -1,0 +1,26 @@
+name: pokemon / magicmadhouse
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-magicmadhouse, pokemon-all]
+  schedule:
+    - cron: "40 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicmadhouse
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicmadhouse
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit
