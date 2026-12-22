@@ -1,0 +1,46 @@
+# Tokyo MTG
+
+A Japanese Magic store, shorthand `TMTG`. English singles, retail alone, in
+the dollars its storefront converts its yen prices to.
+
+## Retail
+
+`cardpage.html` lists one shelf (a set, or its `Variants`) at a time, twenty
+cards a page, in stock only. A search across every shelf stops at about 2,000
+results, so each is walked on its own.
+
+- The page language and the currency live in the session, set by
+  `index.html?l=e` and `?cx=usd`. Each worker holds its own session, and a
+  page priced in anything but dollars opens the session anew.
+- The site's English filter lets Italian and French cards through, so the
+  language badge on each card decides.
+- Regular is NM and Played is MP.
+- High-end copies are sold one by one from their own photos, `Mox Jet
+  (14735)`, with no grade. They are a seller of their own, `Tokyo MTG
+  (unique)`, shorthand `TMTGUnique`, so that none passes for its printing's
+  price. Each is filed at NM for want of a grade, and at HP where its name
+  says `(Inked)` or `(Signed)`: the photo its link opens tells the condition.
+- They are read from the high-end page (`cardpage.html?p=s&s=312`), in every
+  language, since the search leaves out the shelves some sit on: Gaea's Cradle
+  has an Urza's Saga of its own.
+- Left out: signed cards from the graded stock, artwork and playmats.
+
+## Matching
+
+A listing gives a name, a shelf and a picture, and no collector number. In
+order:
+
+1. a picture hosted by Scryfall carries the printing's Scryfall id;
+2. one from magiccards.info carries its set and number;
+3. a name with one printing on its shelf needs nothing more;
+4. otherwise the listing's own id places it. The store numbered a set's cards
+   in collector number order, two apart where each is listed in English and
+   Japanese, so the listings around one tell which number its id stands for.
+
+An `Etched` shelf holds etched foils, which the listing calls foil. A listing
+the fourth step leaves open is logged and left out, as is one that
+lands outside the set its shelf names.
+
+## Buylist
+
+Not scraped: the hot buylist page holds no readable text.

@@ -1,0 +1,474 @@
+package tokyomtg
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+// errUnplaced is a listing whose name fits several printings of its set and
+// whose id tells none of them apart.
+var errUnplaced = errors.New("several printings fit")
+
+// errElsewhere is a listing matched to a set its shelf does not hold.
+var errElsewhere = errors.New("not on its shelf")
+
+// theList is the set of the reprints Mystery Booster and Secret Lair decks
+// hold, which the datastore types as a masters set.
+const theList = "PLST"
+
+// regularTypes are the kinds of set sold in boosters and decks of their own.
+var regularTypes = []string{
+	"commander", "core", "draft_innovation", "eternal", "expansion", "masterpiece", "masters", "starter",
+}
+
+var (
+	scryfallRE = regexp.MustCompile(`cards\.scryfall\.io/.*/([0-9a-f]{8}-[0-9a-f-]{27})\.`)
+	mcinfoRE   = regexp.MustCompile(`magiccards\.info/scans/en/[^/]+/(\d+)[a-z]?\.`)
+	numberRE   = regexp.MustCompile(`^\d+`)
+)
+
+// variantsSuffix ends the name of the shelf holding a set's other frames,
+// which its regular printings are filed apart from.
+const variantsSuffix = " Variants"
+
+// etchedSuffix ends the name of the shelf holding a set's etched foils, which
+// the listing itself calls foil.
+const etchedSuffix = " Etched"
+
+// readShelfName splits a shelf's name into the set it holds and which of the
+// set's printings are on it. The set is nil for a shelf naming none.
+func readShelfName(b *matcher.Backend, shelf string) (set *matcher.Set, variants, etched bool) {
+	name, etched := strings.CutSuffix(shelf, etchedSuffix)
+	name, variants = strings.CutSuffix(name, variantsSuffix)
+	set, err := b.GetSetByName(editionOf(name))
+	if err != nil {
+		return nil, variants, etched
+	}
+	return set, variants, etched
+}
+
+// shelfNames maps the shelves named in a way the matcher does not read.
+var shelfNames = map[string]string{
+	"Stardates Cards":                                        "Stardates",
+	"Stellar Sights":                                         "Edge of Eternities: Stellar Sights",
+	"Jumpstart 2025":                                         "Foundations Jumpstart",
+	"Mystery Booster 2 Playtest Cards":                       "Mystery Booster 2",
+	"Modern Horizons 3 Retro Reprints":                       "Modern Horizons 2 Timeshifts",
+	"Breaking News Bonus Sheet":                              "Breaking News",
+	"Commander Masters Commander":                            "Commander Masters",
+	"The Lord of the Rings: Tales of Middle-earth (Holiday)": "The Lord of the Rings: Tales of Middle-earth",
+	"Secret Lair 30th Anniversary Countdown Kit":             "Secret Lair Countdown",
+	"Time Spiral Remastered Bonus Sheet":                     "Time Spiral Remastered",
+	"Divine vs. Demonic (Anthology)":                         "Duel Decks Anthology: Divine vs. Demonic",
+	"Elves vs. Goblins (Anthology)":                          "Duel Decks Anthology: Elves vs. Goblins",
+	"Garruk vs. Liliana (Anthology)":                         "Duel Decks Anthology: Garruk vs. Liliana",
+	"Jace vs. Chandra (Anthology)":                           "Duel Decks Anthology: Jace vs. Chandra",
+	"Asia Pacific Lands":                                     "Asia Pacific Land Program",
+	"Guru Program":                                           "Guru",
+	"HarperPrism Books":                                      "HarperPrism Book Promos",
+	"Throne of Eldraine Brawl Decks":                         "Throne of Eldraine",
+	"Modern Masters (2017 Edition)":                          "Modern Masters 2017",
+	"Modern Masters (2015 Edition)":                          "Modern Masters 2015",
+}
+
+// highEnd is the folder of the photos of the copies sold one by one, which
+// state no grade.
+const highEnd = "/images/highend/"
+
+// uniqueRE reads the name of such a copy, "Moat (32915) (Inked)": the card,
+// the number of its photo, and what was done to it.
+var uniqueRE = regexp.MustCompile(`^(.+?) \(\d+\)(?: \(([^()]+)\))?$`)
+
+func isUnique(listing tmListing) bool {
+	return strings.Contains(listing.Image, highEnd)
+}
+
+// readUnique returns a copy sold by its photo under its card's own name, and
+// the grade to file it at: NM for want of one, as the photo is all the store
+// says, and HP where the name tells the card was inked or signed.
+func readUnique(listing tmListing) (tmListing, mtgban.Condition, error) {
+	m := uniqueRE.FindStringSubmatch(listing.Name)
+	if m == nil {
+		return listing, "", fmt.Errorf("unsupported %q name", listing.Name)
+	}
+	listing.Name = m[1]
+	switch m[2] {
+	case "":
+		return listing, mtgban.NM, nil
+	case "Inked", "Signed":
+		return listing, mtgban.HP, nil
+	}
+	return listing, "", fmt.Errorf("unsupported %s condition", m[2])
+}
+
+// unsupported reports whether a listing is no English single, or a signed one
+// among those sold by grade.
+func unsupported(listing tmListing) bool {
+	return listing.Language != english ||
+		!isUnique(listing) && strings.Contains(listing.Name, "(Signed)")
+}
+
+// candidate is a printing a listing may be.
+type candidate struct {
+	card   matcher.Card
+	number int
+}
+
+// placed is a listing with the printings it may be, one once it is settled.
+type placed struct {
+	listing    tmListing
+	id         int
+	candidates []candidate
+}
+
+// place finds the printing of every listing of a shelf the storefront tells
+// apart by picture alone, keyed by listing id. The storefront gave a set's
+// cards their ids in collector number order, so the listings around one say
+// which number its id stands for.
+func place(b *matcher.Backend, shelf string, listings []tmListing) map[string]matcher.Card {
+	set, variants, etched := readShelfName(b, shelf)
+	if set == nil {
+		return nil
+	}
+
+	var rows []placed
+	for _, listing := range listings {
+		id, err := strconv.Atoi(listing.ID)
+		if err != nil {
+			continue
+		}
+		row := placed{listing: listing, id: id, candidates: candidatesOf(b, set, listing, variants, etched)}
+		if len(row.candidates) > 0 {
+			rows = append(rows, row)
+		}
+	}
+	slices.SortFunc(rows, func(a, c placed) int { return a.id - c.id })
+
+	for settle(rows) {
+	}
+
+	out := map[string]matcher.Card{}
+	for _, row := range rows {
+		if len(row.candidates) == 1 {
+			out[row.listing.ID] = row.candidates[0].card
+		}
+	}
+	return out
+}
+
+func editionOf(shelf string) string {
+	name, found := shelfNames[shelf]
+	if found {
+		return name
+	}
+	return shelf
+}
+
+// candidatesOf lists the printings of a set a listing may be: those of its
+// name sold in every finish it is in stock in, on the side of the set its
+// shelf holds.
+func candidatesOf(b *matcher.Backend, set *matcher.Set, listing tmListing, variants, etched bool) []candidate {
+	var all []candidate
+	for _, card := range b.MatchInSet(canonical(b, listing.Name), set.Code) {
+		if card.Language != "" && card.Language != "English" || !soldAs(card, listing, etched) {
+			continue
+		}
+		number, err := strconv.Atoi(numberRE.FindString(card.Number))
+		if err != nil {
+			continue
+		}
+		// A treatment sharing its number with the plain copy, "381z"
+		twin := slices.ContainsFunc(all, func(c candidate) bool { return c.number == number })
+		if twin {
+			continue
+		}
+		all = append(all, candidate{card, number})
+	}
+	lowest := lowestNumber(b, set, listing)
+	var side []candidate
+	for _, c := range all {
+		if isVariant(set, c, lowest) == variants {
+			side = append(side, c)
+		}
+	}
+	if len(side) > 0 {
+		return side
+	}
+	return all
+}
+
+// canonical spells a name the way the datastore does, which a double-faced
+// card's listing may name by either face or both.
+func canonical(b *matcher.Backend, name string) string {
+	for _, try := range []string{name, strings.Split(name, " // ")[0]} {
+		ids, err := b.SearchEquals(try)
+		if err != nil || len(ids) == 0 {
+			continue
+		}
+		co, err := b.GetUUID(ids[0])
+		if err == nil {
+			return co.Name
+		}
+	}
+	return name
+}
+
+// isVariant reports whether a printing belongs on a set's Variants shelf. Past
+// the numbers and promo types saying so, a card's lowest number in a set is
+// its regular printing, save for the basic lands, printed in several arts.
+func isVariant(set *matcher.Set, c candidate, lowest int) bool {
+	return set.BaseSetSize > 0 && c.number > set.BaseSetSize ||
+		c.card.HasPromoType(magic.PromoTypeBoosterfun) ||
+		c.number != lowest && !slices.Contains(c.card.Supertypes, "Basic")
+}
+
+func lowestNumber(b *matcher.Backend, set *matcher.Set, listing tmListing) int {
+	lowest := 0
+	for _, card := range b.MatchInSet(canonical(b, listing.Name), set.Code) {
+		number, err := strconv.Atoi(numberRE.FindString(card.Number))
+		if err == nil && (lowest == 0 || number < lowest) {
+			lowest = number
+		}
+	}
+	return lowest
+}
+
+func soldAs(card matcher.Card, listing tmListing, etched bool) bool {
+	if etched {
+		return card.HasFinish(matcher.FinishEtched)
+	}
+	for _, offer := range listing.Offers {
+		if offer.Foil && !card.HasFinish(matcher.FinishFoil) && !card.HasFinish(matcher.FinishEtched) ||
+			!offer.Foil && !card.HasFinish(matcher.FinishNonfoil) {
+			return false
+		}
+	}
+	return true
+}
+
+const (
+	// reach is how many listings on either side speak for a listing's number.
+	reach = 25
+
+	// A listing whose name fits one printing says more than one still open.
+	settledVote = 3
+	openVote    = 1
+
+	// minVotes is the least a number needs behind it. One settled neighbor can
+	// agree by chance.
+	minVotes = 2 * settledVote
+
+	// span is how far on either side of a number a run's settled listings may
+	// be and still show the number is one of the run's.
+	span = 10
+)
+
+// run is a stretch of listings whose ids follow their collector numbers: step
+// apart for consecutive numbers, start being the id number zero would have.
+// The step is two where each card is listed in English and Japanese, and one
+// where it is not.
+type run struct {
+	step, start int
+}
+
+func (r run) holds(id int, candidates []candidate) bool {
+	return slices.ContainsFunc(candidates, func(c candidate) bool {
+		return r.start+r.step*c.number == id
+	})
+}
+
+// settle narrows the listings fitting several printings to the one whose
+// number puts it in the same run as the listings around it, and reports
+// whether it settled any. A listing two numbers fit about as well stays open.
+func settle(rows []placed) bool {
+	settled := false
+	for i, row := range rows {
+		if len(row.candidates) < 2 {
+			continue
+		}
+		var best candidate
+		var most, second int
+		for _, c := range row.candidates {
+			if takenElsewhere(rows, row.id, c.number) {
+				continue
+			}
+			votes := 0
+			for _, step := range []int{1, 2} {
+				votes = max(votes, votesFor(rows, i, run{step, row.id - step*c.number}))
+			}
+			if votes > most {
+				best, most, second = c, votes, most
+			} else {
+				second = max(second, votes)
+			}
+		}
+		if most >= minVotes && most >= 2*second {
+			rows[i].candidates = []candidate{best}
+			settled = true
+		}
+	}
+	return settled
+}
+
+// takenElsewhere reports whether a run settled on both sides of a number
+// gives it another id, so that the listing holding id is another printing.
+func takenElsewhere(rows []placed, id, number int) bool {
+	for _, step := range []int{1, 2} {
+		below, above := map[int]bool{}, map[int]bool{}
+		for _, row := range rows {
+			if len(row.candidates) != 1 {
+				continue
+			}
+			settled := row.candidates[0].number
+			start := row.id - step*settled
+			if start+step*number == id {
+				continue
+			}
+			if settled <= number && settled >= number-span {
+				below[start] = true
+			}
+			if settled >= number && settled <= number+span {
+				above[start] = true
+			}
+		}
+		for start := range below {
+			if above[start] {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// votesFor weighs the listings around one that are in the run r.
+func votesFor(rows []placed, i int, r run) int {
+	votes := 0
+	for j := max(0, i-reach); j < min(len(rows), i+reach+1); j++ {
+		if j == i || !r.holds(rows[j].id, rows[j].candidates) {
+			continue
+		}
+		if len(rows[j].candidates) == 1 {
+			votes += settledVote
+		} else {
+			votes += openVote
+		}
+	}
+	return votes
+}
+
+// match finds the printing a listing sells in one finish. A picture hosted by
+// Scryfall names it outright, one from magiccards.info by its number, and any
+// other leaves it to the listing's name and the place its shelf gave it.
+func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at map[string]matcher.Card) (string, error) {
+	set, variants, etched := readShelfName(b, shelf)
+
+	m := scryfallRE.FindStringSubmatch(listing.Image)
+	if m != nil {
+		cardID, err := inFinish(b, b.ConvertID(matcher.IDSpaceScryfall, m[1]), foil, etched)
+		if err == nil && nameAgrees(b, cardID, listing.Name) && checkLanding(b, set, cardID) == nil {
+			return cardID, nil
+		}
+	}
+
+	m = mcinfoRE.FindStringSubmatch(listing.Image)
+	if m != nil && set != nil {
+		cards := b.MatchInSetNumber(canonical(b, listing.Name), set.Code, m[1])
+		if len(cards) == 1 {
+			cardID, err := inFinish(b, cards[0].UUID, foil, etched)
+			if err == nil {
+				return cardID, nil
+			}
+		}
+	}
+
+	card, found := at[listing.ID]
+	if found {
+		return inFinish(b, card.UUID, foil, etched)
+	}
+	if set != nil {
+		candidates := candidatesOf(b, set, listing, variants, etched)
+		if len(candidates) > 1 {
+			numbers := make([]string, 0, len(candidates))
+			for _, c := range candidates {
+				numbers = append(numbers, c.card.Number)
+			}
+			return "", fmt.Errorf("%w: %s %s", errUnplaced, set.Code, strings.Join(numbers, " "))
+		}
+	}
+
+	in := matcher.InputCard{Name: listing.Name, Edition: editionOf(shelf), Foil: foil}
+	cardID, err := b.Match(&in)
+	if err != nil {
+		return "", err
+	}
+	err = checkLanding(b, set, cardID)
+	if err != nil {
+		return "", err
+	}
+	return inFinish(b, cardID, foil, etched)
+}
+
+// checkLanding refuses a printing outside the set its shelf names. A shelf
+// naming none holds promos or reprints, some of them numbered past the end of
+// a regular set, and never the regular printings themselves, which the matcher
+// falls back to for an edition it cannot read.
+func checkLanding(b *matcher.Backend, set *matcher.Set, cardID string) error {
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return err
+	}
+	landed, err := b.GetSet(co.SetCode)
+	if err != nil {
+		return err
+	}
+	var fits bool
+	if set != nil {
+		fits = landed.Code == set.Code || landed.ParentCode == set.Code ||
+			strings.HasPrefix(landed.Name, set.Name)
+	} else {
+		number, _ := strconv.Atoi(numberRE.FindString(co.Number))
+		fits = landed.Code == theList || !slices.Contains(regularTypes, landed.Type) ||
+			landed.BaseSetSize > 0 && number > landed.BaseSetSize
+	}
+	if !fits {
+		return fmt.Errorf("%w: landed on %s", errElsewhere, co)
+	}
+	return nil
+}
+
+// inFinish returns a printing's sibling in the finish asked for, refusing one
+// not sold in it. The storefront calls an etched card foil, wherever it keeps
+// no shelf for a set's etched copies.
+func inFinish(b *matcher.Backend, uuid string, foil, etched bool) (string, error) {
+	co, err := b.GetUUID(uuid)
+	if err != nil {
+		return "", err
+	}
+	etchedShelf := etched
+	etched = etched || foil && !co.HasFinish(matcher.FinishFoil)
+	cardID, err := b.MatchID(uuid, foil, etched)
+	if err != nil {
+		return "", err
+	}
+	landed, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	if (landed.Foil || landed.Etched) != foil || etchedShelf && !landed.Etched {
+		return "", fmt.Errorf("%w: %s", matcher.ErrCardWrongFinish, landed)
+	}
+	return cardID, nil
+}
+
+func nameAgrees(b *matcher.Backend, cardID, name string) bool {
+	co, err := b.GetUUID(cardID)
+	return err == nil && matcher.Equals(co.Name, canonical(b, name))
+}
