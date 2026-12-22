@@ -209,12 +209,12 @@ environment variables:
   suite and `matcher/magic`, both of which load it through `magic.Load`, as
   well as every scraper suite that needs a real Magic datastore (abugames,
   arcanafrisia, bazaarofmagic, cardgamecorner, cardkingdom, cardmarket,
-  cardrush, cardtrader, coolstuffinc, crystalcommerce, enndal,
-  facetofacegames, gamenerdz, games401, hareruya, manaleak, manapool,
-  mintcard, mtgseattle, sealedev, shopify, starcitygames, strikezone,
-  tcgplayer, toamagic, tokyomtg, trolltrader, vegassingles, and wisdomguild),
-  and `slabtitle`'s Magic tests. Magic is the one game whose datastore is not
-  built by `datastore-gen`.
+  cardrush, cardtrader, coolstuffinc, crystalcommerce, enndal, facetofacegames,
+  gamenerdz, games401, hareruya, ideal808, manaleak, manapool, mintcard,
+  mtgseattle, sealedev, shopify, starcitygames, strikezone, tcgplayer,
+  toamagic, tokyomtg, trolltrader, vegassingles, and wisdomguild), and
+  `slabtitle`'s Magic tests. Magic is the one game whose datastore is not built
+  by `datastore-gen`.
 - `LORCANA_PATH`, `RIFTBOUND_PATH`, `ONEPIECE_PATH`, `YUGIOH_PATH`,
   `FLESHANDBLOOD_PATH`, `POKEMON_PATH`, `GUNDAM_PATH`, and `PALWORLD_PATH` -
   one datastore per remaining game, all built by
@@ -240,11 +240,10 @@ calling `ownMatcher` builds a matcher of its own on that same backend.
 
 Scraper suites read the non-Magic datastores too: bazaarofmagic,
 cardgamecorner, cardmarket, cardtrader, coolstuffinc, crystalcommerce,
-facetofacegames, gamenerdz, games401, miniaturemarket, shopify, starcitygames
-and vegassingles, all
-through `gametest.Backend(t, game)`, which caches per binary and skips with
-the standard message. Call it directly rather than wrapping it
-in a helper of the package's own.
+facetofacegames, gamenerdz, games401, ideal808, miniaturemarket, shopify,
+starcitygames and vegassingles, all through `gametest.Backend(t, game)`, which
+caches per binary and skips with the standard message. Call it directly rather
+than wrapping it in a helper of the package's own.
 `internal/testrules`' CI-job check follows the games a package hands to
 `gametest.Backend`, so it fails a package missing from a game's job.
 
