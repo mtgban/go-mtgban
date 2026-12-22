@@ -1,0 +1,26 @@
+name: lorcana / magicmadhouse
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-magicmadhouse, lorcana-all]
+  schedule:
+    - cron: "5 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicmadhouse
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicmadhouse
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

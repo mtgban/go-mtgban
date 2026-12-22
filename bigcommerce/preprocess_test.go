@@ -1,0 +1,161 @@
+package bigcommerce
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+
+	_ "github.com/mtgban/go-mtgban/matcher/games"
+)
+
+// listed is a real listing of a shop. An empty want is one left out.
+type listed struct {
+	name, sku string
+	fields    map[string]string
+	want      string
+}
+
+func (tc listed) product(t *testing.T) product {
+	type node map[string]any
+	var fields []node
+	for name, value := range tc.fields {
+		fields = append(fields, node{"node": node{"name": name, "value": value}})
+	}
+	data, err := json.Marshal(node{"name": tc.name, "sku": tc.sku, "customFields": node{"edges": fields}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var p product
+	err = json.Unmarshal(data, &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
+}
+
+func testListings(t *testing.T, game matcher.Game, cases []listed) {
+	b := gametest.Backend(t, game)
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got := ""
+			l, err := readListing(game, tc.product(t))
+			if err == nil {
+				got, err = match(b, l)
+			}
+			if err == nil {
+				co, err := b.GetUUID(got)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got = fmt.Sprintf("%s|%s|%s|%s", co.Name, co.SetCode, co.Number, co.Finish)
+			}
+			if got != tc.want {
+				t.Errorf("got %q (%v), want %q", got, err, tc.want)
+			}
+		})
+	}
+}
+
+func TestMagic(t *testing.T) {
+	kind := func(kind string) map[string]string { return map[string]string{"Single Cards": kind} }
+	testListings(t, matcher.GameMagic, []listed{
+		// A foil has 500 added to its number, and letters for the hundreds
+		{"Island (#235) (Extended Art) (foil) | Zendikar", "ME-ZEN-735C", nil, "Island|ZEN|235|foil"},
+		{"Minthara, Merciless Soul (Etched foil) | Commander Legends: Battle for Baldur's Gate", "ME-CLB-F43U", nil, "Minthara, Merciless Soul|CLB|543|etched"},
+		{"Lumbering Falls (Poster Stellar Sights Galaxy Foil) | Edge of Eternities Stellar Sights", "ME-EOS-B59R", nil, "Lumbering Falls|EOS|159|foil"},
+		// "Non-Foil" is not a foil, however it is spelled
+		{"Reflecting Pool (Borderless Stellar Sights) | Edge of Eternities Stellar Sights", "ME-EOS-036M", kind("Variants - Non-Foil (English)"), "Reflecting Pool|EOS|36|nonfoil"},
+		// The number of an old set is the shop's own
+		{"Inheritance | Alliances", "ME-ALL-006U", nil, "Inheritance|ALL|4|nonfoil"},
+		{"Veteran's Voice (Window) | Alliances", "ME-ALL-124C", nil, "Veteran's Voice|ALL|84a|nonfoil"},
+		{"Swamp (#238a) (Regular Art) | Zendikar", "ME-ZEN-338C", nil, "Swamp|ZEN|238a|nonfoil"},
+		{"Brink of Madness (The List Reprint) | Urza's Legacy", "MX-ULG-050R", nil, "Brink of Madness|PLST|ULG-50|nonfoil"},
+		{"Ravnica Remastered - Elf Knight Token | Ravnica Remastered", "ME-RVR-T015", kind("Tokens"), "Elf Knight|TRVR|15|nonfoil"},
+		// The foil of a token has a letter for its tens, and its number is the
+		// card's own
+		{"Aetherdrift Commander - Angel of Sanctions Token (Foil) | Aetherdrift Commander", "ME-DRC-TA1", kind("Tokens (Foil)"), "Angel of Sanctions Token|TDRC|1|foil"},
+		{"Star Trek - Treasure (#39) Token (Surge Foil) | Star Trek", "ME-TRK-TA39", kind("Tokens (Foil)"), ""},
+		{"Disa the Restless (Etched Foil Display Commander) | Modern Horizons 3 Commander", "ME-M3C-144M", nil, "Disa the Restless|M3C|144|etched"},
+		{"Teetering Peaks (FNM foil) | Promotional Cards", "ME-011-TEE", nil, "Teetering Peaks|F11|9|foil"},
+		{"Revenant (Stronghold Prerelease) | Promotional Cards", "ME-STH-001P", nil, "Revenant|PSTH|68|nonfoil"},
+		// Several printings fit
+		{"Centrifuge (3/6) | Unfinity", "ME-UNF-203RA", nil, ""},
+		// Not a card
+		{"Reality Fracture Play Booster Box | Reality Fracture", "WTCD59200001B", nil, ""},
+	})
+}
+
+func TestPokemon(t *testing.T) {
+	set := func(name string) map[string]string { return map[string]string{"Pokémon Set": name} }
+	testListings(t, matcher.GamePokemon, []listed{
+		{"XY Base Set 22/146 Pansear", "PE-XY01-022", set("XY (Base Set)"), "Pansear|XY|22|nonfoil"},
+		{"SM Ultra Prism 1/156 Exeggcute (Reverse  Holo)", "PE-SM05-501", set("SM Ultra Prism"), "Exeggcute|SM05|1|reverseholofoil"},
+		{"XY Base Set 26/146 Delphox (Holo)", "PE-XY01-026", set("XY (Base Set)"), "Delphox|XY|26|holofoil"},
+		{"XY Base Set 26/146 Delphox (Non-Holo)", "PE-XY01-026NH", set("XY (Base Set)"), "Delphox|PR-1840|026|nonfoil"},
+		{"SM Burning Shadows 112a/147 Acerola (League Promo 2nd Place)", "PE-SM03-112LP-2", set("League Promo"), "Acerola|PR-1539|112a|reverseholofoil"},
+		{"XY Steam Siege 43/114 Nidoran (Male)", "PE-XY11-043", set("XY Steam Siege"), "Nidoran M|STS|43|nonfoil"},
+		{"30th Celebration 023/128 Pikachu 01/30 (Holo)", "PE-30C1-023", set("30th Celebration"), "Pikachu|30C|023|holofoil"},
+		{"Scarlet & Violet Promo SVP001 Sprigatito", "PE-SVPR-001", set("Scarlet & Violet Promo"), "Sprigatito|SVP|001|holofoil"},
+		// The one print of its number, which the shop does not call cosmos
+		{"Scarlet & Violet Promo SVP026 Varoom", "PE-SVPR-026", set("Scarlet & Violet Promo"), "Varoom|SVP|026|holofoil"},
+		{"SM Crimson Invasion SV73/SV94 Kartana GX (Hidden Fates Shiny Vault Full Art)", "PE-SM04-SV73", set("SM Crimson Invasion"), "Kartana GX|HIF-SV|SV73|holofoil"},
+		// The nearest set by name is the first one, of 1999
+		{"Black & White 106/114 Fire Energy", "PE-BW01-106", set("Black & White (Base Set)"), "Fire Energy|BLW|106|nonfoil"},
+		{"Sun and Moon (Base Set) 135/149 Ultra Ball (League Promo - Europe)", "PE-SM01-135EU", set("League Promo"), "Ultra Ball|PR-1539|135|reverseholofoil"},
+		{"Sun and Moon (Base Set) 135/149 Ultra Ball (League Promo - Oceania STAFF)", "PE-SM01-135OC-S", set("League Promo"), ""},
+		// Prints of their own the datastore does not have
+		{"XY Flashfire 37/106 Heliolisk (Shatter Holo)", "PE-XY02-037SH", set("XY Flashfire"), ""},
+		{"SM Crimson Invasion 075/111 Jangmo-o (Toys R Us Logo)", "PE-SM04-075TRU", set("SM Crimson Invasion"), ""},
+		{"Sun and Moon (Base Set) 119/149 Great Ball (Mewtwo Symbol)", "PE-SM01-119M", set("Sun & Moon (Base Set)"), ""},
+	})
+}
+
+func TestYuGiOh(t *testing.T) {
+	rarity := func(rarity string) map[string]string { return map[string]string{"Rarity": rarity} }
+	testListings(t, matcher.GameYuGiOh, []listed{
+		{"RA01-EN001 Lava Golem (Ultimate Rare)", "YE-RA01-ENB01", rarity("Ultimate Rare"), "Lava Golem|RA01|RA01-EN001|1stedition"},
+		{"JUSH-EN016 Cupsy☆Yummy (Collector's Rare)", "YE-JUSH-EN016B", rarity("Collector's Rare"), "CupsyYummy|JUSH|JUSH-EN016|1stedition"},
+		{"Eria the Water Charmer (Secret Rare)", "YE-CH02-EN001B", rarity("Secret Rare"), "Eria the Water Charmer|CH02|CH02-EN001|1stedition"},
+		// The title has the rarity right, and the field does not
+		{"CORI-EN022 Phara the Primordial Goddess (Extended Art) (Starlight Rare)", "YE-CORI-EN022C", rarity("Ultra Rare"), "Phara the Primordial Goddess|CORI|CORI-EN022|1stedition"},
+		// The datastore has neither the silver nor the gold print
+		{"BLC1-EN012 Judgment Dragon (Silver Ultra Rare)", "YE-BLC1-EN012B", rarity("Ultra Rare"), ""},
+		{"MAMO-EN008 Starjunk Synchron (Extended Art) (Ultra Rare)", "YE-MAMO-ENA08B", rarity("Ultra Rare"), ""},
+	})
+}
+
+// TestYuGiOhPrintRuns leaves out a card of several print runs, which the shop
+// does not tell apart.
+func TestYuGiOhPrintRuns(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameYuGiOh)
+	tc := listed{name: "ABPF-EN002 Bicular", sku: "YE-ABPF-EN002", fields: map[string]string{"Rarity": "Common"}}
+	l, err := readListing(b.Game, tc.product(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = match(b, l)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("got %v, want %v", err, matcher.ErrUnsupported)
+	}
+}
+
+func TestLorcana(t *testing.T) {
+	testListings(t, matcher.GameLorcana, []listed{
+		{"Beast - Thick-Skinned (Foil) | Ursula's Return", "LE-USR-B76C", nil, "Beast - Thick-Skinned|4|176|coldfoil"},
+		{"Airfoil (Foil) | Into the Inklands", "LE-ITI-A97C", nil, "Airfoil|3|97|coldfoil"},
+		{"Mad Hatter,Sinister Host (Deep Trouble) | Shimmering Skies", "LE-USR-Q10", nil, ""},
+		{"Disney Lorcana: Fabled Card Sleeves - Goof Troop", "RVN98625", nil, ""},
+	})
+}
+
+func TestOtherLanguages(t *testing.T) {
+	tc := listed{name: "XY Base Set 22/146 Pansear", sku: "PE-XY01-022", fields: map[string]string{"Language": "German"}}
+	_, err := readListing(matcher.GamePokemon, tc.product(t))
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("got %v, want %v", err, matcher.ErrUnsupported)
+	}
+}
