@@ -55,6 +55,19 @@ func TestParseListings(t *testing.T) {
 	}
 }
 
+// TestParseDetails reads the page of a card printed with two flavor texts.
+func TestParseDetails(t *testing.T) {
+	got := parseDetails(readFixture(t, "details.html"))
+	want := tmDetails{
+		Artist: "Anson Maddocks",
+		Flavor: `"Only a necromancer would create such a foul form of divination."` +
+			"—Gerda Äagesdotter, Archmage of the Unseen",
+	}
+	if got != want {
+		t.Errorf("read %+v, want %+v", got, want)
+	}
+}
+
 // TestParseHighEnd checks a copy sold alone, whose price has a thousands
 // separator and which states no stock.
 func TestParseHighEnd(t *testing.T) {

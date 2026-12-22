@@ -195,8 +195,9 @@ func splitShelves(sets []tmSet) map[string]bool {
 // id: one where it is told, several where it is not. The storefront gave a
 // set's cards their ids in collector number order, so the listings around one
 // say which number its id stands for. split tells that the set's variants
-// have a shelf of their own.
-func place(b *matcher.Backend, shelf string, split bool, listings []tmListing) map[string][]candidate {
+// have a shelf of their own. A listing its id leaves open is told by its own
+// page, read through details.
+func place(b *matcher.Backend, shelf string, split bool, listings []tmListing, details func(id string) (tmDetails, bool)) map[string][]candidate {
 	set, variants, etched := readShelfName(b, shelf)
 	if set == nil {
 		return nil
@@ -254,8 +255,26 @@ func place(b *matcher.Backend, shelf string, split bool, listings []tmListing) m
 	}
 
 	settleAll(rows)
+	narrowed := false
+	for i, row := range rows {
+		if len(row.candidates) < 2 {
+			continue
+		}
+		page, found := details(row.listing.ID)
+		if !found {
+			continue
+		}
+		fits := asDescribed(row.all, page)
+		if len(fits) < len(row.all) {
+			rows[i].all, rows[i].candidates = fits, fits
+			narrowed = true
+		}
+	}
+	if narrowed {
+		settleAll(rows)
+	}
 
-	// What the ids do not tell is left to the frame, plain on a
+	// What neither the ids nor the pages tell is left to the frame, plain on a
 	// set's own shelf and special on its Variants one
 	if variants || split {
 		for i, row := range rows {
@@ -278,6 +297,22 @@ func settleAll(rows []placed) {
 	for settle(rows) {
 	}
 	reopenShared(rows)
+}
+
+// asDescribed narrows printings to those by the artist, then those with the
+// flavor text, their listing's page shows. One no printing agrees with says
+// nothing, as the storefront credits some artists its own way.
+func asDescribed(all []candidate, page tmDetails) []candidate {
+	if page.Artist != "" {
+		all = narrow(all, func(c candidate) bool { return matcher.Equals(c.card.Artist, page.Artist) })
+	}
+	if page.Flavor != "" {
+		all = narrow(all, func(c candidate) bool {
+			// The page's text has no line breaks left
+			return matcher.Equals(strings.ReplaceAll(c.card.FlavorText, "\n", ""), page.Flavor)
+		})
+	}
+	return all
 }
 
 // reopenShared takes back a printing settled for two listings selling it in
