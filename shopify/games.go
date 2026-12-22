@@ -464,7 +464,7 @@ func matchName(b *matcher.Backend, l listing, set *matcher.Set) (*matcher.CardOb
 		Foil:      l.finish != "" && matcher.IsFoilFinish(matcher.FinishSlug(l.finish)),
 	}
 	if set == nil && l.edition != "" {
-		set = closestSet(maps.Values(b.Sets), l.edition)
+		set = closestSet(maps.Values(b.Sets), l)
 	}
 	if set != nil {
 		in.Edition = set.Name
@@ -523,7 +523,7 @@ func settle(b *matcher.Backend, l listing, set *matcher.Set, cardIDs []string) *
 	for _, co := range held {
 		sets[co.SetCode] = b.Sets[co.SetCode]
 	}
-	closest := closestSet(maps.Values(sets), l.edition)
+	closest := closestSet(maps.Values(sets), l)
 	if closest != nil {
 		held = slices.DeleteFunc(held, func(co *matcher.CardObject) bool { return co.SetCode != closest.Code })
 	}
@@ -678,10 +678,10 @@ func editionWords(name string) []string {
 	})
 }
 
-// closestSet is the one set sharing the most words with an edition, two at
-// the least, and nil where two sets tie.
-func closestSet(sets iter.Seq[*matcher.Set], edition string) *matcher.Set {
-	said := editionWords(edition)
+// closestSet is the one set holding the number of a listing that shares the
+// most words with its edition, two at the least, and nil where two sets tie.
+func closestSet(sets iter.Seq[*matcher.Set], l listing) *matcher.Set {
+	said := editionWords(l.edition)
 	var best *matcher.Set
 	most := 1
 	for set := range sets {
@@ -690,6 +690,12 @@ func closestSet(sets iter.Seq[*matcher.Set], edition string) *matcher.Set {
 			if slices.Contains(said, word) {
 				shared++
 			}
+		}
+		if shared < most || shared == most && best == nil {
+			continue
+		}
+		if !slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return sameGameNumber(card.Number, l.number) }) {
+			continue
 		}
 		switch {
 		case shared > most:

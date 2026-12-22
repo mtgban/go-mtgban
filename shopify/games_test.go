@@ -147,6 +147,9 @@ func TestYuGiOh(t *testing.T) {
 	testGame(t, b, []gameCase{
 		{bracketGame, "Dissolverock (25th Anniversary) [LOB-EN031] Common", "LP+ Fredericton Unlimited", "LOB-EN031-25TH-EN-UL-4", "Dissolverock|LOB-EN-23050|LOB-EN031|unlimited"},
 		{dashGame, "Yu-Gi-Oh! - Legendary Collection: 25th Anniversary Edition - Obelisk the Tormentor (Ultra Rare) LC01-25-EN001", "NM", "YGOSC-LC01-25-EN001-NM", "Obelisk the Tormentor|LC01-22895|LC01-EN001|limited"},
+		// Other sets share more words with these editions, but not the number
+		{dashGame, "Yu-Gi-Oh! - Yu-Gi-Oh! ARC-V Volume 1 promotional card - Odd-Eyes Phantom Dragon (Ultra Rare) YA01-EN001", "Default Title", "YGOSC-YA01-EN001-UR", "Odd-Eyes Phantom Dragon|YA01|YA01-EN001|limited"},
+		{dashGame, "Yu-Gi-Oh! - 2014 Mega-Tins - Brotherhood of the Fire Fist - Tiger King (Platinum Secret Rare) CT11-EN001", "NM", "YGOSC-CT11-EN001-PS-NM", "Brotherhood of the Fire Fist - Tiger King|CT11|CT11-EN001|limited"},
 		// Sold in two print runs, neither named
 		{dashGame, "Yu-Gi-Oh! - Primal Origin - Gazer Shark - 6/99", "Default Title", "YGOPO6", ""},
 	})
