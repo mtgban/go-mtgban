@@ -213,7 +213,7 @@ func reopenShared(rows []placed) {
 	}
 	holders := map[sale]map[int]bool{}
 	for i, row := range rows {
-		if len(row.candidates) != 1 || len(row.all) == 1 {
+		if len(row.candidates) != 1 {
 			continue
 		}
 		for _, offer := range row.listing.Offers {
