@@ -1148,6 +1148,7 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 		}
 		candidates = append(candidates, card)
 	}
+	candidates = tierByReprint(b, inCard, candidates)
 	if len(candidates) <= 1 {
 		return candidates
 	}
@@ -1189,6 +1190,32 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 	}
 	if len(holders) > 0 {
 		return holders
+	}
+	return candidates
+}
+
+// reprintWords are what the names of the reprint sets close with, "Metal
+// Raiders (25th Anniversary Edition)" and "Retro Pack 2 (2020 Date Reprint)".
+var reprintWords = []string{"25th Anniversary", "Reprint"}
+
+// tierByReprint keeps the copies of the reprint a listing names. Those sets
+// carry the first print's numbers, so nothing but the wording tells them
+// apart, and a listing naming none is left tied.
+func tierByReprint(b *matcher.Backend, inCard *matcher.InputCard, candidates []matcher.Card) []matcher.Card {
+	for _, word := range reprintWords {
+		if !inCard.Contains(word) {
+			continue
+		}
+		var named []matcher.Card
+		for _, card := range candidates {
+			set := b.Sets[card.SetCode]
+			if set != nil && matcher.Contains(set.Name, word) {
+				named = append(named, card)
+			}
+		}
+		if len(named) > 0 {
+			return named
+		}
 	}
 	return candidates
 }

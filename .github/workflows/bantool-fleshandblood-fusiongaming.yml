@@ -1,0 +1,26 @@
+name: fleshandblood / fusiongaming
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-fusiongaming, fleshandblood-all]
+  schedule:
+    - cron: "6 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-fusiongaming
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: fusiongaming
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

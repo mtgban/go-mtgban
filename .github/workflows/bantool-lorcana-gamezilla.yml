@@ -1,0 +1,26 @@
+name: lorcana / gamezilla
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-gamezilla, lorcana-all]
+  schedule:
+    - cron: "10 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamezilla
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamezilla
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

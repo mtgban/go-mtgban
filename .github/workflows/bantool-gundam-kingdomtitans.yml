@@ -1,0 +1,26 @@
+name: gundam / kingdomtitans
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [gundam-kingdomtitans, gundam-all]
+  schedule:
+    - cron: "8 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-kingdomtitans
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: kingdomtitans
+      game: "gundam"
+      datastore-filepath: b2://mtgban-datastore/gundam/gundam.json.xz
+    secrets: inherit

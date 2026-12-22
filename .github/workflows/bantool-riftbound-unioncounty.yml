@@ -1,0 +1,26 @@
+name: riftbound / unioncounty
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-unioncounty, riftbound-all]
+  schedule:
+    - cron: "4 12 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-unioncounty
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: unioncounty
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

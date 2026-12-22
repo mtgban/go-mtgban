@@ -747,6 +747,10 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 		}
 	}
 	candidates := r.filterCandidates(b, inCard, sets)
+	stamped := r.shelvedStamp(b, inCard, candidates)
+	if stamped != nil {
+		return []matcher.Card{*stamped}
+	}
 
 	// A wording naming a stamp or a misprint prices a physical variant the
 	// plain printing is not: "Pokemon Center Stamped", "Professor Program
@@ -852,6 +856,80 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 		}
 	}
 	return candidates
+}
+
+// stampShelves are the sets the catalog files the stamped and exclusive
+// copies of a set's cards in, at the numbers of the set.
+var stampShelves = []string{"Blister Exclusives", "Deck Exclusives", "League & Championship Cards", "Miscellaneous Cards & Products"}
+
+// stampSpellings writes the labels of the stampShelves out the way the
+// storefronts leave them short of. The league's copies are labelled either
+// "League Promo" or "Pokemon League".
+var stampSpellings = strings.NewReplacer(
+	"cosmo holo", "cosmos holo", "cosmos foil", "cosmos holo",
+	"league promo", "league promo pokemon league",
+)
+
+// shelvedStamp is the one copy on the stampShelves wearing what the wording
+// names, nil where there is none or several. The storefronts sell those
+// copies under the set whose number they carry - "Oricorio (46/145) (League
+// Promo)" against Guardians Rising - which holds only its own card.
+//
+// It answers for a named set alone, holding no copy the wording describes,
+// and only with a copy wearing nothing the wording leaves unsaid.
+func (r Rules) shelvedStamp(b *matcher.Backend, inCard *matcher.InputCard, held []matcher.Card) *matcher.Card {
+	code := editionSetCode(b, inCard.Edition)
+	if code == "" || slices.Contains(stampShelves, b.Sets[code].Name) || describesPlain(inCard.Variation) {
+		return nil
+	}
+	wording := stampSpellings.Replace(labelWording(inCard.Variation))
+	// "Can be Regular or Cosmos Holo" names neither
+	if slices.Contains(strings.Fields(wording), "or") {
+		return nil
+	}
+	described, _, _ := labelReading(b, wording, held)
+	if len(described) > 0 {
+		return nil
+	}
+
+	var found []matcher.Card
+	for _, name := range stampShelves {
+		set := b.NormalizedSets[matcher.Normalize(name)]
+		if set == nil {
+			continue
+		}
+		shelf := matcher.CandidateSet{Code: set.Code, Cards: b.MatchInSet(inCard.Name, set.Code)}
+		for _, number := range extractNumbers(inCard.Variation) {
+			for _, card := range r.filterByNumber(b, inCard, []matcher.CandidateSet{shelf}, number) {
+				same := func(other matcher.Card) bool { return matcher.PrintingKey(other) == matcher.PrintingKey(card) }
+				if wearsNamed(b, wording, name, &card) && !slices.ContainsFunc(found, same) {
+					found = append(found, card)
+				}
+			}
+		}
+	}
+	if len(found) != 1 {
+		return nil
+	}
+	return &found[0]
+}
+
+// wearsNamed reports whether a wording names every label a copy on one of
+// the stampShelves wears. A deck's or a blister's can wear none, and its
+// shelf's name is what a wording says of it.
+func wearsNamed(b *matcher.Backend, wording, shelf string, card *matcher.Card) bool {
+	named := strings.HasSuffix(shelf, " Exclusives") && strings.Contains(wording, strings.ToLower(strings.TrimSuffix(shelf, "s")))
+	for _, promoType := range card.PromoTypes {
+		// The program behind a label, printed on no card
+		if promoType == "organizedplay" {
+			continue
+		}
+		if !labelNamed(b, wording, promoType) {
+			return false
+		}
+		named = true
+	}
+	return named
 }
 
 // shelfFinishChecked names the sets editionAliases resolves a CSI era-only

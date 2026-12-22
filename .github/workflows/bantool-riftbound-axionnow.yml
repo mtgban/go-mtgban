@@ -1,0 +1,26 @@
+name: riftbound / axionnow
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-axionnow, riftbound-all]
+  schedule:
+    - cron: "52 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-axionnow
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: axionnow
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit
