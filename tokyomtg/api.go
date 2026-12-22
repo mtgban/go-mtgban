@@ -164,6 +164,29 @@ func (tc *tmClient) listings(ctx context.Context, setID string, offset int) ([]t
 	return parseListings(doc)
 }
 
+// tmDetails is what a listing's own page tells of its printing.
+type tmDetails struct {
+	Artist string
+	Flavor string
+}
+
+// details reads the page of one listing.
+func (tc *tmClient) details(ctx context.Context, id string) (tmDetails, error) {
+	doc, err := tc.get(ctx, tc.base+"/carddetails.html?sc="+url.QueryEscape(id))
+	if err != nil {
+		return tmDetails{}, err
+	}
+	return parseDetails(doc), nil
+}
+
+func parseDetails(doc *goquery.Document) tmDetails {
+	artist := doc.Find(`p a[href*="asa="]`).First()
+	return tmDetails{
+		Artist: strings.TrimSpace(artist.Text()),
+		Flavor: strings.TrimSpace(artist.Closest("p").Find("i").First().Text()),
+	}
+}
+
 func parseSets(doc *goquery.Document) []tmSet {
 	var sets []tmSet
 	doc.Find(`select[name="ass"] option`).Each(func(_ int, opt *goquery.Selection) {

@@ -52,6 +52,9 @@ func listing(id, name, image string, foil bool) tmListing {
 	return tmListing{ID: id, Name: name, Language: english, Image: image, Offers: []tmOffer{{Foil: foil}}}
 }
 
+// unread is a listing's own page that could not be opened.
+func unread(string) (tmDetails, bool) { return tmDetails{}, false }
+
 // TestPlace runs a stretch of a shelf where most names were printed in
 // several frames, as the storefront listed it.
 func TestPlace(t *testing.T) {
@@ -84,7 +87,7 @@ func TestPlace(t *testing.T) {
 		want[tc.id] = tc.number
 	}
 
-	at := place(b, shelf, true, listings)
+	at := place(b, shelf, true, listings, unread)
 	for _, l := range listings {
 		cardID, err := match(b, shelf, l, false, at)
 		if err != nil {
@@ -102,7 +105,7 @@ func TestPlace(t *testing.T) {
 
 	// On its own nothing tells which frame it is
 	alone := listing("217453", "Flooded Strand", "//media.wizards.com/x.png", false)
-	_, err := match(b, shelf, alone, false, place(b, shelf, true, []tmListing{alone}))
+	_, err := match(b, shelf, alone, false, place(b, shelf, true, []tmListing{alone}, unread))
 	if !errors.Is(err, errUnplaced) {
 		t.Errorf("Flooded Strand alone: got %v, want errUnplaced", err)
 	}
@@ -134,12 +137,60 @@ func TestPlaceLeavesOpen(t *testing.T) {
 			listing("224702", "Norin, Swift Survivalist", picture, false),
 		}},
 	} {
-		at := place(b, tc.shelf, tc.split, tc.listings)
+		at := place(b, tc.shelf, tc.split, tc.listings, unread)
 		for _, l := range tc.listings {
 			cardID, err := match(b, tc.shelf, l, false, at)
 			if !errors.Is(err, errUnplaced) {
 				t.Errorf("%s: %s %s: got %q, %v, want errUnplaced", tc.desc, l.ID, l.Name, cardID, err)
 			}
+		}
+	}
+}
+
+// TestPlaceByPage tells apart the arts sharing a number by what their own pages
+// say.
+func TestPlaceByPage(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const picture = "//media.wizards.com/x.png"
+	pages := map[string]tmDetails{
+		"20038": {Artist: "Quinton Hoover"},
+		"20039": {Artist: "Heather Hudson"},
+		"72289": {
+			Artist: "Anson Maddocks",
+			Flavor: `"Only a necromancer would create such a foul form of divination."` +
+				"—Gerda Äagesdotter, Archmage of the Unseen",
+		},
+		// Nobody the datastore knows
+		"20040": {Artist: "Somebody Else"},
+	}
+	read := func(id string) (tmDetails, bool) {
+		page, found := pages[id]
+		return page, found
+	}
+	for _, tc := range []struct{ shelf, id, name, artist, number string }{
+		{"Fallen Empires", "20038", "Homarid", "Quinton Hoover", ""},
+		{"Fallen Empires", "20039", "Homarid", "Heather Hudson", ""},
+		{"Alliances", "72289", "Casting of Bones", "Anson Maddocks", "44b"},
+		{"Fallen Empires", "20040", "Homarid", "", ""},
+	} {
+		l := listing(tc.id, tc.name, picture, false)
+		cardID, err := match(b, tc.shelf, l, false, place(b, tc.shelf, false, []tmListing{l}, read))
+		if tc.artist == "" {
+			if !errors.Is(err, errUnplaced) {
+				t.Errorf("%s %s: got %q, %v, want errUnplaced", tc.id, tc.name, cardID, err)
+			}
+			continue
+		}
+		if err != nil {
+			t.Errorf("%s %s: %v", tc.id, tc.name, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.Artist != tc.artist || tc.number != "" && co.Number != tc.number {
+			t.Errorf("%s %s: landed on %s by %s", tc.id, tc.name, co, co.Artist)
 		}
 	}
 }
@@ -172,7 +223,7 @@ func TestPlaceByFoiling(t *testing.T) {
 	} {
 		l := listing("1", tc.name, "//media.wizards.com/x.png", tc.foil)
 		l.Foiling = tc.foiling
-		cardID, err := match(b, tc.shelf, l, tc.foil, place(b, tc.shelf, true, []tmListing{l}))
+		cardID, err := match(b, tc.shelf, l, tc.foil, place(b, tc.shelf, true, []tmListing{l}, unread))
 		if err != nil {
 			t.Errorf("%s %q: %v", tc.name, tc.foiling, err)
 			continue
@@ -203,7 +254,7 @@ func TestSerialized(t *testing.T) {
 		l := listing("1", card.Name, "//cards.scryfall.io/normal/front/x/y/"+card.Identifiers["scryfallId"]+".jpg", true)
 		for _, foiling := range []string{plainFoil, serializedFoil} {
 			l.Foiling = foiling
-			cardID, err := match(b, shelf, l, true, place(b, shelf, true, []tmListing{l}))
+			cardID, err := match(b, shelf, l, true, place(b, shelf, true, []tmListing{l}, unread))
 			if err != nil {
 				if foiling == serializedFoil {
 					t.Errorf("%s: %v", card, err)
@@ -266,7 +317,7 @@ func TestMatch(t *testing.T) {
 		{"Buy A Box", listing("1", "Nexus of Fate", picture, true), "M19", "306"},
 		{"Asia Pacific Lands", listing("1", "Swamp", "//magiccards.info/scans/en/apac/5.jpg", false), "PALP", "5"},
 	} {
-		at := place(b, tc.shelf, true, []tmListing{tc.listing})
+		at := place(b, tc.shelf, true, []tmListing{tc.listing}, unread)
 		cardID, err := match(b, tc.shelf, tc.listing, tc.listing.Offers[0].Foil, at)
 		if err != nil {
 			t.Errorf("%s: %v", tc.listing.Name, err)

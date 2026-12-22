@@ -67,6 +67,9 @@ func (tm *TokyoMTG) printf(format string, a ...any) {
 type shelf struct {
 	id, name string
 	listings []tmListing
+
+	// at holds the printings each listing may be.
+	at map[string][]candidate
 }
 
 // readPage reads one page of a shelf, opening the session anew when the
@@ -123,8 +126,30 @@ func pause(ctx context.Context) error {
 	}
 }
 
+// placeShelf finds the printings of the graded stock on a shelf, opening the
+// page of each listing the shelf leaves open.
+func (tm *TokyoMTG) placeShelf(ctx context.Context, client *tmClient, s *shelf) error {
+	var graded []tmListing
+	for _, listing := range s.listings {
+		if !unsupported(listing) && !isScan(listing) {
+			graded = append(graded, listing)
+		}
+	}
+	s.at = place(tm.backend, s.name, tm.split[s.name], graded, func(id string) (tmDetails, bool) {
+		if ctx.Err() != nil {
+			return tmDetails{}, false
+		}
+		page, err := client.details(ctx, id)
+		if err != nil {
+			tm.printf("%s: %v", listingURL+id, err)
+			return tmDetails{}, false
+		}
+		return page, pause(ctx) == nil
+	})
+	return ctx.Err()
+}
+
 func (tm *TokyoMTG) processShelf(s shelf) {
-	var listings []tmListing
 	for _, listing := range s.listings {
 		switch {
 		case unsupported(listing):
@@ -133,13 +158,9 @@ func (tm *TokyoMTG) processShelf(s shelf) {
 		case isScan(listing):
 			tm.addScan(listing)
 		default:
-			listings = append(listings, listing)
-		}
-	}
-	at := place(tm.backend, s.name, tm.split[s.name], listings)
-	for _, listing := range listings {
-		for _, offer := range listing.Offers {
-			tm.addOffer(s.name, listing, offer, at, storeName, tmCondition(offer.Played))
+			for _, offer := range listing.Offers {
+				tm.addOffer(s.name, listing, offer, s.at, storeName, tmCondition(offer.Played))
+			}
 		}
 	}
 }
@@ -243,6 +264,10 @@ func (tm *TokyoMTG) scrape(ctx context.Context) error {
 			client := <-sessions
 			defer func() { sessions <- client }()
 			s, err := tm.readShelf(ctx, client, set)
+			if err != nil {
+				return err
+			}
+			err = tm.placeShelf(ctx, client, &s)
 			if err != nil {
 				return err
 			}

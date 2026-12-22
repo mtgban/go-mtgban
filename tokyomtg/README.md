@@ -39,7 +39,10 @@ order:
 4. the listing's own id places it. The store numbered a set's cards in
    collector number order, two apart where each is listed in English and
    Japanese, so the listings around one tell which number its id stands for;
-5. the frame decides last, plain on a set's own shelf and special on its
+5. the listing's own page, `carddetails.html?sc=<id>`, gives the artist and the
+   flavor text, which tell apart the arts sharing a number, Homarid `19a` to
+   `19d`. Only the listings still open have theirs read, about 700 a run;
+6. the frame decides last, plain on a set's own shelf and special on its
    `Variants` one.
 
 What step 3 goes by:
