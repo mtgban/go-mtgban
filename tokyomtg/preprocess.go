@@ -83,19 +83,19 @@ var shelfNames = map[string]string{
 // state no grade.
 const highEnd = "/images/highend/"
 
-// uniqueRE reads the name of such a copy, "Moat (32915) (Inked)": the card,
+// scanRE reads the name of such a copy, "Moat (32915) (Inked)": the card,
 // the number of its photo, and what was done to it.
-var uniqueRE = regexp.MustCompile(`^(.+?) \(\d+\)(?: \(([^()]+)\))?$`)
+var scanRE = regexp.MustCompile(`^(.+?) \(\d+\)(?: \(([^()]+)\))?$`)
 
-func isUnique(listing tmListing) bool {
+func isScan(listing tmListing) bool {
 	return strings.Contains(listing.Image, highEnd)
 }
 
-// readUnique returns a copy sold by its photo under its card's own name, and
+// readScan returns a copy sold by its photo under its card's own name, and
 // the grade to file it at: NM for want of one, as the photo is all the store
 // says, PO where the name tells the card was inked, and HP where signed.
-func readUnique(listing tmListing) (tmListing, mtgban.Condition, error) {
-	m := uniqueRE.FindStringSubmatch(listing.Name)
+func readScan(listing tmListing) (tmListing, mtgban.Condition, error) {
+	m := scanRE.FindStringSubmatch(listing.Name)
 	if m == nil {
 		return listing, "", fmt.Errorf("unsupported %q name", listing.Name)
 	}
@@ -115,7 +115,7 @@ func readUnique(listing tmListing) (tmListing, mtgban.Condition, error) {
 // among those sold by grade.
 func unsupported(listing tmListing) bool {
 	return listing.Language != english ||
-		!isUnique(listing) && strings.Contains(listing.Name, "(Signed)")
+		!isScan(listing) && strings.Contains(listing.Name, "(Signed)")
 }
 
 // candidate is a printing a listing may be.
