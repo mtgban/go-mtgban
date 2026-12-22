@@ -12,6 +12,10 @@ updates:
       default-days: 7
       exclude:
         - github.com/mtgban/*
+    # cloudscraper_go v0.4.2, its latest release, needs cycletls
+    # v1.0.30-compatible and does not compile against v1.0.30.
+    ignore:
+      - dependency-name: github.com/RomainMichau/CycleTLS/cycletls
     commit-message:
       prefix: go.mod
     groups:
