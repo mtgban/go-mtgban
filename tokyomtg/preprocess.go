@@ -30,8 +30,8 @@ var regularTypes = []string{
 }
 
 var (
-	scryfallRE = regexp.MustCompile(`cards\.scryfall\.io/.*/([0-9a-f]{8}-[0-9a-f-]{27})\.`)
-	mcinfoRE   = regexp.MustCompile(`magiccards\.info/scans/en/[^/]+/(\d+)[a-z]?\.`)
+	scryfallRE = regexp.MustCompile(`^(?:https?:)?//cards\.scryfall\.io/.*/([0-9a-f]{8}-[0-9a-f-]{27})\.`)
+	mcinfoRE   = regexp.MustCompile(`^(?:https?:)?//magiccards\.info/scans/en/[^/]+/(\d+)[a-z]?\.`)
 	numberRE   = regexp.MustCompile(`^\d+`)
 )
 
@@ -395,6 +395,9 @@ func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at ma
 	}
 	if set != nil {
 		candidates := candidatesOf(b, set, listing, variants, etched)
+		if len(candidates) == 1 {
+			return inFinish(b, candidates[0].card.UUID, foil, etched)
+		}
 		if len(candidates) > 1 {
 			numbers := make([]string, 0, len(candidates))
 			for _, c := range candidates {

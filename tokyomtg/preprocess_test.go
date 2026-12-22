@@ -120,6 +120,7 @@ func TestMatch(t *testing.T) {
 		{"Breaking News Bonus Sheet", listing("1", "Archive Trap", picture, false), "OTP", "7"},
 		{"Stardates Cards", listing("1", "Decree of Pain", picture, false), "SDS", "9"},
 		{"Jumpstart 2025", listing("1", "Scythecat Cub", picture, false), "J25", "24"},
+		{"Modern Horizons 2 Variants Etched", listing("1", "Sword of Hearth and Home", picture, true), "MH2", "433"},
 		{"Buy A Box", listing("1", "Nexus of Fate", picture, true), "M19", "306"},
 		{"Asia Pacific Lands", listing("1", "Swamp", "//magiccards.info/scans/en/apac/5.jpg", false), "PALP", "5"},
 	} {
@@ -132,7 +133,7 @@ func TestMatch(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if co.SetCode != tc.set || co.Number != tc.number || co.Foil != tc.listing.Offers[0].Foil {
+		if co.SetCode != tc.set || co.Number != tc.number || (co.Foil || co.Etched) != tc.listing.Offers[0].Foil {
 			t.Errorf("%s: landed on %s, want %s %s", tc.listing.Name, co, tc.set, tc.number)
 		}
 	}
