@@ -144,6 +144,83 @@ func TestPlaceLeavesOpen(t *testing.T) {
 	}
 }
 
+// TestPlaceByFoiling reads the printing off what the storefront calls its foil,
+// its flavor name and the kind of shelf it is on.
+func TestPlaceByFoiling(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const (
+		holiday  = "The Lord of the Rings: Tales of Middle-earth (Holiday)"
+		variants = "The Lord of the Rings: Tales of Middle-earth Commander Variants"
+		bridge   = "Bridge of Khazad-dûm (Ensnaring Bridge)"
+	)
+	for _, tc := range []struct {
+		shelf, name, foiling string
+		foil                 bool
+		set, number          string
+	}{
+		{variants, bridge, plainFoil, true, "LTC", "350"},
+		{variants, bridge, "Surge", true, "LTC", "380"},
+		{variants, bridge, serializedFoil, true, "LTC", "380z"},
+		{holiday, "Took Reaper", "Silver", true, "LTR", "486"},
+		{holiday, "Took Reaper", "", false, "LTR", "486"},
+		{"Secret Lair Drop Series", "Gaia's Dark Hammer (Colossus Hammer)", "", false, "SLD", "1866"},
+		// Numbered past the set's base size on both shelves
+		{"Modern Horizons 3 Commander", "Polygoyf", "", false, "M3C", "117"},
+		{"Modern Horizons 3 Commander Variants", "Polygoyf", "", false, "M3C", "65"},
+		{"Star Trek Commander", "World at War", "", false, "TRC", "456"},
+		{"Star Trek Commander Variants", "World at War", "", false, "TRC", "296"},
+	} {
+		l := listing("1", tc.name, "//media.wizards.com/x.png", tc.foil)
+		l.Foiling = tc.foiling
+		cardID, err := match(b, tc.shelf, l, tc.foil, place(b, tc.shelf, true, []tmListing{l}))
+		if err != nil {
+			t.Errorf("%s %q: %v", tc.name, tc.foiling, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.SetCode != tc.set || co.Number != tc.number || co.Foil != tc.foil {
+			t.Errorf("%s %q: landed on %s, want %s %s", tc.name, tc.foiling, co, tc.set, tc.number)
+		}
+	}
+}
+
+// TestSerialized keeps a numbered copy's price apart from its printing's, even
+// where the picture is the numbered copy's.
+func TestSerialized(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const shelf = "Ravnica Remastered Variants"
+	set, _, _ := readShelfName(b, shelf)
+	if set == nil {
+		t.Fatalf("%s names no set", shelf)
+	}
+	for _, card := range set.Cards {
+		if !isSerialized(card) {
+			continue
+		}
+		l := listing("1", card.Name, "//cards.scryfall.io/normal/front/x/y/"+card.Identifiers["scryfallId"]+".jpg", true)
+		for _, foiling := range []string{plainFoil, serializedFoil} {
+			l.Foiling = foiling
+			cardID, err := match(b, shelf, l, true, place(b, shelf, true, []tmListing{l}))
+			if err != nil {
+				if foiling == serializedFoil {
+					t.Errorf("%s: %v", card, err)
+				}
+				continue
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if isSerialized(co.Card) != (foiling == serializedFoil) {
+				t.Errorf("%s called %s: landed on %s", card.Name, foiling, co)
+			}
+		}
+	}
+}
+
 // TestReopenShared takes a guess back from a listing whose printing another
 // one can only be.
 func TestReopenShared(t *testing.T) {
