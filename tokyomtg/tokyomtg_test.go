@@ -111,6 +111,7 @@ func TestUniqueSeller(t *testing.T) {
 		copyOf("2", "Mox Jet (14736)", "Unlimited Edition", 3000),
 		copyOf("3", "Mox Jet (14737) (Inked)", "Unlimited Edition", 1000),
 		copyOf("4", "Mox Jet (14738) (Chewed)", "Unlimited Edition", 10),
+		copyOf("7", "Mox Jet (14739) (Signed)", "Unlimited Edition", 2000),
 		copyOf("6", "Mox Diamond (62187)", "From the Vault: Relics", 1657),
 	}})
 	tm.processShelf(shelf{id: "5", name: "Unlimited Edition", listings: []tmListing{
@@ -136,7 +137,7 @@ func TestUniqueSeller(t *testing.T) {
 	}
 	for seller, want := range map[string][]string{
 		storeName:  {"row5 MP"},
-		uniqueName: {"row1 NM", "row2 NM", "row3 HP", "row6 NM"},
+		uniqueName: {"row1 NM", "row2 NM", "row3 PO", "row6 NM", "row7 HP"},
 	} {
 		slices.Sort(got[seller])
 		if !slices.Equal(got[seller], want) {

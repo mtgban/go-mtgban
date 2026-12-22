@@ -93,7 +93,7 @@ func isUnique(listing tmListing) bool {
 
 // readUnique returns a copy sold by its photo under its card's own name, and
 // the grade to file it at: NM for want of one, as the photo is all the store
-// says, and HP where the name tells the card was inked or signed.
+// says, PO where the name tells the card was inked, and HP where signed.
 func readUnique(listing tmListing) (tmListing, mtgban.Condition, error) {
 	m := uniqueRE.FindStringSubmatch(listing.Name)
 	if m == nil {
@@ -103,7 +103,9 @@ func readUnique(listing tmListing) (tmListing, mtgban.Condition, error) {
 	switch m[2] {
 	case "":
 		return listing, mtgban.NM, nil
-	case "Inked", "Signed":
+	case "Inked":
+		return listing, mtgban.PO, nil
+	case "Signed":
 		return listing, mtgban.HP, nil
 	}
 	return listing, "", fmt.Errorf("unsupported %s condition", m[2])

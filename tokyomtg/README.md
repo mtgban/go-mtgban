@@ -18,8 +18,9 @@ results, so each is walked on its own.
 - High-end copies are sold one by one from their own photos, `Mox Jet
   (14735)`, with no grade. They are a seller of their own, `Tokyo MTG
   (unique)`, shorthand `TMTGUnique`, so that none passes for its printing's
-  price. Each is filed at NM for want of a grade, and at HP where its name
-  says `(Inked)` or `(Signed)`: the photo its link opens tells the condition.
+  price. Each is filed at NM for want of a grade, at PO where its name says
+  `(Inked)` and at HP where it says `(Signed)`: the photo its link opens tells
+  the condition.
 - They are read from the high-end page (`cardpage.html?p=s&s=312`), in every
   language, since the search leaves out the shelves some sit on: Gaea's Cradle
   has an Urza's Saga of its own.
