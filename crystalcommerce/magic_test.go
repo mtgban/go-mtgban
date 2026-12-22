@@ -20,12 +20,18 @@ func TestMagic(t *testing.T) {
 		{"Battle-Rattle Shaman", "Foundations - Jumpstart", "Battle-Rattle Shaman|J25|128|nonfoil"},
 		{"Bitter Downfall - Foil", "Universes Beyond: LOTR: Tales of Middle-earth", "Bitter Downfall|LTR|77|foil"},
 		{"Goblin Guide - 2012 Grand Prix Promo", "Promo: Grand Prix/Magicfest", "Goblin Guide|PGPX|2012a|foil"},
+		{"Explosive Vegetation", "Conspiracy 2: Take the Crown", "Explosive Vegetation|CN2|180|nonfoil"},
+		{"Gideon Jura", "Promo - Signature Spellbook: Gideon", "Gideon Jura|SS2|1|nonfoil"},
+		{"Expressive Iteration - Dark Frame Promo", "Promo Pack Strixhaven", "Expressive Iteration|STX|379|nonfoil"},
 		// Told by their finish, artist and source
 		{"Aang, Air Nomad - Foil", "Avatar: The Last Airbender: Eternal-Legal", "Aang, Air Nomad|TLE|210|foil"},
 		{"Clue Token (John Avon)", "Shadows Over Innistrad", "Clue|TSOI|11|nonfoil"},
 		{"Abrade (2XM) - The List", "The List Reprints", "Abrade|PLST|2XM-114|nonfoil"},
 		{"Kraul Whipcracker (a) - (red whip)", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213|nonfoil"},
 		{"Kraul Whipcracker (b) - (black whip) - Foil", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213†|foil"},
+		{"Liliana, the Necromancer - Foil - Planeswalker Deck Exclusive", "Planeswalker Deck Exclusives", "Liliana, the Necromancer|M19|291|foil"},
+		// Of a sister set, which the shelf's own does not have
+		{"Abrade", "Secrets of Strixhaven", ""},
 		// Two arts of one number, and a promo of three sets
 		{"Agent of Stromgald", "Alliances", ""},
 		{"Giant Growth - Foil JSS Promo", "Promo: Junior Series", ""},
@@ -82,6 +88,7 @@ func TestSettleEtched(t *testing.T) {
 func TestUnsupported(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, p := range []product{
+		{name: "AGS 10 Lightning Bolt", category: "Beta"},
 		{name: "Black Lotus - Unlimited - BGS 9 - #9895", category: "Unlimited"},
 		{name: "Lightning Bolt - (Crimped) - #9735", category: "Beta"},
 		{name: "FlashFires - Beta - Signed Artist Proof - #9845", category: "Artist Proof"},

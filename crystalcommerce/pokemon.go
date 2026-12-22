@@ -43,17 +43,20 @@ var (
 // first: the shops file a gallery and the energies under the set they came
 // with.
 func pokemonEditions(l listing) []string {
-	names := []string{l.edition}
-	named := editions[matcher.GamePokemon][l.edition]
-	if named != "" {
-		names = []string{named}
-	}
+	shelf := setNamed(matcher.GamePokemon, l.edition)
+	names := []string{shelf}
 	prefix := strings.TrimRight(strings.Split(l.number, "/")[0], "0123456789")
 	switch prefix {
 	case "TG":
-		names = []string{l.edition + " Trainer Gallery"}
+		names = []string{shelf + " Trainer Gallery"}
 	case "GG":
-		names = []string{l.edition + ": Galarian Gallery"}
+		names = []string{shelf + ": Galarian Gallery"}
+	case "RC":
+		names = []string{shelf + ": Radiant Collection"}
+	case "SV":
+		if strings.HasSuffix(shelf, " Fates") {
+			names = []string{shelf + ": Shiny Vault"}
+		}
 	}
 	wording := strings.Join(l.words, " ")
 	year := championshipRE.FindStringSubmatch(wording)
@@ -61,20 +64,75 @@ func pokemonEditions(l listing) []string {
 	case year != nil:
 		names = []string{year[1] + " World Championship Decks"}
 	// The first print of the base set has no shadow either
-	case l.edition == "Base Set" && (strings.Contains(wording, "Shadowless") || strings.HasPrefix(l.finish, "1st Edition")):
+	case shelf == "Base Set" && (strings.Contains(wording, "Shadowless") || strings.HasPrefix(l.finish, "1st Edition")):
 		names = []string{"Base Set (Shadowless)"}
 	// A black star promo's number, but not its print
 	case strings.Contains(wording, "Cereal Box") || strings.Contains(wording, "General Mills"):
 		names = []string{"Miscellaneous Cards & Products"}
-	case l.edition == "Miscellaneous Promos" || l.edition == "Pokemon Promos":
-		names = []string{
-			"Miscellaneous Cards & Products", "Miscellaneous Promos", "SWSH: Sword & Shield Promo Cards",
-			"SV: Scarlet & Violet Promo Cards", "Blister Exclusives",
+	case mcdonaldsRE.MatchString(wording):
+		names = []string{"McDonald's Promos " + mcdonaldsRE.FindStringSubmatch(wording)[1]}
+	case strings.Contains(wording, "Best Buy"):
+		names = []string{"Miscellaneous Cards & Products"}
+	case slices.Contains(pokemonPromos, l.edition):
+		names = nil
+		if blackStars[prefix] != "" {
+			names = []string{blackStars[prefix]}
 		}
+		names = append(names,
+			"Miscellaneous Cards & Products", "Miscellaneous Promos", "SWSH: Sword & Shield Promo Cards",
+			"SV: Scarlet & Violet Promo Cards", "Blister Exclusives", "Deck Exclusives",
+			"McDonald's 25th Anniversary Promos", "Kalos Starter Set",
+		)
+	// The reprints are numbered as in their own sets
+	case shelf == "Celebrations" && !strings.HasSuffix(l.number, "/25"):
+		names = append(names, "Celebrations: Classic Collection")
 	case basicEnergyRE.MatchString(l.name):
 		names = append(names, "SVE: Scarlet & Violet Energies", "MEE: Mega Evolution Energies")
 	}
+	if letteredNumberRE.MatchString(l.number) {
+		names = append(names, "Alternate Art Promos")
+	}
+	for _, product := range pokemonProducts {
+		if strings.Contains(wording, product.word) {
+			names = append(names, product.set)
+		}
+	}
 	return names
+}
+
+// pokemonPromos are the shelves of promos of every kind.
+var pokemonPromos = []string{
+	"Miscellaneous Pokemon Cards & Products (Promos)", "Miscellaneous Promos", "Pokemon English Promos", "Pokemon Promo", "Pokemon Promos",
+}
+
+// blackStars are the sets of the black star promos, by what their numbers open
+// with.
+var blackStars = map[string]string{
+	"BW":   "Black and White Promos",
+	"DP":   "Diamond and Pearl Promos",
+	"HGSS": "HGSS Promos",
+	"MEP":  "ME: Mega Evolution Promo",
+	"SM":   "SM Promos",
+	"SVP":  "SV: Scarlet & Violet Promo Cards",
+	"SWSH": "SWSH: Sword & Shield Promo Cards",
+	"XY":   "XY Promos",
+}
+
+// letteredNumberRE finds the letter of another art of a number, "39a/147".
+var letteredNumberRE = regexp.MustCompile(`\d[a-z](?:/|$)`)
+
+var mcdonaldsRE = regexp.MustCompile(`\bMcDonald's Promos? (20\d\d)\b`)
+
+// pokemonProducts are the sets the datastore keeps of the cards reprinted for
+// a product, which the shops file under the set they are numbered in.
+var pokemonProducts = []struct{ word, set string }{
+	{"Alt Art", "Alternate Art Promos"},
+	{"Alternate Art Promo", "Alternate Art Promos"},
+	{"Blister Exclusive", "Blister Exclusives"},
+	{"Deck Exclusive", "Deck Exclusives"},
+	{"League", "League & Championship Cards"},
+	{"Championship", "League & Championship Cards"},
+	{"Play! Pokemon", "League & Championship Cards"},
 }
 
 // pokemonStamps are the words making a Pokemon card a printing of its own.
@@ -113,7 +171,7 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 			return false
 		}
 	}
-	if l.edition == "Deck Exclusives" {
+	if l.edition == "Deck Exclusives" || setName(b, co) == "Deck Exclusives" {
 		return true
 	}
 	known := words(co.Name + " " + setName(b, co) + " " + l.edition)

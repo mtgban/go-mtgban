@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -56,7 +57,19 @@ func (cc *CrystalCommerce) logError(err error, p product) {
 	}
 }
 
+// supported reports whether a product has a variant that is a card for sale:
+// the shops file sealed products beside the singles.
+func supported(p product) bool {
+	return slices.ContainsFunc(p.variants, func(v variant) bool {
+		_, _, err := readVariant(v.description)
+		return !errors.Is(err, matcher.ErrUnsupported)
+	})
+}
+
 func (cc *CrystalCommerce) processProduct(p product) {
+	if !supported(p) {
+		return
+	}
 	l := readListing(cc.backend.Game, p)
 	if l.foreign || l.signed {
 		return
@@ -76,6 +89,9 @@ func (cc *CrystalCommerce) processProduct(p product) {
 			continue
 		}
 		cond, english, err := readVariant(v.description)
+		if errors.Is(err, matcher.ErrUnsupported) {
+			continue
+		}
 		if err != nil {
 			cc.printf("%v on %q", err, p.name)
 			continue

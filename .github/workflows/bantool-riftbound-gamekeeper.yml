@@ -1,0 +1,26 @@
+name: riftbound / gamekeeper
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-gamekeeper, riftbound-all]
+  schedule:
+    - cron: "10 14 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamekeeper
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamekeeper
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

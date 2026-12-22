@@ -143,29 +143,92 @@ func parsePage(r io.Reader) ([]product, error) {
 		return nil, err
 	}
 	// An error served as a page would otherwise read as the end of the list
-	if doc.Find("ul.products, p.no-product").Length() == 0 {
+	if doc.Find("ul.products, ul.product-results, p.no-product").Length() == 0 {
 		return nil, errNoSearchPage
 	}
 	var products []product
 	doc.Find("ul.products li.product").Each(func(_ int, s *goquery.Selection) {
 		var p product
-		link := s.Find(`a[itemprop="url"]`).First()
+		link := s.Find(`a[itemprop="url"][href^="/catalog/"]`).First()
 		p.path, _ = link.Attr("href")
 		p.id = p.path[strings.LastIndex(p.path, "/")+1:]
 		p.name = strings.TrimSpace(s.Find("h4.name").First().Text())
 		p.category = strings.TrimSpace(s.Find("span.category").First().Text())
-		s.Find("div.variants div.variant-row").Each(func(_ int, row *goquery.Selection) {
-			form := row.Find("form.add-to-cart-form")
-			var v variant
-			v.id, _ = form.Attr("data-vid")
-			v.description, _ = form.Attr("data-variant")
-			price, _ := form.Attr("data-price")
-			v.price, _ = matcher.ParsePrice(price)
-			stock, _, _ := strings.Cut(strings.TrimSpace(row.Find("span.variant-qty").Text()), " ")
-			v.quantity, _ = strconv.Atoi(stock)
-			p.variants = append(p.variants, v)
-		})
+		p.variants = parseVariants(s.Find("div.variants div.variant-row"))
 		products = append(products, p)
 	})
+	doc.Find("ul.product-results li.product").Each(func(_ int, s *goquery.Selection) {
+		products = append(products, parseResult(s))
+	})
 	return products, nil
+}
+
+// parseResult reads a product of the platform's other theme, which has the
+// category either in the name's element or in one of its own.
+func parseResult(s *goquery.Selection) product {
+	var p product
+	link := s.Find(`a[itemprop="url"][href^="/catalog/"]`).First()
+	p.path, _ = link.Attr("href")
+	p.id = p.path[strings.LastIndex(p.path, "/")+1:]
+	name := s.Find(`h4.title span[itemprop="name"]`).First()
+	if name.Length() == 0 {
+		name = s.Find("h4.title a").First()
+	}
+	p.category = strings.TrimSpace(s.Find(`h4.title span[itemprop="name"] span, span.cat-name`).First().Text())
+	p.name = strings.TrimSpace(name.Contents().First().Text())
+	p.variants = parseVariants(s.Find("div.variants-container.list div.variant-row"))
+	return p
+}
+
+// parseVariants reads the rows of a product's variants. Some shops describe
+// one in its form; the rest have the quantity in the condition's element:
+// "Lightly Played, English, <em>20 available</em>".
+func parseVariants(rows *goquery.Selection) []variant {
+	var variants []variant
+	rows.Each(func(_ int, row *goquery.Selection) {
+		var v variant
+		form := row.Find("form.add-to-cart-form")
+		v.id, _ = form.Attr("data-vid")
+		description, found := form.Attr("data-variant")
+		if found {
+			v.description = description
+			price, _ := form.Attr("data-price")
+			v.price = parsePrice(price)
+			v.quantity = parseStock(row.Find("span.variant-qty").Text())
+			variants = append(variants, v)
+			return
+		}
+		info := row.Find("span.variant-short-info").First()
+		v.quantity = parseStock(info.Find("em").Text())
+		v.description = strings.TrimSuffix(strings.TrimSpace(info.Contents().First().Text()), ",")
+		// A discounted card has its old price beside what it costs. Any other
+		// pair is not told apart, and the variant left without a price.
+		price := row.Find("div.product-price-qty span.price").Not(".msrp")
+		if price.Length() == 1 {
+			v.price = parsePrice(price.Text())
+		}
+		variants = append(variants, v)
+	})
+	return variants
+}
+
+// parsePrice reads "$1.50" and "CAD$ 1.50", or nothing for any other text. The
+// currency is the shop's.
+func parsePrice(text string) float64 {
+	_, amount, _ := strings.Cut(text, "$")
+	price, err := matcher.ParsePrice(amount)
+	if err != nil {
+		return 0
+	}
+	return price
+}
+
+// parseStock reads the number that opens "12 In Stock".
+func parseStock(text string) int {
+	number, _, _ := strings.Cut(strings.TrimSpace(text), " ")
+	stock, err := strconv.Atoi(number)
+	if err != nil {
+		return 0
+	}
+	return stock
 }

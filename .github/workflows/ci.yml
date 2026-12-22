@@ -435,7 +435,7 @@ jobs:
         env:
           GUNDAM_PATH: "${{ github.workspace }}/${{ needs.cache-gundam.outputs.filepath }}"
         run: |
-          go test ./matcher/gundam/... ./slabtitle/... ./cmd/auctionmatch/... ./ebaymatch/... ./cmd/ebaymatch/... ./internal/matchrun/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./shopify/... ./internal/vocabulary/... -v
+          go test ./matcher/gundam/... ./slabtitle/... ./cmd/auctionmatch/... ./ebaymatch/... ./cmd/ebaymatch/... ./internal/matchrun/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./shopify/... ./crystalcommerce/... ./internal/vocabulary/... -v
 
   test-palworld:
     needs: cache-palworld
@@ -470,7 +470,7 @@ jobs:
         env:
           PALWORLD_PATH: "${{ github.workspace }}/${{ needs.cache-palworld.outputs.filepath }}"
         run: |
-          go test ./matcher/palworld/... ./coolstuffinc/... ./internal/vocabulary/... -v
+          go test ./matcher/palworld/... ./coolstuffinc/... ./crystalcommerce/... ./internal/vocabulary/... -v
 
   test-onepiece:
     needs: cache-onepiece
@@ -575,7 +575,7 @@ jobs:
         env:
           FLESHANDBLOOD_PATH: "${{ github.workspace }}/${{ needs.cache-fleshandblood.outputs.filepath }}"
         run: |
-          go test ./matcher/fleshandblood/... ./starcitygames/... ./miniaturemarket/... ./shopify/... ./internal/vocabulary/... -v
+          go test ./matcher/fleshandblood/... ./starcitygames/... ./miniaturemarket/... ./shopify/... ./crystalcommerce/... ./internal/vocabulary/... -v
 
   test-pokemon:
     needs: cache-pokemon
