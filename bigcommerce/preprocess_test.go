@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
+	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -87,6 +89,46 @@ func TestMagic(t *testing.T) {
 		// Not a card
 		{"Reality Fracture Play Booster Box | Reality Fracture", "WTCD59200001B", nil, ""},
 	})
+}
+
+func TestPokemonStamped(t *testing.T) {
+	b := &matcher.Backend{Sets: map[string]*matcher.Set{"SV1": {Name: "Scarlet & Violet"}}}
+	for _, tc := range []struct {
+		words, marks string
+		want         bool
+	}{
+		{"Cosmo Holo", "cosmosholo", true},
+		{"Holo", "cosmosholo", false},
+		{"Holo", "crackediceholo", false},
+		{"Collector's Chest", "stamped", false},
+		{"McDonald's Promo", "staff", false},
+		{"Pikachu Stamp", "stamped", true},
+		{"League Promo STAFF", "pokemonleague staff", true},
+		{"League Promo", "pokemonleague staff", false},
+		{"Reverse Holo Master Ball", "masterballpattern", true},
+		{"Reverse Holo Poké Ball", "pokeballpattern", true},
+		{"Reverse Holo Poké Ball", "masterballpattern", false},
+		{"Eevee Symbol", "energysymbolpattern", false},
+		{"A Card", "metalcard", false},
+	} {
+		co := &matcher.CardObject{Card: matcher.Card{Name: "Pikachu", SetCode: "SV1", PromoTypes: strings.Fields(tc.marks)}}
+		if (listing{words: []string{tc.words}}).stamped(b, co) != tc.want {
+			t.Errorf("%q on %q: want %v", tc.words, tc.marks, tc.want)
+		}
+	}
+}
+
+func TestTokenNumbers(t *testing.T) {
+	for sku, want := range map[string][]string{
+		"ME-ZEN-408T": {"8", "408"},
+		"ME-HOU-001T": {"1"},
+		"ME-HOU-399T": {"399"},
+	} {
+		l, err := readMagic(product{Name: "Elemental Token | Zendikar", SKU: sku})
+		if err != nil || !slices.Equal(l.numbers, want) {
+			t.Errorf("%s: got %q, %v", sku, l.numbers, err)
+		}
+	}
 }
 
 func TestPokemon(t *testing.T) {

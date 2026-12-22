@@ -62,7 +62,10 @@ func readMagic(p product) (listing, error) {
 	switch {
 	case m[5] == "T":
 		// The older sets' count from 400
-		l.numbers = []string{strconv.Itoa(n - 400), strconv.Itoa(n)}
+		if n > 400 {
+			l.numbers = append(l.numbers, strconv.Itoa(n-400))
+		}
+		l.numbers = append(l.numbers, strconv.Itoa(n))
 	case m[3] != "":
 		unit := 100
 		if len(m[4]) == 1 {

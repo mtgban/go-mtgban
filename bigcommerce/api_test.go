@@ -17,7 +17,7 @@ const testToken = "eyJ0eXAi.eyJjaWQi.c2ln"
 const testProduct = `{"node": {"entityId": 525363, "name": "Abu - Bold Henchman | Azurite Sea", "sku": "LE-AZR-114C",
 "path": "/disney-lorcana-abu-bold-henchman",
 "customFields": {"edges": [{"node": {"name": "Language", "value": "English"}}]},
-"variants": {"edges": [{"node": {"entityId": 932861, "sku": "LE-AZR-3114C", "prices": {"price": {"value": 0.4}},
+"variants": {"edges": [{"node": {"entityId": 932861, "prices": {"price": {"value": 0.4}},
 "inventory": {"isInStock": true, "aggregated": {"availableToSell": 29}},
 "options": {"edges": [{"node": {"values": {"edges": [{"node": {"label": "Mint / Near Mint"}}]}}}]}}}]}}}`
 
@@ -54,6 +54,7 @@ func testShop(t *testing.T, answer func(after string) string) *client {
 	t.Cleanup(server.Close)
 	c := newClient(server.URL, "GBP")
 	c.pause = 0
+	c.refusal = 0
 	return c
 }
 
@@ -76,6 +77,61 @@ func TestProducts(t *testing.T) {
 	v := p.Variants.Edges[0].Node
 	if p.ID != 525363 || p.field("Language") != "English" || v.price() != 0.4 || v.stock() != 29 || v.grade() != "Mint / Near Mint" {
 		t.Errorf("got %+v", p)
+	}
+}
+
+// TestProductsRecover walks a list whose token runs out and whose query is
+// refused on the way.
+func TestProductsRecover(t *testing.T) {
+	asked, logins := 0, 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/" {
+			logins++
+			fmt.Fprintf(w, "eyJ0eXAi.eyJjaWQi.%d", logins)
+			return
+		}
+		asked++
+		switch {
+		case r.Header.Get("Authorization") != "Bearer eyJ0eXAi.eyJjaWQi.2" && asked > 1:
+			w.WriteHeader(http.StatusUnauthorized)
+		case asked == 3:
+			fmt.Fprint(w, `{"errors": [{"message": "Throttled"}]}`)
+		default:
+			fmt.Fprint(w, testPage(asked == 1, "second"))
+		}
+	}))
+	defer server.Close()
+	c := newClient(server.URL, "GBP")
+	c.pause, c.refusal = 0, 0
+
+	products := 0
+	err := c.products(context.Background(), 59612, func(product) { products++ })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if products != 2 || logins != 2 || asked != 4 {
+		t.Errorf("got %d products off %d queries and %d logins", products, asked, logins)
+	}
+}
+
+func TestProductsEmptyCursor(t *testing.T) {
+	c := testShop(t, func(after string) string {
+		if after == "" {
+			return testPage(true, "second")
+		}
+		return testPage(true, "")
+	})
+	products := 0
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	err := c.products(ctx, 59612, func(product) {
+		products++
+		if products > 10 {
+			cancel()
+		}
+	})
+	if err == nil || !strings.Contains(err.Error(), "does not move") {
+		t.Errorf("got %v after %d products", err, products)
 	}
 }
 
