@@ -1,0 +1,26 @@
+name: riftbound / ahiddenfortress
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-ahiddenfortress, riftbound-all]
+  schedule:
+    - cron: "22 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-ahiddenfortress
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: ahiddenfortress
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

@@ -3,7 +3,7 @@
 Card shops selling on CrystalCommerce, each a row of the table in `stores.go`:
 retail singles in English, of Magic and of the other games a shop stocks,
 converted to dollars from the shop's currency. A shop needs that row and one
-per game in `internal/workflowgen/targets.go`.
+per game in `internal/workflowgen/targets.go`, Magic last: it is the long one.
 
 A row holds the category of each game's singles, as the search box of the
 shop's home page numbers them. Cape Fear Games also stocks Star Wars
@@ -24,7 +24,18 @@ stands.
 The platform's own product id is blank on what a shop lists by itself, so
 `OriginalID` is the number closing the product's path.
 
-`secretdeskorrigans` reads a CrystalCommerce shop too, on its own.
+Two page designs are in use, told apart by the markup of each result. A variant
+is described by grade and language in either order, and a shop with several
+branches adds the branch: "Light Play: Tucson, English". Amazing MTG sometimes
+gives the branch alone, which is filed as SP for its price. What is picked up in
+store, signed or graded is left out, and so are the sleeves, boxes and decks some
+shops shelve with the singles.
+
+The unregistered `secretdeskorrigans` reads Le Secret des Korrigans on its own;
+the shop's row here is what runs.
+
+These shops of the platform have no row: Brute Force Games shows no prices, Next
+Ridge Games stocks next to no singles, and Terra Crux sells sealed products.
 
 ## Matching
 
@@ -32,6 +43,10 @@ A name is a list parted by dashes, `Dr. Facilier - Remarkable Gentleman -
 39/204 - Rare - Cold Foil`: the name runs to the number, or in Magic to the
 first dash, and what follows is rarity, finish and the wording that tells one
 printing from another.
+
+The shelf a card is on is its set, under the shop's own name for it. `setNamed`
+strips the era, code or print run a shop puts around the name, and `editions`
+holds the names that differ altogether.
 
 Magic goes to the matcher with its wording. Of several printings it returns, the
 finish, the artist or The List's source may leave one, within a single set. The
@@ -45,6 +60,11 @@ Where it returns several printings, the finish, the set, the print run and the
 rarity may leave one. What it returns is checked against the listing: it passes
 over a number, a print run or a reverse foil the set does not have, and such a
 listing is left out and logged.
+
+Yu-Gi-Oh reprints keep the numbers of the first print, so a "2020 Reprint" is
+looked for among the sets of that year alone. Flesh and Blood listings mostly
+have no number, and the run and the foil make one finish: "1st Edition Rainbow
+Foil".
 
 Pokemon has rules of its own in `pokemon.go`. The shops file galleries and
 energies under the set they came with, so the sets a listing can be of are

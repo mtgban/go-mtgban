@@ -1,0 +1,26 @@
+name: palworld / dollys
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [palworld-dollys, palworld-all]
+  schedule:
+    - cron: "38 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-dollys
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: dollys
+      game: "palworld"
+      datastore-filepath: b2://mtgban-datastore/palworld/palworld.json.xz
+    secrets: inherit

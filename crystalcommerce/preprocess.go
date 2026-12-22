@@ -32,8 +32,15 @@ var (
 	// Not the one in "Mr.3(Galdino)"
 	bracketRE = regexp.MustCompile(`(?:^|\s+)\(([^()]*)\)`)
 
-	// "143/219", "R06a", "OP03-003", "SDY-024", "TG26/TG30" and "4/DIS"
-	numberRE = regexp.MustCompile(`^(?:[A-Z0-9]{1,5}-)?[A-Z]{0,5}\d{1,4}[a-z]?\*?(?:/[A-Z]{0,5}\d*[A-Z]*)?$|^[A-Z0-9]{3,5}-EN[A-Z]*\d*$`)
+	// "143/219", "R06a", "OP03-003", "SDY-024", "TG26/TG30", "4/DIS" and
+	// "EBP02-005SR"
+	numberRE = regexp.MustCompile(`^(?:[A-Z0-9]{1,5}-)?(?:\d?[A-Z]{1,5})?\d{1,4}[a-z]?\*?(?:/[A-Z]{0,5}\d*[A-Z]*)?$|^[A-Z0-9]{3,5}-EN[A-Z]*\d*$|^E[A-Z]{2}\d\d-\d{3}[A-Z]{1,3}$`)
+
+	// "Darkrai XY114 Full-Art Holo Promo" and "Mew 4/17"
+	bareNumberRE = regexp.MustCompile(`^(.+?) ((?:XY|SM|SWSH|BW|DP|HGSS|SVP|MEP)\d+|\d+[a-z]?/\d+)\b ?(.*)$`)
+
+	// A Gundam parallel's rarity, "LR++"
+	parallelRE = regexp.MustCompile(`^[A-Z]{1,3}\++$`)
 
 	// The number a shop gives a copy it sells from a photo, "#9465"
 	copyRE = regexp.MustCompile(`^#\d+$`)
@@ -42,7 +49,13 @@ var (
 	colorRE = regexp.MustCompile(`^(?:Red|Blue|Green|Purple|Yellow|Gold|Silver|Bronze)$`)
 
 	// "BGS 9.5", "Crimped", "PRINT ERROR"
-	oneOffRE = regexp.MustCompile(`^(?:(?:BGS|CGC|PSA|SGC) \d|(?i:crimped|miscut|misprint|print error)$)`)
+	oneOffRE = regexp.MustCompile(`^(?:(?:AGS|BGS|CGC|PSA|SGC) \d|(?i:crimped|miscut|misprint|print error)$)`)
+
+	// The starter deck a One Piece card is of, "Basil Hawkins - Deck 02"
+	deckRE = regexp.MustCompile(` - Deck \d+$`)
+
+	// The shelves of what is no single card
+	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed)\b`)
 
 	setNumberRE = regexp.MustCompile(` \(Set \d+\)$`)
 
@@ -63,6 +76,13 @@ var finishes = map[string]string{
 	"Unlimited":         "Unlimited",
 	"Limited Edition":   "Limited",
 	"Limited":           "Limited",
+
+	// Carta Magica's
+	"1ere edition":      "1st Edition",
+	"edition illimitee": "Unlimited",
+	"edition Illimitee": "Unlimited",
+	"edition limitee":   "Limited",
+	"edition Limitee":   "Limited",
 }
 
 // readListing takes a name apart at its dashes: "Dr. Facilier - Remarkable
@@ -72,7 +92,19 @@ func readListing(game matcher.Game, p product) listing {
 	l := listing{edition: setNumberRE.ReplaceAllString(p.category, "")}
 	l.foreign = foreignRE.MatchString(p.name + " " + p.category)
 
-	parts := strings.Split(p.name, " - ")
+	full := strings.TrimPrefix(p.name, ".")
+	if game == matcher.GamePokemon || game == matcher.GameOnePiece {
+		// Carta Magica has the name in French ahead of it all in English
+		_, english, both := strings.Cut(full, " // ")
+		if both && strings.Contains(english, " - ") {
+			full = english
+		}
+	}
+	if game == matcher.GameYuGiOh {
+		// and the set again behind it, "1ere edition // Shadow of Infinity - SOI"
+		full, _, _ = strings.Cut(full, " // ")
+	}
+	parts := strings.Split(full, " - ")
 	// The name runs to the number, or in Magic to the first dash
 	end := 1
 	if game != matcher.GameMagic {
@@ -84,15 +116,30 @@ func readListing(game matcher.Game, p product) listing {
 			}
 		}
 	}
-	l.name = strings.Join(parts[:end], " - ")
+	l.name = deckRE.ReplaceAllString(strings.Join(parts[:end], " - "), "")
+	if game == matcher.GameFleshAndBlood {
+		// No listing has a number
+		l.name, end = parts[0], 1
+	}
+	bare := bareNumberRE.FindStringSubmatch(parts[0])
+	if game == matcher.GamePokemon && end == len(parts) && bare != nil {
+		l.name, end = bare[1], 1
+		l.addWord(bare[2])
+		l.addWord(bare[3])
+	}
 	if game == matcher.GamePokemon {
 		l.name = strings.Replace(l.name, " Tag Team GX", " GX", 1)
 		l.name = megaRE.ReplaceAllString(l.name, "M $1 EX")
 	}
+	pitch := ""
 	for _, m := range bracketRE.FindAllStringSubmatch(l.name, -1) {
+		if game == matcher.GameFleshAndBlood && colorRE.MatchString(m[1]) {
+			pitch = m[0]
+			continue
+		}
 		l.addWord(m[1])
 	}
-	l.name = strings.TrimSpace(bracketRE.ReplaceAllString(l.name, ""))
+	l.name = strings.TrimSpace(bracketRE.ReplaceAllString(l.name, "")) + pitch
 	color := strings.LastIndex(l.name, " - ")
 	if game == matcher.GameYuGiOh && color > 0 && colorRE.MatchString(l.name[color+3:]) {
 		l.addWord(l.name[color+3:])
@@ -103,6 +150,12 @@ func readListing(game matcher.Game, p product) listing {
 			l.addWord(m[1])
 		}
 		l.addWord(bracketRE.ReplaceAllString(part, ""))
+	}
+	if game == matcher.GameGundam {
+		l.readParallel()
+	}
+	if game == matcher.GameFleshAndBlood {
+		l.readRun(parts[1:])
 	}
 	if game == matcher.GamePokemon && l.finish == "1st Edition" && slices.ContainsFunc(l.words, func(word string) bool { return pokemonFinish(word) == "Holofoil" }) {
 		l.finish = "1st Edition Holofoil"
@@ -122,6 +175,51 @@ func readListing(game matcher.Game, p product) listing {
 	return l
 }
 
+// gundamRarities are those of the plain cards.
+var gundamRarities = []string{"Common", "Uncommon", "Rare", "Legend Rare"}
+
+// readParallel leaves a Gundam parallel its own rarity, "LR+", where the shop
+// gives the plain card's as well: "(LR+) - ST03-006 - Legend Rare - Holo".
+func (l *listing) readParallel() {
+	if slices.Contains(l.words, "Holo") {
+		l.finish = "Holofoil"
+	}
+	if l.parallel() != "" {
+		l.words = slices.DeleteFunc(l.words, func(word string) bool {
+			return word == "Holo" || slices.Contains(gundamRarities, word)
+		})
+	}
+}
+
+// parallel is the rarity of a Gundam parallel, empty for a plain card.
+func (l listing) parallel() string {
+	i := slices.IndexFunc(l.words, parallelRE.MatchString)
+	if i < 0 {
+		return ""
+	}
+	return l.words[i]
+}
+
+// readRun joins a Flesh and Blood print run and foil into the finish the
+// datastore has for both: "Unlimited Edition Rainbow Foil", or "Normal" foil.
+func (l *listing) readRun(parts []string) {
+	run, foil := "", ""
+	for _, part := range parts {
+		part = strings.TrimSpace(bracketRE.ReplaceAllString(part, ""))
+		switch part {
+		case "1st Edition", "Unlimited Edition":
+			run = part
+		case "Rainbow Foil", "Cold Foil", "Gold Foil":
+			foil = part
+		}
+	}
+	l.words = slices.DeleteFunc(l.words, func(word string) bool { return word == foil })
+	if run != "" {
+		foil = cmp.Or(foil, "Normal")
+	}
+	l.finish = strings.TrimSpace(run + " " + foil)
+}
+
 func (l *listing) addWord(word string) {
 	word = strings.TrimSpace(word)
 	finish, found := finishes[word]
@@ -138,18 +236,65 @@ func (l *listing) addWord(word string) {
 	}
 }
 
-// readVariant is the condition of a variant, and whether it is in English.
+// grades are the conditions the shops word in ways of their own.
+var grades = map[string]mtgban.Condition{
+	"M/NM":            mtgban.NM,
+	"Slight Play":     mtgban.SP,
+	"Moderately Play": mtgban.MP,
+	"Heavy Played":    mtgban.HP,
+
+	// Priced as the near mint copies beside it
+	"Overstock": mtgban.NM,
+	// No grade is given, which reads as near mint
+	"Any": mtgban.NM,
+	"New": mtgban.NM,
+
+	// Amazing MTG sells what it has not graded for what it asks for a lightly
+	// played copy, and at times names nothing but the branch
+	"Ungraded":    mtgban.SP,
+	"Casa Grande": mtgban.SP,
+	"Chandler":    mtgban.SP,
+	"Gilbert":     mtgban.SP,
+	"Glendale":    mtgban.SP,
+	"Tucson":      mtgban.SP,
+}
+
+// notCards are the variants that are no loose card, or one priced for more
+// than its condition.
+var notCards = []string{"", "Brand New", "Sealed", "Graded"}
+
+// branchRE is the branch holding a copy: "Light Play: Tucson", "NM - Boars Hat
+// Direct", "NM St-Romuald".
+var branchRE = regexp.MustCompile(`^(?:(.+?)(?:: | - ).*|(NM|LP|MP|HP|DMG) .*)$`)
+
+// readVariant is the condition of a variant, and whether it is in English. One
+// sold over the counter alone, sealed, graded or signed is unsupported.
 func readVariant(description string) (mtgban.Condition, bool, error) {
 	grade, language, _ := strings.Cut(description, ", ")
-	grade = strings.Replace(grade, "NM-Mint", "NM", 1)
+	if grade == "English" {
+		grade, language = language, grade
+	}
+	if slices.Contains(notCards, grade) || strings.Contains(description, "In Store") ||
+		strings.Contains(description, "Signed") || strings.Contains(description, "Stamped") {
+		return "", false, matcher.ErrUnsupported
+	}
+	english := language == "" || strings.HasPrefix(language, "English")
+	m := branchRE.FindStringSubmatch(grade)
+	if m != nil {
+		grade = m[1] + m[2]
+	}
+	cond, found := grades[grade]
+	if found {
+		return cond, english, nil
+	}
 	cond, err := mtgban.ParseCondition(grade)
-	return cond, language == "" || strings.HasPrefix(language, "English"), err
+	return cond, english, err
 }
 
 // match finds the printing of a listing.
 func match(b *matcher.Backend, l listing) (string, error) {
 	// The price of a graded or misprinted copy is not the card's
-	if slices.ContainsFunc(l.words, oneOffRE.MatchString) {
+	if goodsRE.MatchString(l.edition) || oneOffRE.MatchString(l.name) || slices.ContainsFunc(l.words, oneOffRE.MatchString) {
 		return "", matcher.ErrUnsupported
 	}
 	if b.Game == matcher.GameMagic {
@@ -164,10 +309,20 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	if insertRE.MatchString(l.name) {
 		return "", matcher.ErrUnsupported
 	}
-	if l.number == "" {
+	if l.number == "" && b.Game != matcher.GameFleshAndBlood {
 		return "", fmt.Errorf("no number in %q", l.name)
 	}
-	named := []string{cmp.Or(editions[b.Game][l.edition], l.edition)}
+	if b.Game == matcher.GameLorcana && !strings.Contains(l.name, " - ") {
+		// "Elsa - 6/P3 - The Fifth Spirit"
+		for _, word := range l.words {
+			_, err := b.SearchEquals(l.name + " - " + word)
+			if err == nil {
+				l.name += " - " + word
+				break
+			}
+		}
+	}
+	named := []string{setNamed(b.Game, l.edition)}
 	switch b.Game {
 	case matcher.GamePokemon:
 		named = pokemonEditions(l)
@@ -177,6 +332,31 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 			if m != nil {
 				named = []string{m[1] + " Release Event Cards"}
 			}
+			// The stamped print of a starter deck, "ST01-002"
+			m = starterNumberRE.FindStringSubmatch(l.number)
+			if strings.Contains(word, "Super Pre-Release Stamp") && m != nil {
+				stamped := b.Sets["ST-"+m[1]+"-PRE"]
+				if stamped == nil {
+					return "", fmt.Errorf("no stamped print of %s", l.number)
+				}
+				named = []string{stamped.Name}
+			}
+			set := anniversaries[strings.TrimSuffix(word, " Anniversary Tournament Cards")]
+			if set != "" {
+				named = []string{set}
+			}
+		}
+	}
+
+	// The runes given away have a letter of their own in the set, "R02b"
+	lettered := l.number != "" && l.number[len(l.number)-1] >= 'a'
+	if b.Game == matcher.GameRiftbound && !lettered && (slices.Contains(l.words, "Promo") || strings.Contains(l.edition, "Promo")) {
+		named = []string{"Riftbound Organized Play Promotional Cards", "Riftbound Promotional Cards", "Riftbound Judge Promotional Cards"}
+	}
+	if b.Game == matcher.GameYuGiOh && l.reprint() {
+		named = reprints(b, l)
+		if named == nil {
+			return "", fmt.Errorf("no such reprint of %s", l.number)
 		}
 	}
 
@@ -218,13 +398,95 @@ func matchIn(b *matcher.Backend, l listing, edition string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// A Pokemon promo has the number of the card it reprints
+	// A promo has the number of the card it reprints
 	set, _ := b.GetSetByName(edition)
-	elsewhere := b.Game == matcher.GamePokemon && set != nil && set.Code != co.SetCode
+	told := b.Game == matcher.GamePokemon || b.Game == matcher.GameFleshAndBlood || edition != setNamed(b.Game, l.edition)
+	elsewhere := told && set != nil && set.Code != co.SetCode || b.Game == matcher.GameFleshAndBlood && set == nil
+	landed := b.Sets[co.SetCode].Name
+	switch {
+	case b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.edition, " Promos"):
+		// The shelf takes in the cards of several products, told by the number
+		elsewhere = l.number == "" && !fabPromos(landed)
+	case b.Game == matcher.GameOnePiece && strings.Contains(l.edition, "Promo") && len(co.PromoTypes) == 0 && boosterRE.MatchString(co.SetCode):
+		// A promo of no wording, and the card it reprints
+		elsewhere = true
+	case b.Game == matcher.GameOnePiece && strings.Contains(l.edition, "Prerelease"):
+		elsewhere = elsewhere || !strings.Contains(landed, "Release") && co.SetCode != "OP-PR"
+	}
 	if elsewhere || !l.agrees(b, co) {
 		return "", fmt.Errorf("%w: %q %q on %s", errElsewhere, l.words, l.finish, co)
 	}
+	if b.Game == matcher.GameYuGiOh {
+		return marked(b, l, co)
+	}
 	return cardID, nil
+}
+
+// starterNumberRE finds the starter deck of a One Piece number.
+var starterNumberRE = regexp.MustCompile(`^ST(\d\d)-`)
+
+// boosterRE matches the codes of the One Piece booster sets, not those of their
+// events, "OP16-RE".
+var boosterRE = regexp.MustCompile(`^(?:OP|EB)\d\d(?:-EB\d\d)?$`)
+
+// fabPromos reports whether a Flesh and Blood set is of nothing but promos.
+func fabPromos(set string) bool {
+	return strings.HasPrefix(set, "GEM Pack") || strings.Contains(set, "Promo")
+}
+
+// reprintRE finds the year of a Yu-Gi-Oh set's later print, "2020 Date
+// Reprint", which has the numbers of the first.
+var reprintRE = regexp.MustCompile(`\b(20\d\d) (?:Date )?Reprint\b`)
+
+func (l listing) reprint() bool {
+	return slices.ContainsFunc(l.words, reprintRE.MatchString)
+}
+
+// reprints are the sets of the print a listing names holding its number.
+func reprints(b *matcher.Backend, l listing) []string {
+	year := reprintRE.FindStringSubmatch(strings.Join(l.words, " "))[1]
+	var named []string
+	for _, code := range b.AllSets {
+		set := b.Sets[code]
+		m := reprintRE.FindStringSubmatch(set.Name)
+		if m != nil && m[1] == year && slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Number == l.number }) {
+			named = append(named, set.Name)
+		}
+	}
+	return named
+}
+
+// marked trades a printing for the one of its number having the mark a
+// listing words, "Emblazoned Alternate Art": the matcher settles on the rarity
+// first, which the shops give of the plain card.
+func marked(b *matcher.Backend, l listing, co *matcher.CardObject) (string, error) {
+	var fits []*matcher.CardObject
+	for _, card := range b.Sets[co.SetCode].Cards {
+		if card.Number != co.Number || card.Name != co.Name {
+			continue
+		}
+		cardID, err := b.MatchID(card.UUID)
+		if err != nil {
+			continue
+		}
+		other, err := b.GetUUID(cardID)
+		if err == nil && other.Finish == co.Finish && slices.ContainsFunc(l.words, func(word string) bool { return other.HasPromoType(slug(word)) }) {
+			fits = append(fits, other)
+		}
+	}
+	if slices.ContainsFunc(l.words, func(word string) bool {
+		return word != "" && word != b.RarityLabel(co.Rarity) && strings.HasPrefix(slug(b.RarityLabel(co.Rarity)), slug(word))
+	}) {
+		// "Emblazoned", of an Emblazoned Secret Rare
+		fits = nil
+	}
+	if len(fits) == 0 || slices.ContainsFunc(fits, func(other *matcher.CardObject) bool { return other.UUID == co.UUID }) {
+		return co.UUID, nil
+	}
+	if len(fits) == 1 {
+		return fits[0].UUID, nil
+	}
+	return "", fmt.Errorf("%w: %s and %s", errAmbiguous, fits[0], fits[1])
 }
 
 // settleGame narrows the printings the matcher could not tell apart to those
@@ -254,8 +516,14 @@ func settleGame(b *matcher.Backend, l listing, edition string, cardIDs []string)
 // agrees reports whether a printing has the number and finish of a listing,
 // which the matcher passes over where the set has no such card.
 func (l listing) agrees(b *matcher.Backend, co *matcher.CardObject) bool {
-	if !sameNumber(co.Number, l.number) || b.Game == matcher.GamePokemon && !l.stamped(b, co) {
+	if l.number != "" && !sameNumber(co.Number, l.number) || b.Game == matcher.GamePokemon && !l.stamped(b, co) {
 		return false
+	}
+	if b.Game == matcher.GameGundam {
+		parallel := l.parallel()
+		if (parallel != "") != strings.HasSuffix(co.Rarity, "+") || parallel != "" && !strings.EqualFold(parallel, co.Rarity) {
+			return false
+		}
 	}
 	said := matcher.FinishSlug(l.finish)
 	first := strings.HasPrefix(co.Finish, "1stedition")
@@ -297,36 +565,200 @@ func severalFinishes(b *matcher.Backend, co *matcher.CardObject) bool {
 // Pre-release Promo".
 var releaseRE = regexp.MustCompile(`^(.+) Pre-release Promo$`)
 
+// anniversaries are the sets of the cards given out at a One Piece
+// anniversary tournament.
+var anniversaries = map[string]string{
+	"1st": "Awakening of the New Era Release Event Cards (1st Anniversary Tournament)",
+	"2nd": "Emperors in the New World Release Event Cards (2nd Anniversary Tournament)",
+	"3rd": "Carrying On His Will Release Event Cards (3rd Anniversary Tournament)",
+}
+
 // insertRE finds what comes in a pack and is no card.
 var insertRE = regexp.MustCompile(`^DON!!`)
 
 // editions are the names the shops give a set the datastore calls otherwise.
 var editions = map[matcher.Game]map[string]string{
 	matcher.GameMagic: {
-		"Commander: AFR":                                "Forgotten Realms Commander",
-		"Foundations - Jumpstart":                       "Foundations Jumpstart",
-		"Promo: Ugin's Fate":                            "Ugin's Fate",
-		"The Hobbit: Eternal Legal":                     "The Hobbit Eternal",
-		"Universes Beyond: LOTR: Tales of Middle-earth": "The Lord of the Rings: Tales of Middle-earth",
+		"Commander Legends: Commander Decks":                     "Commander Legends",
+		"Commander: Battle for Baldur's Gate":                    "Commander Legends: Battle for Baldur's Gate",
+		"Portal 1":                                               "Portal",
+		"Commander: AFR":                                         "Forgotten Realms Commander",
+		"Commander: Lord of the Rings":                           "Tales of Middle-earth Commander",
+		"Conspiracy 2: Take the Crown":                           "Conspiracy: Take the Crown",
+		"Double Masters 2020":                                    "Double Masters",
+		"Jumpstart 2020":                                         "Jumpstart",
+		"Modern Event Deck":                                      "Modern Event Deck 2014",
+		"Adventures in the Forgotten Realm":                      "Adventures in the Forgotten Realms",
+		"Dungeons & Dragons: Adventures in the Forgotten Realms": "Adventures in the Forgotten Realms",
+		"Forgotten Realms":                                       "Adventures in the Forgotten Realms",
+		"Duskmourn":                                              "Duskmourn: House of Horror",
+		"Final Fantasy Magic The Gathering":                      "Final Fantasy",
+		"Marvel Super Heros":                                     "Marvel Super Heroes",
+		"Modern Horizon":                                         "Modern Horizons",
+		"Planechase 2009 Oversized":                              "Planechase Planes",
+		"Planechase 2012 Oversized":                              "Planechase 2012 Planes",
+		"Strixhaven":                                             "Strixhaven: School of Mages",
+		"Strixhaven: School for Mages":                           "Strixhaven: School of Mages",
+		"Secret Lair":                                            "Secret Lair Drop",
+		"Foundations - Jumpstart":                                "Foundations Jumpstart",
+		"Promo: Ugin's Fate":                                     "Ugin's Fate",
+		"The Hobbit: Eternal Legal":                              "The Hobbit Eternal",
+		"Universes Beyond: LOTR: Tales of Middle-earth":          "The Lord of the Rings: Tales of Middle-earth",
 	},
 	matcher.GameOnePiece: {
-		"One Piece Promos": "One Piece Promotion Cards",
+		"Anime 25th Collection":                           "Extra Booster Anime 25th Collection",
+		"Heroine's Edition Vol. 2":                        "Extra Booster One Piece Heroines Edition Vol. 2",
+		"Heroines Edition":                                "Extra Booster One Piece Heroines Edition",
+		"Memorial Collection":                             "Extra Booster Memorial Collection",
+		"Premium Booster":                                 "Premium Booster -The Best-",
+		"Premium Booster Vol. 2":                          "Premium Booster -The Best- Vol. 2",
+		"One Piece Promos":                                "One Piece Promotion Cards",
+		"One Piece Promo Cards":                           "One Piece Promotion Cards",
 		"Starter Deck 10: Ultra Deck: The Three Captains": "Ultra Deck The Three Captains",
 	},
+	matcher.GameLorcana: {
+		"Disney Lorcana Promos": "Disney Lorcana Promo Cards",
+		"Reign of Jafar":        "The Reign of Jafar",
+	},
 	matcher.GamePokemon: {
+		"Mega Evolution: Base Set": "ME01: Mega Evolution",
 		"Celebrations Core Set":    "Celebrations",
+		"B&W - Base Set":           "Black and White",
+		"B&W - Black Star Promos":  "Black and White Promos",
+		"Black & White Base Set":   "Black and White",
 		"BW Promos":                "Black and White Promos",
 		"DP Promos":                "Diamond and Pearl Promos",
+		"Mega Evolution Base Set":  "ME01: Mega Evolution",
+		"Mega Evolution Promos":    "ME: Mega Evolution Promo",
 		"MEP Black Star Promos":    "ME: Mega Evolution Promo",
 		"Pokemon Oversized Promos": "Jumbo Cards",
+		"Scarlet & Violet Promos":  "SV: Scarlet & Violet Promo Cards",
+		"Sun & Moon - Promos":      "SM Promos",
+		"Sun & Moon Base Set":      "SM Base Set",
 		"SV Black Star Promos":     "SV: Scarlet & Violet Promo Cards",
+		"Sword & Shield - Promos":  "SWSH: Sword & Shield Promo Cards",
 		"SWSH Black Star Promos":   "SWSH: Sword & Shield Promo Cards",
 		"WoTC Promos":              "WoTC Promo",
+
+		"Black Star Promos: Sun & Moon":           "SM Promos",
+		"Black Star Promos: Sword & Shield":       "SWSH: Sword & Shield Promo Cards",
+		"Black Star Promos: XY":                   "XY Promos",
+		"MEP Black Star Promos: Mega Evolution":   "ME: Mega Evolution Promo",
+		"SVP Black Star Promos: Scarlet & Violet": "SV: Scarlet & Violet Promo Cards",
+		"XY Black Star Promos":                    "XY Promos",
+		"XY - Black Star Promos":                  "XY Promos",
+		"XY Promo Cards":                          "XY Promos",
+		"S&M Black Star Promos":                   "SM Promos",
+		"SM Black Star Promos":                    "SM Promos",
+		"Sun & Moon Black Star Promos":            "SM Promos",
+		"Sun & Moon Promo Cards":                  "SM Promos",
+		"SV - Black Star Promo":                   "SV: Scarlet & Violet Promo Cards",
+		"SVP Black Star Promos":                   "SV: Scarlet & Violet Promo Cards",
+		"Sword & Shield Black Star Promos":        "SWSH: Sword & Shield Promo Cards",
+		"Sword & Shield Promos":                   "SWSH: Sword & Shield Promo Cards",
+		"EX Battle Stadium Promos":                "EX Battle Stadium",
+		"Prize Pack Series Promos":                "Prize Pack Series Cards",
+
+		"SV - Scarlet & Violet":       "SV01: Scarlet & Violet Base Set",
+		"SV: Base Set":                "SV01: Scarlet & Violet Base Set",
+		"Scarlet & Violet - Base Set": "SV01: Scarlet & Violet Base Set",
+		"Scarlet & Violet Base":       "SV01: Scarlet & Violet Base Set",
+		"Scarlet & Violet Base Set":   "SV01: Scarlet & Violet Base Set",
+		"SWSH - Base Set":             "SWSH01: Sword & Shield Base Set",
+		"Sword & Shield - Base Set":   "SWSH01: Sword & Shield Base Set",
+		"Sword & Shield Base":         "SWSH01: Sword & Shield Base Set",
+		"Sword & Shield Base Set":     "SWSH01: Sword & Shield Base Set",
+		"S&M Base Set":                "SM Base Set",
+		"SM - Sun & Moon":             "SM Base Set",
+		"Sun & Moon - Base Set":       "SM Base Set",
+		"Sun & Moon Base":             "SM Base Set",
+		"Sun and Moon Base Set":       "SM Base Set",
+		"XY (Base Set)":               "XY Base Set",
+		"Mega Evolution Base":         "ME01: Mega Evolution",
+
+		"151":                  "SV: Scarlet & Violet 151",
+		"Pokemon 151":          "SV: Scarlet & Violet 151",
+		"Pokemon 151 set":      "SV: Scarlet & Violet 151",
+		"Pokémon 151":          "SV: Scarlet & Violet 151",
+		"Scarlet & Violet 151": "SV: Scarlet & Violet 151",
+		"Lost Origins":         "Lost Origin",
+		"Shrouded Fables":      "Shrouded Fable",
 	},
 	matcher.GameRiftbound: {
+		"Riftbound Origins":               "Origins",
 		"Riftbound Organized Play Promos": "Riftbound Organized Play Promotional Cards",
 		"Riftbound Promos":                "Riftbound Promotional Cards",
+		"Promotional Cards":               "Riftbound Promotional Cards",
 	},
+}
+
+// codeRE finds the code ahead of a One Piece or Gundam set's name, "Booster
+// OP-17: ".
+var codeRE = regexp.MustCompile(`^(?:Booster )?(?:OP|EB|PRB|GD)-?\d+(?::| -)? `)
+
+// starterRE finds the one ahead of a Gundam starter deck's, "ST04 - SEED
+// Strike", which the datastore spells out.
+var starterRE = regexp.MustCompile(`^ST(\d\d) - `)
+
+// productRE finds the promo shelf ahead of a Magic product's name, "WotC
+// Shooting Star Symbol - SLD Secret Lair Drop".
+var productRE = regexp.MustCompile(`^(?:Promo|WotC Shooting Star Symbol) - (?:SL[A-Z] )?`)
+
+// eraRE finds the era ahead of a Pokemon set's name, "Sword & Shield - ". Its
+// own first set and its promos go by it.
+var eraRE = regexp.MustCompile(`^(?:Scarlet & Violet|Sword & Shield|Sun & Moon|XY|B&W|Black & White|Diamond & Pearl|Mega Evolution)(?: -|:)? (.+)$`)
+
+// runRE finds the print run after one, which the name of a card has too.
+var runRE = regexp.MustCompile(`(?: -)? (?:(?:1st|Unlimited|Shadowless) Edition|Unlimited(?: Shadowless)?)(?: - Holos)?$`)
+
+// setCodeRE finds the code ahead of one, "TWM Twilight Masquerade" and "SV3.5:
+// 151".
+var setCodeRE = regexp.MustCompile(`^(?:[A-Z]{3} ([A-Z][a-z].+)|(?:BW|ME|SM|SS|SV|SWSH|XY)\d+(?:\.\d+)?:? ?(.+))$`)
+
+// suffixRE finds the code after a set's name, "Reality Fracture (FRA)" and
+// "Unleashed - UNL".
+var suffixRE = regexp.MustCompile(` (?:\([A-Z0-9]{2,5}\)|- [A-Z][A-Z0-9]{2,3})$`)
+
+// shelfRE finds what the shops put around a set's name whatever the game: the
+// game's own, the year and what kind of goods it is.
+var shelfRE = regexp.MustCompile(`^(?:MtG|MTG|One Piece Singles|Riftbound Singles): | ?[\[({](?:19|20)\d\d[\])}]| Singles(?: Extras)?$`)
+
+// setNamed is what the datastore calls the set of a shelf.
+func setNamed(game matcher.Game, shelf string) string {
+	steps := []func(string) string{
+		func(s string) string { return shelfRE.ReplaceAllString(strings.ReplaceAll(s, "—", " - "), "") },
+		func(s string) string { return suffixRE.ReplaceAllString(s, "") },
+	}
+	switch game {
+	case matcher.GameMagic:
+		steps = append(steps, func(s string) string { return productRE.ReplaceAllString(s, "") })
+	case matcher.GamePokemon:
+		steps = append(steps,
+			func(s string) string { return runRE.ReplaceAllString(s, "") },
+			func(s string) string { return setCodeRE.ReplaceAllString(s, "$1$2") },
+			func(s string) string {
+				m := eraRE.FindStringSubmatch(s)
+				if m == nil || m[1] == "Base Set" || strings.Contains(m[1], "Promo") || strings.HasPrefix(m[1], "Trainer Kit") {
+					return s
+				}
+				return m[1]
+			},
+		)
+	case matcher.GameOnePiece:
+		steps = append(steps, func(s string) string { return codeRE.ReplaceAllString(s, "") })
+	case matcher.GameGundam:
+		steps = append(steps, func(s string) string {
+			return starterRE.ReplaceAllString(codeRE.ReplaceAllString(s, ""), "Starter Deck $1: ")
+		})
+	}
+	for _, step := range steps {
+		// A name known as it is needs no more taken off
+		if editions[game][shelf] != "" {
+			break
+		}
+		shelf = step(shelf)
+	}
+	return cmp.Or(editions[game][shelf], shelf)
 }
 
 // slug spells a wording the way the datastore spells a promo type.

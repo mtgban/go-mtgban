@@ -3,6 +3,7 @@ package crystalcommerce
 import (
 	"context"
 	"errors"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -36,6 +37,63 @@ func TestParsePage(t *testing.T) {
 	}
 	if !slices.Equal(p.variants, want) {
 		t.Errorf("got %+v, want %+v", p.variants, want)
+	}
+}
+
+// TestParseResult reads the other theme, and what a discounted card costs.
+func TestParseResult(t *testing.T) {
+	const page = `<ul class="product-results"><li class="product">
+<h4 class="title"><a href="/catalog/unstable/rumors_of_my_death/730393" itemprop="url">
+<span itemprop="name">"Rumors of My Death..."<br><span>Unstable</span></span></a></h4>
+<div class="variants-container list"><div class="variant-row">
+<span class="variant-short-info">Lightly Played, English, <em>20 available</em></span>
+<form class="add-to-cart-form" data-vid="21194975"><div class="product-price-qty">%s</div></form>
+</div></div></li></ul>`
+	for prices, want := range map[string]float64{
+		`<span class="regular price">$0.45</span>`:                                       0.45,
+		`<span class="msrp price">$0.95</span><span class="regular price">$0.90</span>`:  0.90,
+		`<span class="regular price">$0.95</span><span class="other price">$0.90</span>`: 0,
+	} {
+		products, err := parsePage(strings.NewReader(fmt.Sprintf(page, prices)))
+		if err != nil || len(products) != 1 {
+			t.Fatalf("got %v, %v", products, err)
+		}
+		p := products[0]
+		if p.id != "730393" || p.name != `"Rumors of My Death..."` || p.category != "Unstable" {
+			t.Errorf("got %+v", p)
+		}
+		sold := []variant{{id: "21194975", description: "Lightly Played, English", price: want, quantity: 20}}
+		if !slices.Equal(p.variants, sold) {
+			t.Errorf("%s: got %+v, want %+v", prices, p.variants, sold)
+		}
+	}
+}
+
+// TestParsePageLayouts reads what the shops' own changes to a theme moved:
+// the image's link, the category and the variant's description.
+func TestParsePageLayouts(t *testing.T) {
+	const row = `<div class="variant-row"><span class="variant-short-info">NM-Mint, English, <em>4 In Stock</em></span>
+<form class="add-to-cart-form" data-vid="9974813"><div class="product-price-qty"><span class="regular price">CAD$ 1,000.49</span></div></form></div>`
+	for _, page := range []string{
+		`<ul class="products"><li class="product"><a href="https://example.com/large/198.jpg" itemprop="url"></a>
+<a href="/catalog/unfinity/brims/873039" itemprop="url"><h4 class="name">"Brims" Barone</h4></a><span class="category">Unfinity</span>
+<div class="variants">` + row + `</div></li></ul>`,
+		`<ul class="product-results"><li class="product"><h4 class="title" itemprop="name">
+<a href="/catalog/unfinity/brims/873039" itemprop="url">"Brims" Barone</a></h4><span class="cat-name">Unfinity</span>
+<div class="variants-container list">` + row + `</div></li></ul>`,
+	} {
+		products, err := parsePage(strings.NewReader(page))
+		if err != nil || len(products) != 1 {
+			t.Fatalf("got %v, %v", products, err)
+		}
+		p := products[0]
+		if p.id != "873039" || p.path != "/catalog/unfinity/brims/873039" || p.name != `"Brims" Barone` || p.category != "Unfinity" {
+			t.Errorf("got %+v", p)
+		}
+		sold := []variant{{id: "9974813", description: "NM-Mint, English", price: 1000.49, quantity: 4}}
+		if !slices.Equal(p.variants, sold) {
+			t.Errorf("got %+v, want %+v", p.variants, sold)
+		}
 	}
 }
 

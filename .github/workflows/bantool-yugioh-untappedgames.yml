@@ -1,0 +1,26 @@
+name: yugioh / untappedgames
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-untappedgames, yugioh-all]
+  schedule:
+    - cron: "23 21 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-untappedgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: untappedgames
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

@@ -1,7 +1,6 @@
 package crystalcommerce
 
 import (
-	"cmp"
 	"errors"
 	"fmt"
 	"regexp"
@@ -37,7 +36,7 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	}
 	in := matcher.InputCard{
 		Name:      l.name,
-		Edition:   cmp.Or(editions[b.Game][l.edition], l.edition),
+		Edition:   setNamed(b.Game, l.edition),
 		Variation: strings.TrimSpace(l.number + " " + wording),
 		Foil:      l.finish != "",
 	}
@@ -62,10 +61,67 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if astray(b, edition, co) {
+		return "", fmt.Errorf("%w: %q is no set of %s", errElsewhere, edition, co)
+	}
+	if len(l.words) == 0 && l.number == "" && sister(b, edition, co) {
+		return "", fmt.Errorf("%w: %q for %s", errAmbiguous, edition, co)
+	}
 	if co.HasPromoType("prerelease") && slices.Contains(l.words, "Media Promo") {
 		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.words, co)
 	}
 	return reframe(b, l, co)
+}
+
+// mixedRE finds the shelves holding cards of any set.
+var mixedRE = regexp.MustCompile(`(?i)\bpromos?\b|pre-?release|\bFNM\b|friday night|mystery booster|the list\b|judge|gateway|shooting star|\bmisc|promotional|universes beyond|planeswalker deck`)
+
+// astray reports whether a printing is of a set that a shelf does not name.
+// The matcher takes a name it does not know for no name at all, and finds the
+// card in any set that has it alone.
+func astray(b *matcher.Backend, shelf string, co *matcher.CardObject) bool {
+	_, err := b.GetSetByName(shelf)
+	if err == nil || mixedRE.MatchString(shelf) {
+		return false
+	}
+	named := words(shelf)
+	return !slices.ContainsFunc(words(setName(b, co)), func(word string) bool {
+		return len(word) > 3 && slices.Contains(named, word)
+	})
+}
+
+// sidelineRE finds the sets that come with one, which a wording tells.
+var sidelineRE = regexp.MustCompile(` (?:Promos|Tokens|Substitute Cards)$`)
+
+// sister reports whether a printing is of one of several sets its shelf's own
+// goes along with, the shelf's having no such card: "Secrets of Strixhaven"
+// says nothing of its commander decks or its archive.
+func sister(b *matcher.Backend, shelf string, co *matcher.CardObject) bool {
+	own, err := b.GetSetByName(shelf)
+	if err != nil || own.Code == co.SetCode || sidelineRE.MatchString(setName(b, co)) || mixedRE.MatchString(shelf) {
+		return false
+	}
+	named := words(own.Name)
+	shared := func(set *matcher.Set) int {
+		n := 0
+		for _, word := range words(set.Name) {
+			if len(word) > 3 && slices.Contains(named, word) {
+				n++
+			}
+		}
+		return n
+	}
+	least := max(1, shared(b.Sets[co.SetCode]))
+	held := 0
+	for _, set := range b.Sets {
+		if set == own || sidelineRE.MatchString(set.Name) || shared(set) < least {
+			continue
+		}
+		if slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Name == co.Name }) {
+			held++
+		}
+	}
+	return held > 1
 }
 
 // settle narrows the printings the matcher could not tell apart to those of

@@ -1,0 +1,26 @@
+name: fleshandblood / dollys
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-dollys, fleshandblood-all]
+  schedule:
+    - cron: "28 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-dollys
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: dollys
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

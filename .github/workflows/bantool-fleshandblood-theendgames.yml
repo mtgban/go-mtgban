@@ -1,0 +1,26 @@
+name: fleshandblood / theendgames
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-theendgames, fleshandblood-all]
+  schedule:
+    - cron: "52 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-theendgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: theendgames
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

@@ -1,0 +1,26 @@
+name: yugioh / gamekeeper
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-gamekeeper, yugioh-all]
+  schedule:
+    - cron: "5 15 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamekeeper
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamekeeper
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

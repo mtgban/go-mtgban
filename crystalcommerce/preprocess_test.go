@@ -1,6 +1,7 @@
 package crystalcommerce
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -42,6 +43,10 @@ func TestRiftbound(t *testing.T) {
 		// The datastore leaves the champion out of the name
 		{"Mel - Soul's Reflection (Overnumbered) - 195/166 - Showcase - Foil", "Riftbound: Vendetta", "Soul's Reflection|VEN|195|foil"},
 		{"Zed - Master of Shadows (Signature Overnumbered) - 191*/166 - Showcase - Foil", "Riftbound: Vendetta", "Master of Shadows|VEN|191*|foil"},
+		{"Pakaa Cub - 135/298 - Promo - Foil", "Riftbound Origins", "Pakaa Cub|OPP|135|foil"},
+		{"Tryndamere - Barbarian - 034/298 - Promo - Foil", "Riftbound Singles: Promotional Cards", "Tryndamere, Barbarian|OPP|34|foil"},
+		{"Kai'Sa - Daughter of the Void - 247/298 - Promo - Foil", "Riftbound Singles: Promotional Cards", "Kai'Sa, Daughter of the Void|OPP|247|foil"},
+		{"Calm Rune - R02b - Promo - Foil", "Riftbound: Unleashed", "Calm Rune|UNL|R2b|foil"},
 		{"Bandle Tree - 278a/298 - Promo - Foil", "Riftbound Promos", "Bandle Tree|RWB|278a|foil"},
 	})
 }
@@ -53,7 +58,39 @@ func TestLorcana(t *testing.T) {
 		{"Brutus - Fearsome Crocodile - 125/204 - Common - Cold Foil", "Reign of Jafar (Set 8)", "Brutus - Fearsome Crocodile|8|125★|coldfoil"},
 		{"Circle of Life - 225/204 - Enchanted - Holofoil", "Fabled (Set 9)", "Circle of Life|9|225|holofoil"},
 		{"Skippy - Energetic Rabbit - Common", "Into the Inklands (Set 3)", ""},
+		// The rest of the name is behind the number, which Ice Maker has too
+		{"Elsa - 6/P3 - The Fifth Spirit", "Disney Lorcana Promo Cards", "Elsa - The Fifth Spirit|DLPC|6|holofoil"},
 	})
+}
+
+func TestPalworld(t *testing.T) {
+	testListings(t, matcher.GamePalworld, []listed{
+		{"Rayhound - Soaring Flash - EBP02-005 - Foil", "Legends Awaken", "Rayhound - Soaring Flash|BP02|EBP02-005|foil"},
+		{"Rayhound - Soaring Flash - EBP02-005SR - Foil", "Legends Awaken", "Rayhound - Soaring Flash|BP02|EBP02-005SR|foil"},
+	})
+}
+
+func TestGundamBrackets(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameGundam)
+	for _, tc := range []struct{ name, category, product string }{
+		{"GQuuuuuuX (Omega Psycommu) - GD03-034 - LR+", "GD03: Steel Requiem", "675690"},
+		{"Turn X (Top) - GD06-021 - R+ - Holofoil", "GD06 - Stardust Trails", "727914"},
+		{"Demi Barding (Link Rare) - GD05-025 - U+ - Holo", "GD05 - Freedom Ascension", "707561"},
+		{"Demi Barding - GD05-025 - Uncommon", "GD05 - Freedom Ascension", "705561"},
+	} {
+		cardID, err := match(b, readListing(b.Game, product{name: tc.name, category: tc.category}))
+		if err != nil {
+			t.Errorf("%s: %v", tc.name, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.Identifiers["tcgplayerProductId"] != tc.product {
+			t.Errorf("%s: got %s %s", tc.name, co, co.Rarity)
+		}
+	}
 }
 
 func TestOnePiece(t *testing.T) {
@@ -62,8 +99,32 @@ func TestOnePiece(t *testing.T) {
 		{"Mr.1(Daz.Bonez) - OP16-054 - R - Foil", "The Time of Battle", "Mr.1 (Daz.Bonez)|OP16|OP16-054|foil"},
 		// Each of these numbers has a printing in the card's own set too
 		{"Yamato (Dash Pack 2025) - ST13-016 - C - Foil", "One Piece Promos", "Yamato|OP-PR|ST13-016|foil"},
+		{"Gamma Knife - OP05-077 - C (1st Anniversary Tournament Cards)", "One Piece Promo Cards", "Gamma Knife|OP05-ANN|OP05-077|nonfoil"},
+		{"Usopp - ST01-002 - C - (Super Pre-Release Stamp)", "One Piece Promo Cards", "Usopp|ST-01-PRE|ST01-002|nonfoil"},
+		{"Marineford - OP16-078 - UC", "One Piece Starter And Promo", ""},
+		{"Alvida - OP12-042 - C", "One Piece TCG Prerelease Promos", ""},
 		{"Vinsmoke Yonji - OP06-066 - C - (Wings of the Captain Pre-release Promo)", "One Piece Prerelease Promos", "Vinsmoke Yonji|OP06-PRE|OP06-066|nonfoil"},
 	})
+}
+
+// TestGundamParallel keeps a parallel from the plain card of its number.
+func TestGundamParallel(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameGundam)
+	for name, rarity := range map[string]string{
+		"Char's Zaku II - ST03-006 - Legend Rare - Holo":       "legendrare",
+		"Char's Zaku II (LR+) - ST03-006 - Legend Rare - Holo": "lr+",
+		"Dra-C (Sleeves) - ST03-005 - Common":                  "common",
+	} {
+		cardID, err := match(b, readListing(b.Game, product{name: name, category: "Starter Deck 03: Zeon's Rush"}))
+		if err != nil {
+			t.Errorf("%s: %v", name, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil || co.Rarity != rarity {
+			t.Errorf("%s: got %s of rarity %s, want %s", name, co, co.Rarity, rarity)
+		}
+	}
 }
 
 // TestOnePieceArts keeps two arts of one number apart.
@@ -84,6 +145,8 @@ func TestOnePieceArts(t *testing.T) {
 
 func TestYuGiOh(t *testing.T) {
 	testListings(t, matcher.GameYuGiOh, []listed{
+		{"Airknight Parshath - LOD-062 - Ultra Rare - 1ere edition // Legacy of Darkness - LOD", "Legacy of Darkness - LOD", "Airknight Parshath|LOD|LOD-062|1stedition"},
+		{"Airknight Parshath - LOD-062 - Ultra Rare - edition Illimitee // Legacy of Darkness - LOD", "Legacy of Darkness - LOD", "Airknight Parshath|LOD|LOD-062|unlimited"},
 		{"Gagaga Cowboy - BP03-EN123 - Shatterfoil - 1st Edition", "Battle Pack 3: Monster League", "Gagaga Cowboy|BP03|BP03-EN123|1stedition"},
 		// The number names the set, the shop the box it came with
 		{"Solar Recharge - ANPR-ENSE1 - Super Rare - Limited Edition", "Ancient Prophecy", "Solar Recharge|ANPR-ENSE|ANPR-ENSE1|limited"},
@@ -100,6 +163,48 @@ func TestYuGiOh(t *testing.T) {
 		// Sold in two arts the listing does not tell
 		{"Crush Card Virus - LCKC-EN046 - Ultra Rare - 1st Edition", "Legendary Collection: Kaiba", ""},
 	})
+}
+
+func TestFleshAndBlood(t *testing.T) {
+	testListings(t, matcher.GameFleshAndBlood, []listed{
+		{"Yinti Yanti (Blue) - Rainbow Foil - Unlimited Edition", "Monarch", "Yinti Yanti (Blue)|MON|MON292|unlimitededitionrainbowfoil"},
+		{"Emeritus Scolding (Yellow) - 1st Edition", "Everfest", "Emeritus Scolding (Yellow)|EVR|EVR126|1steditionnormal"},
+		{"Censor", "Dusk Till Dawn", "Censor|DTD|DTD226|nonfoil"},
+		{"Aether Quickening (Red) - OSC011", "Flesh & Blood Promos", "Aether Quickening (Red)|OSC|OSC011|nonfoil"},
+		{"Halo of Lumina Light - Rainbow Foil", "Flesh and Blood Promos", "Halo of Lumina Light|GEM-24446|GEM080|rainbowfoil"},
+		// Of a promo and of a set, which the listing does not tell
+		{"Angelic Wrath (Red) - Rainbow Foil", "Flesh & Blood Promos", ""},
+	})
+}
+
+// TestYuGiOhPrints keeps apart the prints that share a number, which their
+// names do not show.
+func TestYuGiOhPrints(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameYuGiOh)
+	const limited = "2026 World Championship Limited Pack"
+	for _, tc := range []struct {
+		name, category string
+		product        string
+	}{
+		{"YummySnatchy (Emblazoned Alternate Art) - 26LP-EN005 - Secret Rare - 1st Edition", limited, "713332"},
+		{"Ally of Justice Catastor - HAC1-EN090 - Common - 1st Edition (Duel Terminal)", "Hidden Arsenal: Chapter 1", "265607"},
+		{"Right Arm of the Forbidden One - RP01-EN019 - Rare - Unlimited Edition (2020 Date Reprint)", "Retro Pack", "564166"},
+		// A reprint of a year the datastore does not have
+		{"Dark Magician - LDK2-ENY10 - Common - Unlimited Edition (2024 Reprint)", "Legendary Decks II", ""},
+	} {
+		cardID, err := match(b, readListing(b.Game, product{name: tc.name, category: tc.category}))
+		got := ""
+		if err == nil {
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = co.Identifiers["tcgplayerProductId"]
+		}
+		if got != tc.product {
+			t.Errorf("%s: got product %q (%v), want %q", tc.name, got, err, tc.product)
+		}
+	}
 }
 
 func TestPokemon(t *testing.T) {
@@ -121,6 +226,17 @@ func TestPokemon(t *testing.T) {
 		{"Basic Fire Energy - SVE002 - Common - Reverse Holo", "Shrouded Fable", "Basic Fire Energy|SFA|2|reverseholofoil"},
 		{"Accelgor - 12/101 - Cracked Ice Holo Fast Daze Theme Deck Exclusive", "Deck Exclusives", "Accelgor|PR-1840|012|holofoil"},
 		{"Crabominable - 149/142 (Holiday Calendar)", "Pokemon Promos", "Crabominable|MCAP|149|holofoil"},
+		// Shelves named for the era, the code or the print run
+		{"Ilima - 146/149 - Full Art Ultra Rare", "Sun & Moon Base Set", "Ilima|SM01|146|holofoil"},
+		{"Helioptile - 143/132 - Illustration Rare", "MEG Mega Evolution Base Set", "Helioptile|MEG|143|holofoil"},
+		{"Gust of Wind - 93/102 - Common - Unlimited Edition", "Base Set - Unlimited Edition", "Gust of Wind|BS|093|nonfoil"},
+		{"Inkay - SV17/SV94 - Shiny Holo Rare", "Sun & Moon Hidden Fates", "Inkay|HIF-SV|SV17|holofoil"},
+		{"Rocket's Admin - 86/109 - Holo Rare", "Celebrations", "Rocket's Admin.|CCC|86|holofoil"},
+		{"Aegislash EX (Alt Art) - 65a/119 - Premium Trainer's XY Collection", "Phantom Forces", "Aegislash EX|PR-1938|065a|holofoil"},
+		// A number the shop does not part from the name
+		{"Supereffective Glasses 152/189 - Uncommon - Reverse Holo", "Astral Radiance", "Supereffective Glasses|ASR|152|reverseholofoil"},
+		{"Sprigatito - 001/015 - McDonald's Promos 2023", "Pokemon Promos", "Sprigatito|M23|001|holofoil"},
+		{"Krokorok - 64/114 - Pokemon League Promo", "Miscellaneous Promos", "Krokorok|PR-1539|064|reverseholofoil"},
 		// Promos the datastore has only as the cards they reprint
 		{"Abra - 43/102 - Common - 1st Edition", "Pokemon Promos", ""},
 		{"Absol - 097/189 - Holo Rare", "Pokemon Promos", ""},
@@ -153,6 +269,15 @@ func TestFirstEditionHolo(t *testing.T) {
 	}
 }
 
+func TestReadVariantInStore(t *testing.T) {
+	for _, description := range []string{"In Store Pickup Only (Limit 4), English", "Heavy Play- In Store Pickup Only, English", "In Store: Heavy Played", "Brand New", "Graded", "Moderately Played - Signed, English", "NM-Mint, English, Stamped", "Sealed"} {
+		_, _, err := readVariant(description)
+		if !errors.Is(err, matcher.ErrUnsupported) {
+			t.Errorf("%s: got %v, want it unsupported", description, err)
+		}
+	}
+}
+
 func TestReadVariant(t *testing.T) {
 	for _, tc := range []struct {
 		description string
@@ -164,6 +289,14 @@ func TestReadVariant(t *testing.T) {
 		{"Moderately Played, Japanese", mtgban.MP, false},
 		{"Heavily Played, English", mtgban.HP, true},
 		{"Damaged, English", mtgban.PO, true},
+		{"M/NM, English", mtgban.NM, true},
+		{"Light Play: Tucson, English", mtgban.SP, true},
+		{"Light Play: Casa Grande", mtgban.SP, true},
+		{"English, Gilbert", mtgban.SP, true},
+		{"LP - Boars Hat Direct, English", mtgban.SP, true},
+		{"MP St-Georges", mtgban.MP, true},
+		{"NM-Mint, English, ------", mtgban.NM, true},
+		{"NM-Mint, Français", mtgban.NM, false},
 	} {
 		cond, english, err := readVariant(tc.description)
 		if err != nil || cond != tc.cond || english != tc.english {

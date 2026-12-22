@@ -1,0 +1,26 @@
+name: pokemon / alternateuniverses
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-alternateuniverses, pokemon-all]
+  schedule:
+    - cron: "11 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-alternateuniverses
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: alternateuniverses
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

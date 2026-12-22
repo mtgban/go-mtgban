@@ -1,0 +1,26 @@
+name: onepiece / amazingmtg
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [onepiece-amazingmtg, onepiece-all]
+  schedule:
+    - cron: "54 17 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-amazingmtg
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: amazingmtg
+      game: "onepiece"
+      datastore-filepath: b2://mtgban-datastore/onepiece/onepiece.json.xz
+    secrets: inherit
