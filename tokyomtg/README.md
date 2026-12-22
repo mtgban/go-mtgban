@@ -33,17 +33,34 @@ order:
 
 1. a picture hosted by Scryfall carries the printing's Scryfall id;
 2. one from magiccards.info carries its set and number;
-3. a name with one printing on its shelf needs nothing more. A shelf holds a
-   set's regular printings alone only where the set has a `Variants` shelf, and
-   not for a name it lists twice or whose id is out of its run;
-4. otherwise the listing's own id places it. The store numbered a set's cards
-   in collector number order, two apart where each is listed in English and
-   Japanese, so the listings around one tell which number its id stands for.
+3. the name, the foiling and the shelf leave out the printings it is not. One
+   left needs nothing more, unless the listings around it give its number to
+   another id;
+4. the listing's own id places it. The store numbered a set's cards in
+   collector number order, two apart where each is listed in English and
+   Japanese, so the listings around one tell which number its id stands for;
+5. the frame decides last, plain on a set's own shelf and special on its
+   `Variants` one.
 
-An `Etched` shelf holds etched foils, which the listing calls foil. A listing
-the fourth step leaves open is logged and left out, as is one that
-lands outside the set its shelf names. Arts sharing a number, Homarid `19a` to
-`19d`, always stay open unless the picture tells them apart.
+What step 3 goes by:
+
+- The foil's tab names its treatment, `Surge` or `Silver`, and plain `Foil`
+  where it has none. The datastore keeps some treatments on the foil copy of a
+  printing alone, so that is the one asked.
+- A serialized copy, most numbered with a `z`, is only ever matched by a listing
+  called `Serialized`, and such a listing by nothing else. None has been in
+  stock yet, so the label is the one the store's other treatments suggest.
+- `Bridge of Khazad-dûm (Ensnaring Bridge)` is the printing with that flavor
+  name.
+- A shelf holds a set's regular printings alone only where the set has a
+  `Variants` shelf, and not for a name it lists twice. Commander sets number
+  some regular printings past their base size, so only the frame counts there.
+- A `(Holiday)` shelf holds the printings released after their set.
+- An `Etched` shelf holds etched foils, which the listing calls foil.
+
+A listing still open after that is logged and left out, as is one that lands
+outside the set its shelf names. The largest group is Unfinity's attractions,
+which differ in their lights alone.
 
 ## Buylist
 

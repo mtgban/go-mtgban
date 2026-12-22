@@ -43,6 +43,9 @@ func TestParseListings(t *testing.T) {
 		got.SetName != "The Hobbit" || got.Language != english || !strings.Contains(got.Image, "/en_0Kcd6Xyyyx.webp") {
 		t.Errorf("read %+v", got)
 	}
+	if got.Foiling != plainFoil {
+		t.Errorf("foiling %q, want %q", got.Foiling, plainFoil)
+	}
 	want := []tmOffer{
 		{ID: "604942", Price: 0.32, Quantity: 6},
 		{ID: "606836", Foil: true, Price: 0.32, Quantity: 1},

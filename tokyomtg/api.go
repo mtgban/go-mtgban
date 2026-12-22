@@ -46,7 +46,12 @@ type tmListing struct {
 	SetName  string
 	Language string
 	Image    string
-	Offers   []tmOffer
+
+	// Foiling is what the storefront calls the listing's foil: "Foil", or a
+	// treatment such as "Surge" or "Etched". It is empty for a card not sold
+	// in foil.
+	Foiling string
+	Offers  []tmOffer
 }
 
 // tmOffer is a listing in stock in one finish and grade.
@@ -213,6 +218,8 @@ func parseListings(doc *goquery.Document) ([]tmListing, int, error) {
 		listing.SetName = strings.TrimSpace(row.Find(`a[href*="cardpage.html"] b`).First().Text())
 		listing.Language = strings.TrimSpace(row.Find(".lang-badge").First().Text())
 		listing.Image, _ = row.Find("img").First().Attr("src")
+
+		listing.Foiling = strings.TrimSpace(row.Find(`a[href^="#regfoil_"]`).First().Text())
 
 		row.Find(".tab-pane").Each(func(_ int, pane *goquery.Selection) {
 			id, _ := pane.Attr("id")
