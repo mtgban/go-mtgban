@@ -1,0 +1,26 @@
+name: pokemon / capefeargames
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-capefeargames, pokemon-all]
+  schedule:
+    - cron: "45 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-capefeargames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: capefeargames
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

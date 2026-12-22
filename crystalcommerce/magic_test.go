@@ -1,0 +1,112 @@
+package crystalcommerce
+
+import (
+	"errors"
+	"slices"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+func TestMagic(t *testing.T) {
+	testListings(t, matcher.GameMagic, []listed{
+		{"Abigale, Eloquent First-Year - Extended Art", "Lorwyn Eclipsed", "Abigale, Eloquent First-Year|ECL|368|nonfoil"},
+		{"Forest (246A)", "Zendikar", "Forest|ZEN|246a|nonfoil"},
+		{"Abzan Ascendancy (2014) - Foil - Prerelease Promo", "Promo: Prerelease", "Abzan Ascendancy|PKTK|160s|foil"},
+		// Shelves named otherwise than their set
+		{"Abundant Growth", "Commander: AFR", "Abundant Growth|AFC|150|nonfoil"},
+		{"Battle-Rattle Shaman", "Foundations - Jumpstart", "Battle-Rattle Shaman|J25|128|nonfoil"},
+		{"Bitter Downfall - Foil", "Universes Beyond: LOTR: Tales of Middle-earth", "Bitter Downfall|LTR|77|foil"},
+		{"Goblin Guide - 2012 Grand Prix Promo", "Promo: Grand Prix/Magicfest", "Goblin Guide|PGPX|2012a|foil"},
+		// Told by their finish, artist and source
+		{"Aang, Air Nomad - Foil", "Avatar: The Last Airbender: Eternal-Legal", "Aang, Air Nomad|TLE|210|foil"},
+		{"Clue Token (John Avon)", "Shadows Over Innistrad", "Clue|TSOI|11|nonfoil"},
+		{"Abrade (2XM) - The List", "The List Reprints", "Abrade|PLST|2XM-114|nonfoil"},
+		{"Kraul Whipcracker (a) - (red whip)", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213|nonfoil"},
+		{"Kraul Whipcracker (b) - (black whip) - Foil", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213†|foil"},
+		// Two arts of one number, and a promo of three sets
+		{"Agent of Stromgald", "Alliances", ""},
+		{"Giant Growth - Foil JSS Promo", "Promo: Junior Series", ""},
+		{"Sokka, Bold Boomeranger - Extended Art - Media Promo", "Promo: Media Promos", ""},
+		{"Island - Tempest B - Randy Buehler - 1998", "World Championship - Gold Border", ""},
+	})
+}
+
+func TestMagicFrames(t *testing.T) {
+	testListings(t, matcher.GameMagic, []listed{
+		{"Coram, the Undertaker", "Commander: Modern Horizons 3", "Coram, the Undertaker|M3C|7|nonfoil"},
+		{"Coram, the Undertaker - Foil", "Commander: Modern Horizons 3", "Coram, the Undertaker|M3C|7|foil"},
+		{"Coram, the Undertaker - Foil Etched", "Commander: Modern Horizons 3", "Coram, the Undertaker|M3C|19|etched"},
+		{"Nashi, Searcher in the Dark", "Duskmourn: House of Horror", "Nashi, Searcher in the Dark|DSK|223|nonfoil"},
+		{"Nashi, Searcher in the Dark - Showcase", "Duskmourn: House of Horror", "Nashi, Searcher in the Dark|DSK|361|nonfoil"},
+		{"Bloomvine Regent // Claim Territory - Borderless", "Tarkir: Dragonstorm", "Bloomvine Regent|TDM|381|nonfoil"},
+		{"Scavenging Ooze", "Core Set 2021", "Scavenging Ooze|M21|204|nonfoil"},
+		{"Lair of the Hydra - Dungeon Module", "Adventures in the Forgotten Realms", "Lair of the Hydra|AFR|356|nonfoil"},
+		{"Samwise the Stouthearted - Foil - Bundle Promo", "Promo: Bundle", "Samwise the Stouthearted|LTR|449|foil"},
+		{"Chandra's Regulator - Core Set 2020 Bundle Promo", "Promo: Bundle", "Chandra's Regulator|PM20|131|foil"},
+		// Not the textured foil
+		{"Tyvar, the Pummeler - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|nonfoil"},
+		// A set of nothing but showcase cards goes without saying
+		{"Archive Trap", "Outlaws of Thunder Junction: Breaking News", "Archive Trap|OTP|7|nonfoil"},
+		{"Coram, the Undertaker (19) - Foil Etched", "Commander: Modern Horizons 3", "Coram, the Undertaker|M3C|19|etched"},
+		// A frame or finish the datastore does not have there
+		{"Coram, the Undertaker (7) - Foil Etched", "Commander: Modern Horizons 3", ""},
+		{"Abundant Growth - Foil Etched", "Commander: AFR", ""},
+		{"Canyon Jerboa - Showcase - The List", "The List Reprints", ""},
+		// Two showcase frames
+		{"Pantlaza, Sun-Favored - Showcase", "Commander: The Lost Caverns of Ixalan", ""},
+	})
+}
+
+// TestSettleEtched keeps the etched printing of those the matcher returns.
+func TestSettleEtched(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const edition = "Commander: Modern Horizons 3"
+	var cardIDs []string
+	for _, name := range []string{"Coram, the Undertaker", "Coram, the Undertaker - Foil", "Coram, the Undertaker - Foil Etched"} {
+		cardID, err := match(b, readListing(b.Game, product{name: name, category: edition}))
+		if err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		cardIDs = append(cardIDs, cardID)
+	}
+	l := readListing(b.Game, product{name: "Coram, the Undertaker - Foil Etched", category: edition})
+	held := settle(b, l, "Modern Horizons 3 Commander", cardIDs)
+	if len(held) != 1 || !held[0].Etched {
+		t.Errorf("got %v, want the etched printing", held)
+	}
+}
+
+func TestUnsupported(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, p := range []product{
+		{name: "Black Lotus - Unlimited - BGS 9 - #9895", category: "Unlimited"},
+		{name: "Lightning Bolt - (Crimped) - #9735", category: "Beta"},
+		{name: "FlashFires - Beta - Signed Artist Proof - #9845", category: "Artist Proof"},
+	} {
+		_, err := match(b, readListing(b.Game, p))
+		if !errors.Is(err, matcher.ErrUnsupported) {
+			t.Errorf("%s: got %v, want it unsupported", p.name, err)
+		}
+	}
+}
+
+func TestStores(t *testing.T) {
+	keys, shorthands := map[string]bool{}, map[string]bool{}
+	for _, s := range stores {
+		if keys[s.key] || shorthands[s.shorthand] {
+			t.Errorf("%s: its key or shorthand is taken", s.name)
+		}
+		keys[s.key], shorthands[s.shorthand] = true, true
+		if s.name == "" || s.url == "" || s.currency == "" || len(s.games) == 0 {
+			t.Errorf("%s: incomplete row", s.key)
+		}
+		for game, category := range s.games {
+			if category == 0 || !slices.Contains(mtgban.Registered(game), s.key) {
+				t.Errorf("%s: %s has no category or no scraper", s.key, game)
+			}
+		}
+	}
+}
