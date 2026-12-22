@@ -47,6 +47,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/cardkingdom"
 	_ "github.com/mtgban/go-mtgban/cardrush"
 	_ "github.com/mtgban/go-mtgban/coolstuffinc"
+	_ "github.com/mtgban/go-mtgban/crystalcommerce"
 	_ "github.com/mtgban/go-mtgban/enndal"
 	_ "github.com/mtgban/go-mtgban/facetofacegames"
 	_ "github.com/mtgban/go-mtgban/gamenerdz"
