@@ -129,41 +129,109 @@ type placed struct {
 	listing    tmListing
 	id         int
 	candidates []candidate
+
+	// all is every printing of the listing's name in the set, those its shelf
+	// says it is not included.
+	all []candidate
 }
 
-// place finds the printing of every listing of a shelf the storefront tells
-// apart by picture alone, keyed by listing id. The storefront gave a set's
-// cards their ids in collector number order, so the listings around one say
-// which number its id stands for.
-func place(b *matcher.Backend, shelf string, listings []tmListing) map[string]matcher.Card {
+// splitShelves names the shelves whose variants have a shelf of their own.
+func splitShelves(sets []tmSet) map[string]bool {
+	split := map[string]bool{}
+	for _, set := range sets {
+		name, found := strings.CutSuffix(strings.TrimSuffix(set.Name, etchedSuffix), variantsSuffix)
+		if found {
+			split[name] = true
+		}
+	}
+	return split
+}
+
+// place finds the printings every listing of a shelf may be, keyed by listing
+// id: one where it is told, several where it is not. The storefront gave a
+// set's cards their ids in collector number order, so the listings around one
+// say which number its id stands for. split tells that the set's variants
+// have a shelf of their own.
+func place(b *matcher.Backend, shelf string, split bool, listings []tmListing) map[string][]candidate {
 	set, variants, etched := readShelfName(b, shelf)
 	if set == nil {
 		return nil
 	}
 
 	var rows []placed
+	named := map[string]int{}
 	for _, listing := range listings {
 		id, err := strconv.Atoi(listing.ID)
 		if err != nil {
 			continue
 		}
-		row := placed{listing: listing, id: id, candidates: candidatesOf(b, set, listing, variants, etched)}
-		if len(row.candidates) > 0 {
-			rows = append(rows, row)
+		all := candidatesOf(b, set, listing, etched)
+		if len(all) == 0 {
+			continue
 		}
+		rows = append(rows, placed{listing: listing, id: id, all: all})
+		named[listing.Name]++
 	}
 	slices.SortFunc(rows, func(a, c placed) int { return a.id - c.id })
 
-	for settle(rows) {
-	}
-
-	out := map[string]matcher.Card{}
-	for _, row := range rows {
-		if len(row.candidates) == 1 {
-			out[row.listing.ID] = row.candidates[0].card
+	for i, row := range rows {
+		rows[i].candidates = row.all
+		// A regular shelf listing a name twice holds more than its regular
+		// printing
+		if variants || split && named[row.listing.Name] == 1 {
+			rows[i].candidates = onSide(b, set, row, variants)
 		}
 	}
+	// So does one whose neighbors give the regular printing another id
+	var reopened []int
+	for i, row := range rows {
+		if len(row.candidates) == 1 && len(row.all) > 1 && takenElsewhere(rows, row.id, row.candidates[0].number) {
+			reopened = append(reopened, i)
+		}
+	}
+	for _, i := range reopened {
+		rows[i].candidates = rows[i].all
+	}
+
+	for settle(rows) {
+	}
+	reopenShared(rows)
+
+	out := map[string][]candidate{}
+	for _, row := range rows {
+		out[row.listing.ID] = row.candidates
+	}
 	return out
+}
+
+// reopenShared takes back a printing settled for two listings selling it in
+// the same finish, as the storefront lists a printing once.
+func reopenShared(rows []placed) {
+	type sale struct {
+		uuid string
+		foil bool
+	}
+	holders := map[sale]map[int]bool{}
+	for i, row := range rows {
+		if len(row.candidates) != 1 || len(row.all) == 1 {
+			continue
+		}
+		for _, offer := range row.listing.Offers {
+			key := sale{row.candidates[0].card.UUID, offer.Foil}
+			if holders[key] == nil {
+				holders[key] = map[int]bool{}
+			}
+			holders[key][i] = true
+		}
+	}
+	for _, shared := range holders {
+		if len(shared) < 2 {
+			continue
+		}
+		for i := range shared {
+			rows[i].candidates = rows[i].all
+		}
+	}
 }
 
 func editionOf(shelf string) string {
@@ -175,9 +243,8 @@ func editionOf(shelf string) string {
 }
 
 // candidatesOf lists the printings of a set a listing may be: those of its
-// name sold in every finish it is in stock in, on the side of the set its
-// shelf holds.
-func candidatesOf(b *matcher.Backend, set *matcher.Set, listing tmListing, variants, etched bool) []candidate {
+// name sold in every finish it is in stock in.
+func candidatesOf(b *matcher.Backend, set *matcher.Set, listing tmListing, etched bool) []candidate {
 	var all []candidate
 	for _, card := range b.MatchInSet(canonical(b, listing.Name), set.Code) {
 		if card.Language != "" && card.Language != "English" || !soldAs(card, listing, etched) {
@@ -187,24 +254,30 @@ func candidatesOf(b *matcher.Backend, set *matcher.Set, listing tmListing, varia
 		if err != nil {
 			continue
 		}
-		// A treatment sharing its number with the plain copy, "381z"
-		twin := slices.ContainsFunc(all, func(c candidate) bool { return c.number == number })
-		if twin {
+		// A serialized copy, "381z", shares its number with the plain one. Any
+		// other suffix, "19a" or "118†", is a printing of its own.
+		if strings.HasSuffix(card.Number, "z") {
 			continue
 		}
 		all = append(all, candidate{card, number})
 	}
-	lowest := lowestNumber(b, set, listing)
+	return all
+}
+
+// onSide narrows a listing's printings to those on the side of the set its
+// shelf holds, or keeps them all when none is.
+func onSide(b *matcher.Backend, set *matcher.Set, row placed, variants bool) []candidate {
+	lowest := lowestNumber(b, set, row.listing)
 	var side []candidate
-	for _, c := range all {
+	for _, c := range row.all {
 		if isVariant(set, c, lowest) == variants {
 			side = append(side, c)
 		}
 	}
-	if len(side) > 0 {
-		return side
+	if len(side) == 0 {
+		return row.all
 	}
-	return all
+	return side
 }
 
 // canonical spells a name the way the datastore does, which a double-faced
@@ -369,8 +442,8 @@ func votesFor(rows []placed, i int, r run) int {
 // match finds the printing a listing sells in one finish. A picture hosted by
 // Scryfall names it outright, one from magiccards.info by its number, and any
 // other leaves it to the listing's name and the place its shelf gave it.
-func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at map[string]matcher.Card) (string, error) {
-	set, variants, etched := readShelfName(b, shelf)
+func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at map[string][]candidate) (string, error) {
+	set, _, etched := readShelfName(b, shelf)
 
 	m := scryfallRE.FindStringSubmatch(listing.Image)
 	if m != nil {
@@ -391,22 +464,19 @@ func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at ma
 		}
 	}
 
-	card, found := at[listing.ID]
-	if found {
-		return inFinish(b, card.UUID, foil, etched)
+	candidates := at[listing.ID]
+	if candidates == nil && set != nil {
+		candidates = candidatesOf(b, set, listing, etched)
 	}
-	if set != nil {
-		candidates := candidatesOf(b, set, listing, variants, etched)
-		if len(candidates) == 1 {
-			return inFinish(b, candidates[0].card.UUID, foil, etched)
+	if len(candidates) == 1 {
+		return inFinish(b, candidates[0].card.UUID, foil, etched)
+	}
+	if len(candidates) > 1 {
+		numbers := make([]string, 0, len(candidates))
+		for _, c := range candidates {
+			numbers = append(numbers, c.card.Number)
 		}
-		if len(candidates) > 1 {
-			numbers := make([]string, 0, len(candidates))
-			for _, c := range candidates {
-				numbers = append(numbers, c.card.Number)
-			}
-			return "", fmt.Errorf("%w: %s %s", errUnplaced, set.Code, strings.Join(numbers, " "))
-		}
+		return "", fmt.Errorf("%w: %s %s", errUnplaced, set.Code, strings.Join(numbers, " "))
 	}
 
 	in := matcher.InputCard{Name: listing.Name, Edition: editionOf(shelf), Foil: foil}
