@@ -268,10 +268,20 @@ var pokemonStamps = []string{
 	"sparkle", "staff", "stamp", "symbol", "tinsel", "winner",
 }
 
-// pokemonLoud are the marks a title does not leave out: one silent on them is
-// of another printing.
-var pokemonLoud = []string{
-	"cosmosholo", "crackediceholo", "energysymbolpattern", "holidaycalendar", "jumbo", "masterballpattern", "metalcard", "pokeballpattern", "staff", "stamped", "waterwebholo",
+// pokemonLoud are the marks a title does not leave out, with the words that
+// name each: one silent on them is of another printing.
+var pokemonLoud = map[string][]string{
+	"cosmosholo":          {"cosmo"},
+	"crackediceholo":      {"cracked"},
+	"energysymbolpattern": {"energy"},
+	"holidaycalendar":     {"calendar", "holiday"},
+	"jumbo":               {"jumbo"},
+	"masterballpattern":   {"master", "masterball"},
+	"metalcard":           {"metal"},
+	"pokeballpattern":     {"poke", "poké", "pokeball"},
+	"staff":               {"staff"},
+	"stamped":             {"stamp", "stamped"},
+	"waterwebholo":        {"web", "waterweb"},
 }
 
 // stamped reports whether a printing has the stamps a listing names, and none
@@ -285,7 +295,8 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 			// Many a promo has no other print to tell it from
 			continue
 		}
-		if slices.Contains(pokemonLoud, mark) && !slices.ContainsFunc(said, func(word string) bool { return strings.Contains(mark, word) }) {
+		names, loud := pokemonLoud[mark]
+		if loud && !slices.ContainsFunc(said, func(word string) bool { return slices.Contains(names, word) }) {
 			return false
 		}
 	}
@@ -309,13 +320,16 @@ func onlyPrint(b *matcher.Backend, co *matcher.CardObject) bool {
 	return count == 1
 }
 
-// words are the words of a wording in lower case, less a plural's s.
+// words are the words of a wording in lower case, less a plural's s. The s
+// after an apostrophe is a word of its own.
 func words(s string) []string {
 	fields := strings.FieldsFunc(strings.ToLower(s), func(r rune) bool {
 		return !unicode.IsLetter(r) && !unicode.IsDigit(r)
 	})
 	for i, word := range fields {
-		fields[i] = strings.TrimSuffix(word, "s")
+		if len(word) > 1 {
+			fields[i] = strings.TrimSuffix(word, "s")
+		}
 	}
 	return fields
 }

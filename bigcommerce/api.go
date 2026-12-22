@@ -25,6 +25,11 @@ const (
 
 	// pagePause is how long a walk waits between two pages.
 	pagePause = time.Second
+
+	// A storefront refuses a query in an answer of status 200, which the
+	// HTTP retries take for a good one.
+	refusalTries = 5
+	refusalPause = 5 * time.Second
 )
 
 // product is one product as the storefront answers it.
@@ -50,8 +55,7 @@ type product struct {
 
 // variant is one grade of a product.
 type variant struct {
-	ID     int    `json:"entityId"`
-	SKU    string `json:"sku"`
+	ID     int `json:"entityId"`
 	Prices *struct {
 		Price struct {
 			Value float64 `json:"value"`
@@ -119,7 +123,7 @@ site { category(entityId: $id) { products(first: $first, after: $after, hideOutO
 pageInfo { hasNextPage endCursor }
 edges { node { entityId name sku path
 customFields(first: 20) { edges { node { name value } } }
-variants(first: 25) { edges { node { entityId sku
+variants(first: 25) { edges { node { entityId
 prices(currencyCode: $currency, includeTax: true) { price { value } }
 inventory { isInStock aggregated { availableToSell } }
 options(first: 1) { edges { node { values(first: 1) { edges { node { label } } } } } } } } } } } } } } }`
@@ -127,12 +131,19 @@ options(first: 1) { edges { node { values(first: 1) { edges { node { label } } }
 // tokenRE finds the token a storefront hands every visitor to query it with.
 var tokenRE = regexp.MustCompile(`eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+`)
 
+var (
+	errToken   = errors.New("token not taken")
+	errRefused = errors.New("query refused")
+)
+
 // client reads one storefront.
 type client struct {
 	http     *http.Client
 	url      string
 	currency string
 	pause    time.Duration
+	// refusal is the wait after a first refused query; each next is longer.
+	refusal time.Duration
 
 	token string
 }
@@ -146,6 +157,7 @@ func newClient(baseURL, currency string) *client {
 		url:      baseURL,
 		currency: currency,
 		pause:    pagePause,
+		refusal:  refusalPause,
 	}
 }
 
@@ -177,7 +189,11 @@ func (c *client) do(req *http.Request) ([]byte, error) {
 		return nil, err
 	}
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status %s", resp.Status)
+		err := fmt.Errorf("unexpected status %s", resp.Status)
+		if resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden {
+			err = fmt.Errorf("%w: %w", errToken, err)
+		}
+		return nil, err
 	}
 	return body, nil
 }
@@ -232,12 +248,37 @@ func (c *client) page(ctx context.Context, category int, after string) (*product
 		return nil, err
 	}
 	if len(response.Errors) > 0 {
-		return nil, fmt.Errorf("query refused: %s", response.Errors[0].Message)
+		return nil, fmt.Errorf("%w: %s", errRefused, response.Errors[0].Message)
 	}
 	if response.Data.Site.Category == nil {
 		return nil, fmt.Errorf("no category %d", category)
 	}
 	return &response.Data.Site.Category.Products, nil
+}
+
+// steadyPage is page, asked again where the token has run out on the way, for
+// one off the home page anew, or where the storefront refuses the query.
+func (c *client) steadyPage(ctx context.Context, category int, after string) (*productPage, error) {
+	renewed := false
+	for try := 1; ; try++ {
+		page, err := c.page(ctx, category, after)
+		switch {
+		case errors.Is(err, errToken) && !renewed:
+			renewed = true
+			err = c.login(ctx)
+			if err != nil {
+				return nil, err
+			}
+		case errors.Is(err, errRefused) && try < refusalTries:
+			select {
+			case <-ctx.Done():
+				return nil, ctx.Err()
+			case <-time.After(c.refusal * time.Duration(try)):
+			}
+		default:
+			return page, err
+		}
+	}
 }
 
 // products calls fn on every product a category and those below it have in
@@ -249,7 +290,7 @@ func (c *client) products(ctx context.Context, category int, fn func(product)) e
 	}
 	after := ""
 	for {
-		page, err := c.page(ctx, category, after)
+		page, err := c.steadyPage(ctx, category, after)
 		if err != nil {
 			return err
 		}
@@ -259,7 +300,7 @@ func (c *client) products(ctx context.Context, category int, fn func(product)) e
 		if !page.PageInfo.HasNextPage {
 			return nil
 		}
-		if page.PageInfo.EndCursor == after {
+		if page.PageInfo.EndCursor == "" || page.PageInfo.EndCursor == after {
 			return fmt.Errorf("category %d does not move past %q", category, after)
 		}
 		after = page.PageInfo.EndCursor
