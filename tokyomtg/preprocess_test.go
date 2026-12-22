@@ -144,6 +144,24 @@ func TestPlaceLeavesOpen(t *testing.T) {
 	}
 }
 
+// TestReopenShared takes a guess back from a listing whose printing another
+// one can only be.
+func TestReopenShared(t *testing.T) {
+	plain := candidate{matcher.Card{UUID: "plain"}, 1}
+	frame := candidate{matcher.Card{UUID: "frame"}, 2}
+	rows := []placed{
+		{listing: listing("1", "Card", "", true), candidates: []candidate{plain}, all: []candidate{plain}},
+		{listing: listing("2", "Card", "", true), candidates: []candidate{plain}, all: []candidate{plain, frame}},
+		{listing: listing("3", "Card", "", false), candidates: []candidate{plain}, all: []candidate{plain, frame}},
+	}
+	reopenShared(rows)
+	for i, want := range []int{1, 2, 1} {
+		if len(rows[i].candidates) != want {
+			t.Errorf("listing %s: %d printings left, want %d", rows[i].listing.ID, len(rows[i].candidates), want)
+		}
+	}
+}
+
 // TestSplitShelves reads which sets keep their variants apart.
 func TestSplitShelves(t *testing.T) {
 	split := splitShelves([]tmSet{
