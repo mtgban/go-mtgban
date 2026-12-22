@@ -91,9 +91,7 @@ func (tm *TokyoMTG) readShelf(ctx context.Context, client *tmClient, set tmSet) 
 		if err != nil {
 			return shelf{}, fmt.Errorf("%s from %d: %w", set.Name, offset, err)
 		}
-		if offset == 0 {
-			last = lastOffset
-		}
+		last = max(last, lastOffset)
 		for _, listing := range listings {
 			if !seen[listing.ID] {
 				seen[listing.ID] = true

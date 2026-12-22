@@ -3,6 +3,7 @@ package tokyomtg
 import (
 	"bytes"
 	"context"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -63,6 +64,34 @@ func TestReadShelf(t *testing.T) {
 	}
 	if len(got.listings) != 2 || starts != 2 || len(offsets) != 9 {
 		t.Errorf("read %d listings over offsets %v and %d sessions", len(got.listings), offsets, starts)
+	}
+}
+
+// TestReadShelfSlidingPages walks a shelf whose pages each link only the next.
+func TestReadShelfSlidingPages(t *testing.T) {
+	var offsets []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		offset := r.URL.Query().Get("b")
+		offsets = append(offsets, offset)
+		next := map[string]string{"": "20", "20": "40", "40": "20"}[offset]
+		_, err := fmt.Fprintf(w, `<ul class="store-pagination"><li><a href="?b=%s">next</a></li></ul>`, next)
+		if err != nil {
+			t.Error(err)
+		}
+	}))
+	defer srv.Close()
+
+	client, err := newClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.base = srv.URL
+	_, err = NewScraper(nil).readShelf(context.Background(), client, tmSet{ID: "617", Name: "Some Set"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(offsets, []string{"", "20", "40"}) {
+		t.Errorf("read offsets %q", offsets)
 	}
 }
 
