@@ -1,0 +1,26 @@
+name: lorcana / hairyt
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-hairyt, lorcana-all]
+  schedule:
+    - cron: "4 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-hairyt
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: hairyt
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

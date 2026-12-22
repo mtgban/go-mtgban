@@ -1,0 +1,26 @@
+name: yugioh / kingdomtitans
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-kingdomtitans, yugioh-all]
+  schedule:
+    - cron: "28 13 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-kingdomtitans
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: kingdomtitans
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

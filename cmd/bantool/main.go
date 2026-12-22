@@ -59,6 +59,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/miniaturemarket"
 	_ "github.com/mtgban/go-mtgban/mintcard"
 	_ "github.com/mtgban/go-mtgban/mtgseattle"
+	_ "github.com/mtgban/go-mtgban/shopify"
 	_ "github.com/mtgban/go-mtgban/starcitygames"
 	_ "github.com/mtgban/go-mtgban/strikezone"
 	_ "github.com/mtgban/go-mtgban/tokyomtg"

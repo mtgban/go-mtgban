@@ -1,0 +1,203 @@
+package shopify
+
+import (
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
+)
+
+// TestMatch reads real listings from every shop's catalog. An empty want is a
+// listing left out.
+func TestMatch(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+
+	for _, tc := range []struct {
+		read                format
+		title, variant, sku string
+		want                string
+	}{
+		{binderPOS, "Defiant Strike [Khans of Tarkir]", "Moderately Played Foil", "KTK-7-EN-FO-3", "Defiant Strike|KTK|7|foil"},
+		{binderPOS, "Defiant Strike (Foil Etched) [Strixhaven: Mystical Archive]", "Near Mint Foil", "STA-3-ETCH-EN-FO-1", "Defiant Strike|STA|3|etched"},
+		// One number, told apart by the datastore's letters
+		{binderPOS, "Utter End (Game Day) (Full Art) [Khans of Tarkir Promos]", "NM-Mint Foil", "PKTK-210-FULLART-EN-FO-1", "Utter End|PKTK|210|foil"},
+		{binderPOS, "Utter End (Promo Pack) [Khans of Tarkir Promos]", "NM-Mint", "PKTK-210-PROMO-PACK-EN-NF-1", "Utter End|PKTK|210p|nonfoil"},
+		{binderPOS, "Utter End [Khans of Tarkir Prerelease Promos]", "NM-Mint Foil", "PKTK-210-EN-FO-1", "Utter End|PKTK|210s|foil"},
+		{binderPOS, "Deathbringer Regent (Launch) [Dragons of Tarkir Prerelease Promos]", "NM-Mint Foil", "PDTK-96-LAUNCH-EN-FO-1", "Deathbringer Regent|PDTK|96|foil"},
+		{binderPOS, "Plains (251) (Full Art) [Battle for Zendikar]", "NM-Mint", "BFZ-251-FULLART-EN-NF-1", "Plains|BFZ|251|nonfoil"},
+		{binderPOS, "Plains (251) [Battle for Zendikar]", "NM-Mint", "BFZ-251-EN-NF-1", "Plains|BFZ|251a|nonfoil"},
+		{binderPOS, "Island (308) (Surge Foil) [Warhammer 40,000]", "NM-Mint Foil", "40K-308-SURGE-EN-FO-1", "Island|40K|308★|foil"},
+		// Reprints numbered by their origin, or by a set not in the datastore
+		{binderPOS, "Uncaged Fury [Mystery Booster]", "NM Saint John", "MB1-A25-1087-EN-NF-3", "Uncaged Fury|PLST|A25-155|nonfoil"},
+		{binderPOS, "Trokin High Guard [The List]", "NM-Mint", "LIST-P02-TROKIN-HIGH-GUARD-EN-NF-1", "Trokin High Guard|PLST|P02-26|nonfoil"},
+		{binderPOS, "Sphinx's Revelation (Retro) (Serialized) [Ravnica Remastered]", "LP+ Moncton Foil", "RVR-383-RETRO-SERIALIZED-EN-FO-1", "Sphinx's Revelation|RVR|383z|foil"},
+		{binderPOS, "Noble Hierarch (Toppers) [Double Masters]", "Near Mint", "Z0MTGDouble1-0Noble Hierarch", ""},
+		// No number at all
+		{binderPOS, "Dauthi Embrace [Tempest]", "NM-Mint", "TMP-DAUTHI-EMBRACE-EN-NF-1", "Dauthi Embrace|TMP|120|nonfoil"},
+		{binderPOS, "Royal Herbalist (Male) [Alliances]", "NM-Mint", "ALL-HERBALIST-MALE-EN-NF-1", "Royal Herbalist|ALL|15a|nonfoil"},
+		// The codes do not say which art, or contradict the wording
+		{binderPOS, "Target Minotaur (Vine Art) [Unstable]", "NM-Mint", "UST-98-VINE-ART-EN-NF-1", ""},
+		{binderPOS, "Torch the Witness (Green) [Murders at Karlov Manor]", "NM-Mint", "MKM-146-GREEN-EN-NF-1", ""},
+		{binderPOS, "Anaba Bodyguard (Halina Flavor Text) [Homelands]", "Heavily Played", "HML-66A-EN-NF-4", ""},
+		{binderPOS, "Angel's Tomb (Retro Frame) [Innistrad Remastered]", "NM-Mint", "INR-253-RETRO-EN-NF-1", ""},
+		{binderPOS, "Barroom Brawl [Commander Legends: Battle for Baldur's Gate Prerelease Promos]", "NM-Mint Foil", "PCLB-217-EN-FO-1", "Barroom Brawl|PCLB|217s|foil"},
+		{binderPOS, "Feral Hydra (Oversized) [Oversize Cards]", "Near Mint", "ALA-131-EN-NF-1", ""},
+
+		{hashSKU, "Sevinne, the Chronoclasm [Commander 2019] Foil", "Near Mint Foil", "MTG-C19-049-F-LZZBQKFSTU-1", "Sevinne, the Chronoclasm|C19|49|foil"},
+		{hashSKU, "Ajani, the Greathearted (JP Alternate Art) [War of the Spark]", "Near Mint", "MTG-WAR-184-V1AGYDCHXU-1", "Ajani, the Greathearted|WAR|184★|nonfoil"},
+		{hashSKU, "Ajani, the Greathearted [War of the Spark]", "Near Mint", "MTG-WAR-184-XGCO8URQU5-1", "Ajani, the Greathearted|WAR|184|nonfoil"},
+		{hashSKU, "Angelic Curator (Retro Frame) (Etched) [Modern Horizons 2]", "Near Mint", "MTG-MH2-262-ABCDEFGHIJ-1", "Angelic Curator|MH2|262|etched"},
+		{hashSKU, "Beast (010) // Fish Double-Sided Token [Commander 2021 Tokens]", "Near Mint", "TC21-10//3-EN-NF-1", ""},
+		{pairTitle, "Tyranid (017) // Tyranid (018) Double-Sided Token [40K - 17 // 18]", "Near Mint / English / Normal", "1", "Tyranid // Tyranid|T40K|17//18|nonfoil"},
+		// The datastore holds one face alone
+		{binderPOS, "Thopter // Thopter Double-Sided Token [Unstable Tokens]", "NM-Mint Foil", "TUST-6-EN-FO-1", ""},
+		{hashSKU, "Barrow Witches [The List]", "Near Mint", "MTG-LIST-ELD-77-P7GXSN49EZ-1", "Barrow Witches|PLST|ELD-77|nonfoil"},
+		{hashSKU, "Dwarven Grunt [The List]", "Near Mint", "MTG-LIST-185/350-G4OYRABM8B-1", "Dwarven Grunt|PLST|ODY-185|nonfoil"},
+		{hashSKU, "Kheru Lich Lord [Khans of Tarkir Promos] Foil", "Near Mint Foil", "MTG-PRE-182-F-6ZOLI0K2GO-1", "Kheru Lich Lord|PKTK|182s|foil"},
+
+		{cardCompanion, "Forest (325) - PIP", "Non-Foil / Near Mint", "cc-pip-forest-325-nm-nf", "Forest|PIP|325|nonfoil"},
+		{cardCompanion, "Ajani, the Greathearted (184★) - WAR", "Foil / Near Mint", "cc-war-ajanithegreathearted-184★-nm-f", "Ajani, the Greathearted|WAR|184★|foil"},
+		{cardCompanion, "Counterspell (78) - STA", "Foil / Near Mint", "cc-sta-counterspell-78-nm-f", "Counterspell|STA|78|foil"},
+		{cardCompanion, "Triskelion (M11-218) - PLST", "Foil / Near Mint", "cc-plst-triskelion-11--nm-f", "Triskelion|PLST|M11-218|foil"},
+		{cardCompanion, `Kongming, \"Sleeping Dragon\" (20) - A25`, "Non-Foil / Excellent", "cc-a25-kongmingsleepingdragon-20-e-nf", `Kongming, "Sleeping Dragon"|A25|20|nonfoil`},
+
+		{codeTitle, "Sanctifier en-Vec (27) (MH2)", "Near Mint - Foil", "1", "Sanctifier en-Vec|MH2|27|foil"},
+		{codeTitle, "Bontu the Glorified (82) (PRE)", "Near Mint - Foil", "1", "Bontu the Glorified|PAKH|82s|foil"},
+
+		{dashTitle, "Magic the Gathering - Jace vs Vraska - Aether Figment - 5/88", "Default Title", "MTGSCDJV5", "Aether Figment|DDM|5|nonfoil"},
+		{dashTitle, "Magic The Gathering - The List - Aven Riftwatcher - 8/348", "Default Title", "MTGSC-PLIST-015", "Aven Riftwatcher|PLST|PLC-1|nonfoil"},
+		{dashTitle, "Magic The Gathering - Mystery - Adanto Vanguard - 10/1694", "Default Title", "MTG-MB1-010", "Adanto Vanguard|PLST|XLN-1|nonfoil"},
+		{dashTitle, "Magic the Gathering - Jace vs Vraska - Island - 39/88", "Default Title", "MTGSCDJV39", ""},
+
+		{parenTitle, "Plains (0262) (EOE) - Foil", "NM - Near Mint", "MTG-095-F0-0058-1", "Plains|EOE|262|foil"},
+		{parenTitle, "Elvish Warrior (PLST)", "NM - Near Mint", "MTG-567-AA-1389-1", "Elvish Warrior|PLST|DD1-5|nonfoil"},
+		{parenTitle, "Karn, the Great Creator (001) (Japanese) (Alternate Art) (WAR)", "NM - Near Mint", "MTG-213-AA-0014-1", "Karn, the Great Creator|WAR|1★|nonfoil"},
+		{parenTitle, "Abdel Adrian, Gorion's Ward (375) Showcase (CLB)", "NM - Near Mint", "1", "Abdel Adrian, Gorion's Ward|CLB|375|nonfoil"},
+		// Two printings and no number
+		{parenTitle, "Diplomatic Relations (EOE)", "NM - Near Mint", "MTG-094-AA-0050-1", ""},
+
+		{pairTitle, "Admiral Beckett Brass [LIST - 217/279]", "Near Mint / English / Normal", "5528328", "Admiral Beckett Brass|PLST|XLN-217|nonfoil"},
+		{pairTitle, "Coiling Oracle (Retro Frame) [RVR - 361]", "Near Mint / English / Normal", "7630330", "Coiling Oracle|RVR|361|nonfoil"},
+
+		{binderPOS, "Lost Jitte [Outlaws of Thunder Junction: The Big Score]", "Near Mint", "Z0MTGOutlaTJTB-0Lost Jitte", "Lost Jitte|BIG|23|nonfoil"},
+		{binderPOS, "Heedless One [Duel Decks: Elves vs. Goblins]", "Near Mint", "EVG-7-EN-NF-1", "Heedless One|DD1|7|nonfoil"},
+	} {
+		l, ok := tc.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
+		if !ok {
+			t.Errorf("%s %s: unread", tc.title, tc.sku)
+			continue
+		}
+		got := ""
+		cardID, err := match(b, l)
+		if err == nil {
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s %s: got %q (%v), want %q", tc.title, tc.sku, got, err, tc.want)
+		}
+	}
+}
+
+// TestTokenPair keeps tokens sharing a front apart by their backs.
+func TestTokenPair(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, tc := range []struct {
+		read             format
+		title, sku, want string
+	}{
+		{hashSKU, "Hero (0008) // Frog Double-Sided Token [FINAL FANTASY]", "MTG-FIN-8 // 18-94BXG4NGKD-1", "8//18"},
+		{hashSKU, "Servo // Energy Reserve Double-Sided Token [Modern Horizons 3 Tokens]", "MTG-MH3-33 // 36-94BXG4NGKD-1", "33//36"},
+		{binderPOS, "Energy Reserve // Servo Double-Sided Token [Modern Horizons 3 Tokens]", "TMH3-36//33-EN-NF-1", "33//36"},
+		{binderPOS, "Servo // Energy Reserve Double-Sided Token [Modern Horizons 3 Tokens]", "TMH3-33//36-EN-NF-1", "33//36"},
+		{binderPOS, "Ally (0004) // Clue (0015) Double-Sided Token [Avatar: The Last Airbender Tokens]", "0MTGAvatar-0Ally", "4//15"},
+	} {
+		l, _ := tc.read(product{Title: tc.title}, variant{Title: "Near Mint", SKU: tc.sku})
+		cardID, err := match(b, l)
+		if err != nil {
+			t.Errorf("%s: %v", tc.title, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil || co.Number != tc.want {
+			t.Errorf("%s: got %s, want %s", tc.title, co, tc.want)
+		}
+	}
+}
+
+// TestImage reads the picture where the title fits two printings, and leaves
+// one of another card or in another finish alone.
+func TestImage(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	id := func(name, number string) string {
+		for _, card := range b.MatchInSet(name, "ECC") {
+			if card.Number == number {
+				return card.Identifiers["scryfallId"]
+			}
+		}
+		t.Fatalf("no %s numbered %s", name, number)
+		return ""
+	}
+	goat, other := id("Oft-Nabbed Goat", "11"), id("Abundant Countryside", "22")
+	for _, tc := range []struct{ title, image, want string }{
+		{"Oft-Nabbed Goat (ECC)", goat, "Oft-Nabbed Goat|ECC|11|nonfoil"},
+		{"Oft-Nabbed Goat (ECC)", other, ""},
+		{"Oft-Nabbed Goat (0012) (ECC)", goat, ""},
+	} {
+		p := product{Title: tc.title}
+		p.Image.URL = "https://cdn.shopify.com/s/files/1/0669/files/" + tc.image + "_a.png?v=1"
+		l, _ := parenTitle(p, variant{Title: "NM - Near Mint"})
+		got := ""
+		cardID, err := match(b, l)
+		if err == nil {
+			co, _ := b.GetUUID(cardID)
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s by %s: got %q (%v), want %q", tc.title, tc.image, got, err, tc.want)
+		}
+	}
+}
+
+func TestForeign(t *testing.T) {
+	for _, tc := range []struct {
+		read                format
+		title, variant, sku string
+	}{
+		{binderPOS, "Evolving Wilds [Dark Ascension] (Japanese)", "Near Mint", ""},
+		{binderPOS, "Bounty Hunter [Tempest] (Traditional Chinese)", "Lightly Played", "TMP-110-EN-NF-2"},
+		{binderPOS, "Defiant Strike [Khans of Tarkir]", "Near Mint", "KTK-7-JP-NF-1"},
+		{hashSKU, "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]", "Near Mint", "MTG-SLD-1111-ABCDEFGHIJ-1"},
+	} {
+		l, ok := tc.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
+		if !ok || !l.foreign {
+			t.Errorf("%s: read %v, foreign %v", tc.title, ok, l.foreign)
+		}
+	}
+}
+
+func TestCondition(t *testing.T) {
+	for grade, want := range map[string]mtgban.Condition{
+		"NM-Mint": mtgban.NM, "Near Mint": mtgban.NM, "NM Saint John": mtgban.NM,
+		"LP+ Moncton": mtgban.SP, "NM/LP": mtgban.SP, "Lightly Played": mtgban.SP, "Excellent": mtgban.SP,
+		"Good": mtgban.MP, "Light Played": mtgban.MP, "Moderately Played": mtgban.MP,
+		"Played": mtgban.HP, "Heavily Played": mtgban.HP, "Damaged": mtgban.PO,
+	} {
+		got, err := condition(grade)
+		if err != nil || got != want {
+			t.Errorf("%s: got %s (%v), want %s", grade, got, err, want)
+		}
+	}
+	for _, grade := range []string{"Default Title", ""} {
+		_, err := condition(grade)
+		if err == nil {
+			t.Errorf("%q read as a grade", grade)
+		}
+	}
+}

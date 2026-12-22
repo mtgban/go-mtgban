@@ -1,0 +1,999 @@
+package shopify
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+// listing is what a shop's own spelling says about one variant.
+type listing struct {
+	name string
+
+	// edition and variation are the wording of the title, for a printing the
+	// codes do not name.
+	edition   string
+	variation string
+
+	// groups are the brackets variation joins, one of which can be a part of
+	// the name.
+	groups []string
+
+	// nameGroup is the one read so.
+	nameGroup string
+
+	// setCode and number are the codes, empty where the shop gives none.
+	setCode string
+	number  string
+
+	// tcgID is TCGplayer's product id, where the shop keeps it.
+	tcgID string
+
+	// image is the address of the product's picture, which some shops name by
+	// the card's id.
+	image string
+
+	// origin is the set a Mystery Booster or List card reprints.
+	origin string
+
+	// shelf marks a card on a shelf of promos from any set.
+	shelf bool
+
+	// twoSided marks a token with another on its back, numbered back where
+	// the shop says.
+	twoSided bool
+	back     string
+
+	foil   bool
+	etched bool
+
+	// finish is TCGplayer's name of it, in the games other than Magic.
+	finish string
+
+	grade   string
+	foreign bool
+	signed  bool
+}
+
+// format reads a variant the way one family of shops spells it, reporting
+// false for one it cannot.
+type format func(product, variant) (listing, bool)
+
+var (
+	// "Scalding Tarn (Extended Art) [Modern Horizons 2]", which some shops
+	// close with the finish or a language
+	bracketTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*) \[(.+?)\]( Etched)?( Foil)?(?: \(([A-Z][A-Za-z ]+)\))?$`)
+
+	// "MH2-478-EN-NF-1": set, number or wording, language, finish and grade
+	binderSKURE = regexp.MustCompile(`^([A-Z0-9]+)-(.+)-([A-Z]{2})-([A-Z]{2})-\d+$`)
+
+	// "MTG-ZEN-021-TTMUCGPMWP-1": set, number, a hash and the grade
+	hashSKURE = regexp.MustCompile(`^MTG-([A-Z0-9]+)-(?:([^-]+)-)?(?:E?F-)?[A-Z0-9]{10}-\d+$`)
+
+	// "MTG-LIST-ELD-77-P7GXSN49EZ-1" carries the origin too
+	hashListRE = regexp.MustCompile(`^MTG-LIST-([A-Z0-9]{3,4})-([^-]+)-(?:E?F-)?[A-Z0-9]{10}-\d+$`)
+
+	// "cc-pip-forest-325-nm-nf" opens with the set
+	ccSKURE = regexp.MustCompile(`^cc-([a-z0-9]+)-`)
+
+	// and closes with the number, a hash on some, the grade and the finish
+	ccNumberRE = regexp.MustCompile(`-(\d+[a-z]?)-(?:[0-9a-f]{32}-)?[a-z]+-[a-z]+$`)
+
+	// "Forest (325) - PIP" and "Counterspell (78)"
+	numberTitleRE = regexp.MustCompile(`^(.+?) ?\(([^()]+)\)`)
+
+	// "Wasteland (White Border) (115) (MB2)", or no number in old sets
+	codeTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*?)(?: \((\d[^()]*|[A-Z]+-?\d+)\))? \(([A-Z0-9]{3,5})\)$`)
+
+	// "021" and "U05" are 21 and U5
+	paddingRE = regexp.MustCompile(`^([A-Z]*)0+(\d)`)
+
+	numberRE = regexp.MustCompile(`^[A-Z]*\d+[a-z]*[★†]?$`)
+)
+
+// splitTitle reads the wording of a "Name (Variation) [Edition]" title.
+func splitTitle(title string) (listing, bool) {
+	m := bracketTitleRE.FindStringSubmatch(title)
+	if m == nil {
+		return listing{}, false
+	}
+	variation := strings.NewReplacer(") (", " ", "(", "", ")", "").Replace(strings.TrimSpace(m[2]))
+	return listing{
+		name: m[1], variation: variation, edition: m[3],
+		etched: m[4] != "", foil: m[5] != "",
+		foreign: m[6] != "",
+	}, true
+}
+
+// readGrade takes the finish and language words off a "Near Mint Foil" title.
+func (l *listing) readGrade(title string) {
+	grade, foreign := strings.CutSuffix(title, " Non English")
+	grade, foil := strings.CutSuffix(grade, " Foil")
+	l.grade = strings.TrimSuffix(grade, " -")
+	l.foil = l.foil || foil
+	l.foreign = l.foreign || foreign
+}
+
+// cleanNumber writes a number the way the datastore does: "103/249" and
+// "159//159" are 103 and 159, "021" is 21 and "74D" is 74d.
+func cleanNumber(number string) string {
+	number, _, _ = strings.Cut(number, "/")
+	number = strings.TrimSpace(number)
+	number = paddingRE.ReplaceAllString(number, "$1$2")
+	if number != "" && number[0] >= '0' && number[0] <= '9' {
+		number = strings.ToLower(number)
+	}
+	if !numberRE.MatchString(number) {
+		return ""
+	}
+	return number
+}
+
+// binderPOS reads the shops whose stock BinderPOS keeps.
+func binderPOS(p product, v variant) (listing, bool) {
+	l, ok := splitTitle(p.Title)
+	if !ok {
+		return l, false
+	}
+	l.readGrade(v.Title)
+	l.etched = l.etched || strings.Contains(l.variation, "Etched")
+
+	m := binderSKURE.FindStringSubmatch(v.SKU)
+	if m == nil {
+		// Fusion Gaming's codes have no numbers, and its tokens' titles do
+		front := faceNumberRE.FindString(l.name)
+		l.readBack(backNumber(l.name))
+		if l.twoSided {
+			l.number = cleanNumber(strings.Trim(front, " ()"))
+		}
+		return l, true
+	}
+	l.foreign = l.foreign || m[3] != "EN"
+	set, rest := m[1], m[2]
+	// Some rows name the game ahead of the set
+	if set == "MTG" {
+		set, rest, _ = strings.Cut(rest, "-")
+	}
+	if set == "LIST" || set == "MB1" {
+		// "LIST-ALA-103/249" is numbered by its origin, "MB1-A25-1087" by
+		// a set the datastore files with the List
+		origin, number, _ := strings.Cut(rest, "-")
+		l.setCode, l.origin = "PLST", origin
+		number = cleanNumber(number)
+		if set == "LIST" && number != "" {
+			l.number = origin + "-" + number
+		}
+		return l, true
+	}
+	// A treatment may follow the number, "426-RETRO"
+	number, _, _ := strings.Cut(rest, "-")
+	l.setCode, l.number = set, cleanNumber(number)
+	// "Bird (003) // Golem (018) Double-Sided Token" is "3//18"
+	l.readBack(number)
+	return l, true
+}
+
+var (
+	twoSidedRE   = regexp.MustCompile(`(?i) doubled?[- ]sided token$`)
+	faceNumberRE = regexp.MustCompile(` \(\d+\)`)
+)
+
+// readBack takes the other face's number off a two-sided token's "3//18".
+func (l *listing) readBack(number string) {
+	if !twoSidedRE.MatchString(l.name) {
+		return
+	}
+	l.twoSided = true
+	_, back, _ := strings.Cut(number, "//")
+	l.back = cleanNumber(strings.TrimSpace(back))
+	l.name = faceNumberRE.ReplaceAllString(twoSidedRE.ReplaceAllString(l.name, ""), "")
+}
+
+// hashSKU reads Spanky's, whose titles are BinderPOS's and SKUs their own.
+func hashSKU(p product, v variant) (listing, bool) {
+	l, ok := splitTitle(p.Title)
+	if !ok {
+		return l, false
+	}
+	l.readGrade(v.Title)
+	l.etched = l.etched || strings.Contains(l.variation, "Etched")
+	list := hashListRE.FindStringSubmatch(v.SKU)
+	if list != nil {
+		l.setCode, l.origin, l.number = "PLST", list[1], list[1]+"-"+cleanNumber(list[2])
+		return l, true
+	}
+	number := ""
+	m := hashSKURE.FindStringSubmatch(v.SKU)
+	if m != nil {
+		number = m[2]
+		l.setCode, l.number = m[1], cleanNumber(number)
+		l.readPromo()
+	}
+	// A two-sided token is one whatever its SKU, or it would go to one face
+	l.readBack(number)
+	// "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]"
+	l.foreign = l.foreign || strings.Contains(p.Title, " JP [")
+	return l, true
+}
+
+// readPromo words the shelves TCGplayer keeps promos on, which some shops
+// give for a set: "PRE" has every prerelease, "PPM20" the promo packs of M20.
+func (l *listing) readPromo() {
+	base, found := strings.CutPrefix(l.setCode, "PP")
+	switch {
+	case l.setCode == "PRE":
+		l.setCode, l.shelf = "", true
+		l.variation = strings.TrimSpace(l.variation + " Prerelease")
+	case found && len(base) == 3:
+		l.setCode = "P" + base
+		l.variation = strings.TrimSpace(l.variation + " Promo Pack")
+	case l.setCode == "LIST":
+		l.setCode = "PLST"
+	}
+}
+
+// cardCompanion reads the shops Card Companion lists for, whose variants are
+// titled "Foil / Near Mint".
+func cardCompanion(p product, v variant) (listing, bool) {
+	// Some titles escape their quotes
+	m := numberTitleRE.FindStringSubmatch(strings.ReplaceAll(p.Title, `\"`, `"`))
+	sku := ccSKURE.FindStringSubmatch(v.SKU)
+	if m == nil || sku == nil {
+		return listing{}, false
+	}
+	l := listing{name: m[1], setCode: strings.ToUpper(sku[1])}
+	// The List's are numbered by their origin, "M11-218"
+	origin, number, found := strings.Cut(m[2], "-")
+	switch {
+	case found && l.setCode == "PLST":
+		l.origin, l.number = origin, origin+"-"+cleanNumber(number)
+	case found:
+		// "Female - 88a"
+		l.number = cleanNumber(strings.TrimSpace(number))
+	default:
+		l.number = cleanNumber(m[2])
+	}
+	last := ccNumberRE.FindStringSubmatch(v.SKU)
+	if l.number == "" && last != nil {
+		l.number = cleanNumber(last[1])
+	}
+	// "Angel // Goblin (2/10) - MH1" is a two-sided token
+	_, back, numbered := strings.Cut(m[2], "/")
+	if numbered && strings.Contains(l.name, " // ") {
+		l.twoSided, l.back = true, cleanNumber(back)
+	}
+	values := strings.Split(v.Title, " / ")
+	if len(values) < 2 {
+		return l, false
+	}
+	switch values[0] {
+	case "Non-Foil":
+	case "Foil":
+		l.foil = true
+	case "Etched":
+		l.foil, l.etched = true, true
+	default:
+		return l, false
+	}
+	l.grade = values[1]
+	l.foreign = len(values) > 2 && values[2] != "English"
+	return l, true
+}
+
+// codeTitle reads Smoke and Mirrors, which closes a title with the number and
+// the set code.
+func codeTitle(p product, v variant) (listing, bool) {
+	m := codeTitleRE.FindStringSubmatch(p.Title)
+	if m == nil {
+		return listing{}, false
+	}
+	l := listing{name: m[1], setCode: m[4], number: cleanNumber(m[3]), image: p.Image.URL}
+	l.variation = strings.NewReplacer(") (", " ", "(", "", ")", "").Replace(strings.TrimSpace(m[2]))
+	l.edition = m[4]
+	l.etched = strings.Contains(l.variation, "Etched")
+	l.readGrade(v.Title)
+	l.readBack(m[3])
+	l.readPromo()
+	return l, true
+}
+
+var (
+	// "Star Trek - Common Goal - 0190 (Foil)", past the name of the game
+	dashTitleRE = regexp.MustCompile(`(?i)^Magic the Gathering - (.+) - (.+) - ([^\s()]*\d[^\s()]*)(?: \(([^()]+)\))?$`)
+
+	// "MTGSC-TRK-0190-917769", "MTG-KHM-322", "MTGSC-STXF-251" and "MTGSCGRN130"
+	dashSKURE = regexp.MustCompile(`^MT[SCG]+(?:-([A-Z0-9]{3,6})-|([A-Z0-9]{3}))\d`)
+
+	// "Counterspell (010) (MP2) - Foil", with a word past the number on one
+	parenTitleRE = regexp.MustCompile(`^(.+?)(?: \[[^\]]+\])?((?: \([^()]*\)(?: Showcase)?)*) \(([A-Z0-9]{2,5})\)(?: - (.+))?$`)
+
+	// "Counterspell (Borderless) [MH2 - 267]", or no number in old sets
+	pairTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*) \[([A-Z0-9]+)(?: - ([^\]]+))?\]$`)
+
+	groupRE = regexp.MustCompile(`\(([^()]*)\)`)
+
+	// "counterspell-modern-horizons-2-240298" closes with TCGplayer's id
+	handleIDRE = regexp.MustCompile(`-(\d{4,6})$`)
+
+	// "41/81" and "9/54" of an art series
+	artSeriesRE = regexp.MustCompile(`^\d+/(?:81|54)$`)
+)
+
+// cardmarketGrades are the steps of Cardmarket's scale that read otherwise
+// here: its light played is below good.
+var cardmarketGrades = map[string]string{
+	"Default Title": "NM", "MT": "NM", "EX": "SP", "GD": "MP", "LP": "HP", "PL": "HP",
+}
+
+// dashTitle reads Total Cards, which lists most cards in one grade it does
+// not name, and only stocks near mint there.
+func dashTitle(p product, v variant) (listing, bool) {
+	m := dashTitleRE.FindStringSubmatch(strings.ReplaceAll(p.Title, "–", "-"))
+	if m == nil {
+		return listing{}, false
+	}
+	name, variation := splitGroups(m[2])
+	l := listing{name: name, variation: variation, edition: m[1], number: cleanNumber(m[3])}
+	l.foil = strings.Contains(strings.ToLower(m[4]), "foil")
+	l.etched = strings.Contains(m[4], "Etched")
+	l.signed = strings.EqualFold(m[4], "Signed")
+	if !l.foil {
+		l.variation = strings.TrimSpace(l.variation + " " + m[4])
+	}
+	sku := dashSKURE.FindStringSubmatch(v.SKU)
+	if sku != nil {
+		l.setCode = sku[1] + sku[2]
+		// The foils' code closes with the finish
+		if l.foil && len(l.setCode) > 3 {
+			l.setCode = strings.TrimRight(l.setCode[3:], "EFG")
+			l.setCode = sku[1][:3] + l.setCode
+		}
+	}
+	switch {
+	case artSeriesRE.MatchString(m[3]) && len(l.setCode) == 4 && (l.setCode[0] == 'A' || l.setCode[3] == 'A'):
+		l.variation = "Art Series"
+	case l.setCode == "MB1" || l.setCode == "MB1F":
+		// Numbered in an order of their own, as the List is
+		l.edition, l.setCode, l.number = "Mystery Booster", "", ""
+	case l.edition == "The List":
+		l.setCode, l.number = "", ""
+	}
+	l.grade = v.Title
+	grade, found := cardmarketGrades[v.Title]
+	if found {
+		l.grade = grade
+	}
+	return l, true
+}
+
+// parenTitle reads Wizard's Tower, which numbers only the cards a set prints
+// more than once.
+func parenTitle(p product, v variant) (listing, bool) {
+	m := parenTitleRE.FindStringSubmatch(p.Title)
+	if m == nil {
+		return listing{}, false
+	}
+	l := listing{name: m[1], setCode: m[3], image: p.Image.URL}
+	_, l.edition, _ = strings.Cut(p.ProductType, " > ")
+	l.foreign = strings.Contains(l.edition, "[Japanese]")
+	l.readGroups(m[2])
+	if strings.Contains(l.edition, "Japanese Mystical Archive") || strings.Contains(l.edition, "Japanese Alternate") {
+		l.variation = strings.TrimSpace(l.variation + " Japanese")
+	}
+	l.foil = strings.Contains(m[4], "Foil")
+	l.etched = strings.Contains(m[4], "Etched")
+	if m[4] != "Foil" {
+		l.variation = strings.TrimSpace(l.variation + " " + m[4])
+	}
+	_, l.grade, _ = strings.Cut(v.Title, " - ")
+	l.readBack(backNumber(m[1] + m[2]))
+	l.readPromo()
+	return l, true
+}
+
+// backNumber is the second number of "Beast (006) // Elemental (008) Double-
+// Sided Token", behind the first's place.
+func backNumber(name string) string {
+	_, back, found := strings.Cut(name, " // ")
+	if !found {
+		return ""
+	}
+	for _, group := range groupRE.FindAllStringSubmatch(back, -1) {
+		if cleanNumber(group[1]) != "" {
+			return "//" + group[1]
+		}
+	}
+	return ""
+}
+
+// pairTitle reads Kingdom of the Titans, whose variants are titled "Near Mint
+// / English / Foil".
+func pairTitle(p product, v variant) (listing, bool) {
+	m := pairTitleRE.FindStringSubmatch(p.Title)
+	if m == nil {
+		return listing{}, false
+	}
+	l := listing{name: m[1], setCode: m[3], edition: p.Vendor}
+	l.name, l.variation = splitGroups(m[1] + m[2])
+	l.number = cleanNumber(m[4])
+	l.etched = strings.Contains(l.variation, "Etched")
+	id := handleIDRE.FindStringSubmatch(p.Handle)
+	// Some handles close with the number instead
+	if id != nil && !strings.Contains(p.Title, id[1]) {
+		l.tcgID = id[1]
+	}
+	values := strings.Split(v.Title, " / ")
+	l.grade = values[0]
+	if len(values) == 3 {
+		l.foreign = values[1] != "English"
+		l.foil = values[2] == "Foil"
+	}
+	l.readBack(m[4])
+	l.readPromo()
+	return l, true
+}
+
+// splitGroups takes the parenthesized wording off a name.
+func splitGroups(name string) (string, string) {
+	var groups []string
+	for _, group := range groupRE.FindAllStringSubmatch(name, -1) {
+		groups = append(groups, group[1])
+	}
+	return strings.Join(strings.Fields(groupRE.ReplaceAllString(name, "")), " "), strings.Join(groups, " ")
+}
+
+// readGroups sorts the number from the wording of a title's groups.
+func (l *listing) readGroups(groups string) {
+	var words []string
+	for _, group := range groupRE.FindAllStringSubmatch(groups, -1) {
+		if l.number == "" && group[1] != "" && group[1][0] >= '0' && group[1][0] <= '9' {
+			l.number = cleanNumber(group[1])
+			continue
+		}
+		words = append(words, group[1])
+	}
+	l.variation = strings.Join(words, " ")
+}
+
+// condition reads a grade, past the shelf Gamezilla names after it: "LP+
+// Moncton" is lightly played in Moncton.
+func condition(grade string) (mtgban.Condition, error) {
+	switch grade {
+	// Card Companion's scale, which Troll Trader publishes
+	case "Excellent":
+		return mtgban.SP, nil
+	case "Good", "Light Played":
+		return mtgban.MP, nil
+	case "Played":
+		return mtgban.HP, nil
+	// Spanky's lets either grade go under one
+	case "NM/LP":
+		return mtgban.SP, nil
+	}
+	cond, err := mtgban.ParseCondition(grade)
+	if err == nil {
+		return cond, nil
+	}
+	word, _, found := strings.Cut(grade, " ")
+	if !found {
+		return "", err
+	}
+	short, shortErr := mtgban.ParseCondition(strings.TrimSuffix(word, "+"))
+	if shortErr != nil {
+		return "", err
+	}
+	return short, nil
+}
+
+var (
+	errAmbiguous = errors.New("several printings fit")
+	errElsewhere = errors.New("landed on another printing")
+)
+
+// match finds the printing a listing names, by its picture where nothing else
+// tells which.
+func match(b *matcher.Backend, l listing) (string, error) {
+	cardID, err := matchTitle(b, l)
+	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
+		return cardID, err
+	}
+	pictured := matchImage(b, l)
+	if pictured != "" {
+		return pictured, nil
+	}
+	return "", err
+}
+
+// "files/212027.jpg" is named by TCGplayer's id, and Wizard's Tower's by
+// Scryfall's
+var imageIDRE = regexp.MustCompile(`/files/(?:(\d{4,7})|([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))[_.]`)
+
+// matchImage finds the printing a product's picture is named by. A shop can
+// reuse a picture, so it has to be one the title fits.
+func matchImage(b *matcher.Backend, l listing) string {
+	m := imageIDRE.FindStringSubmatch(l.image)
+	if m == nil || l.setCode == "" && !l.shelf {
+		return ""
+	}
+	uuid := b.ConvertID(matcher.IDSpaceTCGplayer, m[1])
+	if m[2] != "" {
+		uuid = b.ConvertID(matcher.IDSpaceScryfall, m[2])
+	}
+	cardID, err := inFinish(b, uuid, l)
+	if err != nil {
+		return ""
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil || co.Name != canonical(b, l.name) || !slices.Contains(setCodes(b, l), co.SetCode) ||
+		l.number != "" && !sameNumber(co.Number, l) || !promoAgrees(b, l, co.Card) || !treatmentAgrees(b, l, co.Card) {
+		return ""
+	}
+	return cardID
+}
+
+// matchTitle finds a listing by its codes, or by its wording where the
+// datastore holds none under them.
+func matchTitle(b *matcher.Backend, l listing) (string, error) {
+	if l.twoSided {
+		return matchPair(b, l)
+	}
+	if l.tcgID != "" {
+		cardID, err := lookupID(b, l)
+		if err != nil || cardID != "" {
+			return cardID, err
+		}
+	}
+	l.setCode = trueSet(l)
+	if l.number != "" && (l.setCode != "" || l.shelf) || l.origin != "" {
+		cardID, err := lookup(b, l)
+		if err != nil || cardID != "" {
+			return cardID, err
+		}
+	}
+	if l.number == "" && l.setCode != "" {
+		cardID, err := lookupName(b, l)
+		if err != nil || cardID != "" {
+			return cardID, err
+		}
+	}
+	cardID, err := matchWording(b, l)
+	if l.setCode+l.number == "" && isAliasing(err) {
+		// The set's regular printing is the one a title words nothing about
+		set, setErr := b.GetSetByName(l.edition)
+		if setErr == nil {
+			l.setCode = set.Code
+			named, nameErr := lookupName(b, l)
+			if nameErr == nil && named != "" {
+				return named, nil
+			}
+		}
+	}
+	return cardID, err
+}
+
+// isAliasing reports whether several printings answered a wording.
+func isAliasing(err error) bool {
+	var alias *matcher.AliasingError
+	return errors.As(err, &alias)
+}
+
+// lookupID finds a listing by TCGplayer's id, where the card it names is the
+// title's and the title's own number does not lead to another printing.
+func lookupID(b *matcher.Backend, l listing) (string, error) {
+	cardID, err := inFinish(b, b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID), l)
+	if err != nil {
+		return "", nil
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil || co.Name != canonical(b, l.name) {
+		return "", nil
+	}
+	if l.number == "" || sameNumber(co.Number, l) {
+		return cardID, nil
+	}
+	l.tcgID = ""
+	other, err := matchTitle(b, l)
+	if err == nil && other != cardID {
+		return "", fmt.Errorf("%w: %s %s and id on %s", errAmbiguous, l.setCode, l.number, co)
+	}
+	return cardID, nil
+}
+
+// trueSet is the set of a code that some shops give two: the first Elves vs.
+// Goblins deck shares its reprint's, and the retro frames of Modern Horizons
+// their set's, numbered from 1 again.
+func trueSet(l listing) string {
+	retro := strings.Contains(l.variation, "Retro Frame") && atoi(digits(l.number)) <= 50
+	switch {
+	case l.setCode == "EVG" && l.edition == "Duel Decks: Elves vs. Goblins":
+		return "DD1"
+	case l.setCode == "MH1" && l.number != "" && retro:
+		return "H1R"
+	case l.setCode == "MH2" && l.number != "" && retro:
+		return "H2R"
+	}
+	return l.setCode
+}
+
+// lookupName finds a listing without a number in its set: the one printing of
+// the name, or the regular one of several where the title words none.
+func lookupName(b *matcher.Backend, l listing) (string, error) {
+	set, found := b.Sets[l.setCode]
+	if !found {
+		return "", nil
+	}
+	var fits, regular []matcher.Card
+	for _, card := range b.MatchInSet(canonical(b, l.name), l.setCode) {
+		if card.Language != "" && card.Language != "English" || !soldAs(card, l) ||
+			!promoAgrees(b, l, card) || !treatmentAgrees(b, l, card) {
+			continue
+		}
+		fits = append(fits, card)
+		number := atoi(digits(card.Number))
+		if number > 0 && number <= set.BaseSetSize {
+			regular = append(regular, card)
+		}
+	}
+	switch {
+	case len(fits) == 1:
+		return inFinish(b, fits[0].UUID, l)
+	case l.variation == "" && len(regular) == 1:
+		return inFinish(b, regular[0].UUID, l)
+	case l.variation == "" && len(fits) > 1:
+		return "", fmt.Errorf("%w: %s", errAmbiguous, l.setCode)
+	}
+	return "", nil
+}
+
+// matchPair finds a two-sided token, numbered by both of its faces.
+func matchPair(b *matcher.Backend, l listing) (string, error) {
+	if l.setCode == "" {
+		set, err := b.GetSetByName(l.edition)
+		if err != nil {
+			return "", matcher.ErrUnsupported
+		}
+		l.setCode = set.Code
+	}
+	code := cmp.Or(magic.SetTokenSetCode(b, l.setCode), l.setCode)
+	for _, number := range []string{l.number, l.back} {
+		if number == "" {
+			continue
+		}
+		id := magic.MatchNativeTokenPair(b, code, number, l.name)
+		if id == "" {
+			id = magic.MatchTokenPairingBySetNumber(b, code, number, l.name, l.foil)
+		}
+		if id == "" {
+			continue
+		}
+		cardID, err := b.MatchID(id, l.foil)
+		if err != nil {
+			return "", err
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			return "", err
+		}
+		// The datastore can hold one face alone, another product
+		if strings.Contains(co.Number, "/") || strings.Contains(co.Name, " // ") {
+			return cardID, nil
+		}
+	}
+	return "", matcher.ErrUnsupported
+}
+
+// lookup finds a listing's set and number in the datastore, answering neither
+// a card nor an error where it holds nothing under them. The datastore tells
+// by a letter some printings the shops give one number: "96s" is the
+// prerelease of 96, "210p" its promo pack copy and "308★" its foil.
+func lookup(b *matcher.Backend, l listing) (string, error) {
+	name := canonical(b, l.name)
+	japanese := japaneseArtRE.MatchString(l.variation)
+	known := false
+	var fits, abroad []matcher.Card
+	for _, code := range setCodes(b, l) {
+		for _, card := range b.MatchInSet(name, code) {
+			if !sameNumber(card.Number, l) {
+				continue
+			}
+			if card.Language != "" && card.Language != "English" {
+				if japanese || strings.EqualFold(card.Number, l.number) {
+					abroad = append(abroad, card)
+				}
+				continue
+			}
+			known = true
+			// A dagger is a variant of the same number, told by wording
+			if l.variation != "" && strings.HasSuffix(card.Number, "†") {
+				return "", nil
+			}
+			if soldAs(card, l) && promoAgrees(b, l, card) && treatmentAgrees(b, l, card) {
+				fits = append(fits, card)
+			}
+		}
+	}
+	// Some arts were printed in one other language alone, under a number of
+	// their own or the English card's with a star
+	if len(abroad) == 1 && (japanese || !known || abroad[0].Number == l.number && strings.HasSuffix(l.number, "★")) {
+		return inFinish(b, abroad[0].UUID, l)
+	}
+	if !known {
+		return onlyPrinting(b, l, name)
+	}
+
+	if strings.HasSuffix(l.number, "★") {
+		fits = slices.DeleteFunc(fits, func(card matcher.Card) bool { return card.Number != l.number })
+	}
+	want := l.number
+	// A set with full art lands numbers the plain ones "251a"
+	plain := slices.ContainsFunc(fits, func(card matcher.Card) bool {
+		return card.Number == l.number+"a" && slices.Contains(card.Supertypes, "Basic")
+	})
+	if plain && !strings.Contains(l.variation, "Full Art") {
+		want += "a"
+	}
+	for _, card := range fits {
+		if strings.EqualFold(card.Number, want) {
+			if l.variation != "" && strings.HasSuffix(card.Number, "a") && !plain {
+				// A shop can letter every art "a" and word which it is
+				return matchArt(b, l, card)
+			}
+			return inFinish(b, card.UUID, l)
+		}
+	}
+	switch len(fits) {
+	case 0:
+		return "", fmt.Errorf("%w: %s %s", errElsewhere, l.setCode, l.number)
+	case 1:
+		return inFinish(b, fits[0].UUID, l)
+	}
+	return "", fmt.Errorf("%w: %s %s", errAmbiguous, l.setCode, l.number)
+}
+
+// matchArt finds the art a listing's letter names, unless its wording names
+// another.
+func matchArt(b *matcher.Backend, l listing, card matcher.Card) (string, error) {
+	lettered, err := inFinish(b, card.UUID, l)
+	if err != nil {
+		return "", err
+	}
+	worded, wordErr := matchWording(b, l)
+	if wordErr == nil && worded != lettered {
+		return "", fmt.Errorf("%w: %s %s", errAmbiguous, l.setCode, l.number)
+	}
+	return lettered, nil
+}
+
+// setCodes lists the codes the datastore may file a listing under: the shop's,
+// its tokens', and its promos', which the shops also spell "PRMKM", "PPECL"
+// or as the set's own.
+func setCodes(b *matcher.Backend, l listing) []string {
+	if l.shelf {
+		codes, err := b.Printings4Card(canonical(b, l.name))
+		if err != nil {
+			return nil
+		}
+		return codes
+	}
+	codes := []string{l.setCode, magic.SetTokenSetCode(b, l.setCode)}
+	if strings.Contains(l.edition, "Promo") {
+		codes = append(codes, "P"+l.setCode, "P"+strings.TrimPrefix(l.setCode, "PR"), "P"+strings.TrimPrefix(l.setCode, "PP"))
+	}
+	slices.Sort(codes)
+	return slices.Compact(codes)
+}
+
+// sameNumber reports whether a printing's number is the listing's, letters
+// aside, or for a reprint numbered by its origin, of that origin.
+func sameNumber(number string, l listing) bool {
+	if l.origin != "" && l.number == "" {
+		return strings.HasPrefix(number, l.origin+"-")
+	}
+	if l.origin == "" && l.setCode == "PLST" {
+		// Some shops leave the origin out
+		_, number, _ = strings.Cut(number, "-")
+	}
+	return strings.EqualFold(digits(number), digits(l.number))
+}
+
+// onlyPrinting finds a name printed once in its set, whose number a shop can
+// have from another source: old sets carried none. A number past the set's
+// regular cards means a printing the datastore lacks.
+func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
+	set, found := b.Sets[l.setCode]
+	if !found || atoi(digits(l.number)) > set.BaseSetSize || set.Type == "promo" || set.Type == "box" {
+		return "", nil
+	}
+	cards := b.MatchInSet(name, l.setCode)
+	if len(cards) != 1 || !soldAs(cards[0], l) || !promoAgrees(b, l, cards[0]) || !treatmentAgrees(b, l, cards[0]) {
+		return "", nil
+	}
+	return inFinish(b, cards[0].UUID, l)
+}
+
+// matchWording leaves a listing to the matcher, and refuses an answer its
+// number or promo contradicts, or one the wording did not decide.
+func matchWording(b *matcher.Backend, l listing) (string, error) {
+	if l.edition == "" {
+		return "", fmt.Errorf("no %q in %s numbered %s", l.name, l.setCode, l.number)
+	}
+	in := matcher.InputCard{Name: l.name, Edition: l.edition, Variation: l.variation, Foil: l.foil}
+	if l.etched {
+		in.Finish = matcher.FinishEtched
+	}
+	cardID, err := b.Match(&in)
+	if err != nil {
+		return "", err
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	_, known := b.Sets[l.setCode]
+	if known && l.number == "" && co.SetCode != l.setCode {
+		return "", fmt.Errorf("%w: %s on %s", errElsewhere, l.setCode, co)
+	}
+	if l.number+l.origin != "" && !sameNumber(co.Number, l) || !promoAgrees(b, l, co.Card) || !treatmentAgrees(b, l, co.Card) {
+		return "", fmt.Errorf("%w: %s %s on %s", errElsewhere, l.setCode, l.number, co)
+	}
+	arts := 0
+	for _, card := range b.MatchInSet(co.Name, co.SetCode) {
+		if digits(card.Number) == digits(co.Number) && soldAs(card, l) && promoAgrees(b, l, card) {
+			arts++
+		}
+	}
+	if arts > 1 && (l.variation != "" || !strings.EqualFold(digits(co.Number), co.Number)) {
+		// The matcher can settle on the first of several arts whatever the
+		// wording says
+		blank := matcher.InputCard{Name: l.name, Edition: l.edition, Foil: l.foil, Finish: in.Finish}
+		blankID, blankErr := b.Match(&blank)
+		if l.variation == "" || blankErr == nil && blankID == cardID {
+			return "", fmt.Errorf("%w: %s", errAmbiguous, co)
+		}
+	}
+	return cardID, nil
+}
+
+// promoAgrees reports whether a printing is the promo a listing words, or
+// none where it words none. A prerelease or promo pack copy shares its number
+// with the other promos of the card.
+func promoAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
+	promos := strings.Contains(l.edition, "Promo")
+	// A launch or intro pack promo can sit in a "Prerelease Promos" set
+	prerelease := strings.Contains(l.variation, "Prerelease") ||
+		l.variation == "" && strings.Contains(l.edition, "Prerelease")
+	pack := strings.Contains(l.variation, "Promo Pack")
+	for _, promo := range []struct {
+		said bool
+		kind string
+	}{{prerelease, magic.PromoTypePrerelease}, {pack, magic.PromoTypePromoPack}} {
+		has := card.HasPromoType(promo.kind)
+		if promo.said && !has || has && !promo.said && promos {
+			return false
+		}
+	}
+	// A promo is not the set's regular printing
+	set := b.Sets[card.SetCode]
+	return !promos || set == nil || set.Type == "promo" || set.Type == "box" ||
+		len(card.PromoTypes) > 0 || set.BaseSetSize > 0 && atoi(digits(card.Number)) > set.BaseSetSize
+}
+
+// "JP Alternate Art" and "Japanese Alternate Art"
+var japaneseArtRE = regexp.MustCompile(`(?:JP|Japanese) Alternate`)
+
+// treatments are the wordings a printing can be checked against.
+var treatments = map[string]func(matcher.Card) bool{
+	"Extended Art": func(c matcher.Card) bool { return c.HasFrameEffect("extendedart") },
+	"Borderless":   func(c matcher.Card) bool { return c.BorderColor == "borderless" },
+	"Toppers":      func(c matcher.Card) bool { return c.BorderColor == "borderless" },
+	"Retro Frame":  func(c matcher.Card) bool { return c.FrameVersion == "1997" },
+}
+
+// treatmentAgrees reports whether a printing has the treatment a listing
+// words, wherever another printing in the set does: the shops word some the
+// datastore does not mark, and number others as the regular card.
+func treatmentAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
+	if strings.Contains(l.variation, "Oversized") && !card.IsOversized ||
+		strings.Contains(l.variation, "Serialized") != strings.HasSuffix(card.Number, "z") ||
+		japaneseArtRE.MatchString(l.variation) && card.Language != "Japanese" ||
+		strings.Contains(l.variation, "Display Commander") {
+		return false
+	}
+	for word, has := range treatments {
+		if strings.Contains(l.variation, word) && !has(card) &&
+			slices.ContainsFunc(b.MatchInSet(card.Name, card.SetCode), has) {
+			return false
+		}
+	}
+	return true
+}
+
+func soldAs(card matcher.Card, l listing) bool {
+	switch {
+	case l.etched:
+		return card.HasFinish(matcher.FinishEtched)
+	case l.foil:
+		return card.HasFinish(matcher.FinishFoil) || card.HasFinish(matcher.FinishEtched)
+	}
+	return card.HasFinish(matcher.FinishNonfoil)
+}
+
+// inFinish returns a printing in the finish a listing sells, which calls an
+// etched foil a foil where the printing has no other.
+func inFinish(b *matcher.Backend, uuid string, l listing) (string, error) {
+	co, err := b.GetUUID(uuid)
+	if err != nil {
+		return "", err
+	}
+	etched := l.etched || l.foil && !co.HasFinish(matcher.FinishFoil)
+	cardID, err := b.MatchID(uuid, l.foil, etched)
+	if err != nil {
+		return "", err
+	}
+	landed, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	if (landed.Foil || landed.Etched) != (l.foil || l.etched) || l.etched && !landed.Etched {
+		return "", fmt.Errorf("%w: %s", matcher.ErrCardWrongFinish, landed)
+	}
+	return cardID, nil
+}
+
+// canonical spells a name the way the datastore does: "Spirit Token" is
+// Spirit, and either face names a double-faced card.
+func canonical(b *matcher.Backend, name string) string {
+	walker, found := strings.CutPrefix(name, "Emblem - ")
+	if found {
+		name = walker + " Emblem"
+	}
+	front, _, _ := strings.Cut(name, " // ")
+	// A flavor name can come before or after the card's own
+	before, after, _ := strings.Cut(name, " - ")
+	for _, try := range []string{name, front, magic.CleanFaceName(name), before, after} {
+		if try == "" {
+			continue
+		}
+		ids, err := b.SearchEquals(try)
+		if err != nil || len(ids) == 0 {
+			continue
+		}
+		co, err := b.GetUUID(ids[0])
+		if err == nil {
+			return co.Name
+		}
+	}
+	return name
+}
+
+var digitsRE = regexp.MustCompile(`\d+$`)
+
+// digits reads a number without its letters: 210 for "210p", and "ALA-103"
+// for a List reprint numbered by its origin.
+func digits(number string) string {
+	origin, last, found := strings.Cut(number, "-")
+	if !found {
+		origin, last = "", number
+	}
+	last = strings.TrimRight(last, "abcdefghijklmnopqrstuvwxyz★†")
+	if !digitsRE.MatchString(last) {
+		return number
+	}
+	return origin + last
+}
+
+func atoi(s string) int {
+	n, err := strconv.Atoi(s)
+	if err != nil {
+		return 0
+	}
+	return n
+}

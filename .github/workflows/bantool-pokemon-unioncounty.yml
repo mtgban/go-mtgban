@@ -1,0 +1,26 @@
+name: pokemon / unioncounty
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-unioncounty, pokemon-all]
+  schedule:
+    - cron: "14 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-unioncounty
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: unioncounty
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

@@ -1,0 +1,177 @@
+package shopify
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/matcher"
+
+	_ "github.com/mtgban/go-mtgban/matcher/games"
+)
+
+// gameCase is a real listing of a shop. An empty want is one left out.
+type gameCase struct {
+	read                gameFormat
+	title, variant, sku string
+	want                string
+}
+
+func testGame(t *testing.T, b *matcher.Backend, cases []gameCase) {
+	for _, tc := range cases {
+		l, ok := tc.read(b.Game, product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
+		if !ok {
+			t.Errorf("%s: unread", tc.title)
+			continue
+		}
+		got := ""
+		cardID, err := matchGame(b, l)
+		if err == nil {
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s | %s: got %q (%v), want %q", tc.title, tc.variant, got, err, tc.want)
+		}
+	}
+}
+
+// TestTrailingWording keeps two cards of one number apart by what Card
+// Companion words behind it.
+func TestTrailingWording(t *testing.T) {
+	for _, tc := range []struct {
+		game                        matcher.Game
+		plain, worded, variant, sku string
+	}{
+		{matcher.GameOnePiece, "Yasopp (OP17-031)", "Yasopp (OP17-031) - Alternative Art", "Foil / Near Mint", "cc-op17-yasopp-031-nm-f"},
+		{matcher.GamePokemon, "Riolu (10)", "Riolu - Pokemon Center Exclusive (10)", "Holofoil / Near Mint", "cc-megp-riolu-10-nm-f"},
+		{matcher.GamePokemon, "Tatsugiri (118)", "Tatsugiri - Prerelease | Staff (118)", "Holofoil / Near Mint", "cc-svp-tatsugiri-118-nm-f"},
+	} {
+		t.Run(tc.worded, func(t *testing.T) {
+			b := gametest.Backend(t, tc.game)
+			var found []string
+			for _, title := range []string{tc.plain, tc.worded} {
+				l, _ := companionGame(b.Game, product{Title: title}, variant{Title: tc.variant, SKU: tc.sku})
+				cardID, err := matchGame(b, l)
+				if err != nil {
+					t.Fatalf("%s: %v", title, err)
+				}
+				found = append(found, cardID)
+			}
+			if found[0] == found[1] {
+				t.Errorf("%s and its plain card are both %s", tc.worded, found[0])
+			}
+		})
+	}
+}
+
+func TestFleshAndBlood(t *testing.T) {
+	testGame(t, gametest.Backend(t, matcher.GameFleshAndBlood), []gameCase{
+		{bracketGame, "Life for a Life (Blue) [ARC166] Unlimited Edition Normal", "Near Mint Unlimited Normal", "", "Life for a Life (Blue)|ARC|ARC166|unlimitededitionnormal"},
+		{dashGame, "Flesh & Blood - Welcome to Rathe - Alpha Rampage (Majestic) - WTR006 (Rainbow Foil)", "Default Title", "FABWTRSC-006F", "Alpha Rampage|WTR|WTR006|unlimitededitionrainbowfoil"},
+		// Sold in two print runs, neither named
+		{dashGame, "Flesh & Blood - Monarch - Arc Light Sentinel (Majestic) MON005", "Default Title", "FABMONSC-005", ""},
+	})
+}
+
+func TestGundam(t *testing.T) {
+	testGame(t, gametest.Backend(t, matcher.GameGundam), []gameCase{
+		{pairGame, "Gundam Exia (ST07-002) (C+) [ST07 - ST07-002]", "Near Mint / English / Holofoil", "", "Gundam Exia|ST07|ST07-002|holofoil"},
+	})
+}
+
+func TestLorcana(t *testing.T) {
+	testGame(t, gametest.Backend(t, matcher.GameLorcana), []gameCase{
+		{companionGame, "Ingenious Device (201)", "Foil / Near Mint", "cc-10-ingeniousdevice-201-nm-f", "Ingenious Device|10|201|coldfoil"},
+		{parenGame, "Goofy, Extreme Athlete (0139) - Cold Foil", "NM - Near Mint", "LOR-08-CF-178", "Goofy - Extreme Athlete|7|139|coldfoil"},
+		{pairGame, "Banzai - Gluttonous Predator [5 - 80/204]", "Near Mint / English / Normal", "", "Banzai - Gluttonous Predator|5|80|nonfoil"},
+		{dashGame, "Lorcana - The First Chapter - Cinderella - Gentle and Kind (Uncommon) - 03/204", "Default Title", "LORSC-TFC-003", "Cinderella - Gentle and Kind|1|3|nonfoil"},
+	})
+}
+
+func TestOnePiece(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameOnePiece)
+	testGame(t, b, []gameCase{
+		{bracketGame, "Thousand Sunny (Pirate Foil) [Premium Booster -The Best- Vol. 2]", "NM Saint John Foil", "PRB-02-ST14-017-PIRATE-EN-FO-3", "Thousand Sunny|PRB02|ST14-017|foil"},
+		{companionGame, "Yasopp (OP17-031) - Alternative Art", "Foil / Near Mint", "cc-op17-yasoppalternateart-031-nm-f", "Yasopp|OP17|OP17-031|foil"},
+		{codeGame, "Gyats (OP04-080) (OP04 PRE)", "Near Mint", "7433348", "Gyats|OP04-PRE|OP04-080|nonfoil"},
+		{codeGame, "Jewelry Bonney (ST02-007) (OPRP)", "Near Mint", "8389737", "Jewelry Bonney|OP-RP|ST02-007|nonfoil"},
+		{codeGame, "Trafalgar Law (ST02-009) (OPRP)", "Near Mint", "8389762", "Trafalgar Law|OP-RP|ST02-009|nonfoil"},
+		{dashGame, "One Piece - Premium Booster - Otama (Uncommon) - PRB-01-OP01-006a", "Default Title", "OPSC-PRB-01-OP01-006a", "Otama|PRB01|OP01-006|foil"},
+	})
+	l, _ := bracketGame(b.Game, product{Title: "DON!! Card (Gold) [Royal Blood]"}, variant{Title: "Near Mint"})
+	_, err := matchGame(b, l)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a DON!! card: got %v, want unsupported", err)
+	}
+}
+
+func TestPokemon(t *testing.T) {
+	testGame(t, gametest.Backend(t, matcher.GamePokemon), []gameCase{
+		{bracketGame, "Weavile (134/193) [Scarlet & Violet: Paldea Evolved]", "Near Mint Reverse Holofoil", "", "Weavile|PAL|134|reverseholofoil"},
+		// A gallery the datastore files apart
+		{bracketGame, "Bibarel (GG25/GG70) [Sword & Shield: Crown Zenith]", "NM Saint John Holofoil", "CRZ-GG25-EN-HF-3", "Bibarel|CRZ-GG|GG25|holofoil"},
+		{pairGame, "Melony [ASR:TG - TG26/TG30]", "Near Mint / English / Holofoil", "", "Melony|ASR-TG|TG26|holofoil"},
+		{pairGame, "Dark Ariados [RR - 30/109]", "Near Mint / English / Reverse Holofoil", "", "Dark Ariados|RR-1428|30|reverseholofoil"},
+		{pairGame, "Rapid Strike Urshifu V [BST - 152/163]", "Near Mint / English / Holofoil", "", "Rapid Strike Urshifu V|BST-2765|152|holofoil"},
+		{codeGame, "Mew (011/025) (CLB)", "Near Mint - Holofoil", "5236111", "Mew|CEL|011|holofoil"},
+		{codeGame, "Rapid Strike Urshifu V (Full Art) (152/163) (SWSH05)", "Near Mint - Holofoil", "4816694", "Rapid Strike Urshifu V|BST-2765|152|holofoil"},
+		{companionGame, "Dudunsparce - Poke Ball Pattern (80)", "Holofoil / Near Mint", "cc-sv8pt5-dudunsparce-80-pokeballpattern-nm-f", "Dudunsparce|PRE|080|holofoil"},
+		// Stamped cards are printings of their own at the set card's number
+		{bracketGame, "Sandaconda (082/163) (EB Games Exclusive) [Sword & Shield: Battle Styles]", "Near Mint Holofoil", "SWSH5-082/163-EB-EN-HF-1", "Sandaconda|MCAP|082|holofoil"},
+		{bracketGame, "Oricorio (46/145) (League Promo) [Sun & Moon: Guardians Rising]", "Lightly Played Reverse Holofoil", "", "Oricorio|PR-1539|046|reverseholofoil"},
+		{bracketGame, "Dedenne (078/189) (Thank You Promo) [Sword & Shield: Darkness Ablaze]", "Lightly Played Reverse Holofoil", "", "Dedenne|PR-1539|078|reverseholofoil"},
+		{bracketGame, "Rare Candy (142/168) (League Promo) [Sun & Moon: Celestial Storm]", "Near Mint Reverse Holofoil", "", ""},
+		// A reprint keeping the number of the card it celebrates
+		{companionGame, "Garchomp C Lv.X (145)", "Holofoil / Near Mint", "cc-cel25c-garchompclvx-145-nm-f", "Garchomp C LV.X|CCC|145|holofoil"},
+		// A code nobody knows is no reason to price another set's card
+		{companionGame, "Garchomp C Lv.X (145)", "Holofoil / Near Mint", "cc-zz9-garchompclvx-145-nm-f", ""},
+		// Wild Force was printed in Japanese alone
+		{dashGame, "Pokemon - Wild Force - Cottonee - 007/071", "Default Title", "POKJPSC-23651", ""},
+	})
+}
+
+func TestRiftbound(t *testing.T) {
+	testGame(t, gametest.Backend(t, matcher.GameRiftbound), []gameCase{
+		{bracketGame, "Yasuo - Windrider (Alternate Art) (205a/298) [Origins] Foil", "Near Mint", "RIF-O-205a/298-F-XJPP5CAEEU-1", "Yasuo|OGN|205a|foil"},
+		{companionGame, "Needlessly Large Yordle (55)", "Foil / Near Mint", "cc-spf-needlesslylargeyordle-55-nm-f", "Needlessly Large Yordle|SFD|55|foil"},
+		{dashGame, "Riftbound: League of Legends TCG - Spiritforged - Against the Odds - 001/221", "Default Title", "RIFT-SFD-001-866723", "Against the Odds|SFD|1|nonfoil"},
+	})
+}
+
+func TestYuGiOh(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameYuGiOh)
+	testGame(t, b, []gameCase{
+		{bracketGame, "Dissolverock (25th Anniversary) [LOB-EN031] Common", "LP+ Fredericton Unlimited", "LOB-EN031-25TH-EN-UL-4", "Dissolverock|LOB-EN-23050|LOB-EN031|unlimited"},
+		{dashGame, "Yu-Gi-Oh! - Legendary Collection: 25th Anniversary Edition - Obelisk the Tormentor (Ultra Rare) LC01-25-EN001", "NM", "YGOSC-LC01-25-EN001-NM", "Obelisk the Tormentor|LC01-22895|LC01-EN001|limited"},
+		// Sold in two print runs, neither named
+		{dashGame, "Yu-Gi-Oh! - Primal Origin - Gazer Shark - 6/99", "Default Title", "YGOPO6", ""},
+	})
+
+	// Kingdom of the Titans closes a handle with TCGplayer's id, which tells
+	// an abbreviated rarity
+	storm := product{Title: "Storm Shooter (UTR) [CDIP - CDIP-EN032]", Handle: "storm-shooter-utr-cdip-cdip-en032-58585"}
+	l, _ := pairGame(b.Game, storm, variant{Title: "Lightly Played / English / 1st Edition"})
+	cardID, err := matchGame(b, l)
+	co, _ := b.GetUUID(cardID)
+	if err != nil || b.RarityLabel(co.Rarity) != "Ultimate Rare" {
+		t.Errorf("%s: got %v (%v)", storm.Title, co, err)
+	}
+
+	// One number in several rarities
+	seen := map[string]string{}
+	for _, title := range []string{
+		"Solemn Strike (Quarter Century Secret Rare) [RA02-EN079] Quarter Century Secret Rare",
+		"Solemn Strike (UR) [RA02-EN079] Ultra Rare",
+	} {
+		l, _ := bracketGame(b.Game, product{Title: title}, variant{Title: "Near Mint 1st Edition"})
+		cardID, err := matchGame(b, l)
+		if err != nil || seen[cardID] != "" {
+			t.Errorf("%s: got %q (%v), already %q", title, cardID, err, seen[cardID])
+		}
+		seen[cardID] = title
+	}
+}
