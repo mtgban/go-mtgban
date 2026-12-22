@@ -84,7 +84,7 @@ func TestPlace(t *testing.T) {
 		want[tc.id] = tc.number
 	}
 
-	at := place(b, shelf, listings)
+	at := place(b, shelf, true, listings)
 	for _, l := range listings {
 		cardID, err := match(b, shelf, l, false, at)
 		if err != nil {
@@ -102,9 +102,56 @@ func TestPlace(t *testing.T) {
 
 	// On its own nothing tells which frame it is
 	alone := listing("217453", "Flooded Strand", "//media.wizards.com/x.png", false)
-	_, err := match(b, shelf, alone, false, place(b, shelf, []tmListing{alone}))
+	_, err := match(b, shelf, alone, false, place(b, shelf, true, []tmListing{alone}))
 	if !errors.Is(err, errUnplaced) {
 		t.Errorf("Flooded Strand alone: got %v, want errUnplaced", err)
+	}
+}
+
+// TestPlaceLeavesOpen covers the listings that say less than their printing.
+func TestPlaceLeavesOpen(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const picture = "//media.wizards.com/x.png"
+	for _, tc := range []struct {
+		desc, shelf string
+		split       bool
+		listings    []tmListing
+	}{
+		{"arts sharing a number", "Fallen Empires", false, []tmListing{
+			listing("20038", "Homarid", picture, false),
+			listing("20039", "Homarid", picture, false),
+			listing("20040", "Homarid", picture, false),
+			listing("20041", "Homarid", picture, false),
+		}},
+		{"a misprint sharing a number", "Portal", false, []tmListing{
+			listing("1", "Blaze", picture, false),
+		}},
+		{"a set with no variants shelf", "The Brothers' War Retro Artifacts", false, []tmListing{
+			listing("174201", "Altar of Dementia", picture, false),
+		}},
+		{"a name twice on a regular shelf", "Duskmourn: House of Horror", true, []tmListing{
+			listing("224398", "Norin, Swift Survivalist", picture, false),
+			listing("224702", "Norin, Swift Survivalist", picture, false),
+		}},
+	} {
+		at := place(b, tc.shelf, tc.split, tc.listings)
+		for _, l := range tc.listings {
+			cardID, err := match(b, tc.shelf, l, false, at)
+			if !errors.Is(err, errUnplaced) {
+				t.Errorf("%s: %s %s: got %q, %v, want errUnplaced", tc.desc, l.ID, l.Name, cardID, err)
+			}
+		}
+	}
+}
+
+// TestSplitShelves reads which sets keep their variants apart.
+func TestSplitShelves(t *testing.T) {
+	split := splitShelves([]tmSet{
+		{Name: "Modern Horizons 2"}, {Name: "Modern Horizons 2 Variants Etched"},
+		{Name: "Bloomburrow"}, {Name: "Bloomburrow Variants"}, {Name: "Homelands"},
+	})
+	if len(split) != 2 || !split["Modern Horizons 2"] || !split["Bloomburrow"] {
+		t.Errorf("got %v", split)
 	}
 }
 
@@ -124,7 +171,8 @@ func TestMatch(t *testing.T) {
 		{"Buy A Box", listing("1", "Nexus of Fate", picture, true), "M19", "306"},
 		{"Asia Pacific Lands", listing("1", "Swamp", "//magiccards.info/scans/en/apac/5.jpg", false), "PALP", "5"},
 	} {
-		cardID, err := match(b, tc.shelf, tc.listing, tc.listing.Offers[0].Foil, nil)
+		at := place(b, tc.shelf, true, []tmListing{tc.listing})
+		cardID, err := match(b, tc.shelf, tc.listing, tc.listing.Offers[0].Foil, at)
 		if err != nil {
 			t.Errorf("%s: %v", tc.listing.Name, err)
 			continue

@@ -43,6 +43,9 @@ type TokyoMTG struct {
 	inventoryDate time.Time
 	inventory     mtgban.InventoryRecord
 
+	// split names the shelves whose variants have a shelf of their own.
+	split map[string]bool
+
 	priced, unplaced int
 }
 
@@ -133,7 +136,7 @@ func (tm *TokyoMTG) processShelf(s shelf) {
 			listings = append(listings, listing)
 		}
 	}
-	at := place(tm.backend, s.name, listings)
+	at := place(tm.backend, s.name, tm.split[s.name], listings)
 	for _, listing := range listings {
 		for _, offer := range listing.Offers {
 			tm.addOffer(s.name, listing, offer, at, storeName, tmCondition(offer.Played))
@@ -160,7 +163,7 @@ func (tm *TokyoMTG) addScan(listing tmListing) {
 	}
 }
 
-func (tm *TokyoMTG) addOffer(shelfName string, listing tmListing, offer tmOffer, at map[string]matcher.Card, seller string, grade mtgban.Condition) {
+func (tm *TokyoMTG) addOffer(shelfName string, listing tmListing, offer tmOffer, at map[string][]candidate, seller string, grade mtgban.Condition) {
 	link := listingURL + listing.ID
 	cardID, err := match(tm.backend, shelfName, listing, offer.Foil, at)
 	if errors.Is(err, matcher.ErrUnsupported) {
@@ -232,6 +235,7 @@ func (tm *TokyoMTG) scrape(ctx context.Context) error {
 		sessions <- client
 	}
 	tm.printf("Found %d sets", len(sets))
+	tm.split = splitShelves(sets)
 	sets = append(sets, tmSet{ID: highEndID, Name: "High End"})
 
 	failed := mtgban.WorkerPool(ctx, workers, sets,

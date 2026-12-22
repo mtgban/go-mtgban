@@ -33,14 +33,17 @@ order:
 
 1. a picture hosted by Scryfall carries the printing's Scryfall id;
 2. one from magiccards.info carries its set and number;
-3. a name with one printing on its shelf needs nothing more;
+3. a name with one printing on its shelf needs nothing more. A shelf holds a
+   set's regular printings alone only where the set has a `Variants` shelf, and
+   not for a name it lists twice or whose id is out of its run;
 4. otherwise the listing's own id places it. The store numbered a set's cards
    in collector number order, two apart where each is listed in English and
    Japanese, so the listings around one tell which number its id stands for.
 
 An `Etched` shelf holds etched foils, which the listing calls foil. A listing
 the fourth step leaves open is logged and left out, as is one that
-lands outside the set its shelf names.
+lands outside the set its shelf names. Arts sharing a number, Homarid `19a` to
+`19d`, always stay open unless the picture tells them apart.
 
 ## Buylist
 
