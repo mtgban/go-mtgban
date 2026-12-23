@@ -1,0 +1,26 @@
+name: riftbound / magicstronghold
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-magicstronghold, riftbound-all]
+  schedule:
+    - cron: "10 14 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicstronghold
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicstronghold
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit
