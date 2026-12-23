@@ -45,15 +45,15 @@ var flavorRE = regexp.MustCompile(`\s*\[([^\[\]]*)\]`)
 // conditions are the grades of a British shop: "Excellent" is what others
 // call lightly played, and "Good" played.
 var conditions = map[string]mtgban.Condition{
-	"Mint / Near Mint": mtgban.NM,
-	"Excellent":        mtgban.SP,
-	"Good":             mtgban.MP,
-	"Heavily Played":   mtgban.HP,
-	"Poor":             mtgban.PO,
+	"Mint/Near Mint": mtgban.NM,
+	"Excellent":      mtgban.SP,
+	"Good":           mtgban.MP,
+	"Heavily Played": mtgban.HP,
+	"Poor":           mtgban.PO,
 }
 
 func condition(grade string) (mtgban.Condition, error) {
-	cond, found := conditions[grade]
+	cond, found := conditions[strings.ReplaceAll(grade, " / ", "/")]
 	if !found {
 		return "", fmt.Errorf("%w: %q", mtgban.ErrInvalidCondition, grade)
 	}

@@ -23,6 +23,10 @@ var hashRE = regexp.MustCompile(`#(\d+[a-z]?)`)
 // Token".
 var tokenTitleRE = regexp.MustCompile(`^.+ - (.+?)(?: Token)?$`)
 
+// guildKitRE finds what a guild kit's land has after its name, "Island (#27)
+// Azorius Guild Kit - Island".
+var guildKitRE = regexp.MustCompile(` \w+ Guild Kit - .+$`)
+
 const promoShelf = "Promotional Cards"
 
 func readMagic(p product) (listing, error) {
@@ -50,7 +54,8 @@ func readMagic(p product) (listing, error) {
 
 	m := magicSKURE.FindStringSubmatch(p.SKU)
 	reprint := strings.Contains(title, "The List Reprint")
-	if m == nil || edition == promoShelf || strings.HasPrefix(m[5], "P") || reprint {
+	promo := m != nil && (strings.HasPrefix(m[5], "P") || m[5] == "AM")
+	if m == nil || edition == promoShelf || promo || reprint {
 		return l, nil
 	}
 	l.setCode = m[1]
@@ -94,6 +99,10 @@ func readMagic(p product) (listing, error) {
 		l.name = strings.TrimSpace(hashRE.ReplaceAllString(l.name, ""))
 		l.words = slices.DeleteFunc(l.words, func(word string) bool { return strings.HasPrefix(word, "#") })
 	}
+	l.name = guildKitRE.ReplaceAllString(l.name, "")
+	if l.token {
+		l.name = strings.TrimPrefix(l.name, edition+" ")
+	}
 	return l, nil
 }
 
@@ -129,6 +138,12 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	}
 
 	held := b.MatchInSet(l.name, set.Code)
+	bare, found := strings.CutSuffix(l.name, " Token")
+	if l.token && found && len(held) == 0 {
+		// Few tokens have the word in their name
+		in.Name = bare
+		held = b.MatchInSet(bare, set.Code)
+	}
 	number := ""
 	for _, try := range l.numbers {
 		if slices.ContainsFunc(held, func(card matcher.Card) bool { return digits(card.Number) == digits(try) }) {
@@ -175,15 +190,15 @@ func (l listing) sameFoil(b *matcher.Backend, cardID string) error {
 	return nil
 }
 
-// magicSet is the set of a listing's code, nil where it has none the
-// datastore knows.
+// magicSet is the set of a listing's code, nil where the datastore has no
+// cards under it: those of Mystery Booster are filed in The List.
 func magicSet(b *matcher.Backend, l listing) *matcher.Set {
 	code := l.setCode
 	if l.token {
 		code = magic.SetTokenSetCode(b, code)
 	}
 	set, err := b.GetSet(code)
-	if err != nil {
+	if err != nil || len(set.Cards) == 0 {
 		return nil
 	}
 	return set
