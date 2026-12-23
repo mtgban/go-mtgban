@@ -103,9 +103,9 @@ MTGJSON lacks, collected by
 
 ## Triggers
 
-- **`schedule`:** each workflow has one cron per hour it runs in. GitHub
+- **`schedule`:** each workflow has one cron per time of day it runs at. GitHub
   starts only a few runs a day for each cron, however often it asks, so the
-  generator splits a row's `Cron` by the hour. A row may hold several
+  generator splits a row's `Cron` into its times. A row may hold several
   expressions where one cannot describe the cadence (Card Kingdom's every 45
   minutes).
 - **`workflow_dispatch`:** the "Run workflow" button on the workflow's page,
