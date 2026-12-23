@@ -4,6 +4,7 @@ package manapool
 import (
 	"cmp"
 	"context"
+	"fmt"
 	"net/url"
 	"strings"
 	"time"
@@ -15,6 +16,10 @@ import (
 
 // family is the store every scraper in this package belongs to.
 const family = "MP"
+
+// buyerFee is what a buyer pays for a single over its listed price: Mana Pool
+// adds 4.2% to every single card at checkout, slabs included.
+const buyerFee = 1.042
 
 // Manapool prices Mana Pool's catalog.
 type Manapool struct {
@@ -121,24 +126,60 @@ func (mp *Manapool) Load(ctx context.Context) error {
 	return nil
 }
 
+// resolve answers the printing a row is priced on, or an empty id for a row
+// that is skipped: one the datastore was never meant to know, a sheet it does
+// not pair, or a language it holds no copy in.
+func resolve(b *matcher.Backend, card Product) (string, error) {
+	foil := card.FinishID == "FO"
+	etched := card.FinishID == "EF"
+
+	inputID := cmp.Or(card.ScryfallID, matchSheet(b, card, foil))
+	if inputID == "" && foil && treatedTwice(b, card) {
+		return "", nil
+	}
+	cardID, err := b.MatchID(inputID, foil, etched)
+	if err != nil {
+		if isUnindexed(b, card) {
+			return "", nil
+		}
+		return "", fmt.Errorf("%w %s for %s [%s]", err, cardKey(card), card.Name, card.SetCode)
+	}
+	cardID = wholeSheet(b, card, cardID, foil, etched)
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", nil
+	}
+
+	// The table names English by the empty tag, and Portuguese without the
+	// "(Brazil)" the datastore adds, so the printing's language holds it.
+	lang, found := matcher.LanguageCode2LanguageTag[strings.ToLower(card.LanguageID)]
+	if !found {
+		return "", nil
+	}
+	if strings.Contains(co.Language, cmp.Or(lang, "English")) {
+		return cardID, nil
+	}
+	// A foreign listing is keyed by the English printing's scryfall id, so
+	// the datastore's copy in that language, when it loads one, is priced.
+	copyID, err := b.MatchIDLanguage(cardID, lang)
+	if err != nil {
+		return "", nil
+	}
+	copied, err := b.GetUUID(copyID)
+	if err != nil || copied.Foil != co.Foil || copied.Etched != co.Etched {
+		return "", nil
+	}
+	return copyID, nil
+}
+
 // price records every row of the list the store answers with.
 func (mp *Manapool) price(pricelist []Product) {
 	for _, card := range pricelist {
-		foil := card.FinishID == "FO"
-		etched := card.FinishID == "EF"
-
-		inputID := cmp.Or(card.ScryfallID, matchSheet(mp.backend, card, foil))
-		if inputID == "" && foil && treatedTwice(mp.backend, card) {
-			continue
-		}
-		cardID, err := mp.backend.MatchID(inputID, foil, etched)
+		cardID, err := resolve(mp.backend, card)
 		if err != nil {
-			if !isUnindexed(mp.backend, card) {
-				mp.printf("%v %s for %s [%s]", err, cardKey(card), card.Name, card.SetCode)
-			}
+			mp.printf("%v", err)
 			continue
 		}
-		cardID = wholeSheet(mp.backend, card, cardID, foil, etched)
 		if cardID == "" {
 			continue
 		}
@@ -146,35 +187,8 @@ func (mp *Manapool) price(pricelist []Product) {
 	}
 }
 
-// record validates and prices one already-resolved row, the tail end of
-// price() shared by both the plain scryfall-id path and the token-pairing
-// one above.
+// record prices one row on the printing it was resolved to.
 func (mp *Manapool) record(card Product, cardID string) {
-	// Validate language
-	co, err := mp.backend.GetUUID(cardID)
-	if err != nil {
-		return
-	}
-	// The table names English by the empty tag, and Portuguese without the
-	// "(Brazil)" the datastore adds, so the printing's language holds it.
-	lang, found := matcher.LanguageCode2LanguageTag[strings.ToLower(card.LanguageID)]
-	if !found {
-		return
-	}
-	if !strings.Contains(co.Language, cmp.Or(lang, "English")) {
-		// A foreign listing is keyed by the English printing's scryfall id, so
-		// the datastore's copy in that language, when it loads one, is priced.
-		copyID, err := mp.backend.MatchIDLanguage(cardID, lang)
-		if err != nil {
-			return
-		}
-		copied, err := mp.backend.GetUUID(copyID)
-		if err != nil || copied.Foil != co.Foil || copied.Etched != co.Etched {
-			return
-		}
-		cardID = copyID
-	}
-
 	// Build URL
 	u, err := url.Parse(card.URL)
 	if err != nil {
@@ -204,8 +218,7 @@ func (mp *Manapool) record(card Product, cardID string) {
 		return
 	}
 
-	// Convert price to float and add the 4.2% fee
-	price := float64(card.LowPrice) / 100.0 * 1.042
+	price := float64(card.LowPrice) / 100.0 * buyerFee
 
 	// Got there! The product id is what Mana Pool's cart optimizer takes
 	out := &mtgban.InventoryEntry{

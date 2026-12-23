@@ -43,12 +43,39 @@ type Product struct {
 	// ScryfallIDs names every face: a two-sided token sheet has a scryfall
 	// id for each and none of its own, so it leaves ScryfallID null.
 	ScryfallIDs []string `json:"scryfall_ids"`
+
+	// PriceCents is what the seller asks for a unique single, before the
+	// buyer fee. The singles feed fills it too, with the fee included.
+	PriceCents int `json:"price_cents"`
+
+	// Unique is set by the unique singles feed alone, which leaves URL,
+	// ProductType, TcgplayerProductID and LowPrice zero.
+	Unique *Unique `json:"unique"`
+}
+
+// Unique describes one copy sold on its own page: signed, altered, graded,
+// serialized, misprinted or an artist proof.
+type Unique struct {
+	// URL is the copy's own page, empty when it has none.
+	URL string `json:"url"`
+
+	// Grading is the slab's label, nil for a copy that is not graded.
+	Grading *Grading `json:"grading"`
+}
+
+// Grading is what the label of a graded copy says.
+type Grading struct {
+	Grader string `json:"grader"`
+
+	// Grade is from 0 to 10, to one decimal place.
+	Grade float64 `json:"grade"`
 }
 
 const (
 	manapoolURL = "https://manapool.com/api/v1/prices/variants"
 	sealedURL   = "https://manapool.com/api/v1/prices/sealed"
 	singlesURL  = "https://manapool.com/api/v1/prices/singles"
+	uniqueURL   = "https://manapool.com/api/v1/prices/unique"
 )
 
 // GetPriceList downloads the singles price list in one call.
@@ -64,6 +91,12 @@ func GetSealedList(ctx context.Context) ([]Product, error) {
 // GetSinglesList downloads the singles price list in one call.
 func GetSinglesList(ctx context.Context) ([]Product, error) {
 	return getList(ctx, singlesURL)
+}
+
+// GetUniqueList downloads every unique single for sale in one call. No other
+// list holds them.
+func GetUniqueList(ctx context.Context) ([]Product, error) {
+	return getList(ctx, uniqueURL)
 }
 
 func getList(ctx context.Context, link string) ([]Product, error) {
