@@ -1,0 +1,26 @@
+name: pokemon / theendgames_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-theendgames_sealed, pokemon-all]
+  schedule:
+    - cron: "49 6 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-theendgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: theendgames_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

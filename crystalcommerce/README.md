@@ -1,7 +1,7 @@
 # CrystalCommerce stores
 
 Card shops selling on CrystalCommerce, each a row of the table in `stores.go`:
-retail singles in English, of Magic and of the other games a shop stocks,
+retail singles and sealed product in English, of Magic and of the other games a shop stocks,
 converted to dollars from the shop's currency. A shop needs that row and one
 per game in `internal/workflowgen/targets.go`, Magic last: it is the long one.
 
@@ -34,8 +34,23 @@ shops shelve with the singles.
 The unregistered `secretdeskorrigans` reads Le Secret des Korrigans on its own;
 the shop's row here is what runs.
 
-These shops of the platform have no row: Brute Force Games shows no prices, Next
-Ridge Games stocks next to no singles, and Terra Crux sells sealed products.
+Brute Force Games is on the platform too, and has no row: it shows no prices.
+
+## Sealed
+
+`<shop>_sealed` prices the new, unopened product a shop has in stock, from the
+categories in its row's `sealed`. It is found by the shop's product id where the
+datastore holds it, and by name otherwise, as `internal/sealedname` does for
+the Shopify stores too; see [shopify/README.md](../shopify/README.md).
+
+Shops word the grade of what is new differently, a few by the branch holding it
+alone (`sealedGrades`). Opened product is left out, and what is only sold in
+store.
+
+Next Ridge Games and Terra Crux have sealed product alone, stocking next to no
+singles. Hot Sauce Games sells its sealed product in store, and Cape Fear Games
+and Pastimes had none or one when read, so they have no `sealed`; neither has a
+game of which a shop had under three products.
 
 ## Matching
 

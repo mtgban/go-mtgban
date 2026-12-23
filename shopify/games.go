@@ -12,6 +12,7 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/mtgban/go-mtgban/internal/sealedname"
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
@@ -365,59 +366,6 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	return l, true
 }
 
-// gameSets are the codes the shops give a set the datastore calls otherwise.
-var gameSets = map[matcher.Game]map[string]string{
-	matcher.GameRiftbound: {"SPF": "SFD", "OGS:PG": "OGS"},
-	matcher.GameLorcana:   {"C1": "DLPC", "C2": "DLPC", "P1": "DLPC", "P2": "DLPC", "P3": "DLPC", "PD1": "DLPC"},
-	matcher.GameOnePiece:  {"OP": "OP-PR", "OPRP": "OP-RP", "OP14": "OP14-EB04", "OP15": "OP15-EB04"},
-	// The codes of pokemontcg.io and of the printed cards
-	matcher.GamePokemon: {
-		"BASE2": "JU", "BASE3": "FO", "BASE4": "BS2", "BASE5": "TR", "BASE6": "LC",
-		"BASEP": "PR-1418", "GYM1": "G1", "GYM2": "G2", "NEO1": "N1", "NEO2": "N2", "NEO3": "N3",
-		"NEO4": "N4", "SI1": "SI",
-		"ECARD1": "EX", "ECARD2": "AQ", "ECARD3": "SK", "NP": "PR-1423",
-		"EX1": "RS", "EX2": "SS", "EX3": "DR", "EX4": "MA", "EX5": "HL", "EX6": "RG",
-		"EX7": "RR-1428", "EX8": "DX", "EX9": "EM", "EX10": "UF", "EX11": "DS", "EX12": "LM",
-		"EX13": "HP", "EX14": "CG", "EX15": "DF", "EX16": "PK",
-		"DP1": "DP", "DP2": "MT", "DP3": "SW", "DP4": "GE", "DP5": "MD", "DP6": "LA",
-		"DP7": "SF", "DPP": "PR-1421", "PL1": "PL", "PL2": "RR", "PL3": "SV", "PL4": "AR",
-		"HGSS1": "HS", "HGSS2": "UL", "HGSS3": "UD", "HGSS4": "TM", "HSP": "PR-1453",
-		"COL1": "CL",
-		"BWP":  "PR-1407", "BW1": "BLW", "BW2": "EPO", "BW3": "NVI", "BW4": "NXD", "BW5": "DEX",
-		"BW6": "DRX", "BW7": "BCR", "BW8": "PLS", "BW9": "PLF", "BW10": "PLB", "BW11": "LTR",
-		"BW11RC": "LTR-1465", "DV1": "DRV",
-		"XYP": "PR-1451", "XY0": "KSS", "XY1": "XY", "XY2": "FLF", "XY3": "FFI", "XY4": "PHF",
-		"XY5": "PRC", "XY6": "ROS", "XY7": "AOR", "XY8": "BKT", "XY9": "BKP", "XY10": "FCO",
-		"XY11": "STS", "XY12": "EVO", "DC1": "DCR", "G1RC": "GEN-1729",
-		"SM1": "SM01", "SM2": "SM02", "SM3": "SM03", "SM35": "SHL", "SM4": "SM04", "SM5": "SM05",
-		"SM6": "SM06", "SM7": "CES", "SM75": "DRM", "SM08": "SM8", "SM09": "SM9", "SM115": "HIF",
-		"SMA": "HIF-SV", "DET1": "DEP",
-		"SWSHP": "SWSD", "SWSH35": "CPA", "SWSH45": "SHF", "SWSH45SV": "SHFSV",
-		"SWSH12PT5": "CRZ", "SWSH12PT5GG": "CRZ-GG", "CEL25": "CEL", "CEL25C": "CCC",
-		"CHP": "CPA", "CLB": "CEL",
-		"SWSH1": "SSH", "SWSH2": "RCL", "SWSH3": "DAA", "SWSH4": "VIV", "SWSH5": "BST-2765",
-		"SWSH6": "CRE", "SWSH7": "EVS", "SWSH8": "FST", "SWSH9": "BRS",
-		"SWSH01": "SSH", "SWSH02": "RCL", "SWSH03": "DAA", "SWSH04": "VIV", "SWSH05": "BST-2765",
-		"SWSH06": "CRE", "SWSH07": "EVS", "SWSH08": "FST", "SWSH09": "BRS", "SWSH10": "ASR",
-		"SWSH11": "LOR", "SWSH12": "SIT",
-		"SWSH9TG": "BRS-TG", "SWSH10TG": "ASR-TG", "SWSH11TG": "LOR-TG", "SWSH12TG": "SIT-TG",
-		"SWSH09TG": "BRS-TG",
-		// The datastore gives this code to EX Battle Stadium
-		"BST": "BST-2765",
-		"SV1": "SVI", "SV2": "PAL", "SV3": "OBF", "SV3PT5": "MEW", "SV4": "PAR", "SV4PT5": "PAF",
-		"SV5": "TEF", "SV6": "TWM", "SV6PT5": "SFA", "SV7": "SCR", "SV8": "SSP", "SV8PT5": "PRE",
-		"SV9": "JTG", "SV10": "DRI", "ZSV10PT5": "BLK", "RSV10PT5": "WHT",
-		"ME01": "MEG", "ME02": "PFL", "ME03": "POR", "ME04": "CRI", "ME05": "PBL", "ME06": "DLR",
-		"ME07": "FLO", "MEGP": "MEP", "MEG2PF": "PFL", "MEPO": "POR", "MECR": "CRI",
-		"MEPB": "PBL", "MEDR": "DLR", "MEGAH": "ASC", "ME30C": "30C", "ME30CC": "30C-24837",
-		"TCGC": "CL-23323", "MCP": "MCAP", "LCC": "PR-1539", "PPS": "G22880", "AAP": "PR-1938",
-		"DE": "PR-1840", "BE": "BLE", "TK5": "BLW-1538", "BA20": "BTA", "TOT24": "TTBB24",
-		"MCD11": "M11", "MCD12": "M12", "MCD14": "M14", "MCD15": "M15", "MCD16": "M16",
-		"MCD17": "M17", "MCD18": "M18", "MCD19": "M19", "MCD21": "M21", "MCD22": "M22",
-		"MCD23": "M23", "MCD24": "M24",
-	},
-}
-
 // gameEditions are the names they give one.
 var gameEditions = map[matcher.Game]map[string]string{
 	matcher.GameOnePiece: {"Premium Booster": "PRB01", "Premium Booster 02": "PRB02"},
@@ -658,7 +606,7 @@ func gameSet(b *matcher.Backend, l listing) *matcher.Set {
 	code := strings.ToUpper(l.setCode)
 	dashed := strings.NewReplacer(": ", "-", ":", "-", " ", "-", "_", "-").Replace(code)
 	for _, try := range []string{code, dashed, strings.ReplaceAll(dashed, "-", "")} {
-		set, err := b.GetSet(cmp.Or(gameSets[b.Game][try], try))
+		set, err := b.GetSet(cmp.Or(sealedname.SetCodes[b.Game][try], try))
 		if try != "" && err == nil {
 			return set
 		}

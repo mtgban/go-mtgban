@@ -1,0 +1,26 @@
+name: onepiece / cartamagica_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [onepiece-cartamagica_sealed, onepiece-all]
+  schedule:
+    - cron: "56 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-cartamagica
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: cartamagica_sealed
+      game: "onepiece"
+      datastore-filepath: b2://mtgban-datastore/onepiece/onepiece.json.xz
+    secrets: inherit

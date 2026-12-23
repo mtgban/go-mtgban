@@ -1,0 +1,26 @@
+name: riftbound / theendgames_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-theendgames_sealed, riftbound-all]
+  schedule:
+    - cron: "24 14 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-theendgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: theendgames_sealed
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

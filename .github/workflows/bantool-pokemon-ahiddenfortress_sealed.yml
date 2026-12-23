@@ -1,0 +1,26 @@
+name: pokemon / ahiddenfortress_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-ahiddenfortress_sealed, pokemon-all]
+  schedule:
+    - cron: "42 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-ahiddenfortress
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: ahiddenfortress_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

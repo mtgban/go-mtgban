@@ -16,6 +16,9 @@ type store struct {
 	// games are the categories holding the shop's singles of each game, as
 	// the search box of its home page numbers them.
 	games map[matcher.Game]int
+
+	// sealed are those holding its sealed product. A shop may have these alone.
+	sealed map[matcher.Game][]int
 }
 
 var stores = []store{
@@ -58,6 +61,14 @@ var stores = []store{
 			matcher.GameYuGiOh:    228,
 			matcher.GameRiftbound: 11972,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {7971},
+			matcher.GameYuGiOh:    {654},
+			matcher.GameLorcana:   {12129},
+			matcher.GameOnePiece:  {11816},
+			matcher.GameRiftbound: {11977},
+		},
 	},
 	{
 		key: "collectorscache", name: "Collector's Cache", shorthand: "CCACHE",
@@ -71,6 +82,16 @@ var stores = []store{
 			matcher.GameRiftbound: 5598,
 			matcher.GameGundam:    5646,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {385},
+			matcher.GameYuGiOh:    {654},
+			matcher.GameLorcana:   {5321, 5322},
+			matcher.GameOnePiece:  {5248, 5320},
+			matcher.GameRiftbound: {5519, 5520},
+			matcher.GameGundam:    {5483, 5484},
+			matcher.GamePalworld:  {5765, 5766},
+		},
 	},
 	{
 		key: "fullgripgames", name: "Full Grip Games", shorthand: "FULLGRIP",
@@ -79,6 +100,10 @@ var stores = []store{
 			matcher.GameMagic:     8,
 			matcher.GamePokemon:   226,
 			matcher.GameRiftbound: 3181,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:   {2981},
+			matcher.GamePokemon: {385},
 		},
 	},
 	{
@@ -92,6 +117,14 @@ var stores = []store{
 			matcher.GameRiftbound: 6618,
 			matcher.GameGundam:    6580,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {1030},
+			matcher.GameYuGiOh:    {995},
+			matcher.GameLorcana:   {6410},
+			matcher.GameRiftbound: {6605},
+			matcher.GameGundam:    {6573},
+		},
 	},
 	{
 		key: "boarshatgaming", name: "Boar's Hat Gaming", shorthand: "BOARSHAT",
@@ -102,6 +135,9 @@ var stores = []store{
 			matcher.GameLorcana:   14858,
 			matcher.GameRiftbound: 15032,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic: {12},
+		},
 	},
 	{
 		key: "ccghouse", name: "CCGHouse", shorthand: "CCGHOUSE",
@@ -109,6 +145,10 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic:   8,
 			matcher.GamePokemon: 2033,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:   {12},
+			matcher.GamePokemon: {2030},
 		},
 	},
 	{
@@ -122,6 +162,14 @@ var stores = []store{
 			matcher.GameOnePiece:  14465,
 			matcher.GameRiftbound: 14786,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {1311},
+			matcher.GamePokemon:   {4809},
+			matcher.GameYuGiOh:    {8043},
+			matcher.GameLorcana:   {14554, 14634},
+			matcher.GameOnePiece:  {14662},
+			matcher.GameRiftbound: {14776},
+		},
 	},
 	{
 		key: "theendgames", name: "The End Games", shorthand: "ENDGAMES",
@@ -133,6 +181,12 @@ var stores = []store{
 			matcher.GameOnePiece:      12791,
 			matcher.GameRiftbound:     12609,
 			matcher.GameFleshAndBlood: 12000,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {11906},
+			matcher.GamePokemon:   {8063},
+			matcher.GameYuGiOh:    {6903},
+			matcher.GameRiftbound: {12610},
 		},
 	},
 	{
@@ -146,6 +200,13 @@ var stores = []store{
 			matcher.GameRiftbound:     14531,
 			matcher.GameFleshAndBlood: 14198,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:         {12},
+			matcher.GamePokemon:       {385},
+			matcher.GameLorcana:       {14390},
+			matcher.GameRiftbound:     {14529},
+			matcher.GameFleshAndBlood: {14193},
+		},
 	},
 	{
 		key: "untappedgames", name: "Untapped Games", shorthand: "UNTAPPED",
@@ -157,12 +218,29 @@ var stores = []store{
 			matcher.GameLorcana: 6041,
 			matcher.GameGundam:  6250,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:         {12},
+			matcher.GamePokemon:       {338},
+			matcher.GameYuGiOh:        {408},
+			matcher.GameLorcana:       {6011},
+			matcher.GameOnePiece:      {5993},
+			matcher.GameRiftbound:     {6190},
+			matcher.GameGundam:        {6157},
+			matcher.GameFleshAndBlood: {5867},
+		},
 	},
 	{
 		key: "levalet", name: "Le Valet d'Coeur", shorthand: "VALET", country: "CA",
 		currency: "CAD", url: "https://levalet.crystalcommerce.com",
 		games: map[matcher.Game]int{
 			matcher.GameMagic: 8,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {385},
+			matcher.GameYuGiOh:    {654},
+			matcher.GameLorcana:   {3037},
+			matcher.GameRiftbound: {3140},
 		},
 	},
 	{
@@ -174,6 +252,15 @@ var stores = []store{
 			matcher.GameOnePiece:  16437,
 			matcher.GameRiftbound: 16452,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {16170},
+			matcher.GamePokemon:   {385},
+			matcher.GameLorcana:   {16211},
+			matcher.GameOnePiece:  {16193},
+			matcher.GameRiftbound: {16426, 16428},
+			matcher.GameGundam:    {16403},
+			matcher.GamePalworld:  {16703},
+		},
 	},
 	{
 		key: "cartamagica", name: "Carta Magica", shorthand: "CMAGICA", country: "CA",
@@ -184,12 +271,24 @@ var stores = []store{
 			matcher.GameYuGiOh:   228,
 			matcher.GameOnePiece: 9873,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {385},
+			matcher.GameYuGiOh:    {654},
+			matcher.GameLorcana:   {9888},
+			matcher.GameOnePiece:  {9834},
+			matcher.GameRiftbound: {10039},
+			matcher.GameGundam:    {10045},
+		},
 	},
 	{
 		key: "turnzerogames", name: "Turn Zero Games", shorthand: "TURNZERO",
 		currency: "USD", url: "https://www.turnzerogames.com",
 		games: map[matcher.Game]int{
 			matcher.GameMagic: 5899,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic: {5900, 5906, 5902, 5901, 5903, 5904},
 		},
 	},
 	{
@@ -205,6 +304,15 @@ var stores = []store{
 			matcher.GamePalworld:      6918,
 			matcher.GameFleshAndBlood: 6295,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {385},
+			matcher.GameYuGiOh:    {654},
+			matcher.GameLorcana:   {6562},
+			matcher.GameOnePiece:  {6821},
+			matcher.GameRiftbound: {6801},
+			matcher.GameGundam:    {6763},
+		},
 	},
 	{
 		key: "hasturgames", name: "Hastur Games", shorthand: "HASTUR",
@@ -212,6 +320,10 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic:   8,
 			matcher.GamePokemon: 226,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:   {17455},
+			matcher.GamePokemon: {13323},
 		},
 	},
 	{
@@ -221,6 +333,13 @@ var stores = []store{
 			matcher.GameMagic:     8,
 			matcher.GamePokemon:   226,
 			matcher.GameRiftbound: 2888,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {385},
+			matcher.GameLorcana:   {2739},
+			matcher.GameOnePiece:  {2770},
+			matcher.GameRiftbound: {2858},
 		},
 	},
 	{
@@ -233,6 +352,13 @@ var stores = []store{
 			matcher.GameOnePiece:  5305,
 			matcher.GameRiftbound: 5593,
 		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:         {12},
+			matcher.GamePokemon:       {385},
+			matcher.GameYuGiOh:        {654},
+			matcher.GameLorcana:       {5331},
+			matcher.GameFleshAndBlood: {5144},
+		},
 	},
 	{
 		key: "sagesshoppe", name: "The Sage's Shoppe", shorthand: "SAGES",
@@ -240,6 +366,28 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic:  8,
 			matcher.GameYuGiOh: 228,
+		},
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:     {12},
+			matcher.GamePokemon:   {16343},
+			matcher.GameOnePiece:  {18020},
+			matcher.GameRiftbound: {18223},
+			matcher.GameGundam:    {18176},
+		},
+	},
+	{
+		key: "terracrux", name: "Terra Crux Games", shorthand: "TCRUX",
+		currency: "USD", url: "https://terracruxgames.crystalcommerce.com",
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic: {12},
+		},
+	},
+	{
+		key: "nextridge", name: "Next Ridge Games", shorthand: "NRIDGE",
+		currency: "USD", url: "https://www.nextridgegames.com",
+		sealed: map[matcher.Game][]int{
+			matcher.GameMagic:   {12},
+			matcher.GamePokemon: {385},
 		},
 	},
 }

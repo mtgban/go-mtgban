@@ -1,0 +1,26 @@
+name: pokemon / nextridge_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-nextridge_sealed, pokemon-all]
+  schedule:
+    - cron: "36 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-nextridge
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: nextridge_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

@@ -74,11 +74,15 @@ func newClient(baseURL string, logCallback mtgban.LogCallbackFunc) *client {
 	}
 }
 
-// pageURL is a page of what a category and those below it have in stock.
-func (c *client) pageURL(category, page int) string {
+// pageURL is a page of what the categories and those below them have in stock.
+func (c *client) pageURL(categories []int, page int) string {
+	ids := make([]string, len(categories))
+	for i, category := range categories {
+		ids[i] = strconv.Itoa(category)
+	}
 	return c.url + "/advanced_search?" + url.Values{
 		"search[in_stock]":                        {"1"},
-		"search[category_ids_with_descendants][]": {strconv.Itoa(category)},
+		"search[category_ids_with_descendants][]": ids,
 		"search[sort]":                            {"name"},
 		"search[direction]":                       {"ascend"},
 		"layout":                                  {"false"},
@@ -87,8 +91,8 @@ func (c *client) pageURL(category, page int) string {
 	}.Encode()
 }
 
-func (c *client) page(ctx context.Context, category, page int) ([]product, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.pageURL(category, page), http.NoBody)
+func (c *client) page(ctx context.Context, categories []int, page int) ([]product, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.pageURL(categories, page), http.NoBody)
 	if err != nil {
 		return nil, err
 	}
@@ -103,14 +107,14 @@ func (c *client) page(ctx context.Context, category, page int) ([]product, error
 	return parsePage(resp.Body)
 }
 
-// products hands fn everything a category has in stock. The walk ends at the
+// products hands fn everything the categories have in stock. The walk ends at the
 // first page adding nothing, so a shop serving fewer than pageSize products a
 // page is still read whole. What sells or arrives meanwhile shifts the pages
 // after it; a product served twice is handed over once.
-func (c *client) products(ctx context.Context, category int, fn func(product)) error {
+func (c *client) products(ctx context.Context, categories []int, fn func(product)) error {
 	seen := map[string]bool{}
 	for page := 1; ; page++ {
-		products, err := c.page(ctx, category, page)
+		products, err := c.page(ctx, categories, page)
 		if err != nil {
 			return fmt.Errorf("page %d: %w", page, err)
 		}
