@@ -57,6 +57,11 @@ func (p *product) url() string {
 	return storeURL + "/Card/" + p.id
 }
 
+// wanted reports a product that is for sale, or that the shop buys.
+func (p *product) wanted() bool {
+	return len(p.offers) > 0 || p.buyPrice > 0
+}
+
 type client struct {
 	http  *http.Client
 	url   string
@@ -86,20 +91,52 @@ func (c *client) pageURL(buylist bool, page int) string {
 	return c.url + "/Card/List?" + q.Encode()
 }
 
-func (c *client) page(ctx context.Context, link string) ([]product, int, error) {
+func (c *client) get(ctx context.Context, link string) (io.ReadCloser, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
 	if err != nil {
-		return nil, 0, err
+		return nil, err
 	}
 	resp, err := c.http.Do(req)
 	if err != nil {
+		return nil, err
+	}
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		return nil, fmt.Errorf("unexpected status %s", resp.Status)
+	}
+	return resp.Body, nil
+}
+
+func (c *client) page(ctx context.Context, link string) ([]product, int, error) {
+	body, err := c.get(ctx, link)
+	if err != nil {
 		return nil, 0, err
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, 0, fmt.Errorf("unexpected status %s", resp.Status)
+	defer body.Close()
+	return parsePage(body)
+}
+
+// artist reads who drew a product off its own page, after the pause.
+func (c *client) artist(ctx context.Context, id string) (string, error) {
+	select {
+	case <-ctx.Done():
+		return "", ctx.Err()
+	case <-time.After(c.pause):
 	}
-	return parsePage(resp.Body)
+	body, err := c.get(ctx, c.url+"/Card/"+id)
+	if err != nil {
+		return "", err
+	}
+	defer body.Close()
+	doc, err := goquery.NewDocumentFromReader(body)
+	if err != nil {
+		return "", err
+	}
+	artist := strings.TrimSpace(doc.Find(`a[href*="?artist="]`).First().Text())
+	if artist == "" {
+		return "", errNoArtist
+	}
+	return artist, nil
 }
 
 // products hands fn every card of the list. What sells meanwhile shifts the
@@ -133,6 +170,7 @@ func (c *client) products(ctx context.Context, buylist bool, fn func(*product)) 
 
 var (
 	errNoResults = errors.New("not a page of results")
+	errNoArtist  = errors.New("the page names no artist")
 
 	// totalRE finds how many cards a list has: "1-100 of 43419 results".
 	totalRE = regexp.MustCompile(`\d+\s*-\s*\d+\s+of\s+([\d,]+)\s+results`)
