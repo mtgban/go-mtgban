@@ -80,7 +80,7 @@ func (s *Sealed) matchProduct(p product) mtgban.SealedMatch {
 		return match
 	}
 
-	uuid, reason := s.finder.find(p)
+	uuid, reason := s.finder.find(p, s.dearest(p))
 	if reason == sealedOther || reason == sealedForeign {
 		match.Via = mtgban.SealedSkipped
 		match.Reason = reason
@@ -100,6 +100,17 @@ func (s *Sealed) matchProduct(p product) mtgban.SealedMatch {
 	match.UUID = uuid
 	match.Via = mtgban.SealedByName
 	return match
+}
+
+// dearest is the most a product's variants for sale cost, in dollars.
+func (s *Sealed) dearest(p product) float64 {
+	most := 0.0
+	for _, v := range p.Variants.Nodes {
+		if v.AvailableForSale {
+			most = max(most, v.Price.Amount*s.rates[strings.ToLower(v.Price.CurrencyCode)])
+		}
+	}
+	return most
 }
 
 // openedRe matches the variants of a product that is not new.
