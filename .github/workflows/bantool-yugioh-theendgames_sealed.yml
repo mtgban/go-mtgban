@@ -1,0 +1,26 @@
+name: yugioh / theendgames_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-theendgames_sealed, yugioh-all]
+  schedule:
+    - cron: "51 10 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-theendgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: theendgames_sealed
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

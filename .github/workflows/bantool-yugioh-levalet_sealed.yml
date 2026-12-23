@@ -1,0 +1,26 @@
+name: yugioh / levalet_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-levalet_sealed, yugioh-all]
+  schedule:
+    - cron: "37 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-levalet
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: levalet_sealed
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

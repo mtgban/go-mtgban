@@ -104,10 +104,10 @@ has only these, its singles being the `trolltrader` package's. Smoke and
 Mirrors' One Piece shelf was all Japanese when read, so it is not run.
 
 A product is found by the shop's product id where the datastore holds it, and
-by name otherwise (`sealedname.go`):
+by name otherwise (`internal/sealedname`, the CrystalCommerce stores' too):
 
 1. The title loses the game's name and the notes on the sale, and is respelled
-   the datastore's way (`sealedWordings`): a Magic "Booster Display" is a
+   the datastore's way (`wordings`): a Magic "Booster Display" is a
    Booster Box, a Riftbound one is not.
 2. It goes to the one product whose name it spells out. It may leave out words
    of the product's set (`Duskmourn Bundle`) and give the set by its code
@@ -116,7 +116,7 @@ by name otherwise (`sealedname.go`):
 3. Failing that, `ResolveSealed` is asked, and its answer refused where the two
    disagree on a count or on what sort of product it is (`kindWords`).
 
-A Magic booster of no named kind is the draft booster, unless the set has a set
-booster too. Refused and logged: assortments, lots, worn boxes, and a "Play
-Booster" at a box's price. Other languages, accessories and other games'
-product on the same shelf are skipped.
+A Magic booster of no named kind is the draft booster, unless the set has a
+set booster too. Refused and logged: assortments, lots, worn boxes, a "Play
+Booster" at a box's price and a box among the packs at a pack's. Other
+languages, accessories and other games' product on the same shelf are skipped.

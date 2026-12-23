@@ -1,0 +1,26 @@
+name: pokemon / sagesshoppe_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-sagesshoppe_sealed, pokemon-all]
+  schedule:
+    - cron: "21 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-sagesshoppe
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: sagesshoppe_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

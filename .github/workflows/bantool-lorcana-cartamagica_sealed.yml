@@ -1,0 +1,26 @@
+name: lorcana / cartamagica_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-cartamagica_sealed, lorcana-all]
+  schedule:
+    - cron: "39 15 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-cartamagica
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: cartamagica_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

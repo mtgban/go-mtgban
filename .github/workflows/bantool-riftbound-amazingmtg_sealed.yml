@@ -1,0 +1,26 @@
+name: riftbound / amazingmtg_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-amazingmtg_sealed, riftbound-all]
+  schedule:
+    - cron: "8 23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-amazingmtg
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: amazingmtg_sealed
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

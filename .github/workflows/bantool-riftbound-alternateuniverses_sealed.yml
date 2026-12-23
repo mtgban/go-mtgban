@@ -1,0 +1,26 @@
+name: riftbound / alternateuniverses_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-alternateuniverses_sealed, riftbound-all]
+  schedule:
+    - cron: "12 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-alternateuniverses
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: alternateuniverses_sealed
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

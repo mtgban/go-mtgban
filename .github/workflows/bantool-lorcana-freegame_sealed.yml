@@ -1,0 +1,26 @@
+name: lorcana / freegame_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-freegame_sealed, lorcana-all]
+  schedule:
+    - cron: "52 11 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-freegame
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: freegame_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

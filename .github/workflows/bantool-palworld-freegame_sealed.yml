@@ -1,0 +1,26 @@
+name: palworld / freegame_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [palworld-freegame_sealed, palworld-all]
+  schedule:
+    - cron: "48 22 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-freegame
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: freegame_sealed
+      game: "palworld"
+      datastore-filepath: b2://mtgban-datastore/palworld/palworld.json.xz
+    secrets: inherit

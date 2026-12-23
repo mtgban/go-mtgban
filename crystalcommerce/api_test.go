@@ -40,6 +40,15 @@ func TestParsePage(t *testing.T) {
 	}
 }
 
+func TestPageURL(t *testing.T) {
+	c := newClient("https://shop.test", nil)
+	const category = "search%5Bcategory_ids_with_descendants%5D%5B%5D="
+	got := c.pageURL([]int{12, 385}, 2)
+	if !strings.Contains(got, category+"12&"+category+"385&") {
+		t.Errorf("%s does not ask for both categories", got)
+	}
+}
+
 // TestParseResult reads the other theme, and what a discounted card costs.
 func TestParseResult(t *testing.T) {
 	const page = `<ul class="product-results"><li class="product">
@@ -130,7 +139,7 @@ func TestProducts(t *testing.T) {
 
 	c := &client{http: srv.Client(), url: srv.URL}
 	var got []string
-	err := c.products(context.Background(), 8, func(p product) { got = append(got, p.id) })
+	err := c.products(context.Background(), []int{8}, func(p product) { got = append(got, p.id) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -151,7 +160,7 @@ func TestProductsFails(t *testing.T) {
 	defer srv.Close()
 
 	c := &client{http: srv.Client(), url: srv.URL}
-	err := c.products(context.Background(), 8, func(product) {})
+	err := c.products(context.Background(), []int{8}, func(product) {})
 	if err == nil {
 		t.Error("a refused page passed")
 	}

@@ -1,0 +1,26 @@
+name: gundam / gamekeeper_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [gundam-gamekeeper_sealed, gundam-all]
+  schedule:
+    - cron: "43 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamekeeper
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamekeeper_sealed
+      game: "gundam"
+      datastore-filepath: b2://mtgban-datastore/gundam/gundam.json.xz
+    secrets: inherit

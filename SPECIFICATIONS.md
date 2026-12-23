@@ -1079,8 +1079,8 @@ Outside Magic, the sealed scrapers try the store's id first, per product, and
 fall back for the rest: Cardmarket to its print runs, the CardTrader bridge
 and the name, CardTrader to the TCGplayer id and the name, Cool Stuff Inc (by
 the retail row's `data-pid` and the buylist's `PID`), Star City Games,
-Miniature Market, Game Nerdz, Bazaar of Magic and the Shopify stores to the
-name. The last three do the same for Magic. Cool Stuff Inc, Star City Games and
+Miniature Market, Game Nerdz, Bazaar of Magic, the Shopify stores and the
+CrystalCommerce ones to the name. The last four do the same for Magic. Cool Stuff Inc, Star City Games and
 Miniature Market skip a Magic product with no id, so a new one of theirs is
 priced only once MTGJSON or a person gives its id. A fallback never lands on
 a product holding that store's id (for Cardmarket and CardTrader, one that is
@@ -1134,7 +1134,7 @@ as above.
 **The sealed-name resolver** (core `matcher/sealed.go`) places a vendor's
 product name on one catalog product, for the sealed scrapers of cardmarket,
 cardtrader (with a hint), coolstuffinc, starcitygames, miniaturemarket,
-gamenerdz, bazaarofmagic and shopify.
+gamenerdz, bazaarofmagic, shopify and crystalcommerce.
 Its rule is *unique or nothing*: a wrong sealed match reroutes a product's
 whole price history, while a refusal only loses coverage. `SortSealed`
 builds the index once at load: each product's tokens (ASCII-folded,
@@ -2260,7 +2260,7 @@ duplicate listing once the card's own listing turns up.
 | `arcanafrisia` | Public buylist endpoint | Buylist-only EU vendor, shorthand `AF`; matches by Scryfall id and maps the store's NM/EX/GD/PL grades onto NM/SP/MP/HP |
 | `atomicempire` | HTML card list | US shop, retail and buylist, shorthand `AE`; the buylist is for sales at its counter only; reads the artist off a card's own page where the title leaves a choice, and refuses the listings that still share a printing |
 | `cardrush` | Public buylist page, its rows read from the page's Next.js data; the storefront's in-stock product list | Japanese store, shorthand `CR`, Magic alone (JPY); no identifiers, so each row and listing is read from its set and the treatment notes ahead of the name, and only English copies and printings made only in Japanese are priced. NM- and EX+ count as NM on both halves; slabs and sealed are skipped |
-| `crystalcommerce` | The in-stock search of each shop's storefront, 250 products a page, one page at a time | One scraper per row of its store table, `capefeargames` and 21 more; retail alone, English singles of Magic and the games its row names, with real quantities; matches by name, number and set, then by wording; see [crystalcommerce/README.md](crystalcommerce/README.md) |
+| `crystalcommerce` | The in-stock search of each shop's storefront, 250 products a page, one page at a time | One scraper per row of its store table, `capefeargames` and 21 more; retail alone, English singles of Magic and the games its row names, with real quantities; matches by name, number and set, then by wording. Most have a `_sealed` scraper too, and `terracrux` and `nextridge` only that, by the store's own id first, then by name; see [crystalcommerce/README.md](crystalcommerce/README.md) |
 | `enndal` | The store's in-stock product list, walked edition by edition; its Shopify buylist, read from the JSON product lists of its collections | Japanese store, shorthand `ENN`, Magic alone (JPY), buylist paid 20% more in store credit; each product code names its set, number, language and finish (`ECL-MW-0004-EN-NM-normal`), so a card is found by set and number first and by name and set only where the code's number is the store's own. English copies, and other languages only where the printing was made in them; MT and NM are NM, EX SP, VG MP, PR HP, and the buylist's MT row is not bought |
 | `gamenerdz` | StorePass search feed, retail and buylist, through `internal/storepass` | Magic, Lorcana, One Piece and Pokemon; `CreditMultiplier 1.25`; reads a product by the TCGplayer id on its retail record first, then by wording (see its README). `gamenerdz_sealed` covers the same games from the `Sealed` line, by the store's own id first |
 | `games401` | Tokenless Shopify Storefront API for retail; its own buylist site (`site-data`, `/api/filters`, `/api/cards`) | Canadian store, shorthand `401` (CAD); `CreditMultiplier 1.3`, `NoQuantityInventory`; places rows by the `TCG_<id>` tag, and borrows only `internal/storepass`'s wording helpers; see its README |

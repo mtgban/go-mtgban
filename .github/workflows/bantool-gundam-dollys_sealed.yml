@@ -1,0 +1,26 @@
+name: gundam / dollys_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [gundam-dollys_sealed, gundam-all]
+  schedule:
+    - cron: "16 23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-dollys
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: dollys_sealed
+      game: "gundam"
+      datastore-filepath: b2://mtgban-datastore/gundam/gundam.json.xz
+    secrets: inherit

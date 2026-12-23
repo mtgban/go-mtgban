@@ -124,7 +124,7 @@ func (cc *CrystalCommerce) Load(ctx context.Context) error {
 	}
 
 	products := 0
-	err := cc.client.products(ctx, cc.store.games[cc.backend.Game], func(p product) {
+	err := cc.client.products(ctx, []int{cc.store.games[cc.backend.Game]}, func(p product) {
 		products++
 		if products%5000 == 0 {
 			cc.printf("read %d products", products)

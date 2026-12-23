@@ -107,12 +107,17 @@ func TestStores(t *testing.T) {
 			t.Errorf("%s: its key or shorthand is taken", s.name)
 		}
 		keys[s.key], shorthands[s.shorthand] = true, true
-		if s.name == "" || s.url == "" || s.currency == "" || len(s.games) == 0 {
+		if s.name == "" || s.url == "" || s.currency == "" || len(s.games)+len(s.sealed) == 0 {
 			t.Errorf("%s: incomplete row", s.key)
 		}
 		for game, category := range s.games {
 			if category == 0 || !slices.Contains(mtgban.Registered(game), s.key) {
 				t.Errorf("%s: %s has no category or no scraper", s.key, game)
+			}
+		}
+		for game, categories := range s.sealed {
+			if len(categories) == 0 || !slices.Contains(mtgban.Registered(game), s.key+"_sealed") {
+				t.Errorf("%s: %s has no sealed category or no scraper", s.key, game)
 			}
 		}
 	}

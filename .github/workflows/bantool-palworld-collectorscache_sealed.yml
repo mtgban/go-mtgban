@@ -1,0 +1,26 @@
+name: palworld / collectorscache_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [palworld-collectorscache_sealed, palworld-all]
+  schedule:
+    - cron: "29 23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-collectorscache
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: collectorscache_sealed
+      game: "palworld"
+      datastore-filepath: b2://mtgban-datastore/palworld/palworld.json.xz
+    secrets: inherit
