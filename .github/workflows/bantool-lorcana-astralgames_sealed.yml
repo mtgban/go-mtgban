@@ -1,0 +1,26 @@
+name: lorcana / astralgames_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-astralgames_sealed, lorcana-all]
+  schedule:
+    - cron: "37 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-astralgames
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: astralgames_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

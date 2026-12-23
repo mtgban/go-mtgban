@@ -1,6 +1,10 @@
 package shopify
 
-import "github.com/mtgban/go-mtgban/matcher"
+import (
+	"strings"
+
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // store is one shop. Adding a shop that spells its stock like another takes
 // a row here and one per game in the workflow table.
@@ -14,6 +18,9 @@ type store struct {
 
 	// games are the searches selecting the shop's singles of each game.
 	games map[matcher.Game]string
+
+	// sealed are those selecting its sealed product.
+	sealed map[matcher.Game]string
 
 	// read reads its Magic listings, readGame those of every other game.
 	read     format
@@ -39,12 +46,42 @@ func vendorSingles(productType, vendor string) string {
 	return "product_type:'" + productType + "' AND vendor:'" + vendor + "'"
 }
 
+// types is the search of products shelved under any of the types.
+func types(names ...string) string {
+	for i, name := range names {
+		names[i] = "product_type:'" + strings.ReplaceAll(name, "'", `\'`) + "'"
+	}
+	return "(" + strings.Join(names, " OR ") + ")"
+}
+
+// sealedVendor is the search of a shop naming the game as the vendor of its
+// sealed product.
+func sealedVendor(vendor string) string {
+	return types("Beginner Box", "Blister", "Booster Box", "Booster Pack", "Bundle", "Collection Box", "Deck",
+		"Elite Trainer Box", "Gift Set", "Pre-Release Kit", "Promo Box", "Secret Lair", "Special Pack",
+		"Theme Booster", "Tin") + " AND vendor:'" + vendor + "'"
+}
+
+// shelves is the search of a shop spelling the way to each type out.
+func shelves(path string, names ...string) string {
+	for i, name := range names {
+		names[i] = path + name
+	}
+	return types(names...)
+}
+
 var stores = []store{
 	{
 		key: "astralgames", name: "Astral Comics & Games", shorthand: "ASTRAL",
 		url: "https://www.astralgamesonline.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic: mtgSingles,
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         types("MTG Sealed", "Magic the Gathering"),
+			matcher.GameFleshAndBlood: types("Flesh And Blood Sealed", "Flesh & Blood TCG"),
+			matcher.GameLorcana:       types("Lorcana Sealed"),
+			matcher.GameYuGiOh:        types("Yugioh Sealed"),
 		},
 		read: binderPOS,
 	},
@@ -55,6 +92,11 @@ var stores = []store{
 			matcher.GameMagic:     cardCompanionMagic,
 			matcher.GameLorcana:   vendorSingles("Singles", "Disney Lorcana"),
 			matcher.GameRiftbound: vendorSingles("Singles", "Riftbound"),
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:     types("Sealed") + " AND tag:'Magic'",
+			matcher.GameLorcana:   types("Sealed") + " AND tag:'Lorcana'",
+			matcher.GameRiftbound: types("Sealed") + " AND tag:'Riftbound'",
 		},
 		read: cardCompanion, readGame: companionGame,
 	},
@@ -68,6 +110,15 @@ var stores = []store{
 			matcher.GamePokemon:       pokemonSingles,
 			matcher.GameRiftbound:     "product_type:'Riftbound Single'",
 			matcher.GameYuGiOh:        yugiohSingles,
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         types("MTG Sealed", "Magic Booster Packs"),
+			matcher.GameFleshAndBlood: types("Flesh And Blood Sealed"),
+			matcher.GameGundam:        types("Gundam TCG Sealed Product"),
+			matcher.GameLorcana:       types("Lorcana Sealed"),
+			matcher.GamePokemon:       types("Pokemon Sealed"),
+			matcher.GameRiftbound:     types("Riftbound Sealed"),
+			matcher.GameYuGiOh:        types("Yugioh Sealed"),
 		},
 		read: binderPOS, readGame: bracketGame,
 	},
@@ -89,6 +140,14 @@ var stores = []store{
 			matcher.GamePokemon:  pokemonSingles,
 			matcher.GameYuGiOh:   yugiohSingles,
 		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:     types("MTG Booster Boxes", "MTG Booster Packs", "MTG Box Sets", "MTG Bundles", "MTG Commander Decks", "MTG Starter Decks"),
+			matcher.GameLorcana:   types("Disney Lorcana"),
+			matcher.GameOnePiece:  types("One Piece TCG"),
+			matcher.GamePokemon:   types("Pokemon Booster Boxes", "Pokemon Booster Packs", "Pokemon Box Sets", "Pokemon Elite Trainer Boxes"),
+			matcher.GameRiftbound: types("League of Legends: Riftbound"),
+			matcher.GameYuGiOh:    types("Yu-Gi-Oh! Booster Boxes", "Yu-Gi-Oh! Booster Packs", "Yu-Gi-Oh! Collector's Sets & Tins", "Yu-Gi-Oh! Starter & Structure Decks"),
+		},
 		read: binderPOS, readGame: bracketGame,
 	},
 	{
@@ -100,6 +159,13 @@ var stores = []store{
 			matcher.GameLorcana:       lorcanaSingles,
 			matcher.GameOnePiece:      onePieceSingles,
 			matcher.GamePokemon:       pokemonSingles,
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:     types("MTG Sealed", "MTG Booster Boxes"),
+			matcher.GameGundam:    types("Gundam Card Game"),
+			matcher.GameOnePiece:  types("One Piece CG Booster Box", "One Piece CG Booster Pack", "One Piece CG Decks"),
+			matcher.GamePokemon:   types("Pokemon Sealed"),
+			matcher.GameRiftbound: types("Card Games", "Trading Card Games") + " AND title:Riftbound",
 		},
 		read: binderPOS, readGame: bracketGame,
 	},
@@ -115,6 +181,15 @@ var stores = []store{
 			matcher.GamePokemon:       "product_type:'Pokemon Singles'",
 			matcher.GameYuGiOh:        "product_type:'YuGiOh Singles'",
 		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:     "(product_type:'MTG Sealed Products' OR (product_type:'Grand Archive Sealed Products' AND vendor:'Magic The Gathering'))",
+			matcher.GameGundam:    types("Gundam CG Sealed Products"),
+			matcher.GameLorcana:   types("Lorcana Sealed Products"),
+			matcher.GameOnePiece:  types("One Piece CG Sealed Products"),
+			matcher.GamePokemon:   types("Pokemon TCG Sealed Products"),
+			matcher.GameRiftbound: types("Riftbound Sealed Products"),
+			matcher.GameYuGiOh:    types("Yu-Gi-Oh! Sealed Products"),
+		},
 		read: pairTitle, readGame: pairGame,
 	},
 	{
@@ -124,6 +199,10 @@ var stores = []store{
 			matcher.GameMagic:    mtgSingles,
 			matcher.GameOnePiece: "product_type:'One Piece Card Game Single'",
 			matcher.GamePokemon:  pokemonSingles,
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:   types("MTG Booster Box", "MTG Booster Packs", "MTG Bundle", "MTG Commander Deck", "MTG Sealed", "MTG Theme Booster"),
+			matcher.GamePokemon: types("Battle Deck", "Booster Box", "Booster Packs", "Collection Box", "Elite Trainer Box", "Pokemon Sealed", "Theme Deck", "Tin") + " AND vendor:'Pokémon'",
 		},
 		read: codeTitle, readGame: codeGame,
 	},
@@ -136,6 +215,14 @@ var stores = []store{
 			matcher.GameOnePiece:  onePieceSingles,
 			matcher.GamePokemon:   pokemonSingles,
 			matcher.GameRiftbound: "product_type:'Riftbound Singles'",
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:     types("MTG Sealed", "Magic Sealed Product", "Booster Boxes", "MTG Booster pack"),
+			matcher.GameGundam:    types("Gundam Sealed", "Gundam Sealed Product"),
+			matcher.GameLorcana:   types("Lorcana Sealed"),
+			matcher.GameOnePiece:  types("One Piece Sealed"),
+			matcher.GamePokemon:   types("Pokemon Sealed"),
+			matcher.GameRiftbound: types("Riftbound Sealed"),
 		},
 		read: hashSKU, readGame: bracketGame,
 	},
@@ -152,6 +239,15 @@ var stores = []store{
 			matcher.GameRiftbound:     vendorSingles("Single Card", "Riftbound: League of Legends"),
 			matcher.GameYuGiOh:        vendorSingles("Single Card", "Yugioh"),
 		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         sealedVendor("Magic The Gathering"),
+			matcher.GameFleshAndBlood: sealedVendor("Flesh & Blood"),
+			matcher.GameGundam:        sealedVendor("Gundam"),
+			matcher.GameLorcana:       sealedVendor("Lorcana"),
+			matcher.GameOnePiece:      sealedVendor("One Piece"),
+			matcher.GamePokemon:       sealedVendor("Pokemon"),
+			matcher.GameYuGiOh:        sealedVendor("Yugioh"),
+		},
 		read: dashTitle, readGame: dashGame,
 	},
 	{
@@ -165,6 +261,10 @@ var stores = []store{
 			matcher.GameRiftbound: vendorSingles("Singles", "Riftbound"),
 			matcher.GameYuGiOh:    vendorSingles("Singles", "Yu-Gi-Oh!"),
 		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:   "tag:'sealed'",
+			matcher.GamePokemon: "tag:'sealed'",
+		},
 		read: cardCompanion, readGame: companionGame,
 	},
 	{
@@ -174,6 +274,25 @@ var stores = []store{
 			matcher.GameMagic:   "product_type:'Magic the Gathering Singles'",
 			matcher.GameLorcana: "product_type:'Disney Lorcana Singles'",
 		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         shelves("Magic the Gathering Sealed Products > Magic the Gathering ", "Booster Boxes", "Booster Packs", "Boxed Products", "Bundles", "Commander Decks", "Prerelease Kits"),
+			matcher.GameFleshAndBlood: shelves("Flesh and Blood TCG > Flesh and Blood ", "Booster Boxes", "Booster Packs", "Decks"),
+			matcher.GameGundam:        shelves("Gundam TCG > Gundam ", "Booster Boxes", "Booster Packs", "Starter Decks"),
+			matcher.GameLorcana:       shelves("Disney Lorcana Sealed Products > Disney Lorcana ", "Booster Boxes", "Booster Packs", "Boxed Products", "Starter Decks"),
+			matcher.GameOnePiece:      shelves("One Piece TCG > One Piece ", "Booster Boxes", "Booster Packs"),
+			matcher.GamePokemon:       shelves("Pokemon TCG > Pokemon ", "Booster Boxes", "Booster Packs", "Box Sets", "Decks", "Elite Trainer Boxes", "Tins"),
+			matcher.GameRiftbound:     shelves("Riftbound: League of Legends TCG > Riftbound: League of Legends ", "Booster Boxes", "Booster Packs", "Boxed Products", "Starter Decks"),
+			matcher.GameYuGiOh:        shelves("Yu-Gi-Oh TCG > Yu-Gi-Oh ", "Booster Boxes", "Booster Packs", "Decks"),
+		},
 		read: parenTitle, readGame: parenGame,
+	},
+	{
+		// Its singles have a scraper of their own.
+		key: "trolltrader", name: "Troll Trader Cards", shorthand: "TTC", country: "GB",
+		url: "https://www.trolltradercards.com",
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:   types("Booster Box", "Booster Pack", "Bundle", "Commander Deck", "Sealed Set") + " AND vendor:'Magic: The Gathering'",
+			matcher.GamePokemon: types("Pokémon Booster", "Pokémon Booster Box", "Pokémon Sealed Set"),
+		},
 	},
 }

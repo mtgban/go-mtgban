@@ -1,0 +1,26 @@
+name: yugioh / totalcards_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-totalcards_sealed, yugioh-all]
+  schedule:
+    - cron: "24 22 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-totalcards
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: totalcards_sealed
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

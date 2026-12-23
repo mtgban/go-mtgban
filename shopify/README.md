@@ -1,7 +1,7 @@
 # Shopify stores
 
 Card shops selling on Shopify, each a row of the table in `stores.go`: retail
-singles in English, of Magic and of the other games a shop stocks, converted
+singles and sealed product in English, of Magic and of the other games a shop stocks, converted
 to dollars from the currency each price carries. A shop that spells its stock
 like one already here needs that row and one per game in
 `internal/workflowgen/targets.go`.
@@ -95,3 +95,28 @@ whose set, number, rarity or finish the listing contradicts.
   one naming no rarity refused where the number holds several.
 - Japanese and Chinese sets, inserts and `DON!!` cards without an id are left
   out.
+
+## Sealed
+
+`<shop>_sealed` prices the new, unopened product a shop sells, from the
+searches in its row's `sealed`. Game Theory sells none, and Troll Trader's row
+has only these, its singles being the `trolltrader` package's. Smoke and
+Mirrors' One Piece shelf was all Japanese when read, so it is not run.
+
+A product is found by the shop's product id where the datastore holds it, and
+by name otherwise (`sealedname.go`):
+
+1. The title loses the game's name and the notes on the sale, and is respelled
+   the datastore's way (`sealedWordings`): a Magic "Booster Display" is a
+   Booster Box, a Riftbound one is not.
+2. It goes to the one product whose name it spells out. It may leave out words
+   of the product's set (`Duskmourn Bundle`) and give the set by its code
+   (`OP-18 Booster Box`), but may not name a shorter set in full: `Double
+   Masters Collector Booster` is not Double Masters 2022's.
+3. Failing that, `ResolveSealed` is asked, and its answer refused where the two
+   disagree on a count or on what sort of product it is (`kindWords`).
+
+A Magic booster of no named kind is the draft booster, unless the set has a set
+booster too. Refused and logged: assortments, lots, worn boxes, and a "Play
+Booster" at a box's price. Other languages, accessories and other games'
+product on the same shelf are skipped.

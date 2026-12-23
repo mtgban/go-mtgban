@@ -1,0 +1,26 @@
+name: riftbound / fusiongaming_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [riftbound-fusiongaming_sealed, riftbound-all]
+  schedule:
+    - cron: "26 21 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-fusiongaming
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: fusiongaming_sealed
+      game: "riftbound"
+      datastore-filepath: b2://mtgban-datastore/riftbound/riftbound.json.xz
+    secrets: inherit

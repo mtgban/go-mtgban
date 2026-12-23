@@ -1,0 +1,26 @@
+name: lorcana / kingdomtitans_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-kingdomtitans_sealed, lorcana-all]
+  schedule:
+    - cron: "9 19 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-kingdomtitans
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: kingdomtitans_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

@@ -1,0 +1,26 @@
+name: onepiece / gamezilla_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [onepiece-gamezilla_sealed, onepiece-all]
+  schedule:
+    - cron: "57 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamezilla
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamezilla_sealed
+      game: "onepiece"
+      datastore-filepath: b2://mtgban-datastore/onepiece/onepiece.json.xz
+    secrets: inherit

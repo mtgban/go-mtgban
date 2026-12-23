@@ -1,0 +1,26 @@
+name: fleshandblood / totalcards_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-totalcards_sealed, fleshandblood-all]
+  schedule:
+    - cron: "12 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-totalcards
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: totalcards_sealed
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit
