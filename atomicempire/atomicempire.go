@@ -113,10 +113,12 @@ func (ae *AtomicEmpire) place(ctx context.Context, products []product) (map[stri
 }
 
 // contested returns the products on a card that two of them claim in one
-// finish. The other finish is as much in doubt, with a single product or not.
+// finish. The other finish is as much in doubt, with a single product or not. A
+// card that none of them sells or buys is not worth a look.
 func (ae *AtomicEmpire) contested(products []*product, placed map[string]string) map[string]bool {
 	claims := map[string]int{}
 	doubted := map[string]bool{}
+	wanted := map[string]bool{}
 	numbers := map[string]string{}
 	for _, p := range products {
 		cardID, found := placed[p.id]
@@ -130,10 +132,13 @@ func (ae *AtomicEmpire) contested(products []*product, placed map[string]string)
 		if claims[cardID] > 1 {
 			doubted[numbers[p.id]] = true
 		}
+		if p.wanted() {
+			wanted[numbers[p.id]] = true
+		}
 	}
 	contested := map[string]bool{}
 	for id, number := range numbers {
-		contested[id] = doubted[number]
+		contested[id] = doubted[number] && wanted[number]
 	}
 	return contested
 }
