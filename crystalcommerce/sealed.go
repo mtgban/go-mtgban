@@ -58,7 +58,7 @@ var sealedGrades = []string{
 // isNew reports whether a variant is a sealed copy in English that the shop
 // ships. Many describe one by the grade of a card.
 func isNew(description string) bool {
-	if strings.Contains(description, "In Store") {
+	if inStoreRe.MatchString(description) {
 		return false
 	}
 	grade, language, _ := strings.Cut(description, ", ")

@@ -263,6 +263,9 @@ var grades = map[string]mtgban.Condition{
 // than its condition.
 var notCards = []string{"", "Brand New", "Sealed", "Graded"}
 
+// inStoreRe matches a variant sold over the counter alone.
+var inStoreRe = regexp.MustCompile(`(?i)\bin[- ]store\b`)
+
 // branchRE is the branch holding a copy: "Light Play: Tucson", "NM - Boars Hat
 // Direct", "NM St-Romuald".
 var branchRE = regexp.MustCompile(`^(?:(.+?)(?:: | - ).*|(NM|LP|MP|HP|DMG) .*)$`)
@@ -274,7 +277,7 @@ func readVariant(description string) (mtgban.Condition, bool, error) {
 	if grade == "English" {
 		grade, language = language, grade
 	}
-	if slices.Contains(notCards, grade) || strings.Contains(description, "In Store") ||
+	if slices.Contains(notCards, grade) || inStoreRe.MatchString(description) ||
 		strings.Contains(description, "Signed") || strings.Contains(description, "Stamped") {
 		return "", false, matcher.ErrUnsupported
 	}

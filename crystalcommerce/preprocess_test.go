@@ -270,7 +270,7 @@ func TestFirstEditionHolo(t *testing.T) {
 }
 
 func TestReadVariantInStore(t *testing.T) {
-	for _, description := range []string{"In Store Pickup Only (Limit 4), English", "Heavy Play- In Store Pickup Only, English", "In Store: Heavy Played", "Brand New", "Graded", "Moderately Played - Signed, English", "NM-Mint, English, Stamped", "Sealed"} {
+	for _, description := range []string{"In Store Pickup Only (Limit 4), English", "Heavy Play- In Store Pickup Only, English", "In Store: Heavy Played", "NM-Mint, English, In-Store", "Brand New", "Graded", "Moderately Played - Signed, English", "NM-Mint, English, Stamped", "Sealed"} {
 		_, _, err := readVariant(description)
 		if !errors.Is(err, matcher.ErrUnsupported) {
 			t.Errorf("%s: got %v, want it unsupported", description, err)

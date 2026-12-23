@@ -51,7 +51,9 @@ var (
 	// countRe matches a count of products sold as one.
 	countRe = regexp.MustCompile(`(?i)\b(?:set of|all|x) ?(\d+)\b|^(\d+)x? `)
 	// packsRe matches a count of packs, which one pack does not hold.
-	packsRe = regexp.MustCompile(`(?i)\(\d+ packs?\)`)
+	packsRe = regexp.MustCompile(`(?i)\((?:[2-9]|[1-9]\d+) packs?\)`)
+	// firstRe matches the print run that is not the unlimited one.
+	firstRe = regexp.MustCompile(`(?i)\b(?:1st|first)\b`)
 	// setNoteRe matches the set some shops repeat behind a title.
 	setNoteRe = regexp.MustCompile(`\s*\(([A-Z0-9]{3,5})\)?$`)
 	// editionRe matches the print run of a Yu-Gi-Oh product.
@@ -119,6 +121,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
 	},
 	matcher.GameYuGiOh: {
+		{regexp.MustCompile(`(?i)\bfirst edition\b`), "1st Edition"},
 		{regexp.MustCompile(`(?i)\bmega[- ]tin mega[- ]pack\b`), "Mega-Pack"},
 		{regexp.MustCompile(`(?i)\bdisplay box\b`), "Display"},
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
@@ -347,7 +350,7 @@ func (f *Finder) fits(title, uuid string) bool {
 		return true
 	}
 	ours, theirs := editionRe.FindString(title), editionRe.FindString(co.Name)
-	return ours == "" || theirs == "" || strings.Contains(ours, "1") == strings.Contains(theirs, "1")
+	return ours == "" || theirs == "" || firstRe.MatchString(ours) == firstRe.MatchString(theirs)
 }
 
 // byWords returns the one product a name spells out, where the name may leave
