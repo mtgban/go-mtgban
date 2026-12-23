@@ -54,6 +54,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/games401"
 	_ "github.com/mtgban/go-mtgban/hareruya"
 	_ "github.com/mtgban/go-mtgban/ideal808"
+	_ "github.com/mtgban/go-mtgban/magicstronghold"
 	_ "github.com/mtgban/go-mtgban/manaleak"
 	_ "github.com/mtgban/go-mtgban/manapool"
 	_ "github.com/mtgban/go-mtgban/matcher/games"
