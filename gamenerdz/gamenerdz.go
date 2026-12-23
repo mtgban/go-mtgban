@@ -292,7 +292,8 @@ var unmadeProducts = map[string]bool{
 // Timeshifts shelved as the plain Modern Horizons, a Beta card carrying a
 // Fourth Edition body, an Extra Booster whose every variant reads "(Alternate
 // Art)", the two Sun & Moon basic energies the wording lands on the numbered
-// row, and any other listing whose wording alone names several printings.
+// row, the War of the Spark Japanese alternate arts written like the English
+// cards, and any other listing whose wording alone names several printings.
 var storefrontTCGIDs = map[string]int64{
 	"S22bO11LL8": 650187,
 	"zlv5Rh5Yws": 581243,
@@ -338,6 +339,11 @@ var storefrontTCGIDs = map[string]int64{
 	"0HceS18MjX": 127388,
 	"nAZ3GZzuZx": 703844,
 	"NB16AWIwJC": 703846,
+	"hGmSmZEECK": 189015,
+	"2XE6dQzvjJ": 189015,
+	"zMW0v1rDDx": 189023,
+	"lKIASunba1": 189024,
+	"1S5Vz6ADrG": 189024,
 }
 
 // resolveProduct names the printing a product is, by the way its game reads
