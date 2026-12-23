@@ -171,8 +171,9 @@ func TestPlace(t *testing.T) {
 		artists[tc.id] = tc.artist
 		products = append(products, product{id: tc.id, name: tc.title, set: tc.set, buyPrice: 1})
 	}
-	// The buylist repeats what is in stock
-	products = append(products, products[0])
+	// The buylist repeats what is in stock, and has cards nobody sells or buys
+	products = append(products, products[0],
+		product{id: "6", name: "Sun Titan", set: sld}, product{id: "7", name: "Sun Titan", set: sld})
 	ae := NewScraper(b)
 	var read map[string]int
 	ae.client, read = drawing(t, artists)
@@ -190,7 +191,7 @@ func TestPlace(t *testing.T) {
 			t.Errorf("%s of %s: got %q, want %q", tc.title, tc.set, got, tc.want)
 		}
 	}
-	if read["1"] != 0 || read["2"] != 0 || read["85762"] != 1 {
+	if read["1"] != 0 || read["2"] != 0 || read["6"] != 0 || read["7"] != 0 || read["85762"] != 1 {
 		t.Errorf("read the pages %v", read)
 	}
 }
