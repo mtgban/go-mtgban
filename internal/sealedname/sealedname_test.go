@@ -160,16 +160,25 @@ func TestFindRefuses(t *testing.T) {
 		"PSV|Pharaoh's Servant|Pharaoh's Servant - Booster Pack [1st Edition]",
 		"RATE|Raging Tempest|Raging Tempest Booster Pack",
 		"HA06|Hidden Arsenal 6: Omega Xyz|Hidden Arsenal 6: Omega Xyz - Booster Pack [1st Edition]",
-		"YS17|Starter Deck: Link Strike|Link Strike Starter Deck"))
+		"YS17|Starter Deck: Link Strike|Link Strike Starter Deck",
+		"LOB|Legend of Blue Eyes|Legend of Blue Eyes Booster Box [1st Edition]",
+		"LOB|Legend of Blue Eyes|Legend of Blue Eyes Booster Box [Unlimited Edition]",
+		"IGAS|Ignition Assault|Ignition Assault Booster Box [Unlimited Edition]"))
 	for title, want := range map[string]string{
-		"Raging Tempest 1st Edition Booster Pack":              "Raging Tempest Booster Pack",
-		"Raging Tempest Booster Pack (10 Packs)":               "",
-		"Raging Tempest: Special Edition Pack":                 "",
-		"25th Anniversary: Pharaoh's Servant Booster Pack":     "",
-		"Hidden Arsenal #6 Omega XYZ Unlimited Booster Pack":   "",
-		"Hidden Arsenal 6: Omega Xyz 1st Edition Booster Pack": "Hidden Arsenal 6: Omega Xyz - Booster Pack [1st Edition]",
-		"Starter Deck: Link Strike":                            "Link Strike Starter Deck",
-		"Starter Deck: Link Strike Display Box 1st Edition":    "",
+		"Raging Tempest 1st Edition Booster Pack":                "Raging Tempest Booster Pack",
+		"Raging Tempest Booster Pack (10 Packs)":                 "",
+		"Raging Tempest Booster Pack (1 Pack)":                   "Raging Tempest Booster Pack",
+		"Raging Tempest Booster Pack (2 Packs)":                  "",
+		"Hidden Arsenal 6: Omega Xyz First Edition Booster Pack": "Hidden Arsenal 6: Omega Xyz - Booster Pack [1st Edition]",
+		"Legend of Blue Eyes First Edition Booster Box":          "Legend of Blue Eyes Booster Box [1st Edition]",
+		"Legend of Blue Eyes Unlimited Edition Booster Box":      "Legend of Blue Eyes Booster Box [Unlimited Edition]",
+		"Ignition Assault First Edition Booster Box":             "",
+		"Raging Tempest: Special Edition Pack":                   "",
+		"25th Anniversary: Pharaoh's Servant Booster Pack":       "",
+		"Hidden Arsenal #6 Omega XYZ Unlimited Booster Pack":     "",
+		"Hidden Arsenal 6: Omega Xyz 1st Edition Booster Pack":   "Hidden Arsenal 6: Omega Xyz - Booster Pack [1st Edition]",
+		"Starter Deck: Link Strike":                              "Link Strike Starter Deck",
+		"Starter Deck: Link Strike Display Box 1st Edition":      "",
 	} {
 		uuid, _ := yugioh.Find(title, "", 10)
 		if uuid != want {

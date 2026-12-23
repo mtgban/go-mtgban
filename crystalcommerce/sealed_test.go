@@ -24,12 +24,13 @@ func TestIsNew(t *testing.T) {
 		"New - Unsealed":               false,
 		"New (Website Direct)":         true,
 		"New (In-Store Pickup/Sale)":   false,
+		"Brand New, English, In-Store": false,
+		"Brand New, English, In Store": false,
 		"Preorder, English":            false,
 		"Russian, Tucson":              false,
 		"Brand New, Japanese":          false,
 		"Light Play, English":          false,
 		"Damaged, English":             false,
-		"Brand New, English, In Store": false,
 	} {
 		if got := isNew(description); got != want {
 			t.Errorf("%q: got %v", description, got)
