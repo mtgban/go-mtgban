@@ -36,6 +36,9 @@ func readListing(p product) (listing, error) {
 	}
 	l.finish = parts[len(parts)-1]
 	if len(parts) > 2 {
+		if parts[1] == "Unopened" {
+			return l, matcher.ErrUnsupported
+		}
 		cond, err := mtgban.ParseCondition(parts[1])
 		if err != nil {
 			return l, err
@@ -47,11 +50,11 @@ func readListing(p product) (listing, error) {
 
 // match finds the printing of a listing by its TCGplayer id and finish.
 func match(b *matcher.Backend, l listing) (string, error) {
-	if l.tcgID == "" {
-		return "", errNoID
-	}
 	if !isCard(l) {
 		return "", matcher.ErrUnsupported
+	}
+	if l.tcgID == "" {
+		return "", errNoID
 	}
 	cardID, err := b.Match(&matcher.InputCard{ID: l.tcgID, Finish: l.finish, Foil: l.finish != "Normal"})
 	if err != nil {
@@ -61,9 +64,7 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// An id can be filed at the wrong card. One the shop names or numbers the
-	// same is right: a skin has a name of its own, and both have typos.
-	if !names(l, co) && digits(l.number) != digits(co.Number) {
+	if !agrees(l, co) {
 		return "", fmt.Errorf("%w: %q %s on %s", errElsewhere, l.name, l.number, co)
 	}
 	// The matcher answers one print run for another
@@ -76,15 +77,23 @@ func match(b *matcher.Backend, l listing) (string, error) {
 // isCard tells the singles from the rest of what the shop files with them.
 func isCard(l listing) bool {
 	return !strings.HasPrefix(l.set, "Art Series: ") &&
-		!strings.HasPrefix(l.name, "Code Card - ") &&
-		!strings.Contains(l.description, " - Unopened - ")
+		!strings.HasPrefix(l.name, "Code Card - ")
+}
+
+// agrees reports whether a listing's id is filed at the right card, which the
+// shop names or numbers the same: a skin has a name of its own, and both have
+// typos.
+func agrees(l listing, co *matcher.CardObject) bool {
+	number := digits(l.number)
+	return names(l, co) || number != "" && number == digits(co.Number)
 }
 
 // names reports whether a listing's title has the name of a card in it, or of
 // a face of it, or starts it: a playtest card says so in its name.
 func names(l listing, co *matcher.CardObject) bool {
 	title, _, _ := strings.Cut(l.name, " (")
-	if strings.HasPrefix(matcher.Normalize(co.Name), matcher.Normalize(title)) {
+	title = matcher.Normalize(title)
+	if title != "" && strings.HasPrefix(matcher.Normalize(co.Name), title) {
 		return true
 	}
 	for _, face := range strings.Split(co.Name, " // ") {
