@@ -10,6 +10,7 @@ import (
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/games"
 )
@@ -84,6 +85,16 @@ func TestMagic(t *testing.T) {
 		{"Disa the Restless (Etched Foil Display Commander) | Modern Horizons 3 Commander", "ME-M3C-144M", nil, "Disa the Restless|M3C|144|etched"},
 		{"Teetering Peaks (FNM foil) | Promotional Cards", "ME-011-TEE", nil, "Teetering Peaks|F11|9|foil"},
 		{"Revenant (Stronghold Prerelease) | Promotional Cards", "ME-STH-001P", nil, "Revenant|PSTH|68|nonfoil"},
+		// The foil of the set has the same number
+		{"Acererak the Archlich (Ampersand promo foil) | Adventures in the Forgotten Realms", "ME-AFR-587AM", nil, "Acererak the Archlich|PAFR|87a|foil"},
+		// The cards of Mystery Booster are filed in The List
+		{"Abzan Guide | Mystery Booster", "ME-MB1-F60C", nil, "Abzan Guide|PLST|KTK-162|nonfoil"},
+		// A token's name has its set or its number in it, and seldom the word
+		{"Zendikar Rising Drake Token | Zendikar Rising", "ME-ZNR-405T", kind("Tokens"), "Drake|TZNR|5|nonfoil"},
+		{"Zombie Army Token #9 | War of the Spark", "ME-WAR-409T", kind("Tokens"), "Zombie Army|TWAR|9|nonfoil"},
+		{"Zombie Token (#7) | Innistrad", "ME-ISD-407T", kind("Tokens"), "Zombie|TISD|7|nonfoil"},
+		{"Zendikar Rising Double-Faced Token #7 | Zendikar Rising", "ME-ZNR-419T", kind("Tokens"), ""},
+		{"Island (#27) Azorius Guild Kit - Island | Ravnica Allegiance Guild Kits", "ME-GK2-027C", nil, "Island|GK2|27|nonfoil"},
 		// Several printings fit
 		{"Centrifuge (3/6) | Unfinity", "ME-UNF-203RA", nil, ""},
 		// Not a card
@@ -149,6 +160,13 @@ func TestPokemon(t *testing.T) {
 		{"Black & White 106/114 Fire Energy", "PE-BW01-106", set("Black & White (Base Set)"), "Fire Energy|BLW|106|nonfoil"},
 		{"Sun and Moon (Base Set) 135/149 Ultra Ball (League Promo - Europe)", "PE-SM01-135EU", set("League Promo"), "Ultra Ball|PR-1539|135|reverseholofoil"},
 		{"Sun and Moon (Base Set) 135/149 Ultra Ball (League Promo - Oceania STAFF)", "PE-SM01-135OC-S", set("League Promo"), ""},
+		// A prize pack is not a league's promo, whatever the shop calls it
+		{"SV Obsidian Flames 125/197 Charizard ex (Prize Pack League Promo)", "PE-OBF1-125PPLP", set("SV Obsidian Flames"), "Charizard ex|G22880|125|holofoil"},
+		{"Scarlet & Violet (Base Set) 181/198 Nest Ball (Prize Pack League Promo Non-Holo)", "PE-SV01-181PPNH", set("Scarlet & Violet (Base Set)"), "Nest Ball|G22880|181|nonfoil"},
+		{"Scarlet & Violet (Base Set) 181/198 Nest Ball (Prize Pack League Promo Cosmo Holo)", "PE-SV01-181PPCH", set("Scarlet & Violet (Base Set)"), "Nest Ball|G22880|181|holofoil"},
+		// The shop files the energies of Mega Evolution in the series before
+		{"Mega Evolution MEE 16 Basic Metal Energy (Holo)", "PE-MEE1-EN16", set("Scarlet & Violet Basic Energy"), "Basic Metal Energy|MEE|016|holofoil"},
+		{"Mega Evolution MEE 08 Basic Metal Energy (Non-Holo)", "PE-MEE1-EN08NH", set("Scarlet & Violet Basic Energy"), "Basic Metal Energy|MEE|8|nonfoil"},
 		// Prints of their own the datastore does not have
 		{"XY Flashfire 37/106 Heliolisk (Shatter Holo)", "PE-XY02-037SH", set("XY Flashfire"), ""},
 		{"SM Crimson Invasion 075/111 Jangmo-o (Toys R Us Logo)", "PE-SM04-075TRU", set("SM Crimson Invasion"), ""},
@@ -192,6 +210,19 @@ func TestLorcana(t *testing.T) {
 		{"Mad Hatter,Sinister Host (Deep Trouble) | Shimmering Skies", "LE-USR-Q10", nil, ""},
 		{"Disney Lorcana: Fabled Card Sleeves - Goof Troop", "RVN98625", nil, ""},
 	})
+}
+
+func TestCondition(t *testing.T) {
+	for _, grade := range []string{"Mint / Near Mint", "Mint/Near Mint"} {
+		cond, err := condition(grade)
+		if err != nil || cond != mtgban.NM {
+			t.Errorf("%q: got %q, %v", grade, cond, err)
+		}
+	}
+	_, err := condition("Graded")
+	if !errors.Is(err, mtgban.ErrInvalidCondition) {
+		t.Errorf("got %v, want %v", err, mtgban.ErrInvalidCondition)
+	}
 }
 
 func TestOtherLanguages(t *testing.T) {

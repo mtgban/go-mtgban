@@ -20,6 +20,10 @@ var (
 	// Stakataka".
 	pokemonPromoRE = regexp.MustCompile(`^(.*?) ([A-Z]{2,4}\d+[a-z]?) (.+)$`)
 
+	// pokemonEnergyRE reads an energy of the Mega Evolution series, "Mega
+	// Evolution MEE 16 Basic Metal Energy".
+	pokemonEnergyRE = regexp.MustCompile(`^(Mega Evolution MEE) (\d+) (.+)$`)
+
 	// pokemonTailRE finds a number told again after the name, "Pikachu 01/30"
 	// and "Black Belt's Training #219".
 	pokemonTailRE = regexp.MustCompile(` ?#\d+$| \d+/\d+$`)
@@ -37,13 +41,18 @@ func readPokemon(p product) (listing, error) {
 	if m == nil {
 		m = pokemonPromoRE.FindStringSubmatch(p.Name)
 	}
+	energy := pokemonEnergyRE.FindStringSubmatch(p.Name)
+	if energy != nil {
+		m = energy
+	}
 	if m == nil {
 		return listing{}, errUnread
 	}
 	l := listing{edition: p.field("Pokémon Set"), rarity: p.field("Rarity"), numbers: []string{m[2]}}
-	if l.edition == "" || l.edition == "Energy Cards" || l.edition == "League Promo" ||
+	if l.edition == "" || l.edition == "Energy Cards" || l.edition == "League Promo" || energy != nil ||
 		strings.HasSuffix(m[1], "n Classic Collection") || strings.HasSuffix(m[1], "s Classic Collection") {
-		// A shelf of several sets, where the title has the one
+		// A shelf of several sets, or of another one, where the title has the
+		// set
 		l.edition = m[1]
 	}
 	name, groups := cutGroups(m[3])
@@ -79,6 +88,7 @@ var pokemonSets = map[string]string{
 	"Celebrations Classic Collection":     "Celebrations: Classic Collection",
 	"Classic Collection":                  "Trading Card Game Classic",
 	"HeartGold & SoulSilver":              "HeartGold SoulSilver",
+	"Mega Evolution MEE":                  "MEE: Mega Evolution Energies",
 	"Mega Evolution Promo":                "ME: Mega Evolution Promo",
 	"Scarlet & Violet Basic Energy":       "SVE: Scarlet & Violet Energies",
 	"Generations - 20th Anniversary Set":  "Generations",
@@ -126,6 +136,10 @@ func pokemonSet(b *matcher.Backend, edition string) *matcher.Set {
 // leagueSet is where the datastore files the cards stamped for the leagues.
 const leagueSet = "League & Championship Cards"
 
+// prizePackSet has the cards of the leagues' prize packs, which the shop calls
+// league promos too.
+const prizePackSet = "Prize Pack Series Cards"
+
 // matchPokemon finds a card in its set, or among the prints made for a product
 // or an event where the title words one, which have the number of the set's.
 func matchPokemon(b *matcher.Backend, l listing) (string, error) {
@@ -138,7 +152,9 @@ func matchPokemon(b *matcher.Backend, l listing) (string, error) {
 			sets = append(sets, other)
 		}
 	}
-	if strings.Contains(wording, "League") {
+	if strings.Contains(wording, "Prize Pack") {
+		add(prizePackSet)
+	} else if strings.Contains(wording, "League") {
 		add(leagueSet)
 	}
 	number := l.numbers[0]
@@ -290,6 +306,9 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 	said := words(strings.Join(l.words, " "))
 	marks := strings.Join(co.PromoTypes, " ")
 	known := append(words(co.Name+" "+b.Sets[co.SetCode].Name), words(marks)...)
+	if b.Sets[co.SetCode].Name == prizePackSet {
+		known = append(known, "league")
+	}
 	for _, mark := range co.PromoTypes {
 		if mark == "cosmosholo" && onlyPrint(b, co) {
 			// Many a promo has no other print to tell it from

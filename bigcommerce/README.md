@@ -36,12 +36,17 @@ or none.
 adds 500 to the number, `ME-ZEN-735C` of 235, or has a letter for its
 hundreds, `ME-WOE-C78R` of 278. `MX` is a card of The List, and a `T` a token.
 The number is used where the set has the card under it. Promos, and some old
-sets, are numbered the shop's own way, so their wording decides.
+sets, are numbered the shop's own way, so their wording decides. An `AM` code
+is an Ampersand promo, which has the number of the set's own foil. Mystery
+Booster cards are filed in The List.
 
 **Pokemon.** The title has the number, and the shop's field the set. League
 promos, alternate arts and theme deck prints share the number of the set's
 card, and are looked for in the sets the datastore files them in. A title
 naming a stamp, a pattern or a symbol is matched only to a card that has it.
+A "Prize Pack League Promo" is a card of the prize packs' own set. The shop
+files Mega Evolution energies under Scarlet & Violet, so their title has the
+set.
 
 **Yu-Gi-Oh.** The title has the number and, where a card has several, the
 rarity. The shop never says which print run it sells, so a card printed in
