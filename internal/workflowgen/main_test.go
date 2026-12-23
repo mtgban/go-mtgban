@@ -60,14 +60,14 @@ func TestTargetsAreInFileNameOrder(t *testing.T) {
 	}
 }
 
-func TestCronsNameOneHourEach(t *testing.T) {
+func TestCronsNameOneTimeEach(t *testing.T) {
 	tests := []struct {
 		cron string
 		want []string
 	}{
 		{"45 14 * * *", []string{"45 14 * * *"}},
 		{"20 4,16 * * *", []string{"20 4 * * *", "20 16 * * *"}},
-		{"*/20 */12 * * 1", []string{"*/20 0 * * 1", "*/20 12 * * 1"}},
+		{"*/30 */12 * * 1", []string{"0 0 * * 1", "30 0 * * 1", "0 12 * * 1", "30 12 * * 1"}},
 		{"7 */12 * * *; 37 1-9/4 * * *", []string{"7 0 * * *", "7 12 * * *", "37 1 * * *", "37 5 * * *", "37 9 * * *"}},
 	}
 	for _, test := range tests {
@@ -77,7 +77,7 @@ func TestCronsNameOneHourEach(t *testing.T) {
 		}
 	}
 
-	for _, cron := range []string{"", "0 24 * * *", "0 5-2 * * *", "0 */0 * * *", "0 4/2 * * *", "0 x * * *"} {
+	for _, cron := range []string{"", "0 24 * * *", "0 5-2 * * *", "0 */0 * * *", "0 4/2 * * *", "0 x * * *", "60 0 * * *", "x 0 * * *"} {
 		got, err := workflow{Cron: cron}.Crons()
 		if err == nil {
 			t.Errorf("%q: got %q, want an error", cron, got)
