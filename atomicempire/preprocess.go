@@ -1,0 +1,327 @@
+package atomicempire
+
+import (
+	"errors"
+	"fmt"
+	"regexp"
+	"slices"
+	"strings"
+
+	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/mtgban"
+)
+
+var conditions = map[string]mtgban.Condition{
+	// The shop vouches for the lower of the two alone
+	"NM":    mtgban.NM,
+	"SP/NM": mtgban.SP,
+	"MP":    mtgban.MP,
+	"HP":    mtgban.HP,
+	"D":     mtgban.PO,
+}
+
+// editions are the sets the datastore has under another name. The shelves of
+// promos of many sets are left as they are, for the matcher to look into.
+var editions = map[string]string{
+	"4th Edition (1995)":                       "Fourth Edition",
+	"5th Edition (1997)":                       "Fifth Edition",
+	"APAC Land Program":                        "Asia Pacific Land Program",
+	"Ajani vs. Nicol Bolas":                    "Duel Decks: Ajani vs. Nicol Bolas",
+	"Anthologies (1993-1998)":                  "Anthologies",
+	"Anthology: Divine vs. Demonic (2014)":     "Duel Decks Anthology: Divine vs. Demonic",
+	"Anthology: Elves vs. Goblins (2014)":      "Duel Decks Anthology: Elves vs. Goblins",
+	"Anthology: Garruk vs. Liliana (2014)":     "Duel Decks Anthology: Garruk vs. Liliana",
+	"Anthology: Jace vs. Chandra (2014)":       "Duel Decks Anthology: Jace vs. Chandra",
+	"Battle Royale Box Set (1993-1999)":        "Battle Royale Box Set",
+	"Blessed vs. Cursed":                       "Duel Decks: Blessed vs. Cursed",
+	"Chronicles (1995)":                        "Chronicles",
+	"Coldsnap Theme Deck Reprints (1993-2006)": "Coldsnap Theme Decks",
+	"Deckmasters: Garfield vs. Finkle":         "Deckmasters",
+	"Divine vs. Demonic":                       "Duel Decks: Divine vs. Demonic",
+	"Elspeth vs. Kiora":                        "Duel Decks: Elspeth vs. Kiora",
+	"Elspeth vs. Tezzeret":                     "Duel Decks: Elspeth vs. Tezzeret",
+	"Elves Vs Inventors":                       "Duel Decks: Elves vs. Inventors",
+	"Elves vs. Goblins":                        "Duel Decks: Elves vs. Goblins",
+	"Garruk vs. Liliana":                       "Duel Decks: Garruk vs. Liliana",
+	"Guru Promos":                              "Guru",
+	"Heroes vs. Monsters":                      "Duel Decks: Heroes vs. Monsters",
+	"Izzet vs. Golgari":                        "Duel Decks: Izzet vs. Golgari",
+	"Jace vs. Chandra":                         "Duel Decks: Jace vs. Chandra",
+	"Jace vs. Vraska":                          "Duel Decks: Jace vs. Vraska",
+	"Jumpstart 2025":                           "Foundations Jumpstart",
+	"Knights vs. Dragons":                      "Duel Decks: Knights vs. Dragons",
+	"Merfolk vs Goblins":                       "Duel Decks: Merfolk vs. Goblins",
+	"Mind Vs Might":                            "Duel Decks: Mind vs. Might",
+	"Modern Horizons 2 Timeshifts (2024)":      "Modern Horizons 2 Timeshifts",
+	"Modern Masters (2013)":                    "Modern Masters",
+	"Nissa vs. Ob Nixilis":                     "Duel Decks: Nissa vs. Ob Nixilis",
+	"Phyrexia vs. The Coalition":               "Duel Decks: Phyrexia vs. the Coalition",
+	"Planechase (2009)":                        "Planechase",
+	"Planechase (2009) Planes":                 "Planechase Planes",
+	"Planechase 2012 Planes and Phenoms":       "Planechase 2012 Planes",
+	"Sorin vs. Tibalt":                         "Duel Decks: Sorin vs. Tibalt",
+	"Speed vs. Cunning":                        "Duel Decks: Speed vs. Cunning",
+	"Timeshifted":                              "Time Spiral Timeshifted",
+	"Venser vs. Koth":                          "Duel Decks: Venser vs. Koth",
+	"Zendikar vs. Eldrazi":                     "Duel Decks: Zendikar vs. Eldrazi",
+}
+
+// listSet has the cards of The List and of the first Mystery Booster.
+const listSet = "The List & Mystery Booster"
+
+var listCodes = []string{"PLST", "ULST", "MB1"}
+
+// numberRE finds the collector number in the version of a card, "(290)" or
+// "(281 - Full Art)", which is no year: "(2006)", "(428) (1997 - ...)".
+var numberRE = regexp.MustCompile(`\((?:[A-Z][A-Za-z -]* - )?0*(\d{1,3})(?: - [A-Z][A-Za-z -]*)?\)`)
+
+var (
+	errElsewhere = errors.New("landed on another printing")
+	errAmbiguous = errors.New("several printings fit")
+)
+
+// shelves are the sets the shop files under another, by what tells their cards.
+var shelves = []struct{ set, words, edition string }{
+	{"Media Inserts Promo", "SDCC 2013", "San Diego Comic-Con 2013"},
+	{"Media Inserts Promo", "SDCC 2014", "San Diego Comic-Con 2014"},
+	{"Media Inserts Promo", "SDCC 2015", "San Diego Comic-Con 2015"},
+	{"Media Inserts Promo", "SDCC 2016", "San Diego Comic-Con 2016"},
+	{"Media Inserts Promo", "SDCC 2017", "San Diego Comic-Con 2017"},
+	{"Media Inserts Promo", "SDCC 2018", "San Diego Comic-Con 2018"},
+	{"Media Inserts Promo", "SDCC 2019", "San Diego Comic-Con 2019"},
+	{"Junior Series Promos", "Euro JSS", "Junior Series Europe"},
+	{"Junior Series Promos", "European", "Junior Series Europe"},
+	{"Junior Series Promos", "E08", "Junior Series Europe"},
+	{"Junior Series Promos", "Junior APAC", "Junior APAC Series"},
+	{"Junior Series Promos", "", "Junior Super Series"},
+}
+
+// unsold are the misprints, which are no card of the datastore, and what the
+// shop leaves in its catalog by mistake.
+var unsold = []string{"Miscut", "Crimped", "Misprint", "DO NOT USE"}
+
+// ordinary are the versions of a card in the frame of its set.
+var ordinary = []string{"White Border", "Black Border", "Modern Frame", "Extended Art", "Not Tournament Legal"}
+
+// vagueLabels are the kinds of promo that tell no version apart.
+var vagueLabels = []string{"boosterfun", "universesbeyond", "setpromo", "showcase", "borderless", "ravnicacity", "sldbonus"}
+
+// listing is what a product says of the card it sells.
+type listing struct {
+	title  string
+	name   string
+	words  string
+	number string
+	set    string
+	foil   bool
+	etched bool
+}
+
+func readListing(p *product) listing {
+	l := listing{title: p.name, name: p.name, set: p.set}
+	l.name, l.foil = strings.CutPrefix(l.name, "[FOIL] ")
+	if !l.foil {
+		l.name, l.etched = strings.CutPrefix(l.name, "[ETCHED] ")
+	}
+	// "Emblem - Basri Ket" is the "Basri Ket Emblem"
+	planeswalker, emblem := strings.CutPrefix(l.name, "Emblem - ")
+	if emblem {
+		l.name = planeswalker + " Emblem"
+	}
+	name, words, found := strings.Cut(l.name, " (")
+	if found {
+		l.name = name
+		l.words = strings.Join(strings.Fields(strings.NewReplacer("(", " ", ")", " ").Replace(words)), " ")
+	}
+	m := numberRE.FindStringSubmatch(p.name)
+	if m != nil {
+		l.number = m[1]
+	}
+	return l
+}
+
+func match(b *matcher.Backend, l listing) (string, error) {
+	if slices.ContainsFunc(unsold, func(word string) bool { return strings.Contains(l.words, word) }) {
+		return "", matcher.ErrUnsupported
+	}
+	card := &matcher.InputCard{Name: l.name, Variation: l.words, Edition: l.set, Foil: l.foil}
+	edition, found := editions[l.set]
+	if found {
+		card.Edition = edition
+	}
+	for _, shelf := range shelves {
+		if strings.Contains(l.words, shelf.words) && l.set == shelf.set {
+			card.Edition = shelf.edition
+			break
+		}
+	}
+	if l.etched {
+		card.Variation = strings.TrimSpace(card.Variation + " Etched")
+	}
+	cardID, err := b.Match(card)
+	if err != nil {
+		return "", err
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	co, err = reword(b, l, co)
+	if err != nil {
+		return "", err
+	}
+	if !l.agrees(co) {
+		return "", fmt.Errorf("%w: %q of %s on %s", errElsewhere, l.title, l.set, co)
+	}
+	return co.UUID, nil
+}
+
+// reword trades a printing for the one of its set that carries the version
+// listed. The matcher passes over what it does not know, a "Dossier", a "Vault
+// Frame", an artist, and answers with the ordinary card.
+func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.CardObject, error) {
+	if l.etched != co.Etched && l.etched {
+		// The matcher answers with the plain card
+		return etch(b, l, co)
+	}
+	if l.words == "" || l.number != "" || slices.Contains(ordinary, l.words) {
+		return co, nil
+	}
+	prints := reprints(b, l, co, co.Finish)
+	for _, says := range []func(*matcher.CardObject) bool{l.saysName, l.saysArtist, l.saysLabel} {
+		if says(co) {
+			return co, nil
+		}
+		named := keep(prints, says)
+		if len(named) > 1 {
+			// The other ones are a borderless, or in a foil that is not said
+			named = narrow(named, func(co *matcher.CardObject) bool {
+				return (co.BorderColor == "borderless") == strings.Contains(l.words, "Borderless")
+			})
+			named = narrow(named, func(co *matcher.CardObject) bool {
+				return !slices.ContainsFunc(co.PromoTypes, func(label string) bool { return !l.says(label) })
+			})
+		}
+		if len(named) == 1 {
+			return named[0], nil
+		}
+		if len(named) > 1 {
+			return nil, fmt.Errorf("%w: %q on %s and %s", errAmbiguous, l.title, named[0], named[1])
+		}
+	}
+	// The names of Secret Lair's cards say nothing of a frame
+	if special(co) || labelled(co) || co.SetCode == "SLD" {
+		return co, nil
+	}
+	framed := keep(prints, func(co *matcher.CardObject) bool { return special(co) && !labelled(co) })
+	switch len(framed) {
+	case 0:
+		return co, nil
+	case 1:
+		return framed[0], nil
+	}
+	return nil, fmt.Errorf("%w: %q on %s and %s", errAmbiguous, l.title, framed[0], framed[1])
+}
+
+// etch trades a printing for the one etched card of its name and set.
+func etch(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.CardObject, error) {
+	etched := reprints(b, l, co, "etched")
+	if len(etched) != 1 {
+		return co, nil
+	}
+	return etched[0], nil
+}
+
+// reprints returns the printings of a card in its set, in a finish.
+func reprints(b *matcher.Backend, l listing, co *matcher.CardObject, finish string) []*matcher.CardObject {
+	set, err := b.GetSet(co.SetCode)
+	if err != nil {
+		return nil
+	}
+	var prints []*matcher.CardObject
+	for _, card := range set.Cards {
+		if card.Name != co.Name {
+			continue
+		}
+		cardID, err := b.MatchID(card.UUID, l.foil, l.etched)
+		if err != nil {
+			continue
+		}
+		other, err := b.GetUUID(cardID)
+		if err == nil && other.Finish == finish {
+			prints = append(prints, other)
+		}
+	}
+	return prints
+}
+
+// keep returns the printings that pass.
+func keep(prints []*matcher.CardObject, passes func(*matcher.CardObject) bool) []*matcher.CardObject {
+	var kept []*matcher.CardObject
+	for _, co := range prints {
+		if passes(co) {
+			kept = append(kept, co)
+		}
+	}
+	return kept
+}
+
+// narrow is keep, unless nothing passes.
+func narrow(prints []*matcher.CardObject, passes func(*matcher.CardObject) bool) []*matcher.CardObject {
+	kept := keep(prints, passes)
+	if len(kept) == 0 {
+		return prints
+	}
+	return kept
+}
+
+func (l *listing) saysName(co *matcher.CardObject) bool {
+	return strings.EqualFold(co.FlavorName, l.words)
+}
+
+func (l *listing) saysArtist(co *matcher.CardObject) bool {
+	artist, _, _ := strings.Cut(l.words, " #")
+	return strings.HasSuffix(co.Artist, artist)
+}
+
+func (l *listing) saysLabel(co *matcher.CardObject) bool {
+	return !co.HasPromoType("serialized") && slices.ContainsFunc(co.PromoTypes, func(label string) bool {
+		return !slices.Contains(vagueLabels, label) && l.says(label)
+	})
+}
+
+// says reports whether a kind of promo starts the version, the "vault" of a
+// "Vault Frame" or the "firstplacefoil" of a "Borderless First Place". The
+// vague ones go without saying.
+func (l *listing) says(label string) bool {
+	words := strings.ToLower(strings.ReplaceAll(strings.TrimPrefix(l.words, "Borderless "), " ", ""))
+	return slices.Contains(vagueLabels, label) || strings.HasPrefix(words, strings.TrimSuffix(label, "foil"))
+}
+
+// special reports a printing in a frame of its own, which is not how the shop
+// calls an extended art.
+func special(co *matcher.CardObject) bool {
+	return co.HasFrameEffect("showcase") || co.BorderColor == "borderless" && !co.HasFrameEffect("extendedart")
+}
+
+// labelled reports a printing the shop would name a foil or a promo of.
+func labelled(co *matcher.CardObject) bool {
+	return slices.ContainsFunc(co.PromoTypes, func(label string) bool { return !slices.Contains(vagueLabels, label) })
+}
+
+var digitsRE = regexp.MustCompile(`\d+`)
+
+// agrees reports whether a card has the finish and the number of a listing,
+// and is of the list it is filed in.
+func (l *listing) agrees(co *matcher.CardObject) bool {
+	if co.HasPromoType("prerelease") && strings.Contains(l.words, "SDCC") {
+		return false
+	}
+	if l.foil != co.Foil || l.etched != co.Etched {
+		return false
+	}
+	if l.set == listSet {
+		return slices.Contains(listCodes, co.SetCode)
+	}
+	return l.number == "" || slices.Contains(digitsRE.FindAllString(co.Number, -1), l.number)
+}
