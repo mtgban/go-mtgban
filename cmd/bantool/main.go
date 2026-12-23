@@ -43,6 +43,7 @@ import (
 
 	_ "github.com/mtgban/go-mtgban/abugames"
 	_ "github.com/mtgban/go-mtgban/arcanafrisia"
+	_ "github.com/mtgban/go-mtgban/atomicempire"
 	_ "github.com/mtgban/go-mtgban/bazaarofmagic"
 	_ "github.com/mtgban/go-mtgban/bigcommerce"
 	_ "github.com/mtgban/go-mtgban/cardkingdom"

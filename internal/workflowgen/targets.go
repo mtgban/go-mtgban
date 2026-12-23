@@ -99,6 +99,7 @@ var targets = []workflow{
 	{Game: "magic", Store: "amazingmtg", Cron: "44 18 * * *", Group: "bantool-amazingmtg"},
 	{Game: "magic", Store: "arcanafrisia", Cron: "40 10 * * *"},
 	{Game: "magic", Store: "astralgames", Cron: "5 3 * * *"},
+	{Game: "magic", Store: "atomicempire", Cron: "20 11 * * *"},
 	{Game: "magic", Store: "axionnow", Cron: "25 3 * * *", Group: "bantool-axionnow"},
 	{Game: "magic", Store: "bazaarofmagic", Cron: "25 2 * * *", Group: "bantool-bazaarofmagic"},
 	{Game: "magic", Store: "bazaarofmagic_sealed", Cron: "25 14 * * *", Group: "bantool-bazaarofmagic"},
