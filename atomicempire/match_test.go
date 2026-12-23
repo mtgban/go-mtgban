@@ -59,6 +59,9 @@ func TestMatch(t *testing.T) {
 		{"Luminous Broodmoth (Mothra, Supersonic Queen)", "Ikoria: Lair of Behemoths", "IKO", "371", "nonfoil"},
 		{"Mother of Runes (Guay)", "Secret Lair Drop", "SLD", "297", "nonfoil"},
 		{"Pack Rat (Retro)", "Ravnica Remastered", "RVR", "455", "nonfoil"},
+		// The set has a borderless one too
+		{"Cyclonic Rift (Retro)", "Ravnica Remastered", "RVR", "313", "nonfoil"},
+		{"Force of Will (Retro)", "Dominaria Remastered", "DMR", "284", "nonfoil"},
 		{"Titania, Nature's Force (Modern Frame)", "The Brothers' War Commander", "BRC", "25", "nonfoil"},
 		{"[FOIL] Jace, Unraveler of Secrets (SDCC 2016)", "Media Inserts Promo", "PS16", "69", "foil"},
 		{"[FOIL] Royal Assassin (#J05)", "Junior Series Promos", "PSUS", "11", "foil"},
@@ -67,6 +70,8 @@ func TestMatch(t *testing.T) {
 		{"[FOIL] Glorious Anthem (European)", "Junior Series Promos", "PJSE", "1E08", "foil"},
 		{"[ETCHED] Aeromoeba", "Modern Horizons 2", "MH2", "", "etched"},
 
+		// The set has no old frame of it, but a showcase
+		{"Urza's Saga (Retro)", "Modern Horizons 2", "", "", ""},
 		// It says no year, and lands on the prerelease card
 		{"[FOIL] Gideon of the Trials (SDCC)", "Media Inserts Promo", "", "", ""},
 		// The showcase and the borderless are both of the scene
