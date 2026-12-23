@@ -97,7 +97,7 @@ func TestFindSealed(t *testing.T) {
 			{"Secret Lair Drop Series: Secret Lair x Stardew Valley: Life in Pelican Town (NONFOIL)", "Secret Lair Drop Stardew Valley Life in Pelican Town", ""},
 			{"Secret Lair x Stardew Valley: Life in Pelican Town (Traditional Foil Edition)", "Secret Lair Drop Stardew Valley Life in Pelican Town Foil", ""},
 			{"Secret Lair - Arcade Racers (Foil)", "", sealedNoMatch},
-			{"The Hobbit Play Booster Box (Slight Box Wear)", "", sealedSeveral},
+			{"The Hobbit Play Booster Box (Slight Box Wear)", "", sealedWorn},
 			{"The Hobbit 4 Prerelease Packs", "", sealedSeveral},
 			{"The Hobbit Play Booster Box (Japanese)", "", sealedForeign},
 			{"The Hobbit Play Booster Box (FR)", "", sealedForeign},
@@ -153,7 +153,7 @@ func TestFindSealed(t *testing.T) {
 	} {
 		finder := newSealedFinder(sealedBackend(test.game, nil, test.products...))
 		for _, l := range test.listings {
-			uuid, reason := finder.find(listed("1", l.title, "10"))
+			uuid, reason := finder.find(listed("1", l.title, "10"), 0)
 			if uuid != l.want || reason != l.reason {
 				t.Errorf("%s: got %q (%s), want %q (%s)", l.title, uuid, reason, l.want, l.reason)
 			}
@@ -161,18 +161,31 @@ func TestFindSealed(t *testing.T) {
 	}
 }
 
-// TestSealedDearBooster reads a "Play Booster" at a box's price as neither.
+// TestSealedDearBooster reads a "Play Booster" at a box's price as neither, by
+// what the variants for sale cost in dollars.
 func TestSealedDearBooster(t *testing.T) {
-	finder := newSealedFinder(sealedBackend(matcher.GameMagic, nil,
-		"HOB|The Hobbit|The Hobbit Play Booster Pack", "HOB|The Hobbit|The Hobbit Collector Booster Pack"))
-	for _, test := range []struct{ title, price, reason string }{
-		{"The Hobbit Play Booster", "7", ""},
-		{"The Hobbit Play Booster", "166", sealedSeveral},
-		{"The Hobbit Collector Booster", "166", ""},
+	b := sealedBackend(matcher.GameMagic, nil,
+		"HOB|The Hobbit|The Hobbit Play Booster Pack", "HOB|The Hobbit|The Hobbit Collector Booster Pack")
+	s, err := newSealedScraper(b, store{key: "shop", sealed: map[matcher.Game]string{matcher.GameMagic: "tag:'sealed'"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.rates = map[string]float64{"cad": 1.35}
+	for _, test := range []struct{ title, price, soldOut, reason string }{
+		{"The Hobbit Play Booster", "7", "", ""},
+		{"The Hobbit Play Booster", "7", "166", ""},
+		{"The Hobbit Play Booster", "90", "", sealedSeveral},
+		{"The Hobbit Collector Booster", "90", "", ""},
+		{"The Hobbit Collector Booster", "255", "", sealedSeveral},
 	} {
-		_, reason := finder.find(listed("1", test.title, test.price))
-		if reason != test.reason {
-			t.Errorf("%s at %s: got %q, want %q", test.title, test.price, reason, test.reason)
+		p := listed("1", test.title, test.price)
+		if test.soldOut != "" {
+			gone := listed("1", test.title, test.soldOut).Variants.Nodes[0]
+			gone.AvailableForSale = false
+			p.Variants.Nodes = append(p.Variants.Nodes, gone)
+		}
+		if got := s.matchProduct(p); got.Reason != test.reason {
+			t.Errorf("%s at %s: got %q, want %q", test.title, test.price, got.Reason, test.reason)
 		}
 	}
 }

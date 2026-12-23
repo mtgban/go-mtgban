@@ -15,6 +15,7 @@ const (
 	sealedOther   = "not the game's sealed product"
 	sealedForeign = "language variant"
 	sealedSeveral = "names no one product"
+	sealedWorn    = "not new"
 	sealedNoMatch = "no product of that name"
 	sealedHeld    = "product holds its own id"
 )
@@ -194,8 +195,9 @@ func within(words map[string]bool, sets ...map[string]bool) bool {
 	return true
 }
 
-// find returns the product a listing's title names, or why there is none.
-func (f *sealedFinder) find(p product) (uuid, reason string) {
+// find returns the product a listing's title names, or why there is none. The
+// dearest is the most a variant for sale costs, in dollars.
+func (f *sealedFinder) find(p product, dearest float64) (uuid, reason string) {
 	b := f.backend
 	own := gameBrands[b.Game].MatchString(p.Title)
 	for game, brand := range gameBrands {
@@ -209,17 +211,20 @@ func (f *sealedFinder) find(p product) (uuid, reason string) {
 	if foreignRe.MatchString(p.Title) || matcher.SealedIsLanguageVariant(p.Title) || matcher.SealedIsLanguageVariant(p.ProductType) {
 		return "", sealedForeign
 	}
-	if severalRe.MatchString(p.Title) || wornRe.MatchString(p.Title) {
+	if severalRe.MatchString(p.Title) {
 		return "", sealedSeveral
+	}
+	if wornRe.MatchString(p.Title) {
+		return "", sealedWorn
 	}
 
 	names, set := f.names(p.Title)
 	// A dear "Play Booster" is the box
-	said, most := sealedWords(p.Title), 100.0
+	said, most := sealedWords(p.Title), 75.0
 	if said["collector"] {
-		most = 300
+		most = 225
 	}
-	if said["booster"] && !saysAny(said, containerWords) && slices.ContainsFunc(p.Variants.Nodes, func(v variant) bool { return v.Price.Amount > most }) {
+	if said["booster"] && !saysAny(said, containerWords) && dearest > most {
 		return "", sealedSeveral
 	}
 	for _, name := range names {
@@ -339,7 +344,7 @@ func (f *sealedFinder) names(title string) (names []string, set string) {
 		number := cmp.Or(code[3], strings.ToUpper(code[1])+code[2])
 		for _, try := range []string{number, strings.ToUpper(code[1]) + "-" + code[2]} {
 			found, err := f.backend.GetSet(cmp.Or(gameSets[game][try], try))
-			if code[2]+code[3] != "" && err == nil {
+			if err == nil {
 				set = found.Code
 				break
 			}
