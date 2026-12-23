@@ -13,6 +13,13 @@ func init() {
 			scraper.logCallback = opts.LogCallback
 			return scraper, nil
 		})
+	mtgban.Register("manapool_graded", []matcher.Game{matcher.GameMagic},
+		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
+			scraper := NewScraperGraded(b)
+			scraper.partner = opts.Affiliate
+			scraper.logCallback = opts.LogCallback
+			return scraper, nil
+		})
 	mtgban.Register("manapool_index", []matcher.Game{matcher.GameMagic},
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 			scraper := NewScraperIndex(b)
