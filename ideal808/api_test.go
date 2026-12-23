@@ -2,6 +2,7 @@ package ideal808
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -105,22 +106,49 @@ func TestReadListing(t *testing.T) {
 		description string
 		condition   mtgban.Condition
 		finish      string
+		skipped     bool
 		err         bool
 	}{
-		{"English - Near Mint - 1st Edition", mtgban.NM, "1st Edition", false},
-		{"English - Lightly Played - 1st Edition Cold Foil", mtgban.SP, "1st Edition Cold Foil", false},
-		{"English - Holofoil", "", "Holofoil", false},
-		{"Japanese - Near Mint - Foil", "", "", true},
-		{"English - Unopened - Normal", "", "", true},
-		{"", "", "", true},
+		{"English - Near Mint - 1st Edition", mtgban.NM, "1st Edition", false, false},
+		{"English - Lightly Played - 1st Edition Cold Foil", mtgban.SP, "1st Edition Cold Foil", false, false},
+		{"English - Holofoil", "", "Holofoil", false, false},
+		{"Japanese - Near Mint - Foil", "", "", true, true},
+		{"English - Unopened - Normal", "", "", true, true},
+		{"English - Shiny - Normal", "", "", false, true},
+		{"", "", "", false, true},
 	} {
 		l, err := readListing(product{description: tc.description})
 		if (err != nil) != tc.err {
 			t.Errorf("%q: %v", tc.description, err)
 			continue
 		}
+		if errors.Is(err, matcher.ErrUnsupported) != tc.skipped {
+			t.Errorf("%q: got %v", tc.description, err)
+		}
 		if err == nil && (l.condition != tc.condition || l.finish != tc.finish) {
 			t.Errorf("%q: got %q %q", tc.description, l.condition, l.finish)
+		}
+	}
+}
+
+// The datastores have cards with no number, and the shop has listings with
+// neither a number nor a name.
+func TestAgrees(t *testing.T) {
+	for _, tc := range []struct {
+		name, number, cardName, cardNumber string
+		want                               bool
+	}{
+		{"Psychic Energy", "", "Psychic Energy", "", true},
+		{"Uta (SP)", "OP01-120", "Another Name", "OP02-120", true},
+		{"Fire Energy", "", "Psychic Energy", "", false},
+		{"Fire Energy", "0", "Psychic Energy", "", false},
+		{"", "", "Psychic Energy", "1", false},
+		{"?! (Promo)", "", "Psychic Energy", "1", false},
+	} {
+		co := &matcher.CardObject{Card: matcher.Card{Name: tc.cardName, Number: tc.cardNumber}}
+		l := listing{product: product{name: tc.name, number: tc.number}}
+		if agrees(l, co) != tc.want {
+			t.Errorf("%q %q on %s: want %v", tc.name, tc.number, co.Name, tc.want)
 		}
 	}
 }

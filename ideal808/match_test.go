@@ -53,6 +53,25 @@ func TestMatch(t *testing.T) {
 	}
 }
 
+func TestSkippedQuietly(t *testing.T) {
+	i, err := NewScraper(&matcher.Backend{Game: matcher.GameMagic})
+	if err != nil {
+		t.Fatal(err)
+	}
+	i.logCallback = func(format string, a ...any) {
+		t.Errorf("logged: "+format, a...)
+	}
+	for _, p := range []product{
+		{name: "Cloudspire Skycycle Art Card", set: "Art Series: Aetherdrift", tcgID: "616221", description: "English - Near Mint - Normal"},
+		{name: "Forest Art Card", set: "Art Series: Aetherdrift", description: "English - Near Mint - Normal"},
+		{name: "Code Card - Some Booster Pack", set: "Some Set", tcgID: "1", description: "English - Near Mint - Normal"},
+		{name: "Some Deck", set: "Some Set", tcgID: "1", description: "English - Unopened - Normal"},
+	} {
+		p.price, p.quantity = 1, 1
+		i.processRetail(p)
+	}
+}
+
 func TestBuylistGrades(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameRiftbound)
 	i, err := NewScraper(b)

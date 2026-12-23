@@ -81,12 +81,12 @@ func (i *Ideal808) printf(format string, a ...any) {
 // resolve finds the printing of a listing, and logs why where it cannot.
 func (i *Ideal808) resolve(p product, baseURL string) (string, listing, bool) {
 	l, err := readListing(p)
-	if errors.Is(err, matcher.ErrUnsupported) {
-		return "", l, false
-	}
 	var cardID string
 	if err == nil {
 		cardID, err = match(i.backend, l)
+	}
+	if errors.Is(err, matcher.ErrUnsupported) {
+		return "", l, false
 	}
 	if err != nil {
 		i.printf("%v", err)
