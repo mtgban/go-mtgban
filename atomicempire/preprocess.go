@@ -180,9 +180,9 @@ func match(b *matcher.Backend, l listing) (string, error) {
 // listed. The matcher passes over what it does not know, a "Dossier", a "Vault
 // Frame", an artist, and answers with the ordinary card.
 func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.CardObject, error) {
-	if l.etched != co.Etched && l.etched {
+	if l.etched && !co.Etched {
 		// The matcher answers with the plain card
-		return etch(b, l, co)
+		return etch(b, l, co), nil
 	}
 	if l.words == "" || l.number != "" || slices.Contains(ordinary, l.words) {
 		return co, nil
@@ -224,12 +224,12 @@ func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Car
 }
 
 // etch trades a printing for the one etched card of its name and set.
-func etch(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.CardObject, error) {
+func etch(b *matcher.Backend, l listing, co *matcher.CardObject) *matcher.CardObject {
 	etched := reprints(b, l, co, "etched")
 	if len(etched) != 1 {
-		return co, nil
+		return co
 	}
-	return etched[0], nil
+	return etched[0]
 }
 
 // reprints returns the printings of a card in its set, in a finish.
@@ -311,10 +311,13 @@ func labelled(co *matcher.CardObject) bool {
 
 var digitsRE = regexp.MustCompile(`\d+`)
 
-// agrees reports whether a card has the finish and the number of a listing,
-// and is of the list it is filed in.
+// agrees reports whether a card has the finish, the old frame and the number of
+// a listing, and is of the list it is filed in.
 func (l *listing) agrees(co *matcher.CardObject) bool {
 	if co.HasPromoType("prerelease") && strings.Contains(l.words, "SDCC") {
+		return false
+	}
+	if strings.HasPrefix(l.words, "Retro") && !co.HasPromoType("retroframe") {
 		return false
 	}
 	if l.foil != co.Foil || l.etched != co.Etched {
