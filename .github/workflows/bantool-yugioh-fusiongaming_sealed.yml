@@ -1,0 +1,26 @@
+name: yugioh / fusiongaming_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-fusiongaming_sealed, yugioh-all]
+  schedule:
+    - cron: "5 22 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-fusiongaming
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: fusiongaming_sealed
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit

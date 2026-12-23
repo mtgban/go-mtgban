@@ -1,0 +1,26 @@
+name: fleshandblood / wizardtower_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-wizardtower_sealed, fleshandblood-all]
+  schedule:
+    - cron: "26 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-wizardtower
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: wizardtower_sealed
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

@@ -1,0 +1,26 @@
+name: lorcana / wizardtower_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-wizardtower_sealed, lorcana-all]
+  schedule:
+    - cron: "32 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-wizardtower
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: wizardtower_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

@@ -1079,8 +1079,8 @@ Outside Magic, the sealed scrapers try the store's id first, per product, and
 fall back for the rest: Cardmarket to its print runs, the CardTrader bridge
 and the name, CardTrader to the TCGplayer id and the name, Cool Stuff Inc (by
 the retail row's `data-pid` and the buylist's `PID`), Star City Games,
-Miniature Market, Game Nerdz and Bazaar of Magic to the name. Game Nerdz and
-Bazaar of Magic do the same for Magic. Cool Stuff Inc, Star City Games and
+Miniature Market, Game Nerdz, Bazaar of Magic and the Shopify stores to the
+name. The last three do the same for Magic. Cool Stuff Inc, Star City Games and
 Miniature Market skip a Magic product with no id, so a new one of theirs is
 priced only once MTGJSON or a person gives its id. A fallback never lands on
 a product holding that store's id (for Cardmarket and CardTrader, one that is
@@ -1134,7 +1134,7 @@ as above.
 **The sealed-name resolver** (core `matcher/sealed.go`) places a vendor's
 product name on one catalog product, for the sealed scrapers of cardmarket,
 cardtrader (with a hint), coolstuffinc, starcitygames, miniaturemarket,
-gamenerdz and bazaarofmagic.
+gamenerdz, bazaarofmagic and shopify.
 Its rule is *unique or nothing*: a wrong sealed match reroutes a product's
 whole price history, while a refusal only loses coverage. `SortSealed`
 builds the index once at load: each product's tokens (ASCII-folded,
@@ -2266,7 +2266,7 @@ duplicate listing once the card's own listing turns up.
 | `games401` | Tokenless Shopify Storefront API for retail; its own buylist site (`site-data`, `/api/filters`, `/api/cards`) | Canadian store, shorthand `401` (CAD); `CreditMultiplier 1.3`, `NoQuantityInventory`; places rows by the `TCG_<id>` tag, and borrows only `internal/storepass`'s wording helpers; see its README |
 | `starcitygames` | `SCG_API_KEY`: a JSON catalog export for retail, the Meilisearch sell-your-cards index for the buylist | Magic, Lorcana, Riftbound and Flesh and Blood (`scgGames`); every buylist grade by its own status, HP filed at MP too since SCG grades none, and at PL where SCG makes no PL bid; serialized detection; sealed; `CreditMultiplier 1.3` on singles; see its README |
 | `facetofacegames` | Partner API key (`F2F_KEY`), one daily NDJSON export per game | Canadian store, shorthand `F2F`, retail and buylist from one row each (CAD, retail only where `qty` has copies in stock, `CreditMultiplier 1.3`; a Played copy on sale is listed at SP, a foil's at MP; the buylist files a Played offer at SP and MP, a foil's at MP alone, and is floored as `abugames`' is); singles for Magic, Pokemon, Lorcana, Riftbound and Yu-Gi-Oh, sealed for those and One Piece. Magic matches by Scryfall id, with the TCGplayer id deciding where the two land on different cards (token sheets); the rest by TCGplayer id and finish, a Pokemon row only where its title writes the number of the printing the id names. Links append the partner id as `?dt_id=<id>` to the row's product page |
-| `shopify` | Tokenless Shopify Storefront API, a page a second | One scraper per row of its store table: `astralgames`, `axionnow`, `fusiongaming`, `gametheory`, `gamezilla`, `hairyt`, `kingdomtitans`, `smokeandmirrors`, `spankys`, `totalcards`, `unioncounty` and `wizardtower`; retail alone, for Magic and the games its row names, in each price's own currency (`NoQuantityInventory`); matches by set code and collector number, then by wording, and Kingdom of the Titans by TCGplayer id; see [shopify/README.md](shopify/README.md) |
+| `shopify` | Tokenless Shopify Storefront API, a page a second | One scraper per row of its store table: `astralgames`, `axionnow`, `fusiongaming`, `gametheory`, `gamezilla`, `hairyt`, `kingdomtitans`, `smokeandmirrors`, `spankys`, `totalcards`, `unioncounty` and `wizardtower`; retail alone, for Magic and the games its row names, in each price's own currency (`NoQuantityInventory`); matches by set code and collector number, then by wording, and Kingdom of the Titans by TCGplayer id. All but `gametheory` have a `_sealed` scraper too, as does `trolltrader`, by the store's own id first, then by name; see [shopify/README.md](shopify/README.md) |
 | `trolltrader` | Public Shopify storefront, one request a second | UK store, shorthand `TTC`, Magic retail alone (GBP, `NoQuantityInventory`); matches by MTGJSON set code and collector number; see [trolltrader/README.md](trolltrader/README.md) |
 | `ideal808` | The shop's own HTML product pages, 144 listings each, on one host for retail and one for the buylist, a page a second | Magic, Pokemon, Yu-Gi-Oh, One Piece, Lorcana, Riftbound, Flesh and Blood and Gundam singles, retail and buylist (USD); matched by the TCGplayer product id in the picture's name and the finish; the buylist's lower grades follow its published shares; see [ideal808/README.md](ideal808/README.md) |
 | `bigcommerce` | The storefront GraphQL API of the shops on BigCommerce, with the token their home page hands every visitor; one category walked per game, a page a second | One table row per shop, so far the UK's Magic Madhouse, shorthand `MMADHOUSE` (GBP): Magic, Pokemon, Yu-Gi-Oh and Lorcana singles, retail alone; the product code gives Magic and Lorcana numbers, the title the others'; see [bigcommerce/README.md](bigcommerce/README.md) |

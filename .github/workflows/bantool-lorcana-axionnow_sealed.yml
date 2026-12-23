@@ -1,0 +1,26 @@
+name: lorcana / axionnow_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [lorcana-axionnow_sealed, lorcana-all]
+  schedule:
+    - cron: "28 17 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-axionnow
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: axionnow_sealed
+      game: "lorcana"
+      datastore-filepath: b2://mtgban-datastore/lorcana/lorcana.json.xz
+    secrets: inherit

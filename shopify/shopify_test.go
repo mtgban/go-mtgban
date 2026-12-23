@@ -107,8 +107,8 @@ func TestProcessProduct(t *testing.T) {
 func TestStores(t *testing.T) {
 	seen := map[string]bool{}
 	for _, s := range stores {
-		if s.read == nil || s.games[matcher.GameMagic] == "" || strings.HasSuffix(s.url, "/") ||
-			len(s.games) > 1 && s.readGame == nil {
+		singles := s.read != nil && s.games[matcher.GameMagic] != "" && (len(s.games) == 1 || s.readGame != nil)
+		if !singles && (len(s.games) > 0 || len(s.sealed) == 0) || strings.HasSuffix(s.url, "/") {
 			t.Errorf("%s: incomplete row", s.key)
 		}
 		for _, name := range []string{s.key, s.name, s.shorthand} {

@@ -1,0 +1,26 @@
+name: pokemon / fusiongaming_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-fusiongaming_sealed, pokemon-all]
+  schedule:
+    - cron: "37 20 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-fusiongaming
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: fusiongaming_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit

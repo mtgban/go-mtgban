@@ -1,0 +1,26 @@
+name: pokemon / trolltrader_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-trolltrader_sealed, pokemon-all]
+  schedule:
+    - cron: "32 18 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-trolltrader
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: trolltrader_sealed
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit
