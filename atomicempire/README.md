@@ -8,8 +8,9 @@ Durham, North Carolina. Retail and buylist, in US dollars.
 `/Card/List` serves both halves as plain pages of 100 cards, `instock=1` the
 stock and `buylist=1` everything the shop may buy. `robots.txt` asks for a second
 between two pages, which `client` keeps: about 440 pages of stock and 710 of
-buylist. A page without its count of results, or an empty one before the end of
-the list, fails the half it is of.
+buylist. Some 2,600 cards then need their own page, see below, and a run takes
+about 85 minutes. A page without its count of results, or an empty one before the
+end of the list, fails the half it is of.
 
 ## Prices
 
@@ -30,7 +31,12 @@ the collector number. The matcher does the rest, but for:
   a "Dossier", a "Vault Frame", a Godzilla name, an artist. `reword` looks the
   printings of the set over for the one that carries it, and refuses the listing
   when several do;
-- the printing two listings claim. The shop sells two different cards under one
-  title at times, mostly of Secret Lair, and `place` leaves both out.
+- the titles that leave a choice. The shop sells different cards under one title,
+  most of all of Secret Lair, and only the page of a card, `/Card/<id>`, names
+  its artist. `place` reads it for the titles of Secret Lair with several
+  printings, the foils of Teenage Mutant Ninja Turtles with a Japan showcase, the
+  Tribbles of Star Trek, the titles the matcher finds ambiguous, and the listings
+  that claim one card. A listing its artist does not settle is refused, and one
+  printing two of them still claim is left out.
 
 Everything refused is logged with its link.

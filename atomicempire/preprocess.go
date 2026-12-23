@@ -66,6 +66,9 @@ var editions = map[string]string{
 	"Zendikar vs. Eldrazi":                     "Duel Decks: Zendikar vs. Eldrazi",
 }
 
+// secretLair has the cards of Secret Lair's other sets too.
+const secretLair = "Secret Lair Drop"
+
 // listSet has the cards of The List and of the first Mystery Booster.
 const listSet = "The List & Mystery Booster"
 
@@ -78,6 +81,8 @@ var numberRE = regexp.MustCompile(`\((?:[A-Z][A-Za-z -]* - )?0*(\d{1,3})(?: - [A
 var (
 	errElsewhere = errors.New("landed on another printing")
 	errAmbiguous = errors.New("several printings fit")
+	// errArtist is of a card that the artist on its page can tell.
+	errArtist = errors.New("only the artist tells which printing")
 )
 
 // shelves are the sets the shop files under another, by what tells their cards.
@@ -115,6 +120,19 @@ type listing struct {
 	set    string
 	foil   bool
 	etched bool
+
+	// artist is on the page of the card alone, and empty until it is read.
+	artist string
+}
+
+func (l *listing) finish() string {
+	switch {
+	case l.etched:
+		return "etched"
+	case l.foil:
+		return "foil"
+	}
+	return "nonfoil"
 }
 
 func readListing(p *product) listing {
@@ -132,6 +150,8 @@ func readListing(p *product) listing {
 	if found {
 		l.name = name
 		l.words = strings.Join(strings.Fields(strings.NewReplacer("(", " ", ")", " ").Replace(words)), " ")
+		// The posters of The Hobbit are the covers of the book
+		l.words = strings.Replace(l.words, "Book Cover", "Poster", 1)
 	}
 	m := numberRE.FindStringSubmatch(p.name)
 	if m != nil {
@@ -159,6 +179,10 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		card.Variation = strings.TrimSpace(card.Variation + " Etched")
 	}
 	cardID, err := b.Match(card)
+	var alias *matcher.AliasingError
+	if errors.As(err, &alias) && l.artist != "" {
+		cardID, err = alias.Probe()[0], nil
+	}
 	if err != nil {
 		return "", err
 	}
@@ -166,7 +190,11 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	co, err = reword(b, l, co)
+	if l.artist != "" {
+		co, err = drawn(b, l, co)
+	} else {
+		co, err = reword(b, l, co)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -184,23 +212,21 @@ func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Car
 		// The matcher answers with the plain card
 		return etch(b, l, co), nil
 	}
-	if l.words == "" || l.number != "" || slices.Contains(ordinary, l.words) {
+	prints := reprints(b, l, co, co.Finish)
+	silent := untold(l, prints)
+	if l.number != "" || slices.Contains(ordinary, l.words) || l.words == "" && (!silent || len(prints) < 2) {
 		return co, nil
 	}
-	prints := reprints(b, l, co, co.Finish)
+	if l.words == "" {
+		return nil, fmt.Errorf("%w: %q of %s", errArtist, l.title, l.set)
+	}
 	for _, says := range []func(*matcher.CardObject) bool{l.saysName, l.saysArtist, l.saysLabel} {
 		if says(co) {
 			return co, nil
 		}
 		named := keep(prints, says)
 		if len(named) > 1 {
-			// The other ones are a borderless, or in a foil that is not said
-			named = narrow(named, func(co *matcher.CardObject) bool {
-				return (co.BorderColor == "borderless") == strings.Contains(l.words, "Borderless")
-			})
-			named = narrow(named, func(co *matcher.CardObject) bool {
-				return !slices.ContainsFunc(co.PromoTypes, func(label string) bool { return !l.says(label) })
-			})
+			named = l.closest(named)
 		}
 		if len(named) == 1 {
 			return named[0], nil
@@ -209,8 +235,19 @@ func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Car
 			return nil, fmt.Errorf("%w: %q on %s and %s", errAmbiguous, l.title, named[0], named[1])
 		}
 	}
-	// The names of Secret Lair's cards say nothing of a frame
-	if special(co) || labelled(co) || co.SetCode == "SLD" {
+	if silent {
+		framed := keep(prints, func(co *matcher.CardObject) bool {
+			return l.words == "Borderless" && co.BorderColor == "borderless" || l.words == "Showcase" && co.HasFrameEffect("showcase")
+		})
+		if len(framed) == 1 {
+			return framed[0], nil
+		}
+		return nil, fmt.Errorf("%w: %q of %s", errArtist, l.title, l.set)
+	}
+	if strings.Contains(l.words, "Tribble") {
+		return nil, fmt.Errorf("%w: %q of %s", errArtist, l.title, l.set)
+	}
+	if special(co) || labelled(co) {
 		return co, nil
 	}
 	framed := keep(prints, func(co *matcher.CardObject) bool { return special(co) && !labelled(co) })
@@ -221,6 +258,55 @@ func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Car
 		return framed[0], nil
 	}
 	return nil, fmt.Errorf("%w: %q on %s and %s", errAmbiguous, l.title, framed[0], framed[1])
+}
+
+// untold reports a card whose title keeps silent about its version, and is the
+// one of another too: any of Secret Lair, and those of Teenage Mutant Ninja
+// Turtles with a Japan showcase.
+func untold(l listing, prints []*matcher.CardObject) bool {
+	return l.set == secretLair || l.set == "Teenage Mutant Ninja Turtles" && slices.ContainsFunc(prints, func(co *matcher.CardObject) bool {
+		return co.HasPromoType("japanshowcase")
+	})
+}
+
+// drawn trades a printing for the one of its set by the artist of a listing.
+func drawn(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.CardObject, error) {
+	prints := keep(reprints(b, l, co, l.finish()), func(co *matcher.CardObject) bool {
+		return sameArtist(l.artist, co.Artist) && l.agrees(co)
+	})
+	if len(prints) == 0 {
+		return nil, fmt.Errorf("%w: %q of %s, by %s", errElsewhere, l.title, l.set, l.artist)
+	}
+	if l.words != "" {
+		prints = narrow(prints, l.saysName)
+		prints = narrow(prints, l.saysLabel)
+	}
+	prints = l.closest(prints)
+	if len(prints) > 1 {
+		return nil, fmt.Errorf("%w: %q by %s on %s and %s", errAmbiguous, l.title, l.artist, prints[0], prints[1])
+	}
+	return prints[0], nil
+}
+
+func sameArtist(a, b string) bool {
+	return matcher.Normalize(a) == matcher.Normalize(b)
+}
+
+// closest leaves out the languages, the borderless and the foils a listing does
+// not say.
+func (l *listing) closest(prints []*matcher.CardObject) []*matcher.CardObject {
+	prints = narrow(prints, func(co *matcher.CardObject) bool {
+		return co.Language == "English" || strings.Contains(l.words, co.Language)
+	})
+	prints = narrow(prints, func(co *matcher.CardObject) bool {
+		return (co.BorderColor == "borderless") == strings.Contains(l.words, "Borderless")
+	})
+	return narrow(prints, func(co *matcher.CardObject) bool {
+		return !slices.ContainsFunc(co.PromoTypes, func(label string) bool {
+			// The artist said this one
+			return !l.says(label) && (l.artist == "" || label != "japanshowcase")
+		})
+	})
 }
 
 // etch trades a printing for the one etched card of its name and set.
@@ -238,8 +324,16 @@ func reprints(b *matcher.Backend, l listing, co *matcher.CardObject, finish stri
 	if err != nil {
 		return nil
 	}
+	cards := set.Cards
+	if l.set == secretLair && co.SetCode != "SLD" {
+		drops, err := b.GetSet("SLD")
+		if err != nil {
+			return nil
+		}
+		cards = slices.Concat(cards, drops.Cards)
+	}
 	var prints []*matcher.CardObject
-	for _, card := range set.Cards {
+	for _, card := range cards {
 		if card.Name != co.Name {
 			continue
 		}
@@ -248,7 +342,9 @@ func reprints(b *matcher.Backend, l listing, co *matcher.CardObject, finish stri
 			continue
 		}
 		other, err := b.GetUUID(cardID)
-		if err == nil && other.Finish == finish {
+		// The foil of a card with a star is a card of its own, and found twice
+		twice := slices.ContainsFunc(prints, func(co *matcher.CardObject) bool { return co.UUID == cardID })
+		if err == nil && other.Finish == finish && !twice {
 			prints = append(prints, other)
 		}
 	}

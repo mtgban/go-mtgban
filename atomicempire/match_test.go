@@ -1,7 +1,12 @@
 package atomicempire
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -57,6 +62,8 @@ func TestMatch(t *testing.T) {
 		{"Fomori Vault (Vault Frame)", "The Big Score", "BIG", "59", "nonfoil"},
 		{"Geralf, the Fleshwright (Wanted)", "Outlaws of Thunder Junction", "OTJ", "287", "nonfoil"},
 		{"Luminous Broodmoth (Mothra, Supersonic Queen)", "Ikoria: Lair of Behemoths", "IKO", "371", "nonfoil"},
+		{"Thranduil, the Elvenking (Book Cover)", "The Hobbit", "HOB", "246", "nonfoil"},
+		{"[FOIL] The Lord of the Eagles (Book Cover)", "The Hobbit", "HOB", "240", "foil"},
 		{"Mother of Runes (Guay)", "Secret Lair Drop", "SLD", "297", "nonfoil"},
 		{"Pack Rat (Retro)", "Ravnica Remastered", "RVR", "455", "nonfoil"},
 		// The set has a borderless one too
@@ -116,18 +123,74 @@ func TestMisprintsAreSkipped(t *testing.T) {
 	}
 }
 
+// drawing serves the page of a card with its artist, and counts the readings.
+func drawing(t *testing.T, artists map[string]string) (*client, map[string]int) {
+	t.Helper()
+	read := map[string]int{}
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		id := strings.TrimPrefix(r.URL.Path, "/Card/")
+		read[id]++
+		_, _ = fmt.Fprintf(w, `<p>Artist: <a href="/Card/List?artist=x">%s</a></p>`, artists[id])
+	}))
+	t.Cleanup(server.Close)
+	return &client{http: server.Client(), url: server.URL}, read
+}
+
 func TestPlace(t *testing.T) {
+	const sld, tmt = "Secret Lair Drop", "Teenage Mutant Ninja Turtles"
 	b := gametest.Backend(t, matcher.GameMagic)
-	placed := NewScraper(b).place([]product{
-		{id: "1", name: "Fomori Vault", set: "The Big Score"},
-		{id: "2", name: "Fomori Vault (Vault Frame)", set: "The Big Score"},
-		// The buylist repeats what is in stock
-		{id: "1", name: "Fomori Vault", set: "The Big Score"},
-		// Two cards of one title
-		{id: "3", name: "Death's Shadow", set: "Secret Lair Drop"},
-		{id: "4", name: "Death's Shadow", set: "Secret Lair Drop"},
-	})
-	if len(placed) != 2 || placed["1"] == "" || placed["2"] == "" {
-		t.Errorf("placed %v, want 1 and 2 alone", placed)
+	tests := []struct {
+		id, title, set, artist string
+		// want is the number of the card, empty for a product left out
+		want string
+	}{
+		{"1", "Fomori Vault", "The Big Score", "", "29"},
+		{"2", "Fomori Vault (Vault Frame)", "The Big Score", "", "59"},
+
+		{"85762", "[FOIL] Generous Gift", sld, "Ayako Ishiguro", "369"},
+		{"94096", "[FOIL] Blasphemous Act", sld, "Martin Ansin", "322"},
+		{"134209", "Buried Alive (Borderless)", sld, "Filipe Pagliuso", "1673"},
+		// The datastore has none by WolfSkullJack. The foil claims a card alone, but
+		// two others claim its nonfoil
+		{"114830", "Dragonlord Silumgar", sld, "WolfSkullJack", ""},
+		{"114831", "[FOIL] Dragonlord Silumgar", sld, "WolfSkullJack", ""},
+		{"3", "Dragonlord Silumgar", sld, "Alison Johnstun", "1974"},
+		// The same card in another language
+		{"4", "Elvish Mystic", sld, "Ekaterina Burmak", "805"},
+		{"5", "K'rrik, Son of Yawgmoth (Phyrexian)", sld, "Chase Stone", "1204"},
+		// The matcher answers with the one of another set
+		{"111298", "Themberchaud", sld, "Yang Luo", "728"},
+		{"151300", "[FOIL] Casey Jones, Vigilante", tmt, "Koji Nishino", "286"},
+		{"150977", "[FOIL] April O'Neil, Hacktivist", tmt, "Ryo Kamei", "282"},
+		{"166290", "[FOIL] Kirk, Commanding Officer (Borderless Tribble)", "Star Trek", "Vlad Petruchik", "330"},
+		{"166291", "[FOIL] Nyota Uhura, Communications (Borderless Tribble)", "Star Trek", "Darius Zablockis", "327"},
+	}
+	artists := map[string]string{}
+	var products []product
+	for _, tc := range tests {
+		artists[tc.id] = tc.artist
+		products = append(products, product{id: tc.id, name: tc.title, set: tc.set, buyPrice: 1})
+	}
+	// The buylist repeats what is in stock
+	products = append(products, products[0])
+	ae := NewScraper(b)
+	var read map[string]int
+	ae.client, read = drawing(t, artists)
+	placed, err := ae.place(context.Background(), products)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range tests {
+		var got string
+		co, err := b.GetUUID(placed[tc.id])
+		if err == nil {
+			got = co.Number
+		}
+		if got != tc.want {
+			t.Errorf("%s of %s: got %q, want %q", tc.title, tc.set, got, tc.want)
+		}
+	}
+	if read["1"] != 0 || read["2"] != 0 || read["85762"] != 1 {
+		t.Errorf("read the pages %v", read)
 	}
 }

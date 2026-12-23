@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -48,29 +49,54 @@ func (ae *AtomicEmpire) printf(format string, a ...any) {
 	}
 }
 
-// place finds the printing of every product, by the product's id. One printing
-// claimed by two products is left out: the shop tells them apart, and the titles
-// or the datastore do not.
-func (ae *AtomicEmpire) place(products []product) map[string]string {
-	placed := map[string]string{}
-	claims := map[string][]*product{}
+// place finds the printing of every product, by the product's id. The products
+// whose titles leave a choice, and those that claim one card, are told apart by
+// their artist. One printing that two still claim is left out.
+func (ae *AtomicEmpire) place(ctx context.Context, products []product) (map[string]string, error) {
+	var distinct []*product
 	seen := map[string]bool{}
+	placed := map[string]string{}
+	refused := map[string]error{}
 	for i := range products {
 		p := &products[i]
 		if seen[p.id] {
 			continue
 		}
 		seen[p.id] = true
+		distinct = append(distinct, p)
 		cardID, err := match(ae.backend, readListing(p))
 		if err != nil {
-			// The buylist has thousands of cards nobody sells or buys
-			if len(p.offers) > 0 || p.buyPrice > 0 {
-				ae.logRefusal(p, err)
-			}
+			refused[p.id] = err
 			continue
 		}
 		placed[p.id] = cardID
-		claims[cardID] = append(claims[cardID], p)
+	}
+
+	contested := ae.contested(distinct, placed)
+	for _, p := range distinct {
+		if !contested[p.id] && !(p.wanted() && drawable(refused[p.id])) {
+			continue
+		}
+		delete(placed, p.id)
+		cardID, err := ae.matchDrawn(ctx, p)
+		if ctx.Err() != nil {
+			return nil, ctx.Err()
+		}
+		refused[p.id] = err
+		if err == nil {
+			placed[p.id] = cardID
+		}
+	}
+
+	claims := map[string][]*product{}
+	for _, p := range distinct {
+		cardID, found := placed[p.id]
+		if found {
+			claims[cardID] = append(claims[cardID], p)
+		} else if p.wanted() {
+			// The buylist has thousands of cards nobody sells or buys
+			ae.logRefusal(p, refused[p.id])
+		}
 	}
 	for cardID, claimants := range claims {
 		if len(claimants) == 1 {
@@ -83,7 +109,50 @@ func (ae *AtomicEmpire) place(products []product) map[string]string {
 			delete(placed, p.id)
 		}
 	}
-	return placed
+	return placed, nil
+}
+
+// contested returns the products on a card that two of them claim in one
+// finish. The other finish is as much in doubt, with a single product or not.
+func (ae *AtomicEmpire) contested(products []*product, placed map[string]string) map[string]bool {
+	claims := map[string]int{}
+	doubted := map[string]bool{}
+	numbers := map[string]string{}
+	for _, p := range products {
+		cardID, found := placed[p.id]
+		if !found {
+			continue
+		}
+		co, _ := ae.backend.GetUUID(cardID)
+		// The foil of a card of Secret Lair can have a number with a star
+		numbers[p.id] = co.SetCode + " " + strings.TrimSuffix(co.Number, "★")
+		claims[cardID]++
+		if claims[cardID] > 1 {
+			doubted[numbers[p.id]] = true
+		}
+	}
+	contested := map[string]bool{}
+	for id, number := range numbers {
+		contested[id] = doubted[number]
+	}
+	return contested
+}
+
+// matchDrawn matches a product with the artist its page names.
+func (ae *AtomicEmpire) matchDrawn(ctx context.Context, p *product) (string, error) {
+	artist, err := ae.client.artist(ctx, p.id)
+	if err != nil {
+		return "", err
+	}
+	l := readListing(p)
+	l.artist = artist
+	return match(ae.backend, l)
+}
+
+// drawable reports a refusal that an artist can settle.
+func drawable(err error) bool {
+	var alias *matcher.AliasingError
+	return errors.Is(err, errArtist) || errors.Is(err, errAmbiguous) || errors.As(err, &alias)
 }
 
 func (ae *AtomicEmpire) logRefusal(p *product, err error) {
@@ -171,7 +240,10 @@ func (ae *AtomicEmpire) Load(ctx context.Context) error {
 
 	// The buylist has the cards that are out of stock too, and those not
 	// wanted, which tells more of the products sharing a printing
-	placed := ae.place(slices.Concat(selling, buying))
+	placed, err := ae.place(ctx, slices.Concat(selling, buying))
+	if err != nil {
+		return errors.Join(append(errs, err)...)
+	}
 	for i := range selling {
 		cardID, found := placed[selling[i].id]
 		if found {
