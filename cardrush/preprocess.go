@@ -153,6 +153,9 @@ var languages = map[string]string{
 	"ファイレクシア語": "Phyrexian",
 }
 
+// phyrexianNote is the note on a printing in Phyrexian.
+const phyrexianNote = "ファイレクシア語"
+
 // fullArt is the note the store files both borderless and extended art
 // under.
 const fullArt = "フルアート"
@@ -249,8 +252,10 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 	numbered := slices.ContainsFunc(notes, reNumber.MatchString)
 	rainbow := slices.Contains(notes, doubleRainbow)
 	// The store numbers its Secret Lair rows wherever the drops share a
-	// name, so one without a number is one of several it cannot tell apart.
-	if edition == "SLD" && !numbered && len(printingsIn(b, name, edition, finishOf(foil))) > 1 {
+	// name, so one with no number and no Phyrexian note is one of several
+	// it cannot tell apart.
+	phyrexian := language == "Phyrexian" || slices.Contains(notes, phyrexianNote)
+	if edition == "SLD" && !numbered && !phyrexian && len(printingsIn(b, name, edition, finishOf(foil))) > 1 {
 		return nil, matcher.ErrUnsupported
 	}
 
@@ -261,7 +266,7 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 		number := reNumber.FindStringSubmatch(note)
 		switch {
 		case note == "FOIL", slices.Contains(plainNotes, note):
-		case note == "ファイレクシア語":
+		case note == phyrexianNote:
 			language = "Phyrexian"
 		case isTwinNote(note):
 			return nil, matcher.ErrUnsupported
@@ -306,6 +311,12 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 			}
 			variants = append(variants, note)
 		}
+	}
+
+	// The matcher reads the language a Phyrexian printing is in off its
+	// wording.
+	if language == "Phyrexian" {
+		variants = append(variants, language)
 	}
 
 	return &matcher.InputCard{

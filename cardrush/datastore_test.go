@@ -44,6 +44,7 @@ func TestPreprocess(t *testing.T) {
 		{"Reprint Cards(The List)", "稲妻/Lightning Bolt(MagicFest Cards2019)", "英語", "PLST", "PF19-1"},
 		{"PRM", "(FOIL)(フルアート)セラの天使/Serra Angel", "英語", "PW24", "1"},
 		{"FCA", "クリスタルタワーを目指して/To the Crystal Tower　//　謎めいた命令/Cryptic Command", "英語", "FCA", "29"},
+		{"DMU", "(ファイレクシア語)黙示録、シェオルドレッド/Sheoldred, the Apocalypse", "英語", "DMU", "369"},
 	} {
 		card, err := preprocess(b, tc.name, tc.pack, tc.language)
 		if err != nil {
