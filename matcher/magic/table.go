@@ -170,6 +170,8 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"d99ba62f-bb47-464b-81bb-7b262339bf7b": {"tcgplayerProductId", "", "738962"}, // PMEI 2026-24
 	"f11f8ba8-d516-491a-9138-4b3638b0ad62": {"tcgplayerProductId", "", "738014"}, // PMEI 2026-31
 	"91a7f124-79af-45c2-a43d-7004bbda3045": {"tcgplayerProductId", "", "725290"}, // PMEI 2026-26
+	"9c9285e2-628a-40e6-a765-e1a609a27146": {"tcgplayerProductId", "", "738992"}, // HHO 26
+	"9538bf7c-f6d9-4fb1-bc52-baac6983ab73": {"tcgplayerProductId", "", "738994"}, // HHO 26p
 	// TCGplayer products given to the wrong printing
 	"b167d4d1-e3ce-4bff-be4e-e184ffb99f7f": {"tcgplayerProductId", "638134", "735782"}, // PLST M21-303
 	"110dd279-0aa1-43a7-a2de-42abde34220f": {"tcgplayerProductId", "638135", "731806"}, // PLST MID-301
@@ -177,7 +179,8 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"e126e30c-c770-4eea-a25d-758f120b6b1a": {"tcgplayerProductId", "638178", "732639"}, // PLST ONE-287
 	"5e253dbc-10b3-4f0e-9bdf-9187b19a7132": {"tcgplayerProductId", "726499", "729983"}, // PLST 2XM-40
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {"tcgplayerProductId", "77445", "259704"},  // PHEL 208
-	"f7113ddc-cb3c-46da-a6c7-2567bd0affa9": {"tcgplayerProductId", "126471", "739114"}, // AER 14
+	"f7113ddc-cb3c-46da-a6c7-2567bd0affa9": {"tcgplayerProductId", "739114", "126471"}, // AER 14
+	"7ccd6864-1404-43c2-aa59-ccc8b3529a62": {"tcgplayerProductId", "126471", "739114"}, // AER 14†
 	// Cardmarket products: the Khans and Fate Reforged intro pack cards swap
 	// theirs with their prerelease copies, and PSTX 245s repeats 245p's
 	"6daabdc2-e8a8-41a6-a9f0-1973d9c31d39": {"mcmId", "272058", "272208"}, // PFRF 11
