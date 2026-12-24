@@ -68,6 +68,11 @@ func TestOnePieceBridgeNamesThePrinting(t *testing.T) {
 			mkmID: 776930, bridge: map[int]int{},
 			product: "Monkey.D.Luffy (P-043) (V.1)", number: "P-043", shelf: "Promos", want: "p-043_552131",
 		},
+		{
+			desc:  "and the table answers before a bridge naming another printing",
+			mkmID: 776930, bridge: map[int]int{776930: 603076},
+			product: "Monkey.D.Luffy (P-043) (V.1)", number: "P-043", shelf: "Promos", want: "p-043_552131",
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			mkm, err := NewScraperIndex(b)
