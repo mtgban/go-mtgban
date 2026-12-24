@@ -24,6 +24,7 @@ var LanguageCode2LanguageTag = map[string]string{
 	"ph":    "Phyrexian",
 	"qya":   "Quenya",
 	"dw":    "Dwarvish",
+	"tlh":   "Klingon",
 	"he":    "Hebrew",
 	"la":    "Latin",
 	"sa":    "Sanskrit",
@@ -31,7 +32,9 @@ var LanguageCode2LanguageTag = map[string]string{
 	"ar":    "Arabic",
 }
 
-// LanguageTag2LanguageCode is the reverse of LanguageCode2LanguageTag.
+// LanguageTag2LanguageCode is the reverse of LanguageCode2LanguageTag, less
+// Klingon: stores read these names out of a title, and "Klingon Showcase"
+// names an English card.
 var LanguageTag2LanguageCode = map[string]string{
 	"":                    "en",
 	"English":             "en",
