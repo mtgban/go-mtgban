@@ -37,11 +37,12 @@ var (
 	// apart in Yu-Gi-Oh! alone
 	plainRarityRE = regexp.MustCompile(`^(?:Common|Uncommon|Rare|Super Rare|Ultra Rare|Secret Rare|Legendary|Epic|Majestic|Fabled|Token|Leader|Promo|Normal)(?: - |$)`)
 
-	// Gundam's parallels are a rarity of their own, "LR+"
-	plusRarities = strings.NewReplacer("Legendary Rare", "LR", "Legend Rare", "LR", "Uncommon", "U", "Common", "C", "Rare", "R", " +", "+")
+	// Gundam's parallels are a rarity of their own, "LR+", and a Link Rare is
+	// a parallel named ahead of its rarity, "Link Uncommon +" and "LKRare +"
+	plusRarities = strings.NewReplacer("Link ", "Link Rare ", "LK", "Link Rare ", "Legendary Rare", "LR", "Legend Rare", "LR", "Uncommon", "U", "Common", "C", "Rare", "R", " +", "+")
 
 	// What comes in a pack and is no card
-	insertRE = regexp.MustCompile(`^(?:DON!!|Puzzle Card|Rules Card|Transcript|.*(?:Lore Card|Case File Card))`)
+	insertRE = regexp.MustCompile(`^(?:Puzzle Card|Rules Card|Transcript|.*(?:Lore Card|Case File Card))`)
 
 	// "Basic Fighting Energy 006"
 	energyRE = regexp.MustCompile(`^(.* Energy) (\d{3})$`)
@@ -357,13 +358,24 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 		// "Primal Origin - Gazer Shark - 6/99" numbers within the set
 		l.number, _, _ = strings.Cut(m[2], "/")
 	}
+	if game == matcher.GameGundam && strings.HasPrefix(l.number, "T-") && !strings.HasSuffix(l.name, " Token") {
+		// "Zeong (Head)" is the "Zeong Token (Head)"
+		l.name += " Token"
+	}
 	tail := m[3]
 	_, suffix, _ := strings.Cut(m[2], l.number)
+	// The second volume reprints a card of another set plain and in a foil
+	// of its own; its own numbers are a set's like any other
+	reprinted := l.edition == "Premium Booster 02" && !strings.HasPrefix(l.number, "PRB02-") && l.variation == ""
 	switch {
 	case suffix == "-RF":
 		tail = " (Rainbow Foil)"
 	case suffix == "-CF":
 		tail = " (Cold Foil)"
+	case reprinted && suffix == "a":
+		l.variation = "Pirate Foil"
+	case reprinted && suffix == "":
+		l.variation = "Reprint"
 	case game == matcher.GameOnePiece && suffix == "a" && l.variation == "":
 		l.variation = "Alternate Art"
 	case game == matcher.GameGundam && suffix != "" && !parallel:
@@ -403,8 +415,9 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 
 // gameEditions are the names they give one.
 var gameEditions = map[matcher.Game]map[string]string{
-	matcher.GameOnePiece: {"Premium Booster": "PRB01", "Premium Booster 02": "PRB02"},
-	matcher.GamePokemon:  {"Theme Deck Exclusive": "PR-1840", "Sun & Moon: Base Set": "SM01", "Expedition: E-Card Base Set": "EX"},
+	matcher.GameOnePiece:  {"Premium Booster": "PRB01", "Premium Booster 02": "PRB02"},
+	matcher.GamePokemon:   {"Theme Deck Exclusive": "PR-1840", "Sun & Moon: Base Set": "SM01", "Expedition: E-Card Base Set": "EX"},
+	matcher.GameRiftbound: {"Organized Play Promos": "OPP"},
 }
 
 // matchGame finds the printing of a listing of any game but Magic. The
@@ -427,8 +440,9 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 		l.groups = slices.Delete(slices.Clone(l.groups), stamped, stamped+1)
 		l.variation = strings.Join(strings.Fields(strings.Replace(l.variation, "Stamped", "", 1)), " ")
 	}
-	// Pokemon has cards with no number, which its matcher tells by their words
-	if l.number == "" && b.Game != matcher.GamePokemon {
+	// Pokemon has cards with no number, which its matcher tells by their words,
+	// and a promo of Riftbound can be the one card of its name in its set
+	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
 	var failed error
@@ -806,9 +820,14 @@ func namesCard(l listing, co *matcher.CardObject) bool {
 // where the number holds several.
 func rarityAgrees(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
 	said := ""
+	words := l.variation
+	if b.Game == matcher.GameGundam {
+		// A parallel is named with a word that is a rarity too, "Link Rare R+"
+		words = strings.Replace(words, co.Variant, "", 1)
+	}
 	for _, card := range b.MatchInSet(co.Name, co.SetCode) {
 		label := b.RarityLabel(card.Rarity)
-		if card.Number == co.Number && len(label) > len(said) && strings.Contains(l.variation, label) {
+		if card.Number == co.Number && len(label) > len(said) && strings.Contains(words, label) {
 			said = label
 		}
 	}
