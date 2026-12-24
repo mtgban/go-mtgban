@@ -12,6 +12,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -84,7 +85,7 @@ type offer struct {
 }
 
 // fromStorefront reads a storefront product.
-func fromStorefront(sp shopifyProduct) (product, error) {
+func fromStorefront(sp storefront.Product) (product, error) {
 	id, err := shopifyID(sp.ID)
 	if err != nil {
 		return product{}, err
@@ -255,7 +256,7 @@ func (g *Games401) processProduct(mode string, product product) {
 
 	priced := 0
 	grade, oneOff := g.oneOffGrade(product)
-	link := storefront + "/products/" + product.Handle
+	link := storeURL + "/products/" + product.Handle
 	for _, variant := range product.Variants {
 		if variant.Price <= 0 {
 			g.skip("variants at no price")
@@ -356,7 +357,7 @@ func (g *Games401) loadInventory(ctx context.Context) error {
 	}
 	seen := 0
 	var errs []error
-	err := g.client.storefrontProducts(ctx, query, func(sp shopifyProduct) {
+	err := g.client.store.Products(ctx, query, func(sp storefront.Product) {
 		p, err := fromStorefront(sp)
 		if err != nil {
 			errs = append(errs, err)
@@ -429,22 +430,22 @@ func (g *Games401) loadBuylist(ctx context.Context) error {
 	// The buylist names a product by its storefront id alone, which is
 	// where its tags, its skus and its sell prices are.
 	ids := slices.Sorted(maps.Keys(cards))
-	records := map[int64]shopifyProduct{}
+	records := map[int64]storefront.Product{}
 	unread := map[int64]bool{}
-	batches := slices.Collect(slices.Chunk(ids, storefrontPage))
+	batches := slices.Collect(slices.Chunk(ids, storefront.PageSize))
 	lost = mtgban.WorkerPool(ctx, g.maxConcurrency, batches,
-		func(ctx context.Context, batch []int64, results chan<- map[int64]shopifyProduct) error {
+		func(ctx context.Context, batch []int64, results chan<- map[int64]storefront.Product) error {
 			found, err := g.client.storefrontByID(ctx, batch)
 			if err != nil {
-				found = map[int64]shopifyProduct{}
+				found = map[int64]storefront.Product{}
 				for _, id := range batch {
-					found[id] = shopifyProduct{}
+					found[id] = storefront.Product{}
 				}
 			}
 			results <- found
 			return err
 		},
-		func(found map[int64]shopifyProduct) {
+		func(found map[int64]storefront.Product) {
 			for id, sp := range found {
 				if sp.ID == "" {
 					unread[id] = true
