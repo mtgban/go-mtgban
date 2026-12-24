@@ -28,6 +28,7 @@ func TestParseCode(t *testing.T) {
 		{"WAR-RC-002-alternate_art+-NM-foil", code{"WAR", "RC", "002★", "alternate_art", "", "NM", "foil"}},
 		{"NEO-MW-303-collector_booster-JP-NM-foil", code{"NEO", "MW", "303", "collector_booster", "JP", "NM", "foil"}},
 		{"STA-MB-090-draft_set_booster-JP-NM-foil", code{"STA", "MB", "090", "draft_set_booster", "JP", "NM", "foil"}},
+		{"BRR-RA-115-JP-NM-foil-serial", code{"BRR", "RA", "115", "", "JP", "NM", "foil_serial"}},
 		{"ONS-RL-321-en-NM-foil", code{"ONS", "RL", "321", "", "EN", "NM", "foil"}},
 		{"SLC-RW-0056-normal", code{"SLC", "RW", "0056", "", "", "", "normal"}},
 		{"promo-PLG21_003-EN-NM-foil", code{"Promo", "PLG21", "003", "", "EN", "NM", "foil"}},

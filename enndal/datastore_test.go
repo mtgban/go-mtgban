@@ -327,8 +327,9 @@ func TestStoreCard(t *testing.T) {
 		// A title giving two groups, and one the title says is not foil.
 		{"MID-UR-390-JP-NM-foil", "【Foil】(MID-promo)(MID-UR)Play with Fire/火遊び", "English NM", "MID", "390", matcher.FinishFoil},
 		{"Promo-GP-1-015-EN-NM-foil", "(Promo-MagicFest)Lightning Bolt/稲妻【Non-Foil】", "English NM", "PF19", "1", matcher.FinishNonfoil},
-		// A booster's origin is the plain code's printing.
+		// A booster's origin is the plain code's printing, a serialized foil its "z".
 		{"STA-MB-090-draft_set_booster-JP-NM-foil", "【Foil】【日本画】(STA-MB)Demonic Tutor/悪魔の教示者 ※ドラフト・セットブースター版", "Japanese NM", "STA", "90", matcher.FinishFoil},
+		{"BRR-RA-115-JP-NM-foil-serial", "【ダブルレインボウ・Foil】【Serial Number】【レトロフレーム・設計図】(BRO-RA)Semblance Anvil/類似の金床", "English NM", "BRR", "115z", matcher.FinishFoil},
 		// A recode keyed by finish.
 		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
