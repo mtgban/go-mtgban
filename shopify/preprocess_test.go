@@ -104,6 +104,12 @@ func TestMatch(t *testing.T) {
 
 		{pairTitle, "Admiral Beckett Brass [LIST - 217/279]", "Near Mint / English / Normal", "5528328", "Admiral Beckett Brass|PLST|XLN-217|nonfoil"},
 		{pairTitle, "Coiling Oracle (Retro Frame) [RVR - 361]", "Near Mint / English / Normal", "7630330", "Coiling Oracle|RVR|361|nonfoil"},
+		// A code or an edition spelled the shop's own way
+		{pairTitle, "Maelstrom Pulse [UMA:BT - U24]", "Near Mint / English / Foil", "1", "Maelstrom Pulse|PUMA|U24|foil"},
+		{binderPOS, "Robe of Stars (Showcase) [Edge of Eternities Special Guests]", "Near Mint", "EOSG-121-EN-NF-1", "Robe of Stars|SPG|121|nonfoil"},
+		{binderPOS, "Krosan Grip [Strixhaven: School of Mages Mystical Archive]", "Near Mint", "Z0MTGStrixMa-0Krosan Grip", "Krosan Grip|STA|53|nonfoil"},
+		{binderPOS, "Hall of Storm Giants (Dungeon Module) [Dungeons & Dragons: Adventures in the Forgotten Realms]", "Near Mint", "Z0MTGAdvFR-0Hall of Storm Giants", "Hall of Storm Giants|AFR|354|nonfoil"},
+		{binderPOS, "Brainstorm (Japanese) [Strixhaven: School of Mages Mystical Archive]", "Near Mint Foil", "Z0MTGStrixMa-F5Brainstorm", "Brainstorm|STA|76|foil"},
 
 		{binderPOS, "Lost Jitte [Outlaws of Thunder Junction: The Big Score]", "Near Mint", "Z0MTGOutlaTJTB-0Lost Jitte", "Lost Jitte|BIG|23|nonfoil"},
 		{binderPOS, "Heedless One [Duel Decks: Elves vs. Goblins]", "Near Mint", "EVG-7-EN-NF-1", "Heedless One|DD1|7|nonfoil"},
@@ -158,8 +164,8 @@ func TestTokenPair(t *testing.T) {
 // one of another card or in another finish alone.
 func TestImage(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
-	id := func(name, number, kind string) string {
-		for _, card := range b.MatchInSet(name, "ECC") {
+	id := func(code, name, number, kind string) string {
+		for _, card := range b.MatchInSet(name, code) {
 			if card.Number == number {
 				return card.Identifiers[kind]
 			}
@@ -167,10 +173,10 @@ func TestImage(t *testing.T) {
 		t.Fatalf("no %s numbered %s", name, number)
 		return ""
 	}
-	goat, other := id("Oft-Nabbed Goat", "11", "scryfallId"), id("Abundant Countryside", "22", "scryfallId")
+	goat, other := id("ECC", "Oft-Nabbed Goat", "11", "scryfallId"), id("ECC", "Abundant Countryside", "22", "scryfallId")
 	for _, tc := range []struct{ title, image, want string }{
 		{"Oft-Nabbed Goat (ECC)", "files/" + goat + "_a.png", "Oft-Nabbed Goat|ECC|11|nonfoil"},
-		{"Oft-Nabbed Goat (ECC)", "products/" + id("Oft-Nabbed Goat", "11", "tcgplayerProductId") + "_0a1b.jpg", "Oft-Nabbed Goat|ECC|11|nonfoil"},
+		{"Oft-Nabbed Goat (ECC)", "products/" + id("ECC", "Oft-Nabbed Goat", "11", "tcgplayerProductId") + "_0a1b.jpg", "Oft-Nabbed Goat|ECC|11|nonfoil"},
 		{"Oft-Nabbed Goat (ECC)", "files/" + other + "_a.png", ""},
 		// The shops mistype numbers
 		{"Oft-Nabbed Goat (0012) (ECC)", "files/" + goat + "_a.png", "Oft-Nabbed Goat|ECC|11|nonfoil"},
