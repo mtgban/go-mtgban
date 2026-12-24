@@ -129,6 +129,10 @@ func TestPokemon(t *testing.T) {
 		{companionGame, "Garchomp C Lv.X (145)", "Holofoil / Near Mint", "cc-cel25c-garchompclvx-145-nm-f", "Garchomp C LV.X|CCC|145|holofoil"},
 		// A code nobody knows is no reason to price another set's card
 		{companionGame, "Garchomp C Lv.X (145)", "Holofoil / Near Mint", "cc-zz9-garchompclvx-145-nm-f", ""},
+		// A pattern is sold in one finish, which the shop calls a reverse holo
+		{dashGame, "Pokemon - Scarlet & Violet - Prismatic Evolutions - Exeggcute - 001/131 - (Reverse Holo Poke Ball)", "NM", "", "Exeggcute|PRE|001|holofoil"},
+		// The set's own card, beside a stamped copy numbered "002"
+		{bracketGame, "Basic Fire Energy - 002 [Mega Evolution Energies]", "LP+ Fredericton", "MEE-2-EN-NH-4", "Basic Fire Energy|MEE|2|nonfoil"},
 		// Wild Force was printed in Japanese alone
 		{dashGame, "Pokemon - Wild Force - Cottonee - 007/071", "Default Title", "POKJPSC-23651", ""},
 	})

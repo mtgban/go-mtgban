@@ -751,6 +751,8 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 	if l.finish != "" && uuids[slug] != "" {
 		return uuids[slug], nil
 	}
+	// Two names of a finish can lead to one uuid
+	sold := slices.Compact(slices.Sorted(maps.Values(uuids)))
 	if l.finish != "" && l.finish != "Foil" {
 		cardID, err := b.MatchIDFinish(co.UUID, l.finish)
 		if err != nil && b.Game == matcher.GamePokemon {
@@ -762,8 +764,12 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 		}
 		// A Poke Ball pattern is a card of its own, a reverse holo sold as a
 		// holo alone
-		if strings.Contains(l.variation, "Ball") && len(uuids) == 1 {
+		if strings.Contains(strings.ToLower(l.variation), "ball") && len(sold) == 1 {
 			return co.UUID, nil
+		}
+		twin, twinErr := plainTwin(b, co, l)
+		if twin != "" || twinErr != nil {
+			return twin, twinErr
 		}
 		if l.finish != "Normal" && b.Game != matcher.GameLorcana {
 			return "", fmt.Errorf("%w: %s in %s", err, co, l.finish)
@@ -784,7 +790,7 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 	}
 	fits := plain
 	if l.finish != "" && matcher.IsFoilFinish(slug) ||
-		len(plain) == 0 && (l.finish == "" || len(uuids) == 1) {
+		len(plain) == 0 && (l.finish == "" || len(sold) == 1) {
 		fits = foils
 	}
 	if len(fits) > 1 && l.finish == "" {
@@ -795,6 +801,34 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 		return "", fmt.Errorf("%w: %s in %q", errAmbiguous, co, l.finish)
 	}
 	return fits[0], nil
+}
+
+// plainTwin is the uuid of a Pokemon set's own card in the finish a listing
+// names, where the matcher answered a stamped copy the listing does not
+// word: a stamped "002" stands beside the set's "2". It is "" where the set
+// holds no such card, and an error where it holds several.
+func plainTwin(b *matcher.Backend, co *matcher.CardObject, l listing) (string, error) {
+	if b.Game != matcher.GamePokemon || l.variation != "" || printedStamp(b, co) == "" {
+		return "", nil
+	}
+	var twins []string
+	for _, card := range b.MatchInSet(co.Name, co.SetCode) {
+		twin, err := b.GetUUID(card.UUID)
+		if err != nil || !sameGameNumber(twin.Number, co.Number) || printedStamp(b, twin) != "" {
+			continue
+		}
+		cardID, err := b.MatchIDFinish(twin.UUID, l.finish)
+		if err == nil {
+			twins = appendNew(twins, cardID)
+		}
+	}
+	switch len(twins) {
+	case 0:
+		return "", nil
+	case 1:
+		return twins[0], nil
+	}
+	return "", fmt.Errorf("%w: %s in %q", errAmbiguous, co, l.finish)
 }
 
 // appendNew adds an uuid once: two names of a finish can lead to one.
