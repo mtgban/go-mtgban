@@ -111,7 +111,12 @@ func TestOnePiece(t *testing.T) {
 		{"Gamma Knife - OP05-077 - C (1st Anniversary Tournament Cards)", "One Piece Promo Cards", "Gamma Knife|OP05-ANN|OP05-077|nonfoil"},
 		{"Usopp - ST01-002 - C - (Super Pre-Release Stamp)", "One Piece Promo Cards", "Usopp|ST-01-PRE|ST01-002|nonfoil"},
 		{"Marineford - OP16-078 - UC", "One Piece Starter And Promo", ""},
-		{"Alvida - OP12-042 - C", "One Piece TCG Prerelease Promos", ""},
+		// One shelf for the events of every set, told by the number
+		{"Alvida - OP12-042 - C", "One Piece TCG Prerelease Promos", "Alvida|OP12-RE|OP12-042|nonfoil"},
+		{"Brook - Deck 01 - ST01-011 - C", "One Piece Singles: Starter Decks", "Brook|ST-01|ST01-011|nonfoil"},
+		{"DON!! Card (Luffy) (Gold) - Foil", "PRB01 : Premium Booster", "[PRB01] DON!! Card|foil"},
+		// A card, not a language
+		{"Russian - EB05-038 - C", "EB05 - Heroine's Edition Vol. 2", "Russian|EB05|EB05-038|nonfoil"},
 		{"Vinsmoke Yonji - OP06-066 - C - (Wings of the Captain Pre-release Promo)", "One Piece Prerelease Promos", "Vinsmoke Yonji|OP06-PRE|OP06-066|nonfoil"},
 	})
 }

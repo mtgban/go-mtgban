@@ -22,6 +22,9 @@ type listing struct {
 	words  []string
 	finish string
 
+	// deck is the number of the starter deck a One Piece card is listed of.
+	deck string
+
 	foreign, signed bool
 }
 
@@ -56,7 +59,7 @@ var (
 	oneOffRE = regexp.MustCompile(`^(?:(?:AGS|BGS|CGC|PSA|SGC) \d|(?i:crimped|miscut|misprint|print error)$)`)
 
 	// The starter deck a One Piece card is of, "Basil Hawkins - Deck 02"
-	deckRE = regexp.MustCompile(` - Deck \d+$`)
+	deckRE = regexp.MustCompile(` - (?:Starter )?(?:Deck |ST-)(\d+)\b.*$`)
 
 	// The shelves of what is no single card
 	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed|Booster Packs|Special Editions|Structure Decks$|Statues|Topps)\b`)
@@ -110,6 +113,9 @@ var spellings = map[matcher.Game][]struct {
 		// "GEM Pack 3- Rainbow Foil"
 		{regexp.MustCompile(`(GEM Pack \d)- `), "$1 - "},
 	},
+	matcher.GameOnePiece: {
+		{regexp.MustCompile(`\[(Winner|Participant)\]`), "($1)"},
+	},
 }
 
 // readListing takes a name apart at its dashes: "Dr. Facilier - Remarkable
@@ -120,6 +126,10 @@ func readListing(game matcher.Game, p product) listing {
 	p.name = strings.Join(strings.Fields(p.name), " ")
 	l := listing{edition: setNumberRE.ReplaceAllString(p.category, "")}
 	said := p.name + " " + p.category
+	if game == matcher.GameOnePiece {
+		// A card, not a language
+		said = strings.TrimPrefix(said, "Russian - ")
+	}
 	l.foreign = foreignRE.MatchString(said)
 
 	full := strings.TrimPrefix(p.name, ".")
@@ -156,7 +166,11 @@ func readListing(game matcher.Game, p product) listing {
 			}
 		}
 	}
-	l.name = deckRE.ReplaceAllString(strings.Join(parts[:end], " - "), "")
+	l.name = strings.Join(parts[:end], " - ")
+	deck := deckRE.FindStringSubmatch(l.name)
+	if game == matcher.GameOnePiece && deck != nil {
+		l.name, l.deck = deckRE.ReplaceAllString(l.name, ""), deck[1]
+	}
 	if game == matcher.GameFleshAndBlood {
 		// No listing has a number
 		l.name, end = parts[0], 1
@@ -393,6 +407,17 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 			named = []string{set}
 		}
 	case matcher.GameOnePiece:
+		event := eventNumberRE.FindString(l.number)
+		switch {
+		case l.deck != "" && b.Sets["ST-"+l.deck] != nil:
+			named = []string{b.Sets["ST-"+l.deck].Name}
+		case strings.Contains(l.edition, "Prerelease") && event != "":
+			for _, suffix := range []string{"-PRE", "-RE", "-ANN"} {
+				if b.Sets[event+suffix] != nil {
+					named = []string{b.Sets[event+suffix].Name}
+				}
+			}
+		}
 		for _, word := range l.words {
 			m := releaseRE.FindStringSubmatch(word)
 			if m != nil {
@@ -643,6 +668,9 @@ func setNumbered(b *matcher.Backend, l listing) string {
 // gemPackRE finds the giveaway pack a Flesh and Blood wording names.
 var gemPackRE = regexp.MustCompile(`GEM Pack \d`)
 
+// eventNumberRE finds the booster set of one.
+var eventNumberRE = regexp.MustCompile(`^OP\d\d`)
+
 // boosterRE matches the codes of the One Piece booster sets, not those of their
 // events, "OP16-RE".
 var boosterRE = regexp.MustCompile(`^(?:OP|EB)\d\d(?:-EB\d\d)?$`)
@@ -727,6 +755,12 @@ func settleGame(b *matcher.Backend, l listing, edition string, cardIDs []string)
 	if b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.edition, " Promos") {
 		held = slices.DeleteFunc(held, func(co *matcher.CardObject) bool { return !fabPromos(setName(b, co)) })
 	}
+	if b.Game == matcher.GameOnePiece {
+		held = keep(held, func(co *matcher.CardObject) bool { return l.saysPromo(co) })
+		if strings.Contains(l.edition, "Starter") && !slices.ContainsFunc(l.words, productWordRE.MatchString) {
+			held = keep(held, func(co *matcher.CardObject) bool { return strings.HasPrefix(co.SetCode, "ST-") })
+		}
+	}
 	set, _ := b.GetSetByName(edition)
 	if set != nil {
 		held = keep(held, func(co *matcher.CardObject) bool { return co.SetCode == set.Code })
@@ -795,7 +829,7 @@ var anniversaries = map[string]string{
 }
 
 // insertRE finds what comes in a pack and is no card.
-var insertRE = regexp.MustCompile(`^DON!!`)
+var insertRE = regexp.MustCompile(`^(?i:DON!!)|^Your Turn \+1000`)
 
 // misspelt are the names CrystalCommerce's own catalog has wrong, which every
 // shop lists by, and the card's.
@@ -808,6 +842,11 @@ var misspelt = map[matcher.Game]map[string]string{
 	matcher.GameLorcana: {
 		"Magic Carpet - The Flying Rug":   "Magic Carpet - Flying Rug",
 		"Little John - Robin's Companion": "Little John - Robin's Pal",
+	},
+	matcher.GameOnePiece: {
+		"Mr. 2 Bon Clay":            "Mr.2.Bon.Kurei",
+		"I Can Smell the Adventure": "I Smell Adventure Ahead!",
+		"ShanksShanks":              "Shanks",
 	},
 	matcher.GameFleshAndBlood: {
 		"Backup Protocol (Blue)":                "Backup Protocol: BLU",
@@ -854,14 +893,18 @@ var editions = map[matcher.Game]map[string]string{
 		"Universes Beyond: LOTR: Tales of Middle-earth":          "The Lord of the Rings: Tales of Middle-earth",
 	},
 	matcher.GameOnePiece: {
-		"Anime 25th Collection":                           "Extra Booster Anime 25th Collection",
-		"Heroine's Edition Vol. 2":                        "Extra Booster One Piece Heroines Edition Vol. 2",
-		"Heroines Edition":                                "Extra Booster One Piece Heroines Edition",
-		"Memorial Collection":                             "Extra Booster Memorial Collection",
-		"Premium Booster":                                 "Premium Booster -The Best-",
-		"Premium Booster Vol. 2":                          "Premium Booster -The Best- Vol. 2",
-		"One Piece Promos":                                "One Piece Promotion Cards",
-		"One Piece Promo Cards":                           "One Piece Promotion Cards",
+		"Anime 25th Collection":    "Extra Booster Anime 25th Collection",
+		"Heroine's Edition Vol. 2": "Extra Booster One Piece Heroines Edition Vol. 2",
+		"Heroines Edition":         "Extra Booster One Piece Heroines Edition",
+		"Kingdom of Intrigue":      "Kingdoms of Intrigue",
+		"Memorial Collection":      "Extra Booster Memorial Collection",
+		"Premium Booster":          "Premium Booster -The Best-",
+		"Premium Booster Vol. 2":   "Premium Booster -The Best- Vol. 2",
+		"Promos":                   "One Piece Promotion Cards",
+		"One Piece TCG Promos":     "One Piece Promotion Cards",
+		"One Piece Demo Decks":     "One Piece Demo Deck Cards",
+		"One Piece Promos":         "One Piece Promotion Cards",
+		"One Piece Promo Cards":    "One Piece Promotion Cards",
 		"Starter Deck 10: Ultra Deck: The Three Captains": "Ultra Deck The Three Captains",
 	},
 	matcher.GameFleshAndBlood: {
@@ -951,7 +994,7 @@ var editions = map[matcher.Game]map[string]string{
 
 // codeRE finds the code ahead of a One Piece or Gundam set's name, "Booster
 // OP-17: ".
-var codeRE = regexp.MustCompile(`^(?:Booster )?(?:OP|EB|PRB|GD)-?\d+(?::| -)? `)
+var codeRE = regexp.MustCompile(`^(?:Booster )?(?:OP|EB|PRB|GD)-?\d+(?:/EB-?\d+)?(?: ?:| -)? `)
 
 // starterRE finds the one ahead of a Gundam starter deck's, "ST04 - SEED
 // Strike", which the datastore spells out.
