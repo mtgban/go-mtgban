@@ -182,6 +182,9 @@ func (mint *MTGMintCard) processEntry(sku2uuid map[int]string, card Card, condit
 	if _, miscoded := codeTable[setCode]; miscoded {
 		found = false
 	}
+	if wrongSKUs[card.ID] {
+		found = false
+	}
 	if found && namesTokenSheet(card.Name) {
 		cardID = mint.sheetOf(cardID, card.Name, finish, setCode)
 		if cardID == "" {

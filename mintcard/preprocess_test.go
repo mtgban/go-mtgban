@@ -231,28 +231,32 @@ func TestProcessEntryAliasing(t *testing.T) {
 	}
 }
 
-// TestProcessEntryDuelDecks pins that the first four duel decks, shelved under
-// their Anthology reprints' codes and skus, land on the original decks.
-func TestProcessEntryDuelDecks(t *testing.T) {
+// TestProcessEntryWrongSKU pins that a listing carrying another printing's sku
+// is matched by name: the first four duel decks, shelved under their Anthology
+// reprints' codes and skus, land on the original decks, and a listing with
+// its neighbour's sku lands on the card its title names.
+func TestProcessEntryWrongSKU(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
-		name, edition, code       string
-		reprintSet, reprintNumber string
-		wantSet, wantNumber       string
+		id, name, finish, edition, code string
+		skuName, skuSet, skuNumber      string
+		wantSet, wantNumber             string
 	}{
-		{"Elephant Token", "Duel Decks: Garruk vs. Liliana", "GVL", "TGVL", "10", "TDDD", "T3"},
-		{"Rude Awakening", "Duel Decks: Garruk vs. Liliana", "GVL", "GVL", "22", "DDD", "22"},
-		{"Wellwisher", "Duel Decks: Elves vs. Goblins", "EVG", "EVG", "15", "DD1", "15"},
-		{"Demonic Tutor", "Duel Decks: Divine vs. Demonic", "DVD", "DVD", "49", "DDC", "49"},
-		{"Fireblast", "Duel Decks: Jace vs. Chandra", "JVC", "JVC", "55", "DD2", "55"},
+		{"1", "Elephant Token", "Regular", "Duel Decks: Garruk vs. Liliana", "GVL", "Elephant", "TGVL", "10", "TDDD", "T3"},
+		{"1", "Rude Awakening", "Regular", "Duel Decks: Garruk vs. Liliana", "GVL", "Rude Awakening", "GVL", "22", "DDD", "22"},
+		{"1", "Wellwisher", "Regular", "Duel Decks: Elves vs. Goblins", "EVG", "Wellwisher", "EVG", "15", "DD1", "15"},
+		{"1", "Demonic Tutor", "Regular", "Duel Decks: Divine vs. Demonic", "DVD", "Demonic Tutor", "DVD", "49", "DDC", "49"},
+		{"1", "Fireblast", "Regular", "Duel Decks: Jace vs. Chandra", "JVC", "Fireblast", "JVC", "55", "DD2", "55"},
+		{"831753", "Relentless Rohirrim (Showcase) (Silver Foil)", "Foil Variants", "The Lord of the Rings: Tales of Middle-earth", "LTR", "Rohirrim Lancer", "LTR", "597", "LTR", "595"},
+		{"934180", "Mountain (295) (Full Art)", "Foil", "Avatar: The Last Airbender", "TLA", "Mountain", "TLA", "290", "TLA", "295"},
 	} {
-		reprint := b.MatchInSetNumber(strings.TrimSuffix(tt.name, " Token"), tt.reprintSet, tt.reprintNumber)
-		if len(reprint) != 1 {
-			t.Fatalf("%s %s: %d printings, want one", tt.reprintSet, tt.reprintNumber, len(reprint))
+		sku := b.MatchInSetNumber(tt.skuName, tt.skuSet, tt.skuNumber)
+		if len(sku) != 1 {
+			t.Fatalf("%s %s: %d printings, want one", tt.skuSet, tt.skuNumber, len(sku))
 		}
 		mint := NewScraper(b)
-		card := Card{ID: "1", Name: tt.name, Quantity: 1, Price: "1.00", TCGplayerID: 1}
-		mint.processEntry(map[int]string{1: reprint[0].UUID}, card, "NM", "Regular", "English", tt.edition, tt.code, "1")
+		card := Card{ID: tt.id, Name: tt.name, Quantity: 1, Price: "1.00", TCGplayerID: 1}
+		mint.processEntry(map[int]string{1: sku[0].UUID}, card, "NM", tt.finish, "English", tt.edition, tt.code, "1")
 		if len(mint.inventory) != 1 {
 			t.Errorf("processEntry(%q) priced %d ids, want one", tt.name, len(mint.inventory))
 		}
