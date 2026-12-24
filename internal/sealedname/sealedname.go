@@ -45,7 +45,7 @@ var (
 	// wornRe matches a product whose box is not in new condition.
 	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box wear)\b`)
 	// asideRe matches the notes on a sale or on what a product holds.
-	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
+	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|^\*\*[^*]+\*\*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
 	// codeRe matches a set's code, and its number at Lorcana.
 	codeRe = regexp.MustCompile(`(?i)[\[(]?\b(?:(OP|EB|ST|GD|SV|ME|SWSH|SM|PRB)[- ]?(\d+(?:\.5)?)|set (\d+)\b)[\])]?`)
 	// countRe matches a count of products sold as one.
@@ -75,6 +75,8 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bpre-release\b`), "Prerelease"},
 		{regexp.MustCompile(`(?i)\bLOTR\b|\bsecret lair x playstation -`), " "},
 		{regexp.MustCompile(`(?i)\bmagic (20\d\d)(?: \(?M\d\d\)?)?`), "$1 Core Set"},
+		{regexp.MustCompile(`(?i)\bportal 3 kingdoms\b`), "Portal Three Kingdoms"},
+		{regexp.MustCompile(`(?i)^(duel decks\b.*\w)[ -]+box$`), "$1"},
 		{regexp.MustCompile(`(?i)\b10th edition\b`), "Tenth Edition"},
 		{regexp.MustCompile(`(?i)\b9th edition\b`), "Ninth Edition"},
 		{regexp.MustCompile(`(?i)\b8th edition\b`), "Eighth Edition"},
@@ -299,6 +301,11 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 	for _, name := range names {
 		uuid := f.byWords(name, set)
 		if uuid != "" && f.fits(title, uuid) {
+			co, err := b.GetUUID(uuid)
+			// "Playmat Collection - Playmat" is out of the box
+			if err == nil && endsAsAccessory(title) && !endsAsAccessory(co.Name) {
+				return "", Other
+			}
 			return uuid, ""
 		}
 	}
@@ -324,6 +331,13 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 		if f.namesAnother(name, uuid) {
 			continue
 		}
+		// Nor is one of them a display, though a booster box is
+		if words["display"] && !said["display"] && !(said["booster"] && said["box"] && !said["bundle"]) {
+			continue
+		}
+		if f.namesBoth(said, co.SetCode, words) {
+			return "", Several
+		}
 		// A display of boxes is not one of them
 		if said["display"] && !words["display"] && !words["set"] && (said["box"] || !words["box"]) {
 			continue
@@ -333,6 +347,12 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 		}
 	}
 	return "", NoMatch
+}
+
+// endsAsAccessory says whether a name closes with what is not sealed product.
+func endsAsAccessory(name string) bool {
+	found := notSealedRe.FindAllStringIndex(name, -1)
+	return len(found) > 0 && found[len(found)-1][1] == len(name)
 }
 
 // fits says whether a product can be what a title counts out in packs and, in
@@ -410,21 +430,58 @@ func (f *Finder) namesNarrower(said, wider map[string]bool) bool {
 	})
 }
 
+// eraRe matches the code or era Pokemon's sets are listed under.
+var eraRe = regexp.MustCompile(`^[A-Z]+\d*(?::| -) `)
+
 // namesAnother says whether a name spells out a set, of two words or more, that
-// is not the product's. Lorcana's quests are sold under the set of their season.
+// is not the product's. Pokemon's series are named beside a set, and Lorcana's quests are sold under the set of their season.
 func (f *Finder) namesAnother(name, uuid string) bool {
 	i := slices.IndexFunc(f.products, func(p entry) bool { return p.uuid == uuid })
 	if i < 0 || f.backend.Game == matcher.GameLorcana {
 		return false
 	}
 	p, said := f.products[i], phraseOf(name)
+	if f.backend.Game == matcher.GamePokemon {
+		// Two sets share some collections, and others are filed under neither
+		own, err := f.backend.GetSet(p.setCode)
+		if err == nil && strings.Contains(said, phraseOf(eraRe.ReplaceAllString(own.Name, ""))) || p.set["miscellaneou"] && within(p.words, wordsOf(name)) {
+			return false
+		}
+	}
 	for _, set := range f.backend.Sets {
-		words := wordsOf(set.Name)
-		if len(words) > 1 && strings.Contains(said, phraseOf(set.Name)) && !within(words, p.words, p.set) {
+		title := set.Name
+		if f.backend.Game == matcher.GamePokemon {
+			title = eraRe.ReplaceAllString(title, "")
+			if seriesRe.MatchString(title) {
+				continue
+			}
+		}
+		words := wordsOf(title)
+		if len(words) > 1 && strings.Contains(said, phraseOf(title)) && !within(words, p.words, p.set) {
 			return true
 		}
 	}
 	return false
+}
+
+// namesBoth says whether a name spells out a second product of the set beside
+// the one found, "Heroes United & Villains Unleashed".
+func (f *Finder) namesBoth(said map[string]bool, setCode string, found map[string]bool) bool {
+	if !within(found, said) {
+		return false
+	}
+	// lacks says whether words tell of something the others do not
+	lacks := func(words, others map[string]bool) bool {
+		for word := range words {
+			if !others[word] && word != "booster" && !slices.Contains(containerWords, word) && !slices.Contains(kindWords, word) {
+				return true
+			}
+		}
+		return false
+	}
+	return slices.ContainsFunc(f.products, func(p entry) bool {
+		return p.setCode == setCode && within(p.words, said) && lacks(p.words, found) && lacks(found, p.words)
+	})
 }
 
 // saidCount is how many products a name says it sells together.
@@ -479,8 +536,9 @@ func (f *Finder) names(title string) (names []string, set string) {
 			if art := packArtRe.FindStringSubmatch(name); art != nil && !notArtRe.MatchString(art[2]) {
 				names = append(names, packArtRe.ReplaceAllString(name, "$1"))
 			}
-			if lane := checklaneRe.ReplaceAllString(name, "Single Pack Blister"); lane != name {
-				names = append(names, lane, checklaneRe.ReplaceAllString(name, "Premium Checklane Blister"))
+			// A set has several, each of its own card
+			if checklaneCardRe.MatchString(name) {
+				names = append(names, checklaneRe.ReplaceAllString(name, "Single Pack Blister"), checklaneRe.ReplaceAllString(name, "Premium Checklane Blister"))
 			}
 		}
 	}
@@ -496,12 +554,19 @@ func (f *Finder) names(title string) (names []string, set string) {
 			names = append(names, kit)
 		}
 		names = append(names, f.draftBooster(name)...)
+		if bare := boxSetRe.ReplaceAllString(name, ""); bare != name {
+			names = append(names, bare)
+		}
 	}
 	return append(names, plain), set
 }
 
 var (
-	checklaneRe    = regexp.MustCompile(`(?i)\b(?:premium )?checklane blister\b(?: pack\b)?`)
+	checklaneRe = regexp.MustCompile(`(?i)\b(?:premium )?checklane blister\b(?: pack\b)?`)
+	// checklaneCardRe matches a checklane blister whose card is named.
+	checklaneCardRe = regexp.MustCompile(checklaneRe.String() + `\W+\w`)
+	// boxSetRe matches what the datastore leaves out of a boxed product's name.
+	boxSetRe       = regexp.MustCompile(`(?i)[ -]+(?:2-player )?box set$`)
 	plainBoosterRe = regexp.MustCompile(`(?i)\bbooster (?:pack|box)\b`)
 	boosterKindRe  = regexp.MustCompile(`(?i)\b(draft|set|collector|play|theme|jumpstart|vip|beyond|sleeved) booster\b`)
 )

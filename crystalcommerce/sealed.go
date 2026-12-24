@@ -49,33 +49,33 @@ func (s *Sealed) printf(format string, a ...any) {
 // sealedGrades are what the shops call a new copy, or the branch holding one
 // where that is all they say.
 var sealedGrades = []string{
-	"", "Brand New", "Factory Sealed", "New and Sealed", "Sealed",
+	"", "New", "Brand New", "Factory Sealed", "New and Sealed", "Sealed",
 	"New (Website Direct)", "New (Webstore Direct)",
 	"Casa Grande", "Chandler", "Gilbert", "Glendale", "Tucson",
 	"Beauport", "St-Georges", "St-Romuald", "Thetford", "Thetford Mines",
 }
 
 // isNew reports whether a variant is a sealed copy in English that the shop
-// ships. Many describe one by the grade of a card.
-func isNew(description string) bool {
+// ships, and whether it is called one. Many describe it by the grade of a card.
+func isNew(description string) (sealed, called bool) {
 	if inStoreRe.MatchString(description) {
-		return false
+		return false, false
 	}
 	grade, language, _ := strings.Cut(description, ", ")
 	if grade == "English" {
 		grade, language = language, grade
 	}
 	if language != "" && !strings.HasPrefix(language, "English") {
-		return false
+		return false, false
 	}
 	if slices.Contains(sealedGrades, grade) {
-		return true
+		return true, true
 	}
 	if grade == "New - Unsealed" {
-		return false
+		return false, false
 	}
 	cond, _, err := readVariant(description)
-	return err == nil && cond == mtgban.NM
+	return err == nil && cond == mtgban.NM, false
 }
 
 // price records what each matched product sells for.
@@ -93,13 +93,23 @@ func (s *Sealed) price(products []product) {
 	s.placer.Price(listings, func(uuid string, i int) bool { return s.add(uuid, products[i]) })
 }
 
-// add records a product's first new copy, and says whether it had one.
+// add records each new copy of a product, as every branch has its own, and says
+// whether it had one. Beside a copy called sealed, one graded as a card is not.
 func (s *Sealed) add(uuid string, p product) bool {
+	if len(s.inventory[uuid]) > 0 {
+		s.printf("%s %q: already priced from %s", p.id, p.name, s.inventory[uuid][0].URL)
+		return false
+	}
+	anyCalled := slices.ContainsFunc(p.variants, func(v variant) bool {
+		_, called := isNew(v.description)
+		return called
+	})
 	for _, v := range p.variants {
-		if v.price <= 0 || v.quantity <= 0 || !isNew(v.description) {
+		sealed, called := isNew(v.description)
+		if v.price <= 0 || v.quantity <= 0 || !sealed || called != anyCalled {
 			continue
 		}
-		err := s.inventory.AddUnique(uuid, &mtgban.InventoryEntry{
+		err := s.inventory.Add(uuid, &mtgban.InventoryEntry{
 			Conditions: mtgban.NM,
 			Price:      v.price * s.rate,
 			Quantity:   v.quantity,
@@ -109,11 +119,9 @@ func (s *Sealed) add(uuid string, p product) bool {
 		})
 		if err != nil {
 			s.printf("%s %q: %v", p.id, p.name, err)
-			return false
 		}
-		return true
 	}
-	return false
+	return len(s.inventory[uuid]) > 0
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
