@@ -45,6 +45,9 @@ func TestPreprocess(t *testing.T) {
 		{"PRM", "(FOIL)(フルアート)セラの天使/Serra Angel", "英語", "PW24", "1"},
 		{"FCA", "クリスタルタワーを目指して/To the Crystal Tower　//　謎めいた命令/Cryptic Command", "英語", "FCA", "29"},
 		{"DMU", "(ファイレクシア語)黙示録、シェオルドレッド/Sheoldred, the Apocalypse", "英語", "DMU", "369"},
+		// A pack of lands is five numbers of its set.
+		{"APAC2", "沼/Swamp", "英語", "PALP", "10"},
+		{"EURO3", "森/Forest", "英語", "PELP", "11"},
 	} {
 		card, err := preprocess(b, tc.name, tc.pack, tc.language)
 		if err != nil {
