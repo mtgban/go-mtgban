@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
-	"strconv"
 	"strings"
 	"unicode"
 
@@ -54,6 +53,7 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 	// Wording is read only where no id is known: where one is and lands
 	// elsewhere, wording would only file the price on a printing the id
 	// disagrees with.
+	_, pinned := storefrontIDs[product.ID]
 	var refused error
 	for _, id := range tcgIDs(product) {
 		cardID, err := g.backend.MatchIDFinish(id, finish)
@@ -63,7 +63,9 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 			}
 			continue
 		}
-		err = g.idLands(cardID, product.DisplayName, name, code, sku, number)
+		if !pinned {
+			err = g.idLands(cardID, product.DisplayName, name, code, sku, number)
+		}
 		if err != nil {
 			listed, found := g.listReprint(name, code, number, finish)
 			if !found {
@@ -451,7 +453,8 @@ func notACard(product product) bool {
 func (g *Games401) resolveTCGTitle(product product) (string, error) {
 	// A misprint the store lists beside its card shares the card's id, and
 	// no datastore keeps it apart.
-	if strings.Contains(product.DisplayName, "Misprint") {
+	_, pinned := storefrontIDs[product.ID]
+	if strings.Contains(product.DisplayName, "Misprint") && !pinned {
 		return "", matcher.ErrUnsupported
 	}
 	language := titleLanguage(product.DisplayName)
@@ -475,6 +478,9 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 				refused = fmt.Errorf("id %s: %w", id, err)
 			}
 			continue
+		}
+		if pinned {
+			return cardID, nil
 		}
 		co, err := g.backend.GetUUID(cardID)
 		if err != nil {
@@ -1049,37 +1055,67 @@ func titleNumbers(display string) []string {
 	return numbers
 }
 
-// storefrontTCGIDs are the TCGplayer ids of products whose TCG_ tag names
-// another printing: the fixed-text Luffy sold as "(Errata)", tagged with the
-// pre-errata 288228 and priced on the Revision Pack's 599769, and products
-// tagged with another card's id.
-var storefrontTCGIDs = map[int64]int64{
-	7701989261499: 599769, // Monkey.D.Luffy (Foil) (Errata) ST01-001
-	6950382436539: 599734, // Metal Energy - 94/109 - Holo Rare - Promo, tagged 87356
-	7774294671547: 279155, // Boss's Orders - 132/172 - Theme Deck Exclusive, tagged Pikachu
-	7801740394683: 88335,  // Potion (Latias) - 08/10, tagged Energy Search
-	7801740656827: 88336,  // Potion (Latios) - 08/10, tagged Energy Search
-	4672355565643: 254761, // Zapdos - 15/62 (Cosmos Holo), tagged the Fossil card
-	5954293006523: 86435,  // Keldeo - BW60 - Holo Promo, tagged the plain card
-	6821299486907: 90051,  // Tropical Tidal Wave - 036 - Worlds '06, tagged Top 16
-	6925360103611: 179683, // Dragonite - 52/108 - Alternate Holo, tagged the plain card
-	7277885817019: 497048, // Flapple - 022/192 - Holo Promo (EB Games), tagged GameStop's
-	7771218575547: 200193, // PokeGear 3.0 - 182a/214 (Staff League Cup), tagged the plain one
-	7747482517691: 227405, // Tropius - 5/101 (National Championships) [Staff], tagged the plain copy
-	8410497351867: 681244, // Celebratory Fanfare (Ace Trainer), tagged no id
+// storefrontIDs pins products whose TCG_ tag names another printing, or that
+// carry none, to a TCGplayer id, or to the datastore's own id where TCGplayer
+// has no product. A pinned product is read without the title checks, so the
+// table also holds a rightly tagged product whose title those would refuse.
+var storefrontIDs = map[int64]string{
+	7701989261499:  "599769", // Monkey.D.Luffy (Foil) (Errata) ST01-001
+	15445489352891: "736391", // O-Robi - EB05-033, tagged the Nico Robin print
+	6950382436539:  "599734", // Metal Energy - 94/109 - Holo Rare - Promo, tagged 87356
+	7774294671547:  "279155", // Boss's Orders - 132/172 - Theme Deck Exclusive, tagged Pikachu
+	7801740394683:  "88335",  // Potion (Latias) - 08/10, tagged Energy Search
+	7801740656827:  "88336",  // Potion (Latios) - 08/10, tagged Energy Search
+	7801739706555:  "85239",  // Energy Search (Latias) - 09/10, tagged the Latios one
+	4672355565643:  "254761", // Zapdos - 15/62 (Cosmos Holo), tagged the Fossil card
+	5954293006523:  "86435",  // Keldeo - BW60 - Holo Promo, tagged the plain card
+	6821299486907:  "90051",  // Tropical Tidal Wave - 036 - Worlds '06, tagged Top 16
+	6925360103611:  "179683", // Dragonite - 52/108 - Alternate Holo, tagged the plain card
+	7277885817019:  "497048", // Flapple - 022/192 - Holo Promo (EB Games), tagged GameStop's
+	7771218575547:  "200193", // PokeGear 3.0 - 182a/214 (Staff League Cup), tagged the plain one
+	7747482517691:  "227405", // Tropius - 5/101 (National Championships) [Staff], tagged the plain copy
+	8410497351867:  "681244", // Celebratory Fanfare (Ace Trainer), tagged no id
+	15593047818427: "729819", // Eevee - 118/128 - Reverse Holo, tagged the holo
+	15593049817275: "729916", // Eevee - 117/128 - Reverse Holo, tagged the holo
+	15593062465723: "729917", // Ultra Ball - 128/128 - Reverse Holo, tagged the holo
+	4593885806667:  "88065",  // Pikachu - 1 - 1st Edition Stamp "Ivy Pikachu" Misprint
+	6202422067387:  "126022", // Charizard - 11/108 - Pre-Release Promo, tagged the staff copy
+	1520482058315:  "86271",  // Imposter Professor Oak, spelled "Impostor" by the datastore
+	7741726326971:  "188354", // Blend Energy [GFPD] - 117/124 - League Promo
+	8110215299259:  "638515", // Zidane, Tantalus Thief (PW25), filed in PMEI
+	7129831014587:  "202657", // Puresteel Angel - CMB1 Reprint (PLST)
+	7129830555835:  "202747", // Kaya, Ghost Haunter - CMB1 Reprint (PLST)
+	6234930610363:  "662553", // Sakura-Tribe Elder - JSS (PSUS), tagged the European one
+	6814364565691:  "173819", // Island (cr337b) (WC02), its sku writing cr337a
+	6814365483195:  "173854", // Island (rl336b) (WC02), its sku writing rl336a
+	7526238191803:  "487403", // Relentless Rats - URL Promo - Italian, filed in PM11
+	15584780484795: "662898", // Teemo - Scout (GG EZ) - 197b/298, untagged
+
+	// Printings TCGplayer has no product for, by the datastore's id.
+	8234967728315:  "svp-148",                  // Miraidon - SVP148, tagged an unheld id
+	7733113913531:  "35-106_mkm449698",         // Loudred - 35/106 (Regional Championships)
+	7146496196795:  "22-83_mkm722694_holofoil", // Magikarp - 22/83 (20th Anniversary Stamp)
+	7146553704635:  "8-83_mkm722692_holofoil",  // Tangela - 8/83 (20th Anniversary Stamp)
+	7736190402747:  "78-123_mkm573477",         // Pikachu - 78/123 (Pokemon Day 2010)
+	6821301584059:  "dpp-dp54_holofoil",        // Beginning Door - DP54 (French Only)
+	6821305123003:  "dpp-dp55_holofoil",        // Ultimate Zone - DP55 (French Only)
+	7625385640123:  "dl1-e001_limited",         // Time Wizard - DL1-E001
+	7625394225339:  "dl1-e002_limited",         // Barrel Dragon - DL1-E002
+	15487251611835: "tp1-e001_unlimited",       // Mechanicalchaser (European English), tagged TP1-001
+
 	// Reality Fracture's promo pack pair, each tagged with the other's id.
-	15459619078331: 719580, // Dark Matter Manipulator - Promo Pack (PFRA)
-	15459619111099: 719580, // Dark Matter Manipulator - Promo Pack (Foil) (PFRA)
-	15459619176635: 719581, // Darklight Phoenix - Promo Pack (PFRA)
-	15459619209403: 719581, // Darklight Phoenix - Promo Pack (Foil) (PFRA)
+	15459619078331: "719580", // Dark Matter Manipulator - Promo Pack (PFRA)
+	15459619111099: "719580", // Dark Matter Manipulator - Promo Pack (Foil) (PFRA)
+	15459619176635: "719581", // Darklight Phoenix - Promo Pack (PFRA)
+	15459619209403: "719581", // Darklight Phoenix - Promo Pack (Foil) (PFRA)
 }
 
 // tcgIDs lists the TCGplayer ids a product's tags carry. A product the table
-// names is read by that id alone.
+// pins is read by that one id alone.
 func tcgIDs(product product) []string {
-	fixed, found := storefrontTCGIDs[product.ID]
+	fixed, found := storefrontIDs[product.ID]
 	if found {
-		return []string{strconv.FormatInt(fixed, 10)}
+		return []string{fixed}
 	}
 	var ids []string
 	for _, tag := range product.Tags {
