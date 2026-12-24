@@ -17,6 +17,10 @@ const (
 	// pagePause is how long a session waits between two pages.
 	pagePause = 300 * time.Millisecond
 
+	// pageTries is how many times a page is asked for before its shelf is
+	// given up.
+	pageTries = 3
+
 	listingURL = baseURL + "/carddetails.html?sc="
 
 	storeName = "Tokyo MTG"
@@ -72,18 +76,26 @@ type shelf struct {
 	at map[string][]candidate
 }
 
-// readPage reads one page of a shelf, opening the session anew when the
-// storefront has forgotten the currency it was asked for.
+// readPage reads one page of a shelf, asking again when the read fails, and
+// opening the session anew first when the storefront has forgotten the currency
+// it was asked for.
 func readPage(ctx context.Context, client *tmClient, setID string, offset int) ([]tmListing, int, error) {
-	listings, last, err := client.listings(ctx, setID, offset)
-	if !errors.Is(err, errNotDollars) {
-		return listings, last, err
+	for try := 1; ; try++ {
+		listings, last, err := client.listings(ctx, setID, offset)
+		if err == nil || try == pageTries {
+			return listings, last, err
+		}
+		if errors.Is(err, errNotDollars) {
+			err = client.start(ctx)
+			if err != nil {
+				return nil, 0, err
+			}
+		}
+		err = pause(ctx)
+		if err != nil {
+			return nil, 0, err
+		}
 	}
-	err = client.start(ctx)
-	if err != nil {
-		return nil, 0, err
-	}
-	return client.listings(ctx, setID, offset)
 }
 
 // readShelf reads every page of a shelf, a listing that moved between two of

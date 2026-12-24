@@ -14,6 +14,8 @@ results, so each is walked on its own.
   page priced in anything but dollars opens the session anew.
 - The site's English filter lets Italian and French cards through, so the
   language badge on each card decides.
+- A page that fails to read is asked for three times, and a shelf still
+  unread fails the run.
 - Regular is NM and Played is MP.
 - High-end copies are sold one by one from their own photos, `Mox Jet
   (14735)`, with no grade. They are a seller of their own, `Tokyo MTG
