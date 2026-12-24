@@ -218,4 +218,38 @@ var siblingIDs = map[string]struct{ product, sibling string }{
 	"245376": {"242434", "Center"}, // Evolving Skies trainer box, not the Pokemon Center one
 	"245352": {"242443", "Center"},
 	"678690": {"679041", "Event"}, // Spiritforged Pre-Rift Kit, not the Event Kit
+	"91361":  {"235095", "Box"},   // Lord of the Tachyon Galaxy pack, not the box
 }
+
+// namedIDs are the TCGplayer ids of the sealed titles the export files under
+// no id, or under another product's.
+var namedIDs = map[string]string{
+	// The store gives each of these two drops the other's id.
+	"Secret Lair Drop Series - Artist Series: Sam Burley":                "480474",
+	"Secret Lair Drop Series - Artist Series: Sam Burley - Foil Edition": "480473",
+
+	"Disney Lorcana: Hyperia City - Gift Box - Beast": "719729",
+	"Disney Lorcana: Hyperia City - Prerelease Pack":  "706245", // its page calls it the prerelease box
+
+	"Pokémon TCG: League Battle Deck - Mega Greninja EX":                                                 "718643",
+	"Pokémon TCG: Mega Evolution - Delta Reign - Blister Pack - Checklane Blister - Spritzee Promo Card": "712108",
+	"Pokémon TCG: Mega Evolution - Delta Reign - Blister Pack - Three Boosters - Seel Promo Card":        "712093",
+	"Pokémon TCG: Mega Evolution - Delta Reign - Booster Pack":                                           "712099",
+	"Pokémon TCG: Scarlet & Violet - Black Bolt & White Flare - Heavy Hitters Premium Collection":        "668632",
+
+	"Riftbound: League of Legends TCG: Radiance - Showdown Deck - Evelynn VS Seraphine": "711368",
+}
+
+// sealedNames spell the titles sealedName's rules do not reach the way the
+// datastore does.
+var sealedNames = map[string]string{
+	"Secret Lair Drop Series - Look at the Kitties - Foil Edition":                    "Secret Lair Drop LOOK AT THE KITTIES",
+	"Secret Lair Drop Series - Rise of the Polygons | Extra Life 2026 - Foil Edition": "Secret Lair Drop Rise of the Polygons Foil",
+	"Secret Lair Drop Series - Secret Lair Countdown Kit: Marvel's History of Heroes": "Secret Lair Countdown Marvel's History of Heroes",
+	"Secret Lair Drop Series - Secret Lair x Marvel: Hulk SMASH! - Foil Edition":      "Secret Lair Drop Marvel's Hulk SMASH! Foil",
+	"Starter 2000 Two-Player Starter Set":                                             "Starter 2000 Two Player Starter Game",
+}
+
+// pokemonSeries are the series a sealed Pokemon title opens with, which the
+// set's name leaves out.
+var pokemonSeries = []string{"Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon"}

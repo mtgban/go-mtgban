@@ -14,7 +14,8 @@ func sealedBackend() *matcher.Backend {
 	b := matcher.NewBackend()
 	b.Game = matcher.GameMagic
 	b.Sets["FDN"] = &matcher.Set{Code: "FDN", Name: "Foundations"}
-	b.AllSets = []string{"FDN"}
+	b.Sets["DLR"] = &matcher.Set{Code: "DLR", Name: "Delta Reign"}
+	b.AllSets = []string{"DLR", "FDN"}
 	b.AddSealed("box", "Foundations Play Booster Box", "FDN", "", map[string]string{"tcgplayerProductId": "100"})
 	b.AddSealed("bundle", "Foundations Bundle", "FDN", "", map[string]string{"tcgplayerProductId": "200"})
 	b.AddSealed("deck1", "Foundations Starter Deck", "FDN", "", map[string]string{"tcgplayerProductId": "300"})
@@ -22,6 +23,12 @@ func sealedBackend() *matcher.Backend {
 	b.AddSealed("etb", "Foundations Elite Trainer Box", "FDN", "", map[string]string{"tcgplayerProductId": "242434"})
 	b.AddSealed("pack", "Foundations Jumpstart Booster Pack", "FDN", "", map[string]string{"mcmId": "400"})
 	b.AddSealed("foilpack", "Foundations Collector Booster Pack", "FDN", "", map[string]string{"mcmId": "500"})
+	b.AddSealed("drop", "Secret Lair Drop Cats Are Better Than Dogs", "FDN", "", map[string]string{"mcmId": "600"})
+	b.AddSealed("foildrop", "Secret Lair Drop Cats Are Better Than Dogs Rainbow Foil", "FDN", "", map[string]string{"mcmId": "600"})
+	b.AddSealed("plainburley", "Secret Lair Drop Artist Series Sam Burley", "FDN", "", map[string]string{"tcgplayerProductId": "480474"})
+	b.AddSealed("tachyonbox", "Lord of the Tachyon Galaxy Booster Box", "FDN", "", map[string]string{"tcgplayerProductId": "91361"})
+	b.AddSealed("tachyonpack", "Lord of the Tachyon Galaxy Booster Pack", "FDN", "", map[string]string{"tcgplayerProductId": "235095"})
+	b.AddSealed("delta", "Delta Reign Booster Box", "DLR", "", map[string]string{"mcmId": "700"})
 	return b
 }
 
@@ -98,17 +105,16 @@ func TestSealedCountsSkippedRows(t *testing.T) {
 // A row without a TCGplayer id is priced by its Cardmarket id or, for Magic,
 // its name, and never as a language or a foil the product is not.
 func TestSealedMatchesRowsWithoutATCGplayerID(t *testing.T) {
-	s, err := NewScraperSealed(sealedBackend(), "")
-	if err != nil {
-		t.Fatal(err)
-	}
-	byTCG := s.backend.BuildSealedProductMap("tcgplayerProductId")
-	byMkm := s.backend.BuildSealedProductMap("mcmId")
 	for _, tt := range []struct {
 		desc string
 		row  Row
 		want string
 	}{
+		{"a foil drop sharing the plain one's Cardmarket id", Row{Name: "Secret Lair Drop Series - Cats Are Better Than Dogs - Foil Edition", CardmarketID: "600"}, "foildrop"},
+		{"a plain drop sharing the foil one's Cardmarket id", Row{Name: "Secret Lair Drop Series - Cats Are Better Than Dogs", CardmarketID: "600"}, "drop"},
+		{"a drop given its foil's id", Row{Name: "Secret Lair Drop Series - Artist Series: Sam Burley", TCGplayerID: "480473"}, "plainburley"},
+		{"a title opening with its series", Row{Game: "Pokemon", Name: "Pokémon TCG: Mega Evolution - Delta Reign - Booster Box", CardmarketID: "700"}, "delta"},
+		{"a pack filed under its box", Row{Name: "Lord of the Tachyon Galaxy 1st Edition Booster Pack", TCGplayerID: "91361"}, "tachyonpack"},
 		{"its Cardmarket id", Row{Name: "Jumpstart Pack", CardmarketID: "400"}, "pack"},
 		{"its name", Row{Name: "Foundations Bundle"}, "bundle"},
 		{"a Pokemon Center id on the plain box", Row{Name: "Foundations Elite Trainer Box - Leafeon", TCGplayerID: "245376"}, "etb"},
@@ -122,6 +128,16 @@ func TestSealedMatchesRowsWithoutATCGplayerID(t *testing.T) {
 		{"a foil the product is not", Row{Name: "Foundations Collector Booster Pack - Foil Edition", CardmarketID: "500"}, ""},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
+			b := sealedBackend()
+			if tt.row.Game == "Pokemon" {
+				b.Game = matcher.GamePokemon
+			}
+			s, err := NewScraperSealed(b, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			byTCG := b.BuildSealedProductMap("tcgplayerProductId")
+			byMkm := b.BuildSealedProductMap("mcmId")
 			uuid, _, _ := s.match(tt.row, byTCG, byMkm)
 			if uuid != tt.want {
 				t.Errorf("match = %q, want %q", uuid, tt.want)

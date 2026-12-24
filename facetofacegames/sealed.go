@@ -158,9 +158,14 @@ func (s *Sealed) match(row Row, byTCG, byMkm map[int][]string) (uuid, originalID
 	if strings.HasPrefix(row.Name, "World's Smallest") {
 		return "", "", ""
 	}
+	tcg := row.TCGplayerID
+	named, pinned := namedIDs[row.Name]
+	if pinned {
+		tcg = named
+	}
 	reason = "without an id"
-	if row.TCGplayerID != "" {
-		id := row.TCGplayerID
+	if tcg != "" {
+		id := tcg
 		fixed, found := siblingIDs[id]
 		if found && !strings.Contains(row.Name, fixed.sibling) {
 			id = fixed.product
@@ -273,45 +278,94 @@ func countOf(name string) string {
 	return ""
 }
 
-// unidentified answers the product a row with no TCGplayer id prices: the one
-// its Cardmarket id names unless its name says another or says more than the
-// product does, or, for Magic, the one its name resolves to. Either is refused
-// where the row states a language or a foil the product does not, and the
-// id's product where the row says another kind, count or edition.
+// unidentified answers the product a row with no TCGplayer id prices: the
+// one its Cardmarket id names, of the finish its name states where two share
+// it, unless its name says another or says more than the product does, or,
+// for Magic, the one its name resolves to. Either is refused where the row
+// states a language or a foil the product does not, and the id's product
+// where the row says another kind, count or edition.
 func (s *Sealed) unidentified(row Row, byMkm map[int][]string) string {
-	named, err := s.backend.ResolveSealed(sealedName(row.Name))
+	name := sealedName(row.Name)
+	named, err := s.backend.ResolveSealed(name)
 	candidate := ""
 	mkmID, mkmErr := strconv.Atoi(row.CardmarketID)
+	var linked []string
+	if mkmErr == nil {
+		linked = s.sameFoil(name, byMkm[mkmID])
+	}
 	switch {
-	case mkmErr == nil && len(byMkm[mkmID]) == 1:
-		if err != nil || named == byMkm[mkmID][0] {
-			candidate = byMkm[mkmID][0]
+	case len(linked) == 1:
+		if err != nil || named == linked[0] {
+			candidate = linked[0]
 		}
 	case s.backend.Game == matcher.GameMagic && err == nil:
 		candidate = named
 	}
 	co, err := s.backend.GetUUID(candidate)
-	if err != nil || matcher.SealedIsLanguageVariant(row.Name) != matcher.SealedIsLanguageVariant(co.Name) ||
-		!slices.Equal(languageWords(row.Name), languageWords(co.Name)) {
+	if err != nil || matcher.SealedIsLanguageVariant(name) != matcher.SealedIsLanguageVariant(co.Name) ||
+		!slices.Equal(languageWords(name), languageWords(co.Name)) {
 		return ""
 	}
 	// A name that resolved to the product has said what it is already.
-	if candidate != named && statesDifferently(row.Name, co.Name) {
+	if candidate != named && statesDifferently(name, co.Name) {
 		return ""
 	}
-	if strings.Contains(strings.ToLower(row.Name), "foil") != strings.Contains(strings.ToLower(co.Name), "foil") {
+	if saysFoil(name) != saysFoil(co.Name) {
 		return ""
 	}
 	set, err := s.backend.GetSet(co.SetCode)
-	if err == nil && s.backend.SealedNameSubsumed(sealedName(row.Name), []string{co.Name}, set.Name) {
+	if err == nil && s.backend.SealedNameSubsumed(name, []string{co.Name}, s.shelf(name, set.Name)) {
 		return ""
 	}
 	return candidate
 }
 
-// sealedName spells a Secret Lair drop's wording the way the datastore does.
+// sameFoil narrows the products sharing one Cardmarket id, a drop's plain and
+// foil copies, to those of the finish the name states.
+func (s *Sealed) sameFoil(name string, uuids []string) []string {
+	if len(uuids) < 2 {
+		return uuids
+	}
+	var out []string
+	for _, uuid := range uuids {
+		co, err := s.backend.GetUUID(uuid)
+		if err == nil && saysFoil(co.Name) == saysFoil(name) {
+			out = append(out, uuid)
+		}
+	}
+	return out
+}
+
+// saysFoil reports whether a name states a foil product.
+func saysFoil(name string) bool {
+	return strings.Contains(strings.ToLower(name), "foil")
+}
+
+// shelf is what a product of a set goes without saying: the set's name and,
+// for Pokemon, the series the title opens with.
+func (s *Sealed) shelf(name, setName string) string {
+	if s.backend.Game != matcher.GamePokemon {
+		return setName
+	}
+	title := strings.TrimPrefix(name, "Pokémon TCG: ")
+	for _, series := range pokemonSeries {
+		if strings.HasPrefix(title, series+" - ") {
+			return setName + " " + series
+		}
+	}
+	return setName
+}
+
+// sealedName spells a title the way the datastore does: the titles sealedNames
+// lists, and a Secret Lair drop's wording.
 func sealedName(name string) string {
+	spelled, found := sealedNames[name]
+	if found {
+		return spelled
+	}
 	name = strings.Replace(name, "Secret Lair Drop Series - ", "Secret Lair Drop ", 1)
+	name = strings.Replace(name, "Secret Lair Drop Secret Lair x ", "Secret Lair Drop ", 1)
+	name = strings.ReplaceAll(name, "™", "")
 	head, found := strings.CutSuffix(name, " - Foil Edition")
 	if found {
 		return head + " Foil"
