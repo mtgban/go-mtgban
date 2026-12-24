@@ -82,7 +82,11 @@ listing is left out and logged.
 Yu-Gi-Oh reprints keep the numbers of the first print, so a "2020 Reprint" is
 looked for among the sets of that year alone. Flesh and Blood listings mostly
 have no number, and the run and the foil make one finish: "1st Edition Rainbow
-Foil".
+Foil". A set printed in one run takes a listing that says Limited or Unlimited,
+never one that says 1st Edition. A Yu-Gi-Oh card under its French name is read
+by its number where that is the English card's, and a misprint lands only on a
+printing the datastore calls one. A Gundam shop grades its cards "Brand New",
+which is Near Mint on a card and sealed on anything else.
 
 Pokemon has rules of its own in `pokemon.go`. The shops file galleries and
 energies under the set they came with, so the sets a listing can be of are
