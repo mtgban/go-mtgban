@@ -216,6 +216,10 @@ func bracketGame(game matcher.Game, p product, v variant) (listing, bool) {
 		}
 		l.number = cmp.Or(sku, l.number)
 	}
+	if game == matcher.GameYuGiOh && (strings.Contains(v.SKU, "-REPRINT") || strings.HasPrefix(v.SKU, "SDLI-2020-")) {
+		// Where the title of a reprint is the first print's
+		l.variation = strings.TrimSpace(l.variation + " Reprint")
+	}
 	l.foreign = foreignRE.MatchString(p.Title)
 	return l, true
 }
@@ -228,6 +232,9 @@ var ccGameSKURE = regexp.MustCompile(`^cc-([a-z]+-\d+|[^-]+)-`)
 // Alternative Art".
 func companionGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing
+	if game == matcher.GameYuGiOh {
+		p.Title = strings.Replace(p.Title, " (CR) (", " (Collector's Rare) (", 1)
+	}
 	name, tail := l.readGameGroups(game, strings.ReplaceAll(p.Title, `\"`, `"`))
 	sku := ccGameSKURE.FindStringSubmatch(v.SKU)
 	values := strings.Split(v.Title, " / ")
@@ -348,11 +355,17 @@ func parenGame(game matcher.Game, p product, v variant) (listing, bool) {
 // dash or not, and the finish behind it.
 var dashGameNumberRE = regexp.MustCompile(`^(.+?)(?: -)? (\S*\d\S*)((?:(?: -)? \([^()]*\))*)$`)
 
+// colorTailRE is the colour a Yu-Gi-Oh! number closes with, "LDS1-EN023-Blue".
+var colorTailRE = regexp.MustCompile(`(\d) ?- ?(Green|Blue|Purple|Gold|Red|Bronze|Silver)$`)
+
 // dashGame reads Total Cards: "Lorcana - Fabled - Louie - Chill Nephew
 // (Common) - 140/204". The set and the name can both hold a dash, so the
 // name is only its last part here and matchGame finds the rest.
 func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing
+	if game == matcher.GameYuGiOh {
+		p.Title = colorTailRE.ReplaceAllString(p.Title, "$1 ($2)")
+	}
 	m := dashGameNumberRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\'`, "'").Replace(html.UnescapeString(p.Title)))
 	if m == nil {
 		return l, false
@@ -708,10 +721,11 @@ func reprintAgrees(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
 	}
 	for _, word := range []string{"25th Anniversary", "Reprint"} {
 		if strings.Contains(l.name+l.variation+l.edition, word) {
-			return strings.Contains(set.Name, word)
+			return strings.Contains(set.Name, "25th Anniversary") || strings.Contains(set.Name, "Reprint")
 		}
 	}
-	return true
+	// A title saying neither is the first print's
+	return !strings.HasSuffix(set.Name, "25th Anniversary Edition)") && !strings.HasSuffix(set.Name, "Reprint)")
 }
 
 // gameSet is the set a listing's edition or code names, nil where the
@@ -899,6 +913,10 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 		twin, twinErr := plainTwin(b, co, l)
 		if twin != "" || twinErr != nil {
 			return twin, twinErr
+		}
+		if b.Game == matcher.GameYuGiOh && len(sold) == 1 && l.finish != "1st Edition" && uuids["1stedition"] == "" {
+			// A card printed in one run, Limited or Unlimited, under the other's name
+			return sold[0], nil
 		}
 		if l.finish != "Normal" && b.Game != matcher.GameLorcana {
 			return "", fmt.Errorf("%w: %s in %s", err, co, l.finish)
