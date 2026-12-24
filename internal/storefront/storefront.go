@@ -21,7 +21,8 @@ const (
 	// The most products a storefront serves one query.
 	searchWindow = 25000
 
-	// pagePause is how long a walk waits between two pages.
+	// pagePause is how long a walk waits between two pages unless told
+	// otherwise.
 	pagePause = time.Second
 
 	// A storefront refuses a query in an answer of status 200, which the
@@ -30,8 +31,8 @@ const (
 	refusalPause = 5 * time.Second
 )
 
-// pageSize is the products asked for at once, the most Shopify allows.
-const pageSize = 250
+// PageSize is the products asked for at once, the most Shopify allows.
+const PageSize = 250
 
 // Product is one product as the Storefront API answers it.
 type Product struct {
@@ -62,16 +63,23 @@ type Variant struct {
 	} `json:"price"`
 }
 
+const productFields = `id title handle vendor productType createdAt tags featuredImage { url }
+variants(first: 50) { nodes { id title sku availableForSale price { amount currencyCode } } }`
+
 const productsQuery = `query($query: String!, $first: Int!, $after: String) {
 products(first: $first, after: $after, sortKey: CREATED_AT, query: $query) {
 pageInfo { hasNextPage endCursor }
-nodes { id title handle vendor productType createdAt tags featuredImage { url }
-variants(first: 50) { nodes { id title sku availableForSale price { amount currencyCode } } } } } }`
+nodes { ` + productFields + ` } } }`
+
+const nodesQuery = `query($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { ` + productFields + ` } } }`
 
 // Client reads one storefront.
 type Client struct {
 	http *http.Client
 	url  string
+
+	// PagePause is how long Products waits between two pages.
+	PagePause time.Duration
 
 	// refusalPause grows by itself with each refusal.
 	refusalPause time.Duration
@@ -79,7 +87,7 @@ type Client struct {
 
 // New returns a client of the shop at baseURL going out through httpClient.
 func New(httpClient *http.Client, baseURL string) *Client {
-	return &Client{http: httpClient, url: baseURL + graphQLPath, refusalPause: refusalPause}
+	return &Client{http: httpClient, url: baseURL + graphQLPath, PagePause: pagePause, refusalPause: refusalPause}
 }
 
 // errRefused marks a query the storefront answered with an error.
@@ -171,9 +179,9 @@ func (c *Client) Products(ctx context.Context, search string, fn func(Product)) 
 		}
 		from := since
 		var after any
-		for served := 0; served+pageSize <= searchWindow; {
+		for served := 0; served+PageSize <= searchWindow; {
 			var page productPage
-			err := c.graphQL(ctx, productsQuery, map[string]any{"query": query, "first": pageSize, "after": after}, &page)
+			err := c.graphQL(ctx, productsQuery, map[string]any{"query": query, "first": PageSize, "after": after}, &page)
 			if err != nil {
 				return fmt.Errorf("after %d products: %w", len(seen), err)
 			}
@@ -193,11 +201,30 @@ func (c *Client) Products(ctx context.Context, search string, fn func(Product)) 
 			select {
 			case <-ctx.Done():
 				return ctx.Err()
-			case <-time.After(pagePause):
+			case <-time.After(c.PagePause):
 			}
 		}
 		if since == from {
 			return fmt.Errorf("more than %d products created at %s", searchWindow, since)
 		}
 	}
+}
+
+// ByID returns the products of the global ids given, at most PageSize of them.
+// One the shop does not publish is left out.
+func (c *Client) ByID(ctx context.Context, ids []string) ([]Product, error) {
+	var response struct {
+		Nodes []*Product `json:"nodes"`
+	}
+	err := c.graphQL(ctx, nodesQuery, map[string]any{"ids": ids}, &response)
+	if err != nil {
+		return nil, err
+	}
+	var products []Product
+	for _, p := range response.Nodes {
+		if p != nil {
+			products = append(products, *p)
+		}
+	}
+	return products, nil
 }
