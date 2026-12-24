@@ -133,12 +133,13 @@ var skuRuns = map[string]string{
 }
 
 // games401Condition reads a variant's grade. Yu-Gi-Oh grades a played copy
-// PLD, which the store's own configuration spells out as Played.
+// PLD, which the store's own configuration spells out as Played. A one-off
+// copy's "NM-" or "HP+" is read as the grade it leans on.
 func games401Condition(title string) (mtgban.Condition, error) {
 	if strings.EqualFold(title, "PLD") {
 		title = "Played"
 	}
-	return mtgban.ParseCondition(title)
+	return mtgban.ParseCondition(strings.TrimRight(title, "+-"))
 }
 
 // Games401 prices 401 Games's stock of one game.

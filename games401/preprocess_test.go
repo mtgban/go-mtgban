@@ -158,6 +158,15 @@ func TestResolveMagic(t *testing.T) {
 		finish  string
 	}{
 		{
+			"a one-off copy titled by its name, set and grade",
+			product{
+				DisplayName: "Howling Mine - Limited Edition Alpha -HP-",
+				ProductType: "Magic: The Gathering Singles",
+				Variants:    []variant{{Title: "Default Title", SKU: "MTG-999-001"}},
+			},
+			"LEA", "247", matcher.FinishNonfoil,
+		},
+		{
 			"a plain foil",
 			row("Abstruse Appropriation (Foil) (MH3)", "foil", "MTGF-FNR_009-MH3-177", "TCG_552854"),
 			"MH3", "177", matcher.FinishFoil,

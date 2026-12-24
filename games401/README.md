@@ -71,6 +71,9 @@ an id is known and lands elsewhere, wording would only file the price on a
 printing the id disagrees with, so the row is refused. So is a row whose
 SKU writes no number, a hand-written slab title such as "Island (A) -
 Summer Magic - PSA Graded 8": wording landing there could not be checked.
+The one exception is a one-off copy titled exactly "Name - Set - Grade"
+("Plateau - Unlimited Edition - SP"), placed by name and set where that set
+prints the card once.
 
 The finish comes from the title's bracket, folded to the finishes the
 datastore sells, then the letter closing the SKU's `MTGN`, `MTGF` or `MTGE`,
@@ -147,8 +150,9 @@ too: Reality Fracture's promo pack Dark Matter Manipulator and Darklight
 Phoenix carry each other's.
 
 A copy the store lists alone, with one `Default Title` variant under a
-`-999-` SKU and no `TCG_` tag, is read only for Riftbound and Yu-Gi-Oh!: the
-grade is the title's last word and the card is placed by name. Where the
+`-999-` SKU, takes its grade from the title's last word, a trailing `+` or
+`-` aside. Riftbound and Yu-Gi-Oh! place such a copy with no `TCG_` tag by
+name. Where the
 title writes a collector number the landing has to carry it, star included
 ("188*" landing 189* is refused); where it writes none the landing has to be
 in a set the title brackets. A title with a collector number and no grade the

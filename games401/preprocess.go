@@ -100,6 +100,10 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 	// numbersAgree refuses wherever wording lands without the sku's number,
 	// as on a hand-written slab title: "Island (A) - Summer Magic - PSA".
 	if number == "" {
+		cardID, placed := g.magicOneOff(product)
+		if placed {
+			return cardID, nil
+		}
 		return "", errors.New("no sku number to place the title by")
 	}
 
@@ -547,13 +551,15 @@ var slabWording = regexp.MustCompile(`\b(PSA|BGS|CGC|TAG|Graded|GEM MT)\b`)
 // "189*" of "189*/166".
 var titleNumber = regexp.MustCompile(`\b(\w+\*?)/\d+\b`)
 
-// oneOffGrade reads the grade of a copy the store lists on its own, with no
-// TCG_ tag: a single "Default Title" variant under a 999 sku, the grade the
-// title's last word, "Akali - Rogue Assassin (Signature) - 189*/166 -
-// Showcase - SP". Only games whose singles have no id to place a title by
-// read them. The word is the title's last, whether or not it is a grade.
+// oneOffGrade reads the grade of a copy the store lists on its own: a single
+// "Default Title" variant under a 999 sku, the grade the title's last word,
+// "Akali - Rogue Assassin (Signature) - 189*/166 - Showcase - SP". Only
+// Magic, Riftbound and Yu-Gi-Oh! list such copies. The word is the title's
+// last, whether or not it is a grade.
 func (g *Games401) oneOffGrade(product product) (string, bool) {
-	if g.backend.Game != matcher.GameRiftbound && g.backend.Game != matcher.GameYuGiOh {
+	switch g.backend.Game {
+	case matcher.GameMagic, matcher.GameRiftbound, matcher.GameYuGiOh:
+	default:
 		return "", false
 	}
 	if len(product.Variants) != 1 || product.Variants[0].Title != "Default Title" ||
@@ -564,7 +570,55 @@ func (g *Games401) oneOffGrade(product product) (string, bool) {
 	if len(words) == 0 {
 		return "", false
 	}
-	return words[len(words)-1], true
+	// "Howling Mine - Limited Edition Alpha -HP-" glues a dash to the grade.
+	return strings.TrimLeft(words[len(words)-1], "-"), true
+}
+
+// magicOneOff places a one-off Magic copy, whose sku writes no number, only
+// where its title is exactly "Name - Set - Grade": "Plateau - Unlimited
+// Edition - SP". A longer title names a variant, a serial or a misprint the
+// name and set cannot tell apart, and a language copy is left alone too.
+func (g *Games401) magicOneOff(product product) (string, bool) {
+	grade, oneOff := g.oneOffGrade(product)
+	_, err := games401Condition(grade)
+	if !oneOff || err != nil || magicLanguage(product) != "" {
+		return "", false
+	}
+	display := strings.TrimRight(strings.TrimSuffix(product.DisplayName, grade), " -")
+	segments := strings.Split(display, " - ")
+	if len(segments) != 2 {
+		return "", false
+	}
+	// A bracket other than the finish names a variant of the card.
+	name := magicName(segments[0])
+	if strings.TrimSuffix(segments[0], " (Foil)") != name {
+		return "", false
+	}
+	set, err := g.backend.GetSetByName(segments[1])
+	if err != nil {
+		return "", false
+	}
+	foil := magicFinish(product) == matcher.FinishFoil
+	cardID, err := g.backend.Match(&matcher.InputCard{
+		Name:    name,
+		Edition: set.Code,
+		Foil:    foil,
+	})
+	if err != nil {
+		return "", false
+	}
+	co, err := g.backend.GetUUID(cardID)
+	if err != nil || co.SetCode != set.Code || co.Foil != foil {
+		return "", false
+	}
+	// Name and set decide only where the set prints the card once.
+	for _, otherID := range g.backend.GetUUIDsInSet(set.Code) {
+		other, err := g.backend.GetUUID(otherID)
+		if err == nil && other.Name == co.Name && other.Number != co.Number {
+			return "", false
+		}
+	}
+	return cardID, true
 }
 
 // resolveOneOff places a one-off copy by its name and number, and refuses a
