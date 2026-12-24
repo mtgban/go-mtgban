@@ -801,6 +801,10 @@ var unsupportedBlueprints = map[int]bool{
 	77188: true, // Z-One, WC11-EN003
 }
 
+// riftboundPrototypeShelf holds the SAMPLE demo cards, which no datastore
+// carries.
+const riftboundPrototypeShelf = "Project K"
+
 // unsupportedBlueprint reports a blueprint no datastore carries a card for.
 func unsupportedBlueprint(gameID int, bp *Blueprint) bool {
 	if unsupportedBlueprints[bp.ID] {
@@ -816,6 +820,8 @@ func unsupportedBlueprint(gameID int, bp *Blueprint) bool {
 		return ygoInserts[bp.Name] || ygoForeignShelves[bp.Expansion.Name]
 	case GameGundam:
 		return gundamInserts[bp.Name]
+	case GameRiftbound:
+		return bp.Expansion.Name == riftboundPrototypeShelf
 	case GameOnePiece:
 		return bp.Expansion.Name == opDemoDeckShelf && bp.TCGplayerProductID() == 0 && len(bp.CardMarketIDs) == 0
 	default:
