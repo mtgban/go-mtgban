@@ -258,6 +258,11 @@ func (bom *Sealed) matchProduct(row Listing) mtgban.SealedMatch {
 		match.Via = mtgban.SealedByID
 		return match
 	}
+	if bom.backend.IgnoresSealedID(sealedIDName, row.ID) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
+		return match
+	}
 
 	uuid, reason := bom.findByName(row.Title)
 	if reason == "" {
@@ -331,9 +336,10 @@ func (bom *Sealed) Load(ctx context.Context) error {
 		}
 		match := bom.matchProduct(row)
 		if match.UUID == "" {
-			// What is no sealed product is not ours; a language mark can
-			// still sit in a real product's name, so that stays counted.
-			if match.Reason != sealedNotSealed {
+			// What is no sealed product, or an ignored one, is not ours; a
+			// language mark can still sit in a real product's name, so that
+			// stays counted.
+			if match.Reason != sealedNotSealed && match.Reason != mtgban.SealedIgnored {
 				dropped[match.Reason]++
 			}
 			continue

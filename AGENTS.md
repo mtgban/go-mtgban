@@ -719,7 +719,8 @@ copy. On top of the steps above:
 3. Choose the identifier name, `<store>Id` in the style of `gamenerdzId`,
    and keep it: the id files and the datastores store it.
 4. Match in this order, in every game: the product whose `Identifiers` hold
-   the store's id; then an outside id the store publishes; then the name.
+   the store's id; then nothing at all where `b.IgnoresSealedID` knows the id,
+   skipped without a line; then an outside id the store publishes; then the name.
    Read names through `b.ResolveSealed`, for Magic too; where a store's
    Magic titles order their words freely it answers too few of them, and
    `bazaarofmagic`'s `sealedIndex` is the way out. Do not skip a product for

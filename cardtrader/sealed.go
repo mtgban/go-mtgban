@@ -195,6 +195,9 @@ func (ct *Sealed) matchBlueprint(id int, bp *Blueprint, index sealedIndex) bluep
 	if uuids, found := index.byID[id]; found {
 		return blueprintMatch{uuids: uuids, how: mtgban.SealedByID}
 	}
+	if ct.backend.IgnoresSealedID("cardtraderId", strconv.Itoa(id)) {
+		return blueprintMatch{how: mtgban.SealedSkipped, reason: mtgban.SealedIgnored}
+	}
 	match := ct.matchUnlinked(bp, index)
 	if slices.ContainsFunc(match.uuids, func(uuid string) bool { return index.holders[uuid] }) {
 		return blueprintMatch{how: mtgban.SealedRefused, reason: sealedHoldsOwnID}

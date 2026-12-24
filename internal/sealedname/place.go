@@ -53,6 +53,11 @@ func (p *Placer) Match(l Listing) mtgban.SealedMatch {
 		match.Via = mtgban.SealedByID
 		return match
 	}
+	if p.finder.backend.IgnoresSealedID(p.idName, l.ID) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
+		return match
+	}
 
 	uuid, reason := p.finder.Find(l.Title, l.Shelf, l.Dearest)
 	if reason == Other || reason == Foreign {

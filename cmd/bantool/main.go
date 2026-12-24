@@ -3,6 +3,7 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"crypto/hmac"
 	"crypto/sha1"
@@ -802,15 +803,13 @@ func openPath(path string, env ...string) (io.ReadCloser, error) {
 	return simplecloud.Open(context.Background(), path, opts...)
 }
 
-// sealedIDsOptions reads the sealed ids file MAGIC_SEALED_IDS_PATH names, a
-// path openPath resolves (an .xz is decompressed on the way). It answers no
-// options and a nil report when the game is not Magic or the variable is
-// unset; a path that cannot be read or parsed is an error.
+// sealedIDsOptions reads the sealed ids file SEALED_IDS_PATH names, a path
+// openPath resolves (an .xz is decompressed on the way): the store products to
+// ignore, and for Magic the store ids MTGJSON lacks, which every other game's
+// datastore already holds. It answers no options when the variable is unset,
+// and a report for Magic alone; a path that cannot be read or parsed is an error.
 func sealedIDsOptions(game matcher.Game) ([]matcher.OpenOption, *matcher.SealedIDReport, error) {
-	if game != matcher.GameMagic {
-		return nil, nil, nil
-	}
-	path := os.Getenv("MAGIC_SEALED_IDS_PATH")
+	path := os.Getenv("SEALED_IDS_PATH")
 	if path == "" {
 		return nil, nil, nil
 	}
@@ -819,12 +818,24 @@ func sealedIDsOptions(game matcher.Game) ([]matcher.OpenOption, *matcher.SealedI
 		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
 	}
 	defer r.Close()
-	ids, err := matcher.ReadSealedIDs(r)
+	body, err := io.ReadAll(r)
+	if err != nil {
+		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
+	}
+	ignored, err := matcher.ReadIgnoredSealedIDs(bytes.NewReader(body))
+	if err != nil {
+		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
+	}
+	opts := []matcher.OpenOption{matcher.WithIgnoredSealedIDs(ignored)}
+	if game != matcher.GameMagic {
+		return opts, nil, nil
+	}
+	ids, err := matcher.ReadSealedIDs(bytes.NewReader(body))
 	if err != nil {
 		return nil, nil, fmt.Errorf("sealed ids %s: %w", path, err)
 	}
 	report := &matcher.SealedIDReport{}
-	return []matcher.OpenOption{matcher.WithSealedIDs(ids, report)}, report, nil
+	return append(opts, matcher.WithSealedIDs(ids, report)), report, nil
 }
 
 func initializeBucket(outputPath string, env ...string) (simplecloud.ReadWriter, error) {
@@ -979,7 +990,11 @@ func run() int {
 	openOpts, sealedReport, err := sealedIDsOptions(game)
 	if err != nil {
 		log.Println(err)
-		return 1
+		// Magic's store ids are in no other file; every other game only
+		// matches the ignored products by name again.
+		if game == matcher.GameMagic {
+			return 1
+		}
 	}
 
 	now := time.Now()
