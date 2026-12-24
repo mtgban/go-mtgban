@@ -114,6 +114,10 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Krosan Grip (Japanese) [Strixhaven: Mystical Archive]", "Near Mint", "STA-116-JA-NF-1", "Krosan Grip|STA|116|nonfoil"},
 		{pairTitle, "Shock (JP Alternate Art) [STA - 107]", "Near Mint / Japanese / Foil", "1", "Shock|STA|107|foil"},
 		{binderPOS, "Defiant Strike [Khans of Tarkir]", "Near Mint", "KTK-7-JA-NF-1", ""},
+		// No card of the game, unlike an extended art card
+		{parenTitle, "Violent Echoes (20/54) Art Card (FRA)", "NM - Near Mint", "", ""},
+		{binderPOS, "Winchester Draft (Magic Minigame) [Wilds of Eldraine Minigame]", "Near Mint", "MWOE-1-EN-NF-1", ""},
+		{dashTitle, "Magic The Gathering - The Brothers War - Autonomous Assembler (Extended Art Card) - 309/287 (Foil)", "Default Title", "MTGSC-BRO-309", "Autonomous Assembler|BRO|309|foil"},
 		// The promo pack named by the edition alone
 		{binderPOS, "Hop to It [Bloomburrow Promo Pack]", "Near Mint Foil", "Z0MTGPromoPack-F5Hop to It", "Hop to It|BLB|381|foil"},
 		{binderPOS, "Mountain (4) [Core Set 2020 Promo Pack]", "Near Mint", "PPP1-4-EN-NF-1", "Mountain|PPP1|4|nonfoil"},
