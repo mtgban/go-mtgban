@@ -70,14 +70,15 @@ var tcgplayerIDWins = map[int]bool{
 
 // neverPrintedPromos lists "<Set> Promos" blueprints no printing answers to,
 // and which are refused without a line only once no promo pack printing of
-// the card exists. The double-faced ones are promo-pack copies Scryfall
-// deleted as never printed; the single-faced Crimson Vow and March of the
-// Machine ones are simply unprinted so far, so a later printing still lands
-// by name.
+// the card exists. Some are promo-pack copies Scryfall deleted as never
+// printed, the rest are unprinted so far, so a later printing still lands by
+// name.
 var neverPrintedPromos = map[int]bool{
 	147674: true, // Kazandu Mammoth // Kazandu Valley
+	226839: true, // Splendid Reclamation
 	226878: true, // Kessig Wolfrider
 	226898: true, // Savior of Ollenbock
+	226901: true, // Voldaren Bloodcaster // Bloodbat Summoner
 	245623: true, // Invasion of Shandalar // Leyline Surge
 	245627: true, // Polukranos Reborn // Polukranos, Engine of Ruin
 	245631: true, // Vorinclex // The Grand Evolution
