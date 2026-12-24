@@ -48,6 +48,8 @@ func TestPreprocess(t *testing.T) {
 		// A pack of lands is five numbers of its set.
 		{"APAC2", "沼/Swamp", "英語", "PALP", "10"},
 		{"EURO3", "森/Forest", "英語", "PELP", "11"},
+		{"PRM", "(FOIL)(巳年)森/Forest", "英語", "PL25", "6"},
+		{"MED-WAR", "(FOIL)黒き剣のギデオン/Gideon Blackblade", "英語", "MED", "WS2"},
 	} {
 		card, err := preprocess(b, tc.name, tc.pack, tc.language)
 		if err != nil {

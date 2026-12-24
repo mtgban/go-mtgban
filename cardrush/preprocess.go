@@ -122,6 +122,9 @@ var editions = map[string]string{
 	"Champs Promos":                   "PCMP",
 	"Starter 2000":                    "S00",
 	"Deckmasters Garfield vs. Finkel": "DKM",
+	"MED-GRN":                         "MED",
+	"MED-RNA":                         "MED",
+	"MED-WAR":                         "MED",
 }
 
 // landPacks are the packs of five lands the store files as sets of their
@@ -133,6 +136,13 @@ var landPacks = map[string]string{
 	"EURO1": "PELP",
 	"EURO2": "PELP",
 	"EURO3": "PELP",
+}
+
+// zodiacEditions are the Lunar New Year promos, which the store files among
+// its other promos under the year's animal, "(巳年)".
+var zodiacEditions = map[string]string{
+	"巳年": "PL25",
+	"午年": "PL26",
 }
 
 // unprintedEditions file reprints the catalog has no printing of their own
@@ -277,6 +287,7 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 		edition = set
 	}
 	for _, note := range notes {
+		zodiac, isZodiac := zodiacEditions[note]
 		word, isTreatment := treatments[note]
 		ring, isRing := ltcSolRings[note]
 		number := reNumber.FindStringSubmatch(note)
@@ -284,6 +295,9 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 		case note == "FOIL", slices.Contains(plainNotes, note):
 		case note == phyrexianNote:
 			language = "Phyrexian"
+		case isZodiac && promoWildcard:
+			edition = zodiac
+			promoWildcard = false
 		case isTwinNote(note):
 			return nil, matcher.ErrUnsupported
 		case note == blackBorder:
