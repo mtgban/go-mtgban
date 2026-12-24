@@ -201,13 +201,18 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 }
 
 // namesSecondUUID reports whether a listing prices the second of a product's
-// uuids: the foil printing, or in Yu-Gi-Oh the 1st Edition run, which has no
-// foil.
+// uuids: the foil printing, or the 1st Edition run in a game that sells one.
 func (mkm *Sealed) namesSecondUUID(article cm.Article) bool {
-	if mkm.gameID == cm.GameYuGiOh {
+	if mkm.sellsPrintRuns() {
 		return article.IsFirstEd
 	}
 	return article.IsFoil
+}
+
+// sellsPrintRuns reports whether the game's sealed products come in a 1st
+// Edition and an Unlimited run. None of them has a foil.
+func (mkm *Sealed) sellsPrintRuns() bool {
+	return mkm.gameID == cm.GameYuGiOh || mkm.gameID == cm.GamePokemon
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
@@ -485,7 +490,7 @@ func (mkm *Sealed) placeProducts(productList []cm.ProductList, lookup sealedLook
 			matches[id] = match
 		}
 	}
-	if mkm.gameID == cm.GameYuGiOh {
+	if mkm.sellsPrintRuns() {
 		mkm.backend.RoutePrintRuns(productMap, lookup.holders)
 	}
 	return sealedPlacement{

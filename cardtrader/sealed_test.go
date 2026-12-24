@@ -496,8 +496,8 @@ func TestBuildProductMapUnusableIDHoldsNothing(t *testing.T) {
 	}
 }
 
-// TestBuildProductMapRoutesPrintRuns pins that a Yu-Gi-Oh blueprint sold in
-// both print runs prices each on its own product, by the flag a listing
+// TestBuildProductMapRoutesPrintRuns pins that a Yu-Gi-Oh or Pokemon blueprint
+// sold in both print runs prices each on its own product, by the flag a listing
 // carries, while a blueprint of a run the datastore has no twin for keeps it.
 func TestBuildProductMapRoutesPrintRuns(t *testing.T) {
 	b := &matcher.Backend{
@@ -535,5 +535,15 @@ func TestBuildProductMapRoutesPrintRuns(t *testing.T) {
 	first.Properties.FirstEdition = true
 	if !ct.namesSecondUUID(first) || ct.namesSecondUUID(Product{}) {
 		t.Error("a Yu-Gi-Oh listing names the 1st Edition run by its edition flag")
+	}
+
+	b.Game = matcher.GamePokemon
+	ct, err = NewScraperSealed(b, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	productMap = ct.buildProductMap(map[int]*Blueprint{1: {ID: 1, Name: "Power of the Elements Booster"}})
+	if want := []string{"pote-u", "pote-1"}; !slices.Equal(productMap[1], want) || !ct.namesSecondUUID(first) {
+		t.Errorf("a Pokemon blueprint prices %v, want %v by the edition flag", productMap[1], want)
 	}
 }
