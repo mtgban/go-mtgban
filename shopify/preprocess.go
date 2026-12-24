@@ -275,7 +275,7 @@ func vendorTitle(p product, v variant) (listing, bool) {
 		l, ok = binderPOS(p, v)
 	}
 	l.readCopy(v.Title)
-	l.image, l.pictured = p.Image.URL, true
+	l.pictured = true
 	l.japanese = strings.Contains(v.SKU, "-JA-") || strings.Contains(l.variation, "Japanese")
 	l.foreign = l.foreign && !l.japanese
 	return l, ok
@@ -397,7 +397,7 @@ func codeTitle(p product, v variant) (listing, bool) {
 	if m == nil {
 		return listing{}, false
 	}
-	l := listing{name: m[1], setCode: m[4], number: cleanNumber(m[3]), image: p.Image.URL}
+	l := listing{name: m[1], setCode: m[4], number: cleanNumber(m[3])}
 	l.variation = strings.NewReplacer(") (", " ", "(", "", ")", "").Replace(strings.TrimSpace(m[2]))
 	l.edition = m[4]
 	l.etched = strings.Contains(l.variation, "Etched")
@@ -486,7 +486,7 @@ func parenTitle(p product, v variant) (listing, bool) {
 	if m == nil {
 		return listing{}, false
 	}
-	l := listing{name: m[1], setCode: m[3], image: p.Image.URL}
+	l := listing{name: m[1], setCode: m[3]}
 	_, l.edition, _ = strings.Cut(p.ProductType, " > ")
 	l.foreign = strings.Contains(l.edition, "[Japanese]")
 	l.readGroups(m[2])
@@ -513,7 +513,7 @@ func gradeTitle(p product, _ variant) (listing, bool) {
 		return listing{}, false
 	}
 	name, groups := splitGroups(m[1])
-	l := listing{name: name, edition: strings.TrimSuffix(m[2], " Kit"), image: p.Image.URL, pictured: true}
+	l := listing{name: name, edition: strings.TrimSuffix(m[2], " Kit"), pictured: true}
 	l.readGroups(m[1])
 	l.readGrade(m[3])
 	l.etched = strings.Contains(groups, "Etched")
@@ -556,6 +556,9 @@ func pairTitle(p product, v variant) (listing, bool) {
 	if id != nil && !strings.Contains(p.Title, id[1]) {
 		l.tcgID = id[1]
 	}
+	// The picture is named by the same id, and is right where the two part
+	pictured, _ := pictureID(p.Image.URL)
+	l.tcgID = cmp.Or(pictured, l.tcgID)
 	values := strings.Split(v.Title, " / ")
 	l.grade = values[0]
 	if len(values) == 3 {
@@ -640,10 +643,7 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
 		return cardID, err
 	}
-	pictured := matchImage(b, l)
-	if pictured == "" && l.pictured {
-		pictured, _ = picturedCard(b, l)
-	}
+	pictured, _ := picturedCard(b, l)
 	if pictured != "" {
 		return pictured, nil
 	}
@@ -653,38 +653,27 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	return "", err
 }
 
-// "files/212027.jpg" is named by TCGplayer's id, and Wizard's Tower's by
-// Scryfall's
-var imageIDRE = regexp.MustCompile(`/files/(?:(\d{4,7})|([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))[_.]`)
+// "files/212027.jpg" and "products/21667_<hash>.jpg" are named by TCGplayer's
+// id, and Spanky's and Wizard's Tower's by Scryfall's
+var pictureIDRE = regexp.MustCompile(`/(?:files|products)/(?:(\d{3,7})|([0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}))[_.]`)
 
-// matchImage finds the printing a product's picture is named by. A shop can
-// reuse a picture, so it has to be one the title fits.
-func matchImage(b *matcher.Backend, l listing) string {
-	if l.setCode == "" && !l.shelf {
-		return ""
+// pictureID reads the id a product's picture is named by, TCGplayer's or
+// Scryfall's.
+func pictureID(url string) (tcgID, scryfallID string) {
+	m := pictureIDRE.FindStringSubmatch(url)
+	if m == nil {
+		return "", ""
 	}
-	cardID, err := inFinish(b, imageUUID(b, l), l)
-	if err != nil {
-		return ""
-	}
-	co, err := b.GetUUID(cardID)
-	if err != nil || co.Name != canonical(b, l.name) || !slices.Contains(setCodes(b, l), co.SetCode) ||
-		l.number != "" && !sameNumber(co.Number, l) || !promoAgrees(b, l, co.Card) || !treatmentAgrees(b, l, co.Card) {
-		return ""
-	}
-	return cardID
+	return m[1], m[2]
 }
 
 // imageUUID is the card a picture is named by.
 func imageUUID(b *matcher.Backend, l listing) string {
-	m := imageIDRE.FindStringSubmatch(l.image)
-	switch {
-	case m == nil:
-		return ""
-	case m[2] != "":
-		return b.ConvertID(matcher.IDSpaceScryfall, m[2])
+	tcgID, scryfallID := pictureID(l.image)
+	if scryfallID != "" {
+		return b.ConvertID(matcher.IDSpaceScryfall, scryfallID)
 	}
-	return b.ConvertID(matcher.IDSpaceTCGplayer, m[1])
+	return b.ConvertID(matcher.IDSpaceTCGplayer, tcgID)
 }
 
 // matchPicture finds a listing of a shop naming its pictures by id where the

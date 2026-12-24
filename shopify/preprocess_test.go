@@ -151,24 +151,25 @@ func TestTokenPair(t *testing.T) {
 // one of another card or in another finish alone.
 func TestImage(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
-	id := func(name, number string) string {
+	id := func(name, number, kind string) string {
 		for _, card := range b.MatchInSet(name, "ECC") {
 			if card.Number == number {
-				return card.Identifiers["scryfallId"]
+				return card.Identifiers[kind]
 			}
 		}
 		t.Fatalf("no %s numbered %s", name, number)
 		return ""
 	}
-	goat, other := id("Oft-Nabbed Goat", "11"), id("Abundant Countryside", "22")
+	goat, other := id("Oft-Nabbed Goat", "11", "scryfallId"), id("Abundant Countryside", "22", "scryfallId")
 	for _, tc := range []struct{ title, image, want string }{
-		{"Oft-Nabbed Goat (ECC)", goat, "Oft-Nabbed Goat|ECC|11|nonfoil"},
-		{"Oft-Nabbed Goat (ECC)", other, ""},
-		{"Oft-Nabbed Goat (0012) (ECC)", goat, ""},
+		{"Oft-Nabbed Goat (ECC)", "files/" + goat + "_a.png", "Oft-Nabbed Goat|ECC|11|nonfoil"},
+		{"Oft-Nabbed Goat (ECC)", "products/" + id("Oft-Nabbed Goat", "11", "tcgplayerProductId") + "_0a1b.jpg", "Oft-Nabbed Goat|ECC|11|nonfoil"},
+		{"Oft-Nabbed Goat (ECC)", "files/" + other + "_a.png", ""},
+		// The shops mistype numbers
+		{"Oft-Nabbed Goat (0012) (ECC)", "files/" + goat + "_a.png", "Oft-Nabbed Goat|ECC|11|nonfoil"},
 	} {
-		p := product{Title: tc.title}
-		p.Image.URL = "https://cdn.shopify.com/s/files/1/0669/files/" + tc.image + "_a.png?v=1"
-		l, _ := parenTitle(p, variant{Title: "NM - Near Mint"})
+		l, _ := parenTitle(product{Title: tc.title}, variant{Title: "NM - Near Mint"})
+		l.image = "https://cdn.shopify.com/s/files/1/0669/" + tc.image + "?v=1"
 		got := ""
 		cardID, err := match(b, l)
 		if err == nil {
@@ -241,13 +242,14 @@ func TestVendorTitle(t *testing.T) {
 	} {
 		p := product{Title: tc.title, Vendor: tc.vendor}
 		p.Image.URL = "https://cdn.shopify.com/s/files/1/0592/files/" + tc.image + ".png?v=1"
-		l, ok := vendorTitle(p, variant{Title: tc.variant, SKU: tc.sku})
+		s := &Shopify{backend: b, store: store{read: vendorTitle}}
+		l, ok := s.read(p, variant{Title: tc.variant, SKU: tc.sku})
 		if !ok {
 			t.Errorf("%s: unread", tc.title)
 			continue
 		}
 		got := ""
-		cardID, err := match(b, l)
+		cardID, err := s.match(l)
 		if err == nil {
 			co, _ := b.GetUUID(cardID)
 			got = co.String()
@@ -285,13 +287,14 @@ func TestGradeTitle(t *testing.T) {
 	} {
 		p := product{Title: tc.title}
 		p.Image.URL = "https://cdn.shopify.com/s/files/1/0270/files/" + tc.image + "_in_400x400_a.jpg?v=1"
-		l, ok := gradeTitle(p, variant{Title: "Default Title"})
+		s := &Shopify{backend: b, store: store{read: gradeTitle}}
+		l, ok := s.read(p, variant{Title: "Default Title"})
 		if !ok {
 			t.Errorf("%s: unread", tc.title)
 			continue
 		}
 		got := ""
-		cardID, err := match(b, l)
+		cardID, err := s.match(l)
 		if err == nil {
 			co, _ := b.GetUUID(cardID)
 			got = co.String()
