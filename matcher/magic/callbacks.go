@@ -332,6 +332,21 @@ var promoTypeElements = []promoTypeElement{
 		OnlyWhenNamed: true,
 	},
 	{
+		PromoType:     PromoTypeNeonInkPurple,
+		Tags:          []string{"Neon Ink Purple"},
+		OnlyWhenNamed: true,
+	},
+	{
+		PromoType:     PromoTypeNeonInkRed,
+		Tags:          []string{"Neon Ink Red"},
+		OnlyWhenNamed: true,
+	},
+	{
+		PromoType:     PromoTypeNeonInkThreeColor,
+		Tags:          []string{"Neon Ink Three-Color"},
+		OnlyWhenNamed: true,
+	},
+	{
 		PromoType:     PromoTypeNeonInkYellow,
 		Tags:          []string{"Neon Ink Yellow"},
 		OnlyWhenNamed: true,
