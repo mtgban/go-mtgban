@@ -1193,6 +1193,9 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 	in := matcher.InputCard{Name: l.name, Edition: l.edition, Variation: l.variation, Foil: l.foil}
 	// The box toppers of Double Masters are its borderless cards
 	in.Variation = strings.Replace(in.Variation, "Toppers", "Borderless", 1)
+	if strings.Contains(l.edition, "Promo Pack") && !strings.Contains(l.variation, "Promo Pack") {
+		in.Variation = strings.TrimSpace(in.Variation + " Promo Pack")
+	}
 	if l.etched {
 		in.Finish = matcher.FinishEtched
 	}
@@ -1231,7 +1234,7 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 
 // promoAgrees reports whether a printing is the promo a listing words, or
 // none where it words none. A prerelease or promo pack copy shares its number
-// with the other promos of the card.
+// with the other promos of the card, and an edition can be the promo packs'.
 func promoAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
 	promos := strings.Contains(l.edition, "Promo")
 	// A launch or intro pack promo can sit in a "Prerelease Promos" set, so it
@@ -1240,12 +1243,13 @@ func promoAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
 	prerelease := strings.Contains(l.variation, "Prerelease") ||
 		(l.variation == "" || treated) && strings.Contains(l.edition, "Prerelease")
 	pack := strings.Contains(l.variation, "Promo Pack")
+	packs := strings.Contains(l.edition, "Promo Pack")
 	for _, promo := range []struct {
-		said bool
-		kind string
-	}{{prerelease, magic.PromoTypePrerelease}, {pack, magic.PromoTypePromoPack}} {
+		said, shelved bool
+		kind          string
+	}{{prerelease, false, magic.PromoTypePrerelease}, {pack, packs, magic.PromoTypePromoPack}} {
 		has := card.HasPromoType(promo.kind)
-		if promo.said && !has || has && !promo.said && promos {
+		if promo.said && !has || has && !promo.said && !promo.shelved && promos {
 			return false
 		}
 	}
