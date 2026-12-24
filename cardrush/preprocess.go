@@ -124,6 +124,17 @@ var editions = map[string]string{
 	"Deckmasters Garfield vs. Finkel": "DKM",
 }
 
+// landPacks are the packs of five lands the store files as sets of their
+// own, and the set each is part of. The matcher numbers a land by its pack.
+var landPacks = map[string]string{
+	"APAC1": "PALP",
+	"APAC2": "PALP",
+	"APAC3": "PALP",
+	"EURO1": "PELP",
+	"EURO2": "PELP",
+	"EURO3": "PELP",
+}
+
 // unprintedEditions file reprints the catalog has no printing of their own
 // for: the Secret Lair Commander decks' cards, which otherwise land on
 // whichever Secret Lair drop shares the name.
@@ -260,6 +271,11 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 	}
 
 	var variants []string
+	set, found := landPacks[edition]
+	if found {
+		variants = append(variants, edition)
+		edition = set
+	}
 	for _, note := range notes {
 		word, isTreatment := treatments[note]
 		ring, isRing := ltcSolRings[note]
