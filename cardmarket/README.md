@@ -58,9 +58,9 @@ public sealed list by the first of these that answers:
    resolver), as written and then as the datastore spells it.
 
 Coins, event tickets, the shelves and names that are loose cards or empty
-packaging, and foreign printings are skipped before step 2, silently, and an
-answer of steps 2 to 4 is refused where the datastore gives that product a
-Cardmarket id of its own. A Yu-Gi-Oh product whose id covers both print runs
+packaging, foreign printings and the ids non-mtg-sealed settled as not ours are
+skipped before step 2, silently, and an answer of steps 2 to 4 is refused where
+the datastore gives that product a Cardmarket id of its own. A Yu-Gi-Oh product whose id covers both print runs
 prices a listing flagged 1st Edition on the 1st Edition run and the rest on the
 Unlimited one.
 

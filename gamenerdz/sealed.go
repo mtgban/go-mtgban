@@ -175,7 +175,7 @@ func (s *Sealed) price(mode string, products []GNProduct, add func(string, GNPro
 	for _, product := range products {
 		match := s.matchProduct(product)
 		if match.UUID == "" {
-			if match.Reason == sealedOffShelf || match.Reason == sealedLanguage {
+			if match.Reason == sealedOffShelf || match.Reason == sealedLanguage || match.Reason == mtgban.SealedIgnored {
 				continue
 			}
 			dropped[match.Reason]++
@@ -265,6 +265,11 @@ func (s *Sealed) matchProduct(product GNProduct) mtgban.SealedMatch {
 	if found {
 		match.UUID = uuid
 		match.Via = mtgban.SealedByID
+		return match
+	}
+	if s.backend.IgnoresSealedID(sealedIDName, id) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
 		return match
 	}
 

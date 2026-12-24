@@ -641,6 +641,11 @@ func (csi *Sealed) matchProduct(pid, name string, feed sealedFeed) mtgban.Sealed
 		match.Via = mtgban.SealedByID
 		return match
 	}
+	if csi.backend.IgnoresSealedID("csiId", pid) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
+		return match
+	}
 	if csi.backend.Game == matcher.GameMagic {
 		match.Via = mtgban.SealedSkipped
 		match.Reason = sealedUnlinked

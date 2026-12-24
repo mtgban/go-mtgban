@@ -91,10 +91,10 @@ jobs:
           # The catalog dump is published beside every game's datastore, on
           # the same schedule, and names the product each sku belongs to.
           TCGPLAYER_CATALOG_PATH: "b2://mtgban-datastore/${{ inputs.game }}/tcgplayer-catalog.json.xz"
-          # Store ids MTGJSON lacks, published by mtgban/non-mtg-sealed. Only
-          # the stores that match sealed by id read it, so a missing file
-          # cannot stop singles or sealed_ev.
-          MAGIC_SEALED_IDS_PATH: "${{ inputs.game == 'magic' && endsWith(inputs.store, '_sealed') && 'b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz' || '' }}"
+          # The game's sealed ids from mtgban/non-mtg-sealed: the products to
+          # ignore, and the store ids MTGJSON lacks. Only the stores that match
+          # sealed by id read it, so a missing file cannot stop singles or sealed_ev.
+          SEALED_IDS_PATH: "${{ endsWith(inputs.store, '_sealed') && format('b2://mtgban-datastore/{0}/sealed/sealed-ids.json.xz', inputs.game) || '' }}"
 
           B2_APPLICATION_KEY_DUMPS: "${{ secrets.B2_APPLICATION_KEY_DUMPS }}"
           B2_APPLICATION_KEY_ID_DUMPS: "${{ secrets.B2_APPLICATION_KEY_ID_DUMPS }}"

@@ -214,6 +214,16 @@ func TestReadSealedIDsRefusesMalformedFiles(t *testing.T) {
 	}
 }
 
+func TestReadSealedIDsLeavesOutTheIgnoredSection(t *testing.T) {
+	ids, err := matcher.ReadSealedIDs(strings.NewReader(`{"s1":{"csiId":"1"},"ignored":{"mcmId":{"7":"Playmat"}}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(ids) != 1 || ids["s1"]["csiId"] != "1" {
+		t.Errorf("ids = %v, want s1 csiId 1 alone", ids)
+	}
+}
+
 func TestReadSealedIDsAcceptsTrailingWhitespace(t *testing.T) {
 	ids, err := matcher.ReadSealedIDs(strings.NewReader("{\"s1\":{\"csiId\":\"1\"}}\n  \n"))
 	if err != nil {

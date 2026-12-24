@@ -406,6 +406,9 @@ type Backend struct {
 	// SortSealed once every product is filed.
 	sealedIdx *sealedIndex
 
+	// ignoredSealedIDs is what IgnoresSealedID answers from.
+	ignoredSealedIDs IgnoredSealedIDs
+
 	// Non-sealed uuids bucketed by set code, each bucket sorted
 	SetUUIDs map[string][]string
 	// Sealed uuids bucketed by set code, each bucket sorted

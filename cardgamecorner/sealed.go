@@ -165,6 +165,11 @@ func (cgc *Sealed) matchProduct(product SealedProduct) mtgban.SealedMatch {
 		match.Via = mtgban.SealedByID
 		return match
 	}
+	if cgc.backend.IgnoresSealedID(sealedIDName, product.ID) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
+		return match
+	}
 
 	name, english := sealedName(product)
 	if product.Language != "EN" || !english {
@@ -247,7 +252,9 @@ func (cgc *Sealed) Load(ctx context.Context) error {
 		}
 		match := cgc.matchProduct(product)
 		if match.UUID == "" {
-			dropped[match.Reason]++
+			if match.Reason != mtgban.SealedIgnored {
+				dropped[match.Reason]++
+			}
 			continue
 		}
 		err := cgc.inventory.AddUnique(match.UUID, &mtgban.InventoryEntry{

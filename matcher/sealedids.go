@@ -8,29 +8,38 @@ import (
 	"sort"
 )
 
+// ignoredSection is the key of a sealed ids file that holds IgnoredSealedIDs,
+// beside the products' keys.
+const ignoredSection = "ignored"
+
 // SealedIDs is a curated file of store ids for sealed products, by the
 // product's uuid and then the id's name (csiId, scgId, ...) as a datastore
 // publishes it in a product's identifiers.
 type SealedIDs map[string]map[string]string
 
-// ReadSealedIDs reads a SealedIDs file: an object of uuids, each holding an
-// object of id names to ids, and nothing after it. Every uuid, name and id must be non-empty.
+// IgnoredSealedIDs are the store products a person settled as no product of
+// the datastore: under each id's name (mcmId, scgId, ...), the store's name
+// for the product by its id.
+type IgnoredSealedIDs map[string]map[string]string
+
+// ReadSealedIDs reads the SealedIDs of a sealed ids file: an object of uuids,
+// each holding an object of id names to ids, and nothing after it. Every uuid,
+// name and id must be non-empty. The ignored section is left out.
 func ReadSealedIDs(r io.Reader) (SealedIDs, error) {
-	var ids SealedIDs
-	dec := json.NewDecoder(r)
-	err := dec.Decode(&ids)
+	sections, err := readSections(r)
 	if err != nil {
-		return nil, fmt.Errorf("matcher: reading sealed ids: %w", err)
+		return nil, err
 	}
-	if _, err := dec.Token(); err != io.EOF {
-		return nil, errors.New("matcher: reading sealed ids: data after the object")
-	}
-	if ids == nil {
-		return nil, errors.New("matcher: reading sealed ids: no object")
-	}
-	for uuid, named := range ids {
+	delete(sections, ignoredSection)
+	ids := SealedIDs{}
+	for uuid, section := range sections {
 		if uuid == "" {
 			return nil, errors.New("matcher: reading sealed ids: empty uuid")
+		}
+		var named map[string]string
+		err := json.Unmarshal(section, &named)
+		if err != nil {
+			return nil, fmt.Errorf("matcher: reading sealed ids: %s: %w", uuid, err)
 		}
 		for name, id := range named {
 			if name == "" {
@@ -40,8 +49,47 @@ func ReadSealedIDs(r io.Reader) (SealedIDs, error) {
 				return nil, fmt.Errorf("matcher: reading sealed ids: %s has an empty %s", uuid, name)
 			}
 		}
+		ids[uuid] = named
 	}
 	return ids, nil
+}
+
+// ReadIgnoredSealedIDs reads the ignored section of a sealed ids file of any
+// game, whatever the products beside it look like. A file without the section
+// ignores nothing.
+func ReadIgnoredSealedIDs(r io.Reader) (IgnoredSealedIDs, error) {
+	sections, err := readSections(r)
+	if err != nil {
+		return nil, err
+	}
+	section, found := sections[ignoredSection]
+	if !found {
+		return nil, nil
+	}
+	var ids IgnoredSealedIDs
+	err = json.Unmarshal(section, &ids)
+	if err != nil {
+		return nil, fmt.Errorf("matcher: reading ignored sealed ids: %w", err)
+	}
+	return ids, nil
+}
+
+// readSections reads a sealed ids file's one object, leaving its values raw.
+func readSections(r io.Reader) (map[string]json.RawMessage, error) {
+	var sections map[string]json.RawMessage
+	dec := json.NewDecoder(r)
+	err := dec.Decode(&sections)
+	if err != nil {
+		return nil, fmt.Errorf("matcher: reading sealed ids: %w", err)
+	}
+	_, err = dec.Token()
+	if err != io.EOF {
+		return nil, errors.New("matcher: reading sealed ids: data after the object")
+	}
+	if sections == nil {
+		return nil, errors.New("matcher: reading sealed ids: no object")
+	}
+	return sections, nil
 }
 
 // SealedIDReport counts what merging a SealedIDs file did: ids written,
@@ -54,6 +102,7 @@ type SealedIDReport struct {
 type openConfig struct {
 	sealedIDs SealedIDs
 	report    *SealedIDReport
+	ignored   IgnoredSealedIDs
 }
 
 // OpenOption changes how Open loads a datastore.
@@ -68,6 +117,21 @@ func WithSealedIDs(ids SealedIDs, report *SealedIDReport) OpenOption {
 		cfg.sealedIDs = ids
 		cfg.report = report
 	}
+}
+
+// WithIgnoredSealedIDs has Open keep ids for IgnoresSealedID to answer from.
+func WithIgnoredSealedIDs(ids IgnoredSealedIDs) OpenOption {
+	return func(cfg *openConfig) {
+		cfg.ignored = ids
+	}
+}
+
+// IgnoresSealedID reports whether a person settled the store product with this
+// id, under the id's name (mcmId, scgId, ...), as no product of the datastore.
+// A sealed scraper asks it for an id no product holds, and skips the product.
+func (b *Backend) IgnoresSealedID(name, id string) bool {
+	_, found := b.ignoredSealedIDs[name][id]
+	return found
 }
 
 // mergeSealedIDs fills gaps only, visiting uuids in order so the result

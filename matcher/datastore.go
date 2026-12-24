@@ -316,6 +316,7 @@ func Open(name Game, reader io.Reader, opts ...OpenOption) (*Backend, error) {
 					*cfg.report = report
 				}
 			}
+			b.ignoredSealedIDs = cfg.ignored
 			if b.sealedIdx == nil {
 				b.sealedIdx = b.buildSealedIndex()
 			}

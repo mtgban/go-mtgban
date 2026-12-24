@@ -19,6 +19,10 @@ const (
 	SealedRefused
 )
 
+// SealedIgnored is the Reason of a product skipped because
+// Backend.IgnoresSealedID knows its id. A run neither logs nor counts one.
+const SealedIgnored = "ignored id"
+
 // String names the value, for logs and test failures.
 func (via SealedVia) String() string {
 	switch via {

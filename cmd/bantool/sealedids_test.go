@@ -11,7 +11,7 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-const sealedIDsEnv = "MAGIC_SEALED_IDS_PATH"
+const sealedIDsEnv = "SEALED_IDS_PATH"
 
 const sealedIDsJSON = `{"s1":{"csiId":"1"}}`
 
@@ -25,14 +25,17 @@ func writeSealedIDs(t *testing.T, name string, data []byte) string {
 	return path
 }
 
-func TestSealedIDsOptionsOnlyForMagic(t *testing.T) {
-	t.Setenv(sealedIDsEnv, writeSealedIDs(t, "ids.json", []byte(sealedIDsJSON)))
+// Another game's file holds products by set and name; only its ignored
+// section is read.
+func TestSealedIDsOptionsMergesOnlyForMagic(t *testing.T) {
+	const file = `{"ROF":{"Box":{"mcmId":"1"}},"ignored":{"mcmId":{"2":"Playmat"}}}`
+	t.Setenv(sealedIDsEnv, writeSealedIDs(t, "ids.json", []byte(file)))
 	opts, report, err := sealedIDsOptions(matcher.GameLorcana)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if opts != nil || report != nil {
-		t.Errorf("got %d options and report %v for lorcana, want none", len(opts), report)
+	if len(opts) != 1 || report != nil {
+		t.Errorf("got %d options and report %v for lorcana, want one option and no report", len(opts), report)
 	}
 }
 
@@ -53,8 +56,8 @@ func TestSealedIDsOptionsReadsTheFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(opts) != 1 || report == nil {
-		t.Errorf("got %d options and report %v, want one option and a report", len(opts), report)
+	if len(opts) != 2 || report == nil {
+		t.Errorf("got %d options and report %v, want two options and a report", len(opts), report)
 	}
 }
 
@@ -77,8 +80,8 @@ func TestSealedIDsOptionsReadsXZ(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(opts) != 1 || report == nil {
-		t.Errorf("got %d options and report %v, want one option and a report", len(opts), report)
+	if len(opts) != 2 || report == nil {
+		t.Errorf("got %d options and report %v, want two options and a report", len(opts), report)
 	}
 }
 

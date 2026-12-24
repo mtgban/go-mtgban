@@ -572,6 +572,9 @@ func (mkm *Sealed) matchProduct(product cm.ProductList, lookup sealedLookup) sea
 	if uuids, found := lookup.byID[product.IDProduct]; found {
 		return sealedMatch{uuids: uuids, how: settledByID}
 	}
+	if mkm.backend.IgnoresSealedID("mcmId", strconv.Itoa(product.IDProduct)) {
+		return sealedMatch{how: settledSkipped, reason: mtgban.SealedIgnored}
+	}
 	match := mkm.matchUnlinked(product, lookup)
 	for _, uuid := range match.uuids {
 		if lookup.holders[uuid] {

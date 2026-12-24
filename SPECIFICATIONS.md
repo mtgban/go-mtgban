@@ -1103,6 +1103,15 @@ in the datastore or earlier in the file, is refused, as is a
 counts ids filled, redundant, in conflict and uuids that are no sealed product
 of the backend.
 
+**Ignored sealed products.** What a person settles there as no product of the
+datastore (a foreign print, an accessory, a box TCGplayer does not list) is
+published in the `ignored` section of the game's sealed ids file, as
+`{"<id name>": {"<id>": "<the store's name>"}}`. `matcher.Open` takes it
+through `matcher.WithIgnoredSealedIDs`, and a sealed scraper asks
+`b.IgnoresSealedID` about an id no product holds before it tries the bridge or
+the name: an ignored product is `SealedSkipped`, never priced, logged or
+counted. An id on a product wins over the list.
+
 **Store ids on cards.** The datastore loaders read a card's store
 ids from its optional `identifiers` object, string values, first and from
 the older `externalLinks` object when `identifiers` lacks one, through
@@ -2400,13 +2409,15 @@ credentials.
   (`CARDMARKET_CATALOG_PATH`) and CardTrader bridge (`CARDTRADER_TOKEN_BEARER`)
   for cardmarket, the bridge for cardgamecorner, the TCGplayer catalog dump
   (`TCGPLAYER_CATALOG_PATH`) for `tcg_index`, `tcg_market`, `tcg_sealed` and
-  mintcard, and the SYP catalog. For `-game magic` only, bantool also reads
-  Magic's sealed ids file (`MAGIC_SEALED_IDS_PATH`, published at
-  `b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`) through
-  `openPath` with the datastore B2 keys, `.xz` supported, and has
+  mintcard, and the SYP catalog. In every game bantool also reads
+  the sealed ids file (`SEALED_IDS_PATH`, published at
+  `b2://mtgban-datastore/<game>/sealed/sealed-ids.json.xz`) through
+  `openPath` with the datastore B2 keys, `.xz` supported, for the store
+  products to ignore (`WithIgnoredSealedIDs`), and for Magic has
   `matcher.Open` fill the sealed products' missing ids from it
-  (`WithSealedIDs`, gaps only, never changing an id the datastore holds);
-  unset means no merge, and an unreadable or malformed file exits 1.
+  (`WithSealedIDs`, gaps only, never changing an id the datastore holds).
+  Unset means neither; a file that cannot be read exits 1 for Magic, and is
+  logged and passed over for any other game.
   `MAX_CONCURRENCY` and `AFFILIATE` reach
   every scraper. Output credentials are the dumps bucket's B2 pair (or
   `AWS_*` for S3), and the datastore's pair falls back to it;

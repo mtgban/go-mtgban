@@ -175,7 +175,9 @@ func (scg *Sealed) processProduct(p CatalogProduct) {
 		if match.Via == mtgban.SealedRefused {
 			scg.printf("%q (sku=%s): %s", sealedProductName(p), p.SKU, match.Reason)
 		}
-		if match.Reason != sealedForeign && match.Reason != sealedLanguageVariant {
+		switch match.Reason {
+		case sealedForeign, sealedLanguageVariant, mtgban.SealedIgnored:
+		default:
 			scg.drop(match.Reason)
 		}
 		return
@@ -255,6 +257,11 @@ func (scg *Sealed) matchProduct(p CatalogProduct) mtgban.SealedMatch {
 	if uuid, found := scg.productMap[p.SKU]; found {
 		match.UUID = uuid
 		match.Via = mtgban.SealedByID
+		return match
+	}
+	if scg.backend.IgnoresSealedID("scgId", p.SKU) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
 		return match
 	}
 	if scg.backend.Game == matcher.GameMagic {

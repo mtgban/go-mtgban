@@ -323,6 +323,11 @@ func (mm *Miniaturemarket) matchListing(id, listed string) mtgban.SealedMatch {
 		match.Via = mtgban.SealedByID
 		return match
 	}
+	if mm.backend.IgnoresSealedID("miniaturemarketId", id) {
+		match.Via = mtgban.SealedSkipped
+		match.Reason = mtgban.SealedIgnored
+		return match
+	}
 	match = mm.matchListingName(match, listed)
 	if match.UUID == "" {
 		return match
@@ -602,7 +607,7 @@ func (mm *Miniaturemarket) Load(ctx context.Context) error {
 			return nil
 		},
 		func(record respChan) {
-			if record.drop == languageVariant {
+			if record.drop == languageVariant || record.drop == mtgban.SealedIgnored {
 				return
 			}
 			listed++

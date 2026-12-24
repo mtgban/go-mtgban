@@ -96,10 +96,11 @@ game and the runner:
 A Cardmarket workflow of any game, Magic included, passes
 `b2://mtgban-datastore/<game>/cardmarket_catalog.json.xz` as its id map.
 
-`run-bantool.yml` gives Magic's sealed stores
-`b2://mtgban-datastore/magic/sealed/sealed-ids.json.xz`, the store ids
-MTGJSON lacks, collected by
-[non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed).
+`run-bantool.yml` gives every game's sealed stores
+`b2://mtgban-datastore/<game>/sealed/sealed-ids.json.xz`, published by
+[non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed): the store products
+settled there as not ours, for them to skip, and for Magic the store ids
+MTGJSON lacks.
 
 ## Triggers
 
