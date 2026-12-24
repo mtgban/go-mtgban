@@ -507,6 +507,16 @@ var tcgIDOverrides = map[int]int{
 	423041: 735348, // Mutual Attraction, Participation, GD05-106
 	// Yu-Gi-Oh!: no id sent.
 	66151: 26690, // Darklord Nurse Reficule, GX Tag Force Evolution
+	// Yu-Gi-Oh!: the oversized copies, no id sent.
+	69411:  181001, // Ancient Gear Gadjiltron Dragon, SD10-EN001
+	71171:  181002, // Machina Fortress, SDMM-EN001
+	81555:  181003, // Cyber Dragon Nova, SDCR-EN038
+	78162:  181019, // Azure-Eyes Silver Dragon, SDBE-EN040
+	108024: 210878, // Tour Guide From the Underworld, Duel Overload
+	75775:  538842, // Tiras, Keeper of Genesis, GENF-EN044
+	68013:  605078, // Dance Princess of the Ice Barrier, STBL-EN033
+	70061:  605079, // Odd-Eyes Vortex Dragon, DOCS-EN045
+	72599:  605080, // Dragunity Arma Leyvaten, SDDL-EN001
 	// Riftbound: the T1 2025 Worlds Signature Edition Bundle, T1S002.
 	400778: 716016, // Xin Zhao, Vigilant, 002 Showcase
 	400783: 716018, // Xin Zhao, Vigilant, 002s Showcase, Signed Serialized
