@@ -1,4 +1,5 @@
-// Package magicstronghold scrapes magicstronghold.com, singles and buylist.
+// Package magicstronghold scrapes magicstronghold.com, singles and sealed
+// product, and what it pays for both.
 package magicstronghold
 
 import (

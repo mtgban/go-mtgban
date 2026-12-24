@@ -310,7 +310,27 @@ func TestFindRefuses(t *testing.T) {
 	}
 }
 
+// TestDearBlister takes a blister of several boosters at the price of a box.
+func TestDearBlister(t *testing.T) {
+	const blister = "Surging Sparks 3 Pack Blisters [Zapdos]"
+	finder := New(backend(matcher.GamePokemon, "SSP|SV08: Surging Sparks|"+blister))
+	got, reason := finder.Find("Scarlet & Violet: Surging Sparks - 3 Booster Blister [Zapdos]", "", 45)
+	if got != blister {
+		t.Errorf("got %q (%s)", got, reason)
+	}
+}
+
 // TestDearBooster reads a "Play Booster" at a box's price as neither.
+func TestDearBoosterOfAnotherGame(t *testing.T) {
+	const pack = "Glorious Victors Booster Pack [1st Edition]"
+	finder := New(backend(matcher.GameYuGiOh, "GLVI|Glorious Victors|"+pack))
+	for dearest, want := range map[float64]string{6: pack, 63: ""} {
+		if got, reason := finder.Find("Yu-Gi-Oh! Glorious Victors Booster", "", dearest); got != want {
+			t.Errorf("at %v: got %q (%s), want %q", dearest, got, reason, want)
+		}
+	}
+}
+
 func TestDearBooster(t *testing.T) {
 	finder := New(backend(matcher.GameMagic,
 		"HOB|The Hobbit|The Hobbit Play Booster Pack", "HOB|The Hobbit|The Hobbit Collector Booster Pack"))
@@ -331,11 +351,25 @@ func TestDearBooster(t *testing.T) {
 	}
 }
 
-// TestFindMagicMadhouse reads the wordings of Magic Madhouse. An empty want is
+// TestFindShops reads the wordings of the shops with a scraper of their own:
+// Magic Madhouse, Magic Stronghold and Atomic Empire. An empty want is
 // a title that is left out.
-func TestFindMagicMadhouse(t *testing.T) {
+func TestFindShops(t *testing.T) {
 	for game, listings := range map[matcher.Game][][3]string{
 		matcher.GameMagic: {
+			{"Strixhaven Collector Booster Pack", "Strixhaven: School of Mages Collector Booster Pack", "STX|Strixhaven: School of Mages"},
+			{"Universes Beyond: Assassin's Creed® Collector Booster Pack", "Assassin's Creed Collector Booster Pack", "ACR|Assassin's Creed"},
+			{"Double Masters VIP Booster Pack", "Double Masters VIP Edition Booster Pack", "2XM|Double Masters"},
+			{"Ikoria Commander: Timeless Wisdom (URW)", "Commander 2020 Commander Deck Timeless Wisdom", "C20|Commander 2020"},
+			{"Magic: The Gathering — FINAL FANTASY Commander Deck - Limit Break (FFVII)", "Final Fantasy Commander Deck Limit Break", "FIC|Final Fantasy Commander"},
+			{"Universes Beyond: Warhammer 40k Commander Deck Collector Edition - Tyranid Swarm", "Warhammer 40,000 Commander Deck Tyranid Swarm Collector's Edition", "40K|Warhammer 40,000 Commander"},
+			{"Secret Lair x Marvel's Wolverine Foil Edition", "Secret Lair Drop Secret Lair x Marvel's Wolverine Rainbow Foil", "SLD|Secret Lair Drop"},
+			{"Secret Lair x Marvel's Storm Traditional Foil Edition", "", "SLD|Secret Lair Drop"},
+			{"Secret Lair x Marvel's Storm Rainbow Foil Edition", "Secret Lair Drop Secret Lair x Marvel's Storm Rainbow Foil", "SLD|Secret Lair Drop"},
+			{"Secret Lair x Dungeons & Dragons®: Strahd's Descent Foil Edition", "Secret Lair Drop Dungeons & Dragons Strahd's Descent Foil", "SLD|Secret Lair Drop"},
+			{"Secret Lair Special Guest: Yoji Shinkawa Foil Edition [English]", "Secret Lair Drop Special Guest Yoji Shinkawa English Foil", "SLD|Secret Lair Drop"},
+			{"Secret Lair x Sonic: Turbo Gear", "Secret Lair Drop Secret Lair x Sonic the Hedgehog Turbo Gear", "SLD|Secret Lair Drop"},
+			{"Secret Lair Drop: The Last of Us Part One (Nonfoil) - Magic: The Gathering", "Secret Lair Drop The Last of Us Part I", "SLD|Secret Lair Drop"},
 			{"M10 Magic 2010 Booster Pack", "2010 Core Set Booster Pack", "M10|Magic 2010"},
 			{"Marvel Super Heroes Collector's Commander Deck - Doom Prevails", "Marvel Super Heroes Commander Deck Doom Prevails Collector's Edition", "MSC|Marvel Super Heroes Commander"},
 			{"FINAL FANTASY Prelease Pack", "Final Fantasy Prerelease Pack", "FIN|Final Fantasy"},
@@ -346,6 +380,7 @@ func TestFindMagicMadhouse(t *testing.T) {
 			{"Oath of the Gatewatch Fat Pack (Light Packaging Damage)", "", "OGW|Oath of the Gatewatch"},
 		},
 		matcher.GamePokemon: {
+			{"Pokémon Mega Evolution Delta Reign 3pk Blister", "Delta Reign 3 Pack Blister [Seel]", "DLR|ME06: Delta Reign"},
 			{"SWSH Silver Tempest Prerelease kit - Build & Battle Box", "Silver Tempest Build & Battle Box", "SIT|SWSH12: Silver Tempest"},
 			{"SM Crimson Invasion 1 Pack Blister Dhelmise", "Crimson Invasion Single Pack Blister [Dhelmise]", "SM04|SM - Crimson Invasion"},
 			{"Perfect Order 1 Pack Blister", "", "POR|ME03: Perfect Order"},
@@ -356,6 +391,8 @@ func TestFindMagicMadhouse(t *testing.T) {
 			{"World Championship Deck 2024 Junior Champion Sakuya Ota - Ancient Toolbox", "2024 World Championship Deck: Sakuya Ota (Ancient Toolbox)", "WCD2024|World Championship Decks 2024"},
 		},
 		matcher.GameOnePiece: {
+			{"One Piece [DP-03] Double Pack Vol. 3 [OP-06]", "Double Pack Set Volume 3", "OP06|Wings of the Captain"},
+			{"One Piece Heroines Special Set", "One Piece Heroines Special Set (Sealed Promotional Bundle)", "OP-CS|One Piece Collection Sets"},
 			{"One Piece Card Game: Illustration Box (IB-05)", "One Piece Card Game Illustration Box Vol. 5", "OP-PR|One Piece Promotion Cards"},
 			{"One Piece Card Game: Double Pack Set (DP-10)", "Double Pack Set Vol. 10", "OP15|Adventure on Kami's Island"},
 			{"One Piece Card Game: Set Sail Deck Set (SD-01)", "Set Sail Deck Set", "SD01|Set Sail Deck Set"},
@@ -365,9 +402,15 @@ func TestFindMagicMadhouse(t *testing.T) {
 			{"Quarter Century Bonanza Tuckbox", "Quarter Century Bonanza Tuck Box (Retail Exclusive)", "RA03|Quarter Century Bonanza"},
 		},
 		matcher.GameLorcana: {
+			{"Lorcana Disney 100 Collector's Set", "Disney Lorcana: Disney100 Collector's Edition", "2|Rise of the Floodborn"},
+			{"Azurite Sea Starter Deck: Go Go and Gadget (Emerald / Sapphire) - Disney Lorcana TCG", "Disney Lorcana: Azurite Sea Starter Deck (Emerald & Sapphire)", "6|Azurite Sea"},
+			{"Iago and Jafar (Amethyst / Steel) Archazia's Island Starter Deck - Disney Lorcana TCG", "Disney Lorcana: Archazia's Island Starter Deck (Amethyst & Steel)", "7|Archazia's Island"},
+			{"Reign of Jafar Amber/Amethyst Starter Deck (Tiana & Bruno) - Disney Lorcana TCG", "Disney Lorcana: Reign of Jafar Starter Deck (Amber & Amethyst)", "8|Reign of Jafar"},
+			{"Reign of Jafar Gift Set: Illumineer's Quest - Palace Heist - Disney Lorcana TCG", "Disney Lorcana: Illumineer's Quest: Palace Heist", "Q2|Illumineer's Quest: Palace Heist"},
 			{"Disney Lorcana: Ursula's Return Starter Deck - Amber & Amethyst (Mirabel & Bruno)", "Disney Lorcana: Ursula's Return Starter Deck (Amber & Amethyst)", "4|Ursula's Return"},
 		},
 		matcher.GameGundam: {
+			{"Gundam CG [ST09]: Destiny Ignition Ultimate Deck", "Starter Deck 09: Destiny Ignition", "ST09|Starter Deck 09: Destiny Ignition"},
 			{"Gundam Card Game: Premium Collection Gundam Assemble Set - Iron Blooded Orphans (PC01A)", "Premium Card Collection GUNDAM ASSEMBLE - Mobile Suit Gundam: Iron-Blooded Orphans - [PC01A]", "GCG-PR|Gundam Promotional Cards"},
 			{"Gundam Card Game: Premium Accessory Set - Iron-Blooded Orphans (PB02)", "[PB02] Gundam Card Game Premium Accessory Set - Mobile Suit Gundam: Iron-Blooded Orphans", "GCG-PR|Gundam Promotional Cards"},
 		},

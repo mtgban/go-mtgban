@@ -234,7 +234,7 @@ func (i *Ideal808) SetConfig(opt mtgban.ScraperOptions) {
 func (i *Ideal808) Load(ctx context.Context) error {
 	var errs []error
 	if !i.disableRetail {
-		err := i.client.products(ctx, retailURL, i.game, i.processRetail)
+		err := i.client.products(ctx, retailURL, i.game, singlesType, i.processRetail)
 		// A list cut short may lack a held listing's product under its own word
 		if err == nil {
 			i.resolveHeld(retailURL, i.sold, i.sell)
@@ -251,7 +251,7 @@ func (i *Ideal808) Load(ctx context.Context) error {
 		}
 	}
 	if !i.disableBuylist {
-		err := i.client.products(ctx, buylistURL, i.game, i.processBuylist)
+		err := i.client.products(ctx, buylistURL, i.game, singlesType, i.processBuylist)
 		if err == nil {
 			i.resolveHeld(buylistURL, i.bought, i.buy)
 		} else {

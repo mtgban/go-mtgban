@@ -1,5 +1,5 @@
 // Package sealedname finds the sealed product a card shop's title names, for
-// the shops selling on Shopify, CrystalCommerce and BigCommerce.
+// the shops that sell some.
 package sealedname
 
 import (
@@ -72,6 +72,21 @@ var wordings = map[matcher.Game][]struct {
 	with string
 }{
 	matcher.GameMagic: {
+		{regexp.MustCompile(`(?i)\buniverses beyond\b:?`), " "},
+		{regexp.MustCompile(`(?i)^strixhaven ((?:collector|set|draft) booster)\b`), "Strixhaven: School of Mages $1"},
+		{regexp.MustCompile(`(?i)\b(double masters) vip booster\b`), "$1 VIP Edition Booster"},
+		{regexp.MustCompile(`(?i)\bgame night 2019 edition\b`), "Magic Game Night 2019 Set"},
+		{regexp.MustCompile(`(?i)\bsan diego comic-con planeswalker box set\s+- 2013\b`), "SDCC 2013 Black Planeswalkers Set"},
+		{regexp.MustCompile(`(?i)\bsan diego comic-con planeswalker box set\s+- 2018\b`), "SDCC 2018 Planeswalker Set"},
+		{regexp.MustCompile(`(?i)^ikoria commander:`), "Commander 2020 Commander Deck"},
+		{regexp.MustCompile(`(?i)\(FF[IVX]+\)`), " "},
+		{regexp.MustCompile(`(?i)\bcollector edition\b`), "Collector's Edition"},
+		{regexp.MustCompile(`(?i)\bwarhammer 40k\b`), "Warhammer 40,000"},
+		{regexp.MustCompile(`(?i)\b(secret lair x warhammer) 40,000\b`), "$1 40000"},
+		{regexp.MustCompile(`(?i)\bsecret lair x sonic:`), "Secret Lair x Sonic the Hedgehog"},
+		{regexp.MustCompile(`(?i)\bgod of war norse myth\b`), "God of War Norse"},
+		{regexp.MustCompile(`(?i)\bthe last of us part one\b`), "The Last of Us Part I"},
+		{regexp.MustCompile(`(?i)\betched foil\b`), "Etched"},
 		{regexp.MustCompile(`(?i)\bprelease\b`), "Prerelease"},
 		{regexp.MustCompile(`(?i)\bprerelease$`), "Prerelease Pack"},
 		{regexp.MustCompile(`(?i)\b3rd edition/revised\b`), "Revised Edition"},
@@ -122,6 +137,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bD&D\b`), " "},
 	},
 	matcher.GamePokemon: {
+		{regexp.MustCompile(`(?i)\b3pk blister\b`), "3 Pack Blister"},
 		{regexp.MustCompile(`^(?:SWSH|SM|SV|ME) `), ""},
 		{regexp.MustCompile(`(?i)\bprerelease kit - build & battle box\b`), "Build & Battle Box"},
 		{regexp.MustCompile(`(?i)\b1[- ]pack blister\b(:? \w)`), "Single Pack Blister$1"},
@@ -157,8 +173,10 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bloose booster\b`), "Booster"},
 	},
 	matcher.GameOnePiece: {
+		{regexp.MustCompile(`(?i)\bheroines special set$`), "One Piece Heroines Special Set (Sealed Promotional Bundle)"},
+		{regexp.MustCompile(`(?i)^(?:one piece )?\[DP-\d+\] double pack (vol\. \d+) \[OP-?\d+\]`), "Double Pack Set $1"},
 		{regexp.MustCompile(`(?i)\(?\b(?:IB|DP)-0?(\d+)\b\)?`), "Vol. $1"},
-		{regexp.MustCompile(`(?i)\(SD-\d+\)`), " "},
+		{regexp.MustCompile(`(?i)[\[(]SD-\d+[\])]:?`), " "},
 		{regexp.MustCompile(`(?i)\bbooster display\b`), "Booster Box"},
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
 	},
@@ -177,6 +195,12 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bchronicles(?: deck)?:? *-? *(?:structure deck *-? *)?spirit charmers\b(?: structure deck\b)?`), "The Chronicles Deck: Spirit Charmers (All-Foil Edition) Deck"},
 	},
 	matcher.GameLorcana: {
+		{regexp.MustCompile(`(?i)\busula's\b`), "Ursula's"},
+		{regexp.MustCompile(`(?i)^(?:reign of jafar gift set|ursula's return)[: ]+(illumineer's quest\b)`), "$1"},
+		{regexp.MustCompile(`(?i)\bstarter deck(?::| -) (?:[^()/]+ \()?(amber|amethyst|emerald|ruby|sapphire|steel) ?/ ?(amber|amethyst|emerald|ruby|sapphire|steel)(?:\)| - \w+$)`), "Starter Deck ($1 & $2)"},
+		{regexp.MustCompile(`(?i)^[^()]+ \((amber|amethyst|emerald|ruby|sapphire|steel) ?/ ?(amber|amethyst|emerald|ruby|sapphire|steel)\) (.+ starter deck)\b`), "$3 ($1 & $2)"},
+		{regexp.MustCompile(`(?i)\b(amber|amethyst|emerald|ruby|sapphire|steel) ?/ ?(amber|amethyst|emerald|ruby|sapphire|steel) starter deck \([^()]+\)`), "Starter Deck ($1 & $2)"},
+		{regexp.MustCompile(`(?i)\bdisney 100 collector's set\b`), "Disney100 Collector's Edition"},
 		{regexp.MustCompile(`(?i)\bstarter deck - (\w+ & \w+) \([^()]+\)`), "Starter Deck ($1)"},
 		{regexp.MustCompile(`(?i)(?:\b[il]llumineer'?s )?\btrove\b`), "Illumineer's Trove"},
 		{regexp.MustCompile(`(?i)\bbooster display\b`), "Booster Box"},
@@ -195,6 +219,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)[\[(]?\b1st edition\b[\])]?`), " "},
 	},
 	matcher.GameGundam: {
+		{regexp.MustCompile(`(?i)\bultimate deck\b`), "Starter Deck"},
 		{regexp.MustCompile(`(?i)\bpremium collection\b.*? assemble set -\s+(.+) \((PC\w+)\)`), "Premium Card Collection Gundam Assemble - Mobile Suit Gundam $1 [$2]"},
 		{regexp.MustCompile(`(?i)\bpremium accessory set - (.+) \((PB\w+)\)`), "[$2] Premium Accessory Set - Mobile Suit Gundam: $1"},
 		{regexp.MustCompile(`(?i)\b(?:g )?generation eternal\b( - )?`), " "},
@@ -340,10 +365,13 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 	}
 	// A dear "Play Booster" is the box
 	said, most := wordsOf(title), 75.0
-	if said["collector"] {
+	switch {
+	case said["collector"]:
 		most = 225
+	case b.Game != matcher.GameMagic:
+		most = 40
 	}
-	if said["booster"] && !saysAny(said, containerWords) && dearest > most {
+	if said["booster"] && !said["blister"] && !saysAny(said, containerWords) && dearest > most {
 		return "", Several
 	}
 	// A box among the packs at a pack's price is one
@@ -663,6 +691,19 @@ func (f *Finder) names(title string) (names []string, set string) {
 		if foil := strings.ReplaceAll(name, "Rainbow Foil", "Foil"); foil != name {
 			names = append(names, foil)
 		}
+		// Some drops have a rainbow foil alone, which a shop may not say
+		if !strings.Contains(name, "Rainbow Foil") && !traditionalRe.MatchString(title) && strings.HasSuffix(name, " Foil") {
+			names = append(names, strings.TrimSuffix(name, "Foil")+"Rainbow Foil")
+		}
+		// The datastore says the language of the drops it has in two
+		if englishRe.MatchString(title) {
+			for _, name := range slices.Clone(names) {
+				names = append(names, name+" English")
+			}
+		}
+		if foil := foilEditionRe.ReplaceAllString(plain, "Foil"); foil != plain {
+			names = append(names, foil)
+		}
 		if kit := strings.ReplaceAll(name, "Prerelease Pack", "Prerelease Kit"); kit != name {
 			names = append(names, kit)
 		}
@@ -675,6 +716,10 @@ func (f *Finder) names(title string) (names []string, set string) {
 }
 
 var (
+	traditionalRe = regexp.MustCompile(`(?i)\btraditional\b`)
+	foilEditionRe = regexp.MustCompile(`(?i)\b(?:traditional )?foil edition\b`)
+	englishRe     = regexp.MustCompile(`(?i)[\[(]english[\])]`)
+
 	checklaneRe = regexp.MustCompile(`(?i)\b(?:premium )?checklane blister\b(?: pack\b)?`)
 	// boxSetRe matches what the datastore leaves out of a boxed product's name.
 	boxSetRe       = regexp.MustCompile(`(?i)[ -]+(?:2-player )?box set$`)
