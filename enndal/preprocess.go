@@ -28,7 +28,7 @@ type code struct {
 }
 
 var (
-	reCode = regexp.MustCompile(`^([A-Za-z0-9_]+)(?:-(.+?))?-([0-9]+[a-z]?|[A-Z]+[0-9]+)(?:-(alternate_art|collector_booster))?(?:-([A-Za-z]{2}))?(?:-([A-Za-z]{2}))?-([A-Za-z_]+)$`)
+	reCode = regexp.MustCompile(`^([A-Za-z0-9_]+)(?:-(.+?))?-([0-9]+[a-z]?|[A-Z]+[0-9]+)(?:-(alternate_art|collector_booster|draft_set_booster))?(?:-([A-Za-z]{2}))?(?:-([A-Za-z]{2}))?-([A-Za-z_]+)$`)
 
 	// rePromoNumber is a promo code that glues its set and number,
 	// "promo-PLG21_003".
@@ -36,6 +36,10 @@ var (
 
 	codeNoise = strings.NewReplacer("+", "", " ", "")
 )
+
+// draftSetBooster is the origin of a foil sold apart from the plain SKU's,
+// which is the same printing: "STA-MB-090-draft_set_booster-JP-NM-foil".
+const draftSetBooster = "draft_set_booster"
 
 func parseCode(s string) (code, bool) {
 	s = rePromoNumber.ReplaceAllString(codeNoise.Replace(s), "Promo-$1-$2-")

@@ -43,6 +43,9 @@ type Enndal struct {
 
 	// foilTitles holds each foil product's SKU and title without its foil tag.
 	foilTitles map[string]bool
+
+	// boughtSKUs are the SKUs the buylist is taking.
+	boughtSKUs map[string]bool
 }
 
 // NewScraper returns a scraper matching against b.
@@ -234,9 +237,13 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 func (en *Enndal) addProducts(products []storefront.Product, rate float64) {
 	en.foilSKUs = map[string]bool{}
 	en.foilTitles = map[string]bool{}
+	en.boughtSKUs = map[string]bool{}
 	for _, product := range products {
 		plain, foil := cutFoilTag(product.Title)
 		for _, variant := range product.Variants.Nodes {
+			if variant.AvailableForSale {
+				en.boughtSKUs[variant.SKU] = true
+			}
 			if foil {
 				en.foilTitles[variant.SKU+plain] = true
 			}
@@ -323,6 +330,11 @@ func (en *Enndal) addBuylist(product storefront.Product, variant storefront.Vari
 	}
 
 	if !variant.AvailableForSale || variant.Price.Amount <= 0 {
+		return
+	}
+	// A draft or set booster's foil is the plain SKU's printing at a price of
+	// its own, so it is bought only where the plain one is not.
+	if c.Variant == draftSetBooster && en.boughtSKUs[strings.Replace(sku, "-"+draftSetBooster, "", 1)] {
 		return
 	}
 
