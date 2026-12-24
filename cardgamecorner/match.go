@@ -46,6 +46,16 @@ func matchOnePiece(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputC
 // place. Only the store's own Promo shelf, whose SKU digits are its own
 // index, takes an image on the card's name alone.
 func matchPokemon(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputCard) (string, error) {
+	// A later version of a number is a promo or an oversized copy of the
+	// card the wording names, and only its image says which, unless
+	// skuPrintings does
+	_, pinned := skuPrintings[matcher.GamePokemon][card.SKU]
+	if !pinned && laterVersionRe.MatchString(card.SKU) {
+		id, found := cgc.matchByProductImage(card, input)
+		if found && cgc.keepsFinish(id, input.Finish) {
+			return id, nil
+		}
+	}
 	retry := *input
 	cardID, err := cgc.backend.Match(input)
 	if err != nil && !errors.Is(err, matcher.ErrUnsupported) {
@@ -55,6 +65,13 @@ func matchPokemon(cgc *Cardgamecorner, card *Card, _ int, input *matcher.InputCa
 		}
 	}
 	return cardID, err
+}
+
+// keepsFinish reports whether a printing has the finish a listing asks for,
+// which one asking for none always does.
+func (cgc *Cardgamecorner) keepsFinish(id, finish string) bool {
+	co, err := cgc.backend.GetUUID(id)
+	return err == nil && (finish == "" || co.Finish == matcher.FinishSlug(finish))
 }
 
 // matchYuGiOh answers a listing on its wording, then looks for the version

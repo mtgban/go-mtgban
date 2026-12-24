@@ -60,6 +60,10 @@ var numberedSKUPrefixes = []string{"LTRH", "SLP", "XM3C"}
 // the store appends to a card it lists more than once.
 var skuNumberRe = regexp.MustCompile(`([0-9]{3})(?:V[0-9]+)?$`)
 
+// laterVersionRe matches a SKU the store closes with the second to ninth
+// version of a number.
+var laterVersionRe = regexp.MustCompile(`[0-9]V[2-9]$`)
+
 // skuDigits returns the three digits the card's SKU ends with, which spell
 // its collector number where the number field is wrong or empty.
 func skuDigits(sku string) string {

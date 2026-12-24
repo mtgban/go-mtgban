@@ -192,6 +192,7 @@ func TestGameInput(t *testing.T) {
 func TestGameFinish(t *testing.T) {
 	for _, tt := range []struct {
 		game    matcher.Game
+		name    string
 		rarity  string
 		variant Variant
 		rainbow bool
@@ -202,12 +203,13 @@ func TestGameFinish(t *testing.T) {
 		{game: matcher.GamePokemon, variant: Variant{Print: "Unl.", Foil: "Reverse Holo"}, want: "Reverse Holofoil"},
 		{game: matcher.GamePokemon, rarity: "Rare Holo", variant: Variant{Print: "First Edition"}, want: "1st Edition Holofoil"},
 		{game: matcher.GamePokemon, rarity: "Common", variant: Variant{Print: "Unl."}, want: ""},
+		{game: matcher.GamePokemon, name: "Litten (Holo)", rarity: "Promo", variant: Variant{Print: "Unl."}, want: "Holofoil"},
 		{game: matcher.GameFleshAndBlood, variant: Variant{Print: "Unl."}, want: "Unlimited Edition Normal"},
 		{game: matcher.GameFleshAndBlood, variant: Variant{Print: "Unl."}, rainbow: true, want: "Unlimited Edition Rainbow Foil"},
 		{game: matcher.GameFleshAndBlood, rainbow: true, want: "Rainbow Foil"},
 		{game: matcher.GameLorcana, variant: Variant{Print: "Steel", Foil: "Foil"}, want: ""},
 	} {
-		got := gameFinish(tt.game, &Card{Rarity: tt.rarity}, tt.variant, tt.rainbow)
+		got := gameFinish(tt.game, &Card{Name: tt.name, Rarity: tt.rarity}, tt.variant, tt.rainbow)
 		if got != tt.want {
 			t.Errorf("%s %+v rainbow %v: got %q, want %q", tt.game, tt.variant, tt.rainbow, got, tt.want)
 		}

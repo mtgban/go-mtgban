@@ -49,8 +49,12 @@ var shelfSets = map[matcher.Game]map[string]string{
 		"Reprints":                   "OP-RP",
 	},
 	matcher.GamePokemon: {
-		"Base":              "BS",
-		"30th Celebrations": "30C",
+		"Base":                       "BS",
+		"30th Celebrations":          "30C",
+		"McDonald's Collection 2015": "M15",
+		"McDonald's Collection 2019": "M19",
+		"McDonald's Collection 25th": "M21",
+		"Scarlet & Violet Energies":  "SVE",
 	},
 	matcher.GameYuGiOh: {
 		"Legend of Blue Eyes White Dragon REPRINT 25th Anniversary Edition": "LOB-EN-23050",
@@ -314,6 +318,15 @@ func preprocessGame(b *matcher.Backend, card *Card, index int) (*matcher.InputCa
 		code, found = classicSet, true
 		inCard.Name = classicName(b, inCard.Name)
 	}
+	// The catalog calls an energy of this shelf "Basic Fire Energy", and
+	// the holo one a Cosmos Holo
+	if code == "SVE" {
+		name, cosmos := strings.CutSuffix(inCard.Name, " (Cosmo Holo)")
+		inCard.Name = classicName(b, name)
+		if cosmos {
+			inCard.Variation += " Cosmos Holo"
+		}
+	}
 	oldShelf := b.Game == matcher.GameYuGiOh && oldShelfRe.MatchString(card.Edition)
 	if oldShelf {
 		if !namesACard(b, inCard.Name) {
@@ -460,7 +473,7 @@ func gameFinish(game matcher.Game, card *Card, variant Variant, rainbow bool) st
 			return "Reverse Holofoil"
 		}
 		var treatment string
-		if card.Rarity == "Rare Holo" {
+		if card.Rarity == "Rare Holo" || strings.HasSuffix(card.Name, " (Holo)") {
 			treatment = "Holofoil"
 		}
 		if firstEdition {
