@@ -1123,10 +1123,32 @@ func SealedIsLanguageVariant(name string) bool {
 	return sealedMarksJapanPrinting(name)
 }
 
-// sealedRunRe matches the bracket a datastore closes a sealed name with when it
-// files the product in two print runs: "[1st Edition]", "[2019 Unlimited
-// Edition]".
-var sealedRunRe = regexp.MustCompile(`\s*\[(?:\d{4} )?(1st|Unlimited) Edition\]`)
+// sealedRunRe matches the print run a datastore marks a sealed name with when
+// it files the product in two: "[1st Edition]", "[2019 Unlimited Edition]",
+// "[Unlimited Edition North American English]", "- 1st Edition" and
+// "[Unlimited]".
+var sealedRunRe = regexp.MustCompile(`(?:\d{4} )?\b(1st|Unlimited) Edition\b|\[(Unlimited)\]`)
+
+// sealedRunGapRe matches what a print run leaves behind once it is cut from a
+// name: its brackets and dash, and the spaces around them.
+var sealedRunGapRe = regexp.MustCompile(`[\s\[\]-]+`)
+
+// sealedRun reads the print run a sealed name is marked with, "1st" or
+// "Unlimited", and what the name says apart from it, which still holds the
+// region where the name states one ("North American English"). It answers
+// no run for a name with no mark.
+func sealedRun(name string) (base, run string) {
+	mark := sealedRunRe.FindStringSubmatch(name)
+	if mark == nil {
+		return "", ""
+	}
+	run = mark[1]
+	if run == "" {
+		run = mark[2]
+	}
+	base = sealedRunGapRe.ReplaceAllString(sealedRunRe.ReplaceAllString(name, ""), " ")
+	return strings.TrimSpace(base), run
+}
 
 // sealedPrintRuns names the two print runs a datastore files a sealed product
 // in, "X [1st Edition]" beside "X [Unlimited Edition]", for the uuid of either
@@ -1137,19 +1159,18 @@ func (b *Backend) sealedPrintRuns(uuid string) (unlimited, first string, found b
 	if err != nil {
 		return "", "", false
 	}
-	mark := sealedRunRe.FindStringSubmatch(co.Name)
-	if mark == nil {
+	base, run := sealedRun(co.Name)
+	if run == "" {
 		return "", "", false
 	}
-	base := sealedRunRe.ReplaceAllString(co.Name, "")
 	var twin string
 	for _, other := range b.GetSealedUUIDsInSet(co.SetCode) {
 		otherCard, err := b.GetUUID(other)
 		if err != nil || other == uuid {
 			continue
 		}
-		otherMark := sealedRunRe.FindStringSubmatch(otherCard.Name)
-		if otherMark == nil || otherMark[1] == mark[1] || sealedRunRe.ReplaceAllString(otherCard.Name, "") != base {
+		otherBase, otherRun := sealedRun(otherCard.Name)
+		if otherRun == "" || otherRun == run || otherBase != base {
 			continue
 		}
 		if twin != "" {
@@ -1160,7 +1181,7 @@ func (b *Backend) sealedPrintRuns(uuid string) (unlimited, first string, found b
 	if twin == "" {
 		return "", "", false
 	}
-	if mark[1] == "1st" {
+	if run == "1st" {
 		return twin, uuid, true
 	}
 	return uuid, twin, true
