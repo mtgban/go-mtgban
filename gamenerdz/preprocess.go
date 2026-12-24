@@ -909,10 +909,10 @@ func pokemonCatalogName(b *matcher.Backend, name string) string {
 	return name
 }
 
-// pokemonStatedFinish is the finish a display name ends its shelf on, "Neo
+// statedFinish is the finish a display name ends its shelf on, "Neo
 // Destiny 1st Edition Holofoil", read by the catalog's own finish names and
 // zero when the shelf ends on none. The grade after it is not part of it.
-func pokemonStatedFinish(displayName string) matcher.Finish {
+func statedFinish(displayName string) matcher.Finish {
 	tail := displayName[strings.LastIndex(displayName, " - ")+1:]
 	tail = strings.TrimSpace(gradeTag.ReplaceAllString(tail, ""))
 
@@ -933,7 +933,7 @@ func pokemonStatedFinish(displayName string) matcher.Finish {
 // storefront lists a 1st Edition beside the holofoil of a card that never had
 // a plain one, which is no printing at all, and the answer is empty.
 func pokemonStatedPrinting(b *matcher.Backend, cardID string, product GNProduct) string {
-	stated := pokemonStatedFinish(product.DisplayName)
+	stated := statedFinish(product.DisplayName)
 	if stated.Slug == "" {
 		return cardID
 	}
