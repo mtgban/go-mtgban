@@ -356,8 +356,20 @@ func editionOf(shelf string) string {
 // candidatesOf lists the printings of a set a listing may be: those of its
 // name sold in every finish it is in stock in, and in the foiling it states.
 func candidatesOf(b *matcher.Backend, set *matcher.Set, listing tmListing, etched bool) []candidate {
+	name := canonical(b, listing.Name)
+	cards := b.MatchInSet(name, set.Code)
+	// A reprint may be filed under a double-faced card's front name alone
+	front, _, twoFaced := strings.Cut(name, " // ")
+	if twoFaced {
+		for _, card := range b.MatchInSet(front, set.Code) {
+			if card.Name == front {
+				cards = append(cards, card)
+			}
+		}
+	}
+
 	var all []candidate
-	for _, card := range b.MatchInSet(canonical(b, listing.Name), set.Code) {
+	for _, card := range cards {
 		if card.Language != "" && card.Language != "English" || !soldAs(card, listing, etched) {
 			continue
 		}

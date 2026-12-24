@@ -316,6 +316,8 @@ func TestMatch(t *testing.T) {
 		{"Modern Horizons 2 Variants Etched", listing("1", "Sword of Hearth and Home", picture, true), "MH2", "433"},
 		{"Buy A Box", listing("1", "Nexus of Fate", picture, true), "M19", "306"},
 		{"Asia Pacific Lands", listing("1", "Swamp", "//magiccards.info/scans/en/apac/5.jpg", false), "PALP", "5"},
+		// The variant is filed under the front name alone
+		{"Tarkir: Dragonstorm Variants", listing("1", "Marang River Regent // Coil and Catch", picture, true), "TDM", "378"},
 	} {
 		at := place(b, tc.shelf, true, []tmListing{tc.listing}, unread)
 		cardID, err := match(b, tc.shelf, tc.listing, tc.listing.Offers[0].Foil, at)
