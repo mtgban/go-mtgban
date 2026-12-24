@@ -32,7 +32,7 @@ var reNumber = regexp.MustCompile(`^0*([0-9]+)$`)
 // treatments names each note in the words the catalog uses. A note naming a
 // foil also sets the foil flag, whether or not it has an entry here.
 var treatments = map[string]string{
-	"ショーケース枠":   "Showcase",
+	showcase:    "Showcase",
 	"旧枠仕様":      "Retro Frame",
 	"日限定イラスト":   "Japanese",
 	"設計図":       "Schematic",
@@ -145,6 +145,10 @@ var zodiacEditions = map[string]string{
 	"午年": "PL26",
 }
 
+// borderedShowcaseEditions are the sets whose showcase frame comes with a
+// border and without one, where the store calls the borderless one full art.
+var borderedShowcaseEditions = []string{"TDM"}
+
 // unprintedEditions file reprints the catalog has no printing of their own
 // for: the Secret Lair Commander decks' cards, which otherwise land on
 // whichever Secret Lair drop shares the name.
@@ -173,6 +177,9 @@ var languages = map[string]string{
 	"ポルトガル語":   "Portuguese (Brazil)",
 	"ファイレクシア語": "Phyrexian",
 }
+
+// showcase is the note on a showcase frame.
+const showcase = "ショーケース枠"
 
 // phyrexianNote is the note on a printing in Phyrexian.
 const phyrexianNote = "ファイレクシア語"
@@ -286,6 +293,16 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 		variants = append(variants, edition)
 		edition = set
 	}
+	// A foil row with no other note is the one printing sold in foil, the
+	// special foils aside.
+	if slices.Equal(notes, []string{"FOIL"}) && !promoWildcard {
+		foils := slices.DeleteFunc(printingsIn(b, name, edition, matcher.FinishFoil), func(card matcher.Card) bool {
+			return slices.ContainsFunc(specialFoils, card.HasPromoType)
+		})
+		if len(foils) == 1 && len(printingsIn(b, name, edition, "")) > 1 {
+			variants = append(variants, foils[0].Number)
+		}
+	}
 	for _, note := range notes {
 		zodiac, isZodiac := zodiacEditions[note]
 		word, isTreatment := treatments[note]
@@ -317,6 +334,8 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 			if promoWildcard && len(printings) == 1 {
 				edition = printings[0].SetCode
 				promoWildcard = false
+			}
+			if len(printings) == 1 {
 				variants = append(variants, printings[0].Number)
 				continue
 			}
@@ -324,6 +343,13 @@ func preprocess(b *matcher.Backend, title, pack, lang string) (*matcher.InputCar
 				return nil, fmt.Errorf("no full-art %s in %s for %q", name, edition, title)
 			}
 			variants = append(variants, treatment)
+		case note == showcase && !numbered && !special && slices.Contains(borderedShowcaseEditions, edition):
+			printings := borderedShowcases(b, name, edition, foil)
+			if len(printings) == 1 {
+				variants = append(variants, printings[0].Number)
+				continue
+			}
+			variants = append(variants, word)
 		case isTreatment:
 			variants = append(variants, word)
 		case note == doubleRainbow:
@@ -392,15 +418,17 @@ func serializedNumber(b *matcher.Backend, name, edition, number string, rainbow 
 	return number
 }
 
-// specialFoils are the foils the store names with a note of their own, so a
-// row reads as one of them only when it says so.
+// specialFoils are the foils the store names with a note of their own, and
+// the headliners it numbers, so a row reads as one of them only when it says
+// so.
 var specialFoils = []string{
 	magic.PromoTypeChocoboTrackFoil, magic.PromoTypeConfettiFoil,
 	magic.PromoTypeCosmicFoil, magic.PromoTypeDoubleRainbow,
 	magic.PromoTypeDragonScaleFoil, magic.PromoTypeEmbossed,
 	magic.PromoTypeFacetFoil, magic.PromoTypeFirstPlaceFoil,
 	magic.PromoTypeFractureFoil, magic.PromoTypeGalaxyFoil,
-	magic.PromoTypeGilded, magic.PromoTypeHaloFoil, magic.PromoTypeInvisibleInk,
+	magic.PromoTypeGilded, magic.PromoTypeHaloFoil, magic.PromoTypeHeadliner,
+	magic.PromoTypeInvisibleInk,
 	magic.PromoTypeManaFoil, magic.PromoTypeNeonInk, magic.PromoTypeOilSlick,
 	magic.PromoTypeRainbowFoil, magic.PromoTypeRaisedFoil,
 	magic.PromoTypeRippleFoil, magic.PromoTypeSerialized,
@@ -444,6 +472,16 @@ func fullArtPrintings(b *matcher.Backend, name, edition string, foil, special bo
 		}
 	}
 	return "", nil
+}
+
+// borderedShowcases returns the card's showcase printings that keep their
+// border and are no special foil, among those sold in the row's finish.
+func borderedShowcases(b *matcher.Backend, name, edition string, foil bool) []matcher.Card {
+	return slices.DeleteFunc(printingsIn(b, name, edition, finishOf(foil)), func(card matcher.Card) bool {
+		return !card.HasFrameEffect(magic.FrameEffectShowcase) ||
+			card.BorderColor == magic.BorderColorBorderless ||
+			slices.ContainsFunc(specialFoils, card.HasPromoType)
+	})
 }
 
 func finishOf(foil bool) string {
