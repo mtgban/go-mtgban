@@ -44,8 +44,9 @@ datastore holds it, and by name otherwise, as `internal/sealedname` does for
 the Shopify stores too; see [shopify/README.md](../shopify/README.md).
 
 Shops word the grade of what is new differently, a few by the branch holding it
-alone (`sealedGrades`). Opened product is left out, and what is only sold in
-store.
+alone (`sealedGrades`). Each branch's copies are an entry of their own. Opened
+product is left out, and what is only sold in store; a card's grade beside a
+copy called sealed is an opened one's.
 
 Next Ridge Games and Terra Crux have sealed product alone, stocking next to no
 singles. Hot Sauce Games sells its sealed product in store, and Cape Fear Games

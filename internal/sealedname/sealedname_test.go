@@ -1,11 +1,15 @@
 package sealedname
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/matcher"
 )
+
+// bracketRe matches the card a product is pictured with.
+var bracketRe = regexp.MustCompile(`\[(.+?)\]`)
 
 // backend is a game holding the named products, each under its name as
 // uuid. A product is listed as "CODE|Set|Product".
@@ -13,6 +17,7 @@ func backend(game matcher.Game, products ...string) *matcher.Backend {
 	b := &matcher.Backend{
 		Game:           game,
 		UUIDs:          map[string]*matcher.CardObject{},
+		CanonicalNames: map[string]string{},
 		Hashes:         map[string][]string{},
 		SetSealedUUIDs: map[string][]string{},
 		Sets:           map[string]*matcher.Set{},
@@ -21,6 +26,9 @@ func backend(game matcher.Game, products ...string) *matcher.Backend {
 		part := strings.Split(line, "|")
 		b.Sets[part[0]] = &matcher.Set{Name: part[1], Code: part[0]}
 		b.AddSealed(part[2], part[2], part[0], "", nil)
+		for _, card := range bracketRe.FindAllStringSubmatch(part[2], -1) {
+			b.CanonicalNames[matcher.Normalize(card[1])] = card[1]
+		}
 	}
 	b.SortSealed()
 	b.IndexSets()
@@ -62,6 +70,15 @@ func TestFind(t *testing.T) {
 			"TD0|Magic Online Theme Decks|Magic Online Theme Deck Set",
 			"BNG|Born of the Gods|Born of the Gods Event Deck",
 			"SCD|Starter Commander Decks|Starter Commander Deck Token Triumph",
+			"DDS|Duel Decks: Mind vs. Might|Duel Decks: Mind vs. Might",
+			"DDS|Duel Decks: Mind vs. Might|Duel Decks: Mind vs. Might Display",
+			"S99|Starter 1999|Starter 1999 Starter Game",
+			"S99|Starter 1999|Starter 1999 Starter Game Display",
+			"POR|Portal|Portal Booster Pack",
+			"PTK|Portal Three Kingdoms|Portal Three Kingdoms Booster Pack",
+			"MSH|Marvel Super Heroes|Marvel Super Heroes Scene Box Heroes United",
+			"DMU|Dominaria United|Dominaria United Bundle",
+			"MSH|Marvel Super Heroes|Marvel Super Heroes Scene Box Villains Unleashed",
 		}, []listing{
 			{"MTG The Hobbit Play Booster Pack (EN)", "The Hobbit Play Booster Pack", ""},
 			{"The Hobbit - Play Booster Display [LIMIT 1 PER ORDER]", "The Hobbit Play Booster Box", ""},
@@ -77,6 +94,15 @@ func TestFind(t *testing.T) {
 			{"Marvel Super Heroes Commander Deck - Doom Prevails (UBR)", "Marvel Super Heroes Commander Deck Doom Prevails", ""},
 			{"Marvel Super Heroes Collector Commander Deck - Doom Prevails", "Marvel Super Heroes Commander Deck Doom Prevails Collector's Edition", ""},
 			{"Duel Decks (Jace vs. Vraska)", "Duel Decks: Jace vs. Vraska", ""},
+			// A display is a box of several decks
+			{"Duel Decks: Mind vs. Might - Box Set", "Duel Decks: Mind vs. Might", ""},
+			{"MTG Duel Decks: Mind vs Might box", "Duel Decks: Mind vs. Might", ""},
+			{"Duel Decks: Mind vs. Might Display", "Duel Decks: Mind vs. Might Display", ""},
+			{"MTG Starter 1999 Starter Game 2-Player Box Set", "Starter 1999 Starter Game", ""},
+			{"Portal 3 Kingdoms (English) Booster Pack", "Portal Three Kingdoms Booster Pack", ""},
+			{"Marvel Super Heroes Scene Box - Villains Unleashed", "Marvel Super Heroes Scene Box Villains Unleashed", ""},
+			{"Marvel Super Heroes Scene Box - Heroes United & Villains Unleashed", "", Several},
+			{"**Exclusive Sale** The Hobbit Play Booster Pack", "The Hobbit Play Booster Pack", ""},
 			{"Commander Deck (Political Puppets)", "Commander 2011 Commander Deck Political Puppets", ""},
 			{"Commander Deck (Heavenly Inferno)", "", NoMatch},
 			{"Secret Lair Drop Series: Secret Lair x Stardew Valley: Life in Pelican Town (NONFOIL)", "Secret Lair Drop Stardew Valley Life in Pelican Town", ""},
@@ -102,6 +128,22 @@ func TestFind(t *testing.T) {
 			"CRI|ME04: Chaos Rising|Chaos Rising Build & Battle Display",
 			"CRI|ME04: Chaos Rising|Chaos Rising Booster Box Case",
 			"DLR|ME06: Delta Reign|Delta Reign Build & Battle Box",
+			"SVI|SV01: Scarlet & Violet Base Set|Scarlet & Violet Booster Bundle",
+			"SSP|SV08: Surging Sparks|Surging Sparks Booster Bundle (LGS)",
+			"SSP|SV08: Surging Sparks|Surging Sparks Booster Bundle (Retail)",
+			"ASC|ME: Ascended Heroes|Ascended Heroes Booster Bundle",
+			"ASC|ME: Ascended Heroes|Ascended Heroes Booster Bundle Display",
+			"CRI|ME04: Chaos Rising|Chaos Rising Single Pack Blister [Toxel]",
+			"CRI|ME04: Chaos Rising|Chaos Rising Single Pack Blister [Zacian/Mimikyu]",
+			"CRI|ME04: Chaos Rising|Chaos Rising Premium Checklane Blister [Flygon Line]",
+			"PBL|ME05: Pitch Black|Pitch Black Single Pack Blister [Slowpoke]",
+			"BLK|SV: Black Bolt|Unova Poster Collection",
+			"WHT|SV: White Flare|White Flare Booster Pack",
+			"SWSH05|SWSH05: Battle Styles|Battle Styles Booster Pack",
+			"MCAP|Miscellaneous Cards & Products|Blastoise VMAX Battle Box",
+			"SM02|SM - Guardians Rising|Guardians Rising 3 Pack Blister [Turtonator]",
+			"CRZ|Crown Zenith|Morpeko V-UNION Playmat Premium Collection",
+			"PBL|ME05: Pitch Black|Pitch Black Premium Checklane Blister [Gengar Line]",
 			"MCAP|Miscellaneous Cards & Products|Pokemon TCG: Trainer's Toolkit (2024)",
 			"MCAP|Miscellaneous Cards & Products|Pokemon TCG: Trainer's Toolkit (2025)",
 		}, []listing{
@@ -113,6 +155,19 @@ func TestFind(t *testing.T) {
 			{"Pokemon ME06 Delta Reign Build & Battle Display Box Display (EN)", "", NoMatch},
 			{"Pokemon TCG: Trainer's Toolkit (2025)", "Pokemon TCG: Trainer's Toolkit (2025)", ""},
 			{"Pokemon - Chaos Rising Tin (Random Tin)", "", Several},
+			{"SV10.5 - Black Bolt & White Flare Unova Poster Collection", "Unova Poster Collection", ""},
+			{"Blastoise VMAX Battle Box (Battle Styles)", "Blastoise VMAX Battle Box", ""},
+			{"Guardians Rising 3-Booster Blister Pack - Turtonator", "Guardians Rising 3 Pack Blister [Turtonator]", ""},
+			{"Crown Zenith Premium Playmat Collection - Morpeko V-UNION", "Morpeko V-UNION Playmat Premium Collection", ""},
+			{"Crown Zenith Premium Playmat Collection - Morpeko V-UNION Playmat", "", Other},
+			{"Scarlet & Violet - Booster Bundle", "Scarlet & Violet Booster Bundle", ""},
+			{"Surging Sparks - Scarlet & Violet - Booster Bundle", "", NoMatch},
+			{"Scarlet & Violet: Surging Sparks Booster Bundle", "", NoMatch},
+			{"Pokemon ME02.5 Ascended Heroes Booster Bundle Box", "", NoMatch},
+			{"Pokemon ME04 Chaos Rising Checklane Blister - Toxel", "Chaos Rising Single Pack Blister [Toxel]", ""},
+			// A set has a blister of each of several cards
+			{"Pokemon TCG ME04 Chaos Rising Checklane Blister (EN)", "", NoMatch},
+			{"Pokemon ME05 Pitch Black Checklane Blister", "", NoMatch},
 		}},
 		{matcher.GameOnePiece, []string{
 			"OP18|The Dominance of God|The Dominance of God Booster Box",
