@@ -17,6 +17,8 @@ func TestGames401Condition(t *testing.T) {
 		"SP":  mtgban.SP,
 		"PLD": mtgban.MP,
 		"DMG": mtgban.PO,
+		"NM-": mtgban.NM,
+		"HP+": mtgban.HP,
 	} {
 		got, err := games401Condition(title)
 		if err != nil || got != want {
