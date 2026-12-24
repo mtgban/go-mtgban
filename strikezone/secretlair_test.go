@@ -75,3 +75,32 @@ func TestSecretLairDropByFinish(t *testing.T) {
 		}
 	}
 }
+
+// TestSecretLairTreatment pins that a treatment the store writes where
+// other listings write a number reaches the printing wearing it.
+func TestSecretLairTreatment(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+
+	for _, tt := range []struct {
+		name, number string
+	}{
+		{"Winds of Abandon (Black & White Foil)", "882"},
+		{"Lava Dart (Raised Foil)", "2042"},
+	} {
+		card, err := preprocess(b, tt.name, "Secret Lair", "Foil")
+		if err != nil {
+			t.Fatalf("preprocess(%q): %v", tt.name, err)
+		}
+		id, err := b.Match(card)
+		if err != nil {
+			t.Fatalf("Match(%q): %v", tt.name, err)
+		}
+		co, err := b.GetUUID(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.SetCode != "SLD" || co.Number != tt.number {
+			t.Errorf("%q landed on %s %s, want SLD %s", tt.name, co.SetCode, co.Number, tt.number)
+		}
+	}
+}

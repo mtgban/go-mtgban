@@ -173,6 +173,19 @@ var cardTable = map[string]string{
 	"Sol Ring (2315) (Confetti Foil)":                "Sol Ring (2330) (Confetti Foil)",
 	"Sphere of Safety (2316) (Confetti Foil)":        "Sphere of Safety (2331) (Confetti Foil)",
 
+	// Secret Lair printings the store tells apart by treatment alone.
+	"Whispersilk Cloak (Rainbow Foil)":          "Whispersilk Cloak (1574)",
+	"Fleshbag Marauder (Sketch Showcase)":       "Fleshbag Marauder (725)",
+	"Huntmaster of the Fells (Sketch Showcase)": "Huntmaster of the Fells (700)",
+	"Lava Dart (Rainbow Foil)":                  "Lava Dart (2037)",
+	"Lava Dart (Raised Foil)":                   "Lava Dart (2042)",
+	"Winds of Abandon (Rainbow Foil)":           "Winds of Abandon (1817)",
+	"Winds of Abandon (Black & White Foil)":     "Winds of Abandon (882)",
+	"Young Wolf (Rainbow Foil)":                 "Young Wolf (1820)",
+	"Young Wolf (Black & White Foil)":           "Young Wolf (885)",
+	"Ornithopter Blueprint":                     "Ornithopter (604)",
+	"tOrMEnt oF hAiLFiRe":                       "Torment of Hailfire (9992)",
+
 	// The number carries the artist's name, a mistyped number, or a lowercase
 	// set code.
 	"Birds of Paradise 176 Poole":    "Birds of Paradise (176)",
