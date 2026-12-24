@@ -1,3 +1,4 @@
+// Package shopify scrapes the card shops selling on Shopify, one table row each.
 package shopify
 
 import (
@@ -7,9 +8,23 @@ import (
 	"strings"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
+
+// product and variant are what the readers read a listing from.
+type (
+	product = storefront.Product
+	variant = storefront.Variant
+)
+
+func newClient(baseURL string) *storefront.Client {
+	return storefront.New(mtgban.NewHTTPClient(
+		mtgban.WithHTTPHeaderTimeout(30*time.Second),
+		mtgban.WithHTTPTimeout(time.Minute),
+	), baseURL)
+}
 
 // Shopify prices the singles of one game a shop sells, converted to dollars at
 // the day's rate.
@@ -18,7 +33,7 @@ type Shopify struct {
 
 	backend *matcher.Backend
 	store   store
-	client  *client
+	client  *storefront.Client
 
 	// rates converts each currency to dollars, keyed in lower case.
 	rates map[string]float64
@@ -139,7 +154,7 @@ func (s *Shopify) Load(ctx context.Context) error {
 	s.rates = rates
 
 	products := 0
-	err = s.client.products(ctx, "available_for_sale:true AND "+s.store.games[s.backend.Game], func(p product) {
+	err = s.client.Products(ctx, "available_for_sale:true AND "+s.store.games[s.backend.Game], func(p product) {
 		products++
 		s.processProduct(p)
 	})
