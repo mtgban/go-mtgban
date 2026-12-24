@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/mtgban/go-mtgban/internal/sealedname"
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -19,7 +20,7 @@ type Sealed struct {
 
 	backend *matcher.Backend
 	store   store
-	client  *client
+	client  *storefront.Client
 	placer  *sealedname.Placer
 
 	// rates converts each currency to dollars, keyed in lower case.
@@ -109,7 +110,7 @@ func (s *Sealed) Load(ctx context.Context) error {
 	s.rates = rates
 
 	var products []product
-	err = s.client.products(ctx, "available_for_sale:true AND "+s.store.sealed[s.backend.Game], func(p product) {
+	err = s.client.Products(ctx, "available_for_sale:true AND "+s.store.sealed[s.backend.Game], func(p product) {
 		products = append(products, p)
 	})
 	if err != nil {

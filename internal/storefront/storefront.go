@@ -1,5 +1,5 @@
-// Package shopify scrapes the card shops selling on Shopify, one table row each.
-package shopify
+// Package storefront walks a Shopify shop's products through its Storefront API.
+package storefront
 
 import (
 	"bytes"
@@ -7,11 +7,10 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"time"
-
-	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 const (
@@ -34,8 +33,8 @@ const (
 // pageSize is the products asked for at once, the most Shopify allows.
 const pageSize = 250
 
-// product is one product as the Storefront API answers it.
-type product struct {
+// Product is one product as the Storefront API answers it.
+type Product struct {
 	ID          string   `json:"id"`
 	Title       string   `json:"title"`
 	Handle      string   `json:"handle"`
@@ -47,12 +46,12 @@ type product struct {
 		URL string `json:"url"`
 	} `json:"featuredImage"`
 	Variants struct {
-		Nodes []variant `json:"nodes"`
+		Nodes []Variant `json:"nodes"`
 	} `json:"variants"`
 }
 
-// variant is one grade and finish of a product.
-type variant struct {
+// Variant is one of the copies a product is sold in, a grade and finish mostly.
+type Variant struct {
 	ID               string `json:"id"`
 	Title            string `json:"title"`
 	SKU              string `json:"sku"`
@@ -69,8 +68,8 @@ pageInfo { hasNextPage endCursor }
 nodes { id title handle vendor productType createdAt tags featuredImage { url }
 variants(first: 50) { nodes { id title sku availableForSale price { amount currencyCode } } } } } }`
 
-// client reads one storefront.
-type client struct {
+// Client reads one storefront.
+type Client struct {
 	http *http.Client
 	url  string
 
@@ -78,25 +77,24 @@ type client struct {
 	refusalPause time.Duration
 }
 
-func newClient(baseURL string) *client {
-	return &client{
-		http: mtgban.NewHTTPClient(
-			mtgban.WithHTTPHeaderTimeout(30*time.Second),
-			mtgban.WithHTTPTimeout(time.Minute),
-		),
-		url:          baseURL + graphQLPath,
-		refusalPause: refusalPause,
-	}
+// New returns a client of the shop at baseURL going out through httpClient.
+func New(httpClient *http.Client, baseURL string) *Client {
+	return &Client{http: httpClient, url: baseURL + graphQLPath, refusalPause: refusalPause}
 }
 
 // errRefused marks a query the storefront answered with an error.
 var errRefused = errors.New("query refused")
 
-// graphQL runs a query, again after a pause where the storefront refuses it.
-func (c *client) graphQL(ctx context.Context, query string, variables map[string]any, out any) error {
+// errCutShort is an answer whose connection dropped before its end.
+var errCutShort = errors.New("answer cut short")
+
+// graphQL runs a query, again after a pause where the storefront refuses it or
+// its answer is cut short.
+func (c *Client) graphQL(ctx context.Context, query string, variables map[string]any, out any) error {
 	for try := 1; ; try++ {
 		err := c.ask(ctx, query, variables, out)
-		if !errors.Is(err, errRefused) || try == refusalTries {
+		again := errors.Is(err, errRefused) || errors.Is(err, errCutShort)
+		if !again || try == refusalTries {
 			return err
 		}
 		select {
@@ -107,7 +105,7 @@ func (c *client) graphQL(ctx context.Context, query string, variables map[string
 	}
 }
 
-func (c *client) ask(ctx context.Context, query string, variables map[string]any, out any) error {
+func (c *Client) ask(ctx context.Context, query string, variables map[string]any, out any) error {
 	body, err := json.Marshal(map[string]any{"query": query, "variables": variables})
 	if err != nil {
 		return err
@@ -131,7 +129,11 @@ func (c *client) ask(ctx context.Context, query string, variables map[string]any
 			Message string `json:"message"`
 		} `json:"errors"`
 	}
-	err = json.NewDecoder(resp.Body).Decode(&response)
+	answer, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return fmt.Errorf("%w: %w", errCutShort, err)
+	}
+	err = json.Unmarshal(answer, &response)
 	if err != nil {
 		return err
 	}
@@ -148,21 +150,24 @@ type productPage struct {
 			HasNextPage bool   `json:"hasNextPage"`
 			EndCursor   string `json:"endCursor"`
 		} `json:"pageInfo"`
-		Nodes []product `json:"nodes"`
+		Nodes []Product `json:"nodes"`
 	} `json:"products"`
 }
 
-// products hands fn every product the search matches, oldest first. A query
+// Products hands fn every product the search matches, oldest first. A query
 // serves searchWindow products at most, so the walk starts a new one from
 // the creation time it reached; products sharing that time are served twice
 // and handed over once.
-func (c *client) products(ctx context.Context, search string, fn func(product)) error {
+func (c *Client) Products(ctx context.Context, search string, fn func(Product)) error {
 	seen := map[string]bool{}
 	since := ""
 	for {
 		query := search
 		if since != "" {
-			query += fmt.Sprintf(" AND created_at:>='%s'", since)
+			if query != "" {
+				query += " AND "
+			}
+			query += fmt.Sprintf("created_at:>='%s'", since)
 		}
 		from := since
 		var after any
