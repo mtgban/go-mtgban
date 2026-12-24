@@ -412,6 +412,68 @@ var tcgIDOverrides = map[int]int{
 	241356: 264252, // Fighting
 	241357: 264253, // Darkness
 	241358: 264254, // Metal
+	// Yu-Gi-Oh: the id names another rarity at the same number.
+	288189: 550971, // Purrely, RA02-EN018 Platinum Secret Rare
+	288191: 550974, // Purrely, RA02-EN018 Prismatic Collector's Rare
+	288192: 550973, // Purrely, RA02-EN018 Prismatic Ultimate Rare
+	360351: 668954, // Hecahands Yadel, PHRE-EN002 Starlight Rare
+	404796: 708270, // Performapal Skullcrobat Joker, LAVD-ENO03 Common
+	404797: 708269, // Performapal Skullcrobat Joker, LAVD-ENO03 Secret Rare
+	404835: 708349, // Speedroid Terrortop, LAVD-ENS03 Common
+	404836: 708348, // Speedroid Terrortop, LAVD-ENS03 Ultra Rare
+	404838: 708352, // Speedroid Taketomborg, LAVD-ENS05 Common
+	404839: 708351, // Speedroid Taketomborg, LAVD-ENS05 Ultra Rare
+	404849: 708363, // Speedroid Darumaknocker, LAVD-ENS15 Common
+	404850: 708362, // Speedroid Darumaknocker, LAVD-ENS15 Ultra Rare
+	404870: 708384, // Hi-Speedroid Glider #2, LAVD-ENS35 Common
+	404871: 708383, // Hi-Speedroid Glider #2, LAVD-ENS35 Ultra Rare
+	404872: 708386, // Hi-Speedroid Rubber Band Shooter, LAVD-ENS36 Common
+	404873: 708385, // Hi-Speedroid Rubber Band Shooter, LAVD-ENS36 Ultra Rare
+	64296:  58482,  // Flamvell Commando, ANPR-EN086 Ultimate Rare
+	64297:  33209,  // Flamvell Commando, ANPR-EN086 Ultra Rare
+	72252:  99880,  // Gem-Knight Tourmaline, SP15-EN001 Common
+	72257:  99888,  // Lava Battleguard, SP15-EN003 Common
+	72262:  99860,  // XX-Saber Boggart Knight, SP15-EN006 Common
+	72265:  99798,  // Constellar Algiedi, SP15-EN007 Shatterfoil
+	72268:  99808,  // Mobius the Mega Monarch, SP15-EN009 Common
+	72270:  99804,  // Stargazer Magician, SP15-EN010 Common
+	72280:  99816,  // Performapal Hip Hippo, SP15-EN015 Common
+	72286:  99864,  // Aria the Melodious Diva, SP15-EN018 Common
+	72288:  99810,  // Mozarta the Melodious Maestra, SP15-EN019 Shatterfoil
+	72297:  99812,  // Performapal Fire Mufflerlion, SP15-EN024 Common
+	72307:  99838,  // Raidraptor - Vanishing Lanius, SP15-EN029 Shatterfoil
+	72312:  99876,  // Frightfur Bear, SP15-EN031 Common
+	72313:  99840,  // Rune-Eyes Pendulum Dragon, SP15-EN032 Common
+	72316:  99794,  // X-Saber Souza, SP15-EN033 Shatterfoil
+	72320:  99790,  // Constellar Pleiades, SP15-EN035 Shatterfoil
+	72324:  99792,  // Polymerization, SP15-EN038 Common
+	72326:  99796,  // Gem-Knight Fusion, SP15-EN039 Common
+	72329:  99882,  // Hippo Carnival, SP15-EN040 Shatterfoil
+	72337:  99884,  // Illusion Balloons, SP15-EN044 Common
+	72340:  99868,  // Command Performance, SP15-EN046 Common
+	72347:  99856,  // Wall of Disruption, SP15-EN049 Common
+	73238:  58392,  // Latinum, Exarch of Dark World, PHSW-EN085 Ultimate Rare
+	79651:  163980, // Bitron, SP18-EN001 Starfoil Rare
+	79655:  163984, // Cyberse Wizard, SP18-EN003 Starfoil Rare
+	79667:  163996, // Linkslayer, SP18-EN009 Starfoil Rare
+	79671:  164000, // Dotscaper, SP18-EN011 Starfoil Rare
+	79677:  164005, // Cracking Dragon, SP18-EN014 Starfoil Rare
+	79683:  164012, // Gouki Riscorpio, SP18-EN017 Starfoil Rare
+	79687:  164016, // Gouki Twistcobra, SP18-EN019 Starfoil Rare
+	79693:  163976, // Trickstar Lycoris, SP18-EN022 Starfoil Rare
+	79699:  164020, // Gateway Dragon, SP18-EN025 Starfoil Rare
+	79703:  164024, // Linkbelt Wall Dragon, SP18-EN027 Starfoil Rare
+	79709:  164029, // Altergeist Silquitous, SP18-EN030 Starfoil Rare
+	79712:  164058, // Link Bumper, SP18-EN032 Starfoil Rare
+	79722:  164069, // Altergeist Primebanshee, SP18-EN037 Starfoil Rare
+	79728:  164036, // Trickstar Light Stage, SP18-EN040 Starfoil Rare
+	79738:  164045, // Three Strikes Barrier, SP18-EN045 Starfoil Rare
+	79744:  164052, // Altergeist Protocol, SP18-EN048 Starfoil Rare
+	82118:  58404,  // Blackwing - Kogarashi the Wanderer, EXVC-EN009 Ultimate Rare
+	82155:  58407,  // T.G. Wonder Magician, EXVC-EN040 Ultimate Rare
+	82206:  58412,  // Gladiator Beast Essedarii, EXVC-EN086 Ultimate Rare
+	84644:  95491,  // Nekroz of Gungnir, SECE-EN044 Ultimate Rare
+	86746:  194848, // Marincess Sea Horse, RIRA-EN003 Starlight Rare
 	// Yu-Gi-Oh!: no id sent.
 	66151: 26690, // Darklord Nurse Reficule, GX Tag Force Evolution
 	// Riftbound: the T1 2025 Worlds Signature Edition Bundle, T1S002.
