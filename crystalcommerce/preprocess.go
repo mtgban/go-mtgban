@@ -61,6 +61,9 @@ var (
 	// The shelves of what is no single card
 	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed|Booster Packs|Special Editions|Structure Decks$|Statues|Topps)\b`)
 
+	// A number run on to a Flesh and Blood name, "Voltic Bolt (Blue) 1HK023"
+	fabNumberRE = regexp.MustCompile(`^(.+?) \(?([A-Z0-9]{3}\d{3})\)?$`)
+
 	// "Fabled (Set 9)" and "Fabled (set 9)"
 	setNumberRE = regexp.MustCompile(`(?i) \(set \d+\)$`)
 
@@ -102,6 +105,10 @@ var spellings = map[matcher.Game][]struct {
 	matcher.GameRiftbound: {
 		// "T1S 001/005"
 		{regexp.MustCompile(`- T1S `), "- T1S"},
+	},
+	matcher.GameFleshAndBlood: {
+		// "GEM Pack 3- Rainbow Foil"
+		{regexp.MustCompile(`(GEM Pack \d)- `), "$1 - "},
 	},
 }
 
@@ -153,6 +160,14 @@ func readListing(game matcher.Game, p product) listing {
 	if game == matcher.GameFleshAndBlood {
 		// No listing has a number
 		l.name, end = parts[0], 1
+		if strings.Contains(full, "(Marvel)") && !strings.Contains(l.name, "(Marvel)") {
+			l.name += " (Marvel)"
+			parts[1] = strings.TrimSuffix(parts[1], " (Marvel)")
+		}
+		m := fabNumberRE.FindStringSubmatch(l.name)
+		if m != nil {
+			l.name, l.number = m[1], strings.ToUpper(m[2])
+		}
 	}
 	bare := bareNumberRE.FindStringSubmatch(parts[0])
 	if game == matcher.GamePokemon && end == len(parts) && bare != nil {
@@ -172,8 +187,8 @@ func readListing(game matcher.Game, p product) listing {
 		}
 	}
 	for _, m := range bracketRE.FindAllStringSubmatch(l.name, -1) {
-		if game == matcher.GameFleshAndBlood && colorRE.MatchString(m[1]) {
-			pitch = m[0]
+		if game == matcher.GameFleshAndBlood && (colorRE.MatchString(m[1]) || m[1] == "Marvel") {
+			pitch += m[0]
 			continue
 		}
 		l.addWord(m[1])
@@ -368,6 +383,15 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	switch b.Game {
 	case matcher.GamePokemon:
 		named = pokemonEditions(l)
+	case matcher.GameFleshAndBlood:
+		pack := gemPackRE.FindString(strings.Join(l.words, " "))
+		if pack != "" {
+			named, l.words = []string{pack}, nil
+		}
+		set := setNumbered(b, l)
+		if set != "" {
+			named = []string{set}
+		}
 	case matcher.GameOnePiece:
 		for _, word := range l.words {
 			m := releaseRE.FindStringSubmatch(word)
@@ -554,12 +578,19 @@ func matchIn(b *matcher.Backend, l listing, edition string) (string, error) {
 	switch {
 	case b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.edition, " Promos"):
 		// The shelf takes in the cards of several products, told by the number
-		elsewhere = l.number == "" && !fabPromos(landed)
+		elsewhere = l.number == "" && !fabPromos(landed) || edition != setNamed(b.Game, l.edition) && set != nil && set.Code != co.SetCode
 	case b.Game == matcher.GameOnePiece && strings.Contains(l.edition, "Promo") && len(co.PromoTypes) == 0 && boosterRE.MatchString(co.SetCode):
 		// A promo of no wording, and the card it reprints
 		elsewhere = true
 	case b.Game == matcher.GameOnePiece && strings.Contains(l.edition, "Prerelease"):
 		elsewhere = elsewhere || !strings.Contains(landed, "Release") && co.SetCode != "OP-PR"
+	}
+	if b.Game == matcher.GameFleshAndBlood && strings.EqualFold(l.number, co.Number) {
+		// A number there is of one set
+		elsewhere = false
+	}
+	if b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.name, "(Marvel)") && !co.HasPromoType("marvel") && !strings.Contains(co.Name, "Marvel") {
+		elsewhere = true
 	}
 	if elsewhere || !l.agrees(b, co) {
 		return "", fmt.Errorf("%w: %q %q on %s", errElsewhere, l.words, l.finish, co)
@@ -593,13 +624,32 @@ func (l listing) saysPromo(co *matcher.CardObject) bool {
 	})
 }
 
+// setNumbered is the set holding the Flesh and Blood card a listing numbers:
+// the numbers are of one set.
+func setNumbered(b *matcher.Backend, l listing) string {
+	if l.number == "" {
+		return ""
+	}
+	for _, code := range b.AllSets {
+		for _, card := range b.Sets[code].Cards {
+			if card.Number == l.number && slug(card.Name) == slug(l.name) {
+				return b.Sets[code].Name
+			}
+		}
+	}
+	return ""
+}
+
+// gemPackRE finds the giveaway pack a Flesh and Blood wording names.
+var gemPackRE = regexp.MustCompile(`GEM Pack \d`)
+
 // boosterRE matches the codes of the One Piece booster sets, not those of their
 // events, "OP16-RE".
 var boosterRE = regexp.MustCompile(`^(?:OP|EB)\d\d(?:-EB\d\d)?$`)
 
 // fabPromos reports whether a Flesh and Blood set is of nothing but promos.
 func fabPromos(set string) bool {
-	return strings.HasPrefix(set, "GEM Pack") || strings.Contains(set, "Promo")
+	return strings.HasPrefix(set, "GEM Pack") || strings.Contains(set, "Promo") || strings.Contains(set, "Blitz Deck")
 }
 
 // reprintRE finds the year of a Yu-Gi-Oh set's later print, "2020 Date
@@ -674,6 +724,9 @@ func settleGame(b *matcher.Backend, l listing, edition string, cardIDs []string)
 			return strings.Contains(name, run) && !strings.Contains(l.edition, run)
 		})
 	})
+	if b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.edition, " Promos") {
+		held = slices.DeleteFunc(held, func(co *matcher.CardObject) bool { return !fabPromos(setName(b, co)) })
+	}
 	set, _ := b.GetSetByName(edition)
 	if set != nil {
 		held = keep(held, func(co *matcher.CardObject) bool { return co.SetCode == set.Code })
@@ -756,6 +809,19 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Magic Carpet - The Flying Rug":   "Magic Carpet - Flying Rug",
 		"Little John - Robin's Companion": "Little John - Robin's Pal",
 	},
+	matcher.GameFleshAndBlood: {
+		"Backup Protocol (Blue)":                "Backup Protocol: BLU",
+		"Backup Protocol (Yellow)":              "Backup Protocol: YEL",
+		"Backup Protocol (Red)":                 "Backup Protocol: RED",
+		"Arakni, 5L!p3d 7hRu 73h cR4X":          "Arakni, 5L!p3d 7hRu 7h3 cR4X",
+		"Arakni, 5L!p3d 7hRu 73h cR4X (Marvel)": "Arakni, 5L!p3d 7hRu 7h3 cR4X (Marvel)",
+		"Kayo, Berseker Runt":                   "Kayo, Berserker Runt",
+		"Rugged Roiler":                         "Rugged Roller",
+		"Florian, Rotwood Harbringer":           "Florian, Rotwood Harbinger",
+		"Florian, Rotwood Harbringer (Marvel)":  "Florian, Rotwood Harbinger (Marvel)",
+		"Chain Brutality (Red)":                 "Chain of Brutality (Red)",
+		"Olympia, Prize Fighter":                "Olympia, Prized Fighter",
+	},
 }
 
 // editions are the names the shops give a set the datastore calls otherwise.
@@ -797,6 +863,12 @@ var editions = map[matcher.Game]map[string]string{
 		"One Piece Promos":                                "One Piece Promotion Cards",
 		"One Piece Promo Cards":                           "One Piece Promotion Cards",
 		"Starter Deck 10: Ultra Deck: The Three Captains": "Ultra Deck The Three Captains",
+	},
+	matcher.GameFleshAndBlood: {
+		"Round the Table":                 "Round the Table: TCCxLSS",
+		"Blitz Deck: 1st Strike - Terra":  "1st Strike",
+		"Blitz Deck: 1st Strike - Aurora": "1st Strike",
+		"Blitz Deck : Lexi":               "Blitz Deck: Tales of Aria - Lexi",
 	},
 	matcher.GameLorcana: {
 		"Disney Lorcana Promos": "Disney Lorcana Promo Cards",

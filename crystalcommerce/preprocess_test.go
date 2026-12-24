@@ -181,8 +181,13 @@ func TestFleshAndBlood(t *testing.T) {
 		{"Censor", "Dusk Till Dawn", "Censor|DTD|DTD226|nonfoil"},
 		{"Aether Quickening (Red) - OSC011", "Flesh & Blood Promos", "Aether Quickening (Red)|OSC|OSC011|nonfoil"},
 		{"Halo of Lumina Light - Rainbow Foil", "Flesh and Blood Promos", "Halo of Lumina Light|GEM-24446|GEM080|rainbowfoil"},
-		// Of a promo and of a set, which the listing does not tell
-		{"Angelic Wrath (Red) - Rainbow Foil", "Flesh & Blood Promos", ""},
+		// Of a promo and of a set, which the shelf tells
+		{"Angelic Wrath (Red) - Rainbow Foil", "Flesh & Blood Promos", "Angelic Wrath (Red)|PR|LGS161|rainbowfoil"},
+		{"Leave No Witnesses (Marvel) - Cold Foil", "Mastery Pack Assassin", "Leave No Witnesses (Marvel)|MPA|MPA156|coldfoil"},
+		{"Cintari Saber (CRU079)- Unlimited Edition", "Crucible of War", "Cintari Saber|CRU|CRU079|unlimitededitionnormal"},
+		{"Bittering Thorns (Yellow)", "Round the Table", "Bittering Thorns (Yellow)|TCC|TCC092|nonfoil"},
+		// A promo of its name has no number either
+		{"Fault Line", "Mastery Pack Guardian", "Fault Line|G24330|MPG032|nonfoil"},
 	})
 }
 
