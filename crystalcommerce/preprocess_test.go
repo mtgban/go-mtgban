@@ -48,6 +48,11 @@ func TestRiftbound(t *testing.T) {
 		{"Kai'Sa - Daughter of the Void - 247/298 - Promo - Foil", "Riftbound Singles: Promotional Cards", "Kai'Sa, Daughter of the Void|OPP|247|foil"},
 		{"Calm Rune - R02b - Promo - Foil", "Riftbound: Unleashed", "Calm Rune|UNL|R2b|foil"},
 		{"Bandle Tree - 278a/298 - Promo - Foil", "Riftbound Promos", "Bandle Tree|RWB|278a|foil"},
+		// Names the shops spell in ways of their own, found by their number
+		{"Seraphine Starry Eyed Songstress (Overnumbered) - 174/167 - Showcase - Foil", "Riftbound: Radiance", "Starry-Eyed Songstress|RAD|174|foil"},
+		{"Bushwack - 004/221 - Common - Foil", "SFD Spiritforged", "Bushwhack|SFD|4|foil"},
+		{"Lux Lady of Luminosity Starter - 021/024 - Rare", "Origins", "Lady of Luminosity|OGS|21|nonfoil"},
+		{"Ambessa, The Wolf (T1 Worlds Champion Signature Edition Bundle) - T1S 001/005 - Showcase - Foil", "Riftbound Singles: T1 2025 Worlds Champion Bundles", "Ambessa, The Wolf|T12025|T1S001|foil"},
 	})
 }
 
