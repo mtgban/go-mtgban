@@ -25,6 +25,9 @@ var reThick = regexp.MustCompile(`【([^】]+)】`)
 // stands alone or is the second side of a slash.
 var rePLSTCode = regexp.MustCompile(`^[A-Z0-9]{2,5}-\d+$`)
 
+// reListVersion reads the group a The List title puts past the card's name.
+var reListVersion = regexp.MustCompile(`》\(([^)]+)\)\[`)
+
 // reTrailingNumber reads a collector number the English product line states
 // alone, right after the bracketed set tag.
 var reTrailingNumber = regexp.MustCompile(`\]\((\d+)\)`)
@@ -542,6 +545,14 @@ func Preprocess(b *matcher.Backend, product Product) (*matcher.InputCard, error)
 		promoSet, promoNumber := treatedPromoPrinting(b, product.ProductName, cardName, edition, number, foil)
 		if promoSet != "" {
 			edition, variant = promoSet, promoNumber
+		}
+	}
+	// The versions of an Unstable card The List reprints share the code the
+	// title gives, and the group past the name says which one this is.
+	if edition == "The List" && len(b.MatchInSet(cardName, "ULST")) > 1 {
+		m := reListVersion.FindStringSubmatch(product.ProductName)
+		if m != nil {
+			variant = m[1]
 		}
 	}
 	variant = strings.TrimSpace(spaceSDCC(variant))
