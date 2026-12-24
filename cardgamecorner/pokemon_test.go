@@ -53,3 +53,27 @@ func TestEnergyName(t *testing.T) {
 		}
 	}
 }
+
+// TestMatchPokemon pins what a listing's wording does not say.
+func TestMatchPokemon(t *testing.T) {
+	b := gametest.Backend(t, matcher.GamePokemon)
+	cgc := &Cardgamecorner{backend: b}
+	for _, tt := range []struct {
+		card Card
+		want string
+	}{
+		{Card{Name: "Darkness Energy ", Edition: "Undaunted", Number: "79", Rarity: "Promo", SKU: "UD0079V2"}, "079-090_163857_reverseholofoil"},
+	} {
+		card := tt.card
+		card.Variants = []Variant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
+		in, err := preprocess(b, &card, 0)
+		if err != nil {
+			t.Errorf("%s: preprocess: %v", card.SKU, err)
+			continue
+		}
+		id, err := matchPokemon(cgc, &card, 0, in)
+		if err != nil || id != tt.want {
+			t.Errorf("%s: matchPokemon = %q, %v, want %q", card.SKU, id, err, tt.want)
+		}
+	}
+}
