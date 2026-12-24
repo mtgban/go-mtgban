@@ -156,6 +156,22 @@ var editionTable = map[string]string{
 }
 
 func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, error) {
+	// A SKU the table names is read from it, whatever its wording says
+	named, found := skuPrintings[b.Game][card.SKU]
+	if found {
+		set, err := b.GetSet(named.set)
+		if err != nil {
+			return nil, err
+		}
+		name, _, _ := strings.Cut(card.Name, " (")
+		return &matcher.InputCard{
+			Name:      cmp.Or(named.name, name),
+			Edition:   set.Name,
+			Variation: named.number,
+			Foil:      card.Variants[index].Foil == "Foil",
+			Finish:    gameFinish(b.Game, card, card.Variants[index], false),
+		}, nil
+	}
 	if b.Game != matcher.GameMagic {
 		return preprocessGame(b, card, index)
 	}
@@ -982,6 +998,7 @@ var promoBasicRuns = map[string]struct{ set, numberFormat string }{
 	"p2004ar":     {"PAL04", "%d"},
 	"p2005ar":     {"PAL05", "%d"},
 	"p2006ar":     {"PAL06", "%d"},
+	"2025dci":     {"SLP", "%d"},
 }
 
 // promoBasicPlacement answers the set and number a promo run's SKU spells.

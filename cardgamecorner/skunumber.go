@@ -7,6 +7,48 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
+// skuPrinting is the printing a SKU sells: its name where the store's is
+// another card's, its set code and its number.
+type skuPrinting struct{ name, set, number string }
+
+// skuPrintings names the printings whose listing states a wrong number,
+// name or shelf, by game and SKU.
+var skuPrintings = map[matcher.Game]map[string]skuPrinting{
+	matcher.GameMagic: {
+		"PFDN0001V2":  {"", "PFDN", "1s"},
+		"PMKM0212V1":  {"", "PMKM", "212s"},
+		"p2019ELD030": {"", "PELD", "111s"},
+		"PELD0392V3":  {"", "ELD", "392"},
+		"PPAFR0397V3": {"", "AFR", "397"},
+		"SLDMCON01":   {"", "PF25", "1"},
+		"WOC0143":     {"Pollenbright Wings", "WOC", "143"},
+		"XNEO0425":    {"", "NEO", "425"},
+		"p2015ORI064": {"", "PORI", "64"},
+	},
+	matcher.GamePokemon: {
+		"BCR0134V2": {"", "PR-1539", "134"},
+		"HS0039V2":  {"", "PR-1539", "039"},
+		"PR0012":    {"", "PR-1539", "WotC League Promo"},
+		"RR0097V2":  {"", "PR-1539", "097"},
+		"SV0017V2":  {"Butterfree FB", "PR-1539", "017"},
+		"UD0079V2":  {"", "PR-1539", "079"},
+		"UL0024V2":  {"", "PR-1539", "024"},
+	},
+	matcher.GameRiftbound: {
+		"OGNX0202": {"", "OPP", "202"},
+	},
+	matcher.GameYuGiOh: {
+		"GX10003":   {"", "GX1", "GX1-EN001"},
+		"GX020001":  {"", "GX02", "GX02-EN003"},
+		"GX050001":  {"Nurse Reficule the Fallen One", "GX05", "GX05-EN001"},
+		"JUMP0002":  {"Red-Eyes B. Dragon", "JMP", "JMP-002"},
+		"RA04V5234": {"", "RA04", "RA04-EN235 Quarter Century Secret Rare"},
+		"RA04V5235": {"", "RA04", "RA04-EN234 Quarter Century Secret Rare"},
+		"RA05V6016": {"", "RA05", "RA05-EN016 Ultimate Rare"},
+		"RA05V6045": {"", "RA05", "RA05-EN045 Ultimate Rare"},
+	},
+}
+
 // numberedSKUPrefixes open the SKUs of the shelves whose version tag counts
 // the store's own index, where the number the listing states names the
 // printing: the Lord of the Rings Holiday Release and the Secret Lair
