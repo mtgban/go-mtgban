@@ -27,6 +27,8 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Utter End (Promo Pack) [Khans of Tarkir Promos]", "NM-Mint", "PKTK-210-PROMO-PACK-EN-NF-1", "Utter End|PKTK|210p|nonfoil"},
 		{binderPOS, "Utter End [Khans of Tarkir Prerelease Promos]", "NM-Mint Foil", "PKTK-210-EN-FO-1", "Utter End|PKTK|210s|foil"},
 		{binderPOS, "Deathbringer Regent (Launch) [Dragons of Tarkir Prerelease Promos]", "NM-Mint Foil", "PDTK-96-LAUNCH-EN-FO-1", "Deathbringer Regent|PDTK|96|foil"},
+		// A code of the shop's own that is another set's in the datastore
+		{binderPOS, "Spectacular Spider-Man (Borderless) [Marvel's Spider-Man Prerelease Promos]", "Near Mint Foil", "PSPL-14-EN-FO-1", "Spectacular Spider-Man|PSPM|14s|foil"},
 		{binderPOS, "Plains (251) (Full Art) [Battle for Zendikar]", "NM-Mint", "BFZ-251-FULLART-EN-NF-1", "Plains|BFZ|251|nonfoil"},
 		{binderPOS, "Plains (251) [Battle for Zendikar]", "NM-Mint", "BFZ-251-EN-NF-1", "Plains|BFZ|251a|nonfoil"},
 		{binderPOS, "Island (308) (Surge Foil) [Warhammer 40,000]", "NM-Mint Foil", "40K-308-SURGE-EN-FO-1", "Island|40K|308★|foil"},
@@ -104,6 +106,10 @@ func TestMatch(t *testing.T) {
 
 		{pairTitle, "Admiral Beckett Brass [LIST - 217/279]", "Near Mint / English / Normal", "5528328", "Admiral Beckett Brass|PLST|XLN-217|nonfoil"},
 		{pairTitle, "Coiling Oracle (Retro Frame) [RVR - 361]", "Near Mint / English / Normal", "7630330", "Coiling Oracle|RVR|361|nonfoil"},
+		// A promo shelf numbered from 1, under the set's code or the shop's own
+		{parenTitle, "Pillage (198) (Arena League 2000) (PAL00) - Foil", "NM - Near Mint", "MTG-800-F0-13903", "Pillage|PAL00|5|foil"},
+		{hashSKU, "Rampant Growth (Foil Etched) [Wizards Play Network 2023] Foil", "Near Mint Foil", "MTG-WPN-001-F-QCC5LPABCD-1", "Rampant Growth|PW23|9|etched"},
+		{binderPOS, "Arni Brokenbrow (Showcase) [Kaldheim]", "Near Mint", "PKHM-310-EN-NF-1", "Arni Brokenbrow|KHM|310|nonfoil"},
 		// A code or an edition spelled the shop's own way
 		{pairTitle, "Maelstrom Pulse [UMA:BT - U24]", "Near Mint / English / Foil", "1", "Maelstrom Pulse|PUMA|U24|foil"},
 		{binderPOS, "Robe of Stars (Showcase) [Edge of Eternities Special Guests]", "Near Mint", "EOSG-121-EN-NF-1", "Robe of Stars|SPG|121|nonfoil"},
@@ -180,8 +186,10 @@ func TestImage(t *testing.T) {
 		{"Oft-Nabbed Goat (ECC)", "files/" + other + "_a.png", ""},
 		// The shops mistype numbers
 		{"Oft-Nabbed Goat (0012) (ECC)", "files/" + goat + "_a.png", "Oft-Nabbed Goat|ECC|11|nonfoil"},
+		// A promo shelf counts its cards, and the picture tells which it is
+		{"Bone Shredder (001) (Media) (PMEI) - Foil", "files/" + id("PMEI", "Bone Shredder", "2021-2", "scryfallId") + ".png", "Bone Shredder|PMEI|2021-2|foil"},
 	} {
-		l, _ := parenTitle(product{Title: tc.title}, variant{Title: "NM - Near Mint"})
+		l, _ := parenTitle(product{Title: tc.title}, variant{Title: "NM - Near Mint", SKU: "MTG-800-F0-0001"})
 		l.image = "https://cdn.shopify.com/s/files/1/0669/" + tc.image + "?v=1"
 		got := ""
 		cardID, err := match(b, l)
