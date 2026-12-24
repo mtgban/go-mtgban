@@ -132,6 +132,9 @@ func TestProcessProduct(t *testing.T) {
 		{"PW25", "14", false, false, mtgban.NM}:  0.40,
 		{"PW25", "14", true, false, mtgban.NM}:   2.00,
 		{"PW25", "6", false, false, mtgban.NM}:   0.40,
+		// The front of a meld pair is lettered, before a prerelease stamp's s
+		{"INR", "157", true, false, mtgban.NM}:   1.84,
+		{"PBRO", "238s", true, false, mtgban.NM}: 7.95,
 	}
 	if !maps.Equal(got, want) {
 		t.Errorf("got %v\nwant %v", got, want)

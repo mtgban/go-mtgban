@@ -900,6 +900,84 @@
           ]
         }
       ]
+    },
+    {
+      "id": 16077054050636,
+      "title": "Hanweir Garrison // Hanweir, the Writhing Township (157a)",
+      "handle": "mtg-singles-inr-hanweirgarrisonhanweirthewrithingtownship-157a",
+      "vendor": "Magic: The Gathering",
+      "product_type": "Singles",
+      "variants": [
+        {
+          "id": 58733809467724,
+          "sku": "cc-inr-hanweirgarrisonhanweirthewrithingtownship-157a-nm-f",
+          "available": true,
+          "price": "1.84",
+          "option1": "Foil",
+          "option2": "Near Mint",
+          "option3": null
+        },
+        {
+          "id": 58733809500492,
+          "sku": "cc-inr-hanweirgarrisonhanweirthewrithingtownship-157a-nm-nf",
+          "available": false,
+          "price": "1.07",
+          "option1": "Non-Foil",
+          "option2": "Near Mint",
+          "option3": null
+        }
+      ],
+      "options": [
+        {
+          "name": "Card Finish",
+          "position": 1,
+          "values": [
+            "Foil",
+            "Non-Foil"
+          ]
+        },
+        {
+          "name": "Condition",
+          "position": 2,
+          "values": [
+            "Near Mint"
+          ]
+        }
+      ]
+    },
+    {
+      "id": 16222569267532,
+      "title": "The Mightstone and Weakstone // Urza, Planeswalker (238as) - Date Stamped",
+      "handle": "cc-pbro-the-mightstone-and-weakstone-urza-planeswalker-238as-02e9ee05b2b046db80549b5de4e55a79",
+      "vendor": "Magic: The Gathering",
+      "product_type": "Singles",
+      "variants": [
+        {
+          "id": 59421316022604,
+          "sku": "cc-pbro-the-mightstone-and-weakstone-urza-planeswalker-238as-a79-nm-f",
+          "available": true,
+          "price": "7.95",
+          "option1": "Foil",
+          "option2": "Near Mint",
+          "option3": null
+        }
+      ],
+      "options": [
+        {
+          "name": "Card Finish",
+          "position": 1,
+          "values": [
+            "Foil"
+          ]
+        },
+        {
+          "name": "Condition",
+          "position": 2,
+          "values": [
+            "Near Mint"
+          ]
+        }
+      ]
     }
   ]
 }

@@ -169,7 +169,7 @@ func (tt *TrollTrader) matchIn(name, setCode, number string, foil, etched bool) 
 	// unless that number names another printing of the card
 	renumbered := co.HasPromoType(magic.PromoTypePlaytest) &&
 		len(tt.backend.MatchInSetNumber(co.Name, co.SetCode, number)) == 0
-	if !strings.EqualFold(co.SetCode, setCode) || !sameNumber(number, co.Number, etched) && !renumbered {
+	if !strings.EqualFold(co.SetCode, setCode) || !sameNumber(number, co.Number, etched, co.Layout == "meld") && !renumbered {
 		return "", fmt.Errorf("%s %s landed on %s %s", setCode, number, co.SetCode, co.Number)
 	}
 	return cardID, nil
@@ -178,9 +178,14 @@ func (tt *TrollTrader) matchIn(name, setCode, number string, foil, etched bool) 
 // sameNumber reports whether the store's number names the printing the
 // datastore numbers landed. The store numbers a foil the datastore files
 // apart, as "89★", the same as the plain card, and suffixes an etched one
-// "273e" the datastore does not.
-func sameNumber(number, landed string, etched bool) bool {
-	return landed == number || landed == number+"★" || etched && number == landed+"e"
+// "273e" the datastore does not. It letters the front of a meld pair,
+// "96a" or "238as" under a prerelease stamp, which the datastore leaves bare.
+func sameNumber(number, landed string, etched, meld bool) bool {
+	if landed == number || landed == number+"★" || etched && number == landed+"e" {
+		return true
+	}
+	base, stamped := strings.CutSuffix(landed, "s")
+	return meld && (number == landed+"a" || stamped && number == base+"as")
 }
 
 func (tt *TrollTrader) logError(err error, name, setCode, number, finish string) {
