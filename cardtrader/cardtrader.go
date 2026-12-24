@@ -1003,7 +1003,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 
 		// A starter deck's exclusive foil is its card's Holofoil, and only
 		// the version says a blueprint is one.
-		if ct.gameID == GameLorcana && lorcanaStarterFoils[blueprint.Version] {
+		if ct.gameID == GameLorcana && lorcanaStarterFoil(blueprint.Version) {
 			holo, err := ct.backend.MatchIDFinish(cardID, "Holofoil")
 			if err != nil {
 				continue
