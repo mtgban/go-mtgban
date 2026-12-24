@@ -80,6 +80,9 @@ func TestFleshAndBlood(t *testing.T) {
 func TestGundam(t *testing.T) {
 	testGame(t, gametest.Backend(t, matcher.GameGundam), []gameCase{
 		{pairGame, "Gundam Exia (ST07-002) (C+) [ST07 - ST07-002]", "Near Mint / English / Holofoil", "", "Gundam Exia|ST07|ST07-002|holofoil"},
+		{dashGame, "Gundam Card Game - Stardust Trails - GM Custom (LKUncommon +) - GD06-009_p1", "Default Title", "GDSC-GD06-009_p1", "GM Custom|GD06|GD06-009|holofoil"},
+		{dashGame, "Gundam Card Game - Freedom Ascension - Haow Gundam (Link Rare +) - GD05-036_p1", "Default Title", "", "Haow Gundam|GD05|GD05-036|holofoil"},
+		{dashGame, "Gundam Card Game - GD-04: Phantom Aria - Zeong (Head) (C) - T-023", "Default Title", "GDSC-GD04-T-023-C", "Zeong Token (Head)|GD04|T-023|nonfoil"},
 	})
 }
 
@@ -101,11 +104,28 @@ func TestOnePiece(t *testing.T) {
 		{codeGame, "Jewelry Bonney (ST02-007) (OPRP)", "Near Mint", "8389737", "Jewelry Bonney|OP-RP|ST02-007|nonfoil"},
 		{codeGame, "Trafalgar Law (ST02-009) (OPRP)", "Near Mint", "8389762", "Trafalgar Law|OP-RP|ST02-009|nonfoil"},
 		{dashGame, "One Piece - Premium Booster - Otama (Uncommon) - PRB-01-OP01-006a", "Default Title", "OPSC-PRB-01-OP01-006a", "Otama|PRB01|OP01-006|foil"},
+		// The second volume's reprint, and its foil
+		{dashGame, "One Piece - Premium Booster 02 - Curly.Dadan (Uncommon) - OP02-005", "Default Title", "OPSC-PRB02-OP02-005", "Curly.Dadan|PRB02|OP02-005|nonfoil"},
+		{dashGame, "One Piece - Premium Booster 02 - Curly.Dadan (Uncommon) - OP02-005a", "Default Title", "OPSC-PRB02-OP02-005a", "Curly.Dadan|PRB02|OP02-005|foil"},
 	})
+	// The volume's own cards have an alternate art instead
+	var own []string
+	for _, number := range []string{"PRB02-003", "PRB02-003a"} {
+		l, _ := dashGame(b.Game, product{Title: "One Piece - Premium Booster 02 - Lucky.Roux (Rare) - " + number}, variant{Title: "Default Title"})
+		cardID, err := matchGame(b, l)
+		if err != nil {
+			t.Fatalf("%s: %v", number, err)
+		}
+		own = append(own, cardID)
+	}
+	if own[0] == own[1] {
+		t.Errorf("PRB02-003a and its plain card are both %s", own[0])
+	}
+	// A DON!! card has no number to be told by, and is a card all the same
 	l, _ := bracketGame(b.Game, product{Title: "DON!! Card (Gold) [Royal Blood]"}, variant{Title: "Near Mint"})
 	_, err := matchGame(b, l)
-	if !errors.Is(err, matcher.ErrUnsupported) {
-		t.Errorf("a DON!! card: got %v, want unsupported", err)
+	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a DON!! card: got %v, want an error to log", err)
 	}
 }
 
@@ -170,6 +190,9 @@ func TestRiftbound(t *testing.T) {
 		{bracketGame, "Yasuo - Windrider (Alternate Art) (205a/298) [Origins] Foil", "Near Mint", "RIF-O-205a/298-F-XJPP5CAEEU-1", "Yasuo|OGN|205a|foil"},
 		{companionGame, "Needlessly Large Yordle (55)", "Foil / Near Mint", "cc-spf-needlesslylargeyordle-55-nm-f", "Needlessly Large Yordle|SFD|55|foil"},
 		{dashGame, "Riftbound: League of Legends TCG - Spiritforged - Against the Odds - 001/221", "Default Title", "RIFT-SFD-001-866723", "Against the Odds|SFD|1|nonfoil"},
+		// The one promo of its name, and one of several
+		{bracketGame, "Final Spark [Organized Play Promos]", "Near Mint Foil", "", "Final Spark|OPP|22|foil"},
+		{bracketGame, "Calm Rune [Organized Play Promos]", "Near Mint Foil", "", ""},
 	})
 }
 
