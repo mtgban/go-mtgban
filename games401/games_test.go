@@ -174,6 +174,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"SDWD-EN018", "Unlimited",
 		},
 		{
+			"a starter deck's rainbow foil, which the datastore files as Holofoil",
+			matcher.GameLorcana,
+			gameRow("Judy Hopps (Uncovering Clues) - 156/204 - Super Rare (Whispers in the Well Starter Deck Rainbow Foil)", "Normal", "Disney Lorcana Singles", "TCG_653916"),
+			"156", "Holofoil",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
@@ -224,7 +230,7 @@ func gameRow(display, finish, productType string, tags ...string) product {
 
 // Rows whose id names another printing than the title, or a printing the
 // datastore does not keep, are refused, and a language copy it does not
-// carry, or a treatment it names no finish for, is unsupported.
+// carry is unsupported.
 func TestResolveTCGTitleRefusals(t *testing.T) {
 	for _, tt := range []struct {
 		desc        string
@@ -269,12 +275,6 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			matcher.GamePokemon,
 			gameRow("Charizard V - 017/172 - Ultra Rare", "Holofoil", "Pokemon Singles", "TCG_257293"),
 			false,
-		},
-		{
-			"a starter deck rainbow foil the datastore does not keep",
-			matcher.GameLorcana,
-			gameRow("Judy Hopps (Uncovering Clues) - 156/204 - Super Rare (Whispers in the Well Starter Deck Rainbow Foil)", "Normal", "Disney Lorcana Singles", "TCG_653916"),
-			true,
 		},
 		{
 			// The datastore keeps this promo as a plain printing alone.

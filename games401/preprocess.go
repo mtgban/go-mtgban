@@ -681,8 +681,8 @@ func titleLanguage(display string) string {
 // no printing at its number is sold in a print run the title names: the
 // feed calls a holo-only promo Normal, and a Yu-Gi-Oh title and the feed
 // can name different editions of a card printed in one. A title naming a
-// foil treatment lands that way only on a foil, so a rainbow foil or a
-// reverse holo is never priced as a plain-only printing.
+// foil treatment lands that way only on a foil, so a cold foil or a reverse
+// holo is never priced as a plain-only printing.
 func (g *Games401) matchTitleFinish(id string, product product) (string, error) {
 	finishes, held := titleFinishes(product.DisplayName, product.Finish)
 	// A finish the game does not name at all, Normal for Yu-Gi-Oh, is
@@ -716,8 +716,8 @@ func (g *Games401) matchTitleFinish(id string, product product) (string, error) 
 			return holoID, nil
 		}
 	}
-	// A treatment the game names no finish for, a starter deck's rainbow
-	// foil, is one the datastore does not sell.
+	// A treatment the game names no finish for is one the datastore does not
+	// sell.
 	if held && errors.Is(err, matcher.ErrCardUnnamedFinish) {
 		err = fmt.Errorf("%w: %w", matcher.ErrUnsupported, err)
 	}
@@ -780,11 +780,11 @@ func soldOnce(co *matcher.CardObject) bool {
 // "Unlimited", "Limited Edition") joined to its treatment ("Reverse Holo",
 // "Holo", "(Foil)", "Non-Holo"), since two listings the feed tags and
 // finishes alike are told apart only there. A title naming a treatment is
-// held to it, so a starter deck's rainbow foil the datastore does not keep
-// is not priced as the plain card. Otherwise the feed's finish follows,
-// spelled the way the matcher reads it, without a Reverse Holofoil the
-// title does not name, as every reverse holo title does; and a title naming
-// nothing at all is last read as Normal. It also reports whether the title
+// held to it, so a reverse holo the datastore does not keep is not priced as
+// the plain card. A starter deck's "Rainbow Foil" is its Holofoil. Otherwise
+// the feed's finish follows, spelled the way the matcher reads it, without a
+// Reverse Holofoil the title does not name, as every reverse holo title
+// does; and a title naming nothing at all is last read as Normal. It also reports whether the title
 // named a treatment other than Normal.
 func titleFinishes(display, feed string) ([]string, bool) {
 	run, treatment := "", ""
@@ -805,7 +805,7 @@ func titleFinishes(display, feed string) ([]string, bool) {
 	case strings.Contains(wording, "reverse holo"):
 		treatment = "Reverse Holofoil"
 	case strings.Contains(wording, "rainbow foil"):
-		treatment = "Rainbow Foil"
+		treatment = "Holofoil"
 	case strings.Contains(wording, "cold foil"):
 		treatment = "Cold Foil"
 	case nonFoilWord.MatchString(wording):
