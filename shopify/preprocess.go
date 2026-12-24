@@ -71,8 +71,8 @@ type listing struct {
 	// pictured marks a shop naming every picture by the card's id.
 	pictured bool
 
-	// japanese marks a copy in that language, sold where the art was printed
-	// in no other.
+	// japanese marks a foreign copy in that language, the one some arts were
+	// printed in alone.
 	japanese bool
 }
 
@@ -287,6 +287,8 @@ func (l *listing) readPromo() {
 func vendorTitle(p product, v variant) (listing, bool) {
 	name, finish, wording, ok := cutVendor(p)
 	var l listing
+	copied := v.Title
+	v.Title = strings.NewReplacer(" (Japanese)", "", " Japanese", "", "Japanese - ", "").Replace(v.Title)
 	if ok {
 		l.edition = p.Vendor
 		l.name, l.variation = splitGroups(codeGroupRE.ReplaceAllString(name, "") + " " + wording)
@@ -297,10 +299,9 @@ func vendorTitle(p product, v variant) (listing, bool) {
 	} else {
 		l, ok = binderPOS(p, v)
 	}
-	l.readCopy(v.Title)
+	l.readCopy(copied)
 	l.pictured = true
-	l.japanese = strings.Contains(v.SKU, "-JA-") || strings.Contains(l.variation, "Japanese")
-	l.foreign = l.foreign && !l.japanese
+	l.foreign = l.foreign || strings.Contains(v.SKU, "-JA-") || strings.Contains(l.variation, "Japanese")
 	return l, ok
 }
 
@@ -660,9 +661,6 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		cardID := matchPicture(b, l)
 		if cardID != "" {
 			return cardID, nil
-		}
-		if l.japanese {
-			return "", matcher.ErrUnsupported
 		}
 	}
 	cardID, err := matchTitle(b, l)

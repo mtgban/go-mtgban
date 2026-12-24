@@ -110,6 +110,10 @@ func TestMatch(t *testing.T) {
 		{parenTitle, "Pillage (198) (Arena League 2000) (PAL00) - Foil", "NM - Near Mint", "MTG-800-F0-13903", "Pillage|PAL00|5|foil"},
 		{hashSKU, "Rampant Growth (Foil Etched) [Wizards Play Network 2023] Foil", "Near Mint Foil", "MTG-WPN-001-F-QCC5LPABCD-1", "Rampant Growth|PW23|9|etched"},
 		{binderPOS, "Arni Brokenbrow (Showcase) [Kaldheim]", "Near Mint", "PKHM-310-EN-NF-1", "Arni Brokenbrow|KHM|310|nonfoil"},
+		// A Japanese copy is the art printed in Japanese alone, or no card
+		{binderPOS, "Krosan Grip (Japanese) [Strixhaven: Mystical Archive]", "Near Mint", "STA-116-JA-NF-1", "Krosan Grip|STA|116|nonfoil"},
+		{pairTitle, "Shock (JP Alternate Art) [STA - 107]", "Near Mint / Japanese / Foil", "1", "Shock|STA|107|foil"},
+		{binderPOS, "Defiant Strike [Khans of Tarkir]", "Near Mint", "KTK-7-JA-NF-1", ""},
 		// The promo pack named by the edition alone
 		{binderPOS, "Hop to It [Bloomburrow Promo Pack]", "Near Mint Foil", "Z0MTGPromoPack-F5Hop to It", "Hop to It|BLB|381|foil"},
 		{binderPOS, "Mountain (4) [Core Set 2020 Promo Pack]", "Near Mint", "PPP1-4-EN-NF-1", "Mountain|PPP1|4|nonfoil"},
@@ -123,13 +127,14 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Lost Jitte [Outlaws of Thunder Junction: The Big Score]", "Near Mint", "Z0MTGOutlaTJTB-0Lost Jitte", "Lost Jitte|BIG|23|nonfoil"},
 		{binderPOS, "Heedless One [Duel Decks: Elves vs. Goblins]", "Near Mint", "EVG-7-EN-NF-1", "Heedless One|DD1|7|nonfoil"},
 	} {
-		l, ok := tc.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
+		scraper := Shopify{backend: b, store: store{read: tc.read}}
+		l, ok := scraper.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
 		if !ok {
 			t.Errorf("%s %s: unread", tc.title, tc.sku)
 			continue
 		}
 		got := ""
-		cardID, err := match(b, l)
+		cardID, err := scraper.match(l)
 		if err == nil {
 			co, err := b.GetUUID(cardID)
 			if err != nil {
@@ -261,6 +266,7 @@ func TestVendorTitle(t *testing.T) {
 		// Japanese art, and a Japanese copy of an English card
 		{"Saheeli, Sublime Artificer (Japanese Alternate Art) [War of the Spark]", magicVendor, "Lightly Played Foil", "WAR-234★-JA-FO-2", "ac555b4e-c682-46d2-a99e-1bd1656155d7", "Saheeli, Sublime Artificer|WAR|234★|foil"},
 		{"Temur Sabertooth [Year of the Tiger 2022]", magicVendor, "Near Mint Foil", "PL22-1-JA-FO-1", "bfe0e97c-9924-4e70-ad0b-344fadebd2d1", ""},
+		{"Library of Leng [Foreign Black Border]", magicVendor, "Japanese - Moderately Played", "", "8ad8555d-fd00-4b5b-925c-98230f4fdff4", ""},
 		// The picture is of another card
 		{"Endbringer [Oath of the Gatewatch]", magicVendor, "Near Mint", "OGW-3-EN-NF-1", "ac555b4e-c682-46d2-a99e-1bd1656155d7", "Endbringer|OGW|3|nonfoil"},
 	} {
