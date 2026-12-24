@@ -94,7 +94,12 @@ var finishes = map[string]string{
 var spellings = map[matcher.Game][]struct {
 	re   *regexp.Regexp
 	with string
-}{}
+}{
+	matcher.GameRiftbound: {
+		// "T1S 001/005"
+		{regexp.MustCompile(`- T1S `), "- T1S"},
+	},
+}
 
 // readListing takes a name apart at its dashes: "Dr. Facilier - Remarkable
 // Gentleman - 39/204 - Rare - Cold Foil" and "Park Heights Pegasus -
@@ -381,6 +386,9 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 		}
 	}
 
+	if b.Game == matcher.GameRiftbound && strings.HasSuffix(l.number, "/024") {
+		named = []string{"Proving Grounds"}
+	}
 	// The runes given away have a letter of their own in the set, "R02b"
 	short, _, _ := strings.Cut(l.number, "/")
 	lettered := short != "" && short[len(short)-1] >= 'a'
@@ -706,7 +714,13 @@ var insertRE = regexp.MustCompile(`^DON!!`)
 
 // misspelt are the names CrystalCommerce's own catalog has wrong, which every
 // shop lists by, and the card's.
-var misspelt = map[matcher.Game]map[string]string{}
+var misspelt = map[matcher.Game]map[string]string{
+	matcher.GameRiftbound: {
+		"Bushwack":             "Bushwhack",
+		"Mischevious Marai":    "Mischievous Marai",
+		"Shadowcloaked Lurker": "Shadowblade Lurker",
+	},
+}
 
 // editions are the names the shops give a set the datastore calls otherwise.
 var editions = map[matcher.Game]map[string]string{
@@ -818,6 +832,9 @@ var editions = map[matcher.Game]map[string]string{
 	},
 	matcher.GameRiftbound: {
 		"Riftbound Origins":               "Origins",
+		"Origins: Proving Grounds":        "Proving Grounds",
+		"Origins Proving Grounds":         "Proving Grounds",
+		"Origins Proving Ground":          "Proving Grounds",
 		"Riftbound Organized Play Promos": "Riftbound Organized Play Promotional Cards",
 		"Riftbound Promos":                "Riftbound Promotional Cards",
 		"Promotional Cards":               "Riftbound Promotional Cards",
@@ -876,6 +893,8 @@ func setNamed(game matcher.Game, shelf string) string {
 				return m[1]
 			},
 		)
+	case matcher.GameRiftbound:
+		steps = append(steps, func(s string) string { return setCodeRE.ReplaceAllString(s, "$1$2") })
 	case matcher.GameOnePiece:
 		steps = append(steps, func(s string) string { return codeRE.ReplaceAllString(s, "") })
 	case matcher.GameGundam:
