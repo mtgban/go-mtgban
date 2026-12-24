@@ -10,7 +10,7 @@ import (
 // TestSealedPrice places a product by TCGplayer's id whatever its title, and
 // by its name where the datastore lacks the id.
 func TestSealedPrice(t *testing.T) {
-	const box, pack = "Odyssey Booster Box", "Odyssey Booster Pack"
+	const box, pack, deck = "Odyssey Booster Box", "Odyssey Booster Pack", "Odyssey Theme Deck"
 	b := &matcher.Backend{
 		Game:           matcher.GameMagic,
 		UUIDs:          map[string]*matcher.CardObject{},
@@ -21,6 +21,7 @@ func TestSealedPrice(t *testing.T) {
 	}
 	b.AddSealed(box, box, "ODY", "", map[string]string{"tcgplayerProductId": "11"})
 	b.AddSealed(pack, pack, "ODY", "", nil)
+	b.AddSealed(deck, deck, "ODY", "", map[string]string{"tcgplayerProductId": "15"})
 	b.SortSealed()
 	b.IndexSets()
 
@@ -31,10 +32,14 @@ func TestSealedPrice(t *testing.T) {
 		// Another product, whose title is the first one's
 		{id: "3", tcgID: "13", name: "Odyssey - Booster Box", set: "Odyssey", path: "/other", price: 5, quantity: 1},
 		{id: "4", tcgID: "14", name: "Odyssey - Booster Pack (Japanese)", set: "Odyssey", path: "/jp", price: 9, quantity: 1},
+		// Two with pictures of the shop's own, which say no id
+		{id: "5", name: "Odyssey - Theme Deck", set: "Odyssey", path: "/deck", price: 20, quantity: 1},
+		{id: "6", name: "Odyssey - Mystery Tin", set: "Odyssey", path: "/tin", price: 30, quantity: 1},
 	})
 	for uuid, want := range map[string]mtgban.InventoryEntry{
 		box:  {Price: 900, Quantity: 2, OriginalID: "11", InstanceID: "1", URL: retailURL + "/box"},
 		pack: {Price: 70, Quantity: 3, OriginalID: "12", InstanceID: "2", URL: retailURL + "/pack"},
+		deck: {Price: 20, Quantity: 1, InstanceID: "5", URL: retailURL + "/deck"},
 	} {
 		got := s.Inventory()[uuid]
 		if len(got) != 1 {
