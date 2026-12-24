@@ -80,6 +80,9 @@ var (
 	// Untapped Games' code ahead of a Lorcana set's name, "DLC09 Fabled"
 	lorcanaCodeRE = regexp.MustCompile(`^DLC\d\d `)
 
+	// The shelves of Pokemon sets sold in Asia alone
+	asianRE = regexp.MustCompile(`\bJP\b|\bJAP\b|^GSC - VS$|^M2a: `)
+
 	// The art of a Magic card in an English booster, which is no language
 	altArtRE = regexp.MustCompile(`Japanese (?:Alternat(?:e|ive) Arts?|Full Art)`)
 
@@ -174,6 +177,12 @@ var spellings = map[matcher.Game][]struct {
 		// "Emblem - Tamiyo, the Moon Sage"
 		{regexp.MustCompile(`^Emblem - ([^/]+?)( - Foil)?$`), "$1 Emblem$2"},
 	},
+	matcher.GamePokemon: {
+		// "Pikachu #58/102", "Mew 8/18- Holo" and "Mew ex - SVP 053"
+		{regexp.MustCompile(` #`), " "},
+		{regexp.MustCompile(`(\d/\d+) ?- ?`), "$1 - "},
+		{regexp.MustCompile(`- (MEP|SVP|SWSH) (\d{3})\b`), "- $1$2"},
+	},
 	matcher.GameYuGiOh: {
 		// "FET-EN035 -- Ultimate Rare" and "MGED-EN003 -Gold Rare"
 		{regexp.MustCompile(`(-EN[A-Z]*\d+) ?-{1,2} ?`), "$1 - "},
@@ -198,6 +207,9 @@ func readListing(game matcher.Game, p product) listing {
 		said = strings.TrimPrefix(said, "Russian - ")
 	}
 	l.foreign = foreignRE.MatchString(said)
+	if game == matcher.GamePokemon {
+		l.foreign = l.foreign || asianRE.MatchString(p.category)
+	}
 
 	full := strings.TrimPrefix(p.name, ".")
 	if game == matcher.GamePokemon || game == matcher.GameOnePiece {
@@ -291,6 +303,9 @@ func readListing(game matcher.Game, p product) listing {
 			l.addWord(m[1])
 		}
 		l.addWord(bracketRE.ReplaceAllString(part, ""))
+	}
+	if game == matcher.GamePokemon {
+		l.name = strings.TrimSuffix(l.name, " JUMBO OVERSIZED")
 	}
 	l.name = cmp.Or(misspelt[game][l.name], l.name)
 	if game == matcher.GameGundam {
@@ -968,6 +983,17 @@ var insertRE = regexp.MustCompile(`^(?i:DON!!)|^Your Turn \+1000`)
 // misspelt are the names CrystalCommerce's own catalog has wrong, which every
 // shop lists by, and the card's.
 var misspelt = map[matcher.Game]map[string]string{
+	matcher.GamePokemon: {
+		"Palkia & Dialgia LEGEND":      "Palkia & Dialga Legend",
+		"Rotom Dex Pok Finder Mode":    "Rotom Dex Poke Finder Mode",
+		"Unit Energy GFW":              "Unit Energy GRW",
+		"Basic Dark Energy":            "Basic Darkness Energy",
+		"Giovanni's Nidoran♀":          "Giovanni's Nidoran F",
+		"Giovanni's Nidoran♂":          "Giovanni's Nidoran M",
+		"Letter of Encuragement":       "Letter of Encouragement",
+		"Powerful Colorless Energy":    "Powerful C Energy",
+		"Rapid Strike Scroll of Skies": "Rapid Strike Scroll of the Skies",
+	},
 	matcher.GameRiftbound: {
 		"Bushwack":             "Bushwhack",
 		"Mischevious Marai":    "Mischievous Marai",
@@ -1198,24 +1224,97 @@ var editions = map[matcher.Game]map[string]string{
 		"Reign of Jafar":        "The Reign of Jafar",
 	},
 	matcher.GamePokemon: {
-		"Mega Evolution: Base Set": "ME01: Mega Evolution",
-		"Celebrations Core Set":    "Celebrations",
-		"B&W - Base Set":           "Black and White",
-		"B&W - Black Star Promos":  "Black and White Promos",
-		"Black & White Base Set":   "Black and White",
-		"BW Promos":                "Black and White Promos",
-		"DP Promos":                "Diamond and Pearl Promos",
-		"Mega Evolution Base Set":  "ME01: Mega Evolution",
-		"Mega Evolution Promos":    "ME: Mega Evolution Promo",
-		"MEP Black Star Promos":    "ME: Mega Evolution Promo",
-		"Pokemon Oversized Promos": "Jumbo Cards",
-		"Scarlet & Violet Promos":  "SV: Scarlet & Violet Promo Cards",
-		"Sun & Moon - Promos":      "SM Promos",
-		"Sun & Moon Base Set":      "SM Base Set",
-		"SV Black Star Promos":     "SV: Scarlet & Violet Promo Cards",
-		"Sword & Shield - Promos":  "SWSH: Sword & Shield Promo Cards",
-		"SWSH Black Star Promos":   "SWSH: Sword & Shield Promo Cards",
-		"WoTC Promos":              "WoTC Promo",
+		"EX Trainer Kit 1 Blue":                                 "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainer Kit 1 Red":                                  "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainter Kit 1 Red":                                 "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainer Kit: Latias":                                "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainer Kit: Latios":                                "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainer Kit: Latias & Latios":                       "EX Trainer Kit 1: Latias & Latios",
+		"Trainer Kit: EX: Latias & Latios":                      "EX Trainer Kit 1: Latias & Latios",
+		"EX Trainer Kit: Minun & Plusle":                        "EX Trainer Kit 2: Plusle & Minun",
+		"EX Trainer Kit 2: Minun & Plusle":                      "EX Trainer Kit 2: Plusle & Minun",
+		"Trainer Kit: EX: Minun & Plusle":                       "EX Trainer Kit 2: Plusle & Minun",
+		"HS Trainer Kit: Gyarados vs Raichu":                    "HGSS Trainer Kit: Gyarados & Raichu",
+		"Trainer Kit: XY: Latias & Latios":                      "XY Trainer Kit: Latias & Latios",
+		"XY Trainer Kit - Latios and Latias":                    "XY Trainer Kit: Latias & Latios",
+		"XY Trainer Kit: Latios & Latias":                       "XY Trainer Kit: Latias & Latios",
+		"XY Trainer Kit: Latios and Latias":                     "XY Trainer Kit: Latias & Latios",
+		"XY Trainer Kit: Noivern & Sylveon":                     "XY Trainer Kit: Sylveon & Noivern",
+		"Noivern & Sylveon":                                     "XY Trainer Kit: Sylveon & Noivern",
+		"SM-Trainer Kit: Alolan Sandslash and Alolan Ninetails": "SM Trainer Kit: Alolan Sandslash & Alolan Ninetales",
+		"Gym Challange":                                         "Gym Challenge",
+		"Legend Makers":                                         "EX Legend Maker",
+		"HS Tirumphant":                                         "Triumphant",
+		"Unbroken Bounds":                                       "SM - Unbroken Bonds",
+		"Diamond and Pearl Black Star Promos":                   "Diamond and Pearl Promos",
+		"Diamond & Pearl Black Star Promos":                     "Diamond and Pearl Promos",
+		"Diamond & Pearl - Black Star Promos":                   "Diamond and Pearl Promos",
+		"DPP - Black Star Promos":                               "Diamond and Pearl Promos",
+		"B&W Black Star Promos":                                 "Black and White Promos",
+		"Black & White Promo Cards":                             "Black and White Promos",
+		"Black & White - Black Star Promos":                     "Black and White Promos",
+		"HeartGold & SoulSilver - Black Star Promos":            "HGSS Promos",
+		"HeartGold SoulSilver Promo Cards":                      "HGSS Promos",
+		"Sun & Moon - Black Star Promos":                        "SM Promos",
+		"Scarlet & Violet Black Star Promos":                    "SV: Scarlet & Violet Promo Cards",
+		"Black Star Promos: Nintendo":                           "Nintendo Promos",
+		"Ninetendo Black Star Promos":                           "Nintendo Promos",
+		"Black Star Promos: WotC":                               "WoTC Promo",
+		"WOTC Promos":                                           "WoTC Promo",
+		"Wizards Black Stars Promos":                            "WoTC Promo",
+		"Base Set - 1st Edition Shadowless":                     "Base Set (Shadowless)",
+		"Base Set 2nd":                                          "Base Set 2",
+		"BW - Base":                                             "Black and White",
+		"HGSS - Base":                                           "HeartGold SoulSilver",
+		"Pokemon TCG Classic":                                   "Trading Card Game Classic",
+		"Pokemon Classic":                                       "Trading Card Game Classic",
+		"CLB Pokemon TCG Classic - Blastoise Deck":              "Trading Card Game Classic",
+		"CLC Pokemon TCG Classic - Charizard Deck":              "Trading Card Game Classic",
+		"CLV Pokemon TCG Classic - Venusaur Deck":               "Trading Card Game Classic",
+		"Trading Card Pokemon Game Classic Singles - SV":        "Trading Card Game Classic",
+		"Celebrations (25th Anniversary Set)":                   "Celebrations",
+		"Creator Pack Promos":                                   "Poké Card Creator Pack",
+		"Detective Pikachu - SM":                                "Detective Pikachu",
+		"Dragon Majesty - SM":                                   "Dragon Majesty",
+		"Hidden Fates - SM":                                     "Hidden Fates",
+		"Shining Legends - SM":                                  "Shining Legends",
+		"Generations - XY":                                      "Generations",
+		"Legendary Collection Pokemon":                          "Legendary Collection",
+		"RSE - Sandstorm":                                       "EX Sandstorm",
+		"Southern Islands Promo":                                "Southern Islands",
+		"Southern Islands Promos":                               "Southern Islands",
+		"M26 McDonald's Collection 2026":                        "McDonald's Promos 2026",
+		"McDonald's Pokemon Promo 2017":                         "McDonald's Promos 2017",
+		"McDonald's Promo 2024":                                 "McDonald's Promos 2024",
+		"Deck Exclusives (Promos)":                              "Deck Exclusives",
+		"Blister Exclusives (Promos)":                           "Blister Exclusives",
+		"Prize Pack Series One":                                 "Prize Pack Series Cards",
+		"Trick or Trade BOOster Bundles":                        "Trick or Trade BOOster Bundle",
+		"2023 Trick or Trade BOOster":                           "Trick or Trade BOOster Bundle 2023",
+		"Mega Evolution: Base Set":                              "ME01: Mega Evolution",
+		"Celebrations Core Set":                                 "Celebrations",
+		"B&W - Base Set":                                        "Black and White",
+		"B&W - Black Star Promos":                               "Black and White Promos",
+		"Black & White Base Set":                                "Black and White",
+		"BW Promos":                                             "Black and White Promos",
+		"DP Promos":                                             "Diamond and Pearl Promos",
+		"Mega Evolution Base Set":                               "ME01: Mega Evolution",
+		"Mega Evolution Promos":                                 "ME: Mega Evolution Promo",
+		"MEP Black Star Promos":                                 "ME: Mega Evolution Promo",
+		"Pokemon Oversized Promos":                              "Jumbo Cards",
+		"SWSH Base Set":                                         "SWSH01: Sword & Shield Base Set",
+		"Pokemon - Classic Collection":                          "Trading Card Game Classic",
+		"TCG Classic Collection":                                "Trading Card Game Classic",
+		"Hidden fates":                                          "Hidden Fates",
+		"Nintendo Black Star Promos":                            "Nintendo Promos",
+		"Best of Game Promos":                                   "Best of Promos",
+		"Scarlet & Violet Promos":                               "SV: Scarlet & Violet Promo Cards",
+		"Sun & Moon - Promos":                                   "SM Promos",
+		"Sun & Moon Base Set":                                   "SM Base Set",
+		"SV Black Star Promos":                                  "SV: Scarlet & Violet Promo Cards",
+		"Sword & Shield - Promos":                               "SWSH: Sword & Shield Promo Cards",
+		"SWSH Black Star Promos":                                "SWSH: Sword & Shield Promo Cards",
+		"WoTC Promos":                                           "WoTC Promo",
 
 		"Black Star Promos: Sun & Moon":           "SM Promos",
 		"Black Star Promos: Sword & Shield":       "SWSH: Sword & Shield Promo Cards",
