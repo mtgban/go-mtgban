@@ -18,11 +18,22 @@ var onePieceShelves = map[string]string{
 	"Demo Decks": "One Piece Demo Deck Cards",
 }
 
-// onePieceShelfLabels names the event the products of a promo shelf were
-// handed out at, which the datastore labels the printing with.
+// onePieceShelfLabels names the label the datastore puts on the printing a
+// shelf sells: the event a promo shelf's products were handed out at, and the
+// Alpha run the pre-errata shelf's pictures show.
 var onePieceShelfLabels = map[string]string{
-	"Store Tournament Promos": "Tournament Pack",
-	"Winner Cards":            "Winner Pack",
+	"Store Tournament Promos":   "Tournament Pack",
+	"Winner Cards":              "Winner Pack",
+	"Romance Dawn (Pre-Errata)": "Alpha Pre-Errata",
+}
+
+// onePieceFoils holds the booster products sold in foil alone whose TCGplayer
+// product also sells a non-foil reprint Cardmarket keeps on another shelf.
+var onePieceFoils = map[int]bool{
+	700885: true, // Brook, OP02-040
+	700886: true, // Monkey.D.Luffy, OP02-041
+	852388: true, // Roronoa Zoro, OP06-118
+	852482: true, // Basil Hawkins, OP10-109
 }
 
 // onePieceDons spells, by product id, the DON!! cards whose product name
@@ -79,11 +90,11 @@ var onePieceNonEnglish = map[int]bool{
 }
 
 // onePieceEventLinks names, by Cardmarket product id, the TCGplayer product
-// of the event promos and alternate arts CardTrader links with an id of 0
-// (Official Playmats, Top 64 prizes, the OP18 alternate arts): the datastore
-// labels each with its event, or files it on another shelf than the one
-// Cardmarket sells it on, and neither the wording nor the bridge says which
-// one a product sells. The bridge answers first.
+// of products neither the wording nor the bridge settles: the event promos,
+// Regional prizes and alternate arts CardTrader links with an id of 0 or not
+// at all, the non-foil reprints of the Reprints and Learn Together Deck
+// shelves, and The Best's Brulee, which CardTrader links to the starter deck
+// card. It answers before the bridge.
 var onePieceEventLinks = map[int]int{
 	776930: 552131, 780212: 552138, 787474: 580043, 787493: 580052, 787496: 580053,
 	792749: 552131, 794716: 584365, 794717: 583773, 794718: 584366,
@@ -117,24 +128,26 @@ var onePieceEventLinks = map[int]int{
 	894408: 694713, 923868: 735329, 923869: 735328, 901284: 710740,
 	923740: 731746, 923749: 733596, 897441: 738958, 923861: 738747,
 	752070: 525340, 826292: 561656, 794690: 588178, 794691: 588179,
-	873739: 677571,
+	873739: 677571, 852614: 656007, 765979: 486363, 765980: 486367,
+	852800: 656164, 852811: 656132, 766636: 544773, 766638: 544775,
+	766652: 544789, 766654: 544793, 729839: 514192, 729840: 514189,
+	729841: 514190, 840707: 646725, 840709: 646726,
 	902492: 714352, 780210: 552137, 867223: 552137, 911351: 712746, 895479: 705727,
 }
 
-// tcgLink answers the TCGplayer id a One Piece product is known by: the
-// bridge's, then onePieceEventLinks'.
+// tcgLink answers the TCGplayer id a One Piece product is known by:
+// onePieceEventLinks', then the bridge's.
 func (r *resolver) tcgLink(productID int) (int, bool) {
-	tcgID, found := r.tcgBridge[productID]
+	tcgID, found := onePieceEventLinks[productID]
 	if found {
 		return tcgID, true
 	}
-	tcgID, found = onePieceEventLinks[productID]
+	tcgID, found = r.tcgBridge[productID]
 	return tcgID, found
 }
 
-// OnePieceEventLinks returns, by Cardmarket product id, the TCGplayer
-// product of the One Piece event promos CardTrader links with an id of 0.
-// It is a copy, so a caller may merge it into a bridge of its own.
+// OnePieceEventLinks returns, by Cardmarket product id, a copy of
+// onePieceEventLinks, so a caller may merge it into a bridge of its own.
 func OnePieceEventLinks() map[int]int {
 	return maps.Clone(onePieceEventLinks)
 }
@@ -152,9 +165,8 @@ func (r *resolver) onePieceByID(product *cm.Product) (string, error) {
 		return "", nil
 	}
 	// offShelf guards the bridge's links; a link the table lists is already
-	// the shelf's, whichever source answered it.
-	listed, found := onePieceEventLinks[product.IDProduct]
-	handListed := found && listed == tcgID
+	// the shelf's.
+	_, handListed := onePieceEventLinks[product.IDProduct]
 	if !handListed && r.offShelf(product, id) {
 		return "", errNoPrinting
 	}
@@ -203,6 +215,7 @@ func (r *resolver) claimByID(byExpansion map[int][]int, products map[int]cm.Cata
 	r.claimed = map[string]bool{}
 	r.foilSold = map[string]bool{}
 	r.foilVersions = foilVersions(r.tcgLink, byExpansion, products, items)
+	maps.Copy(r.foilVersions, onePieceFoils)
 	for _, exp := range items {
 		for _, id := range byExpansion[exp.IDExpansion] {
 			product := &cm.Product{IDProduct: id, Name: products[id].Name, ExpansionName: exp.Name}

@@ -327,10 +327,8 @@ func scraperResources(b *matcher.Backend, key string) ([]mtgban.Option, error) {
 		}
 		if game == matcher.GameOnePiece {
 			// CardTrader links the event promos with no TCGplayer id, and
-			// its own link wins where both name one.
-			links := cardmarket.OnePieceEventLinks()
-			maps.Copy(links, bridge)
-			bridge = links
+			// the table wins where both name one, as it does in cardmarket.
+			maps.Copy(bridge, cardmarket.OnePieceEventLinks())
 		}
 		if len(bridge) != 0 {
 			opts = append(opts, cardgamecorner.WithBridge(bridge))

@@ -77,8 +77,8 @@ type resolver struct {
 	// answered with by id; see claimByID.
 	claimed map[string]bool
 
-	// foilVersions holds the One Piece products the bridge answers with
-	// the foil of their printing; see foilVersions.
+	// foilVersions holds the One Piece products answered with the foil of
+	// their printing; see foilVersions and onePieceFoils.
 	foilVersions map[int]bool
 
 	// foilSold holds the foil printings those products are answered with.
