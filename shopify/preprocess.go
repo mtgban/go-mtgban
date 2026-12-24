@@ -200,7 +200,7 @@ func binderPOS(p product, v variant) (listing, bool) {
 }
 
 var (
-	twoSidedRE   = regexp.MustCompile(`(?i) doubled?[- ]sided token$`)
+	twoSidedRE   = regexp.MustCompile(`(?i) doubled?[- ]sided? token$`)
 	faceNumberRE = regexp.MustCompile(` \(\d+\)`)
 )
 
