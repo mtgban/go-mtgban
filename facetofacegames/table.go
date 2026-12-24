@@ -1,6 +1,10 @@
 package facetofacegames
 
-import "github.com/mtgban/go-mtgban/matcher"
+import (
+	"regexp"
+
+	"github.com/mtgban/go-mtgban/matcher"
+)
 
 // pokemonProducts are the Pokemon titles whose id the export leaves out, or
 // gives as another card's or a sibling product's, by the TCGplayer product
@@ -253,3 +257,8 @@ var sealedNames = map[string]string{
 // pokemonSeries are the series a sealed Pokemon title opens with, which the
 // set's name leaves out.
 var pokemonSeries = []string{"Mega Evolution", "Scarlet & Violet", "Sword & Shield", "Sun & Moon"}
+
+// notCarriedRe matches the sealed titles no catalog lists: a prerelease kit of
+// two guilds, the theme decks of Mirage block and a deck sold with a video.
+var notCarriedRe = regexp.MustCompile(`^Dragon's Maze Prerelease Kit - \w+/\w+$|` +
+	`^(Mirage|Visions|Weatherlight) Preconstructed Theme Deck - |Limited Edition Video and Deck - `)

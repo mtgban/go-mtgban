@@ -40,6 +40,8 @@ var sealedRows = []Row{
 	// An id two products share names neither.
 	{Game: "Magic: The Gathering", TCGplayerID: "300", Sell: 30, Qty: 1, Buy: 10},
 	{Game: "Magic: The Gathering", TCGplayerID: "", Sell: 30, Qty: 1, Buy: 10},
+	// A kit no catalog lists is skipped without a count.
+	{Game: "Magic: The Gathering", Name: "Dragon's Maze Prerelease Kit - Azorius/Boros", Sell: 55, Qty: 1},
 	// A miniature files under the product it copies, here one out of stock.
 	{Game: "Magic: The Gathering", Name: "World's Smallest - Foundations Bundle", TCGplayerID: "200", Sell: 40, Qty: 1},
 }

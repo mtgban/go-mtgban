@@ -184,7 +184,7 @@ func (s *Sealed) match(row Row, byTCG, byMkm map[int][]string) (uuid, originalID
 			return uuid, "", ""
 		}
 	}
-	if s.lacksLanguageProduct(row.Name) {
+	if notCarriedRe.MatchString(row.Name) || s.lacksLanguageProduct(row.Name) {
 		return "", "", ""
 	}
 	return "", "", reason
