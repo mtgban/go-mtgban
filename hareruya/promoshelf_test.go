@@ -108,6 +108,13 @@ func TestPromoShelf(t *testing.T) {
 			wantSet: "PLST", wantNumber: "PDKA-127",
 		},
 		{
+			desc: "a version of an Unstable card reprinted in The List",
+			jp:   "【Foil】(UST-147)《Everythingamajig》(1.1.7)[PWシンボル付き再版] 茶R",
+			en:   "【Foil】(UST-147)《Everythingamajig》(1.1.7)[The List]",
+			card: "Everythingamajig", foil: "1",
+			wantSet: "ULST", wantNumber: "56",
+		},
+		{
 			desc: "the English Spotlight Series Cloud is the Pro Tour promo, the Spotlight one being Japanese only",
 			jp:   "■ボーダーレス■《ミッドガルの傭兵、クラウド/Cloud, Midgar Mercenary》(スポットライトシリーズプロモ)[流星マーク] 白",
 			en:   "■Borderless■《Cloud, Midgar Mercenary》[Spotlight Series Promo]",
