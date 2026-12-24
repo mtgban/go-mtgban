@@ -1,0 +1,26 @@
+name: gundam / magicstronghold_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [gundam-magicstronghold_sealed, gundam-all]
+  schedule:
+    - cron: "17 9 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicstronghold
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicstronghold_sealed
+      game: "gundam"
+      datastore-filepath: b2://mtgban-datastore/gundam/gundam.json.xz
+    secrets: inherit
