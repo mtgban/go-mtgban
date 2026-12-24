@@ -47,6 +47,15 @@ var (
 	energyRE = regexp.MustCompile(`^(.* Energy) (\d{3})$`)
 
 	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|JP)\b`)
+
+	// The Japanese and Chinese Pokemon sets Total Cards files without naming
+	// a language, the promos numbered "123/M-P" and the Chinese sets headed by
+	// their code, "CSV9: Stellar Crystal"
+	asianSetRE = regexp.MustCompile(`Aura Seeker|Abyss Eye|Nihil Zero|Shiny Treasure ex|Super Electric Breaker|Ruler of the Black Flame|` +
+		`VMAX Rising|VMAX Climax|Rebellion Crash|Silver Lance|Collection Sun|Islands Await You|Facing a New Trial|` +
+		`Darkness that Consumes Light|To Have Seen the Battle Rainbow|PokéKyun Collection|Expansion Pack 20th Anniversary|` +
+		`MEGA Start Deck 100|30th Celebration Premium Deck Set|Terastal Grand Gathering|Brilliant Illusions|Blade Awakened|` +
+		`Collect 151|- Gem (?:Pack|\d)|- CS[MV]?\d|/(?:[A-Z]{1,2}|30th)-P\b`)
 )
 
 // finishWords are the finishes the shops name, longest first, and what
@@ -118,6 +127,10 @@ func (l *listing) readGameGroups(game matcher.Game, title string) (string, strin
 	var words []string
 	first, last := len(title), 0
 	for _, at := range anyGroupRE.FindAllStringSubmatchIndex(title, -1) {
+		if game == matcher.GamePokemon && last > 0 {
+			// "Crobat (Delta Species) - 2/113 [EX Delta Species]"
+			l.number = cmp.Or(gameNumber(game, strings.Trim(title[last:at[0]], " -")), l.number)
+		}
 		first, last = min(first, at[0]), at[1]
 		square := at[4] >= 0
 		var text string
@@ -131,6 +144,10 @@ func (l *listing) readGameGroups(game matcher.Game, title string) (string, strin
 		case number != "" && (square || len(text) <= len(number)+7):
 			l.number = number
 		case square:
+			// The last square bracket is the edition, one ahead of it a word
+			if l.edition != "" {
+				words = append(words, l.edition)
+			}
 			l.edition = text
 		default:
 			words = append(words, text)
@@ -219,6 +236,10 @@ func companionGame(game matcher.Game, p product, v variant) (listing, bool) {
 	}
 	l.readName(game, name)
 	l.setCode = strings.ToUpper(sku[1])
+	if game == matcher.GamePokemon && l.setCode == "G1" {
+		// pokemontcg.io's code for Generations, the datastore's for Gym Heroes
+		l.setCode = "GEN"
+	}
 	tail = strings.Replace(strings.TrimPrefix(tail, "- "), "Alternative Art", "Alternate Art", 1)
 	if tail != "" {
 		l.variation = strings.TrimSpace(l.variation + " " + tail)
@@ -385,7 +406,8 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 			l.variation = strings.TrimSpace(strings.Replace(l.variation, word, "", 1))
 		}
 	}
-	l.foreign = foreignRE.MatchString(p.Title+" "+v.Title) || strings.HasPrefix(v.SKU, "POKJPSC")
+	l.foreign = foreignRE.MatchString(p.Title+" "+v.Title) || strings.HasPrefix(v.SKU, "POKJPSC") ||
+		game == matcher.GamePokemon && asianSetRE.MatchString(p.Title)
 	// "First Edition / NM", "English / NM", "NM" or "First Edition"
 	l.grade = "NM"
 	for value := range strings.SplitSeq(v.Title, " / ") {
@@ -406,7 +428,7 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 // gameEditions are the names they give one.
 var gameEditions = map[matcher.Game]map[string]string{
 	matcher.GameOnePiece: {"Premium Booster": "PRB01", "Premium Booster 02": "PRB02"},
-	matcher.GamePokemon:  {"Theme Deck Exclusive": "PR-1840"},
+	matcher.GamePokemon:  {"Theme Deck Exclusive": "PR-1840", "Sun & Moon: Base Set": "SM01", "Expedition: E-Card Base Set": "EX"},
 }
 
 // matchGame finds the printing of a listing of any game but Magic. The
@@ -436,10 +458,17 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	if insertRE.MatchString(l.name) {
 		return "", matcher.ErrUnsupported
 	}
-	if l.number == "" {
+	set := gameSet(b, l)
+	stamped := slices.Index(l.groups, "Stamped")
+	if b.Game == matcher.GamePokemon && l.finish == "Reverse Holofoil" && set != nil && strings.HasPrefix(set.Name, "EX ") && stamped >= 0 {
+		// The set's logo, which every reverse holo of these sets carries
+		l.groups = slices.Delete(slices.Clone(l.groups), stamped, stamped+1)
+		l.variation = strings.Join(strings.Fields(strings.Replace(l.variation, "Stamped", "", 1)), " ")
+	}
+	// Pokemon has cards with no number, which its matcher tells by their words
+	if l.number == "" && b.Game != matcher.GamePokemon {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
-	set := gameSet(b, l)
 	var failed error
 	for _, try := range nameTries(b.Game, l, set != nil) {
 		co, err := matchName(b, try, set)
@@ -451,7 +480,41 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 		}
 		failed = cmp.Or(failed, err)
 	}
+	if l.number == "" {
+		co := soleInSet(b, l, set)
+		if co == nil {
+			return "", fmt.Errorf("no number in the title of %q", l.name)
+		}
+		return inGameFinish(b, co, l)
+	}
 	return "", failed
+}
+
+// soleInSet is the one printing the set of a listing holds under its name,
+// for a title leaving out the number the card has: "Snorlax [Trading Card
+// Game Classic]". It is nil where the set holds several, or the title words
+// what the printing is not.
+func soleInSet(b *matcher.Backend, l listing, set *matcher.Set) *matcher.CardObject {
+	if set == nil {
+		return nil
+	}
+	var held []*matcher.CardObject
+	for _, card := range b.MatchInSet(l.name, set.Code) {
+		co, err := b.GetUUID(card.UUID)
+		if err == nil {
+			held = append(held, co)
+		}
+	}
+	if len(held) == 0 || slices.ContainsFunc(held, func(co *matcher.CardObject) bool {
+		return matcher.PrintingKey(co.Card) != matcher.PrintingKey(held[0].Card)
+	}) {
+		return nil
+	}
+	has := editionWords(printedStamp(b, held[0]))
+	if slices.ContainsFunc(editionWords(l.variation), func(word string) bool { return !slices.Contains(has, word) }) {
+		return nil
+	}
+	return held[0]
 }
 
 // matchName finds the printing of a listing under one spelling of its name.
@@ -476,9 +539,20 @@ func matchName(b *matcher.Backend, l listing, set *matcher.Set) (*matcher.CardOb
 	if err != nil && set != nil && b.Game == matcher.GamePokemon {
 		// The set can be named for a gallery the datastore files apart
 		again.Edition = ""
+		unsized := again
 		apart, apartErr := answer(b, &again, l, nil)
 		if apartErr == nil {
 			return apart, nil
+		}
+		// Total Cards counts a set's secret cards in its size, "052/132"
+		number, _, sized := strings.Cut(l.number, "/")
+		if sized {
+			unsized.Edition = set.Name
+			unsized.Variation = strings.TrimSpace(number + " " + l.variation)
+			inSet, inSetErr := answer(b, &unsized, l, set)
+			if inSetErr == nil {
+				return inSet, nil
+			}
 		}
 	}
 	return co, err
