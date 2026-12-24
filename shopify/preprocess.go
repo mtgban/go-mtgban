@@ -215,13 +215,31 @@ func (l *listing) readBack(number string) {
 	l.name = faceNumberRE.ReplaceAllString(twoSidedRE.ReplaceAllString(l.name, ""), "")
 }
 
+var (
+	// "Quietus Spike [101/500] (Schematic) (Serial Numbered) [...]" tells
+	// which copy of the run it is
+	serialRE = regexp.MustCompile(` \[\d+/\d+\]`)
+
+	// "Timetwister (LP #2) [Unlimited Edition] [PICS]" is a photographed copy,
+	// graded in its title
+	photoRE = regexp.MustCompile(`^(.+) \(([^()#]+?)(?: #\d+)?\)( \[[^\]]+\]) \[PICS\]$`)
+)
+
 // hashSKU reads Spanky's, whose titles are BinderPOS's and SKUs their own.
 func hashSKU(p product, v variant) (listing, bool) {
-	l, ok := splitTitle(p.Title)
+	title := strings.Replace(serialRE.ReplaceAllString(p.Title, ""), "(Serial Numbered)", "(Serialized)", 1)
+	photo := photoRE.FindStringSubmatch(title)
+	if photo != nil {
+		title = photo[1] + photo[3]
+	}
+	l, ok := splitTitle(title)
 	if !ok {
 		return l, false
 	}
 	l.readGrade(v.Title)
+	if photo != nil {
+		l.grade = photo[2]
+	}
 	l.etched = l.etched || strings.Contains(l.variation, "Etched")
 	l.readHashSKU(v.SKU)
 	// "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]"
@@ -612,6 +630,8 @@ func condition(grade string) (mtgban.Condition, error) {
 	// Spanky's lets either grade go under one
 	case "NM/LP":
 		return mtgban.SP, nil
+	case "MP/PL":
+		return mtgban.HP, nil
 	}
 	cond, err := mtgban.ParseCondition(grade)
 	if err == nil {
@@ -1172,8 +1192,10 @@ var treatments = map[string]func(matcher.Card) bool{
 // words, wherever another printing in the set does: the shops word some the
 // datastore does not mark, and number others as the regular card.
 func treatmentAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
+	// Some serialized printings share the number of the card's other foil
+	serialized := strings.Contains(l.variation, "Serialized")
 	if strings.Contains(l.variation, "Oversized") && !card.IsOversized ||
-		strings.Contains(l.variation, "Serialized") != strings.HasSuffix(card.Number, "z") ||
+		serialized && !card.HasPromoType(magic.PromoTypeSerialized) || !serialized && strings.HasSuffix(card.Number, "z") ||
 		japaneseArtRE.MatchString(l.variation) && card.Language != "Japanese" ||
 		strings.Contains(l.variation, "Display Commander") && !card.HasPromoType(magic.PromoTypeThickDisplay) {
 		return false

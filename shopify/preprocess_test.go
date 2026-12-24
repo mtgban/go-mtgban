@@ -53,6 +53,9 @@ func TestMatch(t *testing.T) {
 		{hashSKU, "Ajani, the Greathearted (JP Alternate Art) [War of the Spark]", "Near Mint", "MTG-WAR-184-V1AGYDCHXU-1", "Ajani, the Greathearted|WAR|184★|nonfoil"},
 		{hashSKU, "Ajani, the Greathearted [War of the Spark]", "Near Mint", "MTG-WAR-184-XGCO8URQU5-1", "Ajani, the Greathearted|WAR|184|nonfoil"},
 		{hashSKU, "Angelic Curator (Retro Frame) (Etched) [Modern Horizons 2]", "Near Mint", "MTG-MH2-262-ABCDEFGHIJ-1", "Angelic Curator|MH2|262|etched"},
+		// The copy's place in its run, and a photographed copy's grade
+		{hashSKU, "Rakdos, Lord of Riots (Retro Frame) [493/500] (Serial Numbered) [Ravnica Remastered] Foil", "Near Mint Foil", "", "Rakdos, Lord of Riots|RVR|379z|foil"},
+		{hashSKU, "Mox Pearl (Damaged) [Limited Edition Alpha] [PICS]", "Damaged", "", "Mox Pearl|LEA|263|nonfoil"},
 		{hashSKU, "Beast (010) // Fish Double-Sided Token [Commander 2021 Tokens]", "Near Mint", "TC21-10//3-EN-NF-1", ""},
 		{pairTitle, "Tyranid (017) // Tyranid (018) Double-Sided Token [40K - 17 // 18]", "Near Mint / English / Normal", "1", "Tyranid // Tyranid|T40K|17//18|nonfoil"},
 		// The datastore holds one face alone
@@ -208,7 +211,7 @@ func TestCondition(t *testing.T) {
 		"NM-Mint": mtgban.NM, "Near Mint": mtgban.NM, "NM Saint John": mtgban.NM,
 		"LP+ Moncton": mtgban.SP, "NM/LP": mtgban.SP, "Lightly Played": mtgban.SP, "Excellent": mtgban.SP,
 		"Good": mtgban.MP, "Light Played": mtgban.MP, "Moderately Played": mtgban.MP,
-		"Played": mtgban.HP, "Heavily Played": mtgban.HP, "Damaged": mtgban.PO,
+		"Played": mtgban.HP, "Heavily Played": mtgban.HP, "MP/PL": mtgban.HP, "Damaged": mtgban.PO,
 	} {
 		got, err := condition(grade)
 		if err != nil || got != want {
