@@ -63,8 +63,9 @@ These guards keep the buylist rules from widening:
   Miracle Energy are sold as a plain `1st Edition` beside their real
   holofoils, and landed on the Unlimited Holofoil's id.
 
-Converting every `[...]` to `(...)` is wrong as well: `Dragapult - 091/192
-[Rebel Clash]` names an origin set, so only `[Winner]` is read.
+Converting every `[...]` to `(...)` is wrong as well: a bracket can name the
+set a card was printed in, `[Diamond & Pearl]`, so only `[Winner]` and
+Dragapult's `[Rebel Clash]`, which the catalog words as a label, are read.
 
 ## Known remaining
 

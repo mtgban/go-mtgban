@@ -356,6 +356,17 @@ func TestPreprocess(t *testing.T) {
 			variation: "149/165 (Cosmos Holo)", finish: "Holofoil",
 		},
 		{
+			// A Holiday Calendar stamp filed under the set it is cut from.
+			game: matcher.GamePokemon,
+			product: GNProduct{
+				DisplayName:    "Glaceon ex - 026/131 (Holiday Calendar) 26 - SV Prismatic Evolutions Holofoil",
+				SelectedFinish: "Holofoil",
+				ProductData:    GNProductData{SetName: "SV: Prismatic Evolutions"},
+			},
+			name: "Glaceon ex", edition: "Miscellaneous Cards & Products",
+			variation: "026/131 (Holiday Calendar)", finish: "Holofoil",
+		},
+		{
 			// A shelf whose numbers are letters.
 			game: matcher.GamePokemon,
 			product: GNProduct{

@@ -876,7 +876,8 @@ var pokemonGreek = strings.NewReplacer(" α", " Alpha", " β", " Beta", " γ", "
 
 // pokemonLabels spells the labels this storefront gives a promo the way the
 // catalog words them. Only these exact labels are read: a bracket can also
-// name the set a card was printed in, "[Rebel Clash]".
+// name the set a card was printed in, "[Diamond & Pearl]", and the catalog
+// words only Dragapult's "[Rebel Clash]" as a label.
 var pokemonLabels = strings.NewReplacer(
 	"(GameStop Promo)", "(GameStop Exclusive)",
 	"(Store Promo)", "(Store Exclusive)",
@@ -885,6 +886,7 @@ var pokemonLabels = strings.NewReplacer(
 	"(Pokemon Day Stamped)", "(Pokemon Day)",
 	"(25th Anniversary Stamp)", "(25th Anniversary)",
 	"[Winner]", "(Winner)",
+	"[Rebel Clash]", "(Rebel Clash)",
 )
 
 // pokemonCatalogName is the name the catalog files a card under where the
@@ -1038,6 +1040,11 @@ func preprocessPokemon(b *matcher.Backend, product GNProduct) (*matcher.InputCar
 	qualifier := pokemonQualifier.FindStringSubmatch(strings.TrimPrefix(strings.TrimSpace(rest), number))
 	if qualifier != nil {
 		card.Variation = strings.TrimSpace(variation + " " + qualifier[1])
+	}
+	// The Holiday Calendar stamp of a card numbered over its set's size is
+	// the miscellaneous shelf's, even filed under the set it is cut from.
+	if pokemonSizedNumber.MatchString(number) && strings.Contains(card.Variation, "(Holiday Calendar)") {
+		card.Edition = pokemonMiscShelf
 	}
 
 	return card, nil
