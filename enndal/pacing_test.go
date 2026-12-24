@@ -7,13 +7,12 @@ import (
 	"net/http/httptest"
 	"slices"
 	"testing"
-	"testing/synctest"
 	"time"
 )
 
 func TestPacerKeepsThrottledPage(t *testing.T) {
 	var waits []time.Duration
-	pace := pacer{floor: buylistPause, pause: 2 * time.Second, wait: func(_ context.Context, d time.Duration) error {
+	pace := pacer{floor: storePause, pause: 2 * time.Second, wait: func(_ context.Context, d time.Duration) error {
 		waits = append(waits, d)
 		return nil
 	}}
@@ -32,7 +31,7 @@ func TestPacerKeepsThrottledPage(t *testing.T) {
 	if !slices.Equal(waits, want) {
 		t.Fatalf("waits %v, want %v", waits, want)
 	}
-	// The pace reached 64s, and each success halves it back to buylistPause.
+	// The pace reached 64s, and each success halves it back to storePause.
 	waits = nil
 	for range 7 {
 		err = pace.do(context.Background(), func() error { return nil })
@@ -40,7 +39,7 @@ func TestPacerKeepsThrottledPage(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	want = []time.Duration{32 * time.Second, 16 * time.Second, 8 * time.Second, 4 * time.Second, 2 * time.Second, buylistPause, buylistPause}
+	want = []time.Duration{32 * time.Second, 16 * time.Second, 8 * time.Second, 4 * time.Second, 2 * time.Second, storePause, storePause}
 	if !slices.Equal(waits, want) {
 		t.Errorf("following pages waited %v, want %v", waits, want)
 	}
@@ -76,7 +75,7 @@ func TestPacerLongBlock(t *testing.T) {
 func TestPacerStopsOnOtherErrors(t *testing.T) {
 	failure := errors.New("bad JSON")
 	attempts := 0
-	pace := pacer{floor: buylistPause, pause: time.Second, wait: func(context.Context, time.Duration) error { return nil }}
+	pace := pacer{floor: storePause, pause: time.Second, wait: func(context.Context, time.Duration) error { return nil }}
 	err := pace.do(context.Background(), func() error { attempts++; return failure })
 	if !errors.Is(err, failure) || attempts != 1 {
 		t.Fatalf("attempts %d, error %v", attempts, err)
@@ -87,7 +86,7 @@ func TestPacerCancellation(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	defer cancel()
 	attempts := 0
-	pace := pacer{floor: buylistPause, pause: time.Second, wait: waitPace}
+	pace := pacer{floor: storePause, pause: time.Second, wait: waitPace}
 	// Cancel from the response, while the next cooldown would be 130 seconds.
 	pace.wait = func(ctx context.Context, d time.Duration) error {
 		if attempts == 0 {
@@ -103,25 +102,6 @@ func TestPacerCancellation(t *testing.T) {
 	if !errors.Is(err, context.Canceled) || attempts != 1 {
 		t.Fatalf("attempts %d, error %v", attempts, err)
 	}
-}
-
-// TestPacerBudget checks the requests count against the budget too: a proxy
-// that never answers takes 15s to say so, and the wait after it one.
-func TestPacerBudget(t *testing.T) {
-	synctest.Test(t, func(t *testing.T) {
-		pace := pacer{floor: buylistPause, pause: buylistPause, budget: buylistBudget, wait: waitPace}
-		start := time.Now()
-		err := pace.do(t.Context(), func() error {
-			time.Sleep(15 * time.Second)
-			return &throttle{retryAfter: buylistPause}
-		})
-		if !errors.Is(err, errTooManyRequests) {
-			t.Errorf("got %v, want the throttle", err)
-		}
-		if spent := time.Since(start); spent > buylistBudget+time.Minute {
-			t.Errorf("gave up after %s, want about %s", spent, buylistBudget)
-		}
-	})
 }
 
 func TestGetKeepsRetryAfter(t *testing.T) {
@@ -144,7 +124,7 @@ func TestGetKeepsRetryAfter(t *testing.T) {
 }
 
 // TestGetForbidden checks a 403 is not read as a throttle: the store's walk
-// waits one out, but the buylist's pacer would retry it forever.
+// waits longer after one.
 func TestGetForbidden(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusForbidden)
@@ -153,18 +133,6 @@ func TestGetForbidden(t *testing.T) {
 	_, err := get(context.Background(), server.Client(), server.URL)
 	if !errors.Is(err, errForbidden) || errors.Is(err, errTooManyRequests) {
 		t.Errorf("got %v, want a 403 that is not a throttle", err)
-	}
-}
-
-func TestGetCutShort(t *testing.T) {
-	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Length", "100")
-		_, _ = w.Write([]byte("half"))
-	}))
-	defer server.Close()
-	_, err := get(context.Background(), server.Client(), server.URL)
-	if !errors.Is(err, errCutShort) {
-		t.Errorf("got %v, want errCutShort", err)
 	}
 }
 

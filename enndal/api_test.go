@@ -12,49 +12,6 @@ import (
 	"time"
 )
 
-func TestParseCollections(t *testing.T) {
-	body, err := os.ReadFile("testdata/collections.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	collections, err := parseCollections(body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want := []Collection{
-		{"30th-anniversary-edition", "30th Anniversary Edition", 0},
-		{"all", "All", 83449},
-		{"book-promo", "Book Promo", 24},
-	}
-	if !slices.Equal(collections, want) {
-		t.Errorf("got %+v, want %+v", collections, want)
-	}
-}
-
-func TestParseProducts(t *testing.T) {
-	body, err := os.ReadFile("testdata/products.json")
-	if err != nil {
-		t.Fatal(err)
-	}
-	products, err := parseProducts(body)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(products) != 3 {
-		t.Fatalf("got %d products, want 3", len(products))
-	}
-	p := products[1]
-	want := BuylistVariant{ID: 50837349794077, SKU: "ECL-MW-0004-EN-NM-normal", Price: "250", Available: true}
-	if p.Handle != "00002-2-ecl-mw-0004-en-nm-normal" || len(p.Variants) != 1 || p.Variants[0] != want {
-		t.Errorf("second product read as %+v", p)
-	}
-
-	_, err = parseProducts([]byte("<html></html>"))
-	if err == nil {
-		t.Error("a page that is not JSON parsed")
-	}
-}
-
 func TestParseCode(t *testing.T) {
 	for _, tc := range []struct {
 		in   string
@@ -193,10 +150,7 @@ func TestBuylistClientMovesPastRefusedExit(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	client, err := newBuylistClient(link)
-	if err != nil {
-		t.Fatal(err)
-	}
+	client := newBuylistClient(link)
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 	_, err = get(ctx, client, "http://buylist.example/")

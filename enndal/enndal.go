@@ -9,10 +9,10 @@ import (
 	"net/http"
 	"net/url"
 	"regexp"
-	"strconv"
 	"strings"
 	"time"
 
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -32,8 +32,7 @@ type Enndal struct {
 	buylistDate time.Time
 	buylist     mtgban.BuylistRecord
 
-	storeClient   *http.Client
-	buylistClient *http.Client
+	storeClient *http.Client
 
 	// buylistProxy is what the buylist's requests go out through.
 	buylistProxy *url.URL
@@ -214,81 +213,30 @@ func (en *Enndal) Inventory() mtgban.InventoryRecord {
 }
 
 func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
-	if en.buylistClient == nil {
-		client, err := newBuylistClient(en.buylistProxy)
-		if err != nil {
-			return err
-		}
-		en.buylistClient = client
-	}
 	if en.buylistProxy != nil {
 		en.printf("Buylist goes out through %s", en.buylistProxy.Hostname())
 	}
-	pace := pacer{name: "buylist", floor: buylistPause, pause: buylistPause, budget: buylistBudget, wait: waitPace, logf: en.printf}
-
-	var collections []Collection
-	for page := 1; ; page++ {
-		var items []Collection
-		err := pace.do(ctx, func() error {
-			var err error
-			items, err = GetCollections(ctx, en.buylistClient, page)
-			// A request that got no whole answer goes again.
-			if errors.Is(err, errNotSent) || errors.Is(err, errCutShort) {
-				en.printf("%v", err)
-				return &throttle{retryAfter: buylistPause}
-			}
-			return err
-		})
-		if err != nil {
-			return err
-		}
-		collections = append(collections, items...)
-		if len(items) < buylistPageSize {
-			break
-		}
+	client := storefront.New(newBuylistClient(en.buylistProxy), buylistURL)
+	var products []storefront.Product
+	err := client.Products(ctx, "", func(p storefront.Product) { products = append(products, p) })
+	if err != nil {
+		return err
 	}
-	en.printf("Found %d buylist collections", len(collections))
-
-	// One client walks the pages serially, with the same pacer across every
-	// collection so a throttle slows the rest of the walk too.
-	var products []BuylistProduct
-	for _, collection := range collections {
-		// Shopify's own "all" repeats every set's products, and stops
-		// answering past its 25,000th.
-		if collection.Handle == "all" {
-			continue
-		}
-		pages := int(math.Ceil(float64(collection.ProductsCount) / buylistPageSize))
-		for page := 1; page <= pages; page++ {
-			var items []BuylistProduct
-			err := pace.do(ctx, func() error {
-				var err error
-				items, err = GetCollectionProducts(ctx, en.buylistClient, collection.Handle, page)
-				if errors.Is(err, errNotSent) || errors.Is(err, errCutShort) {
-					en.printf("%v", err)
-					return &throttle{retryAfter: buylistPause}
-				}
-				return err
-			})
-			if ctx.Err() != nil {
-				return ctx.Err()
-			}
-			if err != nil {
-				return fmt.Errorf("collection %q page %d: %w", collection.Handle, page, err)
-			}
-			if len(items) == 0 {
-				break
-			}
-			products = append(products, items...)
-		}
+	if len(products) == 0 {
+		return errors.New("the buylist answered with no products")
 	}
 	en.printf("Found %d buylist products", len(products))
+	en.addProducts(products, rate)
+	en.buylistDate = time.Now()
+	return nil
+}
 
+func (en *Enndal) addProducts(products []storefront.Product, rate float64) {
 	en.foilSKUs = map[string]bool{}
 	en.foilTitles = map[string]bool{}
 	for _, product := range products {
 		plain, foil := cutFoilTag(product.Title)
-		for _, variant := range product.Variants {
+		for _, variant := range product.Variants.Nodes {
 			if foil {
 				en.foilTitles[variant.SKU+plain] = true
 			}
@@ -299,19 +247,11 @@ func (en *Enndal) loadBuylist(ctx context.Context, rate float64) error {
 		}
 	}
 
-	// A card bought in several collections is listed in each.
-	seen := map[int64]bool{}
 	for _, product := range products {
-		for _, variant := range product.Variants {
-			if seen[variant.ID] {
-				continue
-			}
-			seen[variant.ID] = true
+		for _, variant := range product.Variants.Nodes {
 			en.addBuylist(product, variant, rate)
 		}
 	}
-	en.buylistDate = time.Now()
-	return nil
 }
 
 // match finds the card an input stands for, logging what it cannot place.
@@ -374,7 +314,7 @@ func (en *Enndal) readSKU(title, sku string) string {
 	return base + "-normal"
 }
 
-func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rate float64) {
+func (en *Enndal) addBuylist(product storefront.Product, variant storefront.Variant, rate float64) {
 	sku := en.readSKU(product.Title, variant.SKU)
 	c, _ := parseCode(sku)
 	// An MT price is above what an NM copy fetches, so it is not bought.
@@ -382,11 +322,7 @@ func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rat
 		return
 	}
 
-	if !variant.Available {
-		return
-	}
-	price, err := strconv.ParseFloat(variant.Price, 64)
-	if err != nil || price <= 0 {
+	if !variant.AvailableForSale || variant.Price.Amount <= 0 {
 		return
 	}
 
@@ -405,9 +341,9 @@ func (en *Enndal) addBuylist(product BuylistProduct, variant BuylistVariant, rat
 
 	err = en.buylist.Add(cardID, &mtgban.BuylistEntry{
 		Conditions: grade,
-		BuyPrice:   price * rate,
+		BuyPrice:   variant.Price.Amount * rate,
 		URL:        buylistURL + "/products/" + product.Handle,
-		OriginalID: fmt.Sprint(variant.ID),
+		OriginalID: variant.ID[strings.LastIndex(variant.ID, "/")+1:],
 	})
 	if err != nil {
 		en.printf("%v", err)
