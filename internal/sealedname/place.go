@@ -11,7 +11,7 @@ import (
 
 // Listing is a product as a shop lists it.
 type Listing struct {
-	// ID is the shop's id of the product, a number.
+	// ID is the shop's id of the product, a number, or empty where it gives none.
 	ID    string
 	Title string
 	// Shelf is where the shop files it.
@@ -44,7 +44,8 @@ func NewPlacer(b *matcher.Backend, idName string, printf func(format string, a .
 }
 
 // Match places a listing by the shop's id where the datastore has it, by name
-// otherwise. A product holding an id of the shop's is another listing's.
+// otherwise. A product holding an id of the shop's is another listing's, but for
+// a listing with none to compare.
 func (p *Placer) Match(l Listing) mtgban.SealedMatch {
 	match := mtgban.SealedMatch{StoreID: l.ID, Name: l.Title}
 	uuid, found := p.products[l.ID]
@@ -67,7 +68,7 @@ func (p *Placer) Match(l Listing) mtgban.SealedMatch {
 	}
 	if reason == "" {
 		co, err := p.finder.backend.GetUUID(uuid)
-		if err == nil && co.Identifiers[p.idName] != "" {
+		if err == nil && l.ID != "" && co.Identifiers[p.idName] != "" {
 			reason = Held
 		}
 	}
@@ -102,10 +103,15 @@ func (p *Placer) Price(listings []Listing, add func(uuid string, i int) bool) {
 			}
 			continue
 		}
-		id, err := strconv.Atoi(l.ID)
-		if err != nil {
-			p.printf("%q: %v", l.Title, err)
-			continue
+		// One of no id is told by its position, which no id can be
+		id := -1 - i
+		if l.ID != "" {
+			var err error
+			id, err = strconv.Atoi(l.ID)
+			if err != nil {
+				p.printf("%q: %v", l.Title, err)
+				continue
+			}
 		}
 		ids[i] = id
 		via[id] = match.Via
