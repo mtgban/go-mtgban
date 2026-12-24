@@ -1283,13 +1283,15 @@ func preprocessOnePiece(product GNProduct) (*matcher.InputCard, error) {
 // the catalog's for it, each read off the retail TCGplayer id of the product.
 // On Emperors in the New World the storefront's "(Parallel)" label names the
 // manga printing, sold beside separate "(Alternate Art)" products. Shanks of
-// Premium Booster Vol. 2 is the SP, listed under the alternate art's label.
+// Premium Booster Vol. 2 is the SP, listed under the alternate art's label,
+// and its Zoro carries a "(Reprint)" label the catalog gives Starter Deck 26's.
 var onePieceRelabels = []struct{ code, shelf, from, to string }{
 	{"OP09-004", "Emperors in the New World", "(Parallel)", "(Manga)"},
 	{"OP09-093", "Emperors in the New World", "(Parallel)", "(Manga)"},
 	{"OP09-051", "Emperors in the New World", "(Paralle)", "(Manga)"},
 	{"OP09-119", "Emperors in the New World", "(Parallel)", "(Manga)"},
 	{"OP06-007", "Premium Booster -The Best- Vol. 2", "(Alternate Art)", "(SP)"},
+	{"OP09-076", "Premium Booster -The Best- Vol. 2", "(Reprint)", ""},
 }
 
 // onePieceCodeless reports a listing whose name carries no card code and is

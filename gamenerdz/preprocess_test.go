@@ -480,6 +480,17 @@ func TestPreprocess(t *testing.T) {
 			variation: "OP09-004", foil: true,
 		},
 		{
+			// The reprint label is another set's for this card.
+			game: matcher.GameOnePiece,
+			product: GNProduct{
+				DisplayName:    "Roronoa Zoro - (Reprint) OP09-076 (OP09-076) Premium Booster -The Best- Vol. 2 Foil",
+				SelectedFinish: "Foil",
+				ProductData:    GNProductData{SetName: "Premium Booster -The Best- Vol. 2"},
+			},
+			name: "Roronoa Zoro - OP09-076", edition: "Premium Booster -The Best- Vol. 2",
+			variation: "OP09-076", foil: true,
+		},
+		{
 			// A code padded with a trailing space before the parenthesis.
 			game: matcher.GameOnePiece,
 			product: GNProduct{
