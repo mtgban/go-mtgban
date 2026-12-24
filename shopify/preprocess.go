@@ -657,6 +657,12 @@ var (
 // match finds the printing a listing names, by its picture where nothing else
 // tells which.
 func match(b *matcher.Backend, l listing) (string, error) {
+	// An art card, a minigame and a blank card are no card of the game, and
+	// "(Extended Art Card)" is one
+	if strings.HasSuffix(l.name, " Art Card") || strings.HasSuffix(l.name, " Blank Card") ||
+		strings.Contains(l.variation, "Magic Minigame") {
+		return "", matcher.ErrUnsupported
+	}
 	if l.pictured {
 		cardID := matchPicture(b, l)
 		if cardID != "" {
