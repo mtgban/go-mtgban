@@ -1,6 +1,7 @@
 package crystalcommerce
 
 import (
+	"cmp"
 	"regexp"
 	"slices"
 	"strings"
@@ -182,6 +183,38 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 		}
 	}
 	return true
+}
+
+// datedRE finds the year a shop dates a card by, "2022 Unnumbered".
+var datedRE = regexp.MustCompile(`\b(?:19|20)\d\d\b`)
+
+// numberless reports whether a card can be the one a listing sells whose
+// number the reader found none of: on the shelf of a single set, a card whose
+// number the wording holds all the same, "62/122 Holo Rare", the copy of the
+// player it names, or a card with no number either: of the year it dates or,
+// where it dates none, of a mark it words or the only such card of its name.
+func (l listing) numberless(b *matcher.Backend, card matcher.Card) bool {
+	if slices.Contains(pokemonPromos, l.edition) {
+		return false
+	}
+	wording := l.name + " " + strings.Join(l.words, " ")
+	if card.Number != "" {
+		numbered := slices.ContainsFunc(strings.Fields(wording), func(field string) bool { return sameNumber(card.Number, field) })
+		return numbered || card.Watermark != "" && strings.Contains(slug(wording), slug(card.Watermark))
+	}
+	printed := cmp.Or(card.OriginalReleaseDate, b.Sets[card.SetCode].ReleaseDate)
+	year := datedRE.FindString(wording)
+	if year != "" {
+		return strings.HasPrefix(printed, year)
+	}
+	alike := 0
+	for _, other := range b.Sets[card.SetCode].Cards {
+		if other.Number == "" && other.Name == card.Name {
+			alike++
+		}
+	}
+	said := slug(wording)
+	return alike == 1 || slices.ContainsFunc(card.PromoTypes, func(mark string) bool { return strings.Contains(said, mark) })
 }
 
 // words are the words of a wording in lower case, less a plural's s.

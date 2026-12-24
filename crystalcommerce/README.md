@@ -62,7 +62,9 @@ printing from another.
 
 The shelf a card is on is its set, under the shop's own name for it. `setNamed`
 strips the era, code or print run a shop puts around the name, and `editions`
-holds the names that differ altogether.
+holds the names that differ altogether. A shelf that holds every set, "Promos"
+or "Starter Decks", leaves the set to the number, and `spellings` and `misspelt`
+hold the ways a shop writes a name or a number that the game does not.
 
 Magic goes to the matcher with its wording. Of several printings it returns, the
 finish, the artist or The List's source may leave one, within a single set. The

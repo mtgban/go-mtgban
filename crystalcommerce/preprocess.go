@@ -34,7 +34,11 @@ var (
 
 	// "143/219", "R06a", "OP03-003", "SDY-024", "TG26/TG30", "4/DIS" and
 	// "EBP02-005SR"
-	numberRE = regexp.MustCompile(`^(?:[A-Z0-9]{1,5}-)?(?:\d?[A-Z]{1,5})?\d{1,4}[a-z]?\*?(?:/[A-Z]{0,5}\d*[A-Z]*)?$|^[A-Z0-9]{3,5}-EN[A-Z]*\d*$|^E[A-Z]{2}\d\d-\d{3}[A-Z]{1,3}$`)
+	numberRE = regexp.MustCompile(`^T1[AS]\d{3}/\d{3}$|^(?:[A-Z0-9]{1,5}-)?(?:\d?[A-Z]{1,5})?\d{1,4}[a-z]?\*?(?:/[A-Z]{0,5}\d*[A-Z]*)?$|^[A-Z0-9]{3,5}-EN[A-Z]*\d*$|^E[A-Z]{2}\d\d-\d{3}[A-Z]{1,3}$|^\d{1,3}[A-Z]/P\d$`)
+
+	// A number run into the dash beside it: "Skill -14 - Promo", "LART-EN067-
+	// Ultra Rare", "Sorcerer -- 209/204"
+	dashRE = regexp.MustCompile(`([\w!.)])(?: --? ?|- )([A-Z0-9-]*\d[A-Za-z0-9/]*)\b`)
 
 	// "Darkrai XY114 Full-Art Holo Promo" and "Mew 4/17"
 	bareNumberRE = regexp.MustCompile(`^(.+?) ((?:XY|SM|SWSH|BW|DP|HGSS|SVP|MEP)\d+|\d+[a-z]?/\d+)\b ?(.*)$`)
@@ -55,7 +59,7 @@ var (
 	deckRE = regexp.MustCompile(` - Deck \d+$`)
 
 	// The shelves of what is no single card
-	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed)\b`)
+	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed|Booster Packs|Special Editions|Structure Decks$|Statues|Topps)\b`)
 
 	setNumberRE = regexp.MustCompile(` \(Set \d+\)$`)
 
@@ -85,12 +89,22 @@ var finishes = map[string]string{
 	"edition Limitee":   "Limited",
 }
 
+// spellings are what the shops of a game run into the dashes a name is parted
+// at, and how the reader takes it.
+var spellings = map[matcher.Game][]struct {
+	re   *regexp.Regexp
+	with string
+}{}
+
 // readListing takes a name apart at its dashes: "Dr. Facilier - Remarkable
 // Gentleman - 39/204 - Rare - Cold Foil" and "Park Heights Pegasus -
 // Extended Art - Foil".
 func readListing(game matcher.Game, p product) listing {
+	// "Moltres & Zapdos & Articuno Tag Team  GX"
+	p.name = strings.Join(strings.Fields(p.name), " ")
 	l := listing{edition: setNumberRE.ReplaceAllString(p.category, "")}
-	l.foreign = foreignRE.MatchString(p.name + " " + p.category)
+	said := p.name + " " + p.category
+	l.foreign = foreignRE.MatchString(said)
 
 	full := strings.TrimPrefix(p.name, ".")
 	if game == matcher.GamePokemon || game == matcher.GameOnePiece {
@@ -100,6 +114,16 @@ func readListing(game matcher.Game, p product) listing {
 			full = english
 		}
 	}
+	for _, spelling := range spellings[game] {
+		full = spelling.re.ReplaceAllString(full, spelling.with)
+	}
+	full = dashRE.ReplaceAllStringFunc(full, func(s string) string {
+		m := dashRE.FindStringSubmatch(s)
+		if numberRE.MatchString(m[2]) {
+			return m[1] + " - " + m[2]
+		}
+		return s
+	})
 	if game == matcher.GameYuGiOh {
 		// and the set again behind it, "1ere edition // Shadow of Infinity - SOI"
 		full, _, _ = strings.Cut(full, " // ")
@@ -132,6 +156,12 @@ func readListing(game matcher.Game, p product) listing {
 		l.name = megaRE.ReplaceAllString(l.name, "M $1 EX")
 	}
 	pitch := ""
+	if game != matcher.GameMagic && end < len(parts) {
+		number := strings.TrimPrefix(strings.TrimSpace(bracketRE.ReplaceAllString(parts[end], "")), "#")
+		if numberRE.MatchString(number) {
+			l.number = number
+		}
+	}
 	for _, m := range bracketRE.FindAllStringSubmatch(l.name, -1) {
 		if game == matcher.GameFleshAndBlood && colorRE.MatchString(m[1]) {
 			pitch = m[0]
@@ -151,6 +181,7 @@ func readListing(game matcher.Game, p product) listing {
 		}
 		l.addWord(bracketRE.ReplaceAllString(part, ""))
 	}
+	l.name = cmp.Or(misspelt[game][l.name], l.name)
 	if game == matcher.GameGundam {
 		l.readParallel()
 	}
@@ -297,7 +328,7 @@ func readVariant(description string) (mtgban.Condition, bool, error) {
 // match finds the printing of a listing.
 func match(b *matcher.Backend, l listing) (string, error) {
 	// The price of a graded or misprinted copy is not the card's
-	if goodsRE.MatchString(l.edition) || oneOffRE.MatchString(l.name) || slices.ContainsFunc(l.words, oneOffRE.MatchString) {
+	if goodsRE.MatchString(l.edition) || slices.ContainsFunc(strings.Split(l.name, " - "), oneOffRE.MatchString) || slices.ContainsFunc(l.words, oneOffRE.MatchString) {
 		return "", matcher.ErrUnsupported
 	}
 	if b.Game == matcher.GameMagic {
@@ -309,11 +340,10 @@ func match(b *matcher.Backend, l listing) (string, error) {
 // matchGame leaves a listing of any game but Magic to the matcher, settles
 // what it finds several of and checks what it lands on.
 func matchGame(b *matcher.Backend, l listing) (string, error) {
-	if insertRE.MatchString(l.name) {
-		return "", matcher.ErrUnsupported
-	}
-	if l.number == "" && b.Game != matcher.GameFleshAndBlood {
-		return "", fmt.Errorf("no number in %q", l.name)
+	don := insertRE.MatchString(l.name)
+	if don {
+		// It has none of its own, "DON!! Card (Luffy) (Gold) - OP15"
+		l.name, l.number = "DON!! Card", ""
 	}
 	if b.Game == matcher.GameLorcana && !strings.Contains(l.name, " - ") {
 		// "Elsa - 6/P3 - The Fifth Spirit"
@@ -352,7 +382,8 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	}
 
 	// The runes given away have a letter of their own in the set, "R02b"
-	lettered := l.number != "" && l.number[len(l.number)-1] >= 'a'
+	short, _, _ := strings.Cut(l.number, "/")
+	lettered := short != "" && short[len(short)-1] >= 'a'
 	if b.Game == matcher.GameRiftbound && !lettered && (slices.Contains(l.words, "Promo") || strings.Contains(l.edition, "Promo")) {
 		named = []string{"Riftbound Organized Play Promotional Cards", "Riftbound Promotional Cards", "Riftbound Judge Promotional Cards"}
 	}
@@ -364,14 +395,91 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	}
 
 	var failed error
-	for _, edition := range named {
+	tried := named
+	if l.number == "" && b.Game != matcher.GameFleshAndBlood && !don {
+		failed = fmt.Errorf("no number in %q", l.name)
+		tried = nil
+	}
+	for _, edition := range tried {
 		cardID, err := matchIn(b, l, edition)
 		if err == nil {
 			return cardID, nil
 		}
 		failed = cmp.Or(failed, err)
 	}
+	for _, edition := range named {
+		held, found := l.heldIn(b, edition)
+		if !found {
+			continue
+		}
+		cardID, err := matchIn(b, held, edition)
+		if err != nil {
+			continue
+		}
+		// The matcher may take another print of the name than the one held
+		co, err := b.GetUUID(cardID)
+		if err != nil || b.Game == matcher.GamePokemon && l.number == "" && !l.numberless(b, co.Card) {
+			continue
+		}
+		return cardID, nil
+	}
 	return "", failed
+}
+
+// heldIn spells a listing the way the set it is shelved under has it: the one
+// card there whose name its own holds and whose number, or where it gives none
+// whose rarity, it has.
+func (l listing) heldIn(b *matcher.Backend, edition string) (listing, bool) {
+	set, err := b.GetSetByName(edition)
+	if err != nil {
+		return l, false
+	}
+	said := slug(l.name + strings.Join(l.words, ""))
+	var held matcher.Card
+	tied := false
+	for _, card := range set.Cards {
+		name := slug(card.Name)
+		if !strings.Contains(said, name) || len(name) < len(slug(held.Name)) {
+			continue
+		}
+		if l.number != "" && !sameNumber(card.Number, l.number) {
+			continue
+		}
+		if l.number == "" && b.Game == matcher.GamePokemon {
+			first, _, _ := strings.Cut(l.name, " - ")
+			if name != slug(first) || !l.numberless(b, card) {
+				continue
+			}
+		} else if l.number == "" && !strings.Contains(said, slug(b.RarityLabel(card.Rarity))) && !l.saysPromo(&matcher.CardObject{Card: card}) {
+			continue
+		}
+		// Two of the longest name held are a tie, which a longer one breaks
+		asLong := len(name) == len(slug(held.Name))
+		if asLong && !sameNumber(card.Number, held.Number) {
+			tied = true
+			continue
+		}
+		tied = tied && asLong
+		held = card
+	}
+	if held.Name == "" || tied {
+		return l, false
+	}
+	// What the name ran on into is wording
+	_, rest, _ := strings.Cut(l.name, " - ")
+	l.words = slices.Clone(l.words)
+	for _, part := range strings.Split(rest, " - ") {
+		if strings.Contains(slug(held.Name), slug(part)) {
+			continue
+		}
+		l.addWord(part)
+		if b.Game == matcher.GamePokemon {
+			l.finish = cmp.Or(l.finish, pokemonFinish(part))
+		}
+	}
+	l.name = held.Name
+	l.number = held.Number
+	return l, true
 }
 
 // matchIn finds the printing of a listing in one of the sets it can be of.
@@ -427,6 +535,23 @@ func matchIn(b *matcher.Backend, l listing, edition string) (string, error) {
 
 // starterNumberRE finds the starter deck of a One Piece number.
 var starterNumberRE = regexp.MustCompile(`^ST(\d\d)-`)
+
+// productWordRE finds the wording of a card given out with something.
+var productWordRE = regexp.MustCompile(`\b(?:Pack|Collection|Event|Set|Tournament|Promo)\b`)
+
+// saysPromo reports whether a listing words every mark of a printing that has
+// some, "Mini Case Set Vol. 3 Ryuda Artwork".
+func (l listing) saysPromo(co *matcher.CardObject) bool {
+	said := slug(strings.Join(l.words, " "))
+	marks := slices.DeleteFunc(slices.Clone(co.PromoTypes), func(mark string) bool { return strings.Contains(said, mark) })
+	if len(co.PromoTypes) == 0 || len(marks) == len(co.PromoTypes) && len(l.words) == 0 {
+		return false
+	}
+	joined := strings.Join(co.PromoTypes, "")
+	return len(marks) == 0 || slices.ContainsFunc(l.words, func(word string) bool {
+		return !slices.ContainsFunc(words(word), func(w string) bool { return !strings.Contains(joined, w) }) && len(words(word)) > 2
+	})
+}
 
 // boosterRE matches the codes of the One Piece booster sets, not those of their
 // events, "OP16-RE".
@@ -579,6 +704,10 @@ var anniversaries = map[string]string{
 // insertRE finds what comes in a pack and is no card.
 var insertRE = regexp.MustCompile(`^DON!!`)
 
+// misspelt are the names CrystalCommerce's own catalog has wrong, which every
+// shop lists by, and the card's.
+var misspelt = map[matcher.Game]map[string]string{}
+
 // editions are the names the shops give a set the datastore calls otherwise.
 var editions = map[matcher.Game]map[string]string{
 	matcher.GameMagic: {
@@ -720,7 +849,7 @@ var setCodeRE = regexp.MustCompile(`^(?:[A-Z]{3} ([A-Z][a-z].+)|(?:BW|ME|SM|SS|S
 
 // suffixRE finds the code after a set's name, "Reality Fracture (FRA)" and
 // "Unleashed - UNL".
-var suffixRE = regexp.MustCompile(` (?:\([A-Z0-9]{2,5}\)|- [A-Z][A-Z0-9]{2,3})$`)
+var suffixRE = regexp.MustCompile(` (?:\([A-Z0-9-]{2,6}\)|- [A-Z][A-Z0-9]{2,3})$`)
 
 // shelfRE finds what the shops put around a set's name whatever the game: the
 // game's own, the year and what kind of goods it is.
