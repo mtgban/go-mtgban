@@ -110,6 +110,9 @@ func TestMatch(t *testing.T) {
 		{parenTitle, "Pillage (198) (Arena League 2000) (PAL00) - Foil", "NM - Near Mint", "MTG-800-F0-13903", "Pillage|PAL00|5|foil"},
 		{hashSKU, "Rampant Growth (Foil Etched) [Wizards Play Network 2023] Foil", "Near Mint Foil", "MTG-WPN-001-F-QCC5LPABCD-1", "Rampant Growth|PW23|9|etched"},
 		{binderPOS, "Arni Brokenbrow (Showcase) [Kaldheim]", "Near Mint", "PKHM-310-EN-NF-1", "Arni Brokenbrow|KHM|310|nonfoil"},
+		// The promo pack named by the edition alone
+		{binderPOS, "Hop to It [Bloomburrow Promo Pack]", "Near Mint Foil", "Z0MTGPromoPack-F5Hop to It", "Hop to It|BLB|381|foil"},
+		{binderPOS, "Mountain (4) [Core Set 2020 Promo Pack]", "Near Mint", "PPP1-4-EN-NF-1", "Mountain|PPP1|4|nonfoil"},
 		// A code or an edition spelled the shop's own way
 		{pairTitle, "Maelstrom Pulse [UMA:BT - U24]", "Near Mint / English / Foil", "1", "Maelstrom Pulse|PUMA|U24|foil"},
 		{binderPOS, "Robe of Stars (Showcase) [Edge of Eternities Special Guests]", "Near Mint", "EOSG-121-EN-NF-1", "Robe of Stars|SPG|121|nonfoil"},
