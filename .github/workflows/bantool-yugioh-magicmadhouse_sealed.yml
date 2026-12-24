@@ -1,0 +1,26 @@
+name: yugioh / magicmadhouse_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [yugioh-magicmadhouse_sealed, yugioh-all]
+  schedule:
+    - cron: "34 21 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicmadhouse
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicmadhouse_sealed
+      game: "yugioh"
+      datastore-filepath: b2://mtgban-datastore/yugioh/yugioh.json.xz
+    secrets: inherit
