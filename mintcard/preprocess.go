@@ -63,6 +63,14 @@ var codeTable = map[string]string{
 	"PVC": "DDE",
 }
 
+// wrongSKUs are the listings that carry the sku of the listing beside them,
+// keyed by listing id, so they are matched by name and not by sku.
+var wrongSKUs = map[string]bool{
+	"831753": true, // Relentless Rohirrim (Showcase) (Silver Foil), Rohirrim Lancer's
+	"934180": true, // Mountain (295) (Full Art) foil, 290's
+	"975540": true, // Storied Veteran (Showcase) (Klingon Script) (439), 429's
+}
+
 func preprocess(b *matcher.Backend, cardName, number, finish, langauge, edition, setCode string) (*matcher.InputCard, error) {
 	// The double-faced helper cards a booster carries are the datastore's
 	// substitute cards, filed in a set of their own beside the one they
