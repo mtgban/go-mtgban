@@ -212,7 +212,7 @@ environment variables:
   cardkingdom, cardmarket, cardrush, cardtrader, coolstuffinc, crystalcommerce,
   enndal, facetofacegames, gamenerdz, games401, hareruya, ideal808,
   magicstronghold, manaleak, manapool, mintcard, mtgseattle, sealedev, shopify,
-  starcitygames, strikezone, tcgplayer, toamagic, tokyomtg, trolltrader,
+  starcitygames, strikezone, tcgplayer, toamagic, tokyomtg,
   vegassingles, and wisdomguild), and `slabtitle`'s Magic tests. Magic is the
   one game whose datastore is not built by `datastore-gen`.
 - `LORCANA_PATH`, `RIFTBOUND_PATH`, `ONEPIECE_PATH`, `YUGIOH_PATH`,

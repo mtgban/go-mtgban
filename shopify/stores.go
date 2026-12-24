@@ -287,12 +287,15 @@ var stores = []store{
 		read: parenTitle, readGame: parenGame,
 	},
 	{
-		// Its singles have a scraper of their own.
 		key: "trolltrader", name: "Troll Trader Cards", shorthand: "TTC", country: "GB",
 		url: "https://www.trolltradercards.com",
+		games: map[matcher.Game]string{
+			matcher.GameMagic: cardCompanionMagic,
+		},
 		sealed: map[matcher.Game]string{
 			matcher.GameMagic:   types("Booster Box", "Booster Pack", "Bundle", "Commander Deck", "Sealed Set") + " AND vendor:'Magic: The Gathering'",
 			matcher.GamePokemon: types("Pokémon Booster", "Pokémon Booster Box", "Pokémon Sealed Set"),
 		},
+		read: cardCompanion,
 	},
 }

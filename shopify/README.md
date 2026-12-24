@@ -20,13 +20,17 @@ API tells whether a variant is available but not how many there are
 `Throttled`, is asked again up to four times. A page that still fails fails
 the run.
 
+Troll Trader's buylist is a Card Companion app, `/tools/cc_buylist/buylist/search`,
+that has no listing: a search returns at most 24 cards, so covering every set
+takes about 15,000 of them, near nine hours one at a time. It is not scraped.
+
 ## Formats
 
 | Reader | Shops | Spelling |
 |---|---|---|
 | `binderPOS` | Astral, Fusion, Game Theory, Gamezilla, Hairy Tarantula | `Name (Variation) [Edition]`, SKU `MH2-478-EN-NF-1`; Fusion's SKU holds no number |
 | `hashSKU` | Spanky's | the same titles, SKU `MTG-ZEN-021-<hash>-1` |
-| `cardCompanion` | Axion Now, Union County | `Forest (325) - PIP`, SKU `cc-pip-forest-325-nm-nf`, variants `Foil / Near Mint` |
+| `cardCompanion` | Axion Now, Troll Trader, Union County | `Forest (325) - PIP`, SKU `cc-pip-forest-325-nm-nf`, variants `Foil / Near Mint` |
 | `codeTitle` | Smoke and Mirrors | `Name (Variation) (115) (MB2)` |
 | `dashTitle` | Total Cards | `Magic the Gathering - Edition - Name - 5/88` |
 | `pairTitle` | Kingdom of the Titans | `Name (Variation) [RVR - 361]`, handle closing with TCGplayer's id |
@@ -106,8 +110,7 @@ whose set, number, rarity or finish the listing contradicts.
 ## Sealed
 
 `<shop>_sealed` prices the new, unopened product a shop sells, from the
-searches in its row's `sealed`. Game Theory sells none, and Troll Trader's row
-has only these, its singles being the `trolltrader` package's. Smoke and
+searches in its row's `sealed`. Game Theory sells none. Smoke and
 Mirrors' One Piece shelf was all Japanese when read, so it is not run.
 
 A product is found by the shop's product id where the datastore holds it, and
