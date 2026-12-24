@@ -183,6 +183,17 @@ func TestYuGiOh(t *testing.T) {
 		{dashGame, "Yu-Gi-Oh! - 2014 Mega-Tins - Brotherhood of the Fire Fist - Tiger King (Platinum Secret Rare) CT11-EN001", "NM", "YGOSC-CT11-EN001-PS-NM", "Brotherhood of the Fire Fist - Tiger King|CT11|CT11-EN001|limited"},
 		// Sold in two print runs, neither named
 		{dashGame, "Yu-Gi-Oh! - Primal Origin - Gazer Shark - 6/99", "Default Title", "YGOPO6", ""},
+		// A reprint has the first print's numbers, and is told by the title or the SKU
+		{bracketGame, "Cross Porter [LODT-EN002] Common", "Lightly Played Unlimited", "LODT-EN002-1ST-EN-UL-3", "Cross Porter|LODT|LODT-EN002|unlimited"},
+		{bracketGame, "Cross Porter (25th Anniversary) [LODT-EN002] Common", "Lightly Played Unlimited", "LODT-EN002-REPRINT-EN-UL-3", "Cross Porter|LODT-23579|LODT-EN002|unlimited"},
+		{bracketGame, "Alligator's Sword [LDK2-ENJ08] Common", "LP+ Fredericton Unlimited", "LDK2-ENJ08-REPRINT-EN-UL-4", "Alligator's Sword|LDK2-23469|LDK2-ENJ08|unlimited"},
+		{companionGame, "Chaos Space (CR) (TOCH-EN009)", "1st Edition / Near Mint", "cc-toch-chaosspacecr-009-nm-1st", "Chaos Space|TOCH|TOCH-EN009|1stedition"},
+		// A colour closes the number, and is no part of a name
+		{dashGame, "Yu-Gi-Oh! - Legendary Duelists: Season 2 - Blue-Eyes Spirit Dragon (Ultra Rare) LDS2-EN020-Blue", "Default Title", "YGOSCLDS2-EN020-Blue", "Blue-Eyes Spirit Dragon|LDS2|LDS2-EN020|1stedition"},
+		// Printed in one run, which the shop calls by the other's name
+		{dashGame, "Yu-Gi-Oh! - Collectible Tins 2009 Wave 1 - Power Tool Dragon (Secret Rare) CT06-EN001", "Unlimited / EX", "", "Power Tool Dragon|CT06|CT06-EN001|limited"},
+		// and never a first edition
+		{dashGame, "Yu-Gi-Oh! - Hidden Arsenal - Flamvell Dragnov (Super Rare) HA01-EN007", "First Edition / LP", "", ""},
 	})
 
 	// Kingdom of the Titans closes a handle with TCGplayer's id, which tells
