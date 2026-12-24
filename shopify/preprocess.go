@@ -441,7 +441,7 @@ var (
 	parenTitleRE = regexp.MustCompile(`^(.+?)(?: \[[^\]]+\])?((?: \([^()]*\)(?: Showcase)?)*) \(([A-Z0-9]{2,5})\)(?: - (.+))?$`)
 
 	// "Counterspell (Borderless) [MH2 - 267]", or no number in old sets
-	pairTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*) \[([A-Z0-9]+)(?: - ([^\]]+))?\]$`)
+	pairTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*) \[([A-Z0-9:_-]+)(?: - ([^\]]+))?\]$`)
 
 	groupRE = regexp.MustCompile(`\(([^()]*)\)`)
 
@@ -764,7 +764,7 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 	if cardID != "" {
 		return cardID, nil
 	}
-	l.setCode = trueSet(l)
+	l.setCode = trueSet(b, l)
 	if l.number != "" && (l.setCode != "" || l.shelf) || l.origin != "" {
 		cardID, err := lookup(b, l)
 		if err != nil || cardID != "" {
@@ -847,10 +847,33 @@ func lookupID(b *matcher.Backend, l listing) (string, error) {
 	return cardID, nil
 }
 
-// trueSet is the set of a code that some shops give two: the first Elves vs.
-// Goblins deck shares its reprint's, and the retro frames of Modern Horizons
-// their set's, numbered from 1 again.
-func trueSet(l listing) string {
+// shopSets are the sets of the codes the shops spell their own way.
+var shopSets = map[string]string{
+	"EOSG": "SPG", "SDFT": "SPG", "DSKSPG": "SPG", "SBLB": "SPG", "MKMSPG": "SPG",
+	"PHED": "PLST", "PLIST": "PLST", "FICS": "FIC", "PSLD": "SLD",
+	"PWPN": "DCI", "PWP08": "DCI", "PWP09": "DCI", "PWP10": "DCI", "PWP11": "DCI", "PARC": "DCI",
+	"UMA:BT": "PUMA", "FRF_UGIN": "UGIN", "30A-P": "P30A", "PI13": "PIDW", "PMOC": "MOC",
+}
+
+// shopEditions are the sets of the editions the datastore names otherwise,
+// read where a listing's code is none of its sets.
+var shopEditions = map[string]string{
+	"Commander Legends: Battle for Baldur's Gate Prerelease Promos": "PCLB",
+	"Dungeons & Dragons: Adventures in the Forgotten Realms":        "AFR",
+	"Marvel Universe: Eternal-Legal":                                "MAR",
+	"Modern Horizons 3 Prerelease Promos":                           "PMH3",
+	"Secret Lair: Heads I Win, Tails You Lose":                      "PLST",
+	"Strixhaven: School of Mages Mystical Archive":                  "STA",
+	"Teenage Mutant Ninja Turtles Eternal-Legal":                    "PZA",
+	"Wizards Play Network 2008":                                     "DCI",
+	"Wizards Play Network 2009":                                     "DCI",
+	"Wizards Play Network 2010":                                     "DCI",
+}
+
+// trueSet is the set of a code that some shops give two, or spell their own
+// way: the first Elves vs. Goblins deck shares its reprint's, and the retro
+// frames of Modern Horizons their set's, numbered from 1 again.
+func trueSet(b *matcher.Backend, l listing) string {
 	retro := strings.Contains(l.variation, "Retro Frame") && atoi(digits(l.number)) <= 50
 	switch {
 	case l.setCode == "EVG" && l.edition == "Duel Decks: Elves vs. Goblins":
@@ -859,6 +882,21 @@ func trueSet(l listing) string {
 		return "H1R"
 	case l.setCode == "MH2" && l.number != "" && retro:
 		return "H2R"
+	// The lands of a Ravnica Weekend, sold with the guild kits
+	case l.setCode == "GK1" && strings.HasPrefix(l.number, "A"):
+		return "PRWK"
+	case l.setCode == "GK2" && strings.HasPrefix(l.number, "B"):
+		return "PRW2"
+	case l.setCode == "SPE" && l.edition == "Marvel Universe: Eternal-Legal":
+		return "MAR"
+	case strings.HasSuffix(l.edition, " Special Guests"):
+		return "SPG"
+	case shopSets[l.setCode] != "":
+		return shopSets[l.setCode]
+	case b.Sets[l.setCode] != nil:
+		return l.setCode
+	case shopEditions[l.edition] != "":
+		return shopEditions[l.edition]
 	}
 	return l.setCode
 }
@@ -867,7 +905,8 @@ func trueSet(l listing) string {
 // the name, or the regular one of several where the title words none.
 func lookupName(b *matcher.Backend, l listing) (string, error) {
 	set, found := b.Sets[l.setCode]
-	if !found {
+	// A Japanese art is filed in its own language, which the wording finds
+	if !found || strings.Contains(l.variation, "Japanese") {
 		return "", nil
 	}
 	var fits, regular []matcher.Card
