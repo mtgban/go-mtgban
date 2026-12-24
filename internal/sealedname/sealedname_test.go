@@ -351,8 +351,6 @@ func TestFindMagicMadhouse(t *testing.T) {
 			{"Perfect Order 1 Pack Blister", "", "POR|ME03: Perfect Order"},
 			{"ME Pitch Black Premium Checklane Blister Gengar", "Pitch Black Premium Checklane Blister [Gengar Line]", "PBL|ME05: Pitch Black"},
 			{"Scarlet and Violet Paradox Rift Elite Trainer Box Roaring Moon (Blue & Yellow)", "Paradox Rift Elite Trainer Box [Roaring Moon]", "PAR|SV04: Paradox Rift"},
-			// Oversized cards, not the packs of the same name
-			{"Celebrations First Partners Jumbo Cards Gen 5 Unova", "", "FPP|First Partner Pack"},
 			{"Prize Pack Series Four Booster Pack", "Play! Pokemon Prize Pack Series Four", "PRIZE|Prize Pack Series Cards"},
 			{"Hisuian Collectors Chest (Autumn 2022)", "Fall 2022 Collector Chest", "SIT|SWSH12: Silver Tempest"},
 			{"World Championship Deck 2024 Junior Champion Sakuya Ota - Ancient Toolbox", "2024 World Championship Deck: Sakuya Ota (Ancient Toolbox)", "WCD2024|World Championship Decks 2024"},
@@ -390,6 +388,21 @@ func TestFindMagicMadhouse(t *testing.T) {
 			if got != l[1] {
 				t.Errorf("%s: got %q (%s), want %q", l[0], got, reason, l[1])
 			}
+		}
+	}
+}
+
+// TestFindJumbo refuses the oversized cards for what they are, whether or not
+// their title comes near the packs of the same name.
+func TestFindJumbo(t *testing.T) {
+	finder := New(backend(matcher.GamePokemon, "FPP|First Partner Pack|First Partner Pack (Kanto)"))
+	for title, want := range map[string]string{
+		"Celebrations First Partners Jumbo Cards Gen 1 Kanto": Other,
+		"First Partner Pack Jumbo Cards (Kanto)":              Other,
+		"First Partner Pack (Kanto)":                          "",
+	} {
+		if _, reason := finder.Find(title, "", 0); reason != want {
+			t.Errorf("%s: got %q, want %q", title, reason, want)
 		}
 	}
 }

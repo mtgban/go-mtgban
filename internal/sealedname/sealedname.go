@@ -37,7 +37,7 @@ var gameBrands = map[matcher.Game]*regexp.Regexp{
 
 var (
 	// notSealedRe matches what the shops shelve beside sealed product.
-	notSealedRe = regexp.MustCompile(`(?i)\b(?:sleeves?|deck box(?:es)?|deck case|play ?mats?|portfolio|album|toploaders?|deck protectors?|dice|spindown|guide|code card|empty|sticker|puzzle|token|gundam assemble|complete set|legendary deck building|repack|mystery box|dividers|pin|event|storage box|n[mp] promo|art card|card case|acrylic|protector|(?:collector'?s|zip|card) binder|xenoskin|zipfolio|flexxfolio|notebook|goods set|bulk|pro-binder|binder only|life (?:pad|counter)|deckbox|sleeving pack|boulder 100\+?|keychain|counter markers?|figure (?:&|and) card|loose cards)\b|\bcoins?$`)
+	notSealedRe = regexp.MustCompile(`(?i)\b(?:sleeves?|deck box(?:es)?|deck case|play ?mats?|portfolio|album|toploaders?|deck protectors?|dice|spindown|guide|code card|empty|sticker|puzzle|token|gundam assemble|complete set|legendary deck building|repack|mystery box|dividers|pin|event|storage box|n[mp] promo|art card|card case|acrylic|protector|(?:collector'?s|zip|card) binder|xenoskin|zipfolio|flexxfolio|notebook|goods set|bulk|pro-binder|binder only|life (?:pad|counter)|deckbox|sleeving pack|boulder 100\+?|keychain|jumbo cards?|counter markers?|figure (?:&|and) card|loose cards)\b|\bcoins?$`)
 	// foreignRe matches the short marks of a printing that is not English.
 	foreignRe = regexp.MustCompile(`\((?:FR|JP|J|DE|IT|ES|KR|CN)\)|\b(?:Boite|Coffret|(?i:fran[cç]ais))`)
 	// severalRe matches a listing that sends any one of several products.
