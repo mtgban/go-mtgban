@@ -48,6 +48,10 @@ func TestPreprocess(t *testing.T) {
 		// A pack of lands is five numbers of its set.
 		{"APAC2", "沼/Swamp", "英語", "PALP", "10"},
 		{"EURO3", "森/Forest", "英語", "PELP", "11"},
+		// A note that leaves one printing names it.
+		{"MH3", "(FOIL)(フルアート)知りたがりの学徒、タミヨウ/Tamiyo, Inquisitive Student", "英語", "MH3", "443"},
+		{"UND", "(FOIL)島/Island", "英語", "UND", "90"},
+		{"TDM", "(ショーケース枠)終わらぬ歌、ウレニ/Ureni, the Song Unending", "英語", "TDM", "321"},
 		{"PRM", "(FOIL)(巳年)森/Forest", "英語", "PL25", "6"},
 		{"MED-WAR", "(FOIL)黒き剣のギデオン/Gideon Blackblade", "英語", "MED", "WS2"},
 	} {
