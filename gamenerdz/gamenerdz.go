@@ -534,6 +534,12 @@ func resolveLorcana(gn *Gamenerdz, _ string, product GNProduct, tcgID int64) (st
 	if !foil && !finishPrinted(gn.backend, cardID, false, false) {
 		return "", nil
 	}
+	// A shelf ending on a foil finish over a card sold in none is a foil of
+	// the regular art, which we do not carry: its Panorama is a product of
+	// its own.
+	if statedFinish(product.DisplayName).Foil && !finishPrinted(gn.backend, cardID, true, false) {
+		return "", nil
+	}
 	return cardID, nil
 }
 
