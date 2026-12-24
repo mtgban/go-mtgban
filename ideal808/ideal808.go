@@ -54,6 +54,15 @@ type Ideal808 struct {
 	buylistDate   time.Time
 	inventory     mtgban.InventoryRecord
 	buylist       mtgban.BuylistRecord
+
+	// held are the listings of the list being read that may say Limited
+	// for Unlimited, or the reverse, each with why it was refused.
+	held []heldListing
+}
+
+type heldListing struct {
+	listing
+	err error
 }
 
 // NewScraper returns a scraper for the backend's game.
@@ -78,7 +87,8 @@ func (i *Ideal808) printf(format string, a ...any) {
 	}
 }
 
-// resolve finds the printing of a listing, and logs why where it cannot.
+// resolve finds the printing of a listing, and logs why where it cannot. A
+// listing that may say the other word waits for the end of its list.
 func (i *Ideal808) resolve(p product, baseURL string) (string, listing, bool) {
 	l, err := readListing(p)
 	var cardID string
@@ -88,19 +98,50 @@ func (i *Ideal808) resolve(p product, baseURL string) (string, listing, bool) {
 	if errors.Is(err, matcher.ErrUnsupported) {
 		return "", l, false
 	}
+	_, paired := otherWord[l.finish]
+	if paired && errors.Is(err, matcher.ErrCardWrongFinish) {
+		i.held = append(i.held, heldListing{l, err})
+		return "", l, false
+	}
 	if err != nil {
-		i.printf("%v", err)
-		i.printf("%q | %s | %s | %s | %s", p.name, p.set, p.number, p.description, baseURL+p.path)
-		var alias *matcher.AliasingError
-		if errors.As(err, &alias) {
-			for _, probe := range alias.Probe() {
-				co, _ := i.backend.GetUUID(probe)
-				i.printf("- %s", co)
-			}
-		}
+		i.refuse(p, err, baseURL)
 		return "", l, false
 	}
 	return cardID, l, true
+}
+
+func (i *Ideal808) refuse(p product, err error, baseURL string) {
+	i.printf("%v", err)
+	i.printf("%q | %s | %s | %s | %s", p.name, p.set, p.number, p.description, baseURL+p.path)
+	var alias *matcher.AliasingError
+	if errors.As(err, &alias) {
+		for _, probe := range alias.Probe() {
+			co, _ := i.backend.GetUUID(probe)
+			i.printf("- %s", co)
+		}
+	}
+}
+
+// resolveHeld finds the printings of the held listings under the other word,
+// once their list is read. One whose printing the shop also listed under its
+// own word is a second price for it, and stays refused.
+func (i *Ideal808) resolveHeld(baseURL string, priced func(cardID string) bool, add func(cardID string, l listing)) {
+	// Retail holds a listing per grade: all are read before one is added
+	cardIDs := make([]string, len(i.held))
+	for n, h := range i.held {
+		cardID, err := matchOther(i.backend, h.listing)
+		if err != nil || priced(cardID) {
+			i.refuse(h.product, h.err, baseURL)
+			continue
+		}
+		cardIDs[n] = cardID
+	}
+	for n, h := range i.held {
+		if cardIDs[n] != "" {
+			add(cardIDs[n], h.listing)
+		}
+	}
+	i.held = nil
 }
 
 func (i *Ideal808) processRetail(p product) {
@@ -111,6 +152,11 @@ func (i *Ideal808) processRetail(p product) {
 	if !found {
 		return
 	}
+	i.sell(cardID, l)
+}
+
+func (i *Ideal808) sell(cardID string, l listing) {
+	p := l.product
 	err := i.inventory.Add(cardID, &mtgban.InventoryEntry{
 		Conditions: l.condition,
 		Price:      p.price,
@@ -128,10 +174,15 @@ func (i *Ideal808) processBuylist(p product) {
 	if p.price <= 0 {
 		return
 	}
-	cardID, _, found := i.resolve(p, buylistURL)
+	cardID, l, found := i.resolve(p, buylistURL)
 	if !found {
 		return
 	}
+	i.buy(cardID, l)
+}
+
+func (i *Ideal808) buy(cardID string, l listing) {
+	p := l.product
 	var ratio, sellPrice float64
 	for _, entry := range i.inventory[cardID] {
 		if entry.Conditions == mtgban.NM {
@@ -165,6 +216,14 @@ func (i *Ideal808) processBuylist(p product) {
 	}
 }
 
+func (i *Ideal808) sold(cardID string) bool {
+	return len(i.inventory[cardID]) > 0
+}
+
+func (i *Ideal808) bought(cardID string) bool {
+	return len(i.buylist[cardID]) > 0
+}
+
 // SetConfig picks the halves Load fetches. See mtgban.Scraper.
 func (i *Ideal808) SetConfig(opt mtgban.ScraperOptions) {
 	i.disableRetail = opt.DisableRetail
@@ -176,6 +235,12 @@ func (i *Ideal808) Load(ctx context.Context) error {
 	var errs []error
 	if !i.disableRetail {
 		err := i.client.products(ctx, retailURL, i.game, i.processRetail)
+		// A list cut short may lack a held listing's product under its own word
+		if err == nil {
+			i.resolveHeld(retailURL, i.sold, i.sell)
+		} else {
+			i.held = nil
+		}
 		if err == nil && len(i.inventory) == 0 {
 			err = errNothing
 		}
@@ -187,6 +252,11 @@ func (i *Ideal808) Load(ctx context.Context) error {
 	}
 	if !i.disableBuylist {
 		err := i.client.products(ctx, buylistURL, i.game, i.processBuylist)
+		if err == nil {
+			i.resolveHeld(buylistURL, i.bought, i.buy)
+		} else {
+			i.held = nil
+		}
 		if err == nil && len(i.buylist) == 0 {
 			err = errNothing
 		}

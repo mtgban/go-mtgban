@@ -73,6 +73,65 @@ func TestSkippedQuietly(t *testing.T) {
 	}
 }
 
+// A product sold in one printing is sold in every grade and bought under
+// either word, unless the shop lists it under both, and never as a 1st Edition.
+func TestOtherWord(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameYuGiOh)
+	i, err := NewScraper(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, p := range []product{
+		{id: "5", name: "Thousand Knives", set: "Power of Chaos: Yugi the Destiny", number: "PCY-003", tcgID: "22808", description: "English - Lightly Played - Limited", price: 12, quantity: 1},
+		{id: "6", name: "Thousand Knives", set: "Power of Chaos: Yugi the Destiny", number: "PCY-003", tcgID: "22808", description: "English - Near Mint - Limited", price: 15, quantity: 2},
+	} {
+		i.processRetail(p)
+	}
+	i.resolveHeld(retailURL, i.sold, i.sell)
+	if len(i.inventory) != 1 {
+		t.Errorf("got %d cards sold", len(i.inventory))
+	}
+	for _, entries := range i.inventory {
+		if len(entries) != 2 {
+			t.Errorf("got %d grades sold: %+v", len(entries), entries)
+		}
+	}
+
+	for _, p := range []product{
+		{id: "1", name: "Pot of Greed", set: "The Pot Collection", number: "TBC1-EN001", tcgID: "488161", description: "English - Unlimited", price: 20},
+		{id: "2", name: "Pot of Greed", set: "The Pot Collection", number: "TBC1-EN001", tcgID: "488161", description: "English - Limited", price: 17.25},
+		{id: "3", name: "Thousand Knives", set: "Power of Chaos: Yugi the Destiny", number: "PCY-003", tcgID: "22808", description: "English - Limited", price: 10.25},
+		{id: "4", name: "Flamvell Dragnov", set: "Hidden Arsenal", number: "HA01-EN007", tcgID: "33746", description: "English - 1st Edition", price: 5},
+	} {
+		i.processBuylist(p)
+	}
+	i.resolveHeld(buylistURL, i.bought, i.buy)
+
+	want := map[string]float64{
+		"Pot of Greed|TBC1|TBC1-EN001|limited":  17.25,
+		"Thousand Knives|PCY|PCY-003|unlimited": 10.25,
+	}
+	if len(i.buylist) != len(want) {
+		t.Errorf("got %d cards bought", len(i.buylist))
+	}
+	for cardID, entries := range i.buylist {
+		co, _ := b.GetUUID(cardID)
+		nm := 0
+		for _, entry := range entries {
+			if entry.Conditions != mtgban.NM {
+				continue
+			}
+			nm++
+			if entry.BuyPrice != want[co.String()] {
+				t.Errorf("%s: got %v, want %v", co, entry.BuyPrice, want[co.String()])
+			}
+		}
+		if nm != 1 {
+			t.Errorf("%s: got %d NM prices", co, nm)
+		}
+	}
+}
+
 func TestBuylistGrades(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameRiftbound)
 	i, err := NewScraper(b)

@@ -23,6 +23,11 @@ listing is refused, and logged, where:
 - the id is of a card with neither the name nor the number of the listing
 - the print run is another one, as 1st Edition is of Unlimited
 
+The shop lists a product TCGplayer sells in one printing as Limited, as
+Unlimited, or as both at two prices. Such a product is taken under either
+word, once its list is read, unless the shop also lists it under TCGplayer's
+own: then that listing alone is priced, and the other stays refused.
+
 Cards in other languages, art cards, in an Art Series or among a set's
 promos, code cards and unopened products are skipped.
 

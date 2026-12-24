@@ -74,6 +74,33 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	return cardID, nil
 }
 
+// otherWord is the word a listing may say for the other: the shop lists a
+// product TCGplayer sells in one printing as Limited, as Unlimited, or twice.
+var otherWord = map[string]string{
+	"Limited":   "Unlimited",
+	"Unlimited": "Limited",
+}
+
+// matchOther finds the printing of a listing under the other word, where its
+// product is sold in that one printing alone.
+func matchOther(b *matcher.Backend, l listing) (string, error) {
+	l.finish = otherWord[l.finish]
+	cardID, err := match(b, l)
+	if err != nil {
+		return "", err
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	for _, uuid := range co.FoilUUIDs {
+		if uuid != co.UUID {
+			return "", matcher.ErrCardWrongFinish
+		}
+	}
+	return cardID, nil
+}
+
 // isCard tells the singles from the rest of what the shop files with them:
 // an art card is also filed with a set's promos.
 func isCard(l listing) bool {
