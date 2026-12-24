@@ -3,7 +3,6 @@ package enndal
 import (
 	"bytes"
 	"context"
-	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -17,103 +16,14 @@ import (
 	"github.com/PuerkitoBio/goquery"
 )
 
-const (
-	buylistURL = "https://enndalbuy.com"
-
-	// buylistPageSize is the most products a Shopify JSON page returns.
-	buylistPageSize = 250
-)
-
 var (
 	errTooManyRequests = errors.New("429 Too Many Requests")
 	errForbidden       = errors.New("403 Forbidden")
 )
 
-// Collection is one of the buylist's collections, a set or a promo kind.
-type Collection struct {
-	Handle        string `json:"handle"`
-	Title         string `json:"title"`
-	ProductsCount int    `json:"products_count"`
-}
-
-// BuylistProduct is one product the buylist buys: one copy in one language.
-type BuylistProduct struct {
-	ID     int64  `json:"id"`
-	Handle string `json:"handle"`
-
-	// Title names the card the store's way:
-	// "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【英語】".
-	Title string `json:"title"`
-
-	// Vendor is the set's English name, "Lorwyn Eclipsed".
-	Vendor string `json:"vendor"`
-
-	Variants []BuylistVariant `json:"variants"`
-}
-
-// BuylistVariant is the priced variant of a buylist product.
-type BuylistVariant struct {
-	ID int64 `json:"id"`
-
-	// SKU is the store's code for the copy: set, rarity and colour, number,
-	// language, grade and finish, "ECL-MW-0004-EN-NM-normal".
-	SKU string `json:"sku"`
-
-	// Price is the buy price in yen, "250".
-	Price string `json:"price"`
-
-	// Available is whether the buylist is taking the copy.
-	Available bool `json:"available"`
-}
-
-// GetCollections returns one page of the buylist's collections.
-func GetCollections(ctx context.Context, client *http.Client, page int) ([]Collection, error) {
-	v := url.Values{}
-	v.Set("limit", strconv.Itoa(buylistPageSize))
-	v.Set("page", strconv.Itoa(page))
-	body, err := get(ctx, client, buylistURL+"/collections.json?"+v.Encode())
-	if err != nil {
-		return nil, err
-	}
-	return parseCollections(body)
-}
-
-func parseCollections(body []byte) ([]Collection, error) {
-	var data struct {
-		Collections []Collection `json:"collections"`
-	}
-	err := json.Unmarshal(body, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data.Collections, nil
-}
-
-// GetCollectionProducts returns one page of a collection's products.
-func GetCollectionProducts(ctx context.Context, client *http.Client, handle string, page int) ([]BuylistProduct, error) {
-	v := url.Values{}
-	v.Set("limit", strconv.Itoa(buylistPageSize))
-	v.Set("page", strconv.Itoa(page))
-	link := buylistURL + "/collections/" + url.PathEscape(handle) + "/products.json?" + v.Encode()
-	body, err := get(ctx, client, link)
-	if err != nil {
-		return nil, err
-	}
-	return parseProducts(body)
-}
-
-func parseProducts(body []byte) ([]BuylistProduct, error) {
-	var data struct {
-		Products []BuylistProduct `json:"products"`
-	}
-	err := json.Unmarshal(body, &data)
-	if err != nil {
-		return nil, err
-	}
-	return data.Products, nil
-}
-
 const (
+	buylistURL = "https://enndalbuy.com"
+
 	storeURL      = "https://www.enndalgames.com"
 	storePageSize = 100
 )
@@ -193,7 +103,7 @@ func get(ctx context.Context, client *http.Client, link string) ([]byte, error) 
 	}
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w: %w", link, errCutShort, err)
+		return nil, fmt.Errorf("%s: %w", link, err)
 	}
 	return body, nil
 }

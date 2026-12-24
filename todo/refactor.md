@@ -53,5 +53,5 @@ Already decided; not to be raised again unless asked:
 - Checked and fine: the loader boilerplate (that is #1390); the house
   readers' same-named stages (different algorithms); the alias-candidate
   logging block (a few lines each); grade-factor tables (each a store's own
-  schedule); enndal's cloudscraper client; the per-game CI jobs as a
+  schedule); the per-game CI jobs as a
   matrix (a reusable call cannot hand each leg its own cache key).

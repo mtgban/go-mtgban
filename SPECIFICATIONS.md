@@ -2176,9 +2176,9 @@ mtgseattle and strikezone; every other two-sided scraper runs both), and
 does it via `mtgban.WorkerPool`; a store read in one request (cardkingdom,
 manapool, mintcard, merlion, arcanafrisia, facetofacegames' export) or paced one
 page at a time (wisdomguild, enndal, mtgseattle) does not. Every client comes
-from `mtgban.NewHTTPClient` except enndal's buylist without a pool, whose
-cloudscraper transport keeps its own pace, and Card Kingdom's storefront clients
-(cloudscraper too). A store that needs another backoff, retry rule, timeout or
+from `mtgban.NewHTTPClient` except Card Kingdom's storefront clients, which use
+cloudscraper. shopify and enndal's buylist walk a shop's Storefront API through
+`internal/storefront`. A store that needs another backoff, retry rule, timeout or
 proxy names it in the options it passes there. `Options.ProxyPool` reads the
 pool's URL from `OXYLAB_PROXY_POOL` for mtgseattle and enndal's buylist; unset,
 both go out directly. A `preprocess.go` translates store naming into `InputCard`
@@ -2261,7 +2261,7 @@ duplicate listing once the card's own listing turns up.
 | `atomicempire` | HTML card list | US shop, retail and buylist, shorthand `AE`; the buylist is for sales at its counter only; reads the artist off a card's own page where the title leaves a choice, and refuses the listings that still share a printing |
 | `cardrush` | Public buylist page, its rows read from the page's Next.js data; the storefront's in-stock product list | Japanese store, shorthand `CR`, Magic alone (JPY); no identifiers, so each row and listing is read from its set and the treatment notes ahead of the name, and only English copies and printings made only in Japanese are priced. NM- and EX+ count as NM on both halves; slabs and sealed are skipped |
 | `crystalcommerce` | The in-stock search of each shop's storefront, 250 products a page, one page at a time | One scraper per row of its store table, `capefeargames` and 21 more; retail alone, English singles of Magic and the games its row names, with real quantities; matches by name, number and set, then by wording. Most have a `_sealed` scraper too, and `terracrux` and `nextridge` only that, by the store's own id first, then by name; see [crystalcommerce/README.md](crystalcommerce/README.md) |
-| `enndal` | The store's in-stock product list, walked edition by edition; its Shopify buylist, read from the JSON product lists of its collections | Japanese store, shorthand `ENN`, Magic alone (JPY), buylist paid 20% more in store credit; each product code names its set, number, language and finish (`ECL-MW-0004-EN-NM-normal`), so a card is found by set and number first and by name and set only where the code's number is the store's own. English copies, and other languages only where the printing was made in them; MT and NM are NM, EX SP, VG MP, PR HP, and the buylist's MT row is not bought |
+| `enndal` | The store's in-stock product list, walked edition by edition; its Shopify buylist, walked through the Storefront API | Japanese store, shorthand `ENN`, Magic alone (JPY), buylist paid 20% more in store credit; each product code names its set, number, language and finish (`ECL-MW-0004-EN-NM-normal`), so a card is found by set and number first and by name and set only where the code's number is the store's own. English copies, and other languages only where the printing was made in them; MT and NM are NM, EX SP, VG MP, PR HP, and the buylist's MT row is not bought |
 | `gamenerdz` | StorePass search feed, retail and buylist, through `internal/storepass` | Magic, Lorcana, One Piece and Pokemon; `CreditMultiplier 1.25`; reads a product by the TCGplayer id on its retail record first, then by wording (see its README). `gamenerdz_sealed` covers the same games from the `Sealed` line, by the store's own id first |
 | `games401` | Tokenless Shopify Storefront API for retail; its own buylist site (`site-data`, `/api/filters`, `/api/cards`) | Canadian store, shorthand `401` (CAD); `CreditMultiplier 1.3`, `NoQuantityInventory`; places rows by the `TCG_<id>` tag, and borrows only `internal/storepass`'s wording helpers; see its README |
 | `starcitygames` | `SCG_API_KEY`: a JSON catalog export for retail, the Meilisearch sell-your-cards index for the buylist | Magic, Lorcana, Riftbound and Flesh and Blood (`scgGames`); every buylist grade by its own status, HP filed at MP too since SCG grades none, and at PL where SCG makes no PL bid; serialized detection; sealed; `CreditMultiplier 1.3` on singles; see its README |
@@ -2478,7 +2478,7 @@ no group, while `cardmarket_market` (daily) and `cardmarket_sealed` share the
 (HTTP), simplecloud (storage abstraction), weightedrand (variable sealed
 configurations, and `cmd/boosterGen`'s boosters), montanaflynn/stats (EV),
 golang.org/x/text (normalization), lib/pq (the match commands),
-cloudscraper (enndal, Card Kingdom's storefront), godotenv, plus the
+cloudscraper (Card Kingdom's storefront), godotenv, plus the
 in-house `go-cardkingdom`, `go-cardmarket` and `go-tcgplayer` clients.
 
 ---

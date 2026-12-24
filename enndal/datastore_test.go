@@ -2,6 +2,7 @@ package enndal
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"maps"
@@ -10,13 +11,20 @@ import (
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 )
 
-// TestAddBuylist runs a collection's products through the path Load takes:
+func buylistVariant(sku string, price float64) storefront.Variant {
+	v := storefront.Variant{SKU: sku, AvailableForSale: true}
+	v.Price.Amount = price
+	return v
+}
+
+// TestAddBuylist runs the buylist's products through the path Load takes:
 // an English copy lands on the number its code names, and a Japanese copy of a
 // set printed in English alone is not bought.
 func TestAddBuylist(t *testing.T) {
@@ -25,12 +33,13 @@ func TestAddBuylist(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	products, err := parseProducts(body)
+	var products []storefront.Product
+	err = json.Unmarshal(body, &products)
 	if err != nil {
 		t.Fatal(err)
 	}
 	for _, product := range products {
-		for _, variant := range product.Variants {
+		for _, variant := range product.Variants.Nodes {
 			en.addBuylist(product, variant, 1)
 		}
 	}
@@ -70,8 +79,8 @@ func TestAddBuylist(t *testing.T) {
 	const plain = "(Promo-PEWK)Tendrils of Agony/苦悶の触手【英語】"
 	en.foilTitles = map[string]bool{sku + plain: true}
 	en.foilSKUs = map[string]bool{"Promo-PEWK-2024a-EN-NM": true}
-	en.addBuylist(BuylistProduct{Handle: "foil", Title: "【Foil】" + plain}, BuylistVariant{ID: 1, Price: "600000", SKU: sku, Available: true}, 1)
-	en.addBuylist(BuylistProduct{Handle: "plain", Title: plain}, BuylistVariant{ID: 2, Price: "120000", SKU: sku, Available: true}, 1)
+	en.addBuylist(storefront.Product{Handle: "foil", Title: "【Foil】" + plain}, buylistVariant(sku, 600000), 1)
+	en.addBuylist(storefront.Product{Handle: "plain", Title: plain}, buylistVariant(sku, 120000), 1)
 	finishes := map[string]float64{}
 	for cardID, entries := range en.buylist {
 		co, err := en.backend.GetUUID(cardID)
@@ -221,19 +230,19 @@ func TestBuylistCard(t *testing.T) {
 // an NM copy fetches, nor a copy the buylist is not taking.
 func TestBuylistSkipsMT(t *testing.T) {
 	en := NewScraper(gametest.Backend(t, matcher.GameMagic))
-	product := BuylistProduct{Handle: "ecl-mw-0004-en-mt-normal", Title: "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【英語】"}
-	variant := BuylistVariant{ID: 1, Price: "300", SKU: "ECL-MW-0004-EN-MT-normal", Available: true}
+	product := storefront.Product{Handle: "ecl-mw-0004-en-mt-normal", Title: "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【英語】"}
+	variant := buylistVariant("ECL-MW-0004-EN-MT-normal", 300)
 	en.addBuylist(product, variant, 1)
 	if len(en.buylist) != 0 {
 		t.Error("an MT copy was bought")
 	}
 	variant.SKU = "ECL-MW-0004-EN-NM-normal"
-	variant.Available = false
+	variant.AvailableForSale = false
 	en.addBuylist(product, variant, 1)
 	if len(en.buylist) != 0 {
 		t.Error("a copy the buylist is not taking was bought")
 	}
-	variant.Available = true
+	variant.AvailableForSale = true
 	en.addBuylist(product, variant, 1)
 	if len(en.buylist) != 1 {
 		t.Error("the same copy at NM was not bought")
