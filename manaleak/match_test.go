@@ -44,6 +44,11 @@ func TestMatchAmbiguousID(t *testing.T) {
 			set:     "MH2", number: "389", finish: "etched",
 		},
 		{
+			name:    "promo pack card under the set card's picture",
+			product: MLProduct{Name: "Portal to Phyrexia - Promo Pack", TCGProductID: "451962", AmbiguousID: true},
+			set:     "PBRO", number: "240p", finish: "nonfoil",
+		},
+		{
 			name:    "misspelled name",
 			product: MLProduct{Name: "Dread Sanctuary", TCGProductID: "121810", AmbiguousID: true},
 			set:     "CN2", number: "217", finish: "nonfoil",
