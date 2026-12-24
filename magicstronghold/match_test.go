@@ -1,6 +1,7 @@
 package magicstronghold
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -37,7 +38,7 @@ func TestMatch(t *testing.T) {
 		{matcher.GameMagic, "Edge of Eternities", "Robot // Lander (#10&6) - Token", "Regular", "magic_singles/teoe/c46f9a07-005c-44b7-8057-b2f00b274dd6_49164e15-252a-46e2-8c5a-66e41e071072_1752946498_1752946482.jpg", ""},
 		{matcher.GameMagic, "Final Fantasy", "Hero // Treasure (#4&23) - Foil Token", "Foil", "magic_singles/tfin/a257329e-28b9-4ab6-ae05-f6ce0070cb35_ab0cda01-10b5-4a1b-b2bb-ad8bb296590f_1748704038_1748704105.jpg", "Hero // Treasure|TFIN|4//23|foil"},
 		{matcher.GameMagic, "Assassin's Creed", "Abstergo Entertainment - Foil Etched", "Foil", "magic_singles/acr/6e9f47d4-44fc-4278-8cc8-8914e9a9e565_1783910901.jpg", "Abstergo Entertainment|ACR|265|etched"},
-		{matcher.GameMagic, "Duskmourn: House of Horrors - Japanese Showcase", "Enduring Tenacity (JA) - Foil Showcase", "Foil", "magic_singles/dsk/e74a0fbc-7150-4c44-983f-ac31e74644fd_7_1783909388.jpg", ""},
+		{matcher.GameMagic, "Duskmourn: House of Horrors - Japanese Showcase", "Enduring Tenacity (JA) - Foil Showcase", "Foil", "magic_singles/dsk/e74a0fbc-7150-4c44-983f-ac31e74644fd_7_1783909388.jpg", "skipped"},
 		{matcher.GameMagic, "Strixhaven: Mystical Archive", "Counterspell - Foil Etched Extended Art", "Foil", "magic_singles/sta/ffdf9d2a-c163-43df-9a2f-20b8749c86ae-etched_1616723809.jpg", "Counterspell|STA|15|etched"},
 		{matcher.GameMagic, "Strixhaven: Mystical Archive - Japanese", "Weather the Storm (JA, #121★) - Foil Etched Extended Art", "Foil", "magic_singles/sta/9f7b9f50-2b6c-4ef5-8b72-0bf7e160909e-etched_1616959917.jpg", "Weather the Storm|STA|121|etched"},
 		{matcher.GameMagic, "Secret Lair Promos", "Living End - Foil Extended Art Promo", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/f48ba294-73f6-47e7-a726-c84052d76b7a.webp", ""},
@@ -50,7 +51,8 @@ func TestMatch(t *testing.T) {
 		// The picture is of another number
 		{matcher.GamePokemon, "Black and White Promos", "Arcanine (#13/99) - Holofoil", "Holofoil", "pokemon_singles/4790/230421.jpg", ""},
 		{matcher.GamePokemon, "ME - Ascended Heroes", "Vikavolt (Quick Ball, #066/217) - Reverse Holofoil", "Reverse Holofoil", "", "Vikavolt|ASC|066|reverseholofoil"},
-		{matcher.GamePokemon, "SV - 151", "Venusaur ex (#198/165) - Holofoil - SV 151 - PSA 9", "Holofoil", "", ""},
+		{matcher.GamePokemon, "XY - Promos", "Charizard EX (JP Pokemon Card Game Art Collection, #276/XY-P) - Holofoil", "Holofoil", "pokemon_singles/4742/237531.jpg", "skipped"},
+		{matcher.GamePokemon, "SV - 151", "Venusaur ex (#198/165) - Holofoil - SV 151 - PSA 9", "Holofoil", "", "skipped"},
 
 		{matcher.GameFleshAndBlood, "Everfest", "Genis Wotchuneed - 1st Edition", "Regular", "flesh_and_blood_singles/11546/261435.jpg", "Genis Wotchuneed|EVR|EVR085|1steditionnormal"},
 		{matcher.GameFleshAndBlood, "Tales of Aria", "Break Ground (Blue) - Unlimited Edition Rainbow Foil", "Rainbow Foil", "flesh_and_blood_singles/11458/248506.jpg", "Break Ground (Blue)|ELE|ELE133|unlimitededitionrainbowfoil"},
@@ -73,6 +75,9 @@ func TestMatch(t *testing.T) {
 			p.Fields.Finish = tc.finish
 			cardID, err := match(b, readListing(p))
 			got := ""
+			if errors.Is(err, matcher.ErrUnsupported) {
+				got = "skipped"
+			}
 			if err == nil {
 				co, _ := b.GetUUID(cardID)
 				got = co.String()
