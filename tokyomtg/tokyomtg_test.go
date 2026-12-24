@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"slices"
+	"strconv"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/gametest"
@@ -16,7 +17,8 @@ import (
 )
 
 // TestReadShelf walks an eight-page shelf whose session forgets the currency on
-// the second page and whose listings all repeat on every page.
+// the second page, whose third page is cut short once and whose listings all
+// repeat on every page.
 func TestReadShelf(t *testing.T) {
 	page, err := os.ReadFile("testdata/listings.html")
 	if err != nil {
@@ -27,7 +29,7 @@ func TestReadShelf(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	starts := 0
+	starts, cut := 0, false
 	var offsets []string
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/index.html" {
@@ -41,6 +43,12 @@ func TestReadShelf(t *testing.T) {
 		body := page
 		if offset == "20" && starts == 1 {
 			body = yen
+		}
+		if offset == "40" && !cut {
+			cut = true
+			// Promising more than is sent fails the read of the body
+			w.Header().Set("Content-Length", strconv.Itoa(len(body)))
+			body = body[:len(body)/2]
 		}
 		_, err := bytes.NewReader(body).WriteTo(w)
 		if err != nil {
@@ -62,7 +70,7 @@ func TestReadShelf(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(got.listings) != 2 || starts != 2 || len(offsets) != 9 {
+	if len(got.listings) != 2 || starts != 2 || len(offsets) != 10 {
 		t.Errorf("read %d listings over offsets %v and %d sessions", len(got.listings), offsets, starts)
 	}
 }
