@@ -110,6 +110,8 @@ var productLinks = map[int]int{
 	905980: 616640, // Gundam Char's Zaku II, Rare
 	922940: 735348, // Gundam Mutual Attraction, 3 on 3 Battle Event
 	922941: 735349, // Gundam Mutual Attraction, its R+ print
+	663168: 275748, // Flesh and Blood Aether Ashwing // Ash, Cold Foil
+	663169: 275749, // Flesh and Blood Aether Ashwing // Ash, Marvel
 	915837: 721891, // Lorcana Q3 Sven - Leaping Reindeer
 	915838: 721882, // Lorcana Q3 Mr. Incredible - Super Strong
 	915839: 721876, // Lorcana Q3 Christopher Robin - Hunny Sage
@@ -240,6 +242,13 @@ func (r *resolver) notPreErrata(product *cm.Product, cardID string) bool {
 	return true
 }
 
+// fabNonEnglish holds the Japanese cards Cardmarket shelves among the English
+// Rosetta cards, numbered past the English set's end.
+var fabNonEnglish = map[int]bool{
+	804341: true, // Shock Charmers, ROS258
+	804342: true, // Arcanite Skullcap, ROS259
+}
+
 // resolveFab names a Flesh and Blood product's printing. The catalog
 // carries no collector number to tell its same-name products apart, so a
 // product resolves through an id first - the datastore's, then the TCGplayer
@@ -254,6 +263,9 @@ func (r *resolver) notPreErrata(product *cm.Product, cardID string) bool {
 // nothing carries it does the id's own printing stand, the card being agreed
 // on and the finish the one disagreement.
 func resolveFab(r *resolver, product *cm.Product) (string, string, bool, error) {
+	if fabNonEnglish[product.IDProduct] {
+		return "", "", false, errForeign
+	}
 	cardID := r.backend.ConvertID(matcher.IDSpaceCardmarket, fmt.Sprint(product.IDProduct))
 	if cardID != "" {
 		return cardID, cardID, false, nil
