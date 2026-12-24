@@ -122,6 +122,55 @@ var productLinks = map[int]int{
 	923945: 716020, // Riftbound Galio, Indefatigable, T1 Worlds Champion Player Bundle
 	923944: 716024, // Riftbound Miss Fortune, Buccaneer, T1 Worlds Champion Player Bundle
 	923943: 716034, // Riftbound Seraphine, Not Alone, T1 Worlds Champion Player Bundle
+	922555: 689170, // Riftbound Ahri, Nine-Tailed Fox, Prize Wall metal
+	922556: 689169, // Riftbound Darius, Hand of Noxus, Prize Wall metal
+	922557: 689168, // Riftbound Jinx, Loose Cannon, Prize Wall metal
+	922558: 689166, // Riftbound Kai'Sa, Daughter of the Void, Prize Wall metal
+	922560: 689171, // Riftbound Lee Sin, Blind Monk, Prize Wall metal
+	922564: 689173, // Riftbound Leona, Radiant Dawn, Prize Wall metal
+	922572: 689176, // Riftbound Miss Fortune, Bounty Hunter, Prize Wall metal
+	922576: 689177, // Riftbound Sett, The Boss, Prize Wall metal
+	922580: 689174, // Riftbound Teemo, Swift Scout, Prize Wall metal
+	922588: 689175, // Riftbound Viktor, Herald of the Arcane, Prize Wall metal
+	922592: 689167, // Riftbound Volibear, Relentless Storm, Prize Wall metal
+	922597: 689172, // Riftbound Yasuo, Unforgiven, Prize Wall metal
+	922607: 689184, // Riftbound Draven, Glorious Executioner, Prize Wall metal
+	922610: 689192, // Riftbound Rumble, Mechanized Menace, Prize Wall metal
+	922611: 689189, // Riftbound Lucian, Purifier, Prize Wall metal
+	922612: 689191, // Riftbound Rek'Sai, Void Burrower, Prize Wall metal
+	922613: 689190, // Riftbound Ornn, Fire Below the Mountain, Prize Wall metal
+	922615: 689188, // Riftbound Jax, Grandmaster at Arms, Prize Wall metal
+	922616: 689187, // Riftbound Irelia, Blade Dancer, Prize Wall metal
+	922617: 689183, // Riftbound Azir, Emperor of the Sands, Prize Wall metal
+	922618: 689185, // Riftbound Ezreal, Prodigal Explorer, Prize Wall metal
+	922619: 689182, // Riftbound Renata Glasc, Chem-Baroness, Prize Wall metal
+	922620: 689193, // Riftbound Sivir, Battle Mistress, Prize Wall metal
+	922621: 689186, // Riftbound Fiora, Grand Duelist, Prize Wall metal
+	922622: 696691, // Riftbound Jhin, Virtuoso, Prize Wall metal
+	922623: 696698, // Riftbound Rengar, Pridestalker, Prize Wall metal
+	922624: 696697, // Riftbound Pyke, Bloodharbor Ripper, Prize Wall metal
+	922625: 696701, // Riftbound Vi, Piltover Enforcer, Prize Wall metal
+	922626: 696694, // Riftbound Lillia, Bashful Bloom, Prize Wall metal
+	922627: 696695, // Riftbound Master Yi, Wuju Master, Prize Wall metal
+	922628: 696700, // Riftbound Vex, Gloomist, Prize Wall metal
+	922629: 696690, // Riftbound Ivern, Green Father, Prize Wall metal
+	922630: 696689, // Riftbound Diana, Scorn of the Moon, Prize Wall metal
+	922631: 696693, // Riftbound Leblanc, Deceiver, Prize Wall metal
+	922632: 696692, // Riftbound Kha'Zix, Voidreaver, Prize Wall metal
+	922633: 696696, // Riftbound Poppy, Keeper of the Hammer, Prize Wall metal
+	922634: 722791, // Riftbound Akali, Rogue Assassin, Prize Wall metal
+	922635: 722820, // Riftbound Renekton, Butcher of the Sands, Prize Wall metal
+	922636: 722830, // Riftbound Zed, Master of Shadows, Prize Wall metal
+	922637: 722816, // Riftbound Nasus, Curator of the Sands, Prize Wall metal
+	922638: 722829, // Riftbound Shen, Eye of Twilight, Prize Wall metal
+	922639: 722795, // Riftbound Jayce, Defender of Tomorrow, Prize Wall metal
+	922640: 722810, // Riftbound Kennen, Heart of the Tempest, Prize Wall metal
+	922641: 722814, // Riftbound Mel, Soul's Reflection, Prize Wall metal
+	922642: 722793, // Riftbound Ambessa, Matriarch of War, Prize Wall metal
+	922644: 689178, // Riftbound Annie, Dark Child, Prize Wall metal
+	922645: 689181, // Riftbound Garen, Might of Demacia, Prize Wall metal
+	922646: 689180, // Riftbound Lux, Lady of Luminosity, Prize Wall metal
+	922647: 689179, // Riftbound Master Yi, Wuju Bladesman, Prize Wall metal
 	910869: 729853, // Lorcana Hades - Dark Usurper, Challenge Top 8 serialized
 	910870: 729854, // Lorcana Hades - Dark Usurper, Challenge Winner serialized
 	608027: 729995, // Flesh and Blood Arcane Lantern, Everfest Extended Art Cold Foil

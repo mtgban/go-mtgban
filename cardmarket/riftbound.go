@@ -100,9 +100,10 @@ var riftboundShelves = map[string]struct{ edition, label, starLabel string }{
 	},
 }
 
-// riftboundUnpricedShelves are the shelves whose printings no catalog row
-// carries: Plated Legends' metal cards name no set, so their wording reaches
-// the base sets' own printings, which other products already price.
+// riftboundUnpricedShelves are the shelves whose wording names no printing:
+// Plated Legends' metal cards name no set, so it reaches the base sets' own
+// printings, which other products already price. Only a productLinks row
+// prices one of their products.
 var riftboundUnpricedShelves = map[string]bool{
 	"Plated Legends - Metal Cards": true,
 }
