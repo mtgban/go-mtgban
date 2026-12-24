@@ -74,9 +74,11 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	return cardID, nil
 }
 
-// isCard tells the singles from the rest of what the shop files with them.
+// isCard tells the singles from the rest of what the shop files with them:
+// an art card is also filed with a set's promos.
 func isCard(l listing) bool {
 	return !strings.HasPrefix(l.set, "Art Series: ") &&
+		!strings.Contains(l.name, " Art Card") &&
 		!strings.HasPrefix(l.name, "Code Card - ")
 }
 
