@@ -487,6 +487,24 @@ var tcgIDOverrides = map[int]int{
 	341996: 0,      // Shaddoll Fusion, 25YC-ENP09
 	342002: 0,      // Pot of Desires, 25YC-ENP10
 	346316: 637083, // Cyber Dragon, 25YC-ENP02 YCS Stamp
+	// Pokemon: no id sent.
+	422076: 731799, // Kyogre ex, MEP 117
+	374072: 704904, // Ultra Ball, League Promo | 131/132, Europe International
+	374073: 710279, // Ultra Ball, STAFF | League Promo | 131/132
+	351715: 661700, // Spiritomb, Reverse Holo Promo 087/132
+	121229: 137281, // Double Colorless Energy, Pokemon League 103/123
+	124446: 616999, // Chimchar, POP 8 Holo Promo 12/17
+	124453: 616998, // Riolu, POP 8 Holo Promo 16/17
+	273208: 480652, // Metal Energy, 2007 Unnumbered Holo Promo
+	// Riftbound: the T1 2025 Worlds Player Bundle, T1A, no id sent.
+	400787: 716010, // Ambessa, 001
+	400788: 716015, // Xin Zhao, 002
+	400789: 716020, // Galio, 003
+	400790: 716024, // Miss Fortune, 004
+	400791: 716034, // Seraphine, 005
+	// Gundam: the 3 on 3 Battle Event prints, no id sent.
+	423040: 735349, // Mutual Attraction, Winner Pack 06, GD05-106 R+
+	423041: 735348, // Mutual Attraction, Participation, GD05-106
 	// Yu-Gi-Oh!: no id sent.
 	66151: 26690, // Darklord Nurse Reficule, GX Tag Force Evolution
 	// Riftbound: the T1 2025 Worlds Signature Edition Bundle, T1S002.
@@ -574,6 +592,7 @@ var tcgIDOverrides = map[int]int{
 	// Pokemon: a Non-Holo deck print, which the wording lands on the set's holo.
 	365943: 547651, // Orthworm, Non-Holo | 151/193
 	118514: 141261, // Poliwrath, Non-Holo Promo | 25/108
+	358419: 84763,  // Deoxys, Non-Holo | 16/107
 	// One Piece promos: none sent, and a blank or unlabelled version.
 	358719: 668182, // Gol.D.Roger P-107, Store Tournament 2025 Vol. 4
 	400812: 719661, // DON!! Flame-Flame Fruit Coliseum, Championships Promo
