@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -162,8 +163,13 @@ func (bom *BazaarOfMagic) matchPrinting(row Listing, code, number string) (strin
 	if !set.Cards[i].HasFinish(matcher.FinishFoil) && !set.Cards[i].HasFinish(matcher.FinishEtched) {
 		l.card.Foil = false
 	}
+	// A bare number answers another printing; the word reaches a serialized one.
+	variation := number
+	if set.Cards[i].HasPromoType(magic.PromoTypeSerialized) {
+		variation += " Serialized"
+	}
 	l.card = &matcher.InputCard{
-		Name: set.Cards[i].Name, Edition: set.Name, Variation: number,
+		Name: set.Cards[i].Name, Edition: set.Name, Variation: variation,
 		Language: set.Cards[i].Language, Foil: l.card.Foil,
 	}
 	cardID, err := bom.backend.Match(l.card)
