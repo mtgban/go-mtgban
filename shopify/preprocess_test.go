@@ -152,6 +152,33 @@ func TestMatch(t *testing.T) {
 	}
 }
 
+// Arabian Nights printed some commons with a dark and a light mana symbol
+// under one number.
+func TestManaSymbol(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for title, want := range map[string]string{
+		"Piety (Dark Mana Symbol) (ARN)":  "8",
+		"Piety (Light Mana Symbol) (ARN)": "8†",
+	} {
+		l, ok := parenTitle(product{Title: title, ProductType: "Magic the Gathering Singles > Arabian Nights"}, variant{Title: "NM - Near Mint"})
+		if !ok {
+			t.Fatalf("%s: unread", title)
+		}
+		cardID, err := match(b, l)
+		if err != nil {
+			t.Errorf("%s: %v", title, err)
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.Number != want {
+			t.Errorf("%s: got %s, want %s", title, co.Number, want)
+		}
+	}
+}
+
 // TestTokenPair keeps tokens sharing a front apart by their backs.
 func TestTokenPair(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
