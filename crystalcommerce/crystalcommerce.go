@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"slices"
 	"time"
 
@@ -59,15 +60,27 @@ func (cc *CrystalCommerce) logError(err error, p product) {
 
 // supported reports whether a product has a variant that is a card for sale:
 // the shops file sealed products beside the singles.
-func supported(p product) bool {
+func supported(game matcher.Game, p product) bool {
 	return slices.ContainsFunc(p.variants, func(v variant) bool {
-		_, _, err := readVariant(v.description)
+		_, _, err := readVariant(graded(game, p, v))
 		return !errors.Is(err, matcher.ErrUnsupported)
 	})
 }
 
+// gundamRE matches the name of a Gundam card, "0 Gundam - GD03-063 - Common".
+var gundamRE = regexp.MustCompile(` - [A-Z]{1,4}\d\d-\d{3}\b`)
+
+// graded is the condition of a variant. Dolly's sells a set of Gundam singles
+// as "Brand New", which is a sealed product anywhere else.
+func graded(game matcher.Game, p product, v variant) string {
+	if game == matcher.GameGundam && v.description == "Brand New" && gundamRE.MatchString(p.name) {
+		return "New"
+	}
+	return v.description
+}
+
 func (cc *CrystalCommerce) processProduct(p product) {
-	if !supported(p) {
+	if !supported(cc.backend.Game, p) {
 		return
 	}
 	l := readListing(cc.backend.Game, p)
@@ -88,7 +101,7 @@ func (cc *CrystalCommerce) processProduct(p product) {
 		if v.price <= 0 || v.quantity <= 0 {
 			continue
 		}
-		cond, english, err := readVariant(v.description)
+		cond, english, err := readVariant(graded(cc.backend.Game, p, v))
 		if errors.Is(err, matcher.ErrUnsupported) {
 			continue
 		}
