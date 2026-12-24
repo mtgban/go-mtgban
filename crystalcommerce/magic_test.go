@@ -49,6 +49,8 @@ func TestMagic(t *testing.T) {
 		{"Cast Down - Foil FNM 2018", "Dominaria", "Cast Down|PDOM|81|foil"},
 		{"Nexus of Fate - Foil - Buy-a-Box Promo", "Core Set 2019", "Nexus of Fate|M19|306|foil"},
 		{"Karn, Silver Golem - Arena 1999", "Urza's Saga", "Karn, Silver Golem|PAL99|8|foil"},
+		// A foil of what the datastore has in nonfoil alone
+		{"Fireball - Foil - Arena 1996", "Darksteel", ""},
 		// Of a sister set, which the shelf's own does not have
 		{"Abrade", "Secrets of Strixhaven", ""},
 		// Two arts of one number, and a promo of three sets

@@ -192,7 +192,7 @@ func eventPrint(b *matcher.Backend, in matcher.InputCard, said []string, plain *
 			continue
 		}
 		co, err := b.GetUUID(cardID)
-		if err == nil && co.SetCode == set.Code {
+		if err == nil && co.SetCode == set.Code && (!in.Foil || co.Foil || co.Etched) {
 			return co, nil
 		}
 	}
