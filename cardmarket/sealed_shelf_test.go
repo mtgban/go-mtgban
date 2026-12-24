@@ -20,6 +20,9 @@ func TestSealedShelfHoldsNoProduct(t *testing.T) {
 		{"Flesh And Blood Lots", true},
 		{"Pokémon PCG Set", true},
 		{"Magic Event Tickets", true},
+		{"Magic Miscellaneous", true},
+		// Four land packs and stations are linked on Magic's.
+		{"Magic Lot", false},
 		// The lots hold the odd real product, so they are priced like
 		// anything else and refused one at a time where they are not.
 		{"One Piece Lots", false},
@@ -63,10 +66,40 @@ func TestSealedNotOurs(t *testing.T) {
 		{cm.GameYuGiOh, "Legendary Decks II", false},
 		{cm.GameYuGiOh, "Structure Deck: Rise of the True Dragons", false},
 		{cm.GamePokemon, "Rush Duel Booster Box", false},
+		{cm.GameMagic, "Relic Tokens: Eternal Collection Booster", true},
+		{cm.GameMagic, "100 random Commons", true},
+		{cm.GameMagic, "Salvat: Elfos Deck", true},
+		// A real product without an id stays logged.
+		{cm.GameMagic, "Nauctis: The Sunken Realm Collector Booster", false},
+		{cm.GameMagic, "Secrets of Strixhaven: \"Silverquill\" Seeded Booster", false},
 	} {
 		got := sealedNotOurs(tt.game, tt.name)
 		if got != tt.want {
 			t.Errorf("sealedNotOurs(%v, %q) = %v, want %v", tt.game, tt.name, got, tt.want)
+		}
+	}
+}
+
+// TestSealedIsLooseSet pins which names of Magic's shelf of sets are loose
+// cards, and that the ending is read on no other shelf.
+func TestSealedIsLooseSet(t *testing.T) {
+	for _, tt := range []struct {
+		category, name string
+		want           bool
+	}{
+		{"MtG Set", "Portal Rare Set", true},
+		{"MtG Set", "Secrets of Strixhaven: Mystical Archive: Full Set (V.1)", true},
+		{"MtG Set", "Secret Lair Drop Series: My Arrakis, My Superdrop: Secret Lair x Dune: Spice Set (Halo Foil)", true},
+		{"MtG Set", "Secret Lair Drop Series: My Arrakis, My Superdrop: Secret Lair x Dune: Spice (Halo Foil)", false},
+		{"MtG Set", "Collectors' Edition: Full Set (Sealed)", false},
+		{"MtG Set", "Hascon 2017 Promos: Full Set", false},
+		{"MtG Set", "San Diego Comic-Con 2017 Promos: Full Set", true},
+		{"Magic Theme Deck Display", "Commander Deck Set", false},
+		{"Magic Theme Deck Display", "The Hobbit: Scene Box Set", false},
+	} {
+		got := sealedIsLooseSet(cm.ProductList{CategoryName: tt.category, Name: tt.name})
+		if got != tt.want {
+			t.Errorf("sealedIsLooseSet(%q, %q) = %v, want %v", tt.category, tt.name, got, tt.want)
 		}
 	}
 }
