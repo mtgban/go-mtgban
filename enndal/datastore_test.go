@@ -95,6 +95,21 @@ func TestAddBuylist(t *testing.T) {
 	if !maps.Equal(finishes, wantFinishes) {
 		t.Errorf("bought %v, want %v", finishes, wantFinishes)
 	}
+
+	// A draft or set booster's foil is bought only where the plain SKU is not.
+	en = NewScraper(gametest.Backend(t, matcher.GameMagic))
+	tutor := storefront.Product{Handle: "booster", Title: "【Foil】【日本画】(STA-MB)Demonic Tutor/悪魔の教示者 ※ドラフト・セットブースター版【日本語】"}
+	booster := buylistVariant("STA-MB-090-draft_set_booster-JP-NM-foil", 100000)
+	en.boughtSKUs = map[string]bool{"STA-MB-090-JP-NM-foil": true}
+	en.addBuylist(tutor, booster, 1)
+	if len(en.buylist) != 0 {
+		t.Error("a booster's foil was bought beside the plain SKU")
+	}
+	en.boughtSKUs = nil
+	en.addBuylist(tutor, booster, 1)
+	if len(en.buylist) != 1 {
+		t.Error("a booster's foil was not bought where the plain SKU is not")
+	}
 }
 
 // TestBuylistCard pins how a buylist SKU's finish and set qualifiers pick a
@@ -312,6 +327,8 @@ func TestStoreCard(t *testing.T) {
 		// A title giving two groups, and one the title says is not foil.
 		{"MID-UR-390-JP-NM-foil", "【Foil】(MID-promo)(MID-UR)Play with Fire/火遊び", "English NM", "MID", "390", matcher.FinishFoil},
 		{"Promo-GP-1-015-EN-NM-foil", "(Promo-MagicFest)Lightning Bolt/稲妻【Non-Foil】", "English NM", "PF19", "1", matcher.FinishNonfoil},
+		// A booster's origin is the plain code's printing.
+		{"STA-MB-090-draft_set_booster-JP-NM-foil", "【Foil】【日本画】(STA-MB)Demonic Tutor/悪魔の教示者 ※ドラフト・セットブースター版", "Japanese NM", "STA", "90", matcher.FinishFoil},
 		// A recode keyed by finish.
 		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
