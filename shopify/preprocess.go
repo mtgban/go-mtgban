@@ -897,8 +897,15 @@ func trueSet(b *matcher.Backend, l listing) string {
 		return l.setCode
 	case shopEditions[l.edition] != "":
 		return shopEditions[l.edition]
+	case l.setCode == "":
+		return ""
 	}
-	return l.setCode
+	// A code of the shop's own, on a promo set named as the datastore does
+	set, err := b.GetSetByName(l.edition)
+	if err != nil || set.Type != "promo" {
+		return l.setCode
+	}
+	return set.Code
 }
 
 // lookupName finds a listing without a number in its set: the one printing of
@@ -1122,14 +1129,31 @@ func sameNumber(number string, l listing) bool {
 }
 
 // onlyPrinting finds a name printed once in its set, whose number a shop can
-// have from another source: old sets carried none. A number past the set's
-// regular cards means a printing the datastore lacks.
+// have from another source: old sets carried none, and a promo shelf counts
+// its cards from 1. A number past the regular cards of any other set means a
+// printing the datastore lacks.
 func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
 	set, found := b.Sets[l.setCode]
-	if !found || atoi(digits(l.number)) > set.BaseSetSize || set.Type == "promo" || set.Type == "box" {
+	if !found || set.Type == "box" || set.Type != "promo" && atoi(digits(l.number)) > set.BaseSetSize {
 		return "", nil
 	}
 	cards := b.MatchInSet(name, l.setCode)
+	if set.Type == "promo" {
+		// A promo's code on another set's name is that set's card
+		named, err := b.GetSetByName(l.edition)
+		if err == nil && named.Code != l.setCode {
+			return "", nil
+		}
+		// The one printing in the listing's finish
+		cards = slices.DeleteFunc(cards, func(card matcher.Card) bool {
+			return card.Language != "" && card.Language != "English" || !soldAs(card, l)
+		})
+		// A code the edition does not name can be the shop's own for another
+		// set: the printing has to be all that the title words
+		if err != nil && len(cards) == 1 && !wordsHold(l, cards[0]) {
+			return "", nil
+		}
+	}
 	// Of a shop numbering like the datastore, only The List's cards and playtest
 	// ones differ: these keep the number they print
 	if len(cards) == 1 && l.exact != nil && l.setCode != "PLST" && !cards[0].HasPromoType(magic.PromoTypePlaytest) {
@@ -1138,7 +1162,26 @@ func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
 	if len(cards) != 1 || !soldAs(cards[0], l) || !promoAgrees(b, l, cards[0]) || !treatmentAgrees(b, l, cards[0]) {
 		return "", nil
 	}
+	// A picture of the card's other printing in the set is the shop's copy
+	other, err := b.GetUUID(imageUUID(b, l))
+	if err == nil && other.SetCode == l.setCode && other.Name == cards[0].Name && other.UUID != cards[0].UUID {
+		return "", nil
+	}
 	return inFinish(b, cards[0].UUID, l)
+}
+
+// wordsHold reports whether a printing is the prerelease promo a listing's
+// edition names and has every treatment its title words.
+func wordsHold(l listing, card matcher.Card) bool {
+	if strings.Contains(l.edition, "Prerelease") && !card.HasPromoType(magic.PromoTypePrerelease) {
+		return false
+	}
+	for word, has := range treatments {
+		if strings.Contains(l.variation, word) && !has(card) {
+			return false
+		}
+	}
+	return true
 }
 
 // matchWording leaves a listing to the matcher, and refuses an answer its
@@ -1191,9 +1234,11 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 // with the other promos of the card.
 func promoAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
 	promos := strings.Contains(l.edition, "Promo")
-	// A launch or intro pack promo can sit in a "Prerelease Promos" set
+	// A launch or intro pack promo can sit in a "Prerelease Promos" set, so it
+	// tells only where the title words nothing else, or a treatment alone
+	_, treated := treatments[l.variation]
 	prerelease := strings.Contains(l.variation, "Prerelease") ||
-		l.variation == "" && strings.Contains(l.edition, "Prerelease")
+		(l.variation == "" || treated) && strings.Contains(l.edition, "Prerelease")
 	pack := strings.Contains(l.variation, "Promo Pack")
 	for _, promo := range []struct {
 		said bool
