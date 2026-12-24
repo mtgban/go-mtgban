@@ -313,7 +313,8 @@ func yugiohPrintNumber(product *cm.Product) (*cm.Product, error) {
 // ROD-EN002 (Cardmarket numbers them EN1 and 001), three Hidden Arsenal 1
 // Parallel Rares, which TCGplayer calls Duel Terminal, and the products whose
 // name or version the datastore spells otherwise: two misspelt names, the
-// original artwork of a card and the current name of another.
+// original artwork of a card, the current name of another, and the tokens it
+// tells apart by name where Cardmarket numbers the version.
 var yugiohPromoLinks = map[int]int{
 	104846: 23402, 245084: 478836,
 	103836: 22062,
@@ -321,6 +322,18 @@ var yugiohPromoLinks = map[int]int{
 	270421: 94086, 244148: 57131,
 	244606: 23322, 244607: 23323, 363275: 130171, 363276: 130170,
 	611464: 265618, 611467: 265616, 611468: 265620,
+	367405: 181785, 367777: 181783, 367778: 181784, 851659: 656253,
+}
+
+// yugiohNonEnglish holds the products Cardmarket shelves among the English
+// cards that were printed in another language alone: the Spanish video game,
+// World Championship 2004 and Duelist League promos, the French Ani-Manga and
+// World Championship 2025 promos, and the Japanese-only cards and token.
+var yugiohNonEnglish = map[int]bool{
+	245517: true, 245518: true, 245519: true, 263744: true, 263745: true,
+	263746: true, 315081: true, 315082: true,
+	301879: true, 845896: true, 845897: true,
+	109367: true, 259199: true, 813994: true, 813995: true, 917699: true,
 }
 
 // yugiohNoRow lists the products of a printing the datastore does not carry,
@@ -471,6 +484,9 @@ func resolveYugioh(r *resolver, product *cm.Product) (string, string, bool, erro
 	// A product named by id, the datastore's or yugiohByID's, is that
 	// printing; its wording reads as a European print or another card.
 	cardID := r.backend.ConvertID(matcher.IDSpaceCardmarket, fmt.Sprint(product.IDProduct))
+	if cardID == "" && yugiohNonEnglish[product.IDProduct] {
+		return "", "", false, errForeign
+	}
 	if cardID == "" && yugiohNoRow[product.IDProduct] {
 		return "", "", false, errNoPrinting
 	}

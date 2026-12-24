@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	cm "github.com/mtgban/go-cardmarket"
+
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // TestForeignShelf pins which expansion names are a catalog of their own.
@@ -62,7 +64,7 @@ func TestForeignExpansion(t *testing.T) {
 
 // TestNonEnglishProduct pins that a product Cardmarket shelves among the
 // English cards, printed in another language alone, is a catalog we do not
-// carry. The ids are the catalog's own, so no datastore is read.
+// carry. The ids are the catalog's own, so an empty datastore serves.
 func TestNonEnglishProduct(t *testing.T) {
 	for _, tt := range []struct {
 		name   string
@@ -78,8 +80,9 @@ func TestNonEnglishProduct(t *testing.T) {
 		{"Lorcana Chinese Snow White", cm.GameLorcana, 895480},
 		{"Lorcana Chinese Stitch", cm.GameLorcana, 835454},
 		{"One Piece Japanese Thousand Sunny DON", cm.GameOnePiece, 901320},
+		{"Yu-Gi-Oh! Spanish Dark Magician", cm.GameYuGiOh, 315082},
 	} {
-		r := &resolver{gameID: tt.gameID}
+		r := &resolver{gameID: tt.gameID, backend: &matcher.Backend{}}
 		_, _, _, err := r.resolveProduct(&cm.Product{IDProduct: tt.id})
 		if !errors.Is(err, errForeign) {
 			t.Errorf("%s: resolveProduct = %v, want %v", tt.name, err, errForeign)

@@ -171,8 +171,9 @@ owns is refused (`ownedElsewhere`), and so is a product on the pre-errata shelf
 that reaches a printing the datastore does not tag pre-errata (`notPreErrata`).
 Yu-Gi-Oh and Flesh and Blood publish it for the printings only Cardmarket
 sells, and their resolvers read it before anything else: Yu-Gi-Oh before
-`yugiohNoRow`, `yugiohByID` and the bridge, Flesh and Blood before the
-bridge, taking that printing as it is.
+`yugiohNonEnglish` (the French, Spanish and Japanese products on a shelf of
+English cards), `yugiohNoRow`, `yugiohByID` and the bridge, Flesh and Blood
+before the bridge, taking that printing as it is.
 Pokemon's arm reads the published id first, then `pokemonStampLinks` (the
 stamped and league copies Cardmarket sells under the plain card's name and
 number, linked to their TCGplayer products), then CardTrader's link and the

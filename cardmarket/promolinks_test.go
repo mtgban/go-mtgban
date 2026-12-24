@@ -491,9 +491,9 @@ func TestPokemonStampLinks(t *testing.T) {
 }
 
 // TestYugiohPromoLinks pins every yugiohPromoLinks entry to the Reshef of
-// Destruction promo or Hidden Arsenal Duel Terminal copy its Cardmarket
-// product sells. The id skips the number and other-card checks, so the rarity
-// is held too.
+// Destruction promo, Hidden Arsenal Duel Terminal copy or other printing its
+// Cardmarket product sells. The id skips the number and other-card checks, so
+// the rarity is held too. A token is named as the datastore has it.
 func TestYugiohPromoLinks(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameYuGiOh)
 	checkPromoLinks(t, b, yugiohPromoLinks, []promoLink{
@@ -510,5 +510,9 @@ func TestYugiohPromoLinks(t *testing.T) {
 		{245084, "Tyhone #2 (V.3 - Common)", "017", "Spell Ruler", "SRL-EN", "SRL-EN017", "Common"},
 		{244148, "Synchro Blast Wave", "Y03", "Duelist Pack Collection Tin 2010", "DPCT", "DPCT-ENY03", "Super Rare"},
 		{270421, "Synchro Blast Wave", "250", "Legendary Collection 5D's: Mega Pack", "LC05", "LC5D-EN250", "Common"},
+		{367405, `Token: Mecha Phantom Beast - "Megaraptor"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
+		{367777, `Token: Mecha Phantom Beast - "Dracossack"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
+		{367778, `Token: Mecha Phantom Beast - "Harrliard"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
+		{851659, "Token: NEYMAR JR", "EFC1-TKN", "Promos", "EFC1", "EFC1-ENTKN", "Parallel Rare"},
 	})
 }
