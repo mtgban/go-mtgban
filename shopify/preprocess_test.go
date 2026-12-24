@@ -34,7 +34,10 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Uncaged Fury [Mystery Booster]", "NM Saint John", "MB1-A25-1087-EN-NF-3", "Uncaged Fury|PLST|A25-155|nonfoil"},
 		{binderPOS, "Trokin High Guard [The List]", "NM-Mint", "LIST-P02-TROKIN-HIGH-GUARD-EN-NF-1", "Trokin High Guard|PLST|P02-26|nonfoil"},
 		{binderPOS, "Sphinx's Revelation (Retro) (Serialized) [Ravnica Remastered]", "LP+ Moncton Foil", "RVR-383-RETRO-SERIALIZED-EN-FO-1", "Sphinx's Revelation|RVR|383z|foil"},
-		{binderPOS, "Noble Hierarch (Toppers) [Double Masters]", "Near Mint", "Z0MTGDouble1-0Noble Hierarch", ""},
+		{binderPOS, "Noble Hierarch (Toppers) [Double Masters]", "Near Mint", "Z0MTGDouble1-0Noble Hierarch", "Noble Hierarch|2XM|352|nonfoil"},
+		// A treated foil under the number of the card's other foil
+		{binderPOS, "Vesuva (Halo Foil) [Secret Lair Countdown Kit]", "Near Mint Foil", "SLC-22-HF-EN-FO-1", "Vesuva|SLC|49|foil"},
+		{binderPOS, "Morska, Undersea Sleuth (Display Commander) [Murders at Karlov Manor Commander]", "LP+ Fredericton Foil", "MKC-51-EN-FO-4", "Morska, Undersea Sleuth|MKC|51|etched"},
 		// No number at all
 		{binderPOS, "Dauthi Embrace [Tempest]", "NM-Mint", "TMP-DAUTHI-EMBRACE-EN-NF-1", "Dauthi Embrace|TMP|120|nonfoil"},
 		{binderPOS, "Royal Herbalist (Male) [Alliances]", "NM-Mint", "ALL-HERBALIST-MALE-EN-NF-1", "Royal Herbalist|ALL|15a|nonfoil"},

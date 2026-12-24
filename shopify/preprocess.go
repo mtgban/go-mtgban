@@ -119,6 +119,11 @@ func splitTitle(title string) (listing, bool) {
 		return listing{}, false
 	}
 	variation := strings.NewReplacer(") (", " ", "(", "", ")", "").Replace(strings.TrimSpace(m[2]))
+	// Fusion opens a title with "(Thick Stock Display Commander) "
+	name, thick := strings.CutPrefix(m[1], "(Thick Stock Display Commander) ")
+	if thick {
+		m[1], variation = name, strings.TrimSpace(variation+" Display Commander")
+	}
 	return listing{
 		name: m[1], variation: variation, edition: m[3],
 		etched: m[4] != "", foil: m[5] != "",
@@ -965,11 +970,45 @@ func lookup(b *matcher.Backend, l listing) (string, error) {
 	}
 	switch len(fits) {
 	case 0:
+		// A shop can give a treated foil the number of the card's other foil
+		treated := treatedFoil(b, l, name)
+		if treated != "" {
+			return inFinish(b, treated, l)
+		}
 		return "", fmt.Errorf("%w: %s %s", errElsewhere, l.setCode, l.number)
 	case 1:
 		return inFinish(b, fits[0].UUID, l)
 	}
 	return "", fmt.Errorf("%w: %s %s", errAmbiguous, l.setCode, l.number)
+}
+
+// treatedFoil is the one printing of a card in a listing's set that has the
+// foil treatment it words, and none where several or no printing does.
+func treatedFoil(b *matcher.Backend, l listing, name string) string {
+	var fits []matcher.Card
+	for _, code := range setCodes(b, l) {
+		for _, card := range b.MatchInSet(name, code) {
+			if card.Language != "" && card.Language != "English" || !wordedFoil(l, card) ||
+				!soldAs(card, l) || !promoAgrees(b, l, card) || !treatmentAgrees(b, l, card) {
+				continue
+			}
+			fits = append(fits, card)
+		}
+	}
+	if len(fits) != 1 {
+		return ""
+	}
+	return fits[0].UUID
+}
+
+// wordedFoil reports whether a printing has a foil treatment a listing words.
+func wordedFoil(l listing, card matcher.Card) bool {
+	for word, has := range treatments {
+		if strings.HasSuffix(word, " Foil") && strings.Contains(l.variation, word) && has(card) {
+			return true
+		}
+	}
+	return false
 }
 
 // matchArt finds the art a listing's letter names, unless its wording names
@@ -1000,6 +1039,10 @@ func setCodes(b *matcher.Backend, l listing) []string {
 	codes := []string{l.setCode, magic.SetTokenSetCode(b, l.setCode)}
 	if strings.Contains(l.edition, "Promo") {
 		codes = append(codes, "P"+l.setCode, "P"+strings.TrimPrefix(l.setCode, "PR"), "P"+strings.TrimPrefix(l.setCode, "PP"))
+	}
+	// The thick commanders of some decks are a set of their own, "OC21"
+	if strings.Contains(l.variation, "Display Commander") {
+		codes = append(codes, "O"+l.setCode)
 	}
 	slices.Sort(codes)
 	return slices.Compact(codes)
@@ -1045,6 +1088,8 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 		return "", fmt.Errorf("no %q in %s numbered %s", l.name, l.setCode, l.number)
 	}
 	in := matcher.InputCard{Name: l.name, Edition: l.edition, Variation: l.variation, Foil: l.foil}
+	// The box toppers of Double Masters are its borderless cards
+	in.Variation = strings.Replace(in.Variation, "Toppers", "Borderless", 1)
 	if l.etched {
 		in.Finish = matcher.FinishEtched
 	}
@@ -1110,10 +1155,16 @@ var japaneseArtRE = regexp.MustCompile(`(?:JP|Japanese) Alternate`)
 
 // treatments are the wordings a printing can be checked against.
 var treatments = map[string]func(matcher.Card) bool{
-	"Extended Art": func(c matcher.Card) bool { return c.HasFrameEffect("extendedart") },
-	"Borderless":   func(c matcher.Card) bool { return c.BorderColor == "borderless" },
-	"Toppers":      func(c matcher.Card) bool { return c.BorderColor == "borderless" },
-	"Retro Frame":  func(c matcher.Card) bool { return c.FrameVersion == "1997" },
+	"Extended Art":   func(c matcher.Card) bool { return c.HasFrameEffect("extendedart") },
+	"Borderless":     func(c matcher.Card) bool { return c.BorderColor == "borderless" },
+	"Toppers":        func(c matcher.Card) bool { return c.BorderColor == "borderless" },
+	"Retro Frame":    func(c matcher.Card) bool { return c.FrameVersion == "1997" },
+	"Dungeon Module": func(c matcher.Card) bool { return c.HasFrameEffect("showcase") },
+	"Halo Foil":      func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeHaloFoil) },
+	"Surge Foil":     func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeSurgeFoil) },
+	"Ripple Foil":    func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeRippleFoil) },
+	"Fracture Foil":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeFractureFoil) },
+	"Confetti Foil":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeConfettiFoil) },
 }
 
 // treatmentAgrees reports whether a printing has the treatment a listing
@@ -1123,7 +1174,7 @@ func treatmentAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
 	if strings.Contains(l.variation, "Oversized") && !card.IsOversized ||
 		strings.Contains(l.variation, "Serialized") != strings.HasSuffix(card.Number, "z") ||
 		japaneseArtRE.MatchString(l.variation) && card.Language != "Japanese" ||
-		strings.Contains(l.variation, "Display Commander") {
+		strings.Contains(l.variation, "Display Commander") && !card.HasPromoType(magic.PromoTypeThickDisplay) {
 		return false
 	}
 	for word, has := range treatments {
