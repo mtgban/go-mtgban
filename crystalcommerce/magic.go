@@ -17,6 +17,10 @@ var letteredRE = regexp.MustCompile(`^(?:Tempest|\d+th Edition) [A-D]$`)
 // frames are the wordings of a frame that is not the plain one.
 var frames = []string{"Alternate Art", "Borderless", "Dungeon Module", "Extended Art", "Showcase"}
 
+// oddsRE finds the art cards and lots of lands named as such, which the
+// matcher knows no card by.
+var oddsRE = regexp.MustCompile(`\bArt Card\b|-Land Draft Set: `)
+
 // artRE finds the letter telling two arts apart, "(a) - (red whip)".
 var artRE = regexp.MustCompile(`^[ab]$`)
 
@@ -26,8 +30,29 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if l.edition == "Artist Proof" {
 		return "", matcher.ErrUnsupported
 	}
+	if l.edition == "Vintage Magic Singles" {
+		// "Armageddon - Fourth Edition"
+		for i, word := range l.words {
+			_, err := b.GetSetByName(setNamed(b.Game, word))
+			if err == nil {
+				l.edition, l.words = word, slices.Delete(slices.Clone(l.words), i, i+1)
+				break
+			}
+		}
+	}
 	if slices.ContainsFunc(l.words, letteredRE.MatchString) {
 		return "", fmt.Errorf("%w: %q", errAmbiguous, l.words)
+	}
+	_, err := b.SearchEquals(l.name)
+	if err != nil {
+		// "Cecil Harvey Tymna the Weaver - Tymna the Weaver (Showcase)"
+		for _, word := range l.words {
+			_, err := b.SearchEquals(word)
+			if err == nil && strings.HasSuffix(l.name, " "+word) {
+				l.name = word
+				break
+			}
+		}
 	}
 	wording := strings.Join(l.words, " ")
 	if len(l.words) == 2 && artRE.MatchString(l.words[0]) {
@@ -44,6 +69,29 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 		// Its shelf holds MagicFest's too
 		in.Edition = "Grand Prix Promos"
 	}
+	if slices.Contains(l.words, "Future Frame") && strings.Contains(in.Edition, "Mystery Booster") {
+		in.Edition = "Mystery Booster 2"
+	}
+	if slices.Contains(l.words, "2024 Standard Showdown") {
+		in.Edition = "MKM Standard Showdown"
+	}
+	launch := slices.Contains(l.words, "Launch Promo")
+	if launch {
+		in.Edition = "Launch Party & Release Event Promos"
+	}
+	version := l.number
+	if len(l.words) == 1 && version == "" {
+		version = strings.TrimPrefix(l.words[0], "Version ")
+	}
+	if versionRE.MatchString(version) {
+		id, found := versioned(b, in.Edition, l.name, version)
+		if found {
+			return id, nil
+		}
+	}
+	if in.Edition == "Secret Lair Drop" && !holds(b, in.Edition, l.name) && holds(b, "Secret Lair Promo", l.name) {
+		in.Edition = "Secret Lair Promo"
+	}
 	edition := in.Edition
 	cardID, err := b.Match(&in)
 	var aliasing *matcher.AliasingError
@@ -53,6 +101,9 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 			return "", err
 		}
 		cardID, err = held[0].UUID, nil
+	}
+	if err != nil && oddsRE.MatchString(l.name) {
+		return "", matcher.ErrUnsupported
 	}
 	if err != nil {
 		return "", err
@@ -70,11 +121,14 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if co.HasPromoType("prerelease") && slices.Contains(l.words, "Media Promo") {
 		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.words, co)
 	}
+	if launch && !co.HasPromoType("release") && !co.HasPromoType("draftweekend") {
+		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.words, co)
+	}
 	return reframe(b, l, co)
 }
 
 // mixedRE finds the shelves holding cards of any set.
-var mixedRE = regexp.MustCompile(`(?i)\bpromos?\b|pre-?release|\bFNM\b|friday night|mystery booster|the list\b|judge|gateway|shooting star|\bmisc|promotional|universes beyond|planeswalker deck`)
+var mixedRE = regexp.MustCompile(`(?i)\bpromos?\b|pre-?release|\bFNM\b|friday night|mystery booster|the list\b|judge|gateway|shooting star|\bmisc|promotional|universes beyond|planeswalker deck|world championship`)
 
 // astray reports whether a printing is of a set that a shelf does not name.
 // The matcher takes a name it does not know for no name at all, and finds the
@@ -138,6 +192,10 @@ func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*
 	set, _ := b.GetSetByName(edition)
 	if set != nil {
 		held = keep(held, func(co *matcher.CardObject) bool { return co.SetCode == set.Code })
+		// or of one that came with it, as the Mystical Archive did
+		held = keep(held, func(co *matcher.CardObject) bool {
+			return co.SetCode == set.Code || b.Sets[co.SetCode].ParentCode == set.Code
+		})
 	}
 	if slices.ContainsFunc(held, func(co *matcher.CardObject) bool { return co.SetCode != held[0].SetCode }) {
 		return nil
@@ -145,6 +203,7 @@ func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*
 	held = keep(held, func(co *matcher.CardObject) bool { return co.Etched == l.etched() })
 	held = keep(held, func(co *matcher.CardObject) bool { return (co.Foil || co.Etched) == l.shiny() })
 	held = keep(held, func(co *matcher.CardObject) bool { return slices.Contains(l.words, co.Artist) })
+	held = keep(held, func(co *matcher.CardObject) bool { return slices.Contains(l.words, "Full Art") && co.IsFullArt })
 	return keep(held, func(co *matcher.CardObject) bool {
 		source, _, found := strings.Cut(co.Number, "-")
 		return found && (source == l.number || slices.Contains(l.words, source))
@@ -213,6 +272,8 @@ func (l listing) framed(co *matcher.CardObject) bool {
 	switch {
 	case l.etched() != co.Etched:
 		return false
+	case slices.Contains(l.words, "Thick Stock"):
+		return co.HasPromoType("thick")
 	case slices.Contains(l.words, "Bundle Promo"):
 		return co.HasPromoType("bundle")
 	case l.saysFrame():
@@ -222,4 +283,39 @@ func (l listing) framed(co *matcher.CardObject) bool {
 		return !special
 	}
 	return true
+}
+
+// versionRE finds which of its two prints a card of an old set is of, as
+// TCGplayer counts them.
+var versionRE = regexp.MustCompile(`^[12]$`)
+
+// versions are how the numbers of those prints end: the two arts of a
+// Homelands common, and the Portal cards printed again with a reminder text
+// for the demo game.
+var versions = map[string]map[string]*regexp.Regexp{
+	"Homelands": {"1": regexp.MustCompile(`a$`), "2": regexp.MustCompile(`b$`)},
+	"Portal":    {"1": regexp.MustCompile(`\d$`), "2": regexp.MustCompile(`d$`)},
+}
+
+// versioned finds a print of a card that has both of them.
+func versioned(b *matcher.Backend, edition, name, version string) (string, bool) {
+	set, _ := b.GetSetByName(edition)
+	if set == nil {
+		return "", false
+	}
+	found := map[string]string{}
+	for said, ending := range versions[edition] {
+		for _, card := range set.Cards {
+			if card.Name == name && ending.MatchString(card.Number) {
+				found[said] = card.UUID
+			}
+		}
+	}
+	return found[version], len(found) == 2 && found[version] != ""
+}
+
+// holds reports whether a set has a card.
+func holds(b *matcher.Backend, edition, name string) bool {
+	set, err := b.GetSetByName(edition)
+	return err == nil && slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Name == name })
 }

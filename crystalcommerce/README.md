@@ -71,7 +71,11 @@ finish, the artist or The List's source may leave one, within a single set. The
 matcher passes over a "Showcase" it cannot place and takes an etched card for a
 plain one, so a listing with no number has its frame checked against the
 printing's, and traded within the set. Graded copies, misprints and artist
-proofs are skipped. The arts of old sets that share a number are left out.
+proofs are skipped. The arts of old sets that share a number are left out,
+unless the listing counts them as TCGplayer does, "(2)" or "[Version 2]", and
+the card has two. Art cards and land packs are no cards of ours, and are
+skipped once the matcher has refused them. An emblem is named the datastore's
+way, "Tamiyo, the Moon Sage Emblem".
 
 The other games go to the matcher too, with the finish the name closes with.
 Where it returns several printings, the finish, the set, the print run and the

@@ -30,6 +30,16 @@ func TestMagic(t *testing.T) {
 		{"Kraul Whipcracker (a) - (red whip)", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213|nonfoil"},
 		{"Kraul Whipcracker (b) - (black whip) - Foil", "Murders at Karlov Manor", "Kraul Whipcracker|MKM|213†|foil"},
 		{"Liliana, the Necromancer - Foil - Planeswalker Deck Exclusive", "Planeswalker Deck Exclusives", "Liliana, the Necromancer|M19|291|foil"},
+		// Shelves and wordings of the shops' own
+		{"Dockside Extortionist - Foil Etched", "Double Masters 2022: Alternate Frame", "Dockside Extortionist|2X2|452|etched"},
+		{"Balin's Tomb - Ancient Tomb - Foil - Borderless", "The Lord of the Rings: Tales of Middle-earth", "Ancient Tomb|LTC|357|foil"},
+		{"Cabal Ritual - Future Frame", "Mystery Booster / The List", "Cabal Ritual|MB2|177|nonfoil"},
+		{"(090) Demonic Tutor - Japanese Alternate Art", "Strixhaven: Mystical Archives", "Demonic Tutor|STA|90|nonfoil"},
+		// The two prints of an old card, as TCGplayer counts them
+		{"Abbey Matron [Version 2]", "Homelands", "Abbey Matron|HML|2b|nonfoil"},
+		{"Cloud Pirates (2)", "Portal 1", "Cloud Pirates|POR|46d|nonfoil"},
+		{"Abbey Matron", "Homelands", ""},
+		{"Emblem - Tamiyo, the Moon Sage", "Avacyn Restored", "Tamiyo, the Moon Sage Emblem|TAVR|8|nonfoil"},
 		// Of a sister set, which the shelf's own does not have
 		{"Abrade", "Secrets of Strixhaven", ""},
 		// Two arts of one number, and a promo of three sets
@@ -91,6 +101,7 @@ func TestUnsupported(t *testing.T) {
 		{name: "AGS 10 Lightning Bolt", category: "Beta"},
 		{name: "Black Lotus - Unlimited - BGS 9 - #9895", category: "Unlimited"},
 		{name: "Lightning Bolt - (Crimped) - #9735", category: "Beta"},
+		{name: "Lightning Bolt - Foil - Misprint", category: "Magic 2011"},
 		{name: "FlashFires - Beta - Signed Artist Proof - #9845", category: "Artist Proof"},
 	} {
 		_, err := match(b, readListing(b.Game, p))

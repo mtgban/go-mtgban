@@ -80,6 +80,9 @@ var (
 	// Untapped Games' code ahead of a Lorcana set's name, "DLC09 Fabled"
 	lorcanaCodeRE = regexp.MustCompile(`^DLC\d\d `)
 
+	// The art of a Magic card in an English booster, which is no language
+	altArtRE = regexp.MustCompile(`Japanese (?:Alternat(?:e|ive) Arts?|Full Art)`)
+
 	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|Russian)\b`)
 )
 
@@ -163,6 +166,14 @@ var spellings = map[matcher.Game][]struct {
 	matcher.GameOnePiece: {
 		{regexp.MustCompile(`\[(Winner|Participant)\]`), "($1)"},
 	},
+	matcher.GameMagic: {
+		// "Abbey Matron [Version 2]"
+		{regexp.MustCompile(`\[([^\[\]]*)\]`), "($1)"},
+		// "Abrupt Decay (2468) Secret Lair - Foil"
+		{regexp.MustCompile(`^([^(]+ \([^()]+\)) (Secret Lair|Store Championship|FNM|P\d\d)\b`), "$1 - $2"},
+		// "Emblem - Tamiyo, the Moon Sage"
+		{regexp.MustCompile(`^Emblem - ([^/]+?)( - Foil)?$`), "$1 Emblem$2"},
+	},
 	matcher.GameYuGiOh: {
 		// "FET-EN035 -- Ultimate Rare" and "MGED-EN003 -Gold Rare"
 		{regexp.MustCompile(`(-EN[A-Z]*\d+) ?-{1,2} ?`), "$1 - "},
@@ -178,6 +189,10 @@ func readListing(game matcher.Game, p product) listing {
 	p.name = strings.Join(strings.Fields(p.name), " ")
 	l := listing{edition: setNumberRE.ReplaceAllString(p.category, "")}
 	said := p.name + " " + p.category
+	if game == matcher.GameMagic {
+		// Cards of the English boosters, which are in Japanese all the same
+		said = altArtRE.ReplaceAllString(said, "")
+	}
 	if game == matcher.GameOnePiece {
 		// A card, not a language
 		said = strings.TrimPrefix(said, "Russian - ")
@@ -358,6 +373,9 @@ func (l *listing) addWord(word string) {
 		word = cmp.Or(french[word], word)
 	}
 	word = cmp.Or(arts[word], word)
+	if word == "Foil-Etched" {
+		word = "Foil Etched"
+	}
 	finish, found := finishes[word]
 	switch {
 	case word == "" || copyRE.MatchString(word):
@@ -987,31 +1005,167 @@ var misspelt = map[matcher.Game]map[string]string{
 // editions are the names the shops give a set the datastore calls otherwise.
 var editions = map[matcher.Game]map[string]string{
 	matcher.GameMagic: {
-		"Commander Legends: Commander Decks":                     "Commander Legends",
-		"Commander: Battle for Baldur's Gate":                    "Commander Legends: Battle for Baldur's Gate",
-		"Portal 1":                                               "Portal",
-		"Commander: AFR":                                         "Forgotten Realms Commander",
-		"Commander: Lord of the Rings":                           "Tales of Middle-earth Commander",
-		"Conspiracy 2: Take the Crown":                           "Conspiracy: Take the Crown",
-		"Double Masters 2020":                                    "Double Masters",
-		"Jumpstart 2020":                                         "Jumpstart",
-		"Modern Event Deck":                                      "Modern Event Deck 2014",
-		"Adventures in the Forgotten Realm":                      "Adventures in the Forgotten Realms",
-		"Dungeons & Dragons: Adventures in the Forgotten Realms": "Adventures in the Forgotten Realms",
-		"Forgotten Realms":                                       "Adventures in the Forgotten Realms",
-		"Duskmourn":                                              "Duskmourn: House of Horror",
-		"Final Fantasy Magic The Gathering":                      "Final Fantasy",
-		"Marvel Super Heros":                                     "Marvel Super Heroes",
-		"Modern Horizon":                                         "Modern Horizons",
-		"Planechase 2009 Oversized":                              "Planechase Planes",
-		"Planechase 2012 Oversized":                              "Planechase 2012 Planes",
-		"Strixhaven":                                             "Strixhaven: School of Mages",
-		"Strixhaven: School for Mages":                           "Strixhaven: School of Mages",
-		"Secret Lair":                                            "Secret Lair Drop",
-		"Foundations - Jumpstart":                                "Foundations Jumpstart",
-		"Promo: Ugin's Fate":                                     "Ugin's Fate",
-		"The Hobbit: Eternal Legal":                              "The Hobbit Eternal",
-		"Universes Beyond: LOTR: Tales of Middle-earth":          "The Lord of the Rings: Tales of Middle-earth",
+		"Rise of Eldrazi":                                          "Rise of the Eldrazi",
+		"Duel of the Planeswalker":                                 "Duels of the Planeswalkers",
+		"Planechase (2012)":                                        "Planechase 2012",
+		"Commander: Fallout":                                       "Fallout",
+		"Commander: The Lord of the Rings (2023)":                  "Tales of Middle-earth Commander",
+		"Commander: The Lord of the Rings Alternate Frame (2023)":  "Tales of Middle-earth Commander",
+		"Commander: Universes Beyond: Doctor Who (2023)":           "Doctor Who",
+		"Commander: Universes Beyond: Doctor Who Alt Frame (2023)": "Doctor Who",
+		"Commander: Universes Beyond: Fallout (2024)":              "Fallout",
+		"Commander: Universes Beyond: Fallout Alt Frame (2024)":    "Fallout",
+		"Coldsnap Theme Deck":                                      "Coldsnap Theme Decks",
+		"Coldsnap Theme Reprints [2006]":                           "Coldsnap Theme Decks",
+		"Commander Anthologies":                                    "Commander Anthology",
+		"Commander Anthologies 2":                                  "Commander Anthology Volume II",
+		"Marvel Eternal-Legal (2025)":                              "Marvel's Spider-Man Eternal",
+		"Pioneer Challenger Deck 2021":                             "Pioneer Challenger Decks 2021",
+		"Pioneer Challenger Deck 2022":                             "Pioneer Challenger Decks 2022",
+		"Portal 2 - Second Age [1998]":                             "Portal Second Age",
+		"Ravnica Allegience":                                       "Ravnica Allegiance",
+		"The Lord of the Rings (2023)":                             "The Lord of the Rings: Tales of Middle-earth",
+		"The Lord of the Rings Alt Frame (2023)":                   "The Lord of the Rings: Tales of Middle-earth",
+		"Throne of Eldraine Brawl Exclusives":                      "Throne of Eldraine",
+		"JSS Promos":                                               "Junior Super Series",
+		"Guru Land Promos":                                         "Guru",
+		"Ikoria Alternate Art Variants":                            "Ikoria: Lair of Behemoths",
+		"Ikoria Collector Pack Exclusives":                         "Ikoria: Lair of Behemoths",
+		"Zendikar Rising Group":                                    "Zendikar Rising",
+		"Adventure in the Forgotten Realms":                        "Adventures in the Forgotten Realms",
+		"Archenemy: Duskmourn":                                     "Duskmourn: House of Horror Commander",
+		"Duskmourn Archenemy":                                      "Duskmourn: House of Horror Commander",
+		"Avatar: the Last Airbender: Eternal-Legal":                "Avatar: The Last Airbender Eternal",
+		"Pioneer Challenge Decks 2021":                             "Pioneer Challenger Decks 2021",
+		"2021 Pioneer Challenge Decks":                             "Pioneer Challenger Decks 2021",
+		"Planes":                                                   "Planechase Planes",
+		"Innistrad: Crimson Vow: Dracula Series":                   "Innistrad: Crimson Vow",
+		"Unsantionned":                                             "Unsanctioned",
+		"3rd Edition (Revised)":                                    "Revised Edition",
+		"Revised (3rd) Edition":                                    "Revised Edition",
+		"Unlimited (2nd) Edition":                                  "Unlimited Edition",
+		"4th Edition (Alternate Edition)":                          "Alternate Fourth Edition",
+		"Alt 4th Edition":                                          "Alternate Fourth Edition",
+		"Collector Edition - Domestic":                             "Collectors' Edition",
+		"Collector's Edition: International":                       "Intl. Collectors' Edition",
+		"Collector's Edition: International Edition":               "Intl. Collectors' Edition",
+		"4th edition - FBB":                                        "Fourth Edition Foreign Black Border",
+		"Foreign Black Border Revised":                             "Foreign Black Border",
+		"Renaissance Français":                                     "Renaissance",
+		"Magic 2019":                                               "Core Set 2019",
+		"Magic 2020":                                               "Core Set 2020",
+		"Magic 2021":                                               "Core Set 2021",
+		"Magic Game Night 2018":                                    "Game Night",
+		"Game Night 2":                                             "Game Night 2019",
+		"MTG Game Night: Free-for-All":                             "Game Night: Free-for-All",
+		"Battle for Zendikar Expedition Lands":                     "Zendikar Expeditions",
+		"Zendikar Expedition Lands":                                "Zendikar Expeditions",
+		"Expedition - Zendikar Rising":                             "Zendikar Rising Expeditions",
+		"Masterpiece Series: Amonkhet and Hour of Devastation":     "Amonkhet Invocations",
+		"Masterpiece Series: Kaladesh & Aether Revolt":             "Kaladesh Inventions",
+		"Ultimate Master Box Toppers":                              "Ultimate Box Topper",
+		"Ultimate Masters Box Toppers":                             "Ultimate Box Topper",
+		"Commander Doctor Who":                                     "Doctor Who",
+		"Commander: Doctor Who":                                    "Doctor Who",
+		"Doctor Who Planes":                                        "Doctor Who",
+		"Planechase: Doctor Who":                                   "Doctor Who",
+		"Planechase: Universes Beyond: Doctor Who":                 "Doctor Who",
+		"Dr. Who":                              "Doctor Who",
+		"Commander Fallout":                    "Fallout",
+		"Universe Beyond: Fallout":             "Fallout",
+		"Universe Beyond: Assassin's Creed":    "Assassin's Creed",
+		"Universe Beyond: Final Fantasy":       "Final Fantasy",
+		"Universe Beyond: Marvel's Spider-man": "Marvel's Spider-Man",
+		"Marvel Spider-Man":                    "Marvel's Spider-Man",
+		"Universe Beyond: The Lord of the Rings: Tales of Middle Earth": "The Lord of the Rings: Tales of Middle-earth",
+		"Universes Beyond - Warhammer 40,000":                           "Warhammer 40,000 Commander",
+		"Universes Beyond: Warhammer 40,000":                            "Warhammer 40,000 Commander",
+		"Commander: Universe Beyond: 40,000":                            "Warhammer 40,000 Commander",
+		"Commander: The Hobbit":                                         "The Hobbit Eternal",
+		"Commander: Lord of the Ring":                                   "Tales of Middle-earth Commander",
+		"Commander Lord of the Rings":                                   "Tales of Middle-earth Commander",
+		"Commander: The Lord of the Rings: Tales of Middle Earth":       "Tales of Middle-earth Commander",
+		"Lord of the Rings Tales of Middle-Earth":                       "The Lord of the Rings: Tales of Middle-earth",
+		"Lord of the Rings: Tales of Middle-earth":                      "The Lord of the Rings: Tales of Middle-earth",
+		"Commander Modern Horizon 3":                                    "Modern Horizons 3 Commander",
+		"Commander : Brother's War":                                     "The Brothers' War Commander",
+		"Commander: Foundation":                                         "Foundations Commander",
+		"Commander: Commander Legends":                                  "Commander Legends",
+		"Commander: Innistrad - Crimson Vow":                            "Crimson Vow Commander",
+		"Commander: Innistrad - Midnight Hunt":                          "Midnight Hunt Commander",
+		"Commander: Kamigawa - Neon Dynasty":                            "Neon Dynasty Commander",
+		"Commander: Mystery Booster Edition":                            "Mystery Booster Commander Edition",
+		"Commander: Ravnica - Murders at Karlov Manor":                  "Murders at Karlov Manor Commander",
+		"Commander: Tarkir - Dragonstorm":                               "Tarkir: Dragonstorm Commander",
+		"Commander Anthology Vol 1":                                     "Commander Anthology",
+		"Conspiracy 2 Take the Crown":                                   "Conspiracy: Take the Crown",
+		"Deckmasters: Garfield vs Finkel":                               "Deckmasters",
+		"DD: Phyrexia vs Coalition":                                     "Duel Decks: Phyrexia vs. the Coalition",
+		"Duel Decks: Heros vs Monsters":                                 "Duel Decks: Heroes vs. Monsters",
+		"Duel Decks: Jace vs Varaska":                                   "Duel Decks: Jace vs. Vraska",
+		"Duel Decks: Merfolks vs. Goblins":                              "Duel Decks: Merfolk vs. Goblins",
+		"Duel Decks: Ob Nixilis vs. Nissa":                              "Duel Decks: Nissa vs. Ob Nixilis",
+		"Duel Decks: Sorin vs Tobalt":                                   "Duel Decks: Sorin vs. Tibalt",
+		"Duel Decks: Zendikar vs Edrazi":                                "Duel Decks: Zendikar vs. Eldrazi",
+		"Double Feature: Innistrad":                                     "Innistrad: Double Feature",
+		"Duskmourn: House of Horrors":                                   "Duskmourn: House of Horror",
+		"Explorer of Ixalan":                                            "Explorers of Ixalan",
+		"Final Fantasy: Throught the Ages":                              "Final Fantasy: Through the Ages",
+		"MTG Final Fantasy":                                             "Final Fantasy",
+		"Foundation Jump Start":                                         "Foundations Jumpstart",
+		"GS: Jiang Yanggu & Mu Yanling":                                 "Global Series Jiang Yanggu & Mu Yanling",
+		"Global Series Jiang & Mu":                                      "Global Series Jiang Yanggu & Mu Yanling",
+		"Ikoria: Lair of the Behemoths":                                 "Ikoria: Lair of Behemoths",
+		"Kamigawa: Neon Destiny":                                        "Kamigawa: Neon Dynasty",
+		"Ravnica: Murders at Karlov Manor":                              "Murders at Karlov Manor",
+		"March of the Machine: Aftermath":                               "March of the Machine: The Aftermath",
+		"Magic's History: Retro or Schematic Artifact":                  "The Brothers' War Retro Artifacts",
+		"Nicol Bolas Archenemy":                                         "Archenemy: Nicol Bolas",
+		"OTJ: The Big Score":                                            "The Big Score",
+		"Outlaws of Thunder Junction: Big Score":                        "The Big Score",
+		"Planechase Plane Cards":                                        "Planechase Planes",
+		"Planechase Planes 2009":                                        "Planechase Planes",
+		"Planechase Planes & Phenomena 2012":                            "Planechase 2012 Planes",
+		"Oversized Archenemy Schemes":                                   "Archenemy Schemes",
+		"MtG Star Trek - Stardates":                                     "Stardates",
+		"Star Trek Stardates":                                           "Stardates",
+		"Stellar Sights":                                                "Edge of Eternities: Stellar Sights",
+		"Street of New Capenna":                                         "Streets of New Capenna",
+		"Secrets of Strixhaven: Mystical Archives":                      "Secrets of Strixhaven Mystical Archive",
+		"Strixhaven: Mytical Archives":                                  "Strixhaven Mystical Archive",
+		"Teenage Mutant Ninja Turtles Source Material Cards":            "Teenage Mutant Ninja Turtles Source Material",
+		"Teenage Mutant Ninja Turtles: (PZA) Source Material":           "Teenage Mutant Ninja Turtles Source Material",
+		"Teenage Mutant Ninja Turtles Eternal-Legal":                    "Teenage Mutant Ninja Turtles Commander",
+		"Teenage Mutant Ninja Turtles: Eternal":                         "Teenage Mutant Ninja Turtles Commander",
+		"Universes Beyond: Teenage Mutant Ninja Turtles Eternal-Legal":  "Teenage Mutant Ninja Turtles Commander",
+		"War of the Spark Japanesse Alt Art":                            "War of the Spark",
+		"Welcome Decks 2016":                                            "Welcome Deck 2016",
+		"Welcome Decks 2017":                                            "Welcome Deck 2017",
+		"Commander Legends: Commander Decks":                            "Commander Legends",
+		"Commander: Battle for Baldur's Gate":                           "Commander Legends: Battle for Baldur's Gate",
+		"Portal 1":                                                      "Portal",
+		"Commander: AFR":                                                "Forgotten Realms Commander",
+		"Commander: Lord of the Rings":                                  "Tales of Middle-earth Commander",
+		"Conspiracy 2: Take the Crown":                                  "Conspiracy: Take the Crown",
+		"Double Masters 2020":                                           "Double Masters",
+		"Jumpstart 2020":                                                "Jumpstart",
+		"Modern Event Deck":                                             "Modern Event Deck 2014",
+		"Adventures in the Forgotten Realm":                             "Adventures in the Forgotten Realms",
+		"Dungeons & Dragons: Adventures in the Forgotten Realms":        "Adventures in the Forgotten Realms",
+		"Forgotten Realms":                                              "Adventures in the Forgotten Realms",
+		"Duskmourn":                                                     "Duskmourn: House of Horror",
+		"Final Fantasy Magic The Gathering":                             "Final Fantasy",
+		"Marvel Super Heros":                                            "Marvel Super Heroes",
+		"Modern Horizon":                                                "Modern Horizons",
+		"Planechase 2009 Oversized":                                     "Planechase Planes",
+		"Planechase 2012 Oversized":                                     "Planechase 2012 Planes",
+		"Strixhaven":                                                    "Strixhaven: School of Mages",
+		"Strixhaven: School for Mages":                                  "Strixhaven: School of Mages",
+		"Secret Lair":                                                   "Secret Lair Drop",
+		"Foundations - Jumpstart":                                       "Foundations Jumpstart",
+		"Promo: Ugin's Fate":                                            "Ugin's Fate",
+		"The Hobbit: Eternal Legal":                                     "The Hobbit Eternal",
+		"Universes Beyond: LOTR: Tales of Middle-earth":                 "The Lord of the Rings: Tales of Middle-earth",
 	},
 	matcher.GameOnePiece: {
 		"Anime 25th Collection":    "Extra Booster Anime 25th Collection",
@@ -1130,6 +1284,23 @@ var starterRE = regexp.MustCompile(`^ST(\d\d) - `)
 // Shooting Star Symbol - SLD Secret Lair Drop".
 var productRE = regexp.MustCompile(`^(?:Promo|WotC Shooting Star Symbol) - (?:SL[A-Z] )?`)
 
+// variantsRE finds what a shop sets the special frames of a Magic set apart by,
+// "Kaldheim: Alternate Frame", which the names of the cards have too.
+var variantsRE = regexp.MustCompile(`(?: ?:)? (?:(?:Japanese )?(?:Alternate|Alternative|Alt) (?:Art|Frame)s?(?: (?:Editions|Variants?))?|Variants|(?:Borderless|Showcase) ?/ ?(?:Extended|Alt)[ /A-Za-z]*|Extended Art Variants|JP Singles|Collector Pack Exclusives?|[Ss]ingles)$`)
+
+// magicSeries are the series of small sets the shops name in ways of their own.
+var magicSeries = strings.NewReplacer(
+	"FTV: ", "From the Vault: ",
+	"Ftv ", "From the Vault: ",
+	"Transfom", "Transform",
+	" v. ", " vs. ",
+)
+
+var (
+	guestRE     = regexp.MustCompile(`Special Guests?(?: Cards)?$`)
+	spellbookRE = regexp.MustCompile(`^(Chandra|Gideon|Jace)(?:'s)?(?: Signature)? Spellbooks?$`)
+)
+
 // eraRE finds the era ahead of a Pokemon set's name, "Sword & Shield - ". Its
 // own first set and its promos go by it.
 var eraRE = regexp.MustCompile(`^(?:Scarlet & Violet|Sword & Shield|Sun & Moon|XY|B&W|Black & White|Diamond & Pearl|Mega Evolution)(?: -|:)? (.+)$`)
@@ -1157,7 +1328,16 @@ func setNamed(game matcher.Game, shelf string) string {
 	}
 	switch game {
 	case matcher.GameMagic:
-		steps = append(steps, func(s string) string { return productRE.ReplaceAllString(s, "") })
+		steps = append(steps,
+			func(s string) string { return productRE.ReplaceAllString(s, "") },
+			func(s string) string { return variantsRE.ReplaceAllString(s, "") },
+			func(s string) string {
+				if guestRE.MatchString(s) {
+					return "Special Guests"
+				}
+				return spellbookRE.ReplaceAllString(magicSeries.Replace(s), "Signature Spellbook: $1")
+			},
+		)
 	case matcher.GamePokemon:
 		steps = append(steps,
 			func(s string) string { return runRE.ReplaceAllString(s, "") },
