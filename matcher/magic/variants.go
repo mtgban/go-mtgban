@@ -29,6 +29,9 @@ var allVariants = map[string]map[string]string{
 		"facing right w/ moon":  "116b",
 		"v.1":                   "116a",
 		"v.2":                   "116b",
+
+		"two riders": "116a",
+		"solo rider": "116b",
 	},
 	"Agent of Stromgald": {
 		"holding staff":            "64a",
@@ -69,6 +72,9 @@ var allVariants = map[string]map[string]string{
 		"globe":                        "118a",
 		"up close":                     "118b",
 		"160":                          "118b",
+
+		"yellow signature": "118a",
+		"red signature":    "118b",
 	},
 	"Awesome Presence": {
 		"arms spread":                        "23a",
@@ -85,6 +91,9 @@ var allVariants = map[string]map[string]string{
 		"person left monster right":          "23b",
 		"v.1":                                "23a",
 		"v.2":                                "23b",
+
+		"creature facing": "23a",
+		"creature side":   "23b",
 	},
 	"Balduvian War-Makers": {
 		"landscape in background": "66a",
@@ -99,6 +108,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                     "66b",
 		"gen. varchild flavor":    "66a",
 		"98":                      "66b",
+
+		"treeline background":     "66a",
+		"yellow/green background": "66b",
 	},
 	"Benthic Explorers": {
 		"sitting on rocks":        "24a",
@@ -115,6 +127,9 @@ var allVariants = map[string]map[string]string{
 		"on the rocks":            "24a",
 		"profile":                 "24b",
 		"37":                      "24b",
+
+		"looking forward":     "24a",
+		"looking to the side": "24b",
 	},
 	"Bestial Fury": {
 		"facing left":        "67a",
@@ -126,6 +141,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                "67a",
 		"v.1":                "67b",
 		"100":                "67b",
+
+		"looking left": "67a",
+		"fists raised": "67b",
 	},
 	"Carrier Pigeons": {
 		"trees":           "1a",
@@ -142,6 +160,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":             "1b",
 		"sky":             "1b",
 		"126":             "1a",
+
+		"flying art":     "1a",
+		"holding pigeon": "1b",
 	},
 	"Casting of Bones": {
 		"finger ornament":       "44a",
@@ -155,6 +176,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                   "44b",
 		"close-up":              "44a",
 		"3":                     "44a",
+
+		"claw art":        "44a",
+		"skull on ground": "44b",
 	},
 	"Deadly Insect": {
 		"bird":              "86a",
@@ -167,6 +191,9 @@ var allVariants = map[string]map[string]string{
 		"red cloak":         "86b",
 		"v.1":               "86a",
 		"v.2":               "86b",
+
+		"bird art": "86a",
+		"pond":     "86b",
 	},
 	"Elvish Ranger": {
 		"female":       "88a",
@@ -177,6 +204,9 @@ var allVariants = map[string]map[string]string{
 		"man":          "88b",
 		"v.2":          "88a",
 		"v.1":          "88b",
+
+		"moon background": "88a",
+		"insect on back":  "88b",
 	},
 	"Enslaved Scout": {
 		"horses":          "71a",
@@ -189,6 +219,8 @@ var allVariants = map[string]map[string]string{
 		"v.2":             "71b",
 		"solitary goblin": "71b",
 		"105":             "71b",
+
+		"horse art": "71a",
 	},
 	"Errand of Duty": {
 		"page holding sword":        "2a",
@@ -203,6 +235,8 @@ var allVariants = map[string]map[string]string{
 		"v.1":                       "2b",
 		"holding sword":             "2a",
 		"128":                       "2b",
+
+		"indoors": "2a",
 	},
 	"False Demise": {
 		"rocks":                         "27a",
@@ -214,6 +248,8 @@ var allVariants = map[string]map[string]string{
 		"person underwater":             "27b",
 		"v.2":                           "27a",
 		"v.1":                           "27b",
+
+		"sleeveless": "27a",
 	},
 	"Feast or Famine": {
 		"falling into pit":             "49a",
@@ -224,6 +260,8 @@ var allVariants = map[string]map[string]string{
 		"falling":                      "49a",
 		"v.2":                          "49a",
 		"v.1":                          "49b",
+
+		"face pressed": "49b",
 	},
 	"Fevered Strength": {
 		"lifting rock":         "50a",
@@ -237,6 +275,8 @@ var allVariants = map[string]map[string]string{
 		"v.1":                  "50a",
 		"v.2":                  "50b",
 		"11":                   "50a",
+
+		"lifting": "50a",
 	},
 	"Foresight": {
 		"white dress":                      "29a",
@@ -251,6 +291,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                              "29b",
 		"mermaid":                          "29b",
 		"44":                               "29b",
+
+		"bubble swirl": "29a",
+		"sea floor":    "29b",
 	},
 	"Fyndhorn Druid": {
 		"facing left":           "90a",
@@ -263,6 +306,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                   "90a",
 		"v.2":                   "90b",
 		"71":                    "90a",
+
+		"flame circle": "90a",
+		"blue flames":  "90b",
 	},
 	"Gift of the Woods": {
 		"female":         "92a",
@@ -275,6 +321,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":            "92b",
 		"girl/lynx":      "92a",
 		"74":             "92b",
+
+		"cat":  "92a",
+		"wolf": "92b",
 	},
 	"Gorilla Berserkers": {
 		"attacking":         "93a",
@@ -288,6 +337,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":               "93a",
 		"v.2":               "93b",
 		"76":                "93a",
+
+		"mouths open":   "93a",
+		"mouths closed": "93b",
 	},
 	"Gorilla Chieftain": {
 		"2 gorillas":       "94a",
@@ -298,6 +350,9 @@ var allVariants = map[string]map[string]string{
 		"four gorillas":    "94b",
 		"v.1":              "94a",
 		"v.2":              "94b",
+
+		"two gorilla art":  "94a",
+		"four gorilla art": "94b",
 	},
 	"Gorilla Shaman": {
 		"1":              "72a",
@@ -313,6 +368,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":            "72a",
 		"v.2":            "72b",
 		"107":            "72a",
+
+		"skulls in background": "72a",
+		"holding child":        "72b",
 	},
 	"Gorilla War Cry": {
 		"red club":                  "73a",
@@ -326,6 +384,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                       "73a",
 		"v.2":                       "73b",
 		"109":                       "73b",
+
+		"red rattle drum": "73a",
+		"sickle blade":    "73b",
 	},
 	"Guerrilla Tactics": {
 		"tripwire":         "74a",
@@ -338,6 +399,8 @@ var allVariants = map[string]map[string]string{
 		"guy falling":      "74b",
 		"v.2":              "74a",
 		"v.1":              "74b",
+
+		"falling": "74b",
 	},
 	"Insidious Bookworms": {
 		"bookshelf":          "51a",
@@ -353,6 +416,9 @@ var allVariants = map[string]map[string]string{
 		"multiple":           "51a",
 		"single":             "51b",
 		"13":                 "51a",
+
+		"multiple worms": "51a",
+		"single worm":    "51b",
 	},
 	"Kjeldoran Escort": {
 		"green blanketed dog": "7a",
@@ -368,6 +434,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                 "7a",
 		"v.1":                 "7b",
 		"134":                 "7b",
+
+		"wall background":     "7a",
+		"mountain background": "7b",
 	},
 	"Kjeldoran Pride": {
 		"facing left":     "9a",
@@ -396,6 +465,8 @@ var allVariants = map[string]map[string]string{
 		"b book":                 "30b",
 		"v.1":                    "30a",
 		"v.2":                    "30b",
+
+		"reading scroll": "30a",
 	},
 	"Lim-Dûl's High Guard": {
 		"limdulhighguard": "55a",
@@ -409,6 +480,9 @@ var allVariants = map[string]map[string]string{
 		"18":              "55b",
 		"1":               "55a",
 		"2":               "55b",
+
+		"holding flag":  "55a",
+		"holding sword": "55b",
 	},
 	"Martyrdom": {
 		"alive":                          "10a",
@@ -421,6 +495,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                            "10b",
 		"wounded on ground":              "10b",
 		"139":                            "10a",
+
+		"sword drawn": "10a",
+		"dead man":    "10b",
 	},
 	"Noble Steeds": {
 		"trees in forefront":  "11a",
@@ -435,6 +512,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                 "11a",
 		"v.1":                 "11b",
 		"141":                 "11b",
+
+		"grazing":    "11a",
+		"leg raised": "11b",
 	},
 	"Phantasmal Fiend": {
 		"close-up":            "57a",
@@ -447,6 +527,9 @@ var allVariants = map[string]map[string]string{
 		"no doorway":          "57a",
 		"v.2":                 "57a",
 		"v.1":                 "57b",
+
+		"dark green background": "57a",
+		"standing":              "57b",
 	},
 	"Phyrexian Boon": {
 		"female":           "58a",
@@ -459,6 +542,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":              "58b",
 		"man held aloft":   "58b",
 		"23":               "58a",
+
+		"person on the left":  "58a",
+		"person on the right": "58b",
 	},
 	"Phyrexian War Beast": {
 		"propeller left":    "127a",
@@ -470,6 +556,9 @@ var allVariants = map[string]map[string]string{
 		"facing left":       "127a",
 		"facing right":      "127b",
 		"170":               "127a",
+
+		"signature on right": "127a",
+		"signature on left":  "127b",
 	},
 	"Reinforcements": {
 		"fighting orc":     "12a",
@@ -484,6 +573,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":              "12b",
 		"line-up":          "12b",
 		"on the rocks":     "12b",
+
+		"with archer": "12a",
+		"no archer":   "12b",
 	},
 	"Reprisal": {
 		"red dragon":    "13a",
@@ -521,6 +613,8 @@ var allVariants = map[string]map[string]string{
 		"v.2":                 "60b",
 		"woman":               "60a",
 		"26":                  "60b",
+
+		"white eyes": "60a",
 	},
 	"Soldevi Heretic": {
 		"blue robe":                     "33a",
@@ -532,6 +626,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                           "33a",
 		"v.1":                           "33b",
 		"50":                            "33b",
+
+		"pointing":     "33a",
+		"hands raised": "33b",
 	},
 	"Soldevi Sage": {
 		"2 candles":              "34a",
@@ -550,6 +647,9 @@ var allVariants = map[string]map[string]string{
 		"old woman":              "34b",
 
 		"wizard sitting and reading a book": "34b",
+
+		"standing": "34a",
+		"sitting":  "34b",
 	},
 	"Soldevi Sentry": {
 		"close up":               "132a",
@@ -565,6 +665,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                    "132b",
 		"close-up":               "132a",
 		"176":                    "132b",
+
+		"tower background": "132a",
+		"hands raised":     "132b",
 	},
 	"Soldevi Steam Beast": {
 		"beast in mountains": "133a",
@@ -578,6 +681,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                "133a",
 		"v.2":                "133b",
 		"178":                "133a",
+
+		"mountain background":     "133a",
+		"purple light background": "133b",
 	},
 	"Stench of Decay": {
 		"red flower":         "61a",
@@ -590,6 +696,8 @@ var allVariants = map[string]map[string]string{
 		"v.2":                "61a",
 		"v.1":                "61b",
 		"28":                 "61b",
+
+		"covering mouth": "61b",
 	},
 	"Storm Crow": {
 		"flying right":      "36a",
@@ -600,6 +708,9 @@ var allVariants = map[string]map[string]string{
 		"crow flying left":  "36b",
 		"v.1":               "36a",
 		"v.2":               "36b",
+
+		"looking ahead": "36a",
+		"looking back":  "36b",
 	},
 	"Storm Shaman": {
 		"male":                 "81a",
@@ -623,6 +734,8 @@ var allVariants = map[string]map[string]string{
 		"mosquito facing forward": "63b",
 		"v.2":                     "63a",
 		"v.1":                     "63b",
+
+		"facing side": "63a",
 	},
 	"Taste of Paradise": {
 		"woman alone":              "100a",
@@ -639,6 +752,8 @@ var allVariants = map[string]map[string]string{
 		"85":                       "100b",
 		"ver. 1":                   "100a",
 		"ver. 2":                   "100b",
+
+		"red attire": "100b",
 	},
 	"Undergrowth": {
 		"holding axe":    "102a",
@@ -651,6 +766,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":            "102a",
 		"v.2":            "102b",
 		"88":             "102b",
+
+		"wiping brow": "102a",
+		"fox art":     "102b",
 	},
 	"Varchild's Crusader": {
 		"brown horse and castle":     "82a",
@@ -683,6 +801,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":                        "84b",
 		"facing off":                 "84a",
 		"124":                        "84b",
+
+		"window background": "84a",
+		"double doors":      "84b",
 	},
 	"Viscerid Armor": {
 		"crashing wave":         "41a",
@@ -697,6 +818,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":                   "41a",
 		"v.1":                   "41b",
 		"61":                    "41b",
+
+		"standing in water": "41a",
+		"humans attacking":  "41b",
 	},
 	"Whip Vine": {
 		"3 vines":        "103a",
@@ -711,6 +835,9 @@ var allVariants = map[string]map[string]string{
 		"v.2":            "103b",
 		"only plants":    "103a",
 		"90":             "103a",
+
+		"no birds":     "103a",
+		"holding bird": "103b",
 	},
 	"Wild Aesthir": {
 		"green background":  "21a",
@@ -726,6 +853,9 @@ var allVariants = map[string]map[string]string{
 		"v.1":               "21b",
 		"lightning strike":  "21a",
 		"155":               "21a",
+
+		"lightning background": "21a",
+		"mountain background":  "21b",
 	},
 	"Yavimaya Ancients": {
 		"trees":            "104a",
@@ -739,6 +869,8 @@ var allVariants = map[string]map[string]string{
 		"v.1":              "104a",
 		"v.2":              "104b",
 		"92":               "104a",
+
+		"horse art": "104b",
 	},
 }
 
@@ -762,6 +894,9 @@ var athVariants = map[string]map[string]string{
 		"#41 by john avon":      "83",
 		"v.1":                   "82",
 		"v.2":                   "83",
+
+		"douglas shuler": "82",
+		"john avon":      "83",
 	},
 	"Plains": {
 		"a":                     "78",
@@ -773,6 +908,9 @@ var athVariants = map[string]map[string]string{
 		"v.1":                   "78",
 		"v.2":                   "79",
 		"portal 1":              "79",
+
+		"tom wanerstrand": "78",
+		"douglas shuler":  "79",
 	},
 	"Swamp": {
 		"a":                     "80",
@@ -884,6 +1022,8 @@ var atqVariants = map[string]map[string]string{
 		"d": "82d",
 
 		"horizon uneven stripes": "82d",
+
+		"level horizon": "82d",
 	},
 	"Urza's Mine": {
 		"aq084": "83a",
@@ -920,6 +1060,9 @@ var atqVariants = map[string]map[string]string{
 
 		"a pulley":     "83a",
 		"c bathyscape": "83c",
+
+		"orange background": "83c",
+		"sky background":    "83d",
 	},
 	"Urza's Power Plant": {
 		"aq089": "84a",
@@ -961,6 +1104,10 @@ var atqVariants = map[string]map[string]string{
 		"vat":    "84d",
 
 		"rock pot": "84d",
+
+		"heated sphere": "84a",
+		"insect":        "84c",
+		"boiling rock":  "84d",
 	},
 	"Urza's Tower": {
 		"aq092": "85a",
@@ -994,6 +1141,8 @@ var atqVariants = map[string]map[string]string{
 		"v.4": "85b",
 		"v.3": "85c",
 		"v.2": "85d",
+
+		"autumn leaves": "85a",
 	},
 }
 
@@ -1236,6 +1385,9 @@ var oldLandVariants = map[string]map[string]string{
 		"rocks": "300",
 		"path":  "301",
 		"eyes":  "302",
+
+		"two stones":   "300",
+		"eyes in tree": "302",
 	},
 	"Island": {
 		"a": "291",
@@ -1273,6 +1425,10 @@ var oldLandVariants = map[string]map[string]string{
 		"purple": "291",
 		"green":  "292",
 		"blue":   "293",
+
+		"sunset / signature on right": "291",
+		"blue sky":                    "292",
+		"sunset / signature on left":  "293",
 	},
 	"Mountain": {
 		"a": "297",
@@ -1310,6 +1466,9 @@ var oldLandVariants = map[string]map[string]string{
 		"slate": "297",
 		"fog":   "298",
 		"dirt":  "299",
+
+		"snow top / highest point on left":  "297",
+		"snow top / highest point on right": "298",
 	},
 	"Plains": {
 		"a": "288",
@@ -1347,6 +1506,10 @@ var oldLandVariants = map[string]map[string]string{
 		"no trees":     "288",
 		"trees":        "289",
 		"no mountains": "290",
+
+		"no trees / signature on right":       "288",
+		"trees on plain / signature on right": "289",
+		"signature on left":                   "290",
 	},
 	"Swamp": {
 		"a": "294",
@@ -1388,6 +1551,10 @@ var oldLandVariants = map[string]map[string]string{
 		"low branch":   "294",
 		"high branch":  "295",
 		"two branches": "296",
+
+		"white fog in trees":                  "294",
+		"orange sky":                          "295",
+		"branches on left and right of frame": "296",
 	},
 }
 
@@ -1462,6 +1629,9 @@ var chrVariants = map[string]map[string]string{
 		"c bathyscape": "114b",
 
 		"bathyscape": "114b",
+
+		"mine cart entering mouth": "114a",
+		"sky background":           "114d",
 	},
 	"Urza's Power Plant": {
 		"ch098": "115a",
@@ -1508,6 +1678,9 @@ var chrVariants = map[string]map[string]string{
 		"version 2": "115b",
 		"version 3": "115c",
 		"version 1": "115d",
+
+		"insect":        "115c",
+		"heated sphere": "115d",
 	},
 	"Urza's Tower": {
 		"ch105": "116a",
@@ -1546,6 +1719,8 @@ var chrVariants = map[string]map[string]string{
 		"version 3": "116b",
 		"version 2": "116c",
 		"version 1": "116d",
+
+		"sunset": "116d",
 	},
 }
 
@@ -1565,6 +1740,9 @@ var dkmVariants = map[string]map[string]string{
 		"cliff":                  "13b",
 		"v.1":                    "13a",
 		"v.2":                    "13b",
+
+		"tripwire": "13a",
+		"falling":  "13b",
 	},
 	"Lim-Dûl's High Guard": {
 		"2 swords":  "6a",
@@ -1575,6 +1753,9 @@ var dkmVariants = map[string]map[string]string{
 		"ver. 2":    "6b",
 		"1":         "6a",
 		"2":         "6b",
+
+		"holding sword": "6a",
+		"holding flag":  "6b",
 	},
 	"Phantasmal Fiend": {
 		"brick background": "8a",
@@ -1585,6 +1766,8 @@ var dkmVariants = map[string]map[string]string{
 		"head":             "8b",
 		"doorway":          "8a",
 		"no doorway":       "8b",
+
+		"standing": "8a",
 	},
 	"Phyrexian War Beast": {
 		"facing right":    "37a",
@@ -1593,6 +1776,9 @@ var dkmVariants = map[string]map[string]string{
 		"propeller left":  "37b",
 		"v.1":             "37a",
 		"v.2":             "37b",
+
+		"signature on left":  "37a",
+		"signature on right": "37b",
 	},
 	"Storm Shaman": {
 		"red cloak":   "21a",
@@ -1611,6 +1797,8 @@ var dkmVariants = map[string]map[string]string{
 		"horse":          "31b",
 		"v.1":            "31a",
 		"v.2":            "31b",
+
+		"druid art": "31a",
 	},
 	"Icy Manipulator": {
 		"v.1": "36★",
@@ -1763,6 +1951,10 @@ var femVariants = map[string]map[string]string{
 		"map":                                "49b",
 		"horned helm":                        "49c",
 		"claws":                              "49d",
+
+		"rob alexander - sarpadian empires flavor text": "49a",
+		"glove": "49c",
+		"rob alexander - orcish veteran flavor text": "49c",
 	},
 	"Combat Medic": {
 		"fe133": "1a",
@@ -1782,6 +1974,8 @@ var femVariants = map[string]map[string]string{
 		"fe069":                   "65c",
 		"fe070":                   "65d",
 		"illust.tom wiinerstrand": "65d",
+
+		"tom wanerstrand": "65d",
 	},
 	"Elvish Hunter": {
 		"fe072": "67a",
@@ -1815,6 +2009,8 @@ var femVariants = map[string]map[string]string{
 		"fe119": "58b",
 		"fe120": "58c",
 		"fe121": "58d",
+
+		"richard kane ferguson": "58b",
 	},
 	"High Tide": {
 		"fe035":   "18a",
@@ -1951,6 +2147,9 @@ var femVariants = map[string]map[string]string{
 
 		"female knight bryon wackwitz art": "16a",
 		"male knight bryon wackwitz art":   "16b",
+
+		"horse facing right": "16a",
+		"horse facing left":  "16b",
 	},
 	"Spore Cloud": {
 		"fe083": "72a",
@@ -1989,6 +2188,8 @@ var femVariants = map[string]map[string]string{
 		"illust.rob alexandersunset":       "27b",
 		"sky":                              "27b",
 		"earth":                            "27c",
+
+		"no sun": "27a",
 	},
 	"Vodalian Mage": {
 		"poole": "30b",
@@ -2022,6 +2223,10 @@ var ed5Variants = map[string]map[string]string{
 		"v.2":                           "447",
 		"v.3":                           "448",
 		"v.4":                           "449",
+
+		"dark":        "447",
+		"fall colors": "448",
+		"whitish":     "449",
 	},
 	"Island": {
 		"a":               "434",
@@ -2123,6 +2328,13 @@ var ed4Variants = map[string]map[string]string{
 		"v.1": "376",
 		"v.2": "377",
 		"v.3": "378",
+
+		"two rocks":    "376",
+		"two stones":   "376",
+		"flower path":  "377",
+		"path":         "377",
+		"eyes":         "378",
+		"eyes in tree": "378",
 	},
 	"Island": {
 		"a":                       "367",
@@ -2138,6 +2350,8 @@ var ed4Variants = map[string]map[string]string{
 		"v.1": "367",
 		"v.2": "368",
 		"v.3": "369",
+
+		"sunset / signature on right": "367",
 	},
 	"Mountain": {
 		"a":                              "373",
@@ -2153,6 +2367,8 @@ var ed4Variants = map[string]map[string]string{
 		"v.1": "373",
 		"v.2": "374",
 		"v.3": "375",
+
+		"no snow": "375",
 	},
 	"Plains": {
 		"a":                           "364",
@@ -2168,6 +2384,10 @@ var ed4Variants = map[string]map[string]string{
 		"v.1": "364",
 		"v.2": "365",
 		"v.3": "366",
+
+		"no trees / signature on right":       "364",
+		"trees on plain / signature on right": "365",
+		"signature on left":                   "366",
 	},
 	"Swamp": {
 		"a":                        "370",
@@ -2219,6 +2439,10 @@ var hmlVariants = map[string]map[string]string{
 		"pointing to bottom left": "2b",
 		"pointing straight ahead": "2a",
 		"pointing down":           "2b",
+
+		"necklace":    "2a",
+		"no necklace": "2b",
+		"version 2":   "2b",
 	},
 	"Aliban's Tower": {
 		"knights on horses": "61a",
@@ -2229,6 +2453,8 @@ var hmlVariants = map[string]map[string]string{
 		"black":             "61b",
 		"rider on horse":    "61a",
 		"glowing":           "61b",
+
+		"version 2": "61b",
 	},
 	"Ambush Party": {
 		"doorway":        "63a",
@@ -2239,6 +2465,8 @@ var hmlVariants = map[string]map[string]string{
 		"mountainside":   "63b",
 		"doorway ambush": "63a",
 		"mountain path":  "63b",
+
+		"version 2": "63b",
 	},
 	"Anaba Bodyguard": {
 		"with human":         "66a",
@@ -2249,12 +2477,17 @@ var hmlVariants = map[string]map[string]string{
 		"tongue out":         "66b",
 		"with hooded figure": "66a",
 		"bodyguard alone":    "66b",
+
+		"halina flavor text": "66b",
+		"version 2":          "66b",
 	},
 	"Anaba Shaman": {
 		"facing left":  "67a",
 		"facing right": "67b",
 		"anabashaman":  "67a",
 		"or014":        "67b",
+
+		"version 2": "67b",
 	},
 	"Aysen Bureaucrats": {
 		"two bureaucrats":  "3a",
@@ -2265,6 +2498,8 @@ var hmlVariants = map[string]map[string]string{
 		"a person":         "3b",
 		"two men":          "3a",
 		"one man":          "3b",
+
+		"version 2": "3b",
 	},
 	"Carapace": {
 		"red carapace":     "84a",
@@ -2276,6 +2511,8 @@ var hmlVariants = map[string]map[string]string{
 		"person on tree":   "84a",
 		"woman with sword": "84b",
 		"arrow":            "84a",
+
+		"version 2": "84b",
 	},
 	"Cemetery Gate": {
 		"zombie":         "44a",
@@ -2288,6 +2525,8 @@ var hmlVariants = map[string]map[string]string{
 		"gate with mist": "44b",
 		"man":            "44a",
 		"no man":         "44b",
+
+		"version 2": "44b",
 	},
 	"Dark Maze": {
 		"man laying down":  "25a",
@@ -2300,6 +2539,8 @@ var hmlVariants = map[string]map[string]string{
 		"warrior kneeling": "25b",
 		"prone":            "25a",
 		"kneeling":         "25b",
+
+		"version 2": "25b",
 	},
 	"Dry Spell": {
 		"fish bones":       "46a",
@@ -2309,6 +2550,8 @@ var hmlVariants = map[string]map[string]string{
 		"fish":             "46a",
 		"skull":            "46b",
 		"helmet and skull": "46b",
+
+		"version 2": "46b",
 	},
 	"Dwarven Trader": {
 		"woman and horse":  "72a",
@@ -2319,6 +2562,8 @@ var hmlVariants = map[string]map[string]string{
 		"two people":       "72b",
 		"woman with horse": "72a",
 		"beard":            "72b",
+
+		"version 2": "72b",
 	},
 	"Feast of the Unicorn": {
 		"goblins":           "47a",
@@ -2330,6 +2575,8 @@ var hmlVariants = map[string]map[string]string{
 		"goblin with horn":  "47a",
 		"head on platter":   "47b",
 		"head":              "47b",
+
+		"version 2": "47b",
 	},
 	"Folk of An-Havva": {
 		"dancing":         "87a",
@@ -2340,6 +2587,9 @@ var hmlVariants = map[string]map[string]string{
 		"pensive":         "87b",
 		"people dancing":  "87a",
 		"sitting":         "87b",
+
+		"reyhan flavor text": "87b",
+		"version 2":          "87b",
 	},
 	"Giant Albatross": {
 		"ship's mast":      "27a",
@@ -2353,6 +2603,10 @@ var hmlVariants = map[string]map[string]string{
 		"flying near ship": "27a",
 		"flying right":     "27b",
 		"ocean":            "27b",
+
+		"red flag":    "27a",
+		"empty ocean": "27b",
+		"version 2":   "27b",
 	},
 	"Hungry Mist": {
 		"no lantern":       "88a",
@@ -2365,6 +2619,8 @@ var hmlVariants = map[string]map[string]string{
 		"above house":      "88b",
 		"faces":            "88a",
 		"lamp":             "88b",
+
+		"version 2": "88b",
 	},
 	"Labyrinth Minotaur": {
 		"black background":  "30a",
@@ -2377,6 +2633,8 @@ var hmlVariants = map[string]map[string]string{
 		"minotaur's face":   "30b",
 		"pick-axe":          "30a",
 		"runes":             "30b",
+
+		"version 2": "30b",
 	},
 	"Memory Lapse": {
 		"male":           "32a",
@@ -2391,6 +2649,8 @@ var hmlVariants = map[string]map[string]string{
 		"jigsaw version": "32b",
 		"runes":          "32a",
 		"jigsaw":         "32b",
+
+		"version 2": "32b",
 	},
 	"Mesa Falcon": {
 		"flying":          "10a",
@@ -2400,6 +2660,8 @@ var hmlVariants = map[string]map[string]string{
 		"blue sky":        "10a",
 		"perched in tree": "10b",
 		"perching":        "10b",
+
+		"version 2": "10b",
 	},
 	"Reef Pirates": {
 		"ships":       "36a",
@@ -2412,6 +2674,8 @@ var hmlVariants = map[string]map[string]string{
 		"men":         "36b",
 		"b":           "36a",
 		"a":           "36b",
+
+		"version 2": "36a",
 	},
 	"Samite Alchemist": {
 		"green beaker":     "13a",
@@ -2422,6 +2686,8 @@ var hmlVariants = map[string]map[string]string{
 		"with window":      "13b",
 		"alchemist's face": "13a",
 		"purple vest":      "13b",
+
+		"version 2": "13b",
 	},
 	"Sengir Bats": {
 		"flying":     "57a",
@@ -2432,6 +2698,8 @@ var hmlVariants = map[string]map[string]string{
 		"hanging":    "57b",
 		"orange bat": "57a",
 		"green bats": "57b",
+
+		"version 2": "57b",
 	},
 	"Shrink": {
 		"man in shadow":        "97a",
@@ -2443,6 +2711,8 @@ var hmlVariants = map[string]map[string]string{
 		"person in shadow":     "97a",
 		"shadow":               "97a",
 		"cloud":                "97b",
+
+		"version 2": "97b",
 	},
 	"Torture": {
 		"hooded figure":         "59a",
@@ -2455,6 +2725,8 @@ var hmlVariants = map[string]map[string]string{
 		"drawing on man's back": "59b",
 		"tools":                 "59a",
 		"runes":                 "59b",
+
+		"version 2": "59b",
 	},
 	"Trade Caravan": {
 		"giraffe on right":   "19a",
@@ -2466,6 +2738,10 @@ var hmlVariants = map[string]map[string]string{
 		"giraffe":            "19a",
 		"full moon":          "19b",
 		"large white spider": "19b",
+
+		"no moon in the sky": "19a",
+		"moon in the sky":    "19b",
+		"version 2":          "19b",
 	},
 	"Willow Faerie": {
 		"female":        "99a",
@@ -2477,6 +2753,8 @@ var hmlVariants = map[string]map[string]string{
 		"female faerie": "99a",
 		"male faerie":   "99b",
 		"no deer":       "99b",
+
+		"version 2": "99b",
 	},
 }
 
@@ -2495,6 +2773,12 @@ var iceVariants = map[string]map[string]string{
 		"328": "380",
 		"329": "381",
 		"330": "382",
+
+		"barren trees":                   "380",
+		"sun visible":                    "380",
+		"pink sky":                       "381",
+		"orange earth between two trees": "382",
+		"two trees":                      "382",
 	},
 	"Island": {
 		"a":                      "368",
@@ -2510,6 +2794,10 @@ var iceVariants = map[string]map[string]string{
 		"334": "368",
 		"335": "369",
 		"336": "370",
+
+		"no birds / signature on left":         "368",
+		"bird in top left / signature on left": "369",
+		"signature on right":                   "370",
 	},
 	"Mountain": {
 		"a":                "376",
@@ -2525,6 +2813,10 @@ var iceVariants = map[string]map[string]string{
 		"340": "376",
 		"341": "377",
 		"342": "378",
+
+		"trees visible / signature on right": "376",
+		"signature on left":                  "377",
+		"no trees / signature on right":      "378",
 	},
 	"Plains": {
 		"a":                       "364",
@@ -2540,6 +2832,9 @@ var iceVariants = map[string]map[string]string{
 		"343": "364",
 		"344": "365",
 		"345": "366",
+
+		"eyes bottom left": "364",
+		"two flying birds": "366",
 	},
 	"Swamp": {
 		"a":                             "373",
@@ -2555,6 +2850,10 @@ var iceVariants = map[string]map[string]string{
 		"353": "373",
 		"354": "374",
 		"355": "375",
+
+		"mossy trees":                   "373",
+		"tall grass / no moss on trees": "374",
+		"stump":                         "375",
 	},
 }
 
@@ -2788,6 +3087,13 @@ var mirVariants = map[string]map[string]string{
 		"waterfall":                 "348",
 		"white flowers right":       "349",
 		"red tree leaves":           "350",
+
+		"closed flowers down right":       "347",
+		"flowers not opened bottom right": "347",
+		"open flowers bottom right":       "349",
+		"open flowers down right":         "349",
+		"flowers down center":             "350",
+		"open flowers bottom center":      "350",
 	},
 	"Island": {
 		"a":                  "335",
@@ -2805,6 +3111,9 @@ var mirVariants = map[string]map[string]string{
 		"off-center spire":   "336",
 		"rocky water":        "337",
 		"sunset":             "338",
+
+		"no tree / blue sky / peak on left":  "336",
+		"no tree / blue sky / peak on right": "337",
 	},
 	"Mountain": {
 		"a":                  "345",
@@ -2823,6 +3132,10 @@ var mirVariants = map[string]map[string]string{
 		"orange":             "344",
 		"purple":             "345",
 		"red":                "346",
+
+		"green signature":  "343",
+		"yellow signature": "344",
+		"red signature":    "346",
 	},
 	"Plains": {
 		"a":             "334",
@@ -2838,6 +3151,11 @@ var mirVariants = map[string]map[string]string{
 		"v.3":           "333",
 		"v.4":           "334",
 		"buffalo":       "332",
+
+		"no zebras / signature on left": "331",
+		"oxen / signature on right":     "332",
+		"zebras / signature on left":    "333",
+		"no oxen / signature on right":  "334",
 	},
 	"Swamp": {
 		"a":             "341",
@@ -2856,6 +3174,9 @@ var mirVariants = map[string]map[string]string{
 		"foggy night":   "340",
 		"eyes in log":   "341",
 		"tall grass":    "342",
+
+		"moon":                          "340",
+		"two sets of eyes bottom right": "341",
 	},
 }
 
@@ -2930,6 +3251,11 @@ var po2Variants = map[string]map[string]string{
 		"v.1": "163",
 		"v.2": "164",
 		"v.3": "165",
+
+		"treehouse on right / green signature": "163",
+		"straight trees / river":               "164",
+		"treehouse on right / black signature": "164",
+		"signature on left":                    "165",
 	},
 	"Island": {
 		"a":                     "154",
@@ -2957,6 +3283,9 @@ var po2Variants = map[string]map[string]string{
 		"v.1": "160",
 		"v.2": "161",
 		"v.3": "162",
+
+		"signature on left / cave on left":  "161",
+		"signature on left / cave on right": "162",
 	},
 	"Plains": {
 		"a":                "151",
@@ -2972,6 +3301,10 @@ var po2Variants = map[string]map[string]string{
 		"v.1": "151",
 		"v.2": "152",
 		"v.3": "153",
+
+		"small houses in center": "151",
+		"castle on left":         "152",
+		"birds flying":           "153",
 	},
 	"Swamp": {
 		"a":                          "157",
@@ -3009,6 +3342,14 @@ var porVariants = map[string]map[string]string{
 		"v.2": "213",
 		"v.3": "214",
 		"v.4": "215",
+
+		"big tree in middle":                         "212",
+		"thickest tree in center":                    "212",
+		"big tree front left":                        "213",
+		"brown signature":                            "213",
+		"three dark trees at front with lush ground": "214",
+		"green signature with white bark trees":      "215",
+		"lots of whitish trees":                      "215",
 	},
 	"Island": {
 		"a":               "200",
@@ -3027,6 +3368,9 @@ var porVariants = map[string]map[string]string{
 		"v.2": "201",
 		"v.3": "202",
 		"v.4": "203",
+
+		"circular bay in center / no waterfall": "201",
+		"arches":                                "203",
 	},
 	"Mountain": {
 		"a":                          "208",
@@ -3065,6 +3409,10 @@ var porVariants = map[string]map[string]string{
 		"v.2": "197",
 		"v.3": "198",
 		"v.4": "199",
+
+		"yellow flowers in grass / no clouds at top center":   "196",
+		"yellow flowers in grass / long dark cloud in center": "197",
+		"no flowers / closest tree on left":                   "198",
 	},
 	"Swamp": {
 		"a":                      "204",
@@ -3084,6 +3432,10 @@ var porVariants = map[string]map[string]string{
 		"v.2": "205",
 		"v.3": "206",
 		"v.4": "207",
+
+		"pink sky":             "204",
+		"blue morning horizon": "205",
+		"white trees":          "206",
 	},
 }
 
@@ -3310,6 +3662,14 @@ var ed3Variants = map[string]map[string]string{
 		"v.1": "304",
 		"v.2": "305",
 		"v.3": "306",
+
+		"rocks":        "304",
+		"two rocks":    "304",
+		"two stones":   "304",
+		"flower path":  "305",
+		"path":         "305",
+		"eyes":         "306",
+		"eyes in tree": "306",
 	},
 	"Island": {
 		"a": "295",
@@ -3331,6 +3691,10 @@ var ed3Variants = map[string]map[string]string{
 		"v.1": "295",
 		"v.2": "296",
 		"v.3": "297",
+
+		"sunset / signature on right": "295",
+		"blue sky":                    "296",
+		"sunset / signature on left":  "297",
 	},
 	"Mountain": {
 		"a": "301",
@@ -3352,6 +3716,10 @@ var ed3Variants = map[string]map[string]string{
 		"v.1": "301",
 		"v.2": "302",
 		"v.3": "303",
+
+		"snow top / highest point on left":  "301",
+		"snow top / highest point on right": "302",
+		"no snow":                           "303",
 	},
 	"Plains": {
 		"a": "292",
@@ -3373,6 +3741,10 @@ var ed3Variants = map[string]map[string]string{
 		"v.1": "292",
 		"v.2": "293",
 		"v.3": "294",
+
+		"no trees / signature on right":       "292",
+		"trees on plain / signature on right": "293",
+		"signature on left":                   "294",
 	},
 	"Swamp": {
 		"a": "298",
@@ -3724,6 +4096,15 @@ var tmpVariants = map[string]map[string]string{
 		"pond":                    "348",
 		"cloudy":                  "349",
 		"ledge":                   "350",
+
+		"looking from below":    "347",
+		"looking up":            "347",
+		"large roots":           "348",
+		"roots":                 "348",
+		"one branch":            "349",
+		"sky visible top right": "349",
+		"black signature":       "350",
+		"lots of branches":      "350",
 	},
 	"Island": {
 		"a": "335",
@@ -3744,6 +4125,11 @@ var tmpVariants = map[string]map[string]string{
 		"crashing waves": "336",
 		"inlet":          "338",
 		"spire":          "337",
+
+		"signature on right / no sky":   "335",
+		"signature on left":             "336",
+		"purple sky and water":          "337",
+		"signature on right / blue sky": "338",
 	},
 	"Mountain": {
 		"a":                                  "343",
@@ -3764,6 +4150,11 @@ var tmpVariants = map[string]map[string]string{
 		"right":    "344",
 		"joined":   "345",
 		"left":     "346",
+
+		"no arch / peaks pointing left and right": "343",
+		"all peaks pointing right":                "344",
+		"arch":                                    "345",
+		"all peaks pointing left":                 "346",
 	},
 	"Plains": {
 		"a":                             "331",
@@ -3784,6 +4175,11 @@ var tmpVariants = map[string]map[string]string{
 		"dead tree": "332",
 		"shrub":     "333",
 		"ant hill":  "334",
+
+		"black signature on white background": "331",
+		"single tree / circular sky swirls":   "332",
+		"signature on center left":            "333",
+		"white signature":                     "334",
 	},
 	"Swamp": {
 		"a":                                  "339",
@@ -3804,6 +4200,9 @@ var tmpVariants = map[string]map[string]string{
 		"horizontal log": "340",
 		"boulder":        "341",
 		"river":          "342",
+
+		"large jutting stone":  "341",
+		"lilypads bottom left": "342",
 	},
 }
 
@@ -3814,6 +4213,8 @@ var plstVariants = map[string]map[string]string{
 		"c9 champs":                          "PCMP-9",
 		"state champs promo":                 "PCMP-9",
 		"the list extended art champs promo": "PCMP-9",
+
+		"champs": "PCMP-9",
 	},
 	"Lightning Bolt": {
 		"magicfest":           "PF19-1",
