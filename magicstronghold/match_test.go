@@ -42,6 +42,7 @@ func TestMatch(t *testing.T) {
 		{matcher.GameMagic, "Strixhaven: Mystical Archive - Japanese", "Weather the Storm (JA, #121★) - Foil Etched Extended Art", "Foil", "magic_singles/sta/9f7b9f50-2b6c-4ef5-8b72-0bf7e160909e-etched_1616959917.jpg", "Weather the Storm|STA|121|etched"},
 		{matcher.GameMagic, "Secret Lair Promos", "Living End - Foil Extended Art Promo", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/f48ba294-73f6-47e7-a726-c84052d76b7a.webp", ""},
 		{matcher.GameMagic, "Secret Lair", "Blanka, Ferocious Friend", "Regular", "magic_singles/sld/26fecfd4-40c1-4ed3-bf58-22c7b98699a9_1783924007.jpg", "The Howling Abomination|SLD|431|nonfoil"},
+		{matcher.GameMagic, "Secret Lair", "Doric, Nature's Warden // Doric, Owlbear Avenger - Foil", "Foil", "magic_singles/sld/fb348aec-ab4e-4940-9235-43f2ef581195_1783917474_1783917474.jpg", "Casal, Lurkwood Pathfinder // Casal, Pathbreaker Owlbear|SLD|1241|foil"},
 		{matcher.GameMagic, "Secret Lair", "Command Tower (#7064) - Rainbow Foil Extended Art", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/3323b17a-eb81-435c-84dc-9f46d902ce32.webp", "Command Tower|SLD|7064★|foil"},
 
 		{matcher.GamePokemon, "Black and White Promos", "Arcanine (Prerelease, #12/99) - Holofoil", "Holofoil", "pokemon_singles/4790/230421.jpg", "Arcanine|PR-1407|12|holofoil"},

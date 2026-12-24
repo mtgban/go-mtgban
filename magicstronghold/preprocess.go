@@ -172,7 +172,7 @@ func (l *listing) names(co *matcher.CardObject) bool {
 		return true
 	}
 	// A card from another franchise can be named after it alone
-	for _, face := range append(strings.Split(co.Name, " // "), co.FlavorName, co.FaceFlavorName) {
+	for _, face := range append(strings.Split(co.Name, " // "), co.FlavorName, co.FaceFlavorName, co.PrintedName, co.FacePrintedName) {
 		if face != "" && matcher.Contains(l.title, face) {
 			return true
 		}
