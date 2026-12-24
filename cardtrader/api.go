@@ -122,7 +122,10 @@ const (
 	CategoryLorcanaOversized
 	CategoryLorcanaCompleteSets
 
-	CategoryLorcanaTokens = 270
+	CategoryLorcanaDice         = 269
+	CategoryLorcanaTokens       = 270
+	CategoryLorcanaStorageBoxes = 282
+	CategoryLorcanaBooks        = 329
 )
 
 // The Riftbound categories.

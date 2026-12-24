@@ -239,6 +239,10 @@ func TestBuildProductMapDropsAccessories(t *testing.T) {
 			CategoryFleshAndBloodSleeves, "Crucible of War Booster Box", true,
 		},
 		{
+			"a category skipped whole drops a blueprint whatever its name",
+			CategoryFleshAndBloodDice, "Crucible of War Booster Box", false,
+		},
+		{
 			"a category that sells sealed product is left alone",
 			CategoryFleshAndBloodBoosterBoxes, "Crucible of War Booster Box Sleeves", true,
 		},
