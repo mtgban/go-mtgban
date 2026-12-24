@@ -124,3 +124,56 @@ func TestTypes(t *testing.T) {
 		t.Error(got)
 	}
 }
+
+func TestVariantTitle(t *testing.T) {
+	for _, test := range [][3]string{
+		{"Delta Reign Booster Box", "Default Title", "Delta Reign Booster Box"},
+		{"Delta Reign Booster Box", "1x Booster Box", "Delta Reign Booster Box"},
+		{"Delta Reign Booster Box", "Factory Sealed Case of 6 Booster Boxes (FREE Double Box Shipping)", "Delta Reign Booster Box Case"},
+		{"Destined Rivals Booster Boxes & Cases", "1 Sealed Booster Box (36 Packs) (Order 6 for Case)", "Destined Rivals Booster Box"},
+		{"Destined Rivals Booster Boxes & Cases", "Factory Sealed Case of 6 Booster Boxes", "Destined Rivals Booster Box Case"},
+		{"YuGiOh! Blazing Dominion Booster Packs & Boxes", "1 Booster Pack", "YuGiOh! Blazing Dominion Booster Pack"},
+		{"Vibes TCG: Birb & Pengu Booster Box", "Booster Pack", "Vibes TCG: Birb & Pengu Booster Pack"},
+		{"YuGiOh! Magnificent Monsters (MAMO)", "1 Booster Pack", "YuGiOh! Magnificent Monsters (MAMO) Booster Pack"},
+		{"YuGiOh! Magnificent Monsters (MAMO)", "1 Box (3 Packs + Promo Pack)", "YuGiOh! Magnificent Monsters (MAMO) Box"},
+		{"YuGiOh! Magnificent Monsters (MAMO)", "Factory Sealed Display of 10 Boxes", "YuGiOh! Magnificent Monsters (MAMO) Display"},
+		{"Mega Zygarde ex Premium Collection", "1 Box", "Mega Zygarde ex Premium Collection"},
+		{"Chaos Rising 3-Pack Booster Blister", "1x 3-Pack Blister (Charmander)", "Chaos Rising 3-Pack Booster Blister (Charmander)"},
+		{"Delta Reign Sleeved Booster Packs", "1x Sleeved Booster Pack (Random)", "Delta Reign Sleeved Booster Packs"},
+		{"Azurite Sea - Starter Deck (Disney Lorcana)", "Amber/Ruby", "Azurite Sea - Starter Deck (Disney Lorcana) (Amber/Ruby)"},
+		{"Temporal Forces - Elite Trainer Box", "Walking Wake (Blue)", "Temporal Forces - Elite Trainer Box (Walking Wake)"},
+		{"Destined Rivals - Elite Trainer Box", "Reprint", "Destined Rivals - Elite Trainer Box"},
+		// Several, or any one of several
+		{"Delta Reign Sleeved Booster Packs", "4x Sleeved Booster Packs (1 of Each Art)", ""},
+		{"Mega Forces Tin (2026)", "1 Tin (Random)", ""},
+		{"Mega Forces Tin (2026)", "Complete Set of 3 Tins", ""},
+		{"Chaos Rising Checklane Blister Pack", "Factory Sealed Inner Case of 16 Checklane Blister Packs", ""},
+	} {
+		if got := variantTitle(test[0], test[1]); got != test[2] {
+			t.Errorf("%s | %s: got %q, want %q", test[0], test[1], got, test[2])
+		}
+	}
+}
+
+// TestSealedVariants prices the variants of a listing as the products they
+// are, each under an id of its own.
+func TestSealedVariants(t *testing.T) {
+	const pack, box = "Delta Reign Booster Pack", "Delta Reign Booster Box"
+	b := sealedBackend(matcher.GamePokemon, nil, "DLR|ME06: Delta Reign|"+pack, "DLR|ME06: Delta Reign|"+box)
+	s, err := newSealedScraper(b, store{key: "shop", url: "https://shop.test", sealedVariants: true,
+		sealed: map[matcher.Game]string{matcher.GamePokemon: "tag:'sealed'"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.rates = map[string]float64{"cad": 1}
+	p := listed("7", "Delta Reign Booster Packs & Boxes", "8")
+	p.Variants.Nodes = append(p.Variants.Nodes, listed("8", "", "200").Variants.Nodes...)
+	p.Variants.Nodes[0].Title, p.Variants.Nodes[1].Title = "1 Booster Pack", "1 Booster Box (36 Packs)"
+	s.price([]product{p})
+	for uuid, want := range map[string]string{pack: "17", box: "18"} {
+		got := s.inventory[uuid]
+		if len(got) != 1 || got[0].OriginalID != want || got[0].URL != "https://shop.test/products/h7?variant="+want {
+			t.Errorf("%s: got %+v, want variant %s", uuid, got, want)
+		}
+	}
+}
