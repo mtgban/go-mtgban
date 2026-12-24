@@ -9,7 +9,7 @@ var SetCodes = map[matcher.Game]map[string]string{
 	matcher.GameOnePiece:  {"OP": "OP-PR", "OPRP": "OP-RP", "OP14": "OP14-EB04", "OP15": "OP15-EB04"},
 	// The codes of pokemontcg.io and of the printed cards
 	matcher.GamePokemon: {
-		"BASE2": "JU", "BASE3": "FO", "BASE4": "BS2", "BASE5": "TR", "BASE6": "LC",
+		"BASE1": "BS", "BASE2": "JU", "BASE3": "FO", "BASE4": "BS2", "BASE5": "TR", "BASE6": "LC",
 		"BASEP": "PR-1418", "GYM1": "G1", "GYM2": "G2", "NEO1": "N1", "NEO2": "N2", "NEO3": "N3",
 		"NEO4": "N4", "SI1": "SI",
 		"ECARD1": "EX", "ECARD2": "AQ", "ECARD3": "SK", "NP": "PR-1423",
