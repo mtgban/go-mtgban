@@ -77,7 +77,7 @@ func TestProducts(t *testing.T) {
 	c := &client{http: srv.Client()}
 	var ids []string
 	add := func(p product) { ids = append(ids, p.id) }
-	err := c.products(context.Background(), srv.URL, 1, add)
+	err := c.products(context.Background(), srv.URL, 1, singlesType, add)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -86,17 +86,17 @@ func TestProducts(t *testing.T) {
 	}
 
 	pages["2"] = results(pageSize + 1)
-	err = c.products(context.Background(), srv.URL, 1, add)
+	err = c.products(context.Background(), srv.URL, 1, singlesType, add)
 	if err == nil {
 		t.Error("a list cut short read as a whole one")
 	}
 }
 
 func TestPageURL(t *testing.T) {
-	if !strings.Contains(pageURL(retailURL, 1, 1), "stockStatus=1") {
+	if !strings.Contains(pageURL(retailURL, 1, singlesType, 1), "stockStatus=1") {
 		t.Error("retail is not limited to what is in stock")
 	}
-	if strings.Contains(pageURL(buylistURL, 1, 1), "stockStatus") {
+	if strings.Contains(pageURL(buylistURL, 1, singlesType, 1), "stockStatus") {
 		t.Error("the buylist is limited to what is in stock")
 	}
 }

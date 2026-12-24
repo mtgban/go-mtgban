@@ -40,3 +40,14 @@ for HP and 10% for PO.
 
 Bulk is left out. It is bought at a flat rate by rarity, without the store
 credit bonus.
+
+## Sealed
+
+`magicstronghold_sealed` walks the categories of `sealedCategories`, for Magic,
+Pokemon, Yu-Gi-Oh, One Piece, Lorcana, Gundam and Flesh and Blood. A product is
+placed by the shop's id where the datastore holds it, and by name otherwise
+(`internal/sealedname`). Only the "New" copies are priced, not the open or
+damaged boxes. The buylist has a few products of Magic's.
+
+Riftbound's sealed product was for pickup in the store alone when read, and of
+Palworld there was one box, so neither is run.

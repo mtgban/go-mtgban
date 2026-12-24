@@ -31,6 +31,13 @@ own: then that listing alone is priced, and the other stays refused.
 Cards in other languages, art cards, in an Art Series or among a set's
 promos, code cards and unopened products are skipped.
 
+## Sealed
+
+`ideal808_sealed` asks for the shop's product type 1, which the buylist has
+none of. Its pictures are TCGplayer's too, so a product is placed by that id,
+and by name (`internal/sealedname`) where the datastore lacks it. Flesh and
+Blood's is not run, all of it being sold out.
+
 ## Buylist
 
 A listing has a cash price, which is the one filed, and a credit price 20%

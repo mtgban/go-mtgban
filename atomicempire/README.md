@@ -40,3 +40,11 @@ the collector number. The matcher does the rest, but for:
   printing two of them still claim is left out.
 
 Everything refused is logged with its link.
+
+## Sealed
+
+`atomicempire_sealed` reads `/Item/List?cat=2914`, the sealed product of every
+game, three pages when read. A title says little of the game, "Play Booster Box
+(30) - Aetherdrift", so its publisher decides (`makers`). What is for pickup in
+the store alone is left out, which is all the Riftbound there was. The list has
+no quantities, and the shop's buylist has no sealed product.

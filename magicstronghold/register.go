@@ -18,4 +18,10 @@ func init() {
 			scraper.logCallback = opts.LogCallback
 			return scraper, nil
 		})
+	mtgban.Register("magicstronghold_sealed", slices.Sorted(maps.Keys(sealedCategories)),
+		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
+			scraper := newSealedScraper(b)
+			scraper.logCallback = opts.LogCallback
+			return scraper, nil
+		})
 }

@@ -1,4 +1,5 @@
-// Package atomicempire scrapes atomicempire.com, Magic singles and buylist.
+// Package atomicempire scrapes atomicempire.com, Magic singles and buylist, and
+// sealed product.
 package atomicempire
 
 import (
@@ -178,17 +179,22 @@ var (
 	buyRE = regexp.MustCompile(`\$([\d,.]+) Cash`)
 )
 
+// readTotal reads how many results a list has in all.
+func readTotal(doc *goquery.Document) (int, error) {
+	m := totalRE.FindStringSubmatch(doc.Text())
+	if m == nil {
+		return 0, errNoResults
+	}
+	return strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
+}
+
 // parsePage reads a page of results and how many cards there are in all.
 func parsePage(r io.Reader) ([]product, int, error) {
 	doc, err := goquery.NewDocumentFromReader(r)
 	if err != nil {
 		return nil, 0, err
 	}
-	m := totalRE.FindStringSubmatch(doc.Text())
-	if m == nil {
-		return nil, 0, errNoResults
-	}
-	total, err := strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
+	total, err := readTotal(doc)
 	if err != nil {
 		return nil, 0, err
 	}

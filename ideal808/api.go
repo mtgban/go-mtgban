@@ -1,4 +1,4 @@
-// Package ideal808 scrapes ideal808.com, singles and buylist.
+// Package ideal808 scrapes ideal808.com, singles, buylist and sealed product.
 package ideal808
 
 import (
@@ -62,13 +62,19 @@ func newClient(logCallback mtgban.LogCallbackFunc) *client {
 	}
 }
 
-// pageURL is a page of the singles of one game, those in stock for retail.
-func pageURL(baseURL string, game, page int) string {
+// The kinds of product the shop files.
+const (
+	singlesType = 0
+	sealedType  = 1
+)
+
+// pageURL is a page of one kind of a game's products, those in stock for retail.
+func pageURL(baseURL string, game, kind, page int) string {
 	id := strconv.Itoa(game)
 	q := url.Values{
 		"games":            {id},
 		"mastercategoryid": {id},
-		"producttypes":     {"0"},
+		"producttypes":     {strconv.Itoa(kind)},
 		"history":          {"False"},
 		"l":                {strconv.Itoa(pageSize)},
 		"p":                {strconv.Itoa(page)},
@@ -95,12 +101,12 @@ func (c *client) page(ctx context.Context, link string) ([]product, int, error) 
 	return parsePage(resp.Body)
 }
 
-// products hands fn every listing of a game. What sells meanwhile shifts the
+// products hands fn every listing of one kind of a game. What sells meanwhile shifts the
 // pages after it; a listing served twice is handed over once.
-func (c *client) products(ctx context.Context, baseURL string, game int, fn func(product)) error {
+func (c *client) products(ctx context.Context, baseURL string, game, kind int, fn func(product)) error {
 	seen := map[string]bool{}
 	for page := 1; ; page++ {
-		products, total, err := c.page(ctx, pageURL(baseURL, game, page))
+		products, total, err := c.page(ctx, pageURL(baseURL, game, kind, page))
 		if err != nil {
 			return fmt.Errorf("page %d: %w", page, err)
 		}
