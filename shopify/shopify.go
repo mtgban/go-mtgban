@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 
@@ -65,12 +66,25 @@ func (s *Shopify) read(p product, v variant) (listing, bool) {
 	}
 	l, ok := read(p, v)
 	l.image = p.Image.URL
+	l.japanese = l.foreign && s.backend.Game == matcher.GameMagic && japaneseRE.MatchString(p.Title+" "+v.Title+" "+v.SKU)
 	return l, ok
 }
 
+// "Krosan Grip (Japanese)", "Near Mint / Japanese" and "STA-116-JA-NF-3"
+var japaneseRE = regexp.MustCompile(`\b(?:Japanese|JP|JA)\b`)
+
 func (s *Shopify) match(l listing) (string, error) {
 	if s.backend.Game == matcher.GameMagic {
-		return match(s.backend, l)
+		cardID, err := match(s.backend, l)
+		if !l.foreign {
+			return cardID, err
+		}
+		// A foreign copy is priced as the art printed in its language alone
+		co, coErr := s.backend.GetUUID(cardID)
+		if err != nil || coErr != nil || co.Language != "Japanese" {
+			return "", matcher.ErrUnsupported
+		}
+		return cardID, nil
 	}
 	return matchGame(s.backend, l)
 }
@@ -104,7 +118,7 @@ func (s *Shopify) processProduct(p product) {
 			s.printf("unread listing %q | %s | %s", p.Title, v.Title, v.SKU)
 			continue
 		}
-		if l.foreign || l.signed {
+		if l.foreign && !l.japanese || l.signed {
 			continue
 		}
 		cond, err := condition(l.grade)
