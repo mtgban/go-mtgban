@@ -949,6 +949,8 @@ var recoded = map[string]struct{ set, number string }{
 	"DMU-promo-history-015":  {"P30H", "5★"},
 	"HML-CR-065a":            {"HML", "66a"},
 	"HML-CR-066a":            {"HML", "67a"},
+	"HML-CR-065b":            {"HML", "66b"},
+	"HML-CR-066b":            {"HML", "67b"},
 	"IKO-alternate-MM-304":   {"IKO", "306"},
 	"IKO-alternate-MM-306":   {"IKO", "308"},
 	"LTR-RG-402":             {"PLTR", "402s"},
@@ -956,6 +958,7 @@ var recoded = map[string]struct{ set, number string }{
 	"PL26-RG-0001":           {"PF26", "2"},
 	"Promo-30th-RW-0001":     {"P30T", "1"},
 	"Promo-30th-RR-0002":     {"P30T", "2"},
+	"Promo-Buy_a_Box-046":    {"PLG20", "2"},
 	"Promo-GP-1-015":         {"PF19", "1"},
 	"Promo-MPS-032":          {"PMPS07", "2"},
 	"Promo-PLG22-RA-001":     {"PLG22", "1"},
@@ -982,10 +985,16 @@ func codeKey(c code) string {
 	return c.Set + "-" + c.Qualifier + "-" + c.Number
 }
 
+// renamed are the codes the store titles with another card's name, by codeKey.
+var renamed = map[string]string{
+	"SLD-RR-1615": "Goblin Chieftain",
+}
+
 // card finds the card a printing stands for in the language: a store promo by
 // name among its kind unless its code names a set and number, anything else
 // by set and number.
 func (p printing) card(b *matcher.Backend, language string) (*matcher.InputCard, error) {
+	p.title.Name = cmp.Or(renamed[codeKey(p.code)], p.title.Name)
 	fix, found := recoded[codeKey(p.code)+"-"+p.code.Finish]
 	if !found {
 		fix, found = recoded[codeKey(p.code)]

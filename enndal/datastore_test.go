@@ -157,6 +157,8 @@ func TestBuylistCard(t *testing.T) {
 		{"SLD-RU-478-EN-NM-normal", "(SLD-RU)Unstable Harmonics【No.478】【英語】Rhystic Study/リスティックの研究", "SLD", "478", matcher.FinishNonfoil},
 		{"SLD-RL-208-EN-NM-normal", "(SLD-RL)Dracula's Tomb Phyrexian Tower/ファイレクシアの塔【No.208】【英語】", "SLD", "208", matcher.FinishNonfoil},
 		{"BLC-MM-0102-EN-NM-foil", "【Foil】【レイズド・フォイル仕様】(BLC-MM)(BLC-MM)Hazel of the Rootbloom/根花のヘイゼル【No.0102】【英語】", "BLC", "102", matcher.FinishFoil},
+		// A title naming another card than the one at its number.
+		{"SLD-RR-1615-EN-NM-normal", "(SLD-RR)Goblin Warchief/ゴブリンの戦長【No.1615】【英語】", "SLD", "1615", matcher.FinishNonfoil},
 		// Made in foil alone, and the store lists no foil beside it.
 		{"C17-MM-036-EN-NM-normal", "(C17-MM)Edgar Markov/エドガー・マルコフ【英語】", "C17", "36", matcher.FinishFoil},
 	} {
@@ -330,6 +332,7 @@ func TestStoreCard(t *testing.T) {
 		// A booster's origin is the plain code's printing, a serialized foil its "z".
 		{"STA-MB-090-draft_set_booster-JP-NM-foil", "【Foil】【日本画】(STA-MB)Demonic Tutor/悪魔の教示者 ※ドラフト・セットブースター版", "Japanese NM", "STA", "90", matcher.FinishFoil},
 		{"BRR-RA-115-JP-NM-foil-serial", "【ダブルレインボウ・Foil】【Serial Number】【レトロフレーム・設計図】(BRO-RA)Semblance Anvil/類似の金床", "English NM", "BRR", "115z", matcher.FinishFoil},
+		{"HML-CR-065b-EN-NM-normal", "(HML-CR)Anaba Bodyguard/アナーバのボディガード (B)", "English NM", "HML", "66b", matcher.FinishNonfoil},
 		// A recode keyed by finish.
 		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
