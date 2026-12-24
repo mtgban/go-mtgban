@@ -1,0 +1,26 @@
+name: pokemon / pokemonplug
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [pokemon-pokemonplug, pokemon-all]
+  schedule:
+    - cron: "4 2 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-pokemonplug
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: pokemonplug
+      game: "pokemon"
+      datastore-filepath: b2://mtgban-datastore/pokemon/pokemon.json.xz
+    secrets: inherit
