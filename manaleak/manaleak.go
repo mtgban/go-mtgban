@@ -196,7 +196,11 @@ func (ml *Manaleak) match(product MLProduct) (string, error) {
 		}
 		cardID, err := ml.backend.MatchID(ml.backend.ConvertID(guess.space, inputID), foil, etched)
 		if err == nil && (!guess.confirm || ml.nameAgrees(cardID, cardName)) {
-			return ml.sheetOfFace(cardID, cardName, foil, etched)
+			cardID, err = ml.sheetOfFace(cardID, cardName, foil, etched)
+			if err != nil {
+				return "", err
+			}
+			return ml.statedPromo(cardID, cardName)
 		}
 	}
 
@@ -234,6 +238,53 @@ func (ml *Manaleak) match(product MLProduct) (string, error) {
 	co, err := ml.backend.GetUUID(cardID)
 	if err == nil && !strings.Contains(co.Name, " // ") && namesTwoFaces(cardName) {
 		return "", matcher.ErrUnsupported
+	}
+	return cardID, nil
+}
+
+// titlePromos are the promos the storefront names in a title only, filing the
+// row under the set card's picture and code.
+var titlePromos = []struct{ word, promoType string }{
+	{"Promo Pack", magic.PromoTypePromoPack},
+	{"Prerelease", magic.PromoTypePrerelease},
+}
+
+// statedPromo moves a card to the promo its title names when the printing its
+// id names is neither a promo pack nor a prerelease card: to the single
+// printing of that kind, in the card's finish, in a set filed under the card's.
+func (ml *Manaleak) statedPromo(cardID, cardName string) (string, error) {
+	co, err := ml.backend.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	// An id already naming either kind of promo is not overridden by the title
+	if co.HasPromoType(magic.PromoTypePromoPack) || co.HasPromoType(magic.PromoTypePrerelease) {
+		return cardID, nil
+	}
+	for _, promo := range titlePromos {
+		if !matcher.Contains(cardName, promo.word) {
+			continue
+		}
+		ids, err := ml.backend.SearchEquals(co.Name)
+		if err != nil {
+			return "", err
+		}
+		var found []string
+		for _, id := range ids {
+			other, err := ml.backend.GetUUID(id)
+			if err != nil || !other.HasPromoType(promo.promoType) ||
+				other.Foil != co.Foil || other.Etched != co.Etched {
+				continue
+			}
+			set, err := ml.backend.GetSet(other.SetCode)
+			if err == nil && set.ParentCode == co.SetCode {
+				found = append(found, id)
+			}
+		}
+		if len(found) != 1 {
+			return "", fmt.Errorf("%d %s printings of %s beside %s %s", len(found), promo.promoType, co.Name, co.SetCode, co.Number)
+		}
+		return found[0], nil
 	}
 	return cardID, nil
 }
