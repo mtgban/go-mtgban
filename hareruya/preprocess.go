@@ -1155,6 +1155,7 @@ var editionTable = map[string]string{
 	"BOOKプロモ":             "Book Promo",
 	"BOXプロモ":              "Buy a Box",
 	"CardZプロモ":            "CardZ Promo",
+	"Convention":          "Convention",
 	"CSP構築済み":             "CST",
 	"DCIマーク":              "DCI Promo",
 	"Etched Foil 30周年プロモ": "P30M etched frame",
