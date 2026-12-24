@@ -36,6 +36,11 @@ func pokemonFinish(wording string) string {
 var megaRE = regexp.MustCompile(`^Mega[- ](.+)[- ]EX$`)
 
 var (
+	popRE    = regexp.MustCompile(`^POP Series Promos? (\d)$`)
+	worldsRE = regexp.MustCompile(`^World Championships?(?: -)? (20\d\d)(?: Singles)?$`)
+
+	oversizedRE = regexp.MustCompile(`(?i)\boversized\b|\bJumbo Promo`)
+
 	championshipRE = regexp.MustCompile(`\bWCS (20\d\d)\b`)
 	basicEnergyRE  = regexp.MustCompile(`^Basic \w+ Energy$`)
 )
@@ -49,7 +54,7 @@ func pokemonEditions(l listing) []string {
 	prefix := strings.TrimRight(strings.Split(l.number, "/")[0], "0123456789")
 	switch prefix {
 	case "TG":
-		names = []string{shelf + " Trainer Gallery"}
+		names = []string{strings.TrimSuffix(shelf, " Trainer Gallery") + " Trainer Gallery"}
 	case "GG":
 		names = []string{shelf + ": Galarian Gallery"}
 	case "RC":
@@ -59,7 +64,7 @@ func pokemonEditions(l listing) []string {
 			names = []string{shelf + ": Shiny Vault"}
 		}
 	}
-	wording := strings.Join(l.words, " ")
+	wording := l.name + " " + strings.Join(l.words, " ")
 	year := championshipRE.FindStringSubmatch(wording)
 	switch {
 	case year != nil:
@@ -71,9 +76,14 @@ func pokemonEditions(l listing) []string {
 	case strings.Contains(wording, "Cereal Box") || strings.Contains(wording, "General Mills"):
 		names = []string{"Miscellaneous Cards & Products"}
 	case mcdonaldsRE.MatchString(wording):
-		names = []string{"McDonald's Promos " + mcdonaldsRE.FindStringSubmatch(wording)[1]}
+		m := mcdonaldsRE.FindStringSubmatch(wording)
+		names = []string{"McDonald's Promos " + m[1] + m[2]}
 	case strings.Contains(wording, "Best Buy"):
 		names = []string{"Miscellaneous Cards & Products"}
+	case oversizedRE.MatchString(wording):
+		names = []string{"Jumbo Cards"}
+	case strings.Contains(l.edition+wording, "Black Star Promo") && blackStars[prefix] != "":
+		names = []string{blackStars[prefix]}
 	case slices.Contains(pokemonPromos, l.edition):
 		names = nil
 		if blackStars[prefix] != "" {
@@ -82,11 +92,15 @@ func pokemonEditions(l listing) []string {
 		names = append(names,
 			"Miscellaneous Cards & Products", "Miscellaneous Promos", "SWSH: Sword & Shield Promo Cards",
 			"SV: Scarlet & Violet Promo Cards", "Blister Exclusives", "Deck Exclusives",
-			"McDonald's 25th Anniversary Promos", "Kalos Starter Set",
+			"McDonald's 25th Anniversary Promos", "Kalos Starter Set", "WoTC Promo",
 		)
+	case strings.HasSuffix(l.edition, "Halloween Promos"):
+		names = []string{"Trick or Trade BOOster Bundle", "Trick or Trade BOOster Bundle 2023", "Trick or Trade BOOster Bundle 2024"}
 	// The reprints are numbered as in their own sets
 	case shelf == "Celebrations" && !strings.HasSuffix(l.number, "/25"):
 		names = append(names, "Celebrations: Classic Collection")
+	case strings.HasSuffix(shelf, "30th Celebration") && basicEnergyRE.MatchString(l.name):
+		names = append(names, "MEE: Mega Evolution Energies")
 	case basicEnergyRE.MatchString(l.name):
 		names = append(names, "SVE: Scarlet & Violet Energies", "MEE: Mega Evolution Energies")
 	}
@@ -103,7 +117,7 @@ func pokemonEditions(l listing) []string {
 
 // pokemonPromos are the shelves of promos of every kind.
 var pokemonPromos = []string{
-	"Miscellaneous Pokemon Cards & Products (Promos)", "Miscellaneous Promos", "Pokemon English Promos", "Pokemon Promo", "Pokemon Promos",
+	"Miscellaneous Pokemon Cards & Products (Promos)", "Miscellaneous Promos", "Miscellaneous Promos - Pokemon", "Other Promos", "Alt Holo & Theme Deck Exclusives", "Pokemon English Promos", "Pokemon Promo", "Pokemon Promos",
 }
 
 // blackStars are the sets of the black star promos, by what their numbers open
@@ -122,7 +136,7 @@ var blackStars = map[string]string{
 // letteredNumberRE finds the letter of another art of a number, "39a/147".
 var letteredNumberRE = regexp.MustCompile(`\d[a-z](?:/|$)`)
 
-var mcdonaldsRE = regexp.MustCompile(`\bMcDonald's Promos? (20\d\d)\b`)
+var mcdonaldsRE = regexp.MustCompile(`\bMcDonald's Promos? (20\d\d)\b|\b(20\d\d) McDonald's Campaign`)
 
 // pokemonProducts are the sets the datastore keeps of the cards reprinted for
 // a product, which the shops file under the set they are numbered in.
@@ -131,6 +145,28 @@ var pokemonProducts = []struct{ word, set string }{
 	{"Alternate Art Promo", "Alternate Art Promos"},
 	{"Blister Exclusive", "Blister Exclusives"},
 	{"Deck Exclusive", "Deck Exclusives"},
+	{"Cosmos", "Miscellaneous Cards & Products"},
+	{"Cosmos", "Blister Exclusives"},
+	{"Cracked Ice", "Deck Exclusives"},
+	{"Cracked Ice", "Blister Exclusives"},
+	{"Holiday Calendar", "Miscellaneous Cards & Products"},
+	{"Stamp", "Miscellaneous Cards & Products"},
+	{"Pokemon Day", "Miscellaneous Cards & Products"},
+	{"Burger King", "Burger King Promos"},
+	{"BK Promo", "Burger King Promos"},
+	{"Classic Collection", "ME: 30th Celebration Classic Collection"},
+	{"Trick or Trade Stamped", "Trick or Trade BOOster Bundle"},
+	{"Trick or Trade Stamped", "Trick or Trade BOOster Bundle 2023"},
+	{"Trick or Trade Stamped", "Trick or Trade BOOster Bundle 2024"},
+	{"Trick or Trade BOOster Bundle 2024", "Trick or Trade BOOster Bundle 2024"},
+	{"Trick or Trade BOOster Bundle 2023", "Trick or Trade BOOster Bundle 2023"},
+	{"Professor Program", "Professor Program Promos"},
+	{"Prerelease", "Miscellaneous Cards & Products"},
+	{"Prerelease", "XY Promos"},
+	{"Prerelease", "Black and White Promos"},
+	{"Prerelease", "HGSS Promos"},
+	{"Prerelease", "Diamond and Pearl Promos"},
+	{"Prerelease", "Nintendo Promos"},
 	{"League", "League & Championship Cards"},
 	{"Championship", "League & Championship Cards"},
 	{"Play! Pokemon", "League & Championship Cards"},
@@ -148,11 +184,18 @@ var pokemonStamps = []string{
 // pokemonLoud are the marks a shop does not leave out: a listing silent on
 // one is of another printing, held by the datastore or not.
 var pokemonLoud = []string{
-	"cosmosholo", "energysymbolpattern", "holidaycalendar", "masterballpattern", "metalcard", "pokeballpattern", "staff", "stamped", "waterwebholo",
+	"cosmosholo", "energysymbolpattern", "holidaycalendar", "masterballpattern", "metalcard", "mirageholo", "pokeballpattern", "staff", "stamped", "waterwebholo",
 }
+
+// pokemonSaid are the stamps a shop words on a promo that has but one print of
+// its number, where there is nothing to tell apart.
+var pokemonSaid = []string{"cosmo", "league", "prerelease", "release", "water"}
 
 // pokemonMarks are the marks a wording stands for but does not spell.
 var pokemonMarks = map[string]string{
+	"stamp":        "stamped",
+	"symbol":       "stamped",
+	"cosmoholo":    "cosmosholo",
 	"energysymbol": "energysymbolpattern",
 	"league":       "pokemonleague leaguepromo",
 	"staff":        "prerelease",
@@ -168,7 +211,7 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 		}
 	}
 	for _, mark := range co.PromoTypes {
-		if slices.Contains(pokemonLoud, mark) && !strings.Contains(said, mark) {
+		if slices.Contains(pokemonLoud, mark) && !strings.Contains(said, mark) && !onlyStar(b, co) {
 			return false
 		}
 	}
@@ -177,12 +220,53 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 	}
 	known := words(co.Name + " " + setName(b, co) + " " + l.edition)
 	marks := strings.Join(co.PromoTypes, "")
+	if strings.Contains(marks, "stamped") || strings.Contains(marks, "anniversary") {
+		marks += " symbol stamp"
+	}
+	if strings.HasPrefix(setName(b, co), "Trick or Trade") {
+		marks += " stamped"
+	}
+	if strings.HasPrefix(setName(b, co), "POP Series") {
+		// Their foil is of no other kind
+		marks += "cosmosholo"
+	}
 	for _, word := range words(strings.Join(l.words, " ")) {
+		if slices.Contains(pokemonSaid, word) && !toldApart(b, co, word) {
+			continue
+		}
 		if slices.Contains(pokemonStamps, word) && !slices.Contains(known, word) && !strings.Contains(marks, word) {
 			return false
 		}
 	}
 	return true
+}
+
+// onlyStar reports whether a black star promo is the one print of its number,
+// which a shop has no need to tell from another.
+func onlyStar(b *matcher.Backend, co *matcher.CardObject) bool {
+	set := b.Sets[co.SetCode]
+	if !strings.Contains(set.Name, "Promo") {
+		return false
+	}
+	prints := 0
+	for _, card := range set.Cards {
+		if sameNumber(card.Number, co.Number) && card.Name == co.Name {
+			prints++
+		}
+	}
+	return prints == 1
+}
+
+// toldApart reports whether a promo has a print of its number marked with a
+// word, which makes it one to tell the prints apart by.
+func toldApart(b *matcher.Backend, co *matcher.CardObject, word string) bool {
+	set := b.Sets[co.SetCode]
+	if !strings.Contains(set.Name, "Promo") {
+		return true
+	}
+	return slices.ContainsFunc(set.Cards, func(card matcher.Card) bool {
+		return sameNumber(card.Number, co.Number) && card.Name == co.Name && strings.Contains(strings.Join(card.PromoTypes, ""), word)
+	})
 }
 
 // datedRE finds the year a shop dates a card by, "2022 Unnumbered".
@@ -226,4 +310,30 @@ func words(s string) []string {
 		fields[i] = strings.TrimSuffix(word, "s")
 	}
 	return fields
+}
+
+var battleRE = regexp.MustCompile(`^Battle Academy: (\w+) Deck$`)
+
+// battleAcademy finds the card of a Battle Academy deck: the shops number
+// it by its place there, "Bug Catcher - 34", which the datastore has as the
+// card's mark, "34 charizard".
+func battleAcademy(b *matcher.Backend, l listing) (string, bool) {
+	set, _ := b.GetSetByName("Battle Academy")
+	for _, word := range l.words {
+		deck := battleRE.FindStringSubmatch(word)
+		if deck == nil || set == nil {
+			continue
+		}
+		mark := strings.ToLower(deck[1])
+		if !strings.Contains(l.number, "/") {
+			mark = l.number + " " + mark
+		}
+		for _, card := range set.Cards {
+			if card.Name == l.name && card.Watermark == mark {
+				return card.UUID, true
+			}
+		}
+		return "", true
+	}
+	return "", false
 }
