@@ -159,7 +159,7 @@ var heroTitleRe = regexp.MustCompile(`(?:, [^,()\[\]]+)?(?: \([^()]+\))?$`)
 // containerWords say what a product comes in, and kindWords what sort of it.
 var (
 	containerWords = []string{"pack", "box", "boxe", "display", "bundle", "case", "kit", "tin"}
-	kindWords      = []string{"foil", "prerelease", "bundle", "collector", "draft", "play", "jumpstart", "commander", "case", "gift", "scene", "sleeved", "blister"}
+	kindWords      = []string{"foil", "prerelease", "bundle", "collector", "draft", "play", "jumpstart", "commander", "case", "gift", "scene", "sleeved", "blister", "theme"}
 )
 
 var sealedWordRe = regexp.MustCompile(`[a-z0-9]+`)
@@ -205,9 +205,6 @@ func (f *sealedFinder) find(p product, dearest float64) (uuid, reason string) {
 			return "", sealedOther
 		}
 	}
-	if notSealedRe.MatchString(p.Title) {
-		return "", sealedOther
-	}
 	if foreignRe.MatchString(p.Title) || matcher.SealedIsLanguageVariant(p.Title) || matcher.SealedIsLanguageVariant(p.ProductType) {
 		return "", sealedForeign
 	}
@@ -232,6 +229,10 @@ func (f *sealedFinder) find(p product, dearest float64) (uuid, reason string) {
 		if uuid != "" {
 			return uuid, ""
 		}
+	}
+	// Only now, as "Event Deck" and "Token Triumph" are products too
+	if notSealedRe.MatchString(p.Title) {
+		return "", sealedOther
 	}
 	for _, name := range names {
 		uuid, err := b.ResolveSealed(name)

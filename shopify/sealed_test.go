@@ -77,6 +77,11 @@ func TestFindSealed(t *testing.T) {
 			"SLD|Secret Lair Drop|Secret Lair Drop Stardew Valley Life in Pelican Town",
 			"SLD|Secret Lair Drop|Secret Lair Drop Stardew Valley Life in Pelican Town Foil",
 			"SLD|Secret Lair Drop|Secret Lair Drop Arcade Racers",
+			"SOS|Secrets of Strixhaven|Secrets of Strixhaven Bundle",
+			"SOS|Secrets of Strixhaven|Secrets of Strixhaven 60-Card Theme Deck Eerie",
+			"TD0|Magic Online Theme Decks|Magic Online Theme Deck Set",
+			"BNG|Born of the Gods|Born of the Gods Event Deck",
+			"SCD|Starter Commander Decks|Starter Commander Deck Token Triumph",
 		}, []listing{
 			{"MTG The Hobbit Play Booster Pack (EN)", "The Hobbit Play Booster Pack", ""},
 			{"The Hobbit - Play Booster Display [LIMIT 1 PER ORDER]", "The Hobbit Play Booster Box", ""},
@@ -101,7 +106,13 @@ func TestFindSealed(t *testing.T) {
 			{"The Hobbit 4 Prerelease Packs", "", sealedSeveral},
 			{"The Hobbit Play Booster Box (Japanese)", "", sealedForeign},
 			{"The Hobbit Play Booster Box (FR)", "", sealedForeign},
+			{"MTG Secrets of Strixhaven Theme Deck Bundle (EN)", "", sealedNoMatch},
+			// Words of accessories that a product's own name has
+			{"Born of the Gods Event Deck", "Born of the Gods Event Deck", ""},
+			{"Starter Commander Deck - Token Triumph", "Starter Commander Deck Token Triumph", ""},
 			{"The Hobbit Playmat", "", sealedOther},
+			{"The Hobbit Play Booster Box (Empty)", "", sealedOther},
+			{"The Hobbit Bundle Deck Box", "", sealedOther},
 			{"Pokemon The Hobbit Play Booster Box", "", sealedOther},
 		}},
 		{matcher.GamePokemon, []string{
