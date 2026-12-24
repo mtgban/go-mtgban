@@ -312,12 +312,15 @@ func TestMatch(t *testing.T) {
 		{"Modern Horizons 3", listing("1", "Flare of Fortitude", picture, true), "MH3", "26"},
 		{"Breaking News Bonus Sheet", listing("1", "Archive Trap", picture, false), "OTP", "7"},
 		{"Stardates Cards", listing("1", "Decree of Pain", picture, false), "SDS", "9"},
+		{"Summer / Edgar", listing("1", "Counterspell", picture, false), "SUM", "54"},
 		{"Jumpstart 2025", listing("1", "Scythecat Cub", picture, false), "J25", "24"},
 		{"Modern Horizons 2 Variants Etched", listing("1", "Sword of Hearth and Home", picture, true), "MH2", "433"},
 		{"Buy A Box", listing("1", "Nexus of Fate", picture, true), "M19", "306"},
 		{"Asia Pacific Lands", listing("1", "Swamp", "//magiccards.info/scans/en/apac/5.jpg", false), "PALP", "5"},
 		// The variant is filed under the front name alone
 		{"Tarkir: Dragonstorm Variants", listing("1", "Marang River Regent // Coil and Catch", picture, true), "TDM", "378"},
+		// Told by the listing's id, its shelf being The List
+		{"The List", listing("166988", "Rafiq of the Many", picture, false), "ALA", "250"},
 	} {
 		at := place(b, tc.shelf, true, []tmListing{tc.listing}, unread)
 		cardID, err := match(b, tc.shelf, tc.listing, tc.listing.Offers[0].Foil, at)
@@ -364,6 +367,7 @@ func TestUnsupported(t *testing.T) {
 	}{
 		{tmListing{Name: "Opt", Language: english}, false},
 		{tmListing{Name: "Opt", Language: "Italian Version"}, true},
+		{tmListing{ID: "180366", Name: "Phyrexian Arena", Language: "Phyrexian Version"}, false},
 		{tmListing{Name: "Opt by Someone"}, true},
 		{tmListing{Name: "Opt (Signed)", Language: english}, true},
 		{tmListing{Name: "Mox Jet (12345)", Language: english, Image: "//tokyomtg.com" + highEnd + "1.jpg"}, false},

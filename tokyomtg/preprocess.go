@@ -67,6 +67,7 @@ var foilings = map[string]string{
 	"Chocobo Track": magic.PromoTypeChocoboTrackFoil,
 	"Confetti":      magic.PromoTypeConfettiFoil,
 	"Dragonscale":   magic.PromoTypeDragonScaleFoil,
+	"Emblem":        magic.PromoTypeEmbossed,
 	"Facet":         magic.PromoTypeFacetFoil,
 	"First-Place":   magic.PromoTypeFirstPlaceFoil,
 	"Fractured":     magic.PromoTypeFractureFoil,
@@ -103,8 +104,10 @@ func readShelfName(b *matcher.Backend, shelf string) (set *matcher.Set, variants
 // shelfNames maps the shelves named in a way the matcher does not read.
 var shelfNames = map[string]string{
 	"Stardates Cards":                            "Stardates",
+	"Summer / Edgar":                             "Summer Magic / Edgar",
 	"Stellar Sights":                             "Edge of Eternities: Stellar Sights",
 	"Jumpstart 2025":                             "Foundations Jumpstart",
+	"World Cup Qualifiers":                       "World Magic Cup Qualifiers",
 	"Mystery Booster 2 Playtest Cards":           "Mystery Booster 2",
 	"Modern Horizons 3 Retro Reprints":           "Modern Horizons 2 Timeshifts",
 	"Breaking News Bonus Sheet":                  "Breaking News",
@@ -121,6 +124,206 @@ var shelfNames = map[string]string{
 	"Throne of Eldraine Brawl Decks":             "Throne of Eldraine",
 	"Modern Masters (2017 Edition)":              "Modern Masters 2017",
 	"Modern Masters (2015 Edition)":              "Modern Masters 2015",
+}
+
+// printing names a card of the datastore by set code and collector number.
+type printing struct{ set, number string }
+
+// listingPrintings tells the printing of the listings whose name, page and
+// picture name do not, or not rightly, by the store's permanent listing id:
+// one of several arts, or a printing made in another language alone.
+var listingPrintings = map[string]printing{
+	"170652": {"40K", "181"},
+	"220552": {"ACR", "104"},
+	"220558": {"ACR", "107"},
+	"51190":  {"AER", "52"},
+	"827":    {"ALL", "57a"},
+	"828":    {"ALL", "57b"},
+	"839":    {"ALL", "74a"},
+	"841":    {"ALL", "74b"},
+	"32477":  {"ALL", "63a"},
+	"32478":  {"ALL", "63b"},
+	"32483":  {"ALL", "92a"},
+	"32489":  {"ALL", "103b"},
+	"32501":  {"ALL", "118a"},
+	"32502":  {"ALL", "118b"},
+	"74176":  {"ALL", "92b"},
+	"74178":  {"ALL", "103a"},
+	"74198":  {"ALL", "9a"},
+	"74199":  {"ALL", "9b"},
+	"174333": {"BOT", "6"},
+	"174341": {"BOT", "10"},
+	"174351": {"BOT", "15"},
+	"174361": {"BOT", "24"},
+	"68516":  {"CHK", "160a"},
+	"151189": {"CMB1", "109"},
+	"245043": {"EOE", "177"},
+	"20055":  {"FEM", "27b"},
+	"274954": {"FRA", "101"},
+	"10694":  {"G00", "2"},
+	"67417":  {"GRN", "252"},
+	"144805": {"H1R", "1"},
+	"144815": {"H1R", "6"},
+	"144831": {"H1R", "14"},
+	"144845": {"H1R", "21"},
+	"145750": {"H1R", "14"},
+	"145754": {"H1R", "16"},
+	"19933":  {"HML", "27a"},
+	"19934":  {"HML", "27b"},
+	"19994":  {"HML", "19a"},
+	"19995":  {"HML", "19b"},
+	"272642": {"HOB", "318"},
+	"272643": {"HOB", "319"},
+	"272644": {"HOB", "320"},
+	"272830": {"HOC", "93"},
+	"272831": {"HOC", "94"},
+	"272832": {"HOC", "95"},
+	"272833": {"HOC", "96"},
+	"272834": {"HOC", "97"},
+	"127218": {"JMP", "58"},
+	"135943": {"KHM", "333"},
+	"48103":  {"KLD", "107"},
+	"48219":  {"KLD", "70"},
+	"191153": {"LTR", "399"},
+	"191165": {"LTR", "448"},
+	"201812": {"LTR", "675"},
+	"201827": {"LTR", "690"},
+	"218437": {"M3C", "25"},
+	"208384": {"MKC", "48"},
+	"207451": {"MKM", "7"},
+	"207509": {"MKM", "36"},
+	"207581": {"MKM", "72"},
+	"207583": {"MKM", "73"},
+	"207595": {"MKM", "79"},
+	"207601": {"MKM", "82"},
+	"207729": {"MKM", "146"},
+	"207863": {"MKM", "213"},
+	"207915": {"MKM", "239"},
+	"208057": {"MKM", "310"},
+	"156381": {"NEO", "307"},
+	"156382": {"NEO", "308"},
+	"42281":  {"OGW", "183"},
+	"179639": {"ONE", "271"},
+	"179730": {"ONE", "325"},
+	"179731": {"ONE", "326"},
+	"179732": {"ONE", "327"},
+	"179785": {"ONE", "365"},
+	"179786": {"ONE", "366"},
+	"179788": {"ONE", "368"},
+	"179789": {"ONE", "369"},
+	"180366": {"ONE", "283"},
+	"191176": {"P30A", "3"},
+	"191180": {"P30A", "7"},
+	"191182": {"P30A", "9"},
+	"191186": {"P30A", "13"},
+	"191194": {"P30A", "21"},
+	"52569":  {"PAL01", "5"},
+	"166988": {"ALA", "250"},
+	"18293":  {"POR", "67"},
+	"18297":  {"POR", "69"},
+	"18350":  {"POR", "6"},
+	"40630":  {"POR", "158†"},
+	"44676":  {"POR", "118†"},
+	"259670": {"PW25", "15"},
+	"70343":  {"RNA", "249"},
+	"146005": {"SLD", "210"},
+	"146006": {"SLD", "211"},
+	"146007": {"SLD", "212"},
+	"146008": {"SLD", "213"},
+	"148789": {"SLD", "560"},
+	"187054": {"SLD", "1203"},
+	"187055": {"SLD", "1204"},
+	"187056": {"SLD", "1205"},
+	"187057": {"SLD", "1206"},
+	"187058": {"SLD", "1207"},
+	"226783": {"SLD", "1604"},
+	"226785": {"SLD", "1607"},
+	"236880": {"SLD", "1589"},
+	"160689": {"SNC", "360"},
+	"180355": {"SNC", "468"},
+	"180357": {"SNC", "469"},
+	"282752": {"SUM", "304"},
+	"282753": {"SUM", "297"},
+	"282754": {"SUM", "293"},
+	"282756": {"SUM", "292"},
+	"282758": {"SUM", "301"},
+	"278146": {"TRK", "437"},
+	"278147": {"TRK", "438"},
+	"278148": {"TRK", "439"},
+	"278150": {"TRK", "441"},
+	"278152": {"TRK", "443"},
+	"278153": {"TRK", "444"},
+	"278154": {"TRK", "445"},
+	"169502": {"UNF", "241"},
+	"169504": {"UNF", "242"},
+	"169507": {"UNF", "243"},
+	"169591": {"UNF", "213a"},
+	"169593": {"UNF", "213b"},
+	"169597": {"UNF", "214a"},
+	"169598": {"UNF", "214b"},
+	"169612": {"UNF", "221a"},
+	"169614": {"UNF", "221b"},
+	"169625": {"UNF", "224a"},
+	"169626": {"UNF", "224b"},
+	"169640": {"UNF", "234a"},
+	"169641": {"UNF", "234b"},
+	"169645": {"UNF", "494"},
+	"169646": {"UNF", "495"},
+	"170211": {"UNF", "207a"},
+	"170212": {"UNF", "207b"},
+	"170213": {"UNF", "207c"},
+	"170214": {"UNF", "207d"},
+	"170215": {"UNF", "208a"},
+	"170216": {"UNF", "208b"},
+	"170217": {"UNF", "208c"},
+	"170218": {"UNF", "208d"},
+	"170235": {"UNF", "215a"},
+	"170236": {"UNF", "215b"},
+	"170237": {"UNF", "215c"},
+	"170238": {"UNF", "215d"},
+	"170249": {"UNF", "223a"},
+	"170250": {"UNF", "223b"},
+	"170251": {"UNF", "223c"},
+	"170253": {"UNF", "223e"},
+	"170254": {"UNF", "223f"},
+	"170259": {"UNF", "226a"},
+	"170260": {"UNF", "226b"},
+	"170261": {"UNF", "226c"},
+	"170262": {"UNF", "226d"},
+	"170263": {"UNF", "226e"},
+	"170264": {"UNF", "226f"},
+	"170271": {"UNF", "228a"},
+	"170272": {"UNF", "228b"},
+	"170273": {"UNF", "228c"},
+	"170274": {"UNF", "228d"},
+	"170275": {"UNF", "228e"},
+	"170276": {"UNF", "228f"},
+	"170277": {"UNF", "230a"},
+	"170278": {"UNF", "230b"},
+	"170279": {"UNF", "230c"},
+	"170280": {"UNF", "230d"},
+	"170281": {"UNF", "230e"},
+	"170282": {"UNF", "230f"},
+	"170287": {"UNF", "233a"},
+	"170288": {"UNF", "233b"},
+	"170289": {"UNF", "233c"},
+	"170290": {"UNF", "233d"},
+	"170291": {"UNF", "233e"},
+	"170292": {"UNF", "233f"},
+	"61652":  {"UST", "49e"},
+	"70957":  {"UST", "49b"},
+	"70958":  {"UST", "49c"},
+	"70959":  {"UST", "49d"},
+	"70960":  {"UST", "49f"},
+	"109043": {"UST", "98a"},
+	"109044": {"UST", "98b"},
+	"109046": {"UST", "98d"},
+	"109104": {"UST", "147a"},
+	"109105": {"UST", "147b"},
+	"109106": {"UST", "147c"},
+	"109107": {"UST", "147d"},
+	"109108": {"UST", "147e"},
+	"109109": {"UST", "147f"},
 }
 
 // highEnd is the folder of the photos of the copies sold one by one, which
@@ -156,9 +359,11 @@ func readScan(listing tmListing) (tmListing, mtgban.Condition, error) {
 }
 
 // unsupported reports whether a listing is no English single, or a signed one
-// among those sold by grade.
+// among those sold by grade. A listing listingPrintings tells is taken in any
+// language.
 func unsupported(listing tmListing) bool {
-	return listing.Language != english ||
+	_, told := listingPrintings[listing.ID]
+	return listing.Language != english && !told ||
 		!isScan(listing) && strings.Contains(listing.Name, "(Signed)")
 }
 
@@ -196,7 +401,7 @@ func splitShelves(sets []tmSet) map[string]bool {
 // set's cards their ids in collector number order, so the listings around one
 // say which number its id stands for. split tells that the set's variants
 // have a shelf of their own. A listing its id leaves open is told by its own
-// page, read through details.
+// page, read through details, unless listingPrintings tells it.
 func place(b *matcher.Backend, shelf string, split bool, listings []tmListing, details func(id string) (tmDetails, bool)) map[string][]candidate {
 	set, variants, etched := readShelfName(b, shelf)
 	if set == nil {
@@ -257,7 +462,8 @@ func place(b *matcher.Backend, shelf string, split bool, listings []tmListing, d
 	settleAll(rows)
 	narrowed := false
 	for i, row := range rows {
-		if len(row.candidates) < 2 {
+		_, told := listingPrintings[row.listing.ID]
+		if told || len(row.candidates) < 2 {
 			continue
 		}
 		page, found := details(row.listing.ID)
@@ -675,12 +881,22 @@ func votesFor(rows []placed, i int, r run) int {
 	return votes
 }
 
-// match finds the printing a listing sells in one finish. A picture hosted by
-// Scryfall names it outright, one from magiccards.info by its number, and any
-// other leaves it to the listing's name and the place its shelf gave it.
+// match finds the printing a listing sells in one finish. listingPrintings
+// tells it outright, as does a picture hosted by Scryfall, one from
+// magiccards.info does by its number, and any other leaves it to the listing's
+// name and the place its shelf gave it.
 func match(b *matcher.Backend, shelf string, listing tmListing, foil bool, at map[string][]candidate) (string, error) {
 	set, _, onEtchedShelf := readShelfName(b, shelf)
 	etched := onEtchedShelf || foil && listing.Foiling == etchedFoil
+
+	told, found := listingPrintings[listing.ID]
+	if found {
+		cards := b.MatchInSetNumber(canonical(b, listing.Name), told.set, told.number)
+		if len(cards) == 0 {
+			return "", fmt.Errorf("%w: %s %s", matcher.ErrCardDoesNotExist, told.set, told.number)
+		}
+		return inFinish(b, cards[0].UUID, foil, etched)
+	}
 
 	m := scryfallRE.FindStringSubmatch(listing.Image)
 	if m != nil {

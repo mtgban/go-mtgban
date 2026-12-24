@@ -143,7 +143,8 @@ func pause(ctx context.Context) error {
 func (tm *TokyoMTG) placeShelf(ctx context.Context, client *tmClient, s *shelf) error {
 	var graded []tmListing
 	for _, listing := range s.listings {
-		if !unsupported(listing) && !isScan(listing) {
+		// A copy in another language has no place in its set's run of ids
+		if listing.Language == english && !unsupported(listing) && !isScan(listing) {
 			graded = append(graded, listing)
 		}
 	}

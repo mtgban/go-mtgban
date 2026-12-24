@@ -13,7 +13,9 @@ results, so each is walked on its own.
   `index.html?l=e` and `?cx=usd`. Each worker holds its own session, and a
   page priced in anything but dollars opens the session anew.
 - The site's English filter lets Italian and French cards through, so the
-  language badge on each card decides.
+  language badge on each card decides. A listing of a printing made in one
+  other language alone, Phyrexian or Klingon, is taken where
+  `listingPrintings` tells it.
 - A page that fails to read is asked for three times, and a shelf still
   unread fails the run.
 - Regular is NM and Played is MP.
@@ -30,8 +32,11 @@ results, so each is walked on its own.
 
 ## Matching
 
-A listing gives a name, a shelf and a picture, and no collector number. In
-order:
+A listing gives a name, a shelf and a picture, and no collector number.
+`listingPrintings` in `preprocess.go` tells the printing by the store's
+listing id where none of the steps below can, as for Unfinity's attractions,
+which differ in their lights alone. A listing it names is taken in any
+language and is not held to the set its shelf names. Otherwise, in order:
 
 1. a picture hosted by Scryfall carries the printing's Scryfall id;
 2. one from magiccards.info carries its set and number;
@@ -64,8 +69,8 @@ What step 3 goes by:
 - An `Etched` shelf holds etched foils, which the listing calls foil.
 
 A listing still open after that is logged and left out, as is one that lands
-outside the set its shelf names. The largest group is Unfinity's attractions,
-which differ in their lights alone.
+outside the set its shelf names. A new one, its printing told from its
+picture, goes in `listingPrintings`.
 
 ## Buylist
 
