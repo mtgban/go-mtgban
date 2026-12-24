@@ -1080,7 +1080,9 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 			arts++
 		}
 	}
-	if arts > 1 && (l.variation != "" || !strings.EqualFold(digits(co.Number), co.Number)) {
+	// The dark mana symbol is the one Arabian Nights cards have unless worded
+	dark := strings.Contains(l.variation, "Dark Mana") && !strings.HasSuffix(co.Number, "†")
+	if arts > 1 && !dark && (l.variation != "" || !strings.EqualFold(digits(co.Number), co.Number)) {
 		// The matcher can settle on the first of several arts whatever the
 		// wording says
 		blank := matcher.InputCard{Name: l.name, Edition: l.edition, Foil: l.foil, Finish: in.Finish}

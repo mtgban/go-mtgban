@@ -20,6 +20,20 @@ API tells whether a variant is available but not how many there are
 `Throttled`, is asked again up to four times. A page that still fails fails
 the run.
 
+## Buylists
+
+None is read. Wizard's Tower has its buylist on a WooCommerce site of its own,
+whose public product API gives the price and the stock of what it sells, not
+what it buys. What it pays and how many it takes are on the category pages
+alone, 16 cards each and thousands of pages, and are no fixed share of the
+selling price.
+
+Astral, Game Theory, Gamezilla and Hairy Tarantula have theirs behind a login;
+Troll Trader and Union County on a service whose robots.txt closes it; Kingdom of
+the Titans and Spanky's on services that refuse scrapers, Spanky's (Storepass)
+pointing to an API of its own; Fusion's was down when last looked at; and Smoke
+and Mirrors pays a fixed share of TCGplayer's lowest price.
+
 Troll Trader's buylist is a Card Companion app, `/tools/cc_buylist/buylist/search`,
 that has no listing: a search returns at most 24 cards, so covering every set
 takes about 15,000 of them, near nine hours one at a time. It is not scraped.
