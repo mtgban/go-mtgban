@@ -168,6 +168,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"189*", "Foil",
 		},
 		{
+			"a misprint the datastore files as one",
+			matcher.GameYuGiOh,
+			gameRow("Effect Veiler (Unlimited Misprint) - SDWD-EN018 - Common - Unlimited", "Unlimited", "Yugioh Singles", "TCG_618795"),
+			"SDWD-EN018", "Unlimited",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),

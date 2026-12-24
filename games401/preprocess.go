@@ -452,9 +452,9 @@ func notACard(product product) bool {
 // a row whose ids the datastore does not know is refused.
 func (g *Games401) resolveTCGTitle(product product) (string, error) {
 	// A misprint the store lists beside its card shares the card's id, and
-	// no datastore keeps it apart.
+	// is skipped unless that printing is the misprint itself.
 	_, pinned := storefrontIDs[product.ID]
-	if strings.Contains(product.DisplayName, "Misprint") && !pinned {
+	if strings.Contains(product.DisplayName, "Misprint") && !pinned && !g.tagsMisprint(product) {
 		return "", matcher.ErrUnsupported
 	}
 	language := titleLanguage(product.DisplayName)
@@ -520,6 +520,24 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 		return "", refused
 	}
 	return "", errors.New("no TCGplayer id the datastore knows")
+}
+
+// tagsMisprint reports whether a product's id lands a printing the datastore
+// files as a misprint, Yu-Gi-Oh's Unlimited Misprint.
+func (g *Games401) tagsMisprint(product product) bool {
+	for _, id := range tcgIDs(product) {
+		cardID, err := g.matchTitleFinish(id, product)
+		if err != nil {
+			continue
+		}
+		co, err := g.backend.GetUUID(cardID)
+		if err == nil && slices.ContainsFunc(co.PromoTypes, func(promoType string) bool {
+			return strings.Contains(promoType, "misprint")
+		}) {
+			return true
+		}
+	}
+	return false
 }
 
 // slabWording marks a title graded by a company, whose copy is no raw card.
