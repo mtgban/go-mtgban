@@ -69,6 +69,10 @@ func TestSealedMatchProduct(t *testing.T) {
 			[]string{"Theros Booster Box", "Star Trek Draft Night", "Star Trek Bundle", "Marvel Super Heroes Bundle"},
 			[]listing{
 				{SealedProduct{ID: "7", Name: "Anything the id names", Language: "IT"}, "Theros Booster Box", mtgban.SealedByID, ""},
+				// The store leaves the name and language of a product empty
+				// now and then: its id still names it, and nothing else does.
+				{SealedProduct{ID: "7"}, "Theros Booster Box", mtgban.SealedByID, ""},
+				{SealedProduct{ID: "13", Language: "EN", Image: "/prodotti/897536.png"}, "", mtgban.SealedRefused, sealedNoMatch},
 				// The image's Cardmarket id settles a name the resolver
 				// could not read.
 				{SealedProduct{ID: "8", Name: "MTG Frattura della Realtà Draft Night English", Language: "EN", Image: "/prodotti/897536.png"}, "Star Trek Draft Night", mtgban.SealedByBridge, ""},

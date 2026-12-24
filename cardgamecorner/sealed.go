@@ -166,6 +166,13 @@ func (cgc *Sealed) matchProduct(product SealedProduct) mtgban.SealedMatch {
 		return match
 	}
 
+	// Without a name, nothing says the language of what the image shows
+	if product.Name == "" {
+		match.Via = mtgban.SealedRefused
+		match.Reason = sealedNoMatch
+		return match
+	}
+
 	name, english := sealedName(product)
 	if product.Language != "EN" || !english {
 		match.Via = mtgban.SealedRefused
@@ -242,7 +249,7 @@ func (cgc *Sealed) Load(ctx context.Context) error {
 	priced := map[string]mtgban.SealedVia{}
 	dropped := map[string]int{}
 	for _, product := range products {
-		if product.Price <= 0 || product.Name == "" {
+		if product.Price <= 0 {
 			continue
 		}
 		match := cgc.matchProduct(product)
