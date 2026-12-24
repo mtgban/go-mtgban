@@ -303,7 +303,7 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 		if uuid != "" && f.fits(title, uuid) {
 			co, err := b.GetUUID(uuid)
 			// "Playmat Collection - Playmat" is out of the box
-			if err == nil && endsAsAccessory(title) && !endsAsAccessory(co.Name) {
+			if err == nil && endsAsAccessory(name) && !endsAsAccessory(co.Name) {
 				return "", Other
 			}
 			return uuid, ""

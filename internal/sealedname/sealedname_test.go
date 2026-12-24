@@ -160,6 +160,7 @@ func TestFind(t *testing.T) {
 			{"Guardians Rising 3-Booster Blister Pack - Turtonator", "Guardians Rising 3 Pack Blister [Turtonator]", ""},
 			{"Crown Zenith Premium Playmat Collection - Morpeko V-UNION", "Morpeko V-UNION Playmat Premium Collection", ""},
 			{"Crown Zenith Premium Playmat Collection - Morpeko V-UNION Playmat", "", Other},
+			{"Crown Zenith Premium Playmat Collection - Morpeko V-UNION Playmat (EN)", "", Other},
 			{"Scarlet & Violet - Booster Bundle", "Scarlet & Violet Booster Bundle", ""},
 			{"Surging Sparks - Scarlet & Violet - Booster Bundle", "", NoMatch},
 			{"Scarlet & Violet: Surging Sparks Booster Bundle", "", NoMatch},
