@@ -474,6 +474,19 @@ var tcgIDOverrides = map[int]int{
 	82206:  58412,  // Gladiator Beast Essedarii, EXVC-EN086 Ultimate Rare
 	84644:  95491,  // Nekroz of Gungnir, SECE-EN044 Ultimate Rare
 	86746:  194848, // Marincess Sea Horse, RIRA-EN003 Starlight Rare
+	// Yu-Gi-Oh: a qualifier copy sent the YCS one's id lands by its Cardmarket id.
+	342006: 0,      // Effect Veiler, 25YC-EN002
+	342013: 0,      // Card Trooper, 25YC-EN003
+	342010: 0,      // Cyber Dragon, 25YC-ENP02
+	341993: 0,      // Blackwing - Gale the Whirlwind, 25YC-ENP03
+	342004: 0,      // Gagaga Magician, 25YC-ENP04
+	342008: 0,      // Dante, 25YC-ENP05
+	342005: 0,      // D/D/D Wave High King Caesar, 25YC-ENP06
+	342000: 0,      // The Arrival Cyberse @Ignister, 25YC-ENP07
+	342011: 0,      // Charge of the Light Brigade, 25YC-ENP08
+	341996: 0,      // Shaddoll Fusion, 25YC-ENP09
+	342002: 0,      // Pot of Desires, 25YC-ENP10
+	346316: 637083, // Cyber Dragon, 25YC-ENP02 YCS Stamp
 	// Yu-Gi-Oh!: no id sent.
 	66151: 26690, // Darklord Nurse Reficule, GX Tag Force Evolution
 	// Riftbound: the T1 2025 Worlds Signature Edition Bundle, T1S002.

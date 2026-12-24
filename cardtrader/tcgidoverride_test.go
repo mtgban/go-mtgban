@@ -30,6 +30,7 @@ func TestTCGplayerIDOverrides(t *testing.T) {
 		{"Crown Zenith Grass Energy reverse holo, no id sent at all", &Blueprint{ID: 241352, TCGplayerID: 0}, 264247},
 		{"Riftbound K/DA Couture Collection, no id sent at all", &Blueprint{ID: 421573, TCGplayerID: 0}, 732653},
 		{"Yu-Gi-Oh Marincess Sea Horse Starlight, id named the Ultra", &Blueprint{ID: 86746, TCGplayerID: 194611}, 194848},
+		{"Yu-Gi-Oh Card Trooper qualifier, id named the YCS copy", &Blueprint{ID: 342013, TCGplayerID: 637081}, 0},
 		{"an ordinary blueprint outside the table", &Blueprint{ID: 999999, TCGplayerID: 12345}, 12345},
 	}
 	for _, tt := range tests {
