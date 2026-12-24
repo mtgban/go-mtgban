@@ -68,7 +68,9 @@ func (s *Sealed) price(products []product) {
 	for i, p := range products {
 		listings[i] = sealedname.Listing{ID: strconv.Itoa(p.ID), Title: sealedTitle(p.Name)}
 		for _, edge := range p.Variants.Edges {
-			listings[i].Dearest = max(listings[i].Dearest, edge.Node.price()*s.rate)
+			if edge.Node.stock() > 0 {
+				listings[i].Dearest = max(listings[i].Dearest, edge.Node.price()*s.rate)
+			}
 		}
 	}
 	s.placer.Price(listings, func(uuid string, i int) bool { return s.add(uuid, products[i]) })

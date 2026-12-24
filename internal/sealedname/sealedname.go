@@ -141,7 +141,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\btrick or trade booster pack (20\d\d)\b`), "Trick or Trade BOOster Bundle $1 - Mini Booster Pack"},
 		{regexp.MustCompile(`(?i)\b(prize pack series \w+) booster pack\b`), "Play! Pokemon $1"},
 		{regexp.MustCompile(`(?i)\b(mega battle deck: mega \w+)$`), "$1 ex"},
-		{regexp.MustCompile(`(?i)^(?:ME )?(.*\belite trainer box) - mega \w+(?: [xy])?$`), "$1"},
+		{regexp.MustCompile(`(?i)^(.*\belite trainer box) - mega \w+(?: [xy])?$`), "$1"},
 		{regexp.MustCompile(`(?i)\belite trainer$|\b(?:elite trainer box )?ETB\b`), "Elite Trainer Box"},
 		{regexp.MustCompile(`(?i) -+ ?(?:scarlet (?:&|and) violet|sword (?:&|and) shield|sun (?:&|and) moon|mega evolution) - `), " - "},
 		{regexp.MustCompile(`(?i)\b30th celebration anniversary\b`), "30th Celebration"},
