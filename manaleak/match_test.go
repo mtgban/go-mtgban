@@ -34,6 +34,16 @@ func TestMatchAmbiguousID(t *testing.T) {
 			set:     "EMN", number: "15", finish: "foil",
 		},
 		{
+			name:    "finish joined to the name",
+			product: MLProduct{Name: "Angelic Exaltation Foil", TCGProductID: "531022"},
+			set:     "RVR", number: "2", finish: "foil",
+		},
+		{
+			name:    "etched foil",
+			product: MLProduct{Name: "Aeromoeba (Retro Frame) (Foil Etched) - Foil", TCGProductID: "239953"},
+			set:     "MH2", number: "389", finish: "etched",
+		},
+		{
 			name:    "misspelled name",
 			product: MLProduct{Name: "Dread Sanctuary", TCGProductID: "121810", AmbiguousID: true},
 			set:     "CN2", number: "217", finish: "nonfoil",

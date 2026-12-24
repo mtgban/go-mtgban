@@ -280,17 +280,19 @@ func (ml *MLClient) GetPage(ctx context.Context, base string, page int) ([]MLPro
 }
 
 // GetProduct fetches a row's product page and fills in the grades it holds
-// in stock, and, for a row whose image names no card, the set and code it
-// carries.
+// in stock, the finish its code states and, for a row whose image names no
+// card, the set and code it carries.
 func (ml *MLClient) GetProduct(ctx context.Context, product MLProduct) (MLProduct, error) {
 	doc, err := ml.get(ctx, productURL+url.QueryEscape(product.ProductID))
 	if err != nil {
 		return product, err
 	}
+	category, code := parseProduct(doc)
 	if len(product.idGuesses()) == 0 {
-		category, code := parseProduct(doc)
 		product.readPage(category, code)
 	}
+	// The code states a finish the name may leave out
+	product.Foil = strings.HasSuffix(code, "-f")
 	product.Grades = parseGrades(doc)
 	return product, nil
 }

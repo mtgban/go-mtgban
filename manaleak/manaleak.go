@@ -145,6 +145,10 @@ var qualifierSpellings = [][2]string{
 // leading zeros and before any suffix.
 var collectorDigits = regexp.MustCompile(`[1-9]\d*`)
 
+// foilTail is the finish a name ends on, however it is joined: "Unwind-
+// Foil", "Beast Within Foil".
+var foilTail = regexp.MustCompile(`(?: ?-)? Foil$`)
+
 // match resolves the card a row lists. The newer sets carry their TCGplayer
 // product id and the older ones their multiverse id, each converted through
 // its own id space; either answers by itself unless it needs the name to
@@ -165,8 +169,12 @@ func (ml *Manaleak) match(product MLProduct) (string, error) {
 		cardName = strings.TrimSuffix(cardName, " - Etched Foil")
 		cardName = strings.TrimSuffix(cardName, " - Foil Etched")
 		etched = true
-	case strings.HasSuffix(cardName, " - Foil"):
+	case strings.HasSuffix(cardName, " (Foil Etched) - Foil"):
+		// The bracket stays: it is part of the name of an etched printing
 		cardName = strings.TrimSuffix(cardName, " - Foil")
+		etched = true
+	case foilTail.MatchString(cardName):
+		cardName = foilTail.ReplaceAllString(cardName, "")
 		foil = true
 	}
 	cardName = cmp.Or(nameTypos[cardName], cardName)
@@ -179,7 +187,7 @@ func (ml *Manaleak) match(product MLProduct) (string, error) {
 	for _, spelling := range qualifierSpellings {
 		cardName = strings.Replace(cardName, spelling[0], spelling[1], 1)
 	}
-	foil = foil || product.Foil
+	foil = !etched && (foil || product.Foil)
 
 	for _, guess := range product.idGuesses() {
 		inputID := guess.id
