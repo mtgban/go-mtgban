@@ -1,0 +1,26 @@
+name: fleshandblood / magicstronghold_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-magicstronghold_sealed, fleshandblood-all]
+  schedule:
+    - cron: "6 8 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-magicstronghold
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: magicstronghold_sealed
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

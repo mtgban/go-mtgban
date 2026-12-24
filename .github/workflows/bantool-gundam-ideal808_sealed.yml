@@ -1,0 +1,26 @@
+name: gundam / ideal808_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [gundam-ideal808_sealed, gundam-all]
+  schedule:
+    - cron: "6 7 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-ideal808
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: ideal808_sealed
+      game: "gundam"
+      datastore-filepath: b2://mtgban-datastore/gundam/gundam.json.xz
+    secrets: inherit
