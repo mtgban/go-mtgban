@@ -260,6 +260,11 @@ func TestMatchProductPage(t *testing.T) {
 			set: "F10", number: "7", finish: "foil",
 		},
 		{
+			name: "storefront index among a card's several promos", category: "Promos",
+			code: "mtgFNMP_72-f", product: MLProduct{Name: "Goblin Warchief - Foil"},
+			set: "F06", number: "5", finish: "foil",
+		},
+		{
 			name: "player rewards index, nonfoil", category: "Promos",
 			code: "mtgMPRP_39", product: MLProduct{Name: "Terminate"},
 			set: "P09", number: "9", finish: "nonfoil",
@@ -308,20 +313,13 @@ func TestMatchProductPage(t *testing.T) {
 		})
 	}
 
-	// Rows no printing is provable for stay unpriced: FNM promos of one card
-	// in two years, and a shelf whose index is not the collector number.
-	for _, tc := range []struct {
-		name, category, code string
-	}{
-		{"Goblin Warchief - Foil", "Promos", "mtgFNMP_72-f"},
-		{"Soltari Priest - Foil", "Promos", "mtgSUS_23-f"},
-	} {
-		product := MLProduct{Name: tc.name}
-		product.readPage(tc.category, tc.code)
-		_, err := ml.match(product)
-		if !errors.Is(err, matcher.ErrUnsupported) {
-			t.Errorf("%s: an unprovable promo row answered %v, want ErrUnsupported", tc.name, err)
-		}
+	// A row no printing is provable for stays unpriced: a shelf whose index
+	// is not the collector number.
+	product := MLProduct{Name: "Soltari Priest - Foil"}
+	product.readPage("Promos", "mtgSUS_23-f")
+	_, err := ml.match(product)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("%s: an unprovable promo row answered %v, want ErrUnsupported", product.Name, err)
 	}
 }
 

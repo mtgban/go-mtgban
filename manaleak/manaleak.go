@@ -127,6 +127,21 @@ var promoShelfSets = map[string]string{
 	"CP":   "PCMP",
 }
 
+// codedPromos names the printing behind a product code whose index is the
+// storefront's own, where the card has several promos: the codes around it
+// run in the set's own order.
+var codedPromos = map[string]struct{ set, number string }{
+	"ARENA_67": {"PAL05", "1"},
+	"ARENA_68": {"PAL05", "2"},
+	"ARENA_70": {"PAL05", "4"},
+	"ARENA_71": {"PAL05", "5"},
+	"FNMP_72":  {"F06", "5"},
+	"MBP_30":   {"PDP10", "1"}, // the product page names the program
+	"MBP_129":  {"CP3", "1"},
+	"MBP_132":  {"CP3", "4"},
+	"MBP_133":  {"CP3", "5"},
+}
+
 // promoSetType is the type MTGJSON gives the sets of promos, and starterSetType
 // the one it gives a clash pack, whose card is a promo printing when the pack
 // is filed under a main set.
@@ -202,6 +217,11 @@ func (ml *Manaleak) match(product MLProduct) (string, error) {
 			}
 			return ml.statedPromo(cardID, cardName)
 		}
+	}
+
+	coded := ml.codedPrinting(product, cardName, foil, etched)
+	if coded != "" {
+		return coded, nil
 	}
 
 	in := matcher.InputCard{Name: cardName, Edition: product.SetName, Foil: foil}
@@ -435,6 +455,28 @@ func (ml *Manaleak) onPromoShelf(product MLProduct, cardName, cardID string, err
 		}
 	}
 	return ml.onlyPromo(cardName, foil, etched)
+}
+
+// codedPrinting answers the printing codedPromos files a row's code under,
+// where it is the row's card in the row's finish, and nothing otherwise.
+func (ml *Manaleak) codedPrinting(product MLProduct, cardName string, foil, etched bool) string {
+	coded, found := codedPromos[product.Shelf+"_"+product.Number]
+	if !found {
+		return ""
+	}
+	name, _, _ := strings.Cut(cardName, " - ")
+	ids, err := ml.backend.SearchEquals(name)
+	if err != nil {
+		return ""
+	}
+	for _, id := range ids {
+		co, err := ml.backend.GetUUID(id)
+		if err == nil && co.SetCode == coded.set && co.Number == coded.number &&
+			co.Foil == foil && co.Etched == etched {
+			return id
+		}
+	}
+	return ""
 }
 
 // onlyPromo answers the one promo or clash pack printing a card has in a
