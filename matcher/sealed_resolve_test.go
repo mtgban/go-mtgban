@@ -369,6 +369,9 @@ func TestRoutePrintRuns(t *testing.T) {
 			"POTE": {Name: "Power of the Elements", Code: "POTE"},
 			"PTDN": {Name: "Phantom Darkness", Code: "PTDN"},
 			"YGLD": {Name: "King of Games", Code: "YGLD"},
+			"PSV":  {Name: "Pharaoh's Servant", Code: "PSV"},
+			"SD2":  {Name: "Structure Deck: Zombie Madness", Code: "SD2"},
+			"LC06": {Name: "Legendary Collection Kaiba", Code: "LC06"},
 		},
 	}
 	b.AddSealed("pote-1", "Power of the Elements - Booster Pack [1st Edition]", "POTE", "", nil)
@@ -378,11 +381,20 @@ func TestRoutePrintRuns(t *testing.T) {
 	b.AddSealed("ptdn-u", "Phantom Darkness - Booster Pack [Unlimited Edition]", "PTDN", "", nil)
 	b.AddSealed("ygld-1", "Yugi's Legendary Decks [2015 1st Edition]", "YGLD", "", nil)
 	b.AddSealed("ygld-u", "Yugi's Legendary Decks [2019 Unlimited Edition]", "YGLD", "", nil)
+	// The other spellings of a run, and a region that is not a twin's.
+	b.AddSealed("psv-1", "Pharaoh's Servant Booster Pack [1st Edition North American English]", "PSV", "", nil)
+	b.AddSealed("psv-u", "Pharaoh's Servant Booster Pack [Unlimited Edition North American English]", "PSV", "", nil)
+	b.AddSealed("psv-w", "Pharaoh's Servant Booster Pack [Unlimited Edition Worldwide English]", "PSV", "", nil)
+	b.AddSealed("sd2-1", "Zombie Madness Structure Deck - 1st Edition", "SD2", "", nil)
+	b.AddSealed("sd2-u", "Zombie Madness Structure Deck - Unlimited Edition", "SD2", "", nil)
+	b.AddSealed("lc06-1", "Legendary Collection Kaiba Box Set [1st Edition]", "LC06", "", nil)
+	b.AddSealed("lc06-u", "Legendary Collection Kaiba Box Set [Unlimited]", "LC06", "", nil)
 	b.SortSealed()
 	b.IndexSets()
 
 	productMap := map[int][]string{
 		1: {"pote-1"}, 2: {"pote-box"}, 3: {"ptdn-u"}, 4: {"ptdn-1"}, 5: {"ygld-u"},
+		6: {"psv-u"}, 7: {"psv-w"}, 8: {"sd2-u"}, 9: {"lc06-1"},
 	}
 	// Product 3 and 4 are each a run of their own; 2 has no twin.
 	b.RoutePrintRuns(productMap, map[string]bool{"ptdn-1": true, "ptdn-u": true})
@@ -392,6 +404,10 @@ func TestRoutePrintRuns(t *testing.T) {
 		3: {"ptdn-u"},
 		4: {"ptdn-1"},
 		5: {"ygld-u", "ygld-1"},
+		6: {"psv-u", "psv-1"},
+		7: {"psv-w"},
+		8: {"sd2-u", "sd2-1"},
+		9: {"lc06-u", "lc06-1"},
 	}
 	for id, uuids := range want {
 		if !slices.Equal(productMap[id], uuids) {
