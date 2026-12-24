@@ -22,6 +22,36 @@ func sealedProduct(id int, name, language string, price float64, stock int) stri
 "inventory": {"isInStock": %t, "aggregated": {"availableToSell": %d}}}}]}}}`, id, name, id, language, id*10, price, stock > 0, stock)
 }
 
+// TestSealedDearest leaves a copy out of stock out of the price a title is
+// judged by: at 900 "Odyssey Play Booster" would be a box, not the pack.
+func TestSealedDearest(t *testing.T) {
+	const pack = "Odyssey Play Booster Pack"
+	b := &matcher.Backend{
+		Game:           matcher.GameMagic,
+		UUIDs:          map[string]*matcher.CardObject{},
+		CanonicalNames: map[string]string{},
+		Hashes:         map[string][]string{},
+		SetSealedUUIDs: map[string][]string{},
+		Sets:           map[string]*matcher.Set{"ODY": {Name: "Odyssey", Code: "ODY"}},
+	}
+	b.AddSealed(pack, pack, "ODY", "", nil)
+	b.SortSealed()
+	b.IndexSets()
+
+	var p product
+	err := json.Unmarshal([]byte(`{"entityId": 1, "name": "Odyssey Play Boosters", "path": "/p1", "variants": {"edges": [
+{"node": {"entityId": 10, "prices": {"price": {"value": 900}}, "inventory": {"isInStock": false}}},
+{"node": {"entityId": 11, "prices": {"price": {"value": 5}}, "inventory": {"isInStock": true, "aggregated": {"availableToSell": 3}}}}]}}`), &p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := newSealedScraper(b, store{})
+	s.price([]product{p})
+	if got := s.Inventory()[pack]; len(got) != 1 || got[0].Price != 5 {
+		t.Errorf("got %+v, want the pack at 5", got)
+	}
+}
+
 func TestSealedLoad(t *testing.T) {
 	const box, pack = "Odyssey Booster Box", "Odyssey Booster Pack"
 	b := &matcher.Backend{
