@@ -89,6 +89,10 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if slabRE.MatchString(l.title) {
 		return "", matcher.ErrUnsupported
 	}
+	// A card of the Japanese catalog, which the datastore leaves out
+	if b.Game == matcher.GamePokemon && strings.HasPrefix(l.words, "JP ") {
+		return "", matcher.ErrUnsupported
+	}
 	japanese := b.Game == matcher.GameMagic && strings.HasPrefix(l.words, "JA")
 	card := &matcher.InputCard{ID: l.id, Foil: l.finish != "Regular"}
 	etched := b.Game == matcher.GameMagic && strings.HasPrefix(l.tail, "Foil Etched")
