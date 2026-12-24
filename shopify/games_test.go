@@ -110,7 +110,8 @@ func TestOnePiece(t *testing.T) {
 }
 
 func TestPokemon(t *testing.T) {
-	testGame(t, gametest.Backend(t, matcher.GamePokemon), []gameCase{
+	b := gametest.Backend(t, matcher.GamePokemon)
+	testGame(t, b, []gameCase{
 		{bracketGame, "Weavile (134/193) [Scarlet & Violet: Paldea Evolved]", "Near Mint Reverse Holofoil", "", "Weavile|PAL|134|reverseholofoil"},
 		// A gallery the datastore files apart
 		{bracketGame, "Bibarel (GG25/GG70) [Sword & Shield: Crown Zenith]", "NM Saint John Holofoil", "CRZ-GG25-EN-HF-3", "Bibarel|CRZ-GG|GG25|holofoil"},
@@ -135,7 +136,33 @@ func TestPokemon(t *testing.T) {
 		{bracketGame, "Basic Fire Energy - 002 [Mega Evolution Energies]", "LP+ Fredericton", "MEE-2-EN-NH-4", "Basic Fire Energy|MEE|2|nonfoil"},
 		// Wild Force was printed in Japanese alone
 		{dashGame, "Pokemon - Wild Force - Cottonee - 007/071", "Default Title", "POKJPSC-23651", ""},
+		// The set's logo is on every reverse holo of the later EX sets
+		{bracketGame, "Kingdra (10/110) (Delta Species) (Stamped) [EX: Holon Phantoms]", "Near Mint Reverse Holofoil", "", "Kingdra|HP|10|reverseholofoil"},
+		// A number between the brackets, and none
+		{bracketGame, "Unown [I] - 37/123 [DP Mysterious Treasures]", "Lightly Played Reverse Holofoil", "", "Unown [I]|MT|37|reverseholofoil"},
+		{bracketGame, "Snorlax [Trading Card Game Classic]", "Near Mint Holofoil", "", "Snorlax|CL-23323|016|holofoil"},
+		// A bracket ahead of the edition words the card: the staff's copy is the holo
+		{bracketGame, "Lunatone - 4 [Staff] [ME: Mega Evolution Promo] - Holofoil", "Near Mint Holofoil", "PKM-MMEP-004-H-DHFPIACNYA-1", "Lunatone|MEP|004|holofoil"},
+		{bracketGame, "Grass Energy (2019 Unnumbered) [Sun & Moon: Team Up]", "Near Mint Reverse Holofoil", "", "[SM9] Grass Energy|reverseholofoil"},
+		// The set's Fire Energy has a number
+		{bracketGame, "Fire Energy (2005 Unnumbered) [EX: Ruby & Sapphire]", "Damaged", "", ""},
+		// pokemontcg.io's codes
+		{companionGame, "Charizard Ex (11)", "Holofoil / Good", "cc-g1-charizardex-11-g-f", "Charizard EX|GEN|11|holofoil"},
+		{companionGame, "Venusaur (15)", "Holofoil / Poor", "cc-base1-venusaur-15-po-f", "Venusaur|BS|015|holofoil"},
+		// The secret cards counted in the set's size
+		{dashGame, "Pokemon - Mega Evolution - Phantasmal Flames - Krookodile - 066/132", "Default Title", "POKSC-ME2-066", "Krookodile|PFL|066|nonfoil"},
 	})
+	// Japanese and Chinese sets Total Cards names in English
+	for _, title := range []string{
+		"Pokemon - Mega Evolution - Abyss Eye - Manectric - 023/081",
+		"Pokemon - CSV9: Stellar Crystal - Koraidon - 112/208",
+		"Pokemon - M-P Promos - Scorbunny - 123/M-P",
+	} {
+		l, _ := dashGame(b.Game, product{Title: title}, variant{Title: "Default Title"})
+		if !l.foreign {
+			t.Errorf("%s: read as English", title)
+		}
+	}
 }
 
 func TestRiftbound(t *testing.T) {
