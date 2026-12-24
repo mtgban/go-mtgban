@@ -600,19 +600,24 @@ func (mkm *Sealed) matchProduct(product cm.ProductList, lookup sealedLookup) sea
 	return match
 }
 
-// matchUnlinked settles a product whose Cardmarket id the datastore lacks:
+// matchUnlinked settles a product whose Cardmarket id the datastore lacks.
+// What the catalog sells that is no product of ours is skipped first. Then
 // Magic, whose sealed names collide too readily, stops; the other games try
-// the guards, the print runs, the bridge and the name, in that order.
+// the remaining guards, the print runs, the bridge and the name, in that
+// order.
 func (mkm *Sealed) matchUnlinked(product cm.ProductList, lookup sealedLookup) sealedMatch {
-	if mkm.gameID == cm.GameMagic {
-		return sealedMatch{how: settledSkipped, reason: sealedUnlinked}
-	}
 	reason, holds := sealedShelfHoldsNoProduct(product.CategoryName)
 	if holds {
 		return sealedMatch{how: settledSkipped, reason: reason}
 	}
+	if sealedIsLooseSet(product) {
+		return sealedMatch{how: settledSkipped, reason: "loose cards, not a sealed product"}
+	}
 	if sealedNotOurs(mkm.gameID, product.Name) {
 		return sealedMatch{how: settledSkipped, reason: "not a product of the English datastore"}
+	}
+	if mkm.gameID == cm.GameMagic {
+		return sealedMatch{how: settledSkipped, reason: sealedUnlinked}
 	}
 	// The English-only datastores never carry the printings made for
 	// another market, whose prices must not land on the English product's
@@ -765,6 +770,7 @@ const asiaRegionMark = "asia region"
 var sealedShelves = map[string]string{
 	"Coins":                "coins, which are not a sealed product",
 	"Event Tickets":        "an event ticket rather than a product",
+	"Miscellaneous":        "merchandise and other games, not a sealed product",
 	"RB Set":               "loose cards, not a sealed product",
 	"Flesh And Blood Lots": "loose cards, not a sealed product",
 	"PCG Set":              "loose cards, not a sealed product",
@@ -781,10 +787,59 @@ func sealedShelfHoldsNoProduct(category string) (string, bool) {
 	return "", false
 }
 
+// sealedLooseSetShelf is Magic's shelf of complete sets, which mixes the sets
+// of loose cards ("Portal: Rare Set", "Zendikar: Land Set (Full Art)") with
+// the boxed products.
+const sealedLooseSetShelf = "MtG Set"
+
+// sealedBoxedSets are the names on that shelf that read like a set of loose
+// cards and are the boxed product, sold sealed.
+var sealedBoxedSets = []string{
+	"Comic-Con San Diego 2013 Promos: Full Set",
+	"San Diego Comic-Con 2014 Promos: Full Set",
+	"San Diego Comic-Con 2015 Promos: Full Set",
+	"San Diego Comic-Con 2016 Promos: Full Set",
+	"Hascon 2017 Promos: Full Set",
+	"Ponies: The Galloping: Full Set",
+}
+
+// sealedIsLooseSet reports whether a product of that shelf is a set of loose
+// cards: its name ends on "Set", or on "Set" and a version, and neither says
+// "(Sealed)" nor is one of the boxed sets. No other shelf is read this way,
+// since a set of decks or of boxes ends the same.
+func sealedIsLooseSet(product cm.ProductList) bool {
+	if product.CategoryName != sealedLooseSetShelf {
+		return false
+	}
+	name := strings.TrimSpace(product.Name)
+	if slices.Contains(sealedBoxedSets, name) {
+		return false
+	}
+	lower := strings.ToLower(name)
+	if strings.HasSuffix(lower, "(sealed)") {
+		return false
+	}
+	return strings.HasSuffix(lower, " set") ||
+		strings.Contains(lower, " set (") || strings.Contains(lower, " set v.")
+}
+
 // sealedNotOursMarks are the words of a product name that no datastore product
 // carries: Yu-Gi-Oh's Rush Duel, OCG and Japanese structure decks, and the
-// loose cards a listing says are not sealed.
+// loose cards a listing says are not sealed. Magic's are what MTGJSON never
+// lists: third-party tokens, lots, single promo cards in a wrapper, the packs
+// of a Secret Lair kit, sleeved and Omega boosters, the Spanish Salvat decks
+// and a deck sold without its planeswalker.
 var sealedNotOursMarks = map[cm.Game][]string{
+	cm.GameMagic: {
+		"relic tokens", "creature forge", "gnd cards", "tokens for mtg",
+		" random ", "bulk lot", " bulk - ", "chaos draft",
+		"collection (up to", "collection (more than",
+		"prerelease promo", "promo card booster", "\"foil rare/mythic\"",
+		"30th anniversary countdown kit: ", "an encyclopedia of magic: \"",
+		"secret lair 295: serialized",
+		"(sleeve", "(omega", "oversized", "customset",
+		"salvat", "(without ",
+	},
 	cm.GameYuGiOh: {"rush duel", "(ocg)", "structure deck r:", "(non-sealed)"},
 }
 
