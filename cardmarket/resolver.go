@@ -108,6 +108,8 @@ func (r *resolver) logf(format string, a ...any) {
 var productLinks = map[int]int{
 	905979: 616641, // Gundam Char's Zaku II, Rare +
 	905980: 616640, // Gundam Char's Zaku II, Rare
+	922940: 735348, // Gundam Mutual Attraction, 3 on 3 Battle Event
+	922941: 735349, // Gundam Mutual Attraction, its R+ print
 	915837: 721891, // Lorcana Q3 Sven - Leaping Reindeer
 	915838: 721882, // Lorcana Q3 Mr. Incredible - Super Strong
 	915839: 721876, // Lorcana Q3 Christopher Robin - Hunny Sage
