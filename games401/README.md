@@ -152,11 +152,11 @@ Phoenix carry each other's.
 A copy the store lists alone, with one `Default Title` variant under a
 `-999-` SKU, takes its grade from the title's last word, a trailing `+` or
 `-` aside. Riftbound and Yu-Gi-Oh! place such a copy with no `TCG_` tag by
-name. Where the
-title writes a collector number the landing has to carry it, star included
-("188*" landing 189* is refused); where it writes none the landing has to be
-in a set the title brackets. A title with a collector number and no grade the
-store's conditions spell ("NM-") is refused loudly.
+name, within the set a title segment names. Where the title writes a
+collector number the landing has to carry it, star included ("188*" landing
+189* is refused); where it writes none the landing has to be in a set the
+title brackets. A title with a collector number and no grade the store's
+conditions spell is refused loudly.
 
 ## Feed facts
 

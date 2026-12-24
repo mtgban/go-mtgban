@@ -182,6 +182,12 @@ func TestResolveTCGTitle(t *testing.T) {
 			"156", "Holofoil",
 		},
 		{
+			"a signed one-off copy named with its set",
+			matcher.GameRiftbound,
+			oneOff("Lillia, Bashful Bloom (Signature) - Unleashed - 230*/219 - Showcase - NM-", "Foil"),
+			"230*", "Foil",
+		},
+		{
 			"a token whose title brackets its number inside the name",
 			matcher.GameGundam,
 			gameRow("Gundam (T-001) Token - T-001 - Common", "Normal", "Gundam Card Game Singles", "TCG_643280"),
