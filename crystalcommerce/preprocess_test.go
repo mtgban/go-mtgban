@@ -269,6 +269,24 @@ func TestFirstEditionHolo(t *testing.T) {
 	}
 }
 
+// TestGraded reads "Brand New" as a condition on a Gundam card alone.
+func TestGraded(t *testing.T) {
+	for _, tc := range []struct {
+		game matcher.Game
+		name string
+		want string
+	}{
+		{matcher.GameGundam, "0 Gundam - GD03-063 - Common", "New"},
+		{matcher.GameGundam, "Steel Requiem Booster Box", "Brand New"},
+		{matcher.GameOnePiece, "Brook - ST01-011 - C", "Brand New"},
+	} {
+		got := graded(tc.game, product{name: tc.name}, variant{description: "Brand New"})
+		if got != tc.want {
+			t.Errorf("%s: got %q, want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
 func TestReadVariantInStore(t *testing.T) {
 	for _, description := range []string{"In Store Pickup Only (Limit 4), English", "Heavy Play- In Store Pickup Only, English", "In Store: Heavy Played", "NM-Mint, English, In-Store", "Brand New", "Graded", "Moderately Played - Signed, English", "NM-Mint, English, Stamped", "Sealed"} {
 		_, _, err := readVariant(description)
