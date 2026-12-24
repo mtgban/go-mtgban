@@ -142,13 +142,18 @@ func (ct *Sealed) processEntry(ctx context.Context, channel chan<- resultChan, e
 }
 
 // namesSecondUUID reports whether a listing prices the second of a blueprint's
-// uuids: the foil printing, or in Yu-Gi-Oh the 1st Edition run, which has no
-// foil.
+// uuids: the foil printing, or the 1st Edition run in a game that sells one.
 func (ct *Sealed) namesSecondUUID(product Product) bool {
-	if ct.gameID == GameYuGiOh {
+	if ct.sellsPrintRuns() {
 		return product.Properties.FirstEdition
 	}
 	return gameFoil(ct.gameID, product)
+}
+
+// sellsPrintRuns reports whether the game's sealed products come in a 1st
+// Edition and an Unlimited run. None of them has a foil.
+func (ct *Sealed) sellsPrintRuns() bool {
+	return ct.gameID == GameYuGiOh || ct.gameID == GamePokemon
 }
 
 // sealedIndex is what the datastore's sealed identifiers say about a
@@ -411,7 +416,7 @@ func (ct *Sealed) placeBlueprints(blueprints map[int]*Blueprint) sealedPlacement
 			matches[id] = match
 		}
 	}
-	if ct.gameID == GameYuGiOh {
+	if ct.sellsPrintRuns() {
 		ct.backend.RoutePrintRuns(productMap, index.holders)
 	}
 	return sealedPlacement{productMap: productMap, matches: matches}

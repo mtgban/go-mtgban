@@ -80,14 +80,17 @@ func TestPrintRunIndexResolve(t *testing.T) {
 	_ = slices.Contains([]string{}, "")
 }
 
-// TestNamesSecondUUID pins that a Yu-Gi-Oh listing names its print run by the
-// edition flag, which that game has instead of a foil.
+// TestNamesSecondUUID pins that a listing of a game sold in print runs names
+// its run by the edition flag, which those games have instead of a foil.
 func TestNamesSecondUUID(t *testing.T) {
-	mkm := &Sealed{gameID: cm.GameYuGiOh}
-	if !mkm.namesSecondUUID(cm.Article{IsFirstEd: true}) || mkm.namesSecondUUID(cm.Article{IsFoil: true}) {
-		t.Error("a Yu-Gi-Oh listing names the 1st Edition run by its edition flag")
+	mkm := &Sealed{}
+	for _, game := range []cm.Game{cm.GameYuGiOh, cm.GamePokemon} {
+		mkm.gameID = game
+		if !mkm.namesSecondUUID(cm.Article{IsFirstEd: true}) || mkm.namesSecondUUID(cm.Article{IsFoil: true}) {
+			t.Errorf("a listing of game %v names the 1st Edition run by its edition flag", game)
+		}
 	}
-	mkm.gameID = cm.GamePokemon
+	mkm.gameID = cm.GameMagic
 	if !mkm.namesSecondUUID(cm.Article{IsFoil: true}) || mkm.namesSecondUUID(cm.Article{IsFirstEd: true}) {
 		t.Error("another game's listing names its second uuid by the foil flag")
 	}

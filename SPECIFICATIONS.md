@@ -1170,8 +1170,8 @@ scraper when a vendor name strictly over-says a catalog entry
 `SealedIsLanguageVariant` flags non-English wording, and
 `SealedIsEmptyPackaging` flags a box, tin or tube sold without what it
 holds. `RoutePrintRuns` lets a store product sold in both print runs of a
-sealed product (a Yu-Gi-Oh! 1st Edition and Unlimited box) price each run:
-where the product it landed on has a twin in the other run that no store id
+sealed product (a Yu-Gi-Oh! or early Pokemon 1st Edition and Unlimited box)
+price each run: where the product it landed on has a twin in the other run that no store id
 reaches, the store product takes both.
 
 Sealed products are modeled end-to-end, in `matcher/sealed`, whose
