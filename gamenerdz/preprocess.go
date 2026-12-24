@@ -632,6 +632,8 @@ var magicNumberTypos = map[magicTypo]string{
 	{"fin", "Traveling Chocobo", "511D"}: "551d",
 	{"fmb1", "Knowledge Pool", "103"}:    "MBS-111",
 	{"inr", "Pack Guardian", "316"}:      "416",
+	{"plist", "Austere Command", "1015"}: "LRW-3",
+	{"plist", "Swiftfoot Boots", "271"}:  "A25-234",
 	{"spg", "Galvanic Blast", "010"}:     "100",
 	{"wpn", "Orb of Dragonkind", "001"}:  "J1",
 	{"wpn", "Orb of Dragonkind", "002"}:  "J2",
