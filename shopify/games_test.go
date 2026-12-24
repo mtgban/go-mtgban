@@ -265,11 +265,12 @@ func TestVendorGame(t *testing.T) {
 			b := gametest.Backend(t, tc.game)
 			p := product{Title: tc.title, Vendor: tc.vendor}
 			p.Image.URL = "https://cdn.shopify.com/s/files/1/0592/files/" + tc.image + ".jpg?v=1"
-			l, ok := vendorGame(tc.game, p, variant{Title: tc.variant, SKU: tc.sku})
+			s := &Shopify{backend: b, store: store{readGame: vendorGame}}
+			l, ok := s.read(p, variant{Title: tc.variant, SKU: tc.sku})
 			if !ok {
 				t.Fatal("unread")
 			}
-			cardID, err := matchGame(b, l)
+			cardID, err := s.match(l)
 			if err != nil {
 				t.Fatal(err)
 			}

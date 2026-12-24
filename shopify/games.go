@@ -295,6 +295,8 @@ func pairGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if id != nil && !strings.Contains(p.Title, id[1]) {
 		l.tcgID = id[1]
 	}
+	pictured, _ := pictureID(p.Image.URL)
+	l.tcgID = cmp.Or(pictured, l.tcgID)
 	values := strings.Split(v.Title, " / ")
 	l.grade = values[0]
 	if len(values) == 3 {
@@ -327,10 +329,8 @@ func vendorGame(game matcher.Game, p product, v variant) (listing, bool) {
 	// One Piece's "Japanese Version" sets are products of the English catalog
 	l.foreign = foreignRE.MatchString(strings.Replace(p.Title, "Japanese Version", "", 1))
 	l.readCopy(v.Title)
-	id := imageIDRE.FindStringSubmatch(p.Image.URL)
-	if id != nil {
-		l.tcgID, l.pictured = id[1], id[1] != ""
-	}
+	l.tcgID, _ = pictureID(p.Image.URL)
+	l.pictured = l.tcgID != ""
 	return l, read
 }
 
@@ -461,25 +461,29 @@ var gameEditions = map[matcher.Game]map[string]string{
 // game's own matcher does the finding; the title only has to be spelled in
 // the ways it can be read, and the answer checked against it.
 func matchGame(b *matcher.Backend, l listing) (string, error) {
-	if l.tcgID == "" {
-		return matchGameTitle(b, l)
-	}
-	co, err := b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID))
-	if err != nil {
-		return matchGameTitle(b, l)
-	}
-	named, numbered := namesCard(l, co), sameGameNumber(co.Number, l.number)
-	if named && (l.number == "" || numbered) || l.pictured && numbered {
+	co, named, numbered := idCard(b, l, l.tcgID)
+	if numbered && (named || l.pictured && l.number != "") {
 		return inGameFinish(b, co, l)
 	}
 	cardID, err := matchGameTitle(b, l)
-	if err != nil && l.pictured && named {
-		// The shop mistypes numbers
-		return inGameFinish(b, co, l)
+	if err == nil {
+		return cardID, nil
 	}
-	return cardID, err
+	// A picture tells what the title could not, a mistyped number too where the
+	// shop names every picture by the id
+	tcgID, _ := pictureID(l.image)
+	co, named, numbered = idCard(b, l, tcgID)
+	if !named || !numbered && !l.pictured {
+		return "", err
+	}
+	pictured, picErr := inGameFinish(b, co, l)
+	if picErr != nil {
+		return "", err
+	}
+	return pictured, nil
 }
 
+// matchGameTitle finds a listing by its wording and number.
 func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	if insertRE.MatchString(l.name) {
 		return "", matcher.ErrUnsupported
@@ -542,6 +546,16 @@ func soleInSet(b *matcher.Backend, l listing, set *matcher.Set) *matcher.CardObj
 		return nil
 	}
 	return held[0]
+}
+
+// idCard is the card of TCGplayer's id, and whether a listing's name and number
+// are its own.
+func idCard(b *matcher.Backend, l listing, tcgID string) (co *matcher.CardObject, named, numbered bool) {
+	co, err := b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, tcgID))
+	if err != nil {
+		return nil, false, false
+	}
+	return co, namesCard(l, co), l.number == "" || sameGameNumber(co.Number, l.number)
 }
 
 // matchName finds the printing of a listing under one spelling of its name.

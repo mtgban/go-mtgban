@@ -59,10 +59,13 @@ func newScraper(b *matcher.Backend, s store) (*Shopify, error) {
 // read reads a listing and match finds its printing: Magic's have more to
 // tell apart, and matchers of their own.
 func (s *Shopify) read(p product, v variant) (listing, bool) {
-	if s.backend.Game == matcher.GameMagic {
-		return s.store.read(p, v)
+	read := s.store.read
+	if s.backend.Game != matcher.GameMagic {
+		read = func(p product, v variant) (listing, bool) { return s.store.readGame(s.backend.Game, p, v) }
 	}
-	return s.store.readGame(s.backend.Game, p, v)
+	l, ok := read(p, v)
+	l.image = p.Image.URL
+	return l, ok
 }
 
 func (s *Shopify) match(l listing) (string, error) {
