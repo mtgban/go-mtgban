@@ -33,6 +33,39 @@ var tcgplayerIDWins = map[int]bool{
 	21538:  true, // Forest, DD1 31, carries the Anthology EVG 31's id
 	30511:  true, // Forest, WC99 ml347b, carries ml347a's id
 	30519:  true, // Swamp, WC99 js340b, carries js339's id
+	255877: true, // Crystalline Crawler, The List, carries PLST CM2-183's id and number
+	255893: true, // Forgotten Ancient, The List, carries PLST NCC-291's id and number
+	// Marvel's History of Heroes surge foils, SLC 85-99 and 101-114, each
+	// carrying the plain card's id
+	421263: true,
+	421264: true,
+	421265: true,
+	421266: true,
+	421267: true,
+	421268: true,
+	421269: true,
+	421270: true,
+	421271: true,
+	421272: true,
+	421273: true,
+	421274: true,
+	421275: true,
+	421276: true,
+	421277: true,
+	421279: true,
+	421280: true,
+	421281: true,
+	421282: true,
+	421283: true,
+	421284: true,
+	421285: true,
+	421286: true,
+	421287: true,
+	421288: true,
+	421289: true,
+	421290: true,
+	421291: true,
+	421292: true,
 }
 
 // neverPrintedPromos lists "<Set> Promos" blueprints no printing answers to,

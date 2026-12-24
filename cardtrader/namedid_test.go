@@ -96,6 +96,7 @@ func TestNamedIDSamePrinting(t *testing.T) {
 
 	for _, tt := range []struct {
 		desc               string
+		id                 int
 		name, number       string
 		scryfallID, tcgID  string
 		wantTCGplayerPrint bool
@@ -135,9 +136,16 @@ func TestNamedIDSamePrinting(t *testing.T) {
 			name: "Plains", number: "364",
 			scryfallID: "7d39625b-cfc5-439e-b888-fbd7849f47a6", tcgID: "158561",
 		},
+		{
+			// The scryfall id names the plain SLC 59, and "059s" neither.
+			desc: "a listed blueprint takes its TCGplayer id",
+			id:   421268, name: "Tainted Pact", number: "059s",
+			scryfallID: "b9f1a168-cd43-418c-bf49-ab1c252927d7", tcgID: "725277",
+			wantTCGplayerPrint: true,
+		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
-			bp := &Blueprint{Name: tt.name}
+			bp := &Blueprint{ID: tt.id, Name: tt.name}
 			bp.Properties.Number = tt.number
 			scry, tcg := scryfall(tt.scryfallID), tcgplayer(tt.tcgID)
 			want := scry
