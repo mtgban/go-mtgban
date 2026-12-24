@@ -26,6 +26,10 @@ type listing struct {
 	deck string
 
 	foreign, signed bool
+
+	// french tells a Yu-Gi-Oh card of Carta Magica's, whose name is in French
+	// where the card is not.
+	french bool
 }
 
 var (
@@ -42,6 +46,9 @@ var (
 	// A number run into the dash beside it: "Skill -14 - Promo", "LART-EN067-
 	// Ultra Rare", "Sorcerer -- 209/204"
 	dashRE = regexp.MustCompile(`([\w!.)])(?: --? ?|- )([A-Z0-9-]*\d[A-Za-z0-9/]*)\b`)
+
+	// "Cyber Jar Parallel Rare Holo HL2-EN001"
+	yugiohNumberRE = regexp.MustCompile(`^(.+?)(?: ((?:Parallel|Secret|Super|Ultra) Rare))?(?: Holo)? ([A-Z0-9]{3,4}-(?:EN[A-Z]*)?\d+)$`)
 
 	// "Darkrai XY114 Full-Art Holo Promo" and "Mew 4/17"
 	bareNumberRE = regexp.MustCompile(`^(.+?) ((?:XY|SM|SWSH|BW|DP|HGSS|SVP|MEP)\d+|\d+[a-z]?/\d+)\b ?(.*)$`)
@@ -97,6 +104,46 @@ var finishes = map[string]string{
 	"edition Illimitee": "Unlimited",
 	"edition limitee":   "Limited",
 	"edition Limitee":   "Limited",
+	"1ere Edition":      "1st Edition",
+	"Edition Illimitee": "Unlimited",
+	"Illimite":          "Unlimited",
+	"Limite":            "Limited",
+}
+
+// frenchRE finds a rarity run into the print run, "Ultra Rare 1ere edition".
+var frenchRE = regexp.MustCompile(`(?i)( - [^-]*rare) (1ere edition)`)
+
+// arts are the wordings the shops give an art of a Yu-Gi-Oh card, and the
+// datastore's.
+var arts = map[string]string{
+	"LOB art":      "Version 1",
+	"SDK art":      "Version 2",
+	"SDDC art":     "Version 4",
+	"original art": "Original Artwork",
+}
+
+// misprint is the datastore's word for the Yu-Gi-Oh cards printed wrong in
+// numbers enough to be a printing of their own.
+const misprint = "Unlimited Misprint"
+
+// french are the words Carta Magica has for a rarity and a color.
+var french = map[string]string{
+	"Commun":                         "Common",
+	"Commune":                        "Common",
+	"Communes":                       "Common",
+	"Mosaique Rare":                  "Mosaic Rare",
+	"Or Rare":                        "Gold Rare",
+	"Or rare":                        "Gold Rare",
+	"Platine Rare":                   "Platinum Rare",
+	"Super rare":                     "Super Rare",
+	"Ultra rare":                     "Ultra Rare",
+	"Rare de collection prismatique": "Prismatic Collector's Rare",
+	"Vert":                           "Green",
+	"vert":                           "Green",
+	"Rouge":                          "Red",
+	"Bleu":                           "Blue",
+	"bleu":                           "Blue",
+	"Violet":                         "Purple",
 }
 
 // spellings are what the shops of a game run into the dashes a name is parted
@@ -115,6 +162,11 @@ var spellings = map[matcher.Game][]struct {
 	},
 	matcher.GameOnePiece: {
 		{regexp.MustCompile(`\[(Winner|Participant)\]`), "($1)"},
+	},
+	matcher.GameYuGiOh: {
+		// "FET-EN035 -- Ultimate Rare" and "MGED-EN003 -Gold Rare"
+		{regexp.MustCompile(`(-EN[A-Z]*\d+) ?-{1,2} ?`), "$1 - "},
+		{regexp.MustCompile(` -Gold Rare`), " - Gold Rare"},
 	},
 }
 
@@ -152,7 +204,13 @@ func readListing(game matcher.Game, p product) listing {
 	})
 	if game == matcher.GameYuGiOh {
 		// and the set again behind it, "1ere edition // Shadow of Infinity - SOI"
-		full, _, _ = strings.Cut(full, " // ")
+		full, _, l.french = strings.Cut(full, " // ")
+		if l.french {
+			full = frenchRE.ReplaceAllString(strings.ReplaceAll(full, " – ", " - "), "$1 - $2")
+		}
+		if !strings.Contains(full, " - ") {
+			full = yugiohNumberRE.ReplaceAllString(full, "$1 - $3 - $2")
+		}
 	}
 	parts := strings.Split(full, " - ")
 	// The name runs to the number, or in Magic to the first dash
@@ -209,7 +267,7 @@ func readListing(game matcher.Game, p product) listing {
 	}
 	l.name = strings.TrimSpace(bracketRE.ReplaceAllString(l.name, "")) + pitch
 	color := strings.LastIndex(l.name, " - ")
-	if game == matcher.GameYuGiOh && color > 0 && colorRE.MatchString(l.name[color+3:]) {
+	if game == matcher.GameYuGiOh && color > 0 && colorRE.MatchString(cmp.Or(french[l.name[color+3:]], l.name[color+3:])) {
 		l.addWord(l.name[color+3:])
 		l.name = l.name[:color]
 	}
@@ -222,6 +280,11 @@ func readListing(game matcher.Game, p product) listing {
 	l.name = cmp.Or(misspelt[game][l.name], l.name)
 	if game == matcher.GameGundam {
 		l.readParallel()
+	}
+	misprinted := slices.Index(l.words, "Misprint")
+	if game == matcher.GameYuGiOh && misprinted >= 0 {
+		// The datastore holds some as printings; any other game's is one copy
+		l.words[misprinted] = misprint
 	}
 	if game == matcher.GameFleshAndBlood {
 		l.readRun(parts[1:])
@@ -291,6 +354,10 @@ func (l *listing) readRun(parts []string) {
 
 func (l *listing) addWord(word string) {
 	word = strings.TrimSpace(word)
+	if l.french {
+		word = cmp.Or(french[word], word)
+	}
+	word = cmp.Or(arts[word], word)
 	finish, found := finishes[word]
 	switch {
 	case word == "" || copyRE.MatchString(word):
@@ -397,6 +464,20 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	switch b.Game {
 	case matcher.GamePokemon:
 		named = pokemonEditions(l)
+	case matcher.GameYuGiOh:
+		if l.french {
+			// The number is the English card's, and so is its name
+			_, err := b.SearchEquals(l.name)
+			name := nameNumbered(b, named[0], l.number)
+			if err != nil || strings.HasPrefix(name, l.name) {
+				l.name = cmp.Or(name, l.name)
+			}
+		}
+		// A number of the worldwide print, "SRL-EN029", under the first's name
+		worldwide := b.Sets[strings.Split(l.number, "-")[0]+"-EN"]
+		if worldwide != nil && strings.Contains(l.number, "-EN") {
+			named = append(named, worldwide.Name)
+		}
 	case matcher.GameFleshAndBlood:
 		pack := gemPackRE.FindString(strings.Join(l.words, " "))
 		if pack != "" {
@@ -489,6 +570,10 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 			continue
 		}
 		return cardID, nil
+	}
+	if b.Game == matcher.GameYuGiOh && slices.Contains(l.words, misprint) {
+		// One the datastore does not hold is a copy priced for its fault
+		return "", matcher.ErrUnsupported
 	}
 	return "", failed
 }
@@ -617,6 +702,10 @@ func matchIn(b *matcher.Backend, l listing, edition string) (string, error) {
 	if b.Game == matcher.GameFleshAndBlood && strings.HasSuffix(l.name, "(Marvel)") && !co.HasPromoType("marvel") && !strings.Contains(co.Name, "Marvel") {
 		elsewhere = true
 	}
+	misprinted := slices.ContainsFunc(co.PromoTypes, func(mark string) bool { return strings.Contains(mark, "misprint") })
+	if b.Game == matcher.GameYuGiOh && misprinted != slices.Contains(l.words, misprint) {
+		elsewhere = true
+	}
 	if elsewhere || !l.agrees(b, co) {
 		return "", fmt.Errorf("%w: %q %q on %s", errElsewhere, l.words, l.finish, co)
 	}
@@ -647,6 +736,32 @@ func (l listing) saysPromo(co *matcher.CardObject) bool {
 	return len(marks) == 0 || slices.ContainsFunc(l.words, func(word string) bool {
 		return !slices.ContainsFunc(words(word), func(w string) bool { return !strings.Contains(joined, w) }) && len(words(word)) > 2
 	})
+}
+
+// nameNumbered is the name of the Yu-Gi-Oh card with a number, in the set of
+// its shelf or else in any: the number has the code of its set in it.
+func nameNumbered(b *matcher.Backend, edition, number string) string {
+	if number == "" {
+		return ""
+	}
+	codes := b.AllSets
+	set, err := b.GetSetByName(edition)
+	if err == nil && slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Number == number }) {
+		codes = []string{set.Code}
+	}
+	name := ""
+	for _, code := range codes {
+		for _, card := range b.Sets[code].Cards {
+			if card.Number != number || card.Name == name {
+				continue
+			}
+			if name != "" {
+				return ""
+			}
+			name = card.Name
+		}
+	}
+	return name
 }
 
 // setNumbered is the set holding the Flesh and Blood card a listing numbers:
@@ -681,8 +796,9 @@ func fabPromos(set string) bool {
 }
 
 // reprintRE finds the year of a Yu-Gi-Oh set's later print, "2020 Date
-// Reprint", which has the numbers of the first.
-var reprintRE = regexp.MustCompile(`\b(20\d\d) (?:Date )?Reprint\b`)
+// Reprint" or "Unlimited 25th Anniversary Edition", which has the numbers of
+// the first.
+var reprintRE = regexp.MustCompile(`\b(20\d\d) (?:Date )?Reprint\b|\b(25th Anniversary) Edition\b`)
 
 func (l listing) reprint() bool {
 	return slices.ContainsFunc(l.words, reprintRE.MatchString)
@@ -690,12 +806,12 @@ func (l listing) reprint() bool {
 
 // reprints are the sets of the print a listing names holding its number.
 func reprints(b *matcher.Backend, l listing) []string {
-	year := reprintRE.FindStringSubmatch(strings.Join(l.words, " "))[1]
+	run := reprintRE.FindStringSubmatch(strings.Join(l.words, " "))
 	var named []string
 	for _, code := range b.AllSets {
 		set := b.Sets[code]
 		m := reprintRE.FindStringSubmatch(set.Name)
-		if m != nil && m[1] == year && slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Number == l.number }) {
+		if m != nil && m[2] == run[2] && (m[1] == run[1] || strings.HasPrefix(set.ReleaseDate, run[1])) && slices.ContainsFunc(set.Cards, func(card matcher.Card) bool { return card.Number == l.number }) {
 			named = append(named, set.Name)
 		}
 	}
@@ -791,7 +907,7 @@ func (l listing) agrees(b *matcher.Backend, co *matcher.CardObject) bool {
 		// The datastore calls some promos of one run unlimited
 		return co.Finish == said || !first && !severalFinishes(b, co)
 	case strings.HasPrefix(said, "unlimited"):
-		return !first && co.Finish != "limited"
+		return !first && (co.Finish != "limited" || !severalFinishes(b, co))
 	case said != "" && matcher.IsFoilFinish(said) != matcher.IsFoilFinish(co.Finish):
 		return false
 	}
@@ -838,6 +954,11 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Bushwack":             "Bushwhack",
 		"Mischevious Marai":    "Mischievous Marai",
 		"Shadowcloaked Lurker": "Shadowblade Lurker",
+	},
+	matcher.GameYuGiOh: {
+		"Dark Magician A":  "Dark Magician",
+		"Fissue":           "Fissure",
+		"Minefielddriller": "Minefieldriller",
 	},
 	matcher.GameLorcana: {
 		"Magic Carpet - The Flying Rug":   "Magic Carpet - Flying Rug",
@@ -906,6 +1027,11 @@ var editions = map[matcher.Game]map[string]string{
 		"One Piece Promos":         "One Piece Promotion Cards",
 		"One Piece Promo Cards":    "One Piece Promotion Cards",
 		"Starter Deck 10: Ultra Deck: The Three Captains": "Ultra Deck The Three Captains",
+	},
+	matcher.GameYuGiOh: {
+		"Legendary Collection: 25th Anniversary": "Legendary Collection: 25th Anniversary Edition",
+		"Legendary Decks I":                      "King of Games: Yugi's Legendary Decks",
+		"Yugi's Legendary Decks":                 "King of Games: Yugi's Legendary Decks",
 	},
 	matcher.GameFleshAndBlood: {
 		"Round the Table":                 "Round the Table: TCCxLSS",

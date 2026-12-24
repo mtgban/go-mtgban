@@ -172,8 +172,16 @@ func TestYuGiOh(t *testing.T) {
 		{"Blue-Eyes White Dragon - JMP-001 - Ultra Rare - Limited Edition", "Shonen Jump Magazine Promos", "Blue-Eyes White Dragon|JMP|JMP-001|unlimited"},
 		{"7 Colored Fish - MRD-098 - Common - Limited Edition", "Metal Raiders", ""},
 		// Sold in the other run alone, and numbered for another region
-		{"Goblin Fan - TFK-003 - Secret Rare - Unlimited Edition", "Video Game Promos", ""},
-		{"Relinquished - SRL-EN029 - Ultra Rare - Unlimited Edition", "Spell Ruler", ""},
+		{"Goblin Fan - TFK-003 - Secret Rare - Unlimited Edition", "Video Game Promos", "Goblin Fan|TFK|TFK-003|limited"},
+		{"Relinquished - SRL-EN029 - Ultra Rare - Unlimited Edition", "Spell Ruler", "Relinquished|SRL-EN|SRL-EN029|unlimited"},
+		// An English card under its French name
+		{"Grande Pretresse de la Prophetie - REDU-EN020 - Secret Rare - 1ere edition // Return of the Duelist - REDU", "Return of the Duelist - REDU", "High Priestess of Prophecy|REDU|REDU-EN020|1stedition"},
+		{"Grande Pretresse de la Prophetie - REDU-FR020 - Secret Rare - 1ere edition // Return of the Duelist - REDU", "Return of the Duelist - REDU", ""},
+		{"Gatling Dragon - FET-EN035 -- Ultimate Rare - 1st Edition", "Flaming Eternity Singles", "Gatling Dragon|FET|FET-EN035|1stedition"},
+		{"Ten Thousand Dragon - BLAR-EN10K - 10000 Secret Rare - 1st Edition", "Battles of Legend: Armageddon", "Ten Thousand Dragon|BLAR|BLAR-EN10K|1stedition"},
+		// A misprint the datastore holds, and one it does not
+		{"Infinite Impermanence - SDWD-EN031 - Common - Unlimited Edition (Misprint)", "Structure Deck: Blue-Eyes White Destiny", "Infinite Impermanence|SDWD|SDWD-EN031|unlimited"},
+		{"Hane-Hane - LOB-EN110 - Rare - Unlimited Edition (Misprint)", "Legend of Blue Eyes White Dragon", ""},
 		// Sold in two arts the listing does not tell
 		{"Crush Card Virus - LCKC-EN046 - Ultra Rare - 1st Edition", "Legendary Collection: Kaiba", ""},
 	})
@@ -208,8 +216,8 @@ func TestYuGiOhPrints(t *testing.T) {
 		{"YummySnatchy (Emblazoned Alternate Art) - 26LP-EN005 - Secret Rare - 1st Edition", limited, "713332"},
 		{"Ally of Justice Catastor - HAC1-EN090 - Common - 1st Edition (Duel Terminal)", "Hidden Arsenal: Chapter 1", "265607"},
 		{"Right Arm of the Forbidden One - RP01-EN019 - Rare - Unlimited Edition (2020 Date Reprint)", "Retro Pack", "564166"},
-		// A reprint of a year the datastore does not have
-		{"Dark Magician - LDK2-ENY10 - Common - Unlimited Edition (2024 Reprint)", "Legendary Decks II", ""},
+		// A reprint the datastore names for another year than it came out in
+		{"Dark Magician - LDK2-ENY10 - Common - Unlimited Edition (2024 Reprint)", "Legendary Decks II", "543138"},
 	} {
 		cardID, err := match(b, readListing(b.Game, product{name: tc.name, category: tc.category}))
 		got := ""
