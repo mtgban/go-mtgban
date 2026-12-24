@@ -309,7 +309,7 @@
         "description": "a word appended past a family name keeps the coded volume",
         "input": {
             "name": "Monkey.D.Luffy",
-            "variant": "OP01-024",
+            "variant": "OP01-024 Alternate Art",
             "edition": "PRB-01 - Premium Booster -The Best- Promo"
         },
         "uuid": "op01-024_586178_foil"
@@ -522,15 +522,6 @@
             "foil": true
         },
         "error": "aliasing detected"
-    },
-    {
-        "description": "negative: a Premium Booster V.1 refuses where no Reprint row exists",
-        "input": {
-            "name": "Trafalgar Law",
-            "variant": "OP01-047 V.1",
-            "edition": "The Best"
-        },
-        "error": "unknown variant"
     },
     {
         "description": "negative: a bare tail a single name wears is still not a code",

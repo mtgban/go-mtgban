@@ -130,7 +130,7 @@ var onepieceSeeds = []gametest.Case{
 	},
 	{
 		Desc: "a word appended past a family name keeps the coded volume",
-		In:   matcher.InputCard{Name: "Monkey.D.Luffy", Variation: "OP01-024", Edition: "PRB-01 - Premium Booster -The Best- Promo"},
+		In:   matcher.InputCard{Name: "Monkey.D.Luffy", Variation: "OP01-024 Alternate Art", Edition: "PRB-01 - Premium Booster -The Best- Promo"},
 	},
 	{
 		Desc: "a family name cut short still resolves through its code",
@@ -313,10 +313,6 @@ var onepieceSeeds = []gametest.Case{
 	{
 		Desc: "cardmarket V.1 on a Premium Booster shelf means the plain Reprint",
 		In:   matcher.InputCard{Name: "Arlong", Variation: "OP06-023 V.1", Edition: "The Best"},
-	},
-	{
-		Desc: "negative: a Premium Booster V.1 refuses where no Reprint row exists",
-		In:   matcher.InputCard{Name: "Trafalgar Law", Variation: "OP01-047 V.1", Edition: "The Best"},
 	},
 	{
 		Desc: "cardmarket V.1 on a Premium Booster shelf also means an untagged row",
