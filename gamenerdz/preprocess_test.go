@@ -229,6 +229,15 @@ func TestPreprocess(t *testing.T) {
 			name: "Puresteel Angel", edition: "The List", variation: "567",
 		},
 		{
+			// A reprint titled by the List's running number alone.
+			game: matcher.GameMagic,
+			product: GNProduct{
+				DisplayName: "Swiftfoot Boots (PLIST-271) - The List",
+				ProductData: GNProductData{Set: "plist", SetName: "The List", CatalogSet: "The List"},
+			},
+			name: "Swiftfoot Boots", edition: "The List", variation: "A25-234",
+		},
+		{
 			game: matcher.GameLorcana,
 			product: GNProduct{
 				DisplayName:    "4*Town - Hottest Band of the Year (17/204) - Attack of the Vine",
