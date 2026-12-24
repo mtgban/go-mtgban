@@ -13,24 +13,18 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/mtgban/go-mtgban/internal/storefront"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
 const (
 	buylistHost = "https://buylist.401games.ca"
-	storefront  = "https://store.401games.ca"
-	// The storefront's Storefront API, read without a token: it answers
-	// everything but stock counts.
-	storefrontGraphQL = storefront + "/api/2025-01/graphql.json"
+	storeURL    = "https://store.401games.ca"
 
 	staticUA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:135.0) Gecko/20100101 Firefox/135.0"
 
 	// The deepest page the buylist serves; past it the last one repeats.
 	buylistMaxPage = 1000
-	// The most products the storefront serves one query, and the most one
-	// request may name.
-	storefrontWindow = 25000
-	storefrontPage   = 250
 )
 
 // siteGame is one game of the buylist site's own configuration.
@@ -58,54 +52,22 @@ type buylistPage struct {
 	PerPage int `json:"per_page"`
 }
 
-// shopifyProduct is a storefront product as the Storefront API answers it.
-type shopifyProduct struct {
-	ID          string   `json:"id"`
-	Title       string   `json:"title"`
-	Handle      string   `json:"handle"`
-	ProductType string   `json:"productType"`
-	CreatedAt   string   `json:"createdAt"`
-	Tags        []string `json:"tags"`
-	Variants    struct {
-		Nodes []struct {
-			ID               string `json:"id"`
-			Title            string `json:"title"`
-			SKU              string `json:"sku"`
-			AvailableForSale bool   `json:"availableForSale"`
-			Price            struct {
-				Amount float64 `json:"amount,string"`
-			} `json:"price"`
-		} `json:"nodes"`
-	} `json:"variants"`
-}
-
-// A single has five conditions at most.
-const productFields = `id title handle productType createdAt tags
-variants(first: 10) { nodes { id title sku availableForSale price { amount } } }`
-
-const productsQuery = `query($query: String!, $after: String) {
-products(first: 250, after: $after, sortKey: CREATED_AT, query: $query) {
-pageInfo { hasNextPage endCursor } nodes { ` + productFields + ` } } }`
-
-const nodesQuery = `query($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { ` + productFields + ` } } }`
-
 const productGID = "gid://shopify/Product/"
 
 // client reads 401 Games' buylist site and its Shopify storefront.
 type client struct {
-	http          *http.Client
-	buylistURL    string
-	storefrontURL string
+	http       *http.Client
+	buylistURL string
+	store      *storefront.Client
 }
 
 func newClient() *client {
-	return &client{
-		// The buylist answers 429 with a Retry-After past a burst, which
-		// the retries wait out.
-		http:          mtgban.NewHTTPClient(mtgban.WithHTTPRetries(10)),
-		buylistURL:    buylistHost,
-		storefrontURL: storefrontGraphQL,
-	}
+	// The buylist answers 429 with a Retry-After past a burst, which the
+	// retries wait out.
+	httpClient := mtgban.NewHTTPClient(mtgban.WithHTTPRetries(10))
+	store := storefront.New(httpClient, storeURL)
+	store.PagePause = 0
+	return &client{http: httpClient, buylistURL: buylistHost, store: store}
 }
 
 func (c *client) do(req *http.Request, wantJSON bool) ([]byte, error) {
@@ -205,113 +167,25 @@ func (c *client) buylistSet(ctx context.Context, gameKey, set string) ([]buylist
 	return cards, fmt.Errorf("set %q runs past page %d", set, buylistMaxPage)
 }
 
-func (c *client) graphQL(ctx context.Context, query string, variables map[string]any, out any) error {
-	body, err := json.Marshal(map[string]any{"query": query, "variables": variables})
-	if err != nil {
-		return err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.storefrontURL, bytes.NewReader(body))
-	if err != nil {
-		return err
-	}
-	req.Header.Set("Content-Type", "application/json")
-	data, err := c.do(req, true)
-	if err != nil {
-		return err
-	}
-	var response struct {
-		Data   json.RawMessage `json:"data"`
-		Errors []struct {
-			Message string `json:"message"`
-		} `json:"errors"`
-	}
-	err = json.Unmarshal(data, &response)
-	if err != nil {
-		return err
-	}
-	if len(response.Errors) > 0 {
-		return fmt.Errorf("storefront: %s", response.Errors[0].Message)
-	}
-	return json.Unmarshal(response.Data, out)
-}
-
-// storefrontProducts hands fn every storefront product the search query
-// matches, oldest first. One query serves 25,000 products at most, so
-// the walk starts a new one from the creation time it reached; the products
-// sharing that time are served twice and handed over once.
-func (c *client) storefrontProducts(ctx context.Context, query string, fn func(shopifyProduct)) error {
-	seen := map[string]bool{}
-	since := ""
-	for {
-		q := query
-		if since != "" {
-			q += fmt.Sprintf(" AND created_at:>='%s'", since)
-		}
-		from := since
-		served := 0
-		var after any
-		for {
-			var response struct {
-				Products struct {
-					PageInfo struct {
-						HasNextPage bool   `json:"hasNextPage"`
-						EndCursor   string `json:"endCursor"`
-					} `json:"pageInfo"`
-					Nodes []shopifyProduct `json:"nodes"`
-				} `json:"products"`
-			}
-			err := c.graphQL(ctx, productsQuery, map[string]any{"query": q, "after": after}, &response)
-			if err != nil {
-				return err
-			}
-			products := response.Products
-			for _, product := range products.Nodes {
-				if !seen[product.ID] {
-					seen[product.ID] = true
-					fn(product)
-				}
-				since = product.CreatedAt
-			}
-			served += len(products.Nodes)
-			if !products.PageInfo.HasNextPage {
-				return nil
-			}
-			if served+storefrontPage > storefrontWindow {
-				break
-			}
-			after = products.PageInfo.EndCursor
-		}
-		if since == from {
-			return fmt.Errorf("more than %d products created at %s", storefrontWindow, since)
-		}
-	}
-}
-
 // storefrontByID answers the storefront products of the ids given, at most
 // 250 of them, keyed by id. A product the storefront does not publish is
 // left out.
-func (c *client) storefrontByID(ctx context.Context, ids []int64) (map[int64]shopifyProduct, error) {
+func (c *client) storefrontByID(ctx context.Context, ids []int64) (map[int64]storefront.Product, error) {
 	gids := make([]string, 0, len(ids))
 	for _, id := range ids {
 		gids = append(gids, productGID+strconv.FormatInt(id, 10))
 	}
-	var response struct {
-		Nodes []*shopifyProduct `json:"nodes"`
-	}
-	err := c.graphQL(ctx, nodesQuery, map[string]any{"ids": gids}, &response)
+	found, err := c.store.ByID(ctx, gids)
 	if err != nil {
 		return nil, err
 	}
-	products := map[int64]shopifyProduct{}
-	for _, product := range response.Nodes {
-		if product == nil {
-			continue
-		}
+	products := map[int64]storefront.Product{}
+	for _, product := range found {
 		id, err := shopifyID(product.ID)
 		if err != nil {
 			return nil, err
 		}
-		products[id] = *product
+		products[id] = product
 	}
 	return products, nil
 }
