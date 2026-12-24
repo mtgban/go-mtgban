@@ -107,6 +107,8 @@ var ygoBlueprintNumbers = map[int]string{
 	// B. Dragon, which the English JMP-001 and JMP-002 are not.
 	208973: "JMP-EN001",
 	208974: "JMP-EN002",
+	// The 2026 prize Solemn Judgment, filed as 003.
+	415386: "26YC-EN003",
 }
 
 // ygoNoRow are the blueprints in ygoBlueprintNumbers whose printing the
