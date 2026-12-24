@@ -799,6 +799,13 @@ var unsupportedBlueprints = map[int]bool{
 	77187: true, // Necro Fleur, WC11-EN001
 	77186: true, // Sorcière de Fleur, WC11-EN002
 	77188: true, // Z-One, WC11-EN003
+	// Duelist of the Roses, Spanish.
+	70988: true, // Blue-Eyes White Dragon, S001
+	70990: true, // Dark Magician, S002
+	70989: true, // Exodia the Forbidden One, S003
+	// Oversized prints no datastore carries.
+	238768: true, // Latias, Jumbo Oversized, Japanese
+	238776: true, // Oricorio, Jumbo Oversized, Japanese
 }
 
 // riftboundPrototypeShelf holds the SAMPLE demo cards, which no datastore
