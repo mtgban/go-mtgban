@@ -221,7 +221,10 @@ var (
 	sealedSetOfRe = regexp.MustCompile(`(?i)\bset of \d+\b`)
 	// sealedExtraRe matches what the store shelves beside sealed product:
 	// opened singles sold as a set, and merchandise.
-	sealedExtraRe = regexp.MustCompile(`(?i)\b(?:complete set|mini portfolio|notebook|stickers|collector's guide)\b`)
+	sealedExtraRe = regexp.MustCompile(`(?i)\b(?:complete set|basic land pack|mini portfolio|notebook|stickers|collector's guide)\b`)
+	// sealedDeckSetRe matches every deck of a release sold together, which is
+	// a product where a complete set of cards is not.
+	sealedDeckSetRe = regexp.MustCompile(`(?i)\bcomplete set\b.*\bdecks\b`)
 )
 
 // sealedNames rewrites a title toward the catalog's wording, most telling
@@ -279,20 +282,24 @@ func (bom *Sealed) matchProduct(row Listing) mtgban.SealedMatch {
 // findByName returns the product title names, or why there is none. Magic's
 // older titles order their words freely, so it goes by the words alone, and
 // so does a set of several in any game: the resolver would forgive the words
-// that tell one such set from another.
+// that tell one such set from another. Magic's words are read first, since
+// its datastore holds land packs and other languages under those very words.
 func (bom *Sealed) findByName(title string) (uuid, reason string) {
-	if bom.backend.Game == matcher.GameMagic {
+	isMagic := bom.backend.Game == matcher.GameMagic
+	if isMagic {
 		uuid, found := bom.index.find(title)
-		if !found {
-			return "", sealedNoMatch
+		if found {
+			return uuid, ""
 		}
-		return uuid, ""
 	}
-	if sealedExtraRe.MatchString(title) {
+	if sealedExtraRe.MatchString(title) && !sealedDeckSetRe.MatchString(title) {
 		return "", sealedNotSealed
 	}
 	if matcher.SealedIsLanguageVariant(title) {
 		return "", sealedLanguage
+	}
+	if isMagic {
+		return "", sealedNoMatch
 	}
 	for _, name := range sealedNames(title) {
 		if sealedSetOfRe.MatchString(name) {

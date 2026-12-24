@@ -50,7 +50,12 @@ func TestSealedMatchProduct(t *testing.T) {
 				{"7", "Anything the id names", "Theros Booster Box", mtgban.SealedByID, ""},
 				{"8", "Magic: The Gathering - Star Trek Bundle", "Star Trek Bundle", mtgban.SealedByName, ""},
 				{"9", "Boosterbox Theros (36 boosters)", "", mtgban.SealedRefused, sealedHoldsOwnID},
-				{"10", "Foil Basic Land Pack Kaldheim (40 cards)", "", mtgban.SealedRefused, sealedNoMatch},
+				// Loose cards the store packs itself.
+				{"10", "Foil Basic Land Pack Kaldheim (40 cards)", "", mtgban.SealedRefused, sealedNotSealed},
+				{"11", "Magic: The Gathering - Star Trek: Complete Set", "", mtgban.SealedRefused, sealedNotSealed},
+				// Every deck of a release is a product, here one these words do not reach.
+				{"12", "Commander 2018 complete set of decks", "", mtgban.SealedRefused, sealedNoMatch},
+				{"13", "Booster Morningtide (Italian)", "", mtgban.SealedRefused, sealedLanguage},
 			},
 		},
 		matcher.GamePokemon: {
