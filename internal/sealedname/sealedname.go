@@ -31,7 +31,7 @@ var gameBrands = map[matcher.Game]*regexp.Regexp{
 	matcher.GameLorcana:       regexp.MustCompile(`(?i)(?:\bdisney )?\blorcana\b(?: tcg\b)?`),
 	matcher.GameRiftbound:     regexp.MustCompile(`(?i)\[?\briftbound\b(?::? league of legends\b)?(?: (?:tcg|trading card game)\b)?\]?`),
 	matcher.GameGundam:        regexp.MustCompile(`(?i)\[?\bgundam(?:cg)?\b(?: (?:trading )?(?:card game|tcg|cg)\b)?\]?`),
-	matcher.GamePalworld:      regexp.MustCompile(`(?i)\bpalworld\b(?: tcg\b)?`),
+	matcher.GamePalworld:      regexp.MustCompile(`(?i)\bpalworld\b(?: [to]cg\b)?`),
 	matcher.GameFleshAndBlood: regexp.MustCompile(`(?i)\bflesh (?:and|&) blood\b(?: tcg\b)?`),
 }
 
@@ -45,9 +45,9 @@ var (
 	// wornRe matches a product whose box is not in new condition.
 	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box wear)\b`)
 	// asideRe matches the notes on a sale or on what a product holds.
-	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|^\*\*[^*]+\*\*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
+	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|order \d+|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|^\*\*[^*]+\*\*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
 	// codeRe matches a set's code, and its number at Lorcana.
-	codeRe = regexp.MustCompile(`(?i)[\[(]?\b(?:(OP|EB|ST|GD|SV|ME|SWSH|SM|PRB)[- ]?(\d+(?:\.5)?)|set (\d+)\b)[\])]?`)
+	codeRe = regexp.MustCompile(`(?i)[\[(]?\b(?:(OP|EB|ST|GD|SC|SV|ME|SWSH|SM|PRB)[- ]?(\d+(?:\.5)?)|set (\d+)\b)[\])]?`)
 	// countRe matches a count of products sold as one.
 	countRe = regexp.MustCompile(`(?i)\b(?:set of|all|x) ?(\d+)\b|^(\d+)x? `)
 	// packsRe matches a count of packs, which one pack does not hold.
@@ -73,6 +73,9 @@ var wordings = map[matcher.Game][]struct {
 }{
 	matcher.GameMagic: {
 		{regexp.MustCompile(`(?i)\bpre-release\b`), "Prerelease"},
+		{regexp.MustCompile(`(?i)\bspiderman\b`), "Spider-Man"},
+		{regexp.MustCompile(`(?i)\bsecret lair series\b:?`), "Secret Lair Drop"},
+		{regexp.MustCompile(`(?i)\bscene boxes\b`), "Scene Box"},
 		{regexp.MustCompile(`(?i)\bLOTR\b|\bsecret lair x playstation -`), " "},
 		{regexp.MustCompile(`(?i)\bmagic (20\d\d)(?: \(?M\d\d\)?)?`), "$1 Core Set"},
 		{regexp.MustCompile(`(?i)\bportal 3 kingdoms\b`), "Portal Three Kingdoms"},
@@ -110,10 +113,12 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i) -+ ?(?:scarlet (?:&|and) violet|sword (?:&|and) shield|sun (?:&|and) moon|mega evolution) - `), " - "},
 		{regexp.MustCompile(`(?i)\b30th celebration anniversary\b`), "30th Celebration"},
 		{regexp.MustCompile(`(?i)\bcollection box\b`), "Collection"},
+		{regexp.MustCompile(`(?i)\((?:black bolt & white flare|30th anniversary)\)`), " "},
+		{regexp.MustCompile(`(?i)\b(?:pack booster blister|pack blister booster)\b`), "Pack Blister"},
 		{regexp.MustCompile(`(?i)\b(sword (?:&|and) shield|mega evolution)(?: -)? base set\b`), "$1"},
 		{regexp.MustCompile(`(?i)\bknockout\b`), "Knock Out"},
 		{regexp.MustCompile(`(?i)\bsleeved booster case\b`), "Sleeved Booster Pack Case"},
-		{regexp.MustCompile(`(?i)\bprerelease build & battle (?:kit|box)\b`), "Build & Battle Box"},
+		{regexp.MustCompile(`(?i)\bprerelease build & battle (?:kit|box)\b|\bbuild & battle kit\b`), "Build & Battle Box"},
 		{regexp.MustCompile(`(?i)\bbuild & battle$`), "Build & Battle Box"},
 		{regexp.MustCompile(`(?i)\bbuild & battle (?:display )?box display\b`), "Build & Battle Display"},
 		{regexp.MustCompile(`(?i)\bloose booster\b`), "Booster"},
@@ -125,7 +130,8 @@ var wordings = map[matcher.Game][]struct {
 	matcher.GameYuGiOh: {
 		{regexp.MustCompile(`(?i)\bfirst edition\b`), "1st Edition"},
 		{regexp.MustCompile(`(?i)\bmega[- ]tin mega[- ]pack\b`), "Mega-Pack"},
-		{regexp.MustCompile(`(?i)\bdisplay box\b`), "Display"},
+		{regexp.MustCompile(`(?i)\bdisplay box\b|\b\d+-box display\b`), "Display"},
+		{regexp.MustCompile(`\([A-Z]{4}\)`), " "},
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
 		{regexp.MustCompile(`(?i)\bbooster display\b`), "Booster Box"},
 		{regexp.MustCompile(`(?i)\bchronicles(?: deck)?:? *-? *(?:structure deck *-? *)?spirit charmers\b(?: structure deck\b)?`), "The Chronicles Deck: Spirit Charmers (All-Foil Edition) Deck"},
@@ -142,7 +148,10 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bvault\b(?: bundle\b)?`), "Vault Bundle"},
 		{regexp.MustCompile(`(?i)- deck\b`), "Champion Deck"},
 		{regexp.MustCompile(`(?i)(?:\b(?:champion|showdown) decks?\b[: -]*)?\b(\w+) vs?\.? (\w+)(?: showdown decks?)?$`), "Showdown Decks: $1 vs $2"},
-		{regexp.MustCompile(`(?i)\bproving grounds box set\b`), "Origins - Proving Grounds Box Set"},
+		{regexp.MustCompile(`(?i)\bproving grounds\b(?: box set\b)?`), "Origins - Proving Grounds Box Set"},
+	},
+	matcher.GamePalworld: {
+		{regexp.MustCompile(`(?i)[\[(]?\b1st edition\b[\])]?`), " "},
 	},
 	matcher.GameGundam: {
 		{regexp.MustCompile(`(?i)\b(?:g )?generation eternal\b( - )?`), " "},
@@ -570,7 +579,8 @@ func (f *Finder) names(title string) (names []string, set string) {
 				names = append(names, packArtRe.ReplaceAllString(name, "$1"))
 			}
 			// A set has several, each of its own card
-			if checklaneCardRe.MatchString(name) {
+			at := checklaneRe.FindStringIndex(name)
+			if at != nil && wordRe.MatchString(strings.ToLower(name[at[1]:])) {
 				names = append(names, checklaneRe.ReplaceAllString(name, "Single Pack Blister"), checklaneRe.ReplaceAllString(name, "Premium Checklane Blister"))
 			}
 		}
@@ -596,8 +606,6 @@ func (f *Finder) names(title string) (names []string, set string) {
 
 var (
 	checklaneRe = regexp.MustCompile(`(?i)\b(?:premium )?checklane blister\b(?: pack\b)?`)
-	// checklaneCardRe matches a checklane blister whose card is named.
-	checklaneCardRe = regexp.MustCompile(checklaneRe.String() + `\W+\w`)
 	// boxSetRe matches what the datastore leaves out of a boxed product's name.
 	boxSetRe       = regexp.MustCompile(`(?i)[ -]+(?:2-player )?box set$`)
 	plainBoosterRe = regexp.MustCompile(`(?i)\bbooster (?:pack|box)\b`)

@@ -66,8 +66,85 @@ func (s *Sealed) dearest(p product) float64 {
 // openedRe matches the variants of a product that is not new.
 var openedRe = regexp.MustCompile(`(?i)\b(?:damaged|used|opened)\b`)
 
+var (
+	// boosterRE matches the booster a title closes with, some naming two.
+	boosterRE = regexp.MustCompile(`(?i)\bbooster (?:packs?|box(?:es)?)(?: & (?:boxes|cases))?$`)
+	// oneBoosterRE matches a variant that is a pack or a box.
+	oneBoosterRE = regexp.MustCompile(`(?i)^(?:1x? )?(?:sealed )?(booster (?:pack|box))\b`)
+	// holdsRE matches a variant holding many of the product.
+	holdsRE = regexp.MustCompile(`(?i)^(?:factory )?sealed (case|display) of \d+`)
+	// countedRE matches the count a variant opens with.
+	countedRE = regexp.MustCompile(`(?i)^(?:(\d+)x? |(?:complete|factory sealed)\b)`)
+	// namedRE matches the card a variant's blister shows.
+	namedRE = regexp.MustCompile(` \([A-Z][a-z]+\)$`)
+	// colorRE matches what a variant says of the card it names.
+	colorRE = regexp.MustCompile(` \([^()]*\)$`)
+	// plainBoxRE matches a variant that says no more than box.
+	plainBoxRE = regexp.MustCompile(`(?i)^1x? box\b`)
+	// boxedRE matches a title that says what the product comes in.
+	boxedRE = regexp.MustCompile(`(?i)\b(?:box|collection|tin)\b`)
+)
+
+// variantTitle is the title of the product a variant is, "" where it is
+// several of them.
+func variantTitle(title, variant string) string {
+	booster := oneBoosterRE.FindStringSubmatch(variant)
+	holds := holdsRE.FindStringSubmatch(variant)
+	counted := countedRE.FindStringSubmatch(variant)
+	random := strings.Contains(strings.ToLower(variant), "(random)")
+	switch {
+	case variant == "" || variant == "Default Title" || variant == "Original" || variant == "Reprint":
+		return title
+	case booster != nil && boosterRE.MatchString(title):
+		return boosterRE.ReplaceAllString(title, booster[1])
+	case booster != nil:
+		return title + " " + booster[1]
+	case holds != nil:
+		return boosterRE.ReplaceAllStringFunc(title, func(s string) string {
+			if strings.HasSuffix(strings.ToLower(s), "cases") {
+				return "Booster Box"
+			}
+			return s
+		}) + " " + holds[1]
+	case counted == nil:
+		return title + " (" + colorRE.ReplaceAllString(variant, "") + ")"
+	case counted[1] != "1", random && !strings.Contains(variant, "Booster Pack"):
+		return ""
+	case plainBoxRE.MatchString(variant) && !boxedRE.MatchString(title):
+		return title + " Box"
+	case random:
+		return title
+	}
+	return title + namedRE.FindString(variant)
+}
+
+// splitVariants makes each variant a product of its own, under its own id.
+func splitVariants(products []product) []product {
+	var split []product
+	for _, p := range products {
+		variants := p.Variants.Nodes
+		if len(variants) == 1 && variants[0].Title == "Default Title" {
+			split = append(split, p)
+			continue
+		}
+		title := p.Title
+		for _, v := range variants {
+			p.Title = variantTitle(title, v.Title)
+			if p.Title == "" {
+				continue
+			}
+			p.ID, p.Variants.Nodes = v.ID, []variant{v}
+			split = append(split, p)
+		}
+	}
+	return split
+}
+
 // price records what each matched product sells for.
 func (s *Sealed) price(products []product) {
+	if s.store.sealedVariants {
+		products = splitVariants(products)
+	}
 	listings := make([]sealedname.Listing, len(products))
 	for i, p := range products {
 		listings[i] = sealedname.Listing{ID: lastPart(p.ID), Title: p.Title, Shelf: p.ProductType, Dearest: s.dearest(p)}

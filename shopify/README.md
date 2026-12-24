@@ -28,7 +28,7 @@ takes about 15,000 of them, near nine hours one at a time. It is not scraped.
 
 | Reader | Shops | Spelling |
 |---|---|---|
-| `binderPOS` | Astral, Fusion, Game Theory, Gamezilla, Hairy Tarantula | `Name (Variation) [Edition]`, SKU `MH2-478-EN-NF-1`; Fusion's SKU holds no number |
+| `binderPOS` | Astral, Fusion, Game Theory, Gamezilla, Hairy Tarantula, Pokemon Plug | `Name (Variation) [Edition]`, SKU `MH2-478-EN-NF-1`; Fusion's SKU holds no number |
 | `hashSKU` | Spanky's | the same titles, SKU `MTG-ZEN-021-<hash>-1` |
 | `cardCompanion` | Axion Now, Troll Trader, Union County | `Forest (325) - PIP`, SKU `cc-pip-forest-325-nm-nf`, variants `Foil / Near Mint` |
 | `codeTitle` | Smoke and Mirrors | `Name (Variation) (115) (MB2)` |
@@ -124,9 +124,17 @@ whose set, number, rarity or finish the listing contradicts.
 
 `<shop>_sealed` prices the new, unopened product a shop sells, from the
 searches in its row's `sealed`. Game Theory sells none, and Card Monster Games'
-is not run. Smoke and Mirrors' One Piece shelf was all Japanese when read, so
-it is not run. Stomping Grounds sells its sealed product on a shop of its own
+is not run. CollectorStore, Paladin Cards and The Game Capital sell no singles
+here. Smoke and Mirrors' One Piece shelf was all Japanese when read, so it is
+not run. Stomping Grounds sells its sealed product on a shop of its own
 (`sealedURL`), which keeps event tickets under no product type.
+
+Pokemon Plug and The Game Capital list several products as the variants of one
+(`sealedVariants`): `1 Booster Pack` beside `1 Booster Box`, a starter deck by
+its colors, a sealed case. Each is titled as the product it is and goes by its
+variant's id; several copies, and one of several at random, are left out.
+Paladin Cards files nothing by game, so all but its supplies are read for
+Pokemon and the name decides.
 
 A product is found by the shop's product id where the datastore holds it, and
 by name otherwise (`internal/sealedname`, the CrystalCommerce stores' too):

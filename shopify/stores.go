@@ -25,6 +25,11 @@ type store struct {
 	// sealed are those selecting its sealed product.
 	sealed map[matcher.Game]string
 
+	// sealedVariants marks a shop whose variants of a sealed product are
+	// products of their own, "Booster Pack" and "Booster Box", rather than
+	// conditions or branches of one.
+	sealedVariants bool
+
 	// read reads its Magic listings, readGame those of every other game.
 	read     format
 	readGame gameFormat
@@ -63,6 +68,14 @@ func sealedVendor(vendor string) string {
 	return types("Beginner Box", "Blister", "Booster Box", "Booster Pack", "Bundle", "Collection Box", "Deck",
 		"Elite Trainer Box", "Gift Set", "Pre-Release Kit", "Promo Box", "Secret Lair", "Special Pack",
 		"Theme Booster", "Tin") + " AND vendor:'" + vendor + "'"
+}
+
+// tagged is the search of products carrying every one of the tags.
+func tagged(names ...string) string {
+	for i, name := range names {
+		names[i] = "tag:'" + name + "'"
+	}
+	return strings.Join(names, " AND ")
 }
 
 // shelves is the search of a shop spelling the way to each type out.
@@ -108,6 +121,20 @@ var stores = []store{
 		url:   "https://cardmonstergames.com",
 		games: map[matcher.Game]string{matcher.GameMagic: mtgSingles},
 		read:  gradeTitle,
+	},
+	{
+		key: "collectorstore", name: "CollectorStore", shorthand: "CSTORE",
+		url: "https://collectorstore.com",
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         types("Games - Magic The Gathering"),
+			matcher.GameFleshAndBlood: types("Games - Other") + " AND title:Flesh",
+			matcher.GameGundam:        types("Games - Other") + " AND title:Gundam",
+			matcher.GameLorcana:       types("Games - Lorcana"),
+			matcher.GameOnePiece:      types("Games - One Piece"),
+			matcher.GamePokemon:       types("Games - Pokemon", "Games - Pokemon (English)"),
+			matcher.GameRiftbound:     types("Games - Riftbound"),
+			matcher.GameYuGiOh:        types("Games - Yu-Gi-Oh!"),
+		},
 	},
 	{
 		key: "fusiongaming", name: "Fusion Gaming", shorthand: "FUSION", country: "CA",
@@ -202,6 +229,28 @@ var stores = []store{
 		read: pairTitle, readGame: pairGame,
 	},
 	{
+		// It shelves nothing by game, so its Pokemon goes by name alone.
+		key: "paladincards", name: "Paladin Cards", shorthand: "PALADIN",
+		url: "https://paladincards20.com",
+		sealed: map[matcher.Game]string{
+			matcher.GamePokemon: "NOT tag:'Supply' AND NOT tag:'Yu-Gi-Oh!' AND NOT tag:'Hololive'",
+			matcher.GameYuGiOh:  tagged("Yu-Gi-Oh!"),
+		},
+	},
+	{
+		key: "pokemonplug", name: "Pokemon Plug", shorthand: "PKPLUG",
+		url: "https://pokemonplug.com",
+		games: map[matcher.Game]string{
+			matcher.GamePokemon: types("Single Card", "Pokemon Single"),
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GamePokemon: types("Sealed Product") + " AND " + tagged("Pokemon"),
+			matcher.GameYuGiOh:  types("Sealed Product") + " AND " + tagged("YuGiOh"),
+		},
+		sealedVariants: true,
+		readGame:       bracketGame,
+	},
+	{
 		key: "smokeandmirrors", name: "Smoke and Mirrors Hobby", shorthand: "SMOKE",
 		url: "https://www.smokeandmirrorshobby.com",
 		games: map[matcher.Game]string{
@@ -259,6 +308,21 @@ var stores = []store{
 			matcher.GameYuGiOh:        types("Yu Gi Oh Sealed"),
 		},
 		read: vendorTitle, readGame: vendorGame,
+	},
+	{
+		key: "thegamecapital", name: "The Game Capital", shorthand: "GAMECAP",
+		url: "https://thegamecapital.com",
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         tagged("Sealed", "Magic the Gathering"),
+			matcher.GameFleshAndBlood: tagged("Sealed", "Flesh and Blood"),
+			matcher.GameGundam:        tagged("Sealed", "Gundam Card Game"),
+			matcher.GameLorcana:       tagged("Sealed", "Lorcana"),
+			matcher.GameOnePiece:      tagged("Sealed", "One Piece TCG"),
+			matcher.GamePalworld:      tagged("Sealed", "Palworld OCG"),
+			matcher.GamePokemon:       tagged("Sealed", "Pokemon", "English"),
+			matcher.GameRiftbound:     tagged("Sealed", "Riftbound TCG"),
+		},
+		sealedVariants: true,
 	},
 	{
 		key: "totalcards", name: "Total Cards", shorthand: "TOTAL", country: "GB",

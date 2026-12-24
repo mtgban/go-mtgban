@@ -78,6 +78,9 @@ func TestFind(t *testing.T) {
 			"PTK|Portal Three Kingdoms|Portal Three Kingdoms Booster Pack",
 			"MSH|Marvel Super Heroes|Marvel Super Heroes Scene Box Heroes United",
 			"DMU|Dominaria United|Dominaria United Bundle",
+			"SPM|Marvel's Spider-Man|Marvel's Spider-Man Play Booster Box",
+			"SLD|Secret Lair Drop|Secret Lair Drop Culture Shocks Grixis",
+			"LTR|The Lord of the Rings: Tales of Middle-earth|Tales of Middle-earth Scene Box Set of 4",
 			"MSH|Marvel Super Heroes|Marvel Super Heroes Scene Box Villains Unleashed",
 		}, []listing{
 			{"MTG The Hobbit Play Booster Pack (EN)", "The Hobbit Play Booster Pack", ""},
@@ -98,6 +101,9 @@ func TestFind(t *testing.T) {
 			{"Duel Decks: Mind vs. Might - Box Set", "Duel Decks: Mind vs. Might", ""},
 			{"MTG Duel Decks: Mind vs Might box", "Duel Decks: Mind vs. Might", ""},
 			{"Duel Decks: Mind vs. Might Display", "Duel Decks: Mind vs. Might Display", ""},
+			{"Marvel's Spiderman Play Booster Box", "Marvel's Spider-Man Play Booster Box", ""},
+			{"Secret Lair Series: Culture Shocks Grixis", "Secret Lair Drop Culture Shocks Grixis", ""},
+			{"Tales of Middle-earth Scene Boxes (Set-of-4)", "Tales of Middle-earth Scene Box Set of 4", ""},
 			{"MTG Starter 1999 Starter Game 2-Player Box Set", "Starter 1999 Starter Game", ""},
 			{"Portal 3 Kingdoms (English) Booster Pack", "Portal Three Kingdoms Booster Pack", ""},
 			{"Marvel Super Heroes Scene Box - Villains Unleashed", "Marvel Super Heroes Scene Box Villains Unleashed", ""},
@@ -169,6 +175,11 @@ func TestFind(t *testing.T) {
 			// A set has a blister of each of several cards
 			{"Pokemon TCG ME04 Chaos Rising Checklane Blister (EN)", "", NoMatch},
 			{"Pokemon ME05 Pitch Black Checklane Blister", "", NoMatch},
+			{"Pitch Black Checklane Blister Pack", "", NoMatch},
+			{"Chaos Rising Checklane Blister Pack [Toxel]", "Chaos Rising Single Pack Blister [Toxel]", ""},
+			{"Chaos Rising Build & Battle Kit", "Chaos Rising Build & Battle Box", ""},
+			{"Guardians Rising 3-Pack Blister Booster [Turtonator]", "Guardians Rising 3 Pack Blister [Turtonator]", ""},
+			{"White Flare Booster Packs (Black Bolt & White Flare)", "White Flare Booster Pack", ""},
 		}},
 		{matcher.GameOnePiece, []string{
 			"OP18|The Dominance of God|The Dominance of God Booster Box",
@@ -184,10 +195,31 @@ func TestFind(t *testing.T) {
 			"RAD|Radiance|Radiance - Vault Bundle",
 			"RAD|Radiance|Radiance - Booster Display",
 			"VEN|Vendetta|Vendetta - Showdown Decks: Zed vs Shen",
+			"OGS|Proving Grounds|Origins - Proving Grounds Box Set",
 		}, []listing{
+			{"Riftbound League of Legends Proving Grounds", "Origins - Proving Grounds Box Set", ""},
 			{"Riftbound Radiance Vault", "Radiance - Vault Bundle", ""},
 			{"Riftbound Radiance Booster Box", "Radiance - Booster Display", ""},
 			{"Riftbound TCG Vendetta - Champion Deck: Zed VS Shen", "Vendetta - Showdown Decks: Zed vs Shen", ""},
+		}},
+		{matcher.GamePalworld, []string{
+			"PB01|Dawn of Palpagos|Dawn of Palpagos Booster Box",
+			"PB01|Dawn of Palpagos|Dawn of Palpagos Booster Box (2nd Edition)",
+		}, []listing{
+			{"Dawn of Palpagos - Booster Box (Palworld OCG) (1st Edition)", "Dawn of Palpagos Booster Box", ""},
+			{"Dawn of Palpagos - Booster Box (Palworld OCG) (2nd Edition)", "Dawn of Palpagos Booster Box (2nd Edition)", ""},
+		}},
+		{matcher.GameGundam, []string{
+			"SC01|Deck Build Box Freedom Ascension|Freedom Ascension Deck Build Box",
+		}, []listing{
+			{"Gundam TCG: Freedom Ascension Deck Build Box (SC-01)", "Freedom Ascension Deck Build Box", ""},
+		}},
+		{matcher.GameYuGiOh, []string{
+			"MAMO|Magnificent Monsters|Magnificent Monsters Box",
+			"MAMO|Magnificent Monsters|Magnificent Monsters Display",
+		}, []listing{
+			{"YuGiOh! Magnificent Monsters (MAMO) Box", "Magnificent Monsters Box", ""},
+			{"Yu-Gi-Oh! Magnificent Monsters 10-Box Display", "Magnificent Monsters Display", ""},
 		}},
 		{matcher.GameFleshAndBlood, []string{
 			"SA1|Silver Age Chapter 1|Silver Age Chapter 1 Deck - Bravo, Flattering Showman (Guardian)",
