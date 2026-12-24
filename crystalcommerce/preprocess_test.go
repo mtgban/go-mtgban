@@ -260,6 +260,10 @@ func TestPokemon(t *testing.T) {
 		{"Inkay - SV17/SV94 - Shiny Holo Rare", "Sun & Moon Hidden Fates", "Inkay|HIF-SV|SV17|holofoil"},
 		{"Rocket's Admin - 86/109 - Holo Rare", "Celebrations", "Rocket's Admin.|CCC|86|holofoil"},
 		{"Aegislash EX (Alt Art) - 65a/119 - Premium Trainer's XY Collection", "Phantom Forces", "Aegislash EX|PR-1938|065a|holofoil"},
+		{"Professor Oak (CLV) - 024/034 - Classic Collection - Holo", "TCG Classic Collection", "Professor Oak|CL-23323|024|holofoil"},
+		{"Letter of Encuragement - 189/197 - Uncommon", "Obsidian Flames", "Letter of Encouragement|OBF|189|nonfoil"},
+		{"Alakazam - MEP 009 - MEP Black Star Promos", "Mega Evolution MEP Black Star Promos", "Alakazam|MEP|009|holofoil"},
+		{"Pikachu - 002/015 - Promo - Holo", "McDonald's Promo 2024", "Pikachu|M24|002|holofoil"},
 		// A number the shop does not part from the name
 		{"Supereffective Glasses 152/189 - Uncommon - Reverse Holo", "Astral Radiance", "Supereffective Glasses|ASR|152|reverseholofoil"},
 		{"Sprigatito - 001/015 - McDonald's Promos 2023", "Pokemon Promos", "Sprigatito|M23|001|holofoil"},
