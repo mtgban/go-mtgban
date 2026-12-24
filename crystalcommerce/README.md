@@ -96,4 +96,8 @@ Pokemon has rules of its own in `pokemon.go`. The shops file galleries and
 energies under the set they came with, so the sets a listing can be of are
 tried in turn, and a promo is not taken for the card whose number it has. They
 word the product a promo was sold in, which the datastore does not hold: such
-words are passed over unless they name a stamp or a pattern.
+words are passed over unless they name a stamp or a pattern. A stamp is passed
+over as well where the number has but one print, so there is nothing to tell
+apart. A World Championship deck is found by its year, a Battle Academy card by
+its place in its deck, and an oversized promo among the Jumbo Cards. The shelves
+of sets sold in Asia alone, and of another maker's cards, are skipped.

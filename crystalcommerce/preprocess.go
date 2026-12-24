@@ -496,6 +496,13 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	named := []string{setNamed(b.Game, l.edition)}
 	switch b.Game {
 	case matcher.GamePokemon:
+		cardID, academy := battleAcademy(b, l)
+		if academy && cardID == "" {
+			return "", fmt.Errorf("no place %s in the deck", l.number)
+		}
+		if academy {
+			return cardID, nil
+		}
 		named = pokemonEditions(l)
 	case matcher.GameYuGiOh:
 		if l.french {
@@ -1286,6 +1293,9 @@ var editions = map[matcher.Game]map[string]string{
 		"M26 McDonald's Collection 2026":                        "McDonald's Promos 2026",
 		"McDonald's Pokemon Promo 2017":                         "McDonald's Promos 2017",
 		"McDonald's Promo 2024":                                 "McDonald's Promos 2024",
+		"MEE Mega Evolution Basic Energies":                     "MEE: Mega Evolution Energies",
+		"League & Championship Cards (Promos)":                  "League & Championship Cards",
+		"League & Tournament Promos":                            "League & Championship Cards",
 		"Deck Exclusives (Promos)":                              "Deck Exclusives",
 		"Blister Exclusives (Promos)":                           "Blister Exclusives",
 		"Prize Pack Series One":                                 "Prize Pack Series Cards",
@@ -1302,7 +1312,9 @@ var editions = map[matcher.Game]map[string]string{
 		"Mega Evolution Promos":                                 "ME: Mega Evolution Promo",
 		"MEP Black Star Promos":                                 "ME: Mega Evolution Promo",
 		"Pokemon Oversized Promos":                              "Jumbo Cards",
+		"Oversized Promos":                                      "Jumbo Cards",
 		"SWSH Base Set":                                         "SWSH01: Sword & Shield Base Set",
+		"First Partner Pack (Oversized)":                        "First Partner Pack",
 		"Pokemon - Classic Collection":                          "Trading Card Game Classic",
 		"TCG Classic Collection":                                "Trading Card Game Classic",
 		"Hidden fates":                                          "Hidden Fates",
@@ -1440,6 +1452,8 @@ func setNamed(game matcher.Game, shelf string) string {
 	case matcher.GamePokemon:
 		steps = append(steps,
 			func(s string) string { return runRE.ReplaceAllString(s, "") },
+			func(s string) string { return popRE.ReplaceAllString(s, "POP Series $1") },
+			func(s string) string { return worldsRE.ReplaceAllString(s, "$1 World Championship Decks") },
 			func(s string) string { return setCodeRE.ReplaceAllString(s, "$1$2") },
 			func(s string) string {
 				m := eraRE.FindStringSubmatch(s)

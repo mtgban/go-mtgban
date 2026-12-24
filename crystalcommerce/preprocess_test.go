@@ -268,6 +268,16 @@ func TestPokemon(t *testing.T) {
 		{"Supereffective Glasses 152/189 - Uncommon - Reverse Holo", "Astral Radiance", "Supereffective Glasses|ASR|152|reverseholofoil"},
 		{"Sprigatito - 001/015 - McDonald's Promos 2023", "Pokemon Promos", "Sprigatito|M23|001|holofoil"},
 		{"Krokorok - 64/114 - Pokemon League Promo", "Miscellaneous Promos", "Krokorok|PR-1539|064|reverseholofoil"},
+		// Promos named by their product, their place in a deck or their year
+		{"Mew (Delta Species) - 3 - Rare - Cosmos Holo", "POP Series Promos 5", "Mew|POP-1439|003|holofoil"},
+		{"Mew - 47 - Pokemon League (June 2002)", "Wizards Black Star Promos", "Mew|PR-1418|47|nonfoil"},
+		{"Electropower - 34 - Uncommon - Battle Academy: Pikachu Deck", "Battle Academy Sets", "Electropower|BTA|172|nonfoil"},
+		{"Eevee - Jimmy Ballard - WCS 2006", "World Championship", "Eevee|WCD2006|69|nonfoil"},
+		{"Basic Fire Energy - 010 - Futuristic Rare - Holo", "ME - 30th Celebration", "Basic Fire Energy|MEE|010|holofoil"},
+		{"Litten - SM02 - First Partner Pack Promo", "First Partner Pack (Oversized)", "Litten|FPP|SM02|nonfoil"},
+		{"Mimikyu ex - SVP004 - SVP Black Star Promos - Oversized Promo", "SVP Black Star Promos", "Mimikyu ex|PR-1528|004|holofoil"},
+		// Cards of another maker, and of sets sold in Japan alone
+		{"Gengar - 94", "Pokemon Topps Series 2", ""},
 		// Promos the datastore has only as the cards they reprint
 		{"Abra - 43/102 - Common - 1st Edition", "Pokemon Promos", ""},
 		{"Absol - 097/189 - Holo Rare", "Pokemon Promos", ""},
