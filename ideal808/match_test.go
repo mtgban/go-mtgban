@@ -64,6 +64,7 @@ func TestSkippedQuietly(t *testing.T) {
 	for _, p := range []product{
 		{name: "Cloudspire Skycycle Art Card", set: "Art Series: Aetherdrift", tcgID: "616221", description: "English - Near Mint - Normal"},
 		{name: "Forest Art Card", set: "Art Series: Aetherdrift", description: "English - Near Mint - Normal"},
+		{name: "Mount Doom Art Card (Gold-Stamped Signature)", set: "Promo Pack: The Hobbit", tcgID: "709649", description: "English - Normal"},
 		{name: "Code Card - Some Booster Pack", set: "Some Set", tcgID: "1", description: "English - Near Mint - Normal"},
 		{name: "Some Deck", set: "Some Set", tcgID: "1", description: "English - Unopened - Normal"},
 	} {

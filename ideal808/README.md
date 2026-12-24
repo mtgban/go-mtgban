@@ -23,8 +23,8 @@ listing is refused, and logged, where:
 - the id is of a card with neither the name nor the number of the listing
 - the print run is another one, as 1st Edition is of Unlimited
 
-Cards in other languages, art cards, code cards and unopened products are
-skipped.
+Cards in other languages, art cards, in an Art Series or among a set's
+promos, code cards and unopened products are skipped.
 
 ## Buylist
 
