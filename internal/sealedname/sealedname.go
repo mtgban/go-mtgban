@@ -1,5 +1,5 @@
 // Package sealedname finds the sealed product a card shop's title names, for
-// the shops selling on Shopify and on CrystalCommerce.
+// the shops selling on Shopify, CrystalCommerce and BigCommerce.
 package sealedname
 
 import (
@@ -43,7 +43,7 @@ var (
 	// severalRe matches a listing that sends any one of several products.
 	severalRe = regexp.MustCompile(`(?i)\b(?:random|assorted|styles may vary|box sets|pack lots?|both)\b|(?:^|[^(\d])\d+ prerelease packs\b`)
 	// wornRe matches a product whose box is not in new condition.
-	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box wear)\b`)
+	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box wear|packaging damage)\b`)
 	// asideRe matches the notes on a sale or on what a product holds.
 	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|order \d+|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|^\*\*[^*]+\*\*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
 	// codeRe matches a set's code, and its number at Lorcana.
@@ -72,12 +72,25 @@ var wordings = map[matcher.Game][]struct {
 	with string
 }{
 	matcher.GameMagic: {
+		{regexp.MustCompile(`(?i)\bprelease\b`), "Prerelease"},
+		{regexp.MustCompile(`(?i)\bprerelease$`), "Prerelease Pack"},
+		{regexp.MustCompile(`(?i)\b3rd edition/revised\b`), "Revised Edition"},
+		{regexp.MustCompile(`(?i)\bportal: three kingdoms 2-player starter set\b`), "Portal Three Kingdoms Two Player Starter"},
+		{regexp.MustCompile(`(?i)\b2[- ]player starter set\b`), "Two Player Starter Set"},
+		{regexp.MustCompile(`(?i)\bplanechase 2012 game pack\b`), "Planechase 2012 Deck"},
+		{regexp.MustCompile(`(?i)\bkaladesh - booster battle pack\b`), "Kaladesh Two Player Booster Battle Pack"},
+		{regexp.MustCompile(`(?i)\b1996 pro tour collector set\b.*`), "Pro Tour Collector Set"},
+		{regexp.MustCompile(`(?i)\bholiday collector booster\b`), "Special Edition Collector Booster"},
+		{regexp.MustCompile(`(?i)\bholiday scene box\b`), "Scene Box"},
+		{regexp.MustCompile(`(?i)\((?:abzan|jeskai|sultai|mardu|temur)\)`), " "},
+		{regexp.MustCompile(`(?i)\bral, caller of storms\b`), "Ral"},
+		{regexp.MustCompile(`(?i)^(duels of the planeswalkers) - (\D+)$`), "$1 $2 Deck"},
 		{regexp.MustCompile(`(?i)\bpre-release\b`), "Prerelease"},
 		{regexp.MustCompile(`(?i)\bspiderman\b`), "Spider-Man"},
 		{regexp.MustCompile(`(?i)\bsecret lair series\b:?`), "Secret Lair Drop"},
 		{regexp.MustCompile(`(?i)\bscene boxes\b`), "Scene Box"},
 		{regexp.MustCompile(`(?i)\bLOTR\b|\bsecret lair x playstation -`), " "},
-		{regexp.MustCompile(`(?i)\bmagic (20\d\d)(?: \(?M\d\d\)?)?`), "$1 Core Set"},
+		{regexp.MustCompile(`(?i)\b(?:M\d\d )?magic (20\d\d)(?: \(?M\d\d\)?)?`), "$1 Core Set"},
 		{regexp.MustCompile(`(?i)\bportal 3 kingdoms\b`), "Portal Three Kingdoms"},
 		{regexp.MustCompile(`(?i)^(duel decks\b.*\w)[ -]+box$`), "$1"},
 		{regexp.MustCompile(`(?i)\b10th edition\b`), "Tenth Edition"},
@@ -103,12 +116,32 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\b(?:traditional )?foil edition\b`), "Foil"},
 		{regexp.MustCompile(`(?i)\bdrop series\b`), "Drop"},
 		{regexp.MustCompile(`(?i)\bplaystation super ?drop\b`), " "},
-		{regexp.MustCompile(`(?i)\bcollector commander deck\b`), "Collector's Edition Commander Deck"},
+		{regexp.MustCompile(`(?i)\bcollector(?:'s)? commander deck\b`), "Collector's Edition Commander Deck"},
 		{regexp.MustCompile(`(?i)\bprerelease kit\b`), "Prerelease Pack"},
 		{regexp.MustCompile(`(?i)\b(?:60-card )?themed? deck`), "60-Card Theme Deck"},
 		{regexp.MustCompile(`(?i)\bD&D\b`), " "},
 	},
 	matcher.GamePokemon: {
+		{regexp.MustCompile(`^(?:SWSH|SM|SV|ME) `), ""},
+		{regexp.MustCompile(`(?i)\bprerelease kit - build & battle box\b`), "Build & Battle Box"},
+		{regexp.MustCompile(`(?i)\b1[- ]pack blister\b(:? \w)`), "Single Pack Blister$1"},
+		{regexp.MustCompile(`(?i)\bchampions? path (\w+ V) box\b`), "Champion's Path Collection $1"},
+		{regexp.MustCompile(`(?i)\bchampions? path special collection\b`), "Champion's Path Premium Collection"},
+		{regexp.MustCompile(`(?i)\b(shiny crobat) VMAX premium collection\b`), "$1"},
+		{regexp.MustCompile(`(?i)\(wave \d reprint\)`), " "},
+		{regexp.MustCompile(`(?i)\b(shining fates mini tin - \w+) & .*`), "$1"},
+		{regexp.MustCompile(`(?i)\b(trainer'?s toolkit 20\d\d) \([a-z]+\)`), "$1"},
+		{regexp.MustCompile(`(?i)\b(team \w+) \((?:red|blue|yellow)\)`), "$1"},
+		{regexp.MustCompile(`(?i)\bpremiere deck holder\b`), "Premier Deck Holder"},
+		{regexp.MustCompile(`(?i)^.*\bcollector'?s chest \((?:autumn|fall) (20\d\d)\)`), "Fall $1 Collector Chest"},
+		{regexp.MustCompile(`(?i)^world championship deck (20\d\d) (?:masters?|seniors?|juniors?) (?:winners?|champion|runner-up|(?:semi)?finalist) `), "$1 World Championship Deck: "},
+		{regexp.MustCompile(`(?i)\((?:blue|green|red|yellow|purple|pink) & (?:blue|green|red|yellow|purple|pink)\)`), " "},
+		{regexp.MustCompile(`(?i)\b(stacking tin - \w+) \([a-z]+\)`), "$1"},
+		{regexp.MustCompile(`(?i)\bback to school (20\d\d) eraser set\b`), "Back to School Eraser Blister $1"},
+		{regexp.MustCompile(`(?i)\btrick or trade booster pack (20\d\d)\b`), "Trick or Trade BOOster Bundle $1 - Mini Booster Pack"},
+		{regexp.MustCompile(`(?i)\b(prize pack series \w+) booster pack\b`), "Play! Pokemon $1"},
+		{regexp.MustCompile(`(?i)\b(mega battle deck: mega \w+)$`), "$1 ex"},
+		{regexp.MustCompile(`(?i)^(?:ME )?(.*\belite trainer box) - mega \w+(?: [xy])?$`), "$1"},
 		{regexp.MustCompile(`(?i)\belite trainer$|\b(?:elite trainer box )?ETB\b`), "Elite Trainer Box"},
 		{regexp.MustCompile(`(?i) -+ ?(?:scarlet (?:&|and) violet|sword (?:&|and) shield|sun (?:&|and) moon|mega evolution) - `), " - "},
 		{regexp.MustCompile(`(?i)\b30th celebration anniversary\b`), "30th Celebration"},
@@ -124,10 +157,17 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bloose booster\b`), "Booster"},
 	},
 	matcher.GameOnePiece: {
+		{regexp.MustCompile(`(?i)\(?\b(?:IB|DP)-0?(\d+)\b\)?`), "Vol. $1"},
+		{regexp.MustCompile(`(?i)\(SD-\d+\)`), " "},
 		{regexp.MustCompile(`(?i)\bbooster display\b`), "Booster Box"},
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
 	},
 	matcher.GameYuGiOh: {
+		{regexp.MustCompile(`(?i)\btuckbox\b`), "Tuck Box (Retail Exclusive)"},
+		{regexp.MustCompile(`(?i)\begyptian gods? structure deck\b`), "Egyptian God Deck"},
+		{regexp.MustCompile(`(?i)\blegendary 5D'?s deck collection\b`), "Legendary 5D's: Box Set"},
+		{regexp.MustCompile(`(?i)\b5D'?s starter deck: 2010 duelist toolbox\b`), "Duelist Toolbox Starter Deck"},
+		{regexp.MustCompile(`(?i)\bholiday box 20\d\d: (.+)$`), "$1 Box"},
 		{regexp.MustCompile(`(?i)\bfirst edition\b`), "1st Edition"},
 		{regexp.MustCompile(`(?i)\bmega[- ]tin mega[- ]pack\b`), "Mega-Pack"},
 		{regexp.MustCompile(`(?i)\bdisplay box\b|\b\d+-box display\b`), "Display"},
@@ -137,6 +177,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bchronicles(?: deck)?:? *-? *(?:structure deck *-? *)?spirit charmers\b(?: structure deck\b)?`), "The Chronicles Deck: Spirit Charmers (All-Foil Edition) Deck"},
 	},
 	matcher.GameLorcana: {
+		{regexp.MustCompile(`(?i)\bstarter deck - (\w+ & \w+) \([^()]+\)`), "Starter Deck ($1)"},
 		{regexp.MustCompile(`(?i)(?:\b[il]llumineer'?s )?\btrove\b`), "Illumineer's Trove"},
 		{regexp.MustCompile(`(?i)\bbooster display\b`), "Booster Box"},
 		{regexp.MustCompile(`(?i)\bset of all\b`), "Set of"},
@@ -154,6 +195,8 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)[\[(]?\b1st edition\b[\])]?`), " "},
 	},
 	matcher.GameGundam: {
+		{regexp.MustCompile(`(?i)\bpremium collection\b.*? assemble set -\s+(.+) \((PC\w+)\)`), "Premium Card Collection Gundam Assemble - Mobile Suit Gundam $1 [$2]"},
+		{regexp.MustCompile(`(?i)\bpremium accessory set - (.+) \((PB\w+)\)`), "[$2] Premium Accessory Set - Mobile Suit Gundam: $1"},
 		{regexp.MustCompile(`(?i)\b(?:g )?generation eternal\b( - )?`), " "},
 		{regexp.MustCompile(`(?i)\bextra booster\b`), "Booster"},
 	},
@@ -340,7 +383,7 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 		}
 		said, words := wordsOf(name), wordsOf(co.Name)
 		agree := !slices.ContainsFunc(kindWords, func(kind string) bool { return said[kind] != words[kind] })
-		if f.namesAnother(name, uuid) {
+		if f.namesAnother(name, uuid) || f.namesNumber(name, uuid) {
 			continue
 		}
 		// Nor is one of them a display, though a booster box is
@@ -449,11 +492,38 @@ func saysAny(said map[string]bool, words []string) bool {
 }
 
 // namesNarrower says whether a name spells out a set whose name is only a
-// part of another's, "Double Masters" beside "Double Masters 2022".
+// part of another's, "Double Masters" beside "Double Masters 2022", and says
+// no number that only the other has.
 func (f *Finder) namesNarrower(said, wider map[string]bool) bool {
 	return slices.ContainsFunc(f.sets, func(set map[string]bool) bool {
-		return len(set) > 0 && len(set) < len(wider) && within(set, wider) && within(set, said)
+		if len(set) == 0 || len(set) >= len(wider) || !within(set, wider) || !within(set, said) {
+			return false
+		}
+		for word := range wider {
+			if numberRe.MatchString(word) && said[word] && !set[word] {
+				return false
+			}
+		}
+		return true
 	})
+}
+
+var (
+	numberRe = regexp.MustCompile(`^\d+$`)
+	// numberedRe matches the number of a series a name opens with.
+	numberedRe = regexp.MustCompile(`(?i)^(?:[a-z']+ )+?([2-9])(?: [a-z]|:|$)`)
+)
+
+// namesNumber says whether a name opens with a number in a series that the
+// product found, its set and its set's code do not have, "Hidden Arsenal 5".
+func (f *Finder) namesNumber(name, uuid string) bool {
+	m := numberedRe.FindStringSubmatch(name)
+	i := slices.IndexFunc(f.products, func(p entry) bool { return p.uuid == uuid })
+	if m == nil || i < 0 {
+		return false
+	}
+	p := f.products[i]
+	return !p.words[m[1]] && !p.set[m[1]] && !strings.HasSuffix(p.setCode, m[1])
 }
 
 // eraRe matches the code or era Pokemon's sets are listed under.
@@ -581,7 +651,7 @@ func (f *Finder) names(title string) (names []string, set string) {
 			// A set has several, each of its own card
 			at := checklaneRe.FindStringIndex(name)
 			if at != nil && wordRe.MatchString(strings.ToLower(name[at[1]:])) {
-				names = append(names, checklaneRe.ReplaceAllString(name, "Single Pack Blister"), checklaneRe.ReplaceAllString(name, "Premium Checklane Blister"))
+				names = append(names, checklaneRe.ReplaceAllString(name, "Single Pack Blister"), checklaneRe.ReplaceAllString(name, "Premium Checklane Blister"), name+" Line")
 			}
 		}
 	}

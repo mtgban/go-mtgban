@@ -331,6 +331,88 @@ func TestDearBooster(t *testing.T) {
 	}
 }
 
+// TestFindMagicMadhouse reads the wordings of Magic Madhouse. An empty want is
+// a title that is left out.
+func TestFindMagicMadhouse(t *testing.T) {
+	for game, listings := range map[matcher.Game][][3]string{
+		matcher.GameMagic: {
+			{"M10 Magic 2010 Booster Pack", "2010 Core Set Booster Pack", "M10|Magic 2010"},
+			{"Marvel Super Heroes Collector's Commander Deck - Doom Prevails", "Marvel Super Heroes Commander Deck Doom Prevails Collector's Edition", "MSC|Marvel Super Heroes Commander"},
+			{"FINAL FANTASY Prelease Pack", "Final Fantasy Prerelease Pack", "FIN|Final Fantasy"},
+			{"FINAL FANTASY Holiday Scene Box - Camp Comrades", "Final Fantasy Scene Box Camp Comrades", "FIN|Final Fantasy"},
+			{"Planechase 2012 Game Pack - Chaos Reigns", "Planechase 2012 Deck Chaos Reigns", "PC2|Planechase 2012"},
+			{"Fate Reforged Intro Pack - Surprise Attack (Temur)", "Fate Reforged Intro Pack Surprise Attack", "FRF|Fate Reforged"},
+			{"Duels of the Planeswalkers - Jace Beleren Thoughts of the Wind", "Duels of the Planeswalkers Thoughts of the Wind Jace Beleren Deck", "DPA|Duels of the Planeswalkers"},
+			{"Oath of the Gatewatch Fat Pack (Light Packaging Damage)", "", "OGW|Oath of the Gatewatch"},
+		},
+		matcher.GamePokemon: {
+			{"SWSH Silver Tempest Prerelease kit - Build & Battle Box", "Silver Tempest Build & Battle Box", "SIT|SWSH12: Silver Tempest"},
+			{"SM Crimson Invasion 1 Pack Blister Dhelmise", "Crimson Invasion Single Pack Blister [Dhelmise]", "SM04|SM - Crimson Invasion"},
+			{"Perfect Order 1 Pack Blister", "", "POR|ME03: Perfect Order"},
+			{"ME Pitch Black Premium Checklane Blister Gengar", "Pitch Black Premium Checklane Blister [Gengar Line]", "PBL|ME05: Pitch Black"},
+			{"Scarlet and Violet Paradox Rift Elite Trainer Box Roaring Moon (Blue & Yellow)", "Paradox Rift Elite Trainer Box [Roaring Moon]", "PAR|SV04: Paradox Rift"},
+			{"Prize Pack Series Four Booster Pack", "Play! Pokemon Prize Pack Series Four", "PRIZE|Prize Pack Series Cards"},
+			{"Hisuian Collectors Chest (Autumn 2022)", "Fall 2022 Collector Chest", "SIT|SWSH12: Silver Tempest"},
+			{"World Championship Deck 2024 Junior Champion Sakuya Ota - Ancient Toolbox", "2024 World Championship Deck: Sakuya Ota (Ancient Toolbox)", "WCD2024|World Championship Decks 2024"},
+		},
+		matcher.GameOnePiece: {
+			{"One Piece Card Game: Illustration Box (IB-05)", "One Piece Card Game Illustration Box Vol. 5", "OP-PR|One Piece Promotion Cards"},
+			{"One Piece Card Game: Double Pack Set (DP-10)", "Double Pack Set Vol. 10", "OP15|Adventure on Kami's Island"},
+			{"One Piece Card Game: Set Sail Deck Set (SD-01)", "Set Sail Deck Set", "SD01|Set Sail Deck Set"},
+		},
+		matcher.GameYuGiOh: {
+			{"Yu-Gi-Oh! Egyptian Gods Structure Deck: Obelisk the Tormentor (Unlimited)", "Egyptian God Deck: Obelisk the Tormentor [Unlimited Edition]", "EGO1|Egyptian God Deck: Obelisk the Tormentor"},
+			{"Quarter Century Bonanza Tuckbox", "Quarter Century Bonanza Tuck Box (Retail Exclusive)", "RA03|Quarter Century Bonanza"},
+		},
+		matcher.GameLorcana: {
+			{"Disney Lorcana: Ursula's Return Starter Deck - Amber & Amethyst (Mirabel & Bruno)", "Disney Lorcana: Ursula's Return Starter Deck (Amber & Amethyst)", "4|Ursula's Return"},
+		},
+		matcher.GameGundam: {
+			{"Gundam Card Game: Premium Collection Gundam Assemble Set - Iron Blooded Orphans (PC01A)", "Premium Card Collection GUNDAM ASSEMBLE - Mobile Suit Gundam: Iron-Blooded Orphans - [PC01A]", "GCG-PR|Gundam Promotional Cards"},
+			{"Gundam Card Game: Premium Accessory Set - Iron-Blooded Orphans (PB02)", "[PB02] Gundam Card Game Premium Accessory Set - Mobile Suit Gundam: Iron-Blooded Orphans", "GCG-PR|Gundam Promotional Cards"},
+		},
+	} {
+		// What the refused ones could be taken for
+		products := []string{"OGW|Oath of the Gatewatch|Oath of the Gatewatch Fat Pack", "POR|ME03: Perfect Order|Perfect Order Single Pack Blister [Makuhita]"}
+		if game != matcher.GameMagic && game != matcher.GamePokemon {
+			products = nil
+		}
+		for _, l := range listings {
+			if l[1] != "" {
+				products = append(products, l[2]+"|"+l[1])
+			}
+		}
+		finder := New(backend(game, products...))
+		for _, l := range listings {
+			got, reason := finder.Find(l[0], "", 0)
+			if got != l[1] {
+				t.Errorf("%s: got %q (%s), want %q", l[0], got, reason, l[1])
+			}
+		}
+	}
+}
+
+// TestFindNumbered keeps the products of a numbered series apart.
+func TestFindNumbered(t *testing.T) {
+	const plain = "HA04|Hidden Arsenal 4|Hidden Arsenal: Special Edition"
+	const fifth = "Hidden Arsenal 5: Steelswarm Invasion - Special Edition"
+	first := "HA01|Hidden Arsenal|Hidden Arsenal - Booster Pack [Unlimited Edition]"
+	finder := New(backend(matcher.GameYuGiOh, first, plain))
+	if got, _ := finder.Find("Hidden Arsenal 5 Special Edition", "", 0); got != "" {
+		t.Errorf("got %q for the fifth", got)
+	}
+	finder = New(backend(matcher.GameYuGiOh, first, plain, "HA05|Hidden Arsenal 5: Steelswarm Invasion|"+fifth,
+		"LED9|Legendary Duelists: Duels From the Deep|Legendary Duelists: Duels From the Deep Booster Pack [1st Edition]"))
+	for title, want := range map[string]string{
+		"Hidden Arsenal 5 Special Edition":                                   fifth,
+		"Legendary Duelists 9: Duels from the Deep 1st Edition Booster Pack": "Legendary Duelists: Duels From the Deep Booster Pack [1st Edition]",
+	} {
+		if got, reason := finder.Find(title, "", 0); got != want {
+			t.Errorf("%s: got %q (%s), want %q", title, got, reason, want)
+		}
+	}
+}
+
 // TestPackInSetName reads "Mastery Pack" at a box's price as neither.
 func TestPackInSetName(t *testing.T) {
 	finder := New(backend(matcher.GameFleshAndBlood,
