@@ -22,7 +22,8 @@ import (
 // others say what the card is instead: "MH2-token-001",
 // "Promo-Judge-1-001", "TRK-PLAYPROMO-RR-0005". A variant after the number
 // says where the copy came from: an alternate art is the number's "★", a
-// booster's origin is the plain SKU's printing.
+// booster's origin is the plain SKU's printing. A serialized foil ends
+// "-foil-serial".
 type code struct {
 	Set, Qualifier, Number, Variant, Language, Grade, Finish string
 }
@@ -43,6 +44,8 @@ const draftSetBooster = "draft_set_booster"
 
 func parseCode(s string) (code, bool) {
 	s = rePromoNumber.ReplaceAllString(codeNoise.Replace(s), "Promo-$1-$2-")
+	// A serialized foil's finish is two words, read as one.
+	s = strings.Replace(s, "-foil-serial", "-foil_serial", 1)
 	m := reCode.FindStringSubmatch(s)
 	if m == nil {
 		return code{}, false
