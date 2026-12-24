@@ -16,5 +16,11 @@ func init() {
 				scraper.logCallback = opts.LogCallback
 				return scraper, nil
 			})
+		mtgban.Register(s.key+"_sealed", slices.Sorted(maps.Keys(s.sealed)),
+			func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
+				scraper := newSealedScraper(b, s)
+				scraper.logCallback = opts.LogCallback
+				return scraper, nil
+			})
 	}
 }

@@ -8,7 +8,8 @@ per game in `internal/workflowgen/targets.go`.
 |---|---|---|
 | Magic Madhouse (`magicmadhouse`) | GB, GBP | Magic, Pokemon, Yu-Gi-Oh, Lorcana |
 
-It prices singles in English that are in stock. There is no buylist.
+It prices singles and sealed product in English that are in stock. There is no
+buylist.
 
 ## Reading a shop
 
@@ -53,3 +54,16 @@ rarity. The shop never says which print run it sells, so a card printed in
 more than one is left out without a log line.
 
 **Lorcana.** The code has the number, with a letter in it for a foil.
+
+## Sealed
+
+`magicmadhouse_sealed` walks the categories in its row's `sealed`, for the four
+games above and for One Piece, Riftbound, Gundam and Palworld. A product is
+found by the shop's id where the datastore holds it, and by name otherwise
+(`internal/sealedname`, see [shopify](../shopify/README.md#sealed)).
+
+The shop repeats the set behind a title, `Odyssey Booster | Odyssey`, which is
+cut off, and always says when a booster is a box, so a bare "Booster" is a pack
+at any price. Left out and logged: damaged packaging, a product of several
+print runs or tins where the title does not say which, and what the datastore
+does not have. Other languages, empty boxes and accessories are skipped.
