@@ -110,11 +110,12 @@ The finish is read from the title first: its print run ("1st Edition",
 "Holo", "(Foil)", "Non-Holo"), since two listings the feed tags and
 finishes alike, "Energy Removal - ... - 1st Edition" and "- Shadowless", are
 told apart only there. A title naming a treatment is held to it, so a
-Lorcana starter deck rainbow foil the datastore names no finish for is
-unsupported rather than priced as the plain card. Otherwise the storefront's
-`Finish_` tag follows, every reverse holo pattern (`Reverse Holo Poke Ball`)
-read as one, without a Reverse Holofoil the title does not name, and a title
-naming nothing is last read as Normal. Yu-Gi-Oh is tagged no finish, so its
+reverse holo the datastore does not keep is not priced as the plain card. A
+Lorcana "Starter Deck Rainbow Foil" is the card's Holofoil. Otherwise the
+storefront's `Finish_` tag follows, every reverse holo pattern (`Reverse
+Holo Poke Ball`) read as one, without a Reverse Holofoil the title does not
+name, and a title naming nothing is last read as Normal. Yu-Gi-Oh is tagged
+no finish, so its
 print run is read from its SKU instead: `YGO-N-1ST-099-BP03-EN006` is 1st
 Edition and `YGO-N-UNL-013-DB1-EN128` Unlimited.
 Where none of these is sold, a printing sold in one finish alone is kept,
