@@ -61,6 +61,8 @@ func TestMatch(t *testing.T) {
 
 		{matcher.GameOnePiece, "EB01 - Memorial Collection", "Tony Tony.Chopper (Alternate Art) (Manga) - Foil", "Foil", "one_piece_card_game_singles/13305/544532.jpg", "Tony Tony.Chopper|EB01|EB01-006|foil"},
 		{matcher.GameRiftbound, "Radiance", "Aphelios, Exalted (Heartsteel Signature) - Foil", "Foil", "", "Aphelios|RAD|179*|foil"},
+		{matcher.GameRiftbound, "Radiance", "Evelynn, Agony's Embrace (Signature) - Foil", "Foil", "", "Agony's Embrace|RAD|175*|foil"},
+		{matcher.GameRiftbound, "Play Promos", "Ahri, Nine-Tailed Fox - Foil", "Foil", "", "Ahri, Nine-Tailed Fox|OPP|255|foil"},
 		{matcher.GameRiftbound, "Vendetta", "Body Rune (R04b) - Foil", "Foil", "", "Body Rune|VEN|R4b|foil"},
 		// Another card under this one's picture
 		{matcher.GameRiftbound, "Unleashed", "A Card of Another Name - Foil", "Foil", "riftbound_singles/14654/685026.jpg", ""},

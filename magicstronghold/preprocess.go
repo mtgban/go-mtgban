@@ -109,6 +109,9 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		if b.Game == matcher.GameLorcana && !card.Foil {
 			card.Name, _, _ = strings.Cut(l.title, " (")
 		}
+		if b.Game == matcher.GameRiftbound {
+			card.Name = legendName(b, l.name, l.set)
+		}
 	}
 	cardID, err := b.Match(card)
 	if err != nil {
@@ -141,6 +144,25 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		return "", fmt.Errorf("%w: %s %q on %s", errElsewhere, l.finish, l.title, co)
 	}
 	return cardID, nil
+}
+
+// legendName is the name of a legend as the datastore has it, by its epithet
+// alone, where a title leads it with the champion: "Ekko, Boy Who Shattered
+// Time". The epithet has to name a card of the set the listing is in.
+func legendName(b *matcher.Backend, name, edition string) string {
+	_, epithet, found := strings.Cut(name, ", ")
+	set, err := b.GetSetByName(edition)
+	if !found || err != nil {
+		return name
+	}
+	cardIDs, _ := b.SearchEquals(epithet)
+	for _, cardID := range cardIDs {
+		co, err := b.GetUUID(cardID)
+		if err == nil && co.SetCode == set.Code {
+			return epithet
+		}
+	}
+	return name
 }
 
 // tokenPair finds the token with one face on its front and the other the title
