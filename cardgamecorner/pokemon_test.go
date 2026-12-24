@@ -54,15 +54,25 @@ func TestEnergyName(t *testing.T) {
 	}
 }
 
-// TestMatchPokemon pins what a listing's wording does not say.
+// TestMatchPokemon pins what a listing's wording does not say: the set a
+// shelf of the store's own name holds, the energies the catalog calls basic,
+// the printing a SKU is listed for, and the promo or jumbo a later version of
+// a number is, which its image names.
 func TestMatchPokemon(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
-	cgc := &Cardgamecorner{backend: b}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{363935: 169944}}
+	hoOh := "/products/pokemon/ho-/ho-oh-gx/sm-black-star-promos-ho-oh-gx-363935.jpg"
 	for _, tt := range []struct {
 		card Card
 		want string
 	}{
+		{Card{Name: "Pikachu", Edition: "McDonald's Collection 2019", Number: "6", Rarity: "Promo", SKU: "MCD190006"}, "006-012_200967_holofoil"},
+		{Card{Name: "Litten (Holo)", Edition: "McDonald's Collection 25th", Number: "15", Rarity: "Promo", SKU: "MCD250015V2"}, "015-025_232341_holofoil"},
+		{Card{Name: "Grass Energy", Edition: "Scarlet & Violet Energies", Number: "001", Rarity: "Common", SKU: "SVEen0001"}, "001_475425"},
+		{Card{Name: "Fire Energy (Cosmo Holo)", Edition: "Scarlet & Violet Energies", Number: "002", Rarity: "Rare Holo", SKU: "SVE0002"}, "002_517178_holofoil"},
 		{Card{Name: "Darkness Energy ", Edition: "Undaunted", Number: "79", Rarity: "Promo", SKU: "UD0079V2"}, "079-090_163857_reverseholofoil"},
+		{Card{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Oversized", SKU: "SM0080V2", Extra: hoOh}, "sm80_169944_holofoil"},
+		{Card{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Promo", SKU: "SM0080", Extra: hoOh}, "sm80_148425_holofoil"},
 	} {
 		card := tt.card
 		card.Variants = []Variant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
