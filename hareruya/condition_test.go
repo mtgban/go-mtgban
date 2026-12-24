@@ -19,6 +19,7 @@ func TestHaCondition(t *testing.T) {
 	}{
 		{"NM", mtgban.NM, nil},
 		{"EX", mtgban.SP, nil},
+		{"Damage", mtgban.PO, nil},
 		{"PSA10", mtgban.NM, &mtgban.Slab{Grader: "PSA", Score: 10}},
 		{"PSA5", mtgban.SP, &mtgban.Slab{Grader: "PSA", Score: 5}},
 		{"BGS9.5", mtgban.NM, &mtgban.Slab{Grader: "BGS", Score: 9.5}},

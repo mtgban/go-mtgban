@@ -520,6 +520,10 @@ func cartClass(item *goquery.Selection) string {
 func (ha *Hareruya) haCondition(s string) (mtgban.Condition, *mtgban.Slab, error) {
 	match := reSlab.FindStringSubmatch(s)
 	if match == nil {
+		// The store's word for its lowest grade.
+		if s == "Damage" {
+			return mtgban.PO, nil, nil
+		}
 		grade, err := mtgban.ParseCondition(s)
 		return grade, nil, err
 	}
