@@ -24,6 +24,9 @@ func registerSingles(s store) {
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 			scraper := newScraper(b, s)
 			scraper.logCallback = opts.LogCallback
+			if slices.Contains(s.buys, b.Game) {
+				return newBuyer(scraper), nil
+			}
 			return scraper, nil
 		})
 }

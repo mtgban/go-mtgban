@@ -181,6 +181,18 @@ var pokemonStamps = []string{
 	"sparkle", "staff", "stamp", "stamped", "symbol", "water", "winner",
 }
 
+// pokemonPrintRE finds the wording of a print of its own the datastore does not
+// hold: the last of the Base Set's time, and the stamped cards of a preview,
+// "EX Crystal Guardians Sneak Preview".
+var pokemonPrintRE = regexp.MustCompile(`\bCopyright\b|\bSneak (?:Peek|Preview)$`)
+
+// pokemonPromoRE finds the wording of a promo a shop files under the set whose
+// number it has, "Snorlax - 80/106 - Build-A-Bear Promo".
+var pokemonPromoRE = regexp.MustCompile(`(?i)\bpromos?\b|\bnationals\b`)
+
+// pokemonPromoSetRE finds the sets holding promos.
+var pokemonPromoSetRE = regexp.MustCompile(`Promo|Exclusive|Miscellaneous|Championship|Jumbo|POP Series|Prize Pack|Kalos Starter Set|First Partner Pack|McDonald|Southern Islands|Trainer Kit|Trick or Trade`)
+
 // pokemonLoud are the marks a shop does not leave out: a listing silent on
 // one is of another printing, held by the datastore or not.
 var pokemonLoud = []string{
@@ -204,6 +216,17 @@ var pokemonMarks = map[string]string{
 // stamped reports whether a printing has the stamps a listing names, and none
 // a listing would name.
 func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
+	inPromos := pokemonPromoSetRE.MatchString(setName(b, co))
+	ownPrint := func(word string) bool {
+		// "EX Delta Species Promo" has the logo of its set stamped
+		return pokemonPrintRE.MatchString(word) || !inPromos && strings.EqualFold(word, setName(b, co)+" Promo")
+	}
+	if slices.ContainsFunc(l.words, ownPrint) {
+		return false
+	}
+	if len(co.PromoTypes) == 0 && !inPromos && slices.ContainsFunc(l.words, pokemonPromoRE.MatchString) {
+		return false
+	}
 	said := slug(l.name + " " + strings.Join(l.words, " ") + " " + l.edition)
 	for word, mark := range pokemonMarks {
 		if strings.Contains(said, word) {

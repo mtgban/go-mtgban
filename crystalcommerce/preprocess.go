@@ -47,8 +47,8 @@ var (
 	// Ultra Rare", "Sorcerer -- 209/204"
 	dashRE = regexp.MustCompile(`([\w!.)])(?: --? ?|- )([A-Z0-9-]*\d[A-Za-z0-9/]*)\b`)
 
-	// "Cyber Jar Parallel Rare Holo HL2-EN001"
-	yugiohNumberRE = regexp.MustCompile(`^(.+?)(?: ((?:Parallel|Secret|Super|Ultra) Rare))?(?: Holo)? ([A-Z0-9]{3,4}-(?:EN[A-Z]*)?\d+)$`)
+	// "Cyber Jar Parallel Rare Holo HL2-EN001" and "Goyo Guardian Secret Rare CT05-ENS03"
+	yugiohNumberRE = regexp.MustCompile(`^(.+?)(?: Card)?(?: ((?:Parallel|Secret|Super|Ultra) Rare)| Promo Card)*(?: Holo)? ([A-Z0-9]{3,5}-(?:EN[A-Z]*)?\d+)$`)
 
 	// "Darkrai XY114 Full-Art Holo Promo" and "Mew 4/17"
 	bareNumberRE = regexp.MustCompile(`^(.+?) ((?:XY|SM|SWSH|BW|DP|HGSS|SVP|MEP)\d+|\d+[a-z]?/\d+)\b ?(.*)$`)
@@ -85,6 +85,9 @@ var (
 
 	// The art of a Magic card in an English booster, which is no language
 	altArtRE = regexp.MustCompile(`Japanese (?:Alternat(?:e|ive) Arts?|Full Art)`)
+
+	// What a Lorcana name can have before its number
+	enchantedRE = regexp.MustCompile(`^(?:Enchanted|Holofoil(?: \([^()]*\))?)$`)
 
 	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|Russian)\b`)
 )
@@ -251,6 +254,12 @@ func readListing(game matcher.Game, p product) listing {
 			}
 		}
 	}
+	if game == matcher.GameLorcana {
+		// "Aladdin - Heroic Outlaw - Enchanted - 211/204"
+		for end > 1 && enchantedRE.MatchString(parts[end-1]) {
+			end--
+		}
+	}
 	l.name = strings.Join(parts[:end], " - ")
 	deck := deckRE.FindStringSubmatch(l.name)
 	if game == matcher.GameOnePiece && deck != nil {
@@ -331,6 +340,10 @@ func readListing(game matcher.Game, p product) listing {
 			l.finish = cmp.Or(pokemonFinish(word), l.finish)
 			if l.finish == "" && word == "Shadowless Edition" {
 				l.finish = "Unlimited"
+			}
+			// The decks have their holos plain
+			if l.finish == "" && word == "Theme Deck Exclusive" {
+				l.finish = "Nonfoil"
 			}
 		}
 	}
@@ -690,6 +703,10 @@ func (l listing) heldIn(b *matcher.Backend, edition string) (listing, bool) {
 	}
 	l.name = held.Name
 	l.number = held.Number
+	if strings.HasPrefix(held.Number, "DA-") {
+		// The matcher reads no such number, and the set has one of a name
+		l.number = ""
+	}
 	return l, true
 }
 

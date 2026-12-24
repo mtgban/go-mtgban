@@ -135,7 +135,7 @@ func (s *Sealed) Load(ctx context.Context) error {
 	}
 
 	var products []product
-	err := s.client.products(ctx, s.store.sealed[s.backend.Game], func(p product) { products = append(products, p) })
+	err := s.client.products(ctx, retail, s.store.sealed[s.backend.Game], func(p product) { products = append(products, p) })
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}

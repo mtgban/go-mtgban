@@ -112,6 +112,13 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if slices.ContainsFunc(l.words, eventRE.MatchString) && !promo(b, co) {
+		co, err = eventPrint(b, in, l.words, co)
+		if err != nil {
+			return "", err
+		}
+		return co.UUID, nil
+	}
 	if astray(b, edition, co) {
 		return "", fmt.Errorf("%w: %q is no set of %s", errElsewhere, edition, co)
 	}
@@ -124,11 +131,73 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if launch && !co.HasPromoType("release") && !co.HasPromoType("draftweekend") {
 		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.words, co)
 	}
-	return reframe(b, l, co)
+	cardID, err = reframe(b, l, co)
+	if err != nil {
+		return "", err
+	}
+	co, err = b.GetUUID(cardID)
+	if err != nil {
+		return "", err
+	}
+	if l.shiny() && !co.Foil && !co.Etched {
+		// The matcher settles for the nonfoil of a card with no foil
+		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.finish, co)
+	}
+	return cardID, nil
 }
 
 // mixedRE finds the shelves holding cards of any set.
 var mixedRE = regexp.MustCompile(`(?i)\bpromos?\b|pre-?release|\bFNM\b|friday night|mystery booster|the list\b|judge|gateway|shooting star|\bmisc|promotional|universes beyond|planeswalker deck|world championship`)
+
+var (
+	// eventRE finds the wording of a promo handed out at an event
+	eventRE = regexp.MustCompile(`\bSDCC\b|^Arena \d{4}$|\bFNM\b|\b(?i:Buy[- ]a[- ]Box)\b|\bLaunch Promo\b|\bPrerelease\b`)
+
+	eventYearRE = regexp.MustCompile(`\b(SDCC|Arena|FNM) (\d{4})\b`)
+)
+
+// eventSets name the yearly set of an event.
+var eventSets = map[string]string{
+	"Arena": "Arena League",
+	"FNM":   "Friday Night Magic",
+	"SDCC":  "San Diego Comic-Con",
+}
+
+// promo reports whether a printing is a promo, of a set of them or in its own.
+func promo(b *matcher.Backend, co *matcher.CardObject) bool {
+	set, found := b.Sets[co.SetCode]
+	return len(co.PromoTypes) > 0 || found && (set.Type == "promo" || set.Type == "memorabilia")
+}
+
+// eventPrint finds the promo of a listing that a shop files under the set of
+// the ordinary card, which the matcher then takes it for.
+func eventPrint(b *matcher.Backend, in matcher.InputCard, said []string, plain *matcher.CardObject) (*matcher.CardObject, error) {
+	names := []string{setName(b, plain) + " Promos"}
+	year := eventYearRE.FindStringSubmatch(strings.Join(said, " "))
+	if year != nil {
+		names = []string{eventSets[year[1]] + " " + year[2]}
+	}
+	if year != nil && year[1] == "FNM" {
+		// Those of 2018 on are kept with the set's
+		names = append(names, setName(b, plain)+" Promos")
+	}
+	for _, name := range names {
+		set, err := b.GetSetByName(name)
+		if err != nil {
+			continue
+		}
+		try := matcher.InputCard{Name: plain.Name, Edition: name, Variation: in.Variation, Foil: in.Foil}
+		cardID, err := b.Match(&try)
+		if err != nil {
+			continue
+		}
+		co, err := b.GetUUID(cardID)
+		if err == nil && co.SetCode == set.Code {
+			return co, nil
+		}
+	}
+	return nil, fmt.Errorf("%w: %q on %s", errElsewhere, said, plain)
+}
 
 // astray reports whether a printing is of a set that a shelf does not name.
 // The matcher takes a name it does not know for no name at all, and finds the

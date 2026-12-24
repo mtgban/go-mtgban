@@ -40,6 +40,15 @@ func TestMagic(t *testing.T) {
 		{"Cloud Pirates (2)", "Portal 1", "Cloud Pirates|POR|46d|nonfoil"},
 		{"Abbey Matron", "Homelands", ""},
 		{"Emblem - Tamiyo, the Moon Sage", "Avacyn Restored", "Tamiyo, the Moon Sage Emblem|TAVR|8|nonfoil"},
+		// Promos filed under the ordinary card's set
+		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
+		{"Enlightened Tutor - Arena 2000 - Foil", "Classic Sixth Edition", "Enlightened Tutor|PAL00|6|foil"},
+		{"Render Silent - Foil - Buy-a-Box Promo", "Dragon's Maze", "Render Silent|PDGM|96★|foil"},
+		{"Liliana, the Last Hope - SDCC 2016 Exclusive Promo", "Eldritch Moon", "Liliana, the Last Hope|PS16|93|foil"},
+		{"Garruk the Slayer - Oversized - Prerelease Promo", "M15 Prerelease Challenge", "Garruk the Slayer|PPC1|1|nonfoil"},
+		{"Cast Down - Foil FNM 2018", "Dominaria", "Cast Down|PDOM|81|foil"},
+		{"Nexus of Fate - Foil - Buy-a-Box Promo", "Core Set 2019", "Nexus of Fate|M19|306|foil"},
+		{"Karn, Silver Golem - Arena 1999", "Urza's Saga", "Karn, Silver Golem|PAL99|8|foil"},
 		// Of a sister set, which the shelf's own does not have
 		{"Abrade", "Secrets of Strixhaven", ""},
 		// Two arts of one number, and a promo of three sets
@@ -124,6 +133,11 @@ func TestStores(t *testing.T) {
 		for game, category := range s.games {
 			if category == 0 || !slices.Contains(mtgban.Registered(game), s.key) {
 				t.Errorf("%s: %s has no category or no scraper", s.key, game)
+			}
+		}
+		for _, game := range s.buys {
+			if s.games[game] == 0 {
+				t.Errorf("%s: buys %s without a category", s.key, game)
 			}
 		}
 		for game, categories := range s.sealed {
