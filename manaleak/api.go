@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/PuerkitoBio/goquery"
 	"github.com/mtgban/go-mtgban/matcher"
@@ -18,15 +19,19 @@ import (
 const (
 	// The retail singles all file under the Wizards of the Coast brand page;
 	// the buylist mirrors the category tree, where 416 is the singles.
-	inventoryURL = "https://www.manaleak.com/wizards-of-the-coast"
+	inventoryURL = "https://www.manaleak.com/wizards-of-the-coast/"
 	buylistURL   = "https://www.manaleak.com/index.php?route=buylist/category&path=416"
 
 	// A product page, which the storefront serves without a redirect.
 	productURL = "https://www.manaleak.com/index.php?route=product/product&product_id="
 
-	// The widest page the storefront serves. The sort is pinned so the
-	// pages keep their order while the crawl fans out over them.
-	pageLimit = 100
+	// A page width the storefront serves. The sort is pinned so the pages
+	// keep their order while the crawl fans out over them.
+	pageLimit = 1000
+
+	// The store has blocked a crawl asking about 9 times a second. At this
+	// pace 50,000 requests take under 5 of a job's 6 hours.
+	pace = time.Second / 3
 
 	// The server answers 406 to a bare client, so every request wears a
 	// browser's User-Agent and Accept.
@@ -197,15 +202,20 @@ func (p MLProduct) idGuesses() []idGuess {
 // errNotFound is a page the storefront no longer serves.
 var errNotFound = errors.New("not found")
 
-// MLClient reads the Manaleak storefront.
+// errBlocked is the store refusing the crawl, which no retry answers.
+var errBlocked = errors.New("the storefront answered 403, it is blocking the crawl")
+
+// MLClient reads the Manaleak storefront, one request every pace.
 type MLClient struct {
 	client *http.Client
+	tick   *time.Ticker
 }
 
-// NewMLClient returns a client for the storefront.
-func NewMLClient() *MLClient {
-	ml := MLClient{}
-	ml.client = mtgban.NewHTTPClient()
+// NewMLClient returns a client for the storefront, which reports its retries
+// through logCallback.
+func NewMLClient(logCallback mtgban.LogCallbackFunc) *MLClient {
+	ml := MLClient{tick: time.NewTicker(pace)}
+	ml.client = mtgban.NewHTTPClient(mtgban.WithHTTPLogCallback(logCallback))
 	return &ml
 }
 
@@ -221,6 +231,12 @@ func pageURL(base string, page int) string {
 }
 
 func (ml *MLClient) get(ctx context.Context, u string) (*goquery.Document, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	case <-ml.tick.C:
+	}
+
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, u, http.NoBody)
 	if err != nil {
 		return nil, err
@@ -236,6 +252,9 @@ func (ml *MLClient) get(ctx context.Context, u string) (*goquery.Document, error
 
 	if resp.StatusCode == http.StatusNotFound {
 		return nil, errNotFound
+	}
+	if resp.StatusCode == http.StatusForbidden {
+		return nil, errBlocked
 	}
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("unexpected status code: %d", resp.StatusCode)

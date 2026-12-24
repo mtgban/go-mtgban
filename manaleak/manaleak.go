@@ -57,7 +57,7 @@ func NewScraper(b *matcher.Backend) *Manaleak {
 	ml.inventory = mtgban.InventoryRecord{}
 	ml.buylist = mtgban.BuylistRecord{}
 	ml.listedNM = map[string]float64{}
-	ml.client = NewMLClient()
+	ml.client = NewMLClient(ml.printf)
 	ml.maxConcurrency = defaultConcurrency
 	return &ml
 }
@@ -553,9 +553,16 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 		pageNums = append(pageNums, page)
 	}
 
+	// A block cancels what is left of this mode's crawl
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer cancel(nil)
+
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, pageNums,
 		func(ctx context.Context, page int, results chan<- []MLProduct) error {
 			products, _, err := ml.client.GetPage(ctx, base, page)
+			if errors.Is(err, errBlocked) {
+				cancel(err)
+			}
 			if err != nil {
 				failed.Add(1)
 				return fmt.Errorf("page %d: %s", page, err.Error())
@@ -567,6 +574,11 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 		ml.printf,
 	)
 
+	err = context.Cause(ctx)
+	if err != nil {
+		return fmt.Errorf("%s: %w", mode, err)
+	}
+
 	ml.printf("%s: %d product pages", mode, len(paged))
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, paged,
 		func(ctx context.Context, product MLProduct, results chan<- MLProduct) error {
@@ -574,6 +586,9 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 			if errors.Is(err, errNotFound) {
 				// Removed since the listing was read
 				return nil
+			}
+			if errors.Is(err, errBlocked) {
+				cancel(err)
 			}
 			if err != nil {
 				failed.Add(1)
@@ -588,9 +603,9 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 		ml.printf,
 	)
 
-	err = ctx.Err()
+	err = context.Cause(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("%s: %w", mode, err)
 	}
 	n := failed.Load()
 	if n > 0 {

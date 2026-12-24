@@ -6,7 +6,6 @@ on:
     types: [magic-manaleak, magic-all]
   schedule:
     - cron: "50 0 * * *"
-    - cron: "50 12 * * *"
 
 permissions:
   contents: read
