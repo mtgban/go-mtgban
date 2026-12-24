@@ -61,7 +61,11 @@ var (
 	// The shelves of what is no single card
 	goodsRE = regexp.MustCompile(`\b(?:Accessories|Booster Boxes|Box Sets|Bulk|Preconstructed|Sealed|Booster Packs|Special Editions|Structure Decks$|Statues|Topps)\b`)
 
-	setNumberRE = regexp.MustCompile(` \(Set \d+\)$`)
+	// "Fabled (Set 9)" and "Fabled (set 9)"
+	setNumberRE = regexp.MustCompile(`(?i) \(set \d+\)$`)
+
+	// Untapped Games' code ahead of a Lorcana set's name, "DLC09 Fabled"
+	lorcanaCodeRE = regexp.MustCompile(`^DLC\d\d `)
 
 	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|Russian)\b`)
 )
@@ -389,6 +393,9 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 	if b.Game == matcher.GameRiftbound && strings.HasSuffix(l.number, "/024") {
 		named = []string{"Proving Grounds"}
 	}
+	if b.Game == matcher.GameLorcana && questRE.MatchString(l.number) {
+		named = append(named, "Illumineer's Quest: Deep Trouble")
+	}
 	// The runes given away have a letter of their own in the set, "R02b"
 	short, _, _ := strings.Cut(l.number, "/")
 	lettered := short != "" && short[len(short)-1] >= 'a'
@@ -415,6 +422,9 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 		}
 		failed = cmp.Or(failed, err)
 	}
+	if b.Game == matcher.GameLorcana && l.number == "" && strings.HasSuffix(l.edition, " Promos") {
+		l.number = onlyNumber(b, named[0], l.name)
+	}
 	for _, edition := range named {
 		held, found := l.heldIn(b, edition)
 		if !found {
@@ -432,6 +442,25 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 		return cardID, nil
 	}
 	return "", failed
+}
+
+// onlyNumber is the number of a card its set has under one alone.
+func onlyNumber(b *matcher.Backend, edition, name string) string {
+	number := ""
+	set, _ := b.GetSetByName(edition)
+	if set == nil {
+		return ""
+	}
+	for _, card := range set.Cards {
+		if !strings.HasPrefix(slug(name), slug(card.Name)) {
+			continue
+		}
+		if number != "" && number != card.Number {
+			return ""
+		}
+		number = card.Number
+	}
+	return number
 }
 
 // heldIn spells a listing the way the set it is shelved under has it: the one
@@ -543,6 +572,9 @@ func matchIn(b *matcher.Backend, l listing, edition string) (string, error) {
 
 // starterNumberRE finds the starter deck of a One Piece number.
 var starterNumberRE = regexp.MustCompile(`^ST(\d\d)-`)
+
+// questRE matches the numbers past Ursula's Return's own, of its boxed quest.
+var questRE = regexp.MustCompile(`^22[345]/204$`)
 
 // productWordRE finds the wording of a card given out with something.
 var productWordRE = regexp.MustCompile(`\b(?:Pack|Collection|Event|Set|Tournament|Promo)\b`)
@@ -720,6 +752,10 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Mischevious Marai":    "Mischievous Marai",
 		"Shadowcloaked Lurker": "Shadowblade Lurker",
 	},
+	matcher.GameLorcana: {
+		"Magic Carpet - The Flying Rug":   "Magic Carpet - Flying Rug",
+		"Little John - Robin's Companion": "Little John - Robin's Pal",
+	},
 }
 
 // editions are the names the shops give a set the datastore calls otherwise.
@@ -893,6 +929,8 @@ func setNamed(game matcher.Game, shelf string) string {
 				return m[1]
 			},
 		)
+	case matcher.GameLorcana:
+		steps = append(steps, func(s string) string { return lorcanaCodeRE.ReplaceAllString(s, "") })
 	case matcher.GameRiftbound:
 		steps = append(steps, func(s string) string { return setCodeRE.ReplaceAllString(s, "$1$2") })
 	case matcher.GameOnePiece:

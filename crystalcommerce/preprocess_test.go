@@ -64,6 +64,9 @@ func TestLorcana(t *testing.T) {
 		{"Circle of Life - 225/204 - Enchanted - Holofoil", "Fabled (Set 9)", "Circle of Life|9|225|holofoil"},
 		// No number, in a set with one card of the name and rarity
 		{"Skippy - Energetic Rabbit - Common", "Into the Inklands (Set 3)", "Skippy - Energetic Rabbit|3|87|nonfoil"},
+		{"Ursula - Sea Witch Queen (Store Championship) - Holofoil", "Disney Lorcana Promos", "Ursula - Sea Witch Queen|DLPC|38|holofoil"},
+		{"Donald Duck - Flustered Sorcerer -- 209/204 - Enchanted - Holofoil", "Disney Lorcana: Archazia's Island", "Donald Duck - Flustered Sorcerer|7|209|holofoil"},
+		{"Dalmatian Puppy - Tail Wagger - a - 4a/204 - Common", "DLC03 Into the Inklands", "Dalmatian Puppy - Tail Wagger|3|4a|nonfoil"},
 		// The rest of the name is behind the number, which Ice Maker has too
 		{"Elsa - 6/P3 - The Fifth Spirit", "Disney Lorcana Promo Cards", "Elsa - The Fifth Spirit|DLPC|6|holofoil"},
 	})
