@@ -51,6 +51,13 @@ printings the datastore letters apart, so the wording picks among them:
 - the plain lands (`251a`) of a set with full art ones;
 - foils numbered with a `★`.
 
+Card Companion numbers its cards as MTGJSON does, so the number is looked up as
+it stands first (`lookupExact`), in the set and then among its tokens, which
+these shops file under the set's own code: `Temmet, Vizier of Naktamun (12)` is
+the token and `(207)` the card. The number closing the SKU is tried after the
+title's, which can name only the art or be wrong. A number neither holds is
+refused, but for playtest cards, which MTGJSON renumbers.
+
 Mystery Booster and List cards go by the set they reprint. Art printed
 in Japanese alone (`184★`, the Mystical Archive's) lands on its own printing;
 any other foreign copy is left out. Two-sided tokens

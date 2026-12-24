@@ -63,6 +63,22 @@ func TestMatch(t *testing.T) {
 		{cardCompanion, "Counterspell (78) - STA", "Foil / Near Mint", "cc-sta-counterspell-78-nm-f", "Counterspell|STA|78|foil"},
 		{cardCompanion, "Triskelion (M11-218) - PLST", "Foil / Near Mint", "cc-plst-triskelion-11--nm-f", "Triskelion|PLST|M11-218|foil"},
 		{cardCompanion, `Kongming, \"Sleeping Dragon\" (20) - A25`, "Non-Foil / Excellent", "cc-a25-kongmingsleepingdragon-20-e-nf", `Kongming, "Sleeping Dragon"|A25|20|nonfoil`},
+		// A token under its set's code, beside the card of its name
+		{cardCompanion, "Temmet, Vizier of Naktamun (12)", "Non-Foil / Near Mint", "cc-akh-temmetvizierofnaktamun-12-nm-nf", "Temmet, Vizier of Naktamun Token|TAKH|12|nonfoil"},
+		{cardCompanion, "Rona, Sheoldred's Faithful (188z) - Serialized", "Foil / Near Mint", "cc-mul-ronasheoldredsfaithful-188z-nm-f", "Rona, Sheoldred's Faithful|MUL|188z|foil"},
+		{cardCompanion, "Rona, Sheoldred's Faithful (188)", "Foil / Near Mint", "cc-mul-ronasheoldredsfaithful-188-nm-f", "Rona, Sheoldred's Faithful|MUL|188|foil"},
+		// The full art land and the plain one
+		{cardCompanion, "Plains (230)", "Non-Foil / Near Mint", "cc-zen-plains-230-nm-nf", "Plains|ZEN|230|nonfoil"},
+		{cardCompanion, "Plains (230a)", "Non-Foil / Near Mint", "cc-zen-plains-230a-nm-nf", "Plains|ZEN|230a|nonfoil"},
+		// The SKU has the number the title misses or gets wrong
+		{cardCompanion, "Mind Stone (1)", "Foil / Near Mint", "cc-pw21-mindstone-5-nm-f", "Mind Stone|PW21|5|foil"},
+		{cardCompanion, "Palladium Myr (3)", "Non-Foil / Near Mint", "cc-pw25-palladium-myr-6-ce4-nm-nf", "Palladium Myr|PW25|6|nonfoil"},
+		{cardCompanion, "Sunscorch Regent (255) - Surge-Foil", "Foil / Near Mint", "cc-fics-sunscorchregent-255-nm-f", "Sunscorch Regent|FIC|255★|foil"},
+		// MTGJSON renumbers playtest cards
+		{cardCompanion, "Indicate (265)", "Non-Foil / Near Mint", "cc-mb2-indicate-265-nm-nf", "Indicate|MB2|501|nonfoil"},
+		// The List's number cut at its dash
+		{cardCompanion, "Graveborn Muse (10) - PLST", "Non-Foil / Near Mint", "cc-plst-gravebornmuse-10--nm-nf", "Graveborn Muse|PLST|10E-145|nonfoil"},
+		{cardCompanion, "B.F.M. (Big Furry Monster) (28)", "Non-Foil / Near Mint", "cc-ugl-bfmbigfurrymonster-28-nm-nf", "B.F.M. (Big Furry Monster)|UGL|28|nonfoil"},
 
 		{codeTitle, "Sanctifier en-Vec (27) (MH2)", "Near Mint - Foil", "1", "Sanctifier en-Vec|MH2|27|foil"},
 		{codeTitle, "Bontu the Glorified (82) (PRE)", "Near Mint - Foil", "1", "Bontu the Glorified|PAKH|82s|foil"},

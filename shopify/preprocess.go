@@ -34,6 +34,10 @@ type listing struct {
 	setCode string
 	number  string
 
+	// exact are the numbers to look up as they are, where the shop numbers
+	// its cards the way the datastore does.
+	exact []string
+
 	// tcgID is TCGplayer's product id, where the shop keeps it.
 	tcgID string
 
@@ -85,10 +89,10 @@ var (
 	ccSKURE = regexp.MustCompile(`^cc-([a-z0-9]+)-`)
 
 	// and closes with the number, a hash on some, the grade and the finish
-	ccNumberRE = regexp.MustCompile(`-(\d+[a-z]?)-(?:[0-9a-f]{32}-)?[a-z]+-[a-z]+$`)
+	ccNumberRE = regexp.MustCompile(`-([^-]*\d[^-]*)-(?:(?:[0-9a-f]{3}|[0-9a-f]{32})-)?[a-z]+-[a-z]+$`)
 
 	// "Forest (325) - PIP" and "Counterspell (78)"
-	numberTitleRE = regexp.MustCompile(`^(.+?) ?\(([^()]+)\)`)
+	numberTitleRE = regexp.MustCompile(`^(.+?(?: \((?:Big Furry Monster|Bevy of Beebles)\))?) ?\(([^()]+)\)`)
 
 	// "Wasteland (White Border) (115) (MB2)", or no number in old sets
 	codeTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*?)(?: \((\d[^()]*|[A-Z]+-?\d+)\))? \(([A-Z0-9]{3,5})\)$`)
@@ -244,12 +248,26 @@ func (l *listing) readPromo() {
 // titled "Foil / Near Mint".
 func cardCompanion(p product, v variant) (listing, bool) {
 	// Some titles escape their quotes
-	m := numberTitleRE.FindStringSubmatch(strings.ReplaceAll(p.Title, `\"`, `"`))
+	title := strings.ReplaceAll(p.Title, `\"`, `"`)
+	m := numberTitleRE.FindStringSubmatch(title)
 	sku := ccSKURE.FindStringSubmatch(v.SKU)
+	if sku == nil {
+		// A variant can lack the SKU the others have
+		for _, other := range p.Variants.Nodes {
+			sku = ccSKURE.FindStringSubmatch(other.SKU)
+			if sku != nil {
+				break
+			}
+		}
+	}
 	if m == nil || sku == nil {
 		return listing{}, false
 	}
 	l := listing{name: m[1], setCode: strings.ToUpper(sku[1])}
+	if l.setCode == "FICS" {
+		// Final Fantasy Commander's surge foils
+		l.setCode = "FIC"
+	}
 	// The List's are numbered by their origin, "M11-218"
 	origin, number, found := strings.Cut(m[2], "-")
 	switch {
@@ -261,9 +279,17 @@ func cardCompanion(p product, v variant) (listing, bool) {
 	default:
 		l.number = cleanNumber(m[2])
 	}
+	_, art, found := strings.Cut(m[2], " - ")
+	l.exact = []string{m[2]}
+	if found {
+		l.exact[0] = art
+	}
+	// The title can have the wrong number, or none. "Construct (Ripple Foil) //
+	// Myr (24/25)" has a back the name was cut short of
 	last := ccNumberRE.FindStringSubmatch(v.SKU)
-	if l.number == "" && last != nil {
-		l.number = cleanNumber(last[1])
+	if last != nil && !strings.Contains(title[len(m[0]):], " // ") {
+		l.exact = append(l.exact, last[1])
+		l.number = cmp.Or(l.number, cleanNumber(last[1]))
 	}
 	// "Angel // Goblin (2/10) - MH1" is a two-sided token
 	_, back, numbered := strings.Cut(m[2], "/")
@@ -280,6 +306,8 @@ func cardCompanion(p product, v variant) (listing, bool) {
 		l.foil = true
 	case "Etched":
 		l.foil, l.etched = true, true
+	case "Signed":
+		l.signed = true
 	default:
 		return l, false
 	}
@@ -322,6 +350,9 @@ var (
 
 	// "counterspell-modern-horizons-2-240298" closes with TCGplayer's id
 	handleIDRE = regexp.MustCompile(`-(\d{4,6})$`)
+
+	// Inserts sold among the singles, few of which the datastore holds
+	themeCardRE = regexp.MustCompile(` Theme Card$|^(?:Punch|Helper|Checklist) Card\b`)
 
 	// "41/81" and "9/54" of an art series
 	artSeriesRE = regexp.MustCompile(`^\d+/(?:81|54)$`)
@@ -509,6 +540,9 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if pictured != "" {
 		return pictured, nil
 	}
+	if themeCardRE.MatchString(l.name) {
+		return "", matcher.ErrUnsupported
+	}
 	return "", err
 }
 
@@ -551,6 +585,10 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 			return cardID, err
 		}
 	}
+	cardID := lookupExact(b, l)
+	if cardID != "" {
+		return cardID, nil
+	}
 	l.setCode = trueSet(l)
 	if l.number != "" && (l.setCode != "" || l.shelf) || l.origin != "" {
 		cardID, err := lookup(b, l)
@@ -577,6 +615,33 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 		}
 	}
 	return cardID, err
+}
+
+// lookupExact finds a listing under one of the numbers its shop takes from the
+// datastore, or nothing. A set's tokens are filed under its own code, where
+// "Llanowar Elves (12)" is the token.
+func lookupExact(b *matcher.Backend, l listing) string {
+	if len(l.exact) == 0 {
+		return ""
+	}
+	names := []string{l.name, canonical(b, l.name), canonical(b, l.name+" Token")}
+	for _, number := range l.exact {
+		for _, code := range []string{l.setCode, magic.SetTokenSetCode(b, l.setCode)} {
+			for _, name := range names {
+				for _, card := range b.MatchInSet(name, code) {
+					if !strings.EqualFold(card.Number, number) || !soldAs(card, l) ||
+						card.Language != "" && card.Language != "English" {
+						continue
+					}
+					cardID, err := inFinish(b, card.UUID, l)
+					if err == nil {
+						return cardID
+					}
+				}
+			}
+		}
+	}
+	return ""
 }
 
 // isAliasing reports whether several printings answered a wording.
@@ -813,6 +878,11 @@ func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
 		return "", nil
 	}
 	cards := b.MatchInSet(name, l.setCode)
+	// Of a shop numbering like the datastore, only The List's cards and playtest
+	// ones differ: these keep the number they print
+	if len(cards) == 1 && l.exact != nil && l.setCode != "PLST" && !cards[0].HasPromoType(magic.PromoTypePlaytest) {
+		return "", nil
+	}
 	if len(cards) != 1 || !soldAs(cards[0], l) || !promoAgrees(b, l, cards[0]) || !treatmentAgrees(b, l, cards[0]) {
 		return "", nil
 	}
