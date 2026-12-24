@@ -4,8 +4,20 @@ import "github.com/mtgban/go-mtgban/matcher"
 
 // pokemonProducts are the Pokemon titles whose id the export leaves out, or
 // gives as another card's or a sibling product's, by the TCGplayer product
-// each is. A Battle Academy title holds a no-break space after its name.
+// each is, or the datastore's id where TCGplayer lists none. A Battle Academy
+// title holds a no-break space after its name, as does Tangela's.
 var pokemonProducts = map[string]string{
+	"Ultimate Zone - DP55 - Promo [dpp-DP55]":                                                                    "dpp-dp55_holofoil",
+	"Beginning Door - DP54 - Promo [dpp-DP54]":                                                                   "dpp-dp54_holofoil",
+	"Machamp - 8/102 - Rare - Unlimited [base1U-8]":                                                              "base1-8_holofoil",
+	"Loudred - 35/106 - Promo [Regional Championships 2006] [EX9MSP-35]":                                         "35-106_mkm449698",
+	"Magikarp - 22/83 - Promo [20th Anniversary Stamp] [XY95MSP-22]":                                             "22-83_mkm722694_holofoil",
+	"Tangela\u00a0 - 8/83 - Promo [20th Anniversary Stamp] [XY95MSP-8]":                                          "8-83_mkm722692_holofoil",
+	"Pikachu - 78 - Promotional - Pokemon Day 2010 Stamped Promo":                                                "78-123_mkm573477",
+	"Polteageist - 083/189 - Promo [Trick or Trade BOOster] [swsh3msp-083]":                                      "283839",
+	"Miraidon - 148 - Promo [svp-148] [Holo]":                                                                    "svp-148",
+	"Grass Energy - 104/109 - Promotional - Professor Program 2004-2005":                                         "176627",
+	"Fighting Energy - 105/109 - Promotional - Professor Program 2004-2005":                                      "176625",
 	"Acro Bike - 20/30 - [XY Trainer Kit (Latios)]":                                                              "98375",
 	"Acro Bike - 29/30 - [XY Trainer Kit (Latias)]":                                                              "98345",
 	"Alolan Vulpix - 21/145 - Build-a-Bear Promo":                                                                "191901",
@@ -139,6 +151,12 @@ var pokemonProducts = map[string]string{
 	"Zoroark - 73/146 - Promo [Blister Pack] [XY1MSP-73]":                                                        "153310",
 }
 
+// yugiohProducts are the Yu-Gi-Oh! titles the export sends without an id.
+var yugiohProducts = map[string]string{
+	"Cynet Codec - LOD2-EN003 - Unknown Rarity": "197571",
+	"Skull Flame - WB01-EN002 - Super Rare":     "81816",
+}
+
 // riftboundProducts are the Radiance promo runes, which the export sends
 // without an id: each is the product of the set's own rune of the same number.
 var riftboundProducts = map[string]string{
@@ -157,6 +175,8 @@ func pinProducts(game matcher.Game, rows []Row) {
 	switch game {
 	case matcher.GamePokemon:
 		pins = pokemonProducts
+	case matcher.GameYuGiOh:
+		pins = yugiohProducts
 	case matcher.GameRiftbound:
 		pins = riftboundProducts
 	}
@@ -184,9 +204,11 @@ var magicSets = map[string][]string{
 }
 
 // magicNumbers are the collector numbers the store writes without the suffix
-// the datastore files them under, by set code and number.
+// the datastore files them under, or with a zero it leaves out, by set code
+// and number.
 var magicNumbers = map[string]string{
-	"SCH 23": "23e",
+	"SCH 23":       "23e",
+	"PMEI 2026-09": "2026-9",
 }
 
 // siblingIDs are the TCGplayer ids the store files a product under that name
