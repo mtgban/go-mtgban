@@ -94,9 +94,11 @@ type title struct {
 }
 
 var (
-	reTitle     = regexp.MustCompile(`^((?:【[^】]*】|★[^★]*★)*)\(+([^)]+)\)(.+)$`)
-	reTag       = regexp.MustCompile(`【([^】]*)】`)
-	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|\([^)]*\)|\[[^\]]*\])\s*$`)
+	reTitle = regexp.MustCompile(`^((?:【[^】]*】|★[^★]*★)*)\(+([^)]+)\)(.+)$`)
+
+	// reTag is a tag in either bracket, "【英語】" or "（日本語）".
+	reTag       = regexp.MustCompile(`【([^】]*)】|（([^）]*)）`)
+	reTrailing  = regexp.MustCompile(`\s*(?:【[^】]*】|（[^）]*）|\([^)]*\)|\[[^\]]*\])\s*$`)
 	reSetPrefix = regexp.MustCompile(`^[A-Za-z0-9]+`)
 	reGroup     = regexp.MustCompile(`^\([A-Z0-9]+-[A-Z]{1,3}\)`)
 	reQuoted    = regexp.MustCompile(`^『[^』]*』\s*`)
@@ -114,7 +116,7 @@ func parseTitle(s string) (title, bool) {
 	}
 	var tags []string
 	for _, tag := range reTag.FindAllStringSubmatch(m[1], -1) {
-		tags = append(tags, tag[1])
+		tags = append(tags, cmp.Or(tag[1], tag[2]))
 	}
 	// A few titles give two groups: "(MID-Promo)(MID-CU)Consider".
 	name := reGroup.ReplaceAllString(m[3], "")
@@ -127,7 +129,7 @@ func parseTitle(s string) (title, bool) {
 			break
 		}
 		for _, tag := range reTag.FindAllStringSubmatch(name[len(trimmed):], -1) {
-			trailing = append(trailing, tag[1])
+			trailing = append(trailing, cmp.Or(tag[1], tag[2]))
 		}
 		name = trimmed
 	}
@@ -136,7 +138,7 @@ func parseTitle(s string) (title, bool) {
 	flavor, _, _ := strings.Cut(name, "【")
 	if flavor != "" {
 		for _, tag := range reTag.FindAllStringSubmatch(name[len(flavor):], -1) {
-			trailing = append(trailing, tag[1])
+			trailing = append(trailing, cmp.Or(tag[1], tag[2]))
 		}
 		name = flavor
 	}
@@ -840,6 +842,9 @@ func promoCard(t title, c code, language string, f finish) *matcher.InputCard {
 
 var errNotACard = errors.New("not a card")
 
+// steelTokens names a boxed set of stainless steel tokens, which is no card.
+const steelTokens = "ステンレストークン"
+
 // printing is a product's title and code read together: the store and the
 // buylist name their products the same way, and both read them here.
 type printing struct {
@@ -860,7 +865,7 @@ func readPrinting(name, sku string) (printing, error) {
 	if !ok {
 		return printing{}, fmt.Errorf("%w: %q", errNotACard, sku)
 	}
-	if c.token() {
+	if c.token() || strings.Contains(name, steelTokens) {
 		return printing{}, matcher.ErrUnsupported
 	}
 	f, found := readFinish(c.Finish)
@@ -974,6 +979,10 @@ var recoded = map[string]struct{ set, number string }{
 	"THB-alternate-RW-295":   {"THB", "298"},
 	"promo_pack--0142":       {"PRNA", "245p"},
 	"Promo-aniki-002":        {"PMEI", "2019-4"},
+
+	// The Japanese WPN promo, and the Nationals code the buylist copied to it.
+	"Promo-TheEternalWanderer-0001": {"PW26", "4"},
+	"Promo-Nationals-2018-1":        {"PW26", "4"},
 
 	"LTC-ML-748":   {"LTR", "748"},
 	"RVR-MU-0312z": {"RVR", "313z"},

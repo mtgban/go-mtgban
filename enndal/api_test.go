@@ -66,6 +66,12 @@ func TestParseTitle(t *testing.T) {
 			t.Errorf("parseTitle(%q) = %+v, want %s %q %q", tc.in, got, tc.set, tc.name, tc.tags)
 		}
 	}
+
+	// A language in full-width brackets is read like a tag's.
+	wanderer, _ := parseTitle("【Foil】(Promo-event)The Eternal Wanderer/永遠の放浪者（日本語）")
+	if wanderer.Name != "The Eternal Wanderer" || wanderer.language() != "Japanese" {
+		t.Errorf("read %q in %q, want The Eternal Wanderer in Japanese", wanderer.Name, wanderer.language())
+	}
 }
 
 func TestParseEditions(t *testing.T) {
