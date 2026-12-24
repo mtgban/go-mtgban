@@ -134,10 +134,14 @@ misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped.
 
 The store tags its fixed-text Luffy (`Monkey.D.Luffy (Foil) (Errata)`) with
 the pre-errata product's id, 288228, which would price it on the original
-ST01-001. `storefrontTCGIDs` gives it the Revision Pack's 599769 instead; the
-`(Pre-Errata)` product keeps 288228. The table also reads by their own ids
-the products tagged with another card's, any game's: Reality Fracture's
-promo pack Dark Matter Manipulator and Darklight Phoenix carry each other's.
+ST01-001. `storefrontIDs` gives it the Revision Pack's 599769 instead; the
+`(Pre-Errata)` product keeps 288228. The table pins any game's product whose
+tag names another card, or that has no tag, to a TCGplayer id, or to the
+datastore's own id where TCGplayer has no product. A pinned product is read
+without the title checks, so each entry is verified against the store's
+picture, and a rightly tagged product those checks would refuse is pinned
+too: Reality Fracture's promo pack Dark Matter Manipulator and Darklight
+Phoenix carry each other's.
 
 A copy the store lists alone, with one `Default Title` variant under a
 `-999-` SKU and no `TCG_` tag, is read only for Riftbound and Yu-Gi-Oh!: the
