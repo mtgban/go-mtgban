@@ -64,9 +64,10 @@ the token and `(207)` the card. The number closing the SKU is tried after the
 title's, which can name only the art or be wrong. A number neither holds is
 refused, but for playtest cards, which MTGJSON renumbers.
 
-Mystery Booster and List cards go by the set they reprint. Art printed
-in Japanese alone (`184★`, the Mystical Archive's) lands on its own printing;
-any other foreign copy is left out. Two-sided tokens
+Mystery Booster and List cards go by the set they reprint. A Japanese copy is
+matched and kept where the printing it lands on is itself Japanese, the art
+printed in that language alone (`184★`, the Mystical Archive's); any other
+foreign copy is left out. Two-sided tokens
 go to the pair of their faces, and one the datastore does not pair is skipped. Old sets
 without numbers, and numbers the datastore does not hold, are matched by
 wording, and the answer is refused where its number, promo or treatment
@@ -81,10 +82,43 @@ A listing without a number is matched where the set holds one printing that
 fits, or one regular printing and no wording. Copies described as signed are
 left out.
 
-A picture settles what the title leaves open: Smoke and Mirrors names its
-pictures by TCGplayer's id and Wizard's Tower most by Scryfall's. Some are
-another printing's, so the id counts only for a listing refused otherwise, and
-where its name, set, number, treatment and finish are the title's.
+`trueSet` gives the set of a code or an edition a shop spells its own way,
+from two tables: `shopSets` by code (`EOSG` and the other Special Guests are
+`SPG`, `PHED` and `PLIST` the List, `PWP09` the DCI promos) and `shopEditions`
+by name, read where the code is none of the datastore's.
+
+A treatment the title words is checked against the printing: the frames, the
+foils with a promo type of their own (Halo, Surge, Ripple, Fracture, Confetti),
+a serialized copy, a thick Display Commander, filed in the deck's set or its
+oversized one. A treated foil under the number of the card's other foil goes
+to the one printing of the set that has the treatment.
+
+A promo shelf (WPN, MagicFest, Standard Showdown, media and Pro Tour promos)
+numbers its cards from 1 and can span several sets, so its number says
+nothing. Such a listing lands on the one printing of the card in its finish in
+the promo set its title names, and on no other set. A code the edition does
+not name can be the shop's own for another set (`PSPL` is the Spider-Man
+prerelease promos at Astral Games and the Spotlight Series in the datastore),
+so it counts only where that printing is the prerelease the edition names and
+has every treatment the title words.
+
+A picture settles what the title leaves open. Kingdom of the Titans, Smoke and
+Mirrors and part of the BinderPOS shops name pictures by TCGplayer's id,
+Spanky's and Wizard's Tower by Scryfall's; Total Cards' digits are no id. Some
+pictures are another printing's, so `picturedCard` counts only for a listing
+refused otherwise, and where the name, the finish and any treatment are the
+title's. The number and the set code do not have to be, for the shops mistype
+them, count a promo shelf their own way and leave the art of an old set out.
+For the other games the picture's id is tried after the title too, where the
+name and the number agree.
+
+Spanky's titles a serialized copy `[493/500] (Serial Numbered)` and a
+photographed one `(LP #2) [...] [PICS]`, graded in the title.
+
+Art cards, minigames and blank World Championship cards are skipped without a
+line. Left refused on purpose: a foil treatment worded on a nonfoil, and a promo
+shelf holding two printings of the card in one finish with no picture to tell
+them apart.
 
 Stomping Grounds names its pictures by one id or the other in every game
 (`pictured`), and gives a surge foil or a retro frame the number of the regular
