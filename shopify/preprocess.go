@@ -452,8 +452,9 @@ func dashTitle(p product, v variant) (listing, bool) {
 	}
 	name, variation := splitGroups(m[2])
 	l := listing{name: name, variation: variation, edition: m[1], number: cleanNumber(m[3])}
-	l.foil = strings.Contains(strings.ToLower(m[4]), "foil")
-	l.etched = strings.Contains(m[4], "Etched")
+	// The finish closes the title or stands among the name's groups
+	l.foil = strings.Contains(strings.ToLower(m[4]+" "+variation), "foil")
+	l.etched = strings.Contains(m[4]+" "+variation, "Etched")
 	l.signed = strings.EqualFold(m[4], "Signed")
 	if !l.foil {
 		l.variation = strings.TrimSpace(l.variation + " " + m[4])

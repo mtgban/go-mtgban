@@ -90,6 +90,7 @@ func TestMatch(t *testing.T) {
 		{dashTitle, "Magic The Gathering - The List - Aven Riftwatcher - 8/348", "Default Title", "MTGSC-PLIST-015", "Aven Riftwatcher|PLST|PLC-1|nonfoil"},
 		{dashTitle, "Magic The Gathering - Mystery - Adanto Vanguard - 10/1694", "Default Title", "MTG-MB1-010", "Adanto Vanguard|PLST|XLN-1|nonfoil"},
 		{dashTitle, "Magic the Gathering - Jace vs Vraska - Island - 39/88", "Default Title", "MTGSCDJV39", ""},
+		{dashTitle, "Magic The Gathering - Unfinity - Black Hole (Galaxy Foil) - 353/244", "Default Title", "MTGSC-UNF-353", "Black Hole|UNF|353|foil"},
 
 		{parenTitle, "Plains (0262) (EOE) - Foil", "NM - Near Mint", "MTG-095-F0-0058-1", "Plains|EOE|262|foil"},
 		{parenTitle, "Elvish Warrior (PLST)", "NM - Near Mint", "MTG-567-AA-1389-1", "Elvish Warrior|PLST|DD1-5|nonfoil"},
