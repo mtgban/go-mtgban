@@ -648,8 +648,18 @@ func (g *Games401) resolveOneOff(product product, grade string) (string, error) 
 	if written != nil {
 		variation = strings.Join(append(parts[1:], written[1]), " ")
 	}
+	// A segment naming a set, "Unleashed", reaches its signed copies.
+	edition := ""
+	for _, segment := range rest {
+		set, err := g.backend.GetSetByName(segment)
+		if err == nil {
+			edition = set.Name
+			break
+		}
+	}
 	cardID, err := g.backend.Match(&matcher.InputCard{
 		Name:      parts[0],
+		Edition:   edition,
 		Variation: variation,
 		Foil:      product.Finish == matcher.FinishFoil,
 	})
