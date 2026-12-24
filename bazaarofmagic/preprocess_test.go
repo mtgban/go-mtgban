@@ -114,6 +114,8 @@ func TestMatchRows(t *testing.T) {
 		{Set{"plist", "The List"}, Listing{ID: "9050721", Title: "Abrade (Game Day) (full art)", Finish: "0"}, "PLST#HOU-83"},
 		// Made nonfoil alone, whatever the store calls it.
 		{Set{"sld", "Secret Lair Drop Series"}, Listing{ID: "9128243", Title: "Swords to Plowshares (#713) (foil) (borderless)", Finish: "1"}, "SLD#713"},
+		// A serialized printing, which its bare number does not reach.
+		{Set{"cltr", "Lord of the Rings: Tales of Middle-earth Variants"}, Listing{ID: "9091968", Title: "The One Ring (Dark Speech) (foil) (borderless)", Finish: "1"}, "LTR#0*"},
 		// The one promo of the name the store's promo set can hold.
 		{Set{"fnm", "Friday Night Magic"}, Listing{ID: "9063041", Title: "Expressive Iteration (foil)", Finish: "1"}, "STX#379*"},
 		// Two promos of the name, which the title does not tell apart.
