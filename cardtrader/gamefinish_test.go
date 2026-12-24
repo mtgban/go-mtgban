@@ -17,6 +17,7 @@ func TestGameFinishFleshAndBlood(t *testing.T) {
 		// The first run is named outright, whatever shelf it sits on.
 		{"first edition, plain", "Monarch - First", "Regular", true, "1st Edition Normal"},
 		{"first edition, foil", "Monarch - First", "Rainbow Foil", true, "1st Edition Rainbow Foil"},
+		{"first shelf, flag unset", "Tales of Aria - First", "Rainbow Foil", false, "1st Edition Rainbow Foil"},
 		// A shelf that sells the unlimited run says so, where the flag only
 		// says "not first" - which names a printing wherever the unlimited
 		// run exists and names nothing where it does not.

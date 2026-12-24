@@ -576,9 +576,10 @@ func gameFinish(gameID int, bp *Blueprint, product Product) string {
 		// The treatment and the print run cross, and the datastore gives
 		// each crossing its own printing, so a first-edition listing has
 		// to name both. Only the run is worth naming on its own: the
-		// unlimited one is what a product answers with by default.
+		// unlimited one is what a product answers with by default. A shelf
+		// can state the first run where a listing leaves the flag unset.
 		treatment := fabTreatment(product)
-		if product.Properties.FirstEdition {
+		if product.Properties.FirstEdition || (bp != nil && strings.HasSuffix(bp.Expansion.Name, " - First")) {
 			return matcher.PrintingFinish("1st Edition", treatment)
 		}
 		if treatment == "Normal" {
