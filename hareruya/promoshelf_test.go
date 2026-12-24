@@ -221,6 +221,7 @@ func TestBuylistPromoShelf(t *testing.T) {
 		{"【EN】【Foil】■ボーダーレス■《スタークによる改良、アイアン・スパイダー/Iron Spider, Stark Upgrade》(マーベル・レジェンドプロモ)[流星マーク] 茶", "LMAR", "4"},
 		{"【EN】【Foil】■ボーダーレス■《恐ろしき癒し手、アンチヴェノム/Anti-Venom, Horrifying Healer》(マーベル・レジェンドプロモ)[流星マーク] 白", "LMAR", "1"},
 		{"【EN】【Foil】■ボーダーレス■《スペクタキュラー・スパイダーマン/Spectacular Spider-Man》(マーベル・レジェンドプロモ)[流星マーク] 白", "LMAR", "2"},
+		{"【EN】【Foil】(185)《夜群れの伏兵/Nightpack Ambusher》(Convention)[M20-P] 緑", "PM20", "185"},
 		// The (003) is the intro pack index, not the card's number.
 		{"【EN】【Foil】(003)《悪行の大悪鬼/Archfiend of Depravity》(エントリーセット)[FRF-P] 黒R", "PFRF", "62"},
 		// A stamped copy lands where the set files a promo pack printing.
