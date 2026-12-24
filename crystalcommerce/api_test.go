@@ -18,7 +18,7 @@ func TestParsePage(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer f.Close()
-	products, err := parsePage(f)
+	products, err := parsePage(f, retail)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -43,9 +43,13 @@ func TestParsePage(t *testing.T) {
 func TestPageURL(t *testing.T) {
 	c := newClient("https://shop.test", nil)
 	const category = "search%5Bcategory_ids_with_descendants%5D%5B%5D="
-	got := c.pageURL([]int{12, 385}, 2)
+	got := c.pageURL(retail, []int{12, 385}, 2)
 	if !strings.Contains(got, category+"12&"+category+"385&") {
 		t.Errorf("%s does not ask for both categories", got)
+	}
+	got = c.pageURL(buylist, []int{12}, 2)
+	if !strings.HasPrefix(got, "https://shop.test/buylist/advanced_search?") || strings.Contains(got, "in_stock") {
+		t.Errorf("%s is not the buylist's", got)
 	}
 }
 
@@ -63,7 +67,7 @@ func TestParseResult(t *testing.T) {
 		`<span class="msrp price">$0.95</span><span class="regular price">$0.90</span>`:  0.90,
 		`<span class="regular price">$0.95</span><span class="other price">$0.90</span>`: 0,
 	} {
-		products, err := parsePage(strings.NewReader(fmt.Sprintf(page, prices)))
+		products, err := parsePage(strings.NewReader(fmt.Sprintf(page, prices)), retail)
 		if err != nil || len(products) != 1 {
 			t.Fatalf("got %v, %v", products, err)
 		}
@@ -91,7 +95,7 @@ func TestParsePageLayouts(t *testing.T) {
 <a href="/catalog/unfinity/brims/873039" itemprop="url">"Brims" Barone</a></h4><span class="cat-name">Unfinity</span>
 <div class="variants-container list">` + row + `</div></li></ul>`,
 	} {
-		products, err := parsePage(strings.NewReader(page))
+		products, err := parsePage(strings.NewReader(page), retail)
 		if err != nil || len(products) != 1 {
 			t.Fatalf("got %v, %v", products, err)
 		}
@@ -107,11 +111,11 @@ func TestParsePageLayouts(t *testing.T) {
 }
 
 func TestParsePageEnd(t *testing.T) {
-	products, err := parsePage(strings.NewReader(`<p class="no-product">No products were found</p>`))
+	products, err := parsePage(strings.NewReader(`<p class="no-product">No products were found</p>`), retail)
 	if err != nil || len(products) != 0 {
 		t.Errorf("got %v, %v", products, err)
 	}
-	_, err = parsePage(strings.NewReader("<h1>Down for maintenance</h1>"))
+	_, err = parsePage(strings.NewReader("<h1>Down for maintenance</h1>"), retail)
 	if !errors.Is(err, errNoSearchPage) {
 		t.Errorf("got %v, want %v", err, errNoSearchPage)
 	}
@@ -139,7 +143,7 @@ func TestProducts(t *testing.T) {
 
 	c := &client{http: srv.Client(), url: srv.URL}
 	var got []string
-	err := c.products(context.Background(), []int{8}, func(p product) { got = append(got, p.id) })
+	err := c.products(context.Background(), retail, []int{8}, func(p product) { got = append(got, p.id) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -160,7 +164,7 @@ func TestProductsFails(t *testing.T) {
 	defer srv.Close()
 
 	c := &client{http: srv.Client(), url: srv.URL}
-	err := c.products(context.Background(), []int{8}, func(product) {})
+	err := c.products(context.Background(), retail, []int{8}, func(product) {})
 	if err == nil {
 		t.Error("a refused page passed")
 	}

@@ -2,7 +2,7 @@
 
 Card shops selling on CrystalCommerce, each a row of the table in `stores.go`:
 retail singles and sealed product in English, of Magic and of the other games a shop stocks,
-converted to dollars from the shop's currency. A shop needs that row and one
+and the singles it buys, converted to dollars from the shop's currency. A shop needs that row and one
 per game in `internal/workflowgen/targets.go`, Magic last: it is the long one.
 
 A row holds the category of each game's singles, as the search box of the
@@ -35,6 +35,24 @@ The unregistered `secretdeskorrigans` reads Le Secret des Korrigans on its own;
 the shop's row here is what runs.
 
 Brute Force Games is on the platform too, and has no row: it shows no prices.
+
+## Buylist
+
+`/buylist/advanced_search` lists what a shop buys the way the retail search
+lists what it sells, by the same categories. A row's `buys` names the games it
+is read for, and `credit` what the shop pays in store credit against cash, one
+ratio for all it buys.
+
+A variant is an offer only with a form to sell it beside it: the shops list
+others with a wishlist button in its place. God's Arena has the form in one of
+a product's three layouts and the wishlist in the others for most of its
+buylist, and its product pages offer to buy none of those, so they are left out.
+A shop with no layout of every variant has the best of them read alone. The
+branches of a shop make the same offer, which is read once.
+
+The retail and the buylist of a shop load on their own, so one failing keeps the
+other. A shop whose buylist held next to nothing of a game has it left out of
+`buys`, and so has Magic at The End Games, whose search of it times out.
 
 ## Sealed
 

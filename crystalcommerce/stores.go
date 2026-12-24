@@ -17,6 +17,12 @@ type store struct {
 	// the search box of its home page numbers them.
 	games map[matcher.Game]int
 
+	// buys are the games whose singles the shop has a buylist of.
+	buys []matcher.Game
+
+	// credit is what the buylist pays in store credit over its cash price.
+	credit float64
+
 	// sealed are those holding its sealed product. A shop may have these alone.
 	sealed map[matcher.Game][]int
 }
@@ -33,6 +39,8 @@ var stores = []store{
 			matcher.GameOnePiece:  5108,
 			matcher.GameRiftbound: 5234,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameLorcana, matcher.GameOnePiece, matcher.GameRiftbound},
+		credit: 1.3,
 	},
 	{
 		key: "pastimes", name: "Pastimes", shorthand: "PTIMES",
@@ -51,6 +59,8 @@ var stores = []store{
 			matcher.GameOnePiece:  5351,
 			matcher.GameRiftbound: 5473,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.2,
 	},
 	{
 		key: "alternateuniverses", name: "Alternate Universes", shorthand: "ALTU",
@@ -82,6 +92,8 @@ var stores = []store{
 			matcher.GameRiftbound: 5598,
 			matcher.GameGundam:    5646,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameLorcana, matcher.GameOnePiece},
+		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {385},
@@ -101,6 +113,8 @@ var stores = []store{
 			matcher.GamePokemon:   226,
 			matcher.GameRiftbound: 3181,
 		},
+		buys:   []matcher.Game{matcher.GamePokemon},
+		credit: 1.3,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:   {2981},
 			matcher.GamePokemon: {385},
@@ -117,6 +131,7 @@ var stores = []store{
 			matcher.GameRiftbound: 6618,
 			matcher.GameGundam:    6580,
 		},
+		buys: []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameRiftbound, matcher.GameGundam},
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {1030},
@@ -146,6 +161,8 @@ var stores = []store{
 			matcher.GameMagic:   8,
 			matcher.GamePokemon: 2033,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:   {12},
 			matcher.GamePokemon: {2030},
@@ -162,6 +179,8 @@ var stores = []store{
 			matcher.GameOnePiece:  14465,
 			matcher.GameRiftbound: 14786,
 		},
+		buys:   []matcher.Game{matcher.GameLorcana},
+		credit: 1.4,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {1311},
 			matcher.GamePokemon:   {4809},
@@ -182,6 +201,9 @@ var stores = []store{
 			matcher.GameRiftbound:     12609,
 			matcher.GameFleshAndBlood: 12000,
 		},
+		// The search of what it buys of Magic times out
+		buys:   []matcher.Game{matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameOnePiece, matcher.GameFleshAndBlood},
+		credit: 1.25,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {11906},
 			matcher.GamePokemon:   {8063},
@@ -200,6 +222,8 @@ var stores = []store{
 			matcher.GameRiftbound:     14531,
 			matcher.GameFleshAndBlood: 14198,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:         {12},
 			matcher.GamePokemon:       {385},
@@ -218,6 +242,8 @@ var stores = []store{
 			matcher.GameLorcana: 6041,
 			matcher.GameGundam:  6250,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameLorcana, matcher.GameGundam},
+		credit: 1.1,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:         {12},
 			matcher.GamePokemon:       {338},
@@ -235,6 +261,8 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic: 8,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.25,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {385},
@@ -252,6 +280,8 @@ var stores = []store{
 			matcher.GameOnePiece:  16437,
 			matcher.GameRiftbound: 16452,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GameRiftbound},
+		credit: 1.63,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {16170},
 			matcher.GamePokemon:   {385},
@@ -287,6 +317,8 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic: 5899,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.25,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic: {5900, 5906, 5902, 5901, 5903, 5904},
 		},
@@ -304,6 +336,8 @@ var stores = []store{
 			matcher.GamePalworld:      6918,
 			matcher.GameFleshAndBlood: 6295,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameOnePiece},
+		credit: 1.25,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {385},
@@ -321,6 +355,7 @@ var stores = []store{
 			matcher.GameMagic:   8,
 			matcher.GamePokemon: 226,
 		},
+		buys: []matcher.Game{matcher.GamePokemon},
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:   {17455},
 			matcher.GamePokemon: {13323},
@@ -334,6 +369,8 @@ var stores = []store{
 			matcher.GamePokemon:   226,
 			matcher.GameRiftbound: 2888,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {385},
@@ -352,6 +389,8 @@ var stores = []store{
 			matcher.GameOnePiece:  5305,
 			matcher.GameRiftbound: 5593,
 		},
+		buys:   []matcher.Game{matcher.GameMagic},
+		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:         {12},
 			matcher.GamePokemon:       {385},
@@ -367,6 +406,8 @@ var stores = []store{
 			matcher.GameMagic:  8,
 			matcher.GameYuGiOh: 228,
 		},
+		buys:   []matcher.Game{matcher.GameMagic, matcher.GameYuGiOh},
+		credit: 2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {16343},

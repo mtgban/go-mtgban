@@ -53,6 +53,12 @@ func TestRiftbound(t *testing.T) {
 		{"Bushwack - 004/221 - Common - Foil", "SFD Spiritforged", "Bushwhack|SFD|4|foil"},
 		{"Lux Lady of Luminosity Starter - 021/024 - Rare", "Origins", "Lady of Luminosity|OGS|21|nonfoil"},
 		{"Ambessa, The Wolf (T1 Worlds Champion Signature Edition Bundle) - T1S 001/005 - Showcase - Foil", "Riftbound Singles: T1 2025 Worlds Champion Bundles", "Ambessa, The Wolf|T12025|T1S001|foil"},
+		// A champion's title with nothing before it
+		{"Ahri Confident - SP1/005 - Showcase - Foil", "Riftbound: Radiance", "Ahri|RAD|SP1|foil"},
+		{"Evelynn Agonys Embrace (Overnumbered) - 175/167 - Showcase - Foil", "Riftbound: Radiance", "Agony's Embrace|RAD|175|foil"},
+		{"Akali - Rogue Assassin - 004*/005 - Showcase - Foil", "Riftbound x K/DA: Couture Collection", "Akali, Rogue Assassin|RXK-DA|DA-4*|foil"},
+		{"Annie Fiery - 001/024 - Epic", "Riftbound Origins", "Annie|OGS|1|nonfoil"},
+		{"Annie - Fiery - 001/024 - Promo - Foil", "OGS Origins: Proving Grounds Promos", "Annie, Fiery|OPP|1|foil"},
 	})
 }
 
@@ -67,6 +73,9 @@ func TestLorcana(t *testing.T) {
 		{"Ursula - Sea Witch Queen (Store Championship) - Holofoil", "Disney Lorcana Promos", "Ursula - Sea Witch Queen|DLPC|38|holofoil"},
 		{"Donald Duck - Flustered Sorcerer -- 209/204 - Enchanted - Holofoil", "Disney Lorcana: Archazia's Island", "Donald Duck - Flustered Sorcerer|7|209|holofoil"},
 		{"Dalmatian Puppy - Tail Wagger - a - 4a/204 - Common", "DLC03 Into the Inklands", "Dalmatian Puppy - Tail Wagger|3|4a|nonfoil"},
+		// The rarity is ahead of the number
+		{"Anna - True-Hearted - Enchanted - 217/204 - Holo Foil", "Disney Lorcana: Ursula's Return", "Anna - True-Hearted|4|217|holofoil"},
+		{"Beast - Relentless - Enchanted - Holofoil (Alternate Art) - 210/204", "Disney Lorcana: Rise of the Floodborn", "Beast - Relentless|2|210|holofoil"},
 		// The rest of the name is behind the number, which Ice Maker has too
 		{"Elsa - 6/P3 - The Fifth Spirit", "Disney Lorcana Promo Cards", "Elsa - The Fifth Spirit|DLPC|6|holofoil"},
 	})
@@ -182,6 +191,9 @@ func TestYuGiOh(t *testing.T) {
 		// A misprint the datastore holds, and one it does not
 		{"Infinite Impermanence - SDWD-EN031 - Common - Unlimited Edition (Misprint)", "Structure Deck: Blue-Eyes White Destiny", "Infinite Impermanence|SDWD|SDWD-EN031|unlimited"},
 		{"Hane-Hane - LOB-EN110 - Rare - Unlimited Edition (Misprint)", "Legend of Blue Eyes White Dragon", ""},
+		// Collector's Cache has no dash ahead of some numbers
+		{"Goyo Guardian Secret Rare CT05-ENS03", "Collectible Tins", "Goyo Guardian|CT05|CT05-ENS03|limited"},
+		{"Gear Gigant X CT10-EN017", "Collectible Tins", "Gear Gigant X|CT10|CT10-EN017|limited"},
 		// Sold in two arts the listing does not tell
 		{"Crush Card Virus - LCKC-EN046 - Ultra Rare - 1st Edition", "Legendary Collection: Kaiba", ""},
 	})
@@ -236,6 +248,13 @@ func TestYuGiOhPrints(t *testing.T) {
 
 func TestPokemon(t *testing.T) {
 	testListings(t, matcher.GamePokemon, []listed{
+		// Prints of their own the datastore does not hold
+		{"Professor Oak - 88/102 - Uncommon - 1999-2000 Wizards Base Set Copyright Edition", "Base Set", ""},
+		{"Jolteon - 4/64 - Holo Rare - 1999-2000 Wizards Base Set Copyright Edition", "Jungle", ""},
+		{"Charizard - 4/100 - Holo Rare EX Crystal Guardians Sneak Preview", "EX Crystal Guardians", ""},
+		{"Holon Transceiver - 98/113 - EX Delta Species Promo", "EX Delta Species", ""},
+		{"Blastoise EX - XY30 - EX Trio Promo - Holo", "XY Promo Cards", "Blastoise EX|PR-1451|XY30|holofoil"},
+		{"Blaziken - 3/109 - Rare - Theme Deck Exclusive", "EX Ruby and Sapphire", ""},
 		{"Clefairy Doll - 70/102 - Rare - Unlimited Edition", "Base Set", "Clefairy Doll|BS|070|nonfoil"},
 		{"Electabuzz - 20/102 - Rare - Shadowless Edition", "Base Set", "Electabuzz|BSS|020|unlimited"},
 		{"Blastoise - 2/102 - Holo Rare - Shadowless Edition", "Base Set", "Blastoise|BSS|002|unlimitedholofoil"},
@@ -287,6 +306,11 @@ func TestPokemon(t *testing.T) {
 		{"Tierno - 20/30 - XY Trainer Kit: Pikachu Libre & Suicune (Suicune)", "XY Trainer Kit: Pikachu Libre & Suicune", ""},
 		// Prints the datastore does not tell from the usual one
 		{"Gastly - 50/102 - Common - Uk 4th Print 1999-2000", "Base Set", ""},
+		{"Snorlax - 80/106 - Build-A-Bear Promo", "XY - Flashfire", ""},
+		{"Butterfree 9/18 - Southern Island Promo", "Southern Islands", "Butterfree|SI|09|nonfoil"},
+		{"Dusclops - 061/172 - Promo", "Trick or Trade", "Dusclops|TTBB|061|nonfoil"},
+		{"League Staff - 153/185 - Reverse Holo Professor Program Promo", "SWSH04: Vivid Voltage", "League Staff|PPP|153|reverseholofoil"},
+		{"Blastoise - 14/100 - 2007 Nationals Rare", "EX Crystal Guardians", ""},
 		{"Jangmo-o - SM40 (Sequin Holo Promo) - SM Black Star Promo", "SM Promos", ""},
 		// No number, and the set's one card of the name is another print
 		{"Lightning Energy - 2022 Unnumbered - Common - Reverse Holo", "Brilliant Stars", "[BRS] Lightning Energy|reverseholofoil"},

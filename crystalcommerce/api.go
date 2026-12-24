@@ -9,6 +9,7 @@ import (
 	"io"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -74,25 +75,38 @@ func newClient(baseURL string, logCallback mtgban.LogCallbackFunc) *client {
 	}
 }
 
-// pageURL is a page of what the categories and those below them have in stock.
-func (c *client) pageURL(categories []int, page int) string {
+// half is the side of a shop a walk reads.
+type half int
+
+const (
+	retail half = iota
+	buylist
+)
+
+// pageURL is a page of what the categories and those below them have in stock,
+// or of what the shop buys of them.
+func (c *client) pageURL(side half, categories []int, page int) string {
 	ids := make([]string, len(categories))
 	for i, category := range categories {
 		ids[i] = strconv.Itoa(category)
 	}
-	return c.url + "/advanced_search?" + url.Values{
-		"search[in_stock]":                        {"1"},
+	query := url.Values{
 		"search[category_ids_with_descendants][]": ids,
-		"search[sort]":                            {"name"},
-		"search[direction]":                       {"ascend"},
-		"layout":                                  {"false"},
-		"per_page":                                {strconv.Itoa(pageSize)},
-		"page":                                    {strconv.Itoa(page)},
-	}.Encode()
+		"search[sort]":      {"name"},
+		"search[direction]": {"ascend"},
+		"layout":            {"false"},
+		"per_page":          {strconv.Itoa(pageSize)},
+		"page":              {strconv.Itoa(page)},
+	}
+	if side == buylist {
+		return c.url + "/buylist/advanced_search?" + query.Encode()
+	}
+	query.Set("search[in_stock]", "1")
+	return c.url + "/advanced_search?" + query.Encode()
 }
 
-func (c *client) page(ctx context.Context, categories []int, page int) ([]product, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.pageURL(categories, page), http.NoBody)
+func (c *client) page(ctx context.Context, side half, categories []int, page int) ([]product, error) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.pageURL(side, categories, page), http.NoBody)
 	if err != nil {
 		return nil, err
 	}
@@ -104,17 +118,17 @@ func (c *client) page(ctx context.Context, categories []int, page int) ([]produc
 	if resp.StatusCode != http.StatusOK {
 		return nil, fmt.Errorf("unexpected status %s", resp.Status)
 	}
-	return parsePage(resp.Body)
+	return parsePage(resp.Body, side)
 }
 
-// products hands fn everything the categories have in stock. The walk ends at the
+// products hands fn everything one half has of the categories. The walk ends at the
 // first page adding nothing, so a shop serving fewer than pageSize products a
 // page is still read whole. What sells or arrives meanwhile shifts the pages
 // after it; a product served twice is handed over once.
-func (c *client) products(ctx context.Context, categories []int, fn func(product)) error {
+func (c *client) products(ctx context.Context, side half, categories []int, fn func(product)) error {
 	seen := map[string]bool{}
 	for page := 1; ; page++ {
-		products, err := c.page(ctx, categories, page)
+		products, err := c.page(ctx, side, categories, page)
 		if err != nil {
 			return fmt.Errorf("page %d: %w", page, err)
 		}
@@ -139,9 +153,9 @@ func (c *client) products(ctx context.Context, categories []int, fn func(product
 
 var errNoSearchPage = errors.New("not a search page")
 
-// parsePage reads a search page, whose products carry every variant in stock
-// in their detailed layout.
-func parsePage(r io.Reader) ([]product, error) {
+// parsePage reads a search page, whose products carry every variant in stock,
+// or bought, in their detailed layout.
+func parsePage(r io.Reader, side half) ([]product, error) {
 	doc, err := goquery.NewDocumentFromReader(r)
 	if err != nil {
 		return nil, err
@@ -150,29 +164,35 @@ func parsePage(r io.Reader) ([]product, error) {
 	if doc.Find("ul.products, ul.product-results, p.no-product").Length() == 0 {
 		return nil, errNoSearchPage
 	}
+	link, read := `a[itemprop="url"][href^="/catalog/"]`, parseVariants
+	if side == buylist {
+		link, read = `a[itemprop="url"][href^="/buylist/"]`, parseBuying
+	}
 	var products []product
 	doc.Find("ul.products li.product").Each(func(_ int, s *goquery.Selection) {
 		var p product
-		link := s.Find(`a[itemprop="url"][href^="/catalog/"]`).First()
-		p.path, _ = link.Attr("href")
+		p.path, _ = s.Find(link).First().Attr("href")
 		p.id = p.path[strings.LastIndex(p.path, "/")+1:]
 		p.name = strings.TrimSpace(s.Find("h4.name").First().Text())
 		p.category = strings.TrimSpace(s.Find("span.category").First().Text())
-		p.variants = parseVariants(s.Find("div.variants div.variant-row"))
+		p.variants = read(s.Find("div.variants div.variant-row"))
+		if side == buylist && len(p.variants) == 0 {
+			// A shop without that layout has the best of them in another
+			p.variants = read(s.Find("div.list-variants.list div.variant-row"))
+		}
 		products = append(products, p)
 	})
 	doc.Find("ul.product-results li.product").Each(func(_ int, s *goquery.Selection) {
-		products = append(products, parseResult(s))
+		products = append(products, parseResult(s, link, read))
 	})
 	return products, nil
 }
 
 // parseResult reads a product of the platform's other theme, which has the
 // category either in the name's element or in one of its own.
-func parseResult(s *goquery.Selection) product {
+func parseResult(s *goquery.Selection, link string, read func(*goquery.Selection) []variant) product {
 	var p product
-	link := s.Find(`a[itemprop="url"][href^="/catalog/"]`).First()
-	p.path, _ = link.Attr("href")
+	p.path, _ = s.Find(link).First().Attr("href")
 	p.id = p.path[strings.LastIndex(p.path, "/")+1:]
 	name := s.Find(`h4.title span[itemprop="name"]`).First()
 	if name.Length() == 0 {
@@ -180,8 +200,36 @@ func parseResult(s *goquery.Selection) product {
 	}
 	p.category = strings.TrimSpace(s.Find(`h4.title span[itemprop="name"] span, span.cat-name`).First().Text())
 	p.name = strings.TrimSpace(name.Contents().First().Text())
-	p.variants = parseVariants(s.Find("div.variants-container.list div.variant-row"))
+	p.variants = read(s.Find("div.variants-container.list div.variant-row"))
 	return p
+}
+
+// boughtRe is how many copies a shop takes: "Limit 17", "Buylist Limit 5" and
+// "Buy qty 20".
+var boughtRe = regexp.MustCompile(`(?:Limit|Buy qty) (\d+)`)
+
+// parseBuying reads the rows of the variants a shop buys. The cash price is the
+// first of a row, before the store credit. A row with no form is not bought.
+func parseBuying(rows *goquery.Selection) []variant {
+	var variants []variant
+	rows.Each(func(_ int, row *goquery.Selection) {
+		form := row.Find("form.add-to-cart-form")
+		if form.Length() == 0 {
+			return
+		}
+		var v variant
+		v.id, _ = form.Attr("data-vid")
+		info := row.Find("span.variant-short-info").First()
+		v.description = strings.TrimSuffix(strings.TrimSpace(info.Contents().First().Text()), ",")
+		m := boughtRe.FindStringSubmatch(row.Text())
+		if m != nil {
+			v.quantity, _ = strconv.Atoi(m[1])
+		}
+		cash, _, _ := strings.Cut(strings.TrimSpace(form.Find("span.price").First().Text()), "/")
+		v.price = parsePrice(cash)
+		variants = append(variants, v)
+	})
+	return variants
 }
 
 // parseVariants reads the rows of a product's variants. Some shops describe

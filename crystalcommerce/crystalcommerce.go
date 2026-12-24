@@ -79,40 +79,56 @@ func graded(game matcher.Game, p product, v variant) string {
 	return v.description
 }
 
-func (cc *CrystalCommerce) processProduct(p product) {
+// resolve matches a product, and logs one it refuses. What is not a card in
+// English is passed over.
+func (cc *CrystalCommerce) resolve(p product) (string, bool) {
 	if !supported(cc.backend.Game, p) {
-		return
+		return "", false
 	}
 	l := readListing(cc.backend.Game, p)
 	if l.foreign || l.signed {
-		return
+		return "", false
 	}
 	cardID, err := match(cc.backend, l)
 	if errors.Is(err, matcher.ErrUnsupported) {
-		return
+		return "", false
 	}
 	if err != nil {
 		cc.refused++
 		cc.logError(err, p)
+		return "", false
+	}
+	return cardID, true
+}
+
+// grade reads a variant's condition, or says it is not one to price.
+func (cc *CrystalCommerce) grade(p product, v variant) (mtgban.Condition, bool) {
+	if v.price <= 0 || v.quantity <= 0 {
+		return "", false
+	}
+	cond, english, err := readVariant(graded(cc.backend.Game, p, v))
+	if errors.Is(err, matcher.ErrUnsupported) {
+		return "", false
+	}
+	if err != nil {
+		cc.printf("%v on %q", err, p.name)
+		return "", false
+	}
+	return cond, english
+}
+
+func (cc *CrystalCommerce) processProduct(p product) {
+	cardID, found := cc.resolve(p)
+	if !found {
 		return
 	}
 
 	for _, v := range p.variants {
-		if v.price <= 0 || v.quantity <= 0 {
+		cond, found := cc.grade(p, v)
+		if !found {
 			continue
 		}
-		cond, english, err := readVariant(graded(cc.backend.Game, p, v))
-		if errors.Is(err, matcher.ErrUnsupported) {
-			continue
-		}
-		if err != nil {
-			cc.printf("%v on %q", err, p.name)
-			continue
-		}
-		if !english {
-			continue
-		}
-		err = cc.inventory.Add(cardID, &mtgban.InventoryEntry{
+		err := cc.inventory.Add(cardID, &mtgban.InventoryEntry{
 			Conditions: cond,
 			Price:      v.price * cc.rate,
 			Quantity:   v.quantity,
@@ -126,33 +142,55 @@ func (cc *CrystalCommerce) processProduct(p product) {
 	}
 }
 
-// Load fetches everything this scraper offers. See mtgban.Scraper.
-func (cc *CrystalCommerce) Load(ctx context.Context) error {
-	if cc.store.currency != "USD" {
-		rate, err := mtgban.GetExchangeRate(ctx, cc.store.currency)
-		if err != nil {
-			return err
-		}
-		cc.rate = rate
+func (cc *CrystalCommerce) loadRate(ctx context.Context) error {
+	if cc.store.currency == "USD" {
+		return nil
 	}
+	rate, err := mtgban.GetExchangeRate(ctx, cc.store.currency)
+	if err != nil {
+		return err
+	}
+	cc.rate = rate
+	return nil
+}
 
+// walk hands fn the singles of one half, and says how many there were.
+func (cc *CrystalCommerce) walk(ctx context.Context, side half, fn func(product)) (int, error) {
 	products := 0
-	err := cc.client.products(ctx, []int{cc.store.games[cc.backend.Game]}, func(p product) {
+	cc.refused = 0
+	err := cc.client.products(ctx, side, []int{cc.store.games[cc.backend.Game]}, func(p product) {
 		products++
 		if products%5000 == 0 {
 			cc.printf("read %d products", products)
 		}
-		cc.processProduct(p)
+		fn(p)
 	})
+	if err != nil {
+		return products, err
+	}
+	cc.printf("%d products, %d refused", products, cc.refused)
+	return products, nil
+}
+
+func (cc *CrystalCommerce) loadRetail(ctx context.Context) error {
+	products, err := cc.walk(ctx, retail, cc.processProduct)
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}
 	if len(cc.inventory) == 0 {
 		return fmt.Errorf("%w: no card priced over %d products", mtgban.ErrInventoryLoad, products)
 	}
-	cc.printf("%d products, %d refused", products, cc.refused)
 	cc.inventoryDate = time.Now()
 	return nil
+}
+
+// Load fetches everything this scraper offers. See mtgban.Scraper.
+func (cc *CrystalCommerce) Load(ctx context.Context) error {
+	err := cc.loadRate(ctx)
+	if err != nil {
+		return err
+	}
+	return cc.loadRetail(ctx)
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
