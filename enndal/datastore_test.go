@@ -159,6 +159,9 @@ func TestBuylistCard(t *testing.T) {
 		{"BLC-MM-0102-EN-NM-foil", "【Foil】【レイズド・フォイル仕様】(BLC-MM)(BLC-MM)Hazel of the Rootbloom/根花のヘイゼル【No.0102】【英語】", "BLC", "102", matcher.FinishFoil},
 		// A title naming another card than the one at its number.
 		{"SLD-RR-1615-EN-NM-normal", "(SLD-RR)Goblin Warchief/ゴブリンの戦長【No.1615】【英語】", "SLD", "1615", matcher.FinishNonfoil},
+		// A code copied from another promo lands by the title's card.
+		{"Promo-Nationals-2018-1-EN-NM-foil", "【Foil】(Promo-event)The Eternal Wanderer/永遠の放浪者（日本語）", "PW26", "4", matcher.FinishFoil},
+		{"Promo-Nationals-2018-1-EN-NM-foil", "【Foil】(Promo-Nationals)Flooded Strand/溢れかえる岸辺【英語】", "PNAT", "2018", matcher.FinishFoil},
 		// Made in foil alone, and the store lists no foil beside it.
 		{"C17-MM-036-EN-NM-normal", "(C17-MM)Edgar Markov/エドガー・マルコフ【英語】", "C17", "36", matcher.FinishFoil},
 	} {
@@ -240,6 +243,12 @@ func TestBuylistCard(t *testing.T) {
 	_, err = buylistCard(b, "(ECL-MW)Ajani, Outland Chaperone/辺境地の御目付役、アジャニ【日本語】", "ECL-MW-0004-JP-NM-normal", true)
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a Japanese ECL copy gave %v, want ErrUnsupported", err)
+	}
+
+	// A boxed set of steel tokens is no card.
+	_, err = buylistCard(b, "(Promo-FIN)マジック大戦祭　ステンレストークン3種セット(箱付き)", "PFIN-RU-0001-1-JP-NM-normal", true)
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a set of steel tokens gave %v, want ErrUnsupported", err)
 	}
 }
 
@@ -333,6 +342,7 @@ func TestStoreCard(t *testing.T) {
 		{"STA-MB-090-draft_set_booster-JP-NM-foil", "【Foil】【日本画】(STA-MB)Demonic Tutor/悪魔の教示者 ※ドラフト・セットブースター版", "Japanese NM", "STA", "90", matcher.FinishFoil},
 		{"BRR-RA-115-JP-NM-foil-serial", "【ダブルレインボウ・Foil】【Serial Number】【レトロフレーム・設計図】(BRO-RA)Semblance Anvil/類似の金床", "English NM", "BRR", "115z", matcher.FinishFoil},
 		{"HML-CR-065b-EN-NM-normal", "(HML-CR)Anaba Bodyguard/アナーバのボディガード (B)", "English NM", "HML", "66b", matcher.FinishNonfoil},
+		{"Promo-TheEternalWanderer-0001-JP-NM-foil", "【Foil】(Promo-event)The Eternal Wanderer/永遠の放浪者", "Japanese NM", "PW26", "4", matcher.FinishFoil},
 		// A recode keyed by finish.
 		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
