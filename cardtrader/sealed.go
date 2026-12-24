@@ -525,8 +525,8 @@ func sealedNameWithoutShelfCode(bp *Blueprint) string {
 var accessoryWords = map[int]string{
 	CategoryMagicDeckBoxes: "deck box", CategoryYuGiOhDeckBoxes: "deck box",
 	CategoryPokemonDeckBoxes: "", CategoryLorcanaDeckBoxes: "deck box",
-	CategoryOnePieceDeckBoxes: "deck box", CategoryRiftboundDeckBoxes: "deck box",
-	CategoryGundamDeckBoxes: "deck box", CategoryPalworldDeckBoxes: "deck box",
+	CategoryOnePieceDeckBoxes: "", CategoryRiftboundDeckBoxes: "",
+	CategoryGundamDeckBoxes: "", CategoryPalworldDeckBoxes: "deck box",
 
 	CategoryMagicSleeves: "sleeve", CategoryYuGiOhSleeves: "sleeve",
 	CategoryPokemonSleeves: "", CategoryLorcanaSleeves: "sleeve",
@@ -541,17 +541,26 @@ var accessoryWords = map[int]string{
 	CategoryGundamPlaymats:        "playmat", CategoryPalworldPlaymats: "playmat",
 
 	CategoryMagicAlbums: "album", CategoryYuGiOhAlbums: "",
-	CategoryPokemonAlbums: "", CategoryLorcanaAlbums: "album",
-	CategoryOnePieceAlbums: "album", CategoryRiftboundAlbums: "album",
+	CategoryPokemonAlbums: "", CategoryLorcanaAlbums: "",
+	CategoryOnePieceAlbums: "album", CategoryRiftboundAlbums: "",
 
 	CategoryMagicDice: "dice", CategoryYuGiOhDice: "",
-	CategoryPokemonDice: "", CategoryFleshAndBloodDice: "dice",
-	CategoryGundamDice: "dice",
+	CategoryPokemonDice: "", CategoryFleshAndBloodDice: "",
+	CategoryGundamDice: "", CategoryLorcanaDice: "",
 
 	CategoryMagicDividers: "divider", CategoryYuGiOhDividers: "divider",
 	CategoryPokemonDividers: "divider",
 
-	CategoryPokemonMemorabilia: "", CategoryPokemonEmptyBoxsStorage: "",
+	CategoryPokemonMemorabilia: "", CategoryLorcanaMemorabilia: "",
+	CategoryOnePieceMemorabilia: "", CategoryRiftboundMemorabilia: "",
+	CategoryGundamMemorabilia: "",
+
+	CategoryPokemonEmptyBoxsStorage: "", CategoryLorcanaStorageBoxes: "",
+
+	CategoryLorcanaBooks: "", CategoryFleshAndBloodBooksGuides: "",
+	CategoryOnePieceUncutSheets: "",
+
+	CategoryLorcanaCompleteSets: "", CategoryFleshAndBloodCompleteSets: "",
 }
 
 // sealedNamePassSkips reports whether a blueprint must not be asked of the
