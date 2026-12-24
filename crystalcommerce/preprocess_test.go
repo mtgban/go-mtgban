@@ -57,7 +57,8 @@ func TestLorcana(t *testing.T) {
 		// Its foil has a number of its own
 		{"Brutus - Fearsome Crocodile - 125/204 - Common - Cold Foil", "Reign of Jafar (Set 8)", "Brutus - Fearsome Crocodile|8|125★|coldfoil"},
 		{"Circle of Life - 225/204 - Enchanted - Holofoil", "Fabled (Set 9)", "Circle of Life|9|225|holofoil"},
-		{"Skippy - Energetic Rabbit - Common", "Into the Inklands (Set 3)", ""},
+		// No number, in a set with one card of the name and rarity
+		{"Skippy - Energetic Rabbit - Common", "Into the Inklands (Set 3)", "Skippy - Energetic Rabbit|3|87|nonfoil"},
 		// The rest of the name is behind the number, which Ice Maker has too
 		{"Elsa - 6/P3 - The Fifth Spirit", "Disney Lorcana Promo Cards", "Elsa - The Fifth Spirit|DLPC|6|holofoil"},
 	})
@@ -247,6 +248,13 @@ func TestPokemon(t *testing.T) {
 		// Prints the datastore does not tell from the usual one
 		{"Gastly - 50/102 - Common - Uk 4th Print 1999-2000", "Base Set", ""},
 		{"Jangmo-o - SM40 (Sequin Holo Promo) - SM Black Star Promo", "SM Promos", ""},
+		// No number, and the set's one card of the name is another print
+		{"Lightning Energy - 2022 Unnumbered - Common - Reverse Holo", "Brilliant Stars", "[BRS] Lightning Energy|reverseholofoil"},
+		{"Darkness Energy - 2022 Unnumbered - Non-Textured Reverse Holo", "Crown Zenith", ""},
+		{"Pikachu - Holo", "Pokemon Promos", ""},
+		// The print of its year is sold in another foil, and a name of several
+		{"Lightning Energy - 2017 Unnumbered - Holo", "Deck Exclusives", ""},
+		{"Grass Energy - Holo", "League & Championship Cards", ""},
 		// The datastore holds this one only with a stamp the listing lacks
 		{"Clavell - 177/193 - Common - Holo", "Prize Pack Series Cards", ""},
 	})
