@@ -126,6 +126,8 @@ func TestAddProduct(t *testing.T) {
 		{"[HPLD]思考囲い/Thoughtseize《英語》【THS】", "THS", "107", mtgban.HP},
 		{"[PLD]稲妻/Lightning Bolt《英語》【LEB】#292", "LEB", "162", mtgban.MP},
 		{"メムナイト/Memnite(SOM)《英語》【Reprint Cards(The List)】", "PLST", "SOM-174", mtgban.NM},
+		// A Portuguese copy keeps its language through Match
+		{"(黒枠)魔力の櫃/Mana Vault《ポルトガル語》【4ED】", "4BBPT", "334", mtgban.NM},
 	} {
 		id := tc.title
 		cr.addProduct(Product{ID: id, Title: tc.title, Price: 100, Stock: 1}, 1)
