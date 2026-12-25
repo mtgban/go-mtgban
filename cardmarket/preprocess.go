@@ -830,12 +830,8 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 				variant = "8"
 			}
 		case "Sol Ring":
-			if edition == "Promos" {
-				if number == "001" {
-					edition = "PF19"
-				} else if number == "LGS" {
-					edition = "PLG22"
-				}
+			if edition == "Promos" && number == "LGS" {
+				edition = "PLG22"
 			}
 		case "Shivan Dragon":
 			if edition == "Promos" {
