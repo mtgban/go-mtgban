@@ -224,7 +224,8 @@ func (scg *Sealed) processProduct(p CatalogProduct) {
 				BuyPrice:   buyPrice,
 				PriceRatio: priceRatio,
 				URL:        buyURL,
-				OriginalID: v.SKU,
+				OriginalID: p.SKU,
+				InstanceID: v.SKU,
 			}
 			err = scg.buylist.Add(uuid, entry)
 			if err != nil {
