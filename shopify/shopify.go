@@ -173,6 +173,9 @@ func (s *Shopify) Load(ctx context.Context) error {
 	products := 0
 	err = s.client.Products(ctx, "available_for_sale:true AND "+s.store.games[s.backend.Game], func(p product) {
 		products++
+		if p.Variants.PageInfo.HasNextPage {
+			s.printf("%q has more than the %d variants read", p.Title, len(p.Variants.Nodes))
+		}
 		s.processProduct(p)
 	})
 	if err != nil {
