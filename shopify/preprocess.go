@@ -64,7 +64,16 @@ type listing struct {
 
 	grade   string
 	foreign bool
-	signed  bool
+
+	// signed marks a copy that is signed, altered or graded.
+	signed bool
+
+	// pictured marks a shop naming every picture by the card's id.
+	pictured bool
+
+	// japanese marks a copy in that language, sold where the art was printed
+	// in no other.
+	japanese bool
 }
 
 // format reads a variant the way one family of shops spells it, reporting
@@ -209,13 +218,21 @@ func hashSKU(p product, v variant) (listing, bool) {
 	}
 	l.readGrade(v.Title)
 	l.etched = l.etched || strings.Contains(l.variation, "Etched")
-	list := hashListRE.FindStringSubmatch(v.SKU)
+	l.readHashSKU(v.SKU)
+	// "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]"
+	l.foreign = l.foreign || strings.Contains(p.Title, " JP [")
+	return l, true
+}
+
+// readHashSKU takes the set and number off an "MTG-ZEN-021-TTMUCGPMWP-1" SKU.
+func (l *listing) readHashSKU(sku string) {
+	list := hashListRE.FindStringSubmatch(sku)
 	if list != nil {
 		l.setCode, l.origin, l.number = "PLST", list[1], list[1]+"-"+cleanNumber(list[2])
-		return l, true
+		return
 	}
 	number := ""
-	m := hashSKURE.FindStringSubmatch(v.SKU)
+	m := hashSKURE.FindStringSubmatch(sku)
 	if m != nil {
 		number = m[2]
 		l.setCode, l.number = m[1], cleanNumber(number)
@@ -223,9 +240,6 @@ func hashSKU(p product, v variant) (listing, bool) {
 	}
 	// A two-sided token is one whatever its SKU, or it would go to one face
 	l.readBack(number)
-	// "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]"
-	l.foreign = l.foreign || strings.Contains(p.Title, " JP [")
-	return l, true
 }
 
 // readPromo words the shelves TCGplayer keeps promos on, which some shops
@@ -243,6 +257,66 @@ func (l *listing) readPromo() {
 		l.setCode = "PLST"
 	}
 }
+
+// vendorTitle reads Stomping Grounds, whose older titles and SKUs are
+// BinderPOS's. The newer close with the set, the vendor too, and the finish:
+// "Brilliant Wings (Borderless) (FIC-454) - Commander: FINAL FANTASY Foil".
+func vendorTitle(p product, v variant) (listing, bool) {
+	name, finish, wording, ok := cutVendor(p)
+	var l listing
+	if ok {
+		l.edition = p.Vendor
+		l.name, l.variation = splitGroups(codeGroupRE.ReplaceAllString(name, "") + " " + wording)
+		l.etched = finish == "Etched Foil" || strings.Contains(l.variation, "Etched")
+		l.foil = finish != ""
+		l.readGrade(v.Title)
+		l.readHashSKU(v.SKU)
+	} else {
+		l, ok = binderPOS(p, v)
+	}
+	l.readCopy(v.Title)
+	l.image, l.pictured = p.Image.URL, true
+	l.japanese = strings.Contains(v.SKU, "-JA-") || strings.Contains(l.variation, "Japanese")
+	l.foreign = l.foreign && !l.japanese
+	return l, ok
+}
+
+// codeGroupRE is the set and number closing a name, "(FIC-454)".
+var codeGroupRE = regexp.MustCompile(` \([A-Z0-9]+-[^()]+\)$`)
+
+// cutVendor parts a title naming its vendor into what stands ahead of it, the
+// finish on either side, "- Holofoil ME03 Perfect Order - Ultra Rare", and the
+// wording behind. The two can differ by a colon or an apostrophe.
+func cutVendor(p product) (name, finish, wording string, ok bool) {
+	words := notWordRE.Split(p.Vendor, -1)
+	re, err := regexp.Compile(`^(.+?)(?: {2}(?:- )?| - )((?:\w+ )*?)` + strings.Join(words, `\W*`) + `[:!]?( .*)?$`)
+	if err != nil {
+		return "", "", "", false
+	}
+	m := re.FindStringSubmatch(p.Title)
+	if m == nil {
+		return "", "", "", false
+	}
+	rest, _, _ := strings.Cut(m[3], " - ")
+	for _, word := range []string{" Etched Foil", " Rainbow Foil", " Cold Foil", " Holofoil", " Foil"} {
+		cut, found := strings.CutSuffix(rest, word)
+		if found {
+			return m[1], strings.TrimSpace(word), strings.TrimSpace(cut), true
+		}
+	}
+	return m[1], strings.TrimSpace(m[2]), strings.TrimSpace(rest), true
+}
+
+var notWordRE = regexp.MustCompile(`\W+`)
+
+// readCopy marks the variants that are no plain English copy: "Graded - PSA
+// 10" and "Near Mint Foil Japanese".
+func (l *listing) readCopy(title string) {
+	l.signed = l.signed || specialCopyRE.MatchString(title)
+	l.foreign = l.foreign || foreignRE.MatchString(title) || strings.HasPrefix(title, "SPANISH")
+}
+
+var specialCopyRE = regexp.MustCompile(`(?i)\b(?:graded|gma|signed|signature|autographed|altered|alteration|stamped)\b`)
 
 // cardCompanion reads the shops Card Companion lists for, whose variants are
 // titled "Foil / Near Mint".
@@ -532,11 +606,23 @@ var (
 // match finds the printing a listing names, by its picture where nothing else
 // tells which.
 func match(b *matcher.Backend, l listing) (string, error) {
+	if l.pictured {
+		cardID := matchPicture(b, l)
+		if cardID != "" {
+			return cardID, nil
+		}
+		if l.japanese {
+			return "", matcher.ErrUnsupported
+		}
+	}
 	cardID, err := matchTitle(b, l)
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
 		return cardID, err
 	}
 	pictured := matchImage(b, l)
+	if pictured == "" && l.pictured {
+		pictured, _ = picturedCard(b, l)
+	}
 	if pictured != "" {
 		return pictured, nil
 	}
@@ -553,15 +639,10 @@ var imageIDRE = regexp.MustCompile(`/files/(?:(\d{4,7})|([0-9a-f]{8}(?:-[0-9a-f]
 // matchImage finds the printing a product's picture is named by. A shop can
 // reuse a picture, so it has to be one the title fits.
 func matchImage(b *matcher.Backend, l listing) string {
-	m := imageIDRE.FindStringSubmatch(l.image)
-	if m == nil || l.setCode == "" && !l.shelf {
+	if l.setCode == "" && !l.shelf {
 		return ""
 	}
-	uuid := b.ConvertID(matcher.IDSpaceTCGplayer, m[1])
-	if m[2] != "" {
-		uuid = b.ConvertID(matcher.IDSpaceScryfall, m[2])
-	}
-	cardID, err := inFinish(b, uuid, l)
+	cardID, err := inFinish(b, imageUUID(b, l), l)
 	if err != nil {
 		return ""
 	}
@@ -571,6 +652,57 @@ func matchImage(b *matcher.Backend, l listing) string {
 		return ""
 	}
 	return cardID
+}
+
+// imageUUID is the card a picture is named by.
+func imageUUID(b *matcher.Backend, l listing) string {
+	m := imageIDRE.FindStringSubmatch(l.image)
+	switch {
+	case m == nil:
+		return ""
+	case m[2] != "":
+		return b.ConvertID(matcher.IDSpaceScryfall, m[2])
+	}
+	return b.ConvertID(matcher.IDSpaceTCGplayer, m[1])
+}
+
+// matchPicture finds a listing of a shop naming its pictures by id where the
+// picture tells more than the codes do: the shop gives a surge foil or a retro
+// frame the number of the regular card. An unworded title has to give the
+// picture's own number, for some pictures are another printing's.
+func matchPicture(b *matcher.Backend, l listing) string {
+	cardID, co := picturedCard(b, l)
+	if cardID == "" || l.twoSided || co.Language == "Japanese" && !l.japanese {
+		return ""
+	}
+	said := cleanNumber(l.variation)
+	worded := l.variation != "" && said == ""
+	if worded || l.number == "" || strings.EqualFold(co.Number, cmp.Or(said, l.number)) {
+		return cardID
+	}
+	return ""
+}
+
+// picturedCard is the card on a listing's picture, in the finish sold, unless
+// the title contradicts it.
+func picturedCard(b *matcher.Backend, l listing) (string, *matcher.CardObject) {
+	cardID, err := inFinish(b, imageUUID(b, l), l)
+	if err != nil {
+		return "", nil
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil || l.japanese && co.Language != "Japanese" || !treatmentAgrees(b, l, co.Card) ||
+		strings.Contains(l.variation, "Prerelease") && !co.HasPromoType(magic.PromoTypePrerelease) {
+		return "", nil
+	}
+	if co.Name != canonical(b, l.name) {
+		// A misspelled name is taken where the set and number are the card's
+		known, err := b.SearchEquals(l.name)
+		if err == nil && len(known) > 0 || co.SetCode != l.setCode || !strings.EqualFold(co.Number, l.number) {
+			return "", nil
+		}
+	}
+	return cardID, co
 }
 
 // matchTitle finds a listing by its codes, or by its wording where the

@@ -217,3 +217,49 @@ func TestCondition(t *testing.T) {
 		}
 	}
 }
+
+// TestVendorTitle reads Stomping Grounds, whose pictures are named by id.
+func TestVendorTitle(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	const magicVendor = "Magic: The Gathering"
+	for _, tc := range []struct {
+		title, vendor, variant, sku, image string
+		want                               string
+	}{
+		{"Brilliant Wings (Borderless) (FIC-454) - Commander: FINAL FANTASY Foil", "Commander: FINAL FANTASY", "Lightly Played", "MTG-FIC-454-F-TINZ5OLQJE-2", "656771", "Brilliant Wings|FIC|454|foil"},
+		{"Spider-Man, To the Rescue (MSH-228) - Marvel Super Heroes", "Marvel Super Heroes", "Near Mint", "MTG-MSH-228-ARDDHDLSSL-1", "696886", "Spider-Man, To the Rescue|MSH|228|nonfoil"},
+		{"Endbringer (Prerelease) [Oath of the Gatewatch Promos]", magicVendor, "Lightly Played Foil", "POGW-3-EN-FO-2", "103cee09-5938-4a5b-bfd6-78f0e57826c8", "Endbringer|POGW|3s|foil"},
+		// A set code of the shop's own
+		{"Braids, Arisen Nightmare (JP Exclusive) (PEP-002) - Planeswalker Championship Promos Foil", "Planeswalker Championship Promos", "Lightly Played", "MTG-PEP-002-F-BERQGDKO4J-2", "d7741b03-c16a-426c-8847-622b5fc1236f", "Braids, Arisen Nightmare|PWCS|2023-4|foil"},
+		// The number is the regular card's
+		{"Tamiyo's Journal (Entry 711) [Shadows over Innistrad]", magicVendor, "Lightly Played", "SOI-265-E711-EN-NF-2", "761f4323-525f-440f-b7bd-3363f2180971", "Tamiyo's Journal|SOI|265†c|nonfoil"},
+		// Japanese art, and a Japanese copy of an English card
+		{"Saheeli, Sublime Artificer (Japanese Alternate Art) [War of the Spark]", magicVendor, "Lightly Played Foil", "WAR-234★-JA-FO-2", "ac555b4e-c682-46d2-a99e-1bd1656155d7", "Saheeli, Sublime Artificer|WAR|234★|foil"},
+		{"Temur Sabertooth [Year of the Tiger 2022]", magicVendor, "Near Mint Foil", "PL22-1-JA-FO-1", "bfe0e97c-9924-4e70-ad0b-344fadebd2d1", ""},
+		// The picture is of another card
+		{"Endbringer [Oath of the Gatewatch]", magicVendor, "Near Mint", "OGW-3-EN-NF-1", "ac555b4e-c682-46d2-a99e-1bd1656155d7", "Endbringer|OGW|3|nonfoil"},
+	} {
+		p := product{Title: tc.title, Vendor: tc.vendor}
+		p.Image.URL = "https://cdn.shopify.com/s/files/1/0592/files/" + tc.image + ".png?v=1"
+		l, ok := vendorTitle(p, variant{Title: tc.variant, SKU: tc.sku})
+		if !ok {
+			t.Errorf("%s: unread", tc.title)
+			continue
+		}
+		got := ""
+		cardID, err := match(b, l)
+		if err == nil {
+			co, _ := b.GetUUID(cardID)
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s %s: got %q (%v), want %q", tc.title, tc.sku, got, err, tc.want)
+		}
+	}
+	for _, variantTitle := range []string{"Stamped - Lightly Played", "Graded - PSA 10"} {
+		l, _ := vendorTitle(product{Title: "Frenzied Baloth [Edge of Eternities]", Vendor: magicVendor}, variant{Title: variantTitle})
+		if !l.signed {
+			t.Errorf("%s: read as a plain copy", variantTitle)
+		}
+	}
+}

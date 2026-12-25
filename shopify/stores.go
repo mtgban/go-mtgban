@@ -16,6 +16,9 @@ type store struct {
 	country   string
 	url       string
 
+	// sealedURL is the shop its sealed product sells on, where that is another.
+	sealedURL string
+
 	// games are the searches selecting the shop's singles of each game.
 	games map[matcher.Game]string
 
@@ -225,6 +228,31 @@ var stores = []store{
 			matcher.GameRiftbound: types("Riftbound Sealed"),
 		},
 		read: hashSKU, readGame: bracketGame,
+	},
+	{
+		key: "stompinggrounds", name: "Stomping Grounds", shorthand: "SG",
+		url: "https://singles.stompinggroundstcg.com",
+		games: map[matcher.Game]string{
+			matcher.GameMagic:         mtgSingles,
+			matcher.GameFleshAndBlood: fleshBloodSingles,
+			matcher.GameLorcana:       lorcanaSingles,
+			matcher.GameOnePiece:      onePieceSingles,
+			matcher.GamePokemon:       pokemonSingles,
+			matcher.GameRiftbound:     "product_type:'Riftbound: League of Legends TCG'",
+		},
+		sealedURL: "https://www.stompinggroundstcg.com",
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         types("MTG Sealed"),
+			matcher.GameFleshAndBlood: types("Flesh And Blood Sealed"),
+			matcher.GameGundam:        types("Gundam Sealed"),
+			matcher.GameLorcana:       types("Lorcana TCG Sealed"),
+			matcher.GameOnePiece:      types("One Piece"),
+			matcher.GamePalworld:      types("Palworld Sealed"),
+			matcher.GamePokemon:       types("Pokemon Sealed"),
+			matcher.GameRiftbound:     types("Riftbound Sealed"),
+			matcher.GameYuGiOh:        types("Yu Gi Oh Sealed"),
+		},
+		read: vendorTitle, readGame: vendorGame,
 	},
 	{
 		key: "totalcards", name: "Total Cards", shorthand: "TOTAL", country: "GB",

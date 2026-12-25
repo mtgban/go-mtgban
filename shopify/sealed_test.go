@@ -87,6 +87,26 @@ func TestSealedPrice(t *testing.T) {
 	}
 }
 
+// TestSealedURL sends a shop's sealed scraper to the site its row names.
+func TestSealedURL(t *testing.T) {
+	b := sealedBackend(matcher.GameMagic, nil, "HOB|The Hobbit|The Hobbit Bundle")
+	s, err := newSealedScraper(b, store{key: "shop", shorthand: "SHOP", url: "https://singles.test", sealedURL: "https://shop.test",
+		sealed: map[matcher.Game]string{matcher.GameMagic: "tag:'sealed'"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.rates = map[string]float64{"cad": 1}
+	s.price([]product{listed("7", "The Hobbit Bundle", "50")})
+	for _, entries := range s.inventory {
+		if entries[0].URL != "https://shop.test/products/h7?variant=17" {
+			t.Errorf("got %s", entries[0].URL)
+		}
+	}
+	if len(s.inventory) != 1 {
+		t.Errorf("got %d products, want 1", len(s.inventory))
+	}
+}
+
 func TestDearest(t *testing.T) {
 	p := listed("1", "The Hobbit Play Booster", "10")
 	gone := listed("1", "The Hobbit Play Booster", "200").Variants.Nodes[0]

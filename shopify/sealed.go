@@ -1,6 +1,7 @@
 package shopify
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"regexp"
@@ -34,6 +35,7 @@ func newSealedScraper(b *matcher.Backend, s store) (*Sealed, error) {
 	if s.sealed[b.Game] == "" {
 		return nil, fmt.Errorf("unsupported game %q", b.Game)
 	}
+	s.url = cmp.Or(s.sealedURL, s.url)
 	scraper := &Sealed{
 		backend:   b,
 		store:     s,

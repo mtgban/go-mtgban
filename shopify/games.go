@@ -61,6 +61,10 @@ var finishWords = []struct{ said, finish string }{
 	{"Unlimited Rainbow Foil", "Unlimited Edition Rainbow Foil"},
 	{"Unlimited Holofoil", "Unlimited Holofoil"},
 	{"Unlimited Normal", "Unlimited Edition Normal"},
+	// The first run of Welcome to Rathe, by its own name
+	{"Alpha Print Rainbow Foil", "1st Edition Rainbow Foil"},
+	{"Alpha Print Cold Foil", "1st Edition Cold Foil"},
+	{"Alpha Print Normal", "1st Edition Normal"},
 	{"Reverse Holofoil", "Reverse Holofoil"},
 	{"Reverse Holo", "Reverse Holofoil"},
 	{"Rainbow Foil", "Rainbow Foil"},
@@ -271,6 +275,39 @@ func pairGame(game matcher.Game, p product, v variant) (listing, bool) {
 	return l, true
 }
 
+// vendorGame reads Stomping Grounds, whose older titles are BinderPOS's and
+// whose newer name the set as the vendor: "Salazzle ex 101/088  - Holofoil ME03
+// Perfect Order - Ultra Rare".
+func vendorGame(game matcher.Game, p product, v variant) (listing, bool) {
+	name, finish, wording, ok := cutVendor(p)
+	l, read := listing{}, true
+	if ok {
+		at := endNumberRE.FindStringIndex(name)
+		if at != nil {
+			name = name[:at[0]] + " (" + strings.TrimSpace(name[at[0]:]) + ")"
+		}
+		l.name, _ = l.readGameGroups(game, name)
+		l.variation = strings.TrimSpace(l.variation + " " + wording)
+		l.edition = p.Vendor
+		l.grade, l.finish = cutFinish(v.Title)
+		_, titled := cutFinish(finish)
+		l.finish = cmp.Or(l.finish, titled, "Normal")
+	} else {
+		l, read = bracketGame(game, p, v)
+	}
+	// One Piece's "Japanese Version" sets are products of the English catalog
+	l.foreign = foreignRE.MatchString(strings.Replace(p.Title, "Japanese Version", "", 1))
+	l.readCopy(v.Title)
+	id := imageIDRE.FindStringSubmatch(p.Image.URL)
+	if id != nil {
+		l.tcgID, l.pictured = id[1], id[1] != ""
+	}
+	return l, read
+}
+
+// endNumberRE is the number a name closes with, "101/088".
+var endNumberRE = regexp.MustCompile(` [A-Z]*\d+(?:/[A-Z]*\d+)?$`)
+
 // parenGame reads Wizard's Tower: "Yax, Concert Goer (008) - Cold Foil".
 func parenGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing
@@ -376,12 +413,26 @@ var gameEditions = map[matcher.Game]map[string]string{
 // game's own matcher does the finding; the title only has to be spelled in
 // the ways it can be read, and the answer checked against it.
 func matchGame(b *matcher.Backend, l listing) (string, error) {
-	if l.tcgID != "" {
-		co, err := b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID))
-		if err == nil && namesCard(l, co) && (l.number == "" || sameGameNumber(co.Number, l.number)) {
-			return inGameFinish(b, co, l)
-		}
+	if l.tcgID == "" {
+		return matchGameTitle(b, l)
 	}
+	co, err := b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID))
+	if err != nil {
+		return matchGameTitle(b, l)
+	}
+	named, numbered := namesCard(l, co), sameGameNumber(co.Number, l.number)
+	if named && (l.number == "" || numbered) || l.pictured && numbered {
+		return inGameFinish(b, co, l)
+	}
+	cardID, err := matchGameTitle(b, l)
+	if err != nil && l.pictured && named {
+		// The shop mistypes numbers
+		return inGameFinish(b, co, l)
+	}
+	return cardID, err
+}
+
+func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	if insertRE.MatchString(l.name) {
 		return "", matcher.ErrUnsupported
 	}
@@ -688,8 +739,12 @@ func nameTries(game matcher.Game, l listing, inSet bool) []listing {
 		add(strings.Replace(l.name, " - ", ", ", 1), l)
 		if game == matcher.GameFleshAndBlood {
 			// The number alone tells a card's pitch where the title does not
-			for _, pitch := range []string{"Red", "Yellow", "Blue"} {
-				add(l.name+" ("+pitch+")", l)
+			pitches := []string{"Red", "Yellow", "Blue"}
+			said := slices.ContainsFunc(l.groups, func(group string) bool { return slices.Contains(pitches, group) })
+			for _, pitch := range pitches {
+				if !said {
+					add(l.name+" ("+pitch+")", l)
+				}
 			}
 		}
 		if game == matcher.GameRiftbound && inSet {
