@@ -351,14 +351,14 @@ var yugiohNoRow = map[int]bool{
 }
 
 // yugiohByID answers a Yu-Gi-Oh product yugiohPromoLinks names; an empty id
-// leaves the product to the bridge and its wording.
-func (r *resolver) yugiohByID(product *cm.Product) string {
+// leaves the product to the bridge and its wording. A table row the datastore
+// cannot answer is an error, as in pokemonByID.
+func (r *resolver) yugiohByID(product *cm.Product) (string, error) {
 	tcgID, found := yugiohPromoLinks[product.IDProduct]
 	if !found {
-		return ""
+		return "", nil
 	}
-	uuid, _ := r.backend.MatchID(strconv.Itoa(tcgID), false)
-	return uuid
+	return r.backend.MatchID(strconv.Itoa(tcgID), false)
 }
 
 // yugiohOtherCard reports whether the bridged printing is of a card the
@@ -491,7 +491,11 @@ func resolveYugioh(r *resolver, product *cm.Product) (string, string, bool, erro
 		return "", "", false, errNoPrinting
 	}
 	if cardID == "" {
-		cardID = r.yugiohByID(product)
+		var err error
+		cardID, err = r.yugiohByID(product)
+		if err != nil {
+			return "", "", false, err
+		}
 	}
 	byID := cardID != ""
 	if !byID {

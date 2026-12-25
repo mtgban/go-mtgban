@@ -163,9 +163,9 @@ func TestOnePieceReprintWrongVariantIsLoud(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)
 	}
-	mkm.priceGuide = map[int]cm.PriceGuide{765980: {IDProduct: 765980, LowPrice: 1, TrendPrice: 2}}
+	mkm.priceGuide = map[int]cm.PriceGuide{1: {IDProduct: 1, LowPrice: 1, TrendPrice: 2}}
 	product := cm.Product{
-		IDProduct:     765980,
+		IDProduct:     1,
 		Name:          "Monkey.D.Luffy (OP02-041)",
 		Number:        "OP02-041",
 		ExpansionName: "Reprints",
@@ -173,7 +173,38 @@ func TestOnePieceReprintWrongVariantIsLoud(t *testing.T) {
 	channel := make(chan responseChan, 8)
 	err = mkm.processProduct(channel, &product)
 	if !errors.Is(err, matcher.ErrCardWrongVariant) {
-		t.Errorf("processProduct(765980) = %v, want the matcher's wrong-variant error", err)
+		t.Errorf("processProduct(1) = %v, want the matcher's wrong-variant error", err)
+	}
+}
+
+// TestListedLinkUnanswered pins that a product linked by hand to a TCGplayer
+// id the datastore does not carry is an error, where the same wording under a
+// product no table lists (id 1), bridged or not, reaches its printing.
+func TestListedLinkUnanswered(t *testing.T) {
+	for _, tt := range []struct {
+		game                          matcher.Game
+		datastore                     string
+		listed                        int
+		expansion, name, number, want string
+	}{
+		{matcher.GameOnePiece, onePieceReprintDatastore, 765980, "Reprints", "Monkey.D.Luffy (ST01-001)", "ST01-001", "st01-001_451393_foil"},
+		{matcher.GameYuGiOh, yugiohShelfDatastore, 104846, "2018 Mega-Tin Mega Pack", "Topologic Bomber Dragon", "065", "mp18-en065_1"},
+	} {
+		mkm, err := NewScraperIndex(datastoreBackend(t, tt.game, tt.datastore))
+		if err != nil {
+			t.Fatal(err)
+		}
+		mkm.tcgBridge = map[int]int{1: 999999999}
+		product := cm.Product{IDProduct: 1, Name: tt.name, Number: tt.number, ExpansionName: tt.expansion}
+		got, _, _, err := mkm.resolveProduct(&product)
+		if err != nil || got != tt.want {
+			t.Errorf("%s: unlisted = %q, %v; want %q", tt.game, got, err, tt.want)
+		}
+		product.IDProduct = tt.listed
+		got, _, _, err = mkm.resolveProduct(&product)
+		if got != "" || !errors.Is(err, matcher.ErrCardUnknownID) {
+			t.Errorf("%s: listed = %q, %v; want %v", tt.game, got, err, matcher.ErrCardUnknownID)
+		}
 	}
 }
 
