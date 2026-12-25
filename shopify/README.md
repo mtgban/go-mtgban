@@ -22,7 +22,17 @@ the run.
 
 ## Buylists
 
-None is read. Wizard's Tower has its buylist on a WooCommerce site of its own,
+Hobbiesville's is the only one read, by `buyer` in `buylist.go`. StorePass
+serves it at `buylist.hobbiesville.com`, the platform Game Nerdz buys through,
+and `internal/storepass` reads both. Its products carry the shop's own titles,
+tags and SKUs, so the `skuTitle` and `skuGame` readers place an offer as they
+place a listing. An offer is priced for StorePass's
+`selectedFinish`, which decides where the title names no finish; an offer whose
+title names another is skipped. Offers are in CAD per grade, with no limit on copies stated.
+StorePass allows 300 points a minute, a page costing five, so the client asks
+for one a second; Magic's crawl takes over an hour.
+
+The others are not. Wizard's Tower has its buylist on a WooCommerce site of its own,
 whose public product API gives the price and the stock of what it sells, not
 what it buys. What it pays and how many it takes are on the category pages
 alone, 16 cards each and thousands of pages, and are no fixed share of the
@@ -30,9 +40,9 @@ selling price.
 
 Astral, Game Theory, Gamezilla and Hairy Tarantula have theirs behind a login;
 Troll Trader and Union County on a service whose robots.txt closes it; Kingdom of
-the Titans, Hobbiesville and Spanky's on services that refuse scrapers, the last
-two's (Storepass) pointing to an API of its own; Fusion's was down when last
-looked at; and Smoke and Mirrors pays a fixed share of TCGplayer's lowest price.
+the Titans on a service that refuses scrapers; Spanky's on StorePass too, unread;
+Fusion's was down when last looked at; and Smoke and Mirrors pays a fixed share of
+TCGplayer's lowest price.
 
 Troll Trader's buylist is a Card Companion app, `/tools/cc_buylist/buylist/search`,
 that has no listing: a search returns at most 24 cards, so covering every set

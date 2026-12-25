@@ -30,6 +30,10 @@ type store struct {
 	// conditions or branches of one.
 	sealedVariants bool
 
+	// buylistURL is the site of its StorePass buylist, and storepassID the
+	// shop's name there.
+	buylistURL, storepassID string
+
 	// read reads its Magic listings, readGame those of every other game.
 	read     format
 	readGame gameFormat
@@ -248,6 +252,7 @@ var stores = []store{
 			matcher.GameRiftbound:     titledSealed("UVS Games", "Riftbound"),
 			matcher.GameYuGiOh:        titledSealed("Konami"),
 		},
+		buylistURL: "https://buylist.hobbiesville.com", storepassID: "cGCfZUZiX0",
 		read: skuTitle, readGame: skuGame,
 	},
 	{

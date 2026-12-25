@@ -18,6 +18,9 @@ func init() {
 						return nil, err
 					}
 					scraper.logCallback = opts.LogCallback
+					if s.buylistURL != "" {
+						return newBuyer(scraper)
+					}
 					return scraper, nil
 				})
 		}

@@ -1,0 +1,315 @@
+{
+	"count": 4,
+	"pages": 1,
+	"products": [
+		{
+			"id": "H2lQDYoXYH",
+			"display_name": "Arcane Denial (DRC-070)",
+			"price": 3.75,
+			"vendor": "Commander: Aetherdrift",
+			"selectedFinish": "nonfoil",
+			"image_url": "https://cdn.shopify.com/s/files/1/0261/9795/0486/files/0baad613-6c5b-4b5e-a784-b43f2acaf689_d2f94b39-7481-439e-a6bb-3ed4a297aaaf.png?v=1788412526",
+			"product_id": 8551741718666,
+			"productType": "Single",
+			"tags": [
+				"Finish_nonfoil"
+			],
+			"variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"price": 3.75,
+					"sku": "MTG-DRC-070-615186-1"
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"price": 3.19,
+					"sku": "MTG-DRC-070-615186-2"
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"price": 2.44,
+					"sku": "MTG-DRC-070-615186-3"
+				}
+			],
+			"store_pass_variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"offer_price": 1.69,
+					"offer_price_credit": 2.11,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"offer_price": 1.44,
+					"offer_price_credit": 1.8,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"offer_price": 0.73,
+					"offer_price_credit": 0.91,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				}
+			],
+			"product_data": {
+				"set_name": "Commander: Aetherdrift",
+				"setName": "Commander: Aetherdrift",
+				"set": "drc",
+				"rarity": "common"
+			}
+		},
+		{
+			"id": "Uo2pFvGSMm",
+			"display_name": "Aatchik, Emerald Radian (DFT-187) Foil",
+			"price": 0.5,
+			"vendor": "Aetherdrift",
+			"selectedFinish": "foil",
+			"image_url": "https://cdn.shopify.com/s/files/1/0261/9795/0486/files/fbdaa29b-85ff-4a06-b27e-fcdbdfd4a3fe_583280ab-4bec-44f5-9bbf-3f03b92f5f82.png?v=1794427656",
+			"product_id": 8499524501642,
+			"productType": "Single",
+			"tags": [
+				"Finish_foil"
+			],
+			"variant_info": [
+				{
+					"id": 46083765108874,
+					"title": "NM",
+					"price": 0.5,
+					"sku": "MTG-DFT-187-F-614328-1"
+				},
+				{
+					"id": 46083765141642,
+					"title": "LP",
+					"price": 0.42,
+					"sku": "MTG-DFT-187-F-614328-2"
+				},
+				{
+					"id": 46083765174410,
+					"title": "MP",
+					"price": 0.33,
+					"sku": "MTG-DFT-187-F-614328-3"
+				}
+			],
+			"store_pass_variant_info": [
+				{
+					"id": 46083765108874,
+					"title": "NM",
+					"offer_price": 0.1,
+					"offer_price_credit": 0.13,
+					"selected_finish": "foil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46083765141642,
+					"title": "LP",
+					"offer_price": 0.1,
+					"offer_price_credit": 0.13,
+					"selected_finish": "foil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					},
+					"offer_hidden": true
+				},
+				{
+					"id": 46083765174410,
+					"title": "MP",
+					"offer_price": null,
+					"offer_price_credit": 0.13,
+					"selected_finish": "foil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				}
+			],
+			"product_data": {
+				"set_name": "Aetherdrift",
+				"setName": "Aetherdrift",
+				"set": "dft",
+				"rarity": "rare"
+			}
+		},
+		{
+			"id": "H2lQDYoXYHx",
+			"display_name": "Arcane Denial (Japanese) (DRC-070)",
+			"price": 3.75,
+			"vendor": "Commander: Aetherdrift",
+			"selectedFinish": "nonfoil",
+			"image_url": "https://cdn.shopify.com/s/files/1/0261/9795/0486/files/0baad613-6c5b-4b5e-a784-b43f2acaf689_d2f94b39-7481-439e-a6bb-3ed4a297aaaf.png?v=1788412526",
+			"product_id": 8551741718666,
+			"productType": "Single",
+			"tags": [
+				"Finish_nonfoil"
+			],
+			"variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"price": 3.75,
+					"sku": "MTG-DRC-070-615186-1"
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"price": 3.19,
+					"sku": "MTG-DRC-070-615186-2"
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"price": 2.44,
+					"sku": "MTG-DRC-070-615186-3"
+				}
+			],
+			"store_pass_variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"offer_price": 1.69,
+					"offer_price_credit": 2.11,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"offer_price": 1.44,
+					"offer_price_credit": 1.8,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"offer_price": 0.73,
+					"offer_price_credit": 0.91,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				}
+			],
+			"product_data": {
+				"set_name": "Commander: Aetherdrift",
+				"setName": "Commander: Aetherdrift",
+				"set": "drc",
+				"rarity": "common"
+			}
+		},
+		{
+			"id": "H2lQDYoXYHy",
+			"display_name": "Arcane Denial (DRC-070)",
+			"price": 3.75,
+			"vendor": "Commander: Aetherdrift",
+			"selectedFinish": "nonfoil",
+			"image_url": "https://cdn.shopify.com/s/files/1/0261/9795/0486/files/0baad613-6c5b-4b5e-a784-b43f2acaf689_d2f94b39-7481-439e-a6bb-3ed4a297aaaf.png?v=1788412526",
+			"product_id": 8551741718666,
+			"productType": "Booster Box",
+			"tags": [
+				"Finish_nonfoil"
+			],
+			"variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"price": 3.75,
+					"sku": "MTG-DRC-070-615186-1"
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"price": 3.19,
+					"sku": "MTG-DRC-070-615186-2"
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"price": 2.44,
+					"sku": "MTG-DRC-070-615186-3"
+				}
+			],
+			"store_pass_variant_info": [
+				{
+					"id": 46258217156746,
+					"title": "NM",
+					"offer_price": 1.69,
+					"offer_price_credit": 2.11,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217189514,
+					"title": "LP",
+					"offer_price": 1.44,
+					"offer_price_credit": 1.8,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				},
+				{
+					"id": 46258217222282,
+					"title": "MP",
+					"offer_price": 0.73,
+					"offer_price_credit": 0.91,
+					"selected_finish": "nonfoil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				}
+			],
+			"product_data": {
+				"set_name": "Commander: Aetherdrift",
+				"setName": "Commander: Aetherdrift",
+				"set": "drc",
+				"rarity": "common"
+			}
+		}
+	]
+}
