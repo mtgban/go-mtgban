@@ -69,6 +69,10 @@ var name2shorthand = map[string]string{
 	"Card Trader 1DR Graded":  "CT1DRGraded",
 }
 
+// minGradedPrice is the lowest price, in USD, a listing flagged graded is
+// believed at.
+const minGradedPrice = 10
+
 // gradedMarketNames are the sellers of the slabs sold beside each of
 // availableMarketNames, in the same order.
 var gradedMarketNames = []string{
@@ -1048,6 +1052,11 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 		price, err := priceToUSD(product.Price.Cents, product.Price.Currency, ct.exchangeRates)
 		if err != nil {
 			ct.printf("%v for blueprint %d", err, product.BlueprintID)
+			continue
+		}
+
+		// Too cheap for a slab: the seller set the graded flag by mistake
+		if product.Graded && price < minGradedPrice {
 			continue
 		}
 
