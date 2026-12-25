@@ -104,6 +104,12 @@ var stores = []store{
 		read: cardCompanion, readGame: companionGame,
 	},
 	{
+		key: "cardmonstergames", name: "Card Monster Games", shorthand: "CMG",
+		url:   "https://cardmonstergames.com",
+		games: map[matcher.Game]string{matcher.GameMagic: mtgSingles},
+		read:  gradeTitle,
+	},
+	{
 		key: "fusiongaming", name: "Fusion Gaming", shorthand: "FUSION", country: "CA",
 		url: "https://fusiongamingonline.com",
 		games: map[matcher.Game]string{

@@ -34,6 +34,7 @@ takes about 15,000 of them, near nine hours one at a time. It is not scraped.
 | `codeTitle` | Smoke and Mirrors | `Name (Variation) (115) (MB2)` |
 | `dashTitle` | Total Cards | `Magic the Gathering - Edition - Name - 5/88` |
 | `pairTitle` | Kingdom of the Titans | `Name (Variation) [RVR - 361]`, handle closing with TCGplayer's id |
+| `gradeTitle` | Card Monster Games | `Name (Variation) - Magic 2012 (M12) - Near Mint Foil`, no set code and rarely a number; the SKU is TCGplayer's |
 | `parenTitle` | Wizard's Tower | `Name (EOE) - Foil`, a number on lands and variants alone |
 | `vendorTitle` | Stomping Grounds | `Name (Variation) (FIC-454) - Commander: FINAL FANTASY Foil`, closing with the vendor, SKU `MTG-FIC-454-F-<hash>-1`; older stock is spelled as `binderPOS` |
 
@@ -92,6 +93,10 @@ picture's number, and again where the title is refused, whatever set code the
 shop uses. The name and finish still have to be the title's. A copy in Japanese
 is taken only where its art was printed in no other language.
 
+Card Monster Games names its pictures by TCGplayer's id too, but gives no set
+code and mixes some pictures up between a name's printings, so where the
+datastore knows the set a title names, the picture's card has to be of it.
+
 ### Other games
 
 `matchGame` reads the title, asks the game's matcher, and refuses an answer
@@ -118,10 +123,10 @@ whose set, number, rarity or finish the listing contradicts.
 ## Sealed
 
 `<shop>_sealed` prices the new, unopened product a shop sells, from the
-searches in its row's `sealed`. Game Theory sells none. Smoke and
-Mirrors' One Piece shelf was all Japanese when read, so it is not run.
-Stomping Grounds sells its sealed product on a shop of its own (`sealedURL`),
-which keeps event tickets under no product type.
+searches in its row's `sealed`. Game Theory sells none, and Card Monster Games'
+is not run. Smoke and Mirrors' One Piece shelf was all Japanese when read, so
+it is not run. Stomping Grounds sells its sealed product on a shop of its own
+(`sealedURL`), which keeps event tickets under no product type.
 
 A product is found by the shop's product id where the datastore holds it, and
 by name otherwise (`internal/sealedname`, the CrystalCommerce stores' too):

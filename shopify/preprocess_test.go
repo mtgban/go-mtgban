@@ -263,3 +263,45 @@ func TestVendorTitle(t *testing.T) {
 		}
 	}
 }
+
+// TestGradeTitle reads Card Monster Games, whose pictures are named by
+// TCGplayer's id and are sometimes another printing's.
+func TestGradeTitle(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, tc := range []struct {
+		title, image, want string
+	}{
+		{"Orzhov Signet (Foil Etched) - Secret Lair Drop Series - Near Mint Foil", "242394", "Orzhov Signet|SLD|294|etched"},
+		{"Fabricate (332) - Secret Lair Drop Series - Near Mint Foil", "259208", "Fabricate|SLD|332|foil"},
+		{"Fabricate - Magic 2010 (M10) - Near Mint", "32609", "Fabricate|M10|52|nonfoil"},
+		{`Urza\s Saga - Modern Horizons 2 - Near Mint`, "238619", "Urza's Saga|MH2|259|nonfoil"},
+		// The picture tells the printing the title does not
+		{"Command Tower - Media Promos - Near Mint Foil", "697890", "Command Tower|PMEI|2026-13|foil"},
+		{"Galaxy Sword - Sword of Forge and Frontier - Secret Lair Drop Series - Near Mint", "707418", "Sword of Forge and Frontier|SLD|2817|nonfoil"},
+		// The picture is another set's
+		{"Dryad Arbor - Future Sight - Near Mint Foil", "677189", "Dryad Arbor|FUT|174|foil"},
+		{"Galaxy Sword - Sword of Forge and Frontier - Secret Lair Drop Series - Near Mint", "478553", "Sword of Forge and Frontier|SLD|2817|nonfoil"},
+		{"Crop Rotation - Secret Lair Countdown Kit - Near Mint", "457142", "Crop Rotation|SLC|3|nonfoil"},
+	} {
+		p := product{Title: tc.title}
+		p.Image.URL = "https://cdn.shopify.com/s/files/1/0270/files/" + tc.image + "_in_400x400_a.jpg?v=1"
+		l, ok := gradeTitle(p, variant{Title: "Default Title"})
+		if !ok {
+			t.Errorf("%s: unread", tc.title)
+			continue
+		}
+		got := ""
+		cardID, err := match(b, l)
+		if err == nil {
+			co, _ := b.GetUUID(cardID)
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s: got %q (%v), want %q", tc.title, got, err, tc.want)
+		}
+	}
+	_, ok := gradeTitle(product{Title: "Magic The Gathering: Lasagna Food Token"}, variant{})
+	if ok {
+		t.Error("a title naming no set was read")
+	}
+}
