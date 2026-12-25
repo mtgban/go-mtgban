@@ -325,6 +325,23 @@ func TestSkuGame(t *testing.T) {
 			}
 		})
 	}
+	// The foil the tag calls "Normal", and a nonfoil with an old address
+	for handle, want := range map[string]string{
+		"inflame-uprising-rainbow-foil":           "rainbow foil",
+		"hyper-driver-red-dynasty-cold-foil-1":    "cold foil",
+		"heat-wave-uprising-cold-foil-pre-order":  "Normal",
+		"aether-ashwing-ash-uprising":             "Normal",
+		"scar-for-a-scar-red-welcome-to-rathe-12": "Normal",
+	} {
+		l, _ := skuGame(matcher.GameFleshAndBlood, product{Title: "Inflame (UPR097) - Uprising", Handle: handle, Tags: []string{"Finish_Normal"}}, variant{})
+		if l.finish != want {
+			t.Errorf("%s: got %q, want %q", handle, l.finish, want)
+		}
+	}
+	silent, _ := skuGame(matcher.GamePokemon, product{Title: "Weedle (115/144) - Common", Handle: "weedle-115-144-common-reverse-holofoil"}, variant{})
+	if silent.finish != "reverse holofoil" {
+		t.Errorf("Weedle: got %q", silent.finish)
+	}
 	l, _ := skuGame(matcher.GamePokemon, product{Title: "Mew ex - 205/165 - SV2a Pokemon Card 151 Holofoil"}, variant{SKU: "PKMJP-SV2a-205-HF-577147-1"})
 	if !l.foreign {
 		t.Error("a Japanese card was read as English")
