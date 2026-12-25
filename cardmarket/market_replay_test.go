@@ -132,6 +132,6 @@ func TestReplayListingsAreNotStrictlyPriceAscending(t *testing.T) {
 		}
 	}
 	if !inverted {
-		t.Skip("this fixture happens to be strictly ascending - refresh it from a heavily bulk-priced product to exercise the case acceptArticle guards against")
+		t.Error("the fixture's prices never go down: refresh it from a heavily bulk-priced product, or isCheaper guards against nothing")
 	}
 }
