@@ -181,8 +181,9 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {"tcgplayerProductId", "77445", "259704"},  // PHEL 208
 	"f7113ddc-cb3c-46da-a6c7-2567bd0affa9": {"tcgplayerProductId", "739114", "126471"}, // AER 14
 	"7ccd6864-1404-43c2-aa59-ccc8b3529a62": {"tcgplayerProductId", "126471", "739114"}, // AER 14†
-	// Cardmarket products: the Khans and Fate Reforged intro pack cards swap
-	// theirs with their prerelease copies, and PSTX 245s repeats 245p's
+	// Cardmarket products: the intro pack cards from Khans to Eldritch Moon,
+	// but for Origins and Battle for Zendikar, swap theirs with their
+	// prerelease copies, and PSTX 245s repeats 245p's
 	"6daabdc2-e8a8-41a6-a9f0-1973d9c31d39": {"mcmId", "272058", "272208"}, // PFRF 11
 	"dc2d84b1-c6db-43af-ba8f-b9b90ceee1a3": {"mcmId", "272208", "272058"}, // PFRF 11s
 	"6720bc67-1aa5-4b80-b497-a8cea0d0e268": {"mcmId", "272067", "272210"}, // PFRF 50
@@ -201,5 +202,45 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"6ebba7a8-de3e-42ce-b8be-96281c2c175d": {"mcmId", "269588", "269687"}, // PKTK 193s
 	"fb14f0bb-3ee7-4ff0-b9dc-1c2ab22283e0": {"mcmId", "269679", "269587"}, // PKTK 195
 	"fca25454-6b18-4d37-a069-7d53f5ebdb14": {"mcmId", "269587", "269679"}, // PKTK 195s
+	"ff954f7c-3778-4650-9d4f-48beb6e4fda0": {"mcmId", "282034", "282107"}, // PDTK 212
+	"74e11c5b-198a-4ce9-84c2-c1cda4ad2f3a": {"mcmId", "282107", "282034"}, // PDTK 212s
+	"4ed1c3c9-9471-423d-aff8-051cb2587b7b": {"mcmId", "282015", "282108"}, // PDTK 214
+	"769c1e97-e9d9-4542-b09d-6cb8640604c4": {"mcmId", "282108", "282015"}, // PDTK 214s
+	"07b311ec-fa6b-462c-a969-780726fb3d23": {"mcmId", "282008", "282105"}, // PDTK 223
+	"66caece7-c04b-46c2-b49a-386e742ccb50": {"mcmId", "282105", "282008"}, // PDTK 223s
+	"3292fa0f-04dd-4491-82c6-9ca8a5a5e144": {"mcmId", "282024", "282106"}, // PDTK 226
+	"2435ef2c-7c3d-4d79-a1e1-bb120a6f1b7a": {"mcmId", "282106", "282024"}, // PDTK 226s
+	"7e921c01-3cd7-4ff1-a676-043ec4c2bdfd": {"mcmId", "282029", "282109"}, // PDTK 228
+	"890cc1ad-703d-461c-8ae3-b0c1a293f912": {"mcmId", "282109", "282029"}, // PDTK 228s
+	"f2131bd2-bb39-4ecd-8a4a-630ea8e53ef5": {"mcmId", "287592", "287191"}, // POGW 29
+	"e0d3c979-b069-4d1e-9d3a-30fba4d1859e": {"mcmId", "287191", "287592"}, // POGW 29s
+	"a8872040-841b-4b68-b509-f7f5a7dc3909": {"mcmId", "287595", "287186"}, // POGW 43
+	"4aa38f17-5f2e-4501-8ce1-b562ab6d8ff7": {"mcmId", "287186", "287595"}, // POGW 43s
+	"1cfad05d-7c2e-477b-afc5-287bbc3057b4": {"mcmId", "287601", "287187"}, // POGW 68
+	"37d3e2c2-c4bd-4c13-a9f8-be692815c7bb": {"mcmId", "287187", "287601"}, // POGW 68s
+	"b98355ba-255d-4254-9c45-5e8db1edd332": {"mcmId", "287609", "287192"}, // POGW 119
+	"7ad27352-fdce-437e-950e-ecff1bdf0141": {"mcmId", "287192", "287609"}, // POGW 119s
+	"14545360-7b6c-4a61-9b23-1c6fc71b2b0f": {"mcmId", "287611", "287193"}, // POGW 132
+	"bd97288d-31c3-43db-9e1d-70b59c42f2e4": {"mcmId", "287193", "287611"}, // POGW 132s
+	"9be960b2-8151-4ca0-8d85-c1150044475a": {"mcmId", "289360", "288887"}, // PSOI 15
+	"1a5c6454-67fa-4afb-885e-5cdd595c57ab": {"mcmId", "288887", "289360"}, // PSOI 15s
+	"f058a7a6-9414-4bcd-b10c-bd4308885761": {"mcmId", "289364", "288888"}, // PSOI 75
+	"d63deb19-33b5-4d45-b9a1-ba2e5b52d715": {"mcmId", "288888", "289364"}, // PSOI 75s
+	"cf2a360c-f78d-4d98-8799-d8ce016a92a7": {"mcmId", "289357", "288890"}, // PSOI 122
+	"7ff00ccd-481e-4bca-8860-6661c1882b1d": {"mcmId", "288890", "289357"}, // PSOI 122s
+	"59e57d40-0af1-48bb-826c-b07103d3df6f": {"mcmId", "289359", "288891"}, // PSOI 157
+	"21605e20-f002-4afa-b742-fe3664e09310": {"mcmId", "288891", "289359"}, // PSOI 157s
+	"77efeaed-f598-43a0-979d-1b92b895b18f": {"mcmId", "289338", "288889"}, // PSOI 230
+	"1ade9278-d932-40e7-8a83-a9982beb47b8": {"mcmId", "288889", "289338"}, // PSOI 230s
+	"7515fb94-0e9b-4b0d-b3f2-6b48c023cdfc": {"mcmId", "291257", "290940"}, // PEMN 39
+	"cbe2aaa5-1b87-4ede-a85d-ae85e88c61f5": {"mcmId", "290940", "291257"}, // PEMN 39s
+	"9ca274dd-e8fa-4221-8d56-fe9b01eda132": {"mcmId", "291242", "290942"}, // PEMN 72
+	"ed006552-8e6c-4fc2-ba83-ec91ca466fba": {"mcmId", "290942", "291242"}, // PEMN 72s
+	"8f436bf2-13d0-4544-86f5-86b653058445": {"mcmId", "291255", "290944"}, // PEMN 98
+	"8afda671-86bd-4cb0-b68a-987c0a0cd7b0": {"mcmId", "290944", "291255"}, // PEMN 98s
+	"616b8429-dde5-4d66-8703-3389b03e387e": {"mcmId", "291256", "290943"}, // PEMN 117
+	"bc7f2b5d-7dff-4d83-9c08-bd32f36cab03": {"mcmId", "290943", "291256"}, // PEMN 117s
+	"a6b1c3de-bba4-4f73-830d-fa71cecf767f": {"mcmId", "291259", "290941"}, // PEMN 176
+	"085e9225-1ae4-4113-8659-7eb22ddae47b": {"mcmId", "290941", "291259"}, // PEMN 176s
 	"b1c8b04d-00d9-4d01-ae0c-e794d07aa28e": {"mcmId", "560927", "560579"}, // PSTX 245s
 }
