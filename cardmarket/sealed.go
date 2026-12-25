@@ -92,14 +92,25 @@ var notSealedComments = []string{
 	"only box",
 	"only cards",
 	"only the deck",
-	"open",
 	"ouvert",
 	"sampler",
 	"sans",
 	"seulement",
 	"unsealed",
-	"used",
 	"without",
+}
+
+// openedRe finds the whole words saying a product was opened or used, in
+// English and Dutch.
+var openedRe = regexp.MustCompile(`(?i)(?:^|\PL)(?:open|opened|openned|opening|openbox|reopened|used|geopende?|opengemaakt)(?:\PL|$)`)
+
+// notOpenedRe finds the wordings saying it was not. "unopened" and "unused"
+// are words of their own, which openedRe never reads.
+var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un|niet|nooit)|n['’]t)(?:[\s-]+(?:been|yet|ever))*[\s-]+(?:open|opened|used|geopend)\b`)
+
+// saysOpened reports whether a comment calls the product opened or used.
+func saysOpened(comments string) bool {
+	return openedRe.MatchString(notOpenedRe.ReplaceAllString(comments, " "))
 }
 
 func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseChan, idProduct int, uuids []string) error {
@@ -144,7 +155,7 @@ func (mkm *Sealed) processProduct(ctx context.Context, channel chan<- responseCh
 			}
 
 			// Skip all the silly non-really-sealed listings
-			skip := false
+			skip := saysOpened(article.Comments)
 			for _, comment := range notSealedComments {
 				if matcher.Contains(article.Comments, comment) {
 					skip = true

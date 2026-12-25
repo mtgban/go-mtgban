@@ -182,6 +182,35 @@ func TestAcceptArticle(t *testing.T) {
 	}
 }
 
+// TestInkComments pins which comments say a card was inked.
+func TestInkComments(t *testing.T) {
+	for _, tt := range []struct {
+		comments string
+		want     bool
+	}{
+		{"Ink", true},
+		{"edges inked, see scan", true},
+		{"re-inked border", true},
+		{"INK on the back", true},
+		{"black inking/whitening", true},
+		{"small inkspots", true},
+		{"inkstain front", true},
+		{"inkt op de achterkant", true},
+		{"klein inktvlekje", true},
+		{"", false},
+		{"inkl. Toploader", false},
+		{"Preis inklusive Versand", false},
+		{"Kratzer links oben", false},
+		{"pink sleeve, still in shrink", false},
+		{"in Kartenhülle", false},
+	} {
+		_, ok := acceptArticle(nil, cm.Article{Price: 5, Condition: "NM", Comments: tt.comments})
+		if ok == tt.want {
+			t.Errorf("acceptArticle with comments %q = %v, want %v", tt.comments, ok, !tt.want)
+		}
+	}
+}
+
 // TestIsCheaper pins the held-price comparison each bucket (main,
 // Powerseller) applies against its own held map, apart from acceptArticle -
 // see TestPowersellerBucketIsIndependentOfMain for why that independence is

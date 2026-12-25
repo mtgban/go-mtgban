@@ -239,3 +239,38 @@ func TestMatchSealedCatalogDownload(t *testing.T) {
 		t.Errorf("got %d matches from an empty list, want an error", len(got))
 	}
 }
+
+// TestSaysOpened pins which comments say a sealed product was opened or used.
+func TestSaysOpened(t *testing.T) {
+	for _, tt := range []struct {
+		comments string
+		want     bool
+	}{
+		{"Open", true},
+		{"open box, all boosters inside", true},
+		{"OPENED", true},
+		{"opened but never used", true},
+		{"re-opened", true},
+		{"small opening in the wrap", true},
+		{"openbox", true},
+		{"doos geopend", true},
+		{"used", true},
+		{"slightly used, complete", true},
+		{"unopened", false},
+		{"never opened", false},
+		{"not been opened yet", false},
+		{"hasn’t been opened", false},
+		{"never used", false},
+		{"nooit geopend", false},
+		{"ongeopend", false},
+		{"unused", false},
+		{"Bonus Edition", false},
+		{"Kartenshop English", false},
+		{"", false},
+	} {
+		got := saysOpened(tt.comments)
+		if got != tt.want {
+			t.Errorf("saysOpened(%q) = %v, want %v", tt.comments, got, tt.want)
+		}
+	}
+}

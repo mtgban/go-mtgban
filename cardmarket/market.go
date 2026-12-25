@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"maps"
+	"regexp"
 	"slices"
 	"sort"
 	"strconv"
@@ -640,6 +641,10 @@ func (mkm *Market) marketCandidateHit(candidates map[string]bool, cardID, cardID
 	return false
 }
 
+// inkRe finds the whole words saying a card was inked, in English and Dutch.
+// Read inside words, "ink" is also German "inkl.", "links" and "pink".
+var inkRe = regexp.MustCompile(`(?i)(?:^|\PL)(?:ink|inks|inked|inky|inking|reinked|ink(?:spot|stain|mark|dot)s?|inkstained|inkt|inktvlek(?:je|jes|ken)?)(?:\PL|$)`)
+
 // acceptArticle reports whether one listing is valid to price at all -
 // priced, from a seller who is not on vacation and outside
 // excludedCountries, matching every finish flag actually being queried,
@@ -668,7 +673,7 @@ func acceptArticle(flags map[string]bool, article cm.Article) (mtgban.Condition,
 	if excludedCountries[article.Seller.Address.Country] {
 		return "", false
 	}
-	if matcher.Contains(article.Comments, "ink") {
+	if inkRe.MatchString(article.Comments) {
 		return "", false
 	}
 	for param, want := range flags {
