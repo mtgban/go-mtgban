@@ -143,6 +143,7 @@ func TestFind(t *testing.T) {
 			"CRI|ME04: Chaos Rising|Chaos Rising Single Pack Blister [Zacian/Mimikyu]",
 			"CRI|ME04: Chaos Rising|Chaos Rising Premium Checklane Blister [Flygon Line]",
 			"PBL|ME05: Pitch Black|Pitch Black Single Pack Blister [Slowpoke]",
+			"PAF|SV: Paldean Fates|Paldean Fates Booster Bundle",
 			"BLK|SV: Black Bolt|Unova Poster Collection",
 			"WHT|SV: White Flare|White Flare Booster Pack",
 			"SWSH05|SWSH05: Battle Styles|Battle Styles Booster Pack",
@@ -177,6 +178,10 @@ func TestFind(t *testing.T) {
 			{"Pokemon ME05 Pitch Black Checklane Blister", "", NoMatch},
 			{"Pitch Black Checklane Blister Pack", "", NoMatch},
 			{"Chaos Rising Checklane Blister Pack [Toxel]", "Chaos Rising Single Pack Blister [Toxel]", ""},
+			{"Paldean Fates 24 Pack Bundle", "", NoMatch},
+			{"Paldean Fates 24 Pack Booster Bundle", "", NoMatch},
+			{"Paldean Fates 6-Pack Booster Bundle", "Paldean Fates Booster Bundle", ""},
+			{"Pokemon - Chaos Rising - Build and Battle Kit", "Chaos Rising Build & Battle Box", ""},
 			{"Chaos Rising Build & Battle Kit", "Chaos Rising Build & Battle Box", ""},
 			{"Guardians Rising 3-Pack Blister Booster [Turtonator]", "Guardians Rising 3 Pack Blister [Turtonator]", ""},
 			{"White Flare Booster Packs (Black Bolt & White Flare)", "White Flare Booster Pack", ""},
@@ -184,11 +189,14 @@ func TestFind(t *testing.T) {
 		{matcher.GameOnePiece, []string{
 			"OP18|The Dominance of God|The Dominance of God Booster Box",
 			"OP17|The World's Strongest Warriors|The World's Strongest Warriors Booster Box",
+			"PRB01|Premium Booster -The Best-|Premium Booster - Booster Box",
+			"PRB02|Premium Booster -The Best- Vol. 2|Premium Booster Vol. 2 - Booster Box",
 			"ST-33|Starter Deck 33 BLUE Kuzan|Starter Deck 33: BLUE Kuzan",
 			"ST-33|Starter Deck 33 BLUE Kuzan|Starter Deck 33: BLUE Kuzan Display",
 		}, []listing{
 			{"One Piece CG OP-18 Booster Display Box (EN)", "The Dominance of God Booster Box", ""},
 			{"One Piece CG ST-33 Blue Kuzan Starter Deck (EN)", "Starter Deck 33: BLUE Kuzan", ""},
+			{"One Piece PRB-02 Premium Booster Box - English", "Premium Booster Vol. 2 - Booster Box", ""},
 			{"One Piece CG OP-19 Booster Box", "", NoMatch},
 		}},
 		{matcher.GameRiftbound, []string{
