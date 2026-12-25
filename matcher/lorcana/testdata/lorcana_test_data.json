@@ -5964,6 +5964,16 @@
         "error": "unknown card name"
     },
     {
+        "description": "negative: a number no printing carries stays a miss beside a promotion's name",
+        "input": {
+            "name": "Let It Go",
+            "variant": "28 Top 128",
+            "edition": "Disney Lorcana Promo Cards",
+            "foil": true
+        },
+        "error": "unknown variant"
+    },
+    {
         "description": "negative: a pool the catalog does not know narrows nothing",
         "input": {
             "name": "Maleficent - Monstrous Dragon",
@@ -6190,6 +6200,15 @@
             "edition": "Disney Lorcana: Winterspell"
         },
         "uuid": "2626"
+    },
+    {
+        "description": "the digits of a promotion's name are no collector number",
+        "input": {
+            "name": "Let It Go (Disney Lorcana Challenge Top 128)",
+            "edition": "Disney Lorcana Promo Cards",
+            "foil": true
+        },
+        "uuid": "1188_holofoil"
     },
     {
         "description": "the letter the data gives a sibling still selects it",

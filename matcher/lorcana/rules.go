@@ -391,6 +391,22 @@ func (r Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, sets [
 	for _, set := range sets {
 		cards = append(cards, set.Cards...)
 	}
+	// With no number written, the digits of a promotion's name ("Top 128",
+	// "Disney 100") are read as one. Where they number no candidate, the
+	// printings of that promotion are the ones asked for.
+	if number != "" && total == "" && !slices.ContainsFunc(cards, func(card matcher.Card) bool {
+		return number == card.Number || number == card.PlainNumber || bare != "" && bare == card.Number
+	}) {
+		promoted := slices.DeleteFunc(slices.Clone(cards), func(card matcher.Card) bool {
+			return !slices.ContainsFunc(card.PromoTypes, func(slug string) bool {
+				digits := strings.TrimLeft(slug, "abcdefghijklmnopqrstuvwxyz")
+				return digits == number && matcher.SlugDescribes(inCard.Variation, slug)
+			})
+		})
+		if len(promoted) > 0 {
+			cards, number, bare = promoted, "", ""
+		}
+	}
 	for _, card := range cards {
 		exact := number == "" || number == card.Number || number == card.PlainNumber
 		bareFits := !exact && bare != "" && bare == card.Number
