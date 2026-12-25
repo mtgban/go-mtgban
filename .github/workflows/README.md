@@ -72,7 +72,7 @@ its row generates.
    retail and buylist list the store makes lands at
    `<game>/<store>/<retail|buylist>/<shorthand>.json.xz`.
 3. If `vars.RELOAD_GAMES` names the game, signs
-   `http://<game>.mtgban.com/api/load/<store>` with `BAN_SECRET` and calls
+   `https://<game>.mtgban.com/api/load/<store>` with `BAN_SECRET` and calls
    it. The site lists `<game>/<store>/` and loads what it finds, so a new
    store goes live on its first run (mtgban-website SPECIFICATION.md §2.3).
    A game not in `RELOAD_GAMES` prices without telling its site.
