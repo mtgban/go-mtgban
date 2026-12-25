@@ -87,7 +87,7 @@ func TestMatchSealedCatalogAgreesWithLoad(t *testing.T) {
 	}
 	for uuid, entries := range scg.buylist {
 		for _, entry := range entries {
-			sku := entry.OriginalID[:len(entry.OriginalID)-len("-NM")]
+			sku := entry.OriginalID
 			if priced[sku] != "" && priced[sku] != uuid {
 				t.Errorf("%s: Load sells it as %q and buys it as %q", sku, priced[sku], uuid)
 			}
