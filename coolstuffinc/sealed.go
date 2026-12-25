@@ -202,9 +202,10 @@ func (csi *Sealed) processSealedPage(ctx context.Context, channel chan<- respons
 		out := responseChan{
 			cardID: uuid,
 			invEntry: &mtgban.InventoryEntry{
-				Price:    price,
-				Quantity: qty,
-				URL:      link,
+				Price:      price,
+				Quantity:   qty,
+				URL:        link,
+				OriginalID: csiID,
 			},
 			storeID: csiID,
 			via:     match.Via,
@@ -308,6 +309,7 @@ func (csi *Sealed) parseBL(ctx context.Context) error {
 			PriceRatio: priceRatio,
 			Quantity:   maxBuylistQuantity,
 			URL:        link,
+			OriginalID: product.PID,
 			InstanceID: product.PPQID,
 		}
 
