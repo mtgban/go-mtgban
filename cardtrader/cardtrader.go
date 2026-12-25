@@ -489,6 +489,9 @@ var tcgIDOverrides = map[int]int{
 	341996: 0,      // Shaddoll Fusion, 25YC-ENP09
 	342002: 0,      // Pot of Desires, 25YC-ENP10
 	346316: 637083, // Cyber Dragon, 25YC-ENP02 YCS Stamp
+	// One Piece: the pre-errata, sent the corrected card's 288266; lands by its
+	// Cardmarket id.
+	245295: 0, // Crocodile, ST03-001
 	// One Piece: the id names the Demo Deck copy; lands by its Cardmarket id.
 	266511: 0, // Usopp, Revision Pack, OP01-004
 	// Pokemon: no id sent.
