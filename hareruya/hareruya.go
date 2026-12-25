@@ -105,10 +105,6 @@ func (ha *Hareruya) processBuylistSet(ctx context.Context, channel chan<- respon
 			return err
 		}
 
-		if len(results) == 0 {
-			return nil
-		}
-
 		ha.printf("cardSet %s page %d found %d results", cardSet, i, len(results))
 
 		for _, result := range results {
@@ -126,6 +122,9 @@ func (ha *Hareruya) processBuylistSet(ctx context.Context, channel chan<- respon
 	}
 }
 
+// processBuylistPage reads one page of a set's buylist. The bool it answers
+// says the set ends here: the page holds a listing no longer bought, or none
+// the set has not given already.
 func (ha *Hareruya) processBuylistPage(ctx context.Context, channel chan<- responseChan, cardSet string, page int, seen map[string]bool) ([]responseChan, bool, error) {
 	var canExit bool
 
@@ -160,12 +159,16 @@ func (ha *Hareruya) processBuylistPage(ctx context.Context, channel chan<- respo
 		return nil, canExit, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, canExit, fmt.Errorf("page %d: %s", page, resp.Status)
+	}
 
 	doc, err := goquery.NewDocumentFromReader(resp.Body)
 	if err != nil {
 		return nil, canExit, err
 	}
 
+	var fresh bool
 	var results []responseChan
 	doc.Find(`.itemList`).EachWithBreak(func(i int, s *goquery.Selection) bool {
 		link, _ := s.Find(`div.itemData a`).Attr("href")
@@ -174,15 +177,6 @@ func (ha *Hareruya) processBuylistPage(ctx context.Context, channel chan<- respo
 
 		title := s.Find(`div.itemData a`).Text()
 		title = strings.TrimSpace(title)
-
-		priceStr := s.Find(`p.itemDetail__price`).Text()
-		priceStr = strings.TrimPrefix(priceStr, "¥ ")
-		price, err := matcher.ParsePrice(priceStr)
-		if err != nil {
-			ha.printf("page %d entry %d: %s", page, i, err.Error())
-			return false
-		}
-		price *= ha.exchangeRate
 
 		// Since we're sorting by price, as soon as we found an item that is not
 		// being bought we can assume there are no more items in this set
@@ -198,6 +192,16 @@ func (ha *Hareruya) processBuylistPage(ctx context.Context, channel chan<- respo
 			return true
 		}
 		seen[id] = true
+		fresh = true
+
+		priceStr := s.Find(`p.itemDetail__price`).Text()
+		priceStr = strings.TrimPrefix(priceStr, "¥ ")
+		price, err := matcher.ParsePrice(priceStr)
+		if err != nil {
+			ha.printf("page %d entry %d: %s", page, i, err.Error())
+			return true
+		}
+		price *= ha.exchangeRate
 
 		theCard, err := preprocess(ha.backend, title)
 		if err != nil {
@@ -278,7 +282,7 @@ func (ha *Hareruya) processBuylistPage(ctx context.Context, channel chan<- respo
 		return true
 	})
 
-	return results, canExit, nil
+	return results, canExit || !fresh, nil
 }
 
 // colorFilters narrow a set's search to each color it files listings under:
@@ -738,6 +742,9 @@ func (ha *Hareruya) getCardSets(ctx context.Context) ([]string, error) {
 		return nil, err
 	}
 	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("card sets: %s", resp.Status)
+	}
 
 	doc, err := goquery.NewDocumentFromReader(resp.Body)
 	if err != nil {
