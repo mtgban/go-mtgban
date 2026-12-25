@@ -1,6 +1,7 @@
 package magic
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -65,7 +66,7 @@ var uncorrected map[string]string
 func readUncorrected(sets map[string]*Set) map[string]string {
 	ids := map[string]string{}
 	for _, set := range sets {
-		for _, card := range set.Cards {
+		for _, card := range slices.Concat(set.Cards, set.Tokens) {
 			scryfallID := card.Identifiers["scryfallId"]
 			fix, found := scryfallCorrections[scryfallID]
 			if found {

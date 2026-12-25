@@ -520,17 +520,22 @@ func fileTokensUnderTokenSet(sets map[string]*Set) {
 	}
 }
 
-// correctIdentifiers puts the ids of scryfallCorrections on the cards that
-// still carry the wrong ones.
+// correctIdentifiers puts the ids of scryfallCorrections on the cards and
+// tokens that still carry the wrong ones.
 func correctIdentifiers(sets map[string]*Set) {
 	for _, set := range sets {
-		for _, card := range set.Cards {
-			fix, found := scryfallCorrections[card.Identifiers["scryfallId"]]
-			if !found || card.Identifiers[fix.tag] != fix.was {
-				continue
-			}
-			card.Identifiers[fix.tag] = fix.is
+		correctCardIdentifiers(set.Cards)
+		correctCardIdentifiers(set.Tokens)
+	}
+}
+
+func correctCardIdentifiers(cards []Card) {
+	for _, card := range cards {
+		fix, found := scryfallCorrections[card.Identifiers["scryfallId"]]
+		if !found || card.Identifiers[fix.tag] != fix.was {
+			continue
 		}
+		card.Identifiers[fix.tag] = fix.is
 	}
 }
 

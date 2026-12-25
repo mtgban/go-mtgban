@@ -150,6 +150,16 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"1750e98f-344d-4fdd-bc9f-2ef239781a24": {"tcgplayerProductId", "", "730406"}, // PW26 18
 	"dceabd88-d8e0-4e19-a625-e8c5b1a2a33a": {"tcgplayerProductId", "", "730410"}, // PW26 19
 	"4a2552ae-a1ef-4558-860f-7b1c0e749f9c": {"tcgplayerProductId", "", "730408"}, // PW26 20
+	"875585f8-059e-4fd4-8aa0-3eae59a83804": {"tcgplayerProductId", "", "279246"}, // PTSNC 1
+	"91830125-81a8-4061-93f0-6be0956ea671": {"tcgplayerProductId", "", "279247"}, // PTSNC 2
+	"c08ce7f7-7d88-46d7-883d-43253b889ee0": {"tcgplayerProductId", "", "279248"}, // PTSNC 3
+	"9bf983b7-eadd-466e-b1d9-19315ab39f4f": {"tcgplayerProductId", "", "279249"}, // PTSNC 4
+	"f6ae7895-ff1d-48b2-8f99-f919199e1223": {"tcgplayerProductId", "", "279250"}, // PTSNC 5
+	"e4dc0938-3692-4cc2-9190-dc644f6c89a8": {"tcgplayerProductId", "", "279251"}, // PTSNC 6
+	"2709c1bc-c5bd-42b8-9157-cb6e798d99be": {"tcgplayerProductId", "", "477481"}, // PTDMU 2
+	"4568fc06-bd4f-40d3-9daf-c97ea2e33427": {"tcgplayerProductId", "", "477484"}, // PTDMU 3
+	"6be0bdfb-27a7-4f94-ad04-66c4ed934d52": {"tcgplayerProductId", "", "477489"}, // PTBRO 2
+	"2a76c642-d1b4-404a-82d6-47dfec8cacd3": {"tcgplayerProductId", "", "477490"}, // PTBRO 3
 	"f4a5276a-cd4e-4e23-9490-5a3b7e086816": {"tcgplayerProductId", "", "730409"}, // PW26 24
 	"3cd456d7-a4a1-46e4-bb3f-731debba260c": {"tcgplayerProductId", "", "735423"}, // PF26 12
 	"2f13f65f-7322-4716-8394-c2ab65713557": {"tcgplayerProductId", "", "735422"}, // PF26 13
