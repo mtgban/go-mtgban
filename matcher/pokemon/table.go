@@ -167,6 +167,9 @@ var nameRespellings = map[string]string{
 	"Drowsee":         "Drowzee",
 	"Team Galactic's Invention G-107 Technical Mach. G": "Team Galactic's Invention G-107 Technical Machine G",
 
+	// The one jumbo card the catalog names its shelf on.
+	"Mabosstiff ex - Jumbo Card": "Mabosstiff ex",
+
 	// SM Lost Thunder 174-177 letter the Fairy Charm tools by the type they
 	// guard against, and TCGplayer's own letter for Dragon is "O" - not the
 	// "N" Cool Stuff Inc writes, or the word tcgdex and Game Nerdz spell it

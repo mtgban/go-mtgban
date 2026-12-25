@@ -54,6 +54,20 @@ func TestNameRespelling(t *testing.T) {
 		{"and the Base Set 2 reprint keeps its own",
 			matcher.InputCard{Name: "Imposter Professor Oak", Edition: "Base Set 2", Variation: "102 102/130"},
 			"102-130_42552"},
+		// The deck, or the set, the catalog hangs off a dash: part of the
+		// name or the mark of the printing, whichever the datastore says.
+		{"a deck and the place in it",
+			matcher.InputCard{Name: "Ampharos - Pikachu 28", Edition: "Battle Academy 2024", Variation: "109"},
+			"109_556880"},
+		{"a deck without places",
+			matcher.InputCard{Name: "Nemona - Darkrai Deck", Edition: "Battle Academy 2024", Variation: "180"},
+			"180-198_556845"},
+		{"the set of an energy's number",
+			matcher.InputCard{Name: "Basic Fire Energy - MEE 002", Edition: "Prize Pack Series Cards", Variation: "002"},
+			"002_677423"},
+		{"the shelf of a jumbo card",
+			matcher.InputCard{Name: "Mabosstiff ex - Jumbo Card", Edition: "Jumbo Cards", Variation: "086"},
+			"086_543638_holofoil"},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			in := tt.in
