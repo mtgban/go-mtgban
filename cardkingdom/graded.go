@@ -99,6 +99,9 @@ func (ck *Graded) scrapePage(session string, page int) error {
 	if err != nil {
 		return err
 	}
+	if res.Status != http.StatusOK {
+		return fmt.Errorf("page %d: unexpected status %d", page, res.Status)
+	}
 
 	doc, err := goquery.NewDocumentFromReader(strings.NewReader(res.Body))
 	if err != nil {
@@ -214,8 +217,12 @@ func (ck *Graded) Load(ctx context.Context) error {
 
 	var lost int
 	for i := 1; i <= pages; i++ {
+		err := ctx.Err()
+		if err != nil {
+			return err
+		}
 		ck.printf("Scraping page %d", i)
-		err := ck.scrapePage(session, i)
+		err = ck.scrapePage(session, i)
 		if err != nil {
 			ck.printf("%s", err.Error())
 			lost++
