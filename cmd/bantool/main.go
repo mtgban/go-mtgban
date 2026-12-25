@@ -1043,6 +1043,12 @@ func run() int {
 	defer stop()
 
 	sellers, vendors, nonFatalErrors := load(ctx, scrapers)
+	// Scrapers may return a partial record without an error when the context
+	// is cancelled, and dumping it would replace the last complete one.
+	if ctx.Err() != nil {
+		log.Println("interrupted, nothing dumped")
+		return 1
+	}
 
 	log.Println("loading scraper data took:", time.Since(now))
 
