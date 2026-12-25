@@ -154,19 +154,23 @@ func OnePieceEventLinks() map[int]int {
 
 // onePieceByID answers a One Piece product from the TCGplayer id tcgLink
 // gives it, naming its printing outright. An empty id under a nil error leaves the
-// product to its wording.
+// product to its wording. A table row the datastore cannot answer is an error,
+// as in pokemonByID.
 func (r *resolver) onePieceByID(product *cm.Product) (string, error) {
 	tcgID, found := r.tcgLink(product.IDProduct)
 	if !found {
 		return "", nil
 	}
+	_, handListed := onePieceEventLinks[product.IDProduct]
 	id, err := r.backend.MatchID(fmt.Sprint(tcgID), r.foilVersions[product.IDProduct])
+	if err != nil && handListed {
+		return "", err
+	}
 	if err != nil || offCode(r.backend, product, id) {
 		return "", nil
 	}
 	// offShelf guards the bridge's links; a link the table lists is already
 	// the shelf's.
-	_, handListed := onePieceEventLinks[product.IDProduct]
 	if !handListed && r.offShelf(product, id) {
 		return "", errNoPrinting
 	}
