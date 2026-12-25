@@ -159,7 +159,7 @@ func Preprocess(b *matcher.Backend, product *tcgplayer.Product, editions map[int
 		}
 	case "Tamiyo's Journal":
 		if edition == "Shadows over Innistrad" {
-			_, found := magic.VariantsTable[edition][variant]
+			_, found := magic.VariantsTable[edition][cardName][strings.ToLower(variant)]
 			if !found {
 				return nil, errors.New("non english")
 			}
