@@ -35,10 +35,11 @@ takes about 15,000 of them, near nine hours one at a time. It is not scraped.
 | `dashTitle` | Total Cards | `Magic the Gathering - Edition - Name - 5/88` |
 | `pairTitle` | Kingdom of the Titans | `Name (Variation) [RVR - 361]`, handle closing with TCGplayer's id |
 | `parenTitle` | Wizard's Tower | `Name (EOE) - Foil`, a number on lands and variants alone |
+| `vendorTitle` | Stomping Grounds | `Name (Variation) (FIC-454) - Commander: FINAL FANTASY Foil`, closing with the vendor, SKU `MTG-FIC-454-F-<hash>-1`; older stock is spelled as `binderPOS` |
 
 The other games have readers of their own in `games.go`, each spelled as that
 shop's Magic is: `bracketGame`, `companionGame`, `codeGame`, `dashGame`,
-`pairGame` and `parenGame`.
+`pairGame`, `parenGame` and `vendorGame`.
 
 Grades follow `mtgban.ParseCondition`. Card Companion's scale is Troll
 Trader's: Excellent is SP, Good and Light Played MP, Played HP. Gamezilla
@@ -84,6 +85,13 @@ pictures by TCGplayer's id and Wizard's Tower most by Scryfall's. Some are
 another printing's, so the id counts only for a listing refused otherwise, and
 where its name, set, number, treatment and finish are the title's.
 
+Stomping Grounds names its pictures by one id or the other in every game
+(`pictured`), and gives a surge foil or a retro frame the number of the regular
+card. Its picture is asked first where the title is worded or gives the
+picture's number, and again where the title is refused, whatever set code the
+shop uses. The name and finish still have to be the title's. A copy in Japanese
+is taken only where its art was printed in no other language.
+
 ### Other games
 
 `matchGame` reads the title, asks the game's matcher, and refuses an answer
@@ -112,6 +120,8 @@ whose set, number, rarity or finish the listing contradicts.
 `<shop>_sealed` prices the new, unopened product a shop sells, from the
 searches in its row's `sealed`. Game Theory sells none. Smoke and
 Mirrors' One Piece shelf was all Japanese when read, so it is not run.
+Stomping Grounds sells its sealed product on a shop of its own (`sealedURL`),
+which keeps event tickets under no product type.
 
 A product is found by the shop's product id where the datastore holds it, and
 by name otherwise (`internal/sealedname`, the CrystalCommerce stores' too):

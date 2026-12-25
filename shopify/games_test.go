@@ -178,3 +178,46 @@ func TestYuGiOh(t *testing.T) {
 		seen[cardID] = title
 	}
 }
+
+// TestVendorGame reads Stomping Grounds, whose pictures are named by TCGplayer
+// id.
+func TestVendorGame(t *testing.T) {
+	for _, tc := range []struct {
+		game                               matcher.Game
+		title, vendor, variant, sku, image string
+		want                               string
+	}{
+		{matcher.GameFleshAndBlood, "Mask of Momentum [WTR079-L] (Welcome to Rathe)  Alpha Print Cold Foil", "Flesh And Blood", "Near Mint Alpha Print Cold Foil", "WTR079-L-EN-APCF-1", "225110", "Mask of Momentum|WTR|WTR079|1steditioncoldfoil"},
+		{matcher.GameFleshAndBlood, "Proclaim Vengeance - GEM018 (GEM018) - GEM Pack 1", "GEM Pack 1", "Near Mint", "FAB-GEM018-N-VR2UDVVMZI-1", "614971", "Proclaim Vengeance|GEM|GEM018|nonfoil"},
+		// A mistyped number
+		{matcher.GameFleshAndBlood, "Ghost Protocol: Mainframe [PEN046] (Compendium of Rathe)", "Flesh And Blood", "Near Mint", "PEN046-GPM-EN-REG-1", "675365", "Ghost Protocol: Mainframe|PEN|PEN063|nonfoil"},
+		{matcher.GameLorcana, "Stitch - Carefree Snowboarder (Epic) (2077/204) [Winterspell]", "Disney", "Near Mint Holofoil", "WINT-2077/204-EN-HF-1", "675380", "Stitch - Carefree Snowboarder|11|207|holofoil"},
+		{matcher.GameOnePiece, "Kaido [Awakening of the New Era]", "Bandai", "Near Mint Foil", "OP05-OP01-118-EN-FO-1", "527045", "Kaido|OP05|OP05-118|foil"},
+		{matcher.GamePokemon, "Nidoran (57/64) (Female) [Jungle Unlimited]", "Pokémon", "Near Mint", "BASE2-57/64-UNL-EN-NH-1", "45160", "Nidoran F|JU|57|unlimited"},
+		{matcher.GameRiftbound, "Lillia - Protector of Dreams (Alternate Art) (058a/219) - Unleashed Foil", "Unleashed", "Near Mint", "RIF-U-058a/219-F-XNRSSQNYY5-1", "", "Lillia|UNL|58a|foil"},
+	} {
+		t.Run(string(tc.game)+"/"+tc.title, func(t *testing.T) {
+			b := gametest.Backend(t, tc.game)
+			p := product{Title: tc.title, Vendor: tc.vendor}
+			p.Image.URL = "https://cdn.shopify.com/s/files/1/0592/files/" + tc.image + ".jpg?v=1"
+			l, ok := vendorGame(tc.game, p, variant{Title: tc.variant, SKU: tc.sku})
+			if !ok {
+				t.Fatal("unread")
+			}
+			cardID, err := matchGame(b, l)
+			if err != nil {
+				t.Fatal(err)
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil || co.String() != tc.want {
+				t.Errorf("got %s, want %s", co, tc.want)
+			}
+		})
+	}
+	for _, title := range []string{"Chinese Miss Fortune - Bounty Hunter (Signature) (309*/298) - Origins Foil", "(Japanese) Pikachu (197) [Scarlet & Violet: Black Star Promos]"} {
+		l, ok := vendorGame(matcher.GameRiftbound, product{Title: title, Vendor: "Origins"}, variant{Title: "Near Mint"})
+		if ok && !l.foreign {
+			t.Errorf("%s: read as English", title)
+		}
+	}
+}
