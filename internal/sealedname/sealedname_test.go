@@ -298,3 +298,31 @@ func TestDearBooster(t *testing.T) {
 		}
 	}
 }
+
+// TestPackInSetName reads "Mastery Pack" at a box's price as neither.
+func TestPackInSetName(t *testing.T) {
+	finder := New(backend(matcher.GameFleshAndBlood,
+		"MPG|Mastery Pack Guardian|Mastery Pack Guardian Booster Pack", "MPG|Mastery Pack Guardian|Mastery Pack Guardian Booster Box"))
+	for price, want := range map[float64]string{4: "", 80: Several} {
+		_, reason := finder.Find("Flesh and Blood: Mastery Pack - Guardian", "", price)
+		if reason != want {
+			t.Errorf("at %v: got %q, want %q", price, reason, want)
+		}
+	}
+}
+
+// TestMiscellaneousShelf keeps a title naming a set off the shelf's product of
+// that sort where the set sells its own.
+func TestMiscellaneousShelf(t *testing.T) {
+	const shelf = "MCAP|Miscellaneous Cards & Products|ex Battle Deck [Set of 2]"
+	const own = "30C|ME: 30th Celebration|30th Celebration Battle Deck: Umbreon ex/Espeon ex [Set of two]"
+	const title = "Pokémon: 30th Celebration - ex Battle Deck [Set of 2]"
+	uuid, _ := New(backend(matcher.GamePokemon, shelf, own)).Find(title, "", 47)
+	if uuid == "ex Battle Deck [Set of 2]" {
+		t.Errorf("%s: got %q", title, uuid)
+	}
+	uuid, _ = New(backend(matcher.GamePokemon, shelf)).Find("ex Battle Deck [Set of 2]", "", 47)
+	if uuid == "" {
+		t.Error("the shelf's own product was not found")
+	}
+}

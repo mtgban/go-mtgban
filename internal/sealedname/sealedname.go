@@ -306,6 +306,9 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 			if err == nil && endsAsAccessory(name) && !endsAsAccessory(co.Name) {
 				return "", Other
 			}
+			if dearest > most && f.packBySet(said, uuid) {
+				return "", Several
+			}
 			return uuid, ""
 		}
 	}
@@ -343,10 +346,24 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 			continue
 		}
 		if agree && saidCount(title) == saidCount(co.Name) && f.fits(title, uuid) {
+			if dearest > most && f.packBySet(wordsOf(title), uuid) {
+				return "", Several
+			}
 			return uuid, ""
 		}
 	}
 	return "", NoMatch
+}
+
+// packBySet says whether a title found a booster pack by the "pack" of its
+// set's name alone, "Mastery Pack - Guardian", which the box goes by too.
+func (f *Finder) packBySet(said map[string]bool, uuid string) bool {
+	i := slices.IndexFunc(f.products, func(p entry) bool { return p.uuid == uuid })
+	if i < 0 || said["booster"] {
+		return false
+	}
+	p := f.products[i]
+	return p.set["pack"] && p.words["booster"] && p.words["pack"] && !p.words["box"]
 }
 
 // endsAsAccessory says whether a name closes with what is not sealed product.
@@ -444,7 +461,8 @@ func (f *Finder) namesAnother(name, uuid string) bool {
 	if f.backend.Game == matcher.GamePokemon {
 		// Two sets share some collections, and others are filed under neither
 		own, err := f.backend.GetSet(p.setCode)
-		if err == nil && strings.Contains(said, phraseOf(eraRe.ReplaceAllString(own.Name, ""))) || p.set["miscellaneou"] && within(p.words, wordsOf(name)) {
+		if err == nil && strings.Contains(said, phraseOf(eraRe.ReplaceAllString(own.Name, ""))) ||
+			p.set["miscellaneou"] && within(p.words, wordsOf(name)) && !f.setSells(said, p) {
 			return false
 		}
 	}
@@ -462,6 +480,21 @@ func (f *Finder) namesAnother(name, uuid string) bool {
 		}
 	}
 	return false
+}
+
+// setSells says whether a set the name spells out has its own product of the
+// sort found, as 30th Celebration has "ex Battle Decks".
+func (f *Finder) setSells(said string, found entry) bool {
+	sort := maps.Clone(found.words)
+	maps.DeleteFunc(sort, func(word string, _ bool) bool { return word[0] >= '0' && word[0] <= '9' })
+	return slices.ContainsFunc(f.products, func(p entry) bool {
+		set, err := f.backend.GetSet(p.setCode)
+		if err != nil || p.setCode == found.setCode || !within(sort, p.words) {
+			return false
+		}
+		title := eraRe.ReplaceAllString(set.Name, "")
+		return len(wordsOf(title)) > 1 && !seriesRe.MatchString(title) && strings.Contains(said, phraseOf(title))
+	})
 }
 
 // namesBoth says whether a name spells out a second product of the set beside
