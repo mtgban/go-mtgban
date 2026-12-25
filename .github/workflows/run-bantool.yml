@@ -157,7 +157,7 @@ jobs:
             exit 0
             ;;
           esac
-          SIGNED_URL=$(bantool -sign http://$GAME.mtgban.com/api/load/${{ inputs.store }} 2> /dev/null)
+          SIGNED_URL=$(bantool -sign https://$GAME.mtgban.com/api/load/${{ inputs.store }} 2> /dev/null)
           curl -L "$SIGNED_URL" 2> /dev/null | tee /dev/stderr | jq -e 'select(.status=="ok")'
 
       - name: Check bantool status

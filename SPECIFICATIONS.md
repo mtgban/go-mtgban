@@ -2473,7 +2473,7 @@ and `<game>-all` runs every store of that game in one call, e.g. `gh api
 repos/mtgban/go-mtgban/dispatches -f event_type=lorcana-all`.
 `.github/workflows/README.md` describes the workflows in full.
 `run-bantool.yml` uploads to `b2://mtgban-dumps/<game>/<store>` and then pings
-a signed `http://<game>.mtgban.com/api/load/<store>` URL so the server reloads
+a signed `https://<game>.mtgban.com/api/load/<store>` URL so the server reloads
 the fresh snapshot, when `vars.RELOAD_GAMES` names the game. Magic targets on
 hosted runners prepend a `cache-datastore` job and pass a cached local path;
 Magic targets on self-hosted runners (`cardmarket_market`, `wisdomguild`)
