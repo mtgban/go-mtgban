@@ -73,6 +73,7 @@ var promoTypeLabels = map[string]string{
 	"judge":                           "Judge",
 	"judgepack":                       "Judge Pack",
 	"judgepromo":                      "Judge Promo",
+	"judgepromochampionship":          "Judge Promo Championship",
 	"jumbo":                           "Jumbo",
 	"ladodgerspromo":                  "LA Dodgers Promo",
 	"leaderpack":                      "Leader Pack",
