@@ -90,6 +90,10 @@ func (ha *Sealed) buylistPrices(ctx context.Context) (map[string]float64, error)
 		if err != nil {
 			return nil, err
 		}
+		if resp.StatusCode != http.StatusOK {
+			resp.Body.Close()
+			return nil, fmt.Errorf("buylist page %d: %s", page, resp.Status)
+		}
 
 		doc, err := goquery.NewDocumentFromReader(resp.Body)
 		resp.Body.Close()

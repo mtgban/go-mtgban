@@ -8,6 +8,8 @@ import (
 	"net/http/httptest"
 	"strconv"
 	"testing"
+
+	"github.com/mtgban/go-mtgban/matcher"
 )
 
 // The search answers every page past its last one as the last one,
@@ -74,4 +76,55 @@ func TestUnsent(t *testing.T) {
 	if len(got) != 1 || got[0].Product != "3" {
 		t.Errorf("second reading kept %v", got)
 	}
+}
+
+// A buylist page none of whose listings can be used does not end the set; one
+// repeating listings already read does. An answer that is no page is an error.
+func TestBuylistSetReadsPastUnusableListings(t *testing.T) {
+	var pages int
+	status := http.StatusOK
+	ha := NewScraper(matcher.NewBackend())
+	ha.client = &http.Client{Transport: countingTransport{&pages, &status, fixtureTransport{
+		"/ja/purchase/search?page=1": "buylist_unread.html",
+		"/ja/purchase/search?page=2": "sealed_buylist.html",
+	}}}
+
+	err := ha.processBuylistSet(context.Background(), nil, "1")
+	if err != nil || pages != 2 {
+		t.Errorf("read %d pages (%v), want 2: the second ends the set", pages, err)
+	}
+
+	pages = 0
+	ha.client = &http.Client{Transport: countingTransport{&pages, &status, fixtureTransport{
+		"/ja/purchase/search?page=1": "buylist_unread.html",
+		"/ja/purchase/search?page=2": "buylist_unread.html",
+	}}}
+	err = ha.processBuylistSet(context.Background(), nil, "1")
+	if err != nil || pages != 2 {
+		t.Errorf("read %d pages (%v), want 2: the second repeats the first", pages, err)
+	}
+
+	status = http.StatusForbidden
+	err = ha.processBuylistSet(context.Background(), nil, "1")
+	if err == nil {
+		t.Error("a forbidden page ended the set without an error")
+	}
+}
+
+// countingTransport answers as fixtureTransport does, under a status, and
+// counts the requests.
+type countingTransport struct {
+	requests *int
+	status   *int
+	fixtureTransport
+}
+
+func (c countingTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	*c.requests++
+	resp, err := c.fixtureTransport.RoundTrip(req)
+	if err != nil {
+		return nil, err
+	}
+	resp.StatusCode = *c.status
+	return resp, nil
 }
