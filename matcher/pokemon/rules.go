@@ -187,6 +187,14 @@ func stripStorefrontTails(b *matcher.Backend, inCard *matcher.InputCard) {
 			inCard.Name = bracketed
 			return
 		}
+		// The deck a Battle Academy card came in, "Ampharos - Pikachu 28"
+		// or "Nemona - Darkrai Deck", and the set an energy's number is of,
+		// "Basic Fire Energy - MEE 002", are the marks of its printings.
+		if marksAPrinting(b, head, strings.TrimSuffix(tail, " Deck")) {
+			inCard.Name = head
+			inCard.AddToVariant(tail)
+			return
+		}
 	}
 
 	for {
@@ -208,6 +216,14 @@ func stripStorefrontTails(b *matcher.Backend, inCard *matcher.InputCard) {
 			return
 		}
 	}
+}
+
+// marksAPrinting reports whether a card of the name carries the mark.
+func marksAPrinting(b *matcher.Backend, name, mark string) bool {
+	return slices.ContainsFunc(b.Hashes[matcher.Normalize(name)], func(uuid string) bool {
+		co, found := b.UUIDs[uuid]
+		return found && strings.EqualFold(co.Watermark, mark)
+	})
 }
 
 // splitDecorations peels a storefront's decorations off a product name and
