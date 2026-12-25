@@ -504,6 +504,27 @@ func parenTitle(p product, v variant) (listing, bool) {
 	return l, true
 }
 
+// gradeTitle reads Card Monster Games, whose titles close with the set and the
+// grade: "Orzhov Signet (Foil Etched) - Secret Lair Drop Series - Near Mint Foil".
+func gradeTitle(p product, _ variant) (listing, bool) {
+	// The shop's import left apostrophes as backslashes, "Urza\s Saga"
+	m := gradeTitleRE.FindStringSubmatch(strings.ReplaceAll(p.Title, `\`, "'"))
+	if m == nil {
+		return listing{}, false
+	}
+	name, groups := splitGroups(m[1])
+	l := listing{name: name, edition: strings.TrimSuffix(m[2], " Kit"), image: p.Image.URL, pictured: true}
+	l.readGroups(m[1])
+	l.readGrade(m[3])
+	l.etched = strings.Contains(groups, "Etched")
+	l.readBack(backNumber(m[1]))
+	return l, true
+}
+
+// gradeTitleRE parts the card, which can hold a dash of its own, the set, which
+// a core set closes with its code, "Magic 2012 (M12)", and the grade.
+var gradeTitleRE = regexp.MustCompile(`^(.+) - ([^()]+?)(?: \(\w+\))? - (.+?)$`)
+
 // backNumber is the second number of "Beast (006) // Elemental (008) Double-
 // Sided Token", behind the first's place.
 func backNumber(name string) string {
@@ -694,6 +715,13 @@ func picturedCard(b *matcher.Backend, l listing) (string, *matcher.CardObject) {
 	if err != nil || l.japanese && co.Language != "Japanese" || !treatmentAgrees(b, l, co.Card) ||
 		strings.Contains(l.variation, "Prerelease") && !co.HasPromoType(magic.PromoTypePrerelease) {
 		return "", nil
+	}
+	if l.setCode == "" && !l.shelf {
+		// Shops mix pictures up, so a set the title names has to be the card's
+		set, err := b.GetSetByName(l.edition)
+		if err == nil && set.Code != co.SetCode {
+			return "", nil
+		}
 	}
 	if co.Name != canonical(b, l.name) {
 		// A misspelled name is taken where the set and number are the card's
