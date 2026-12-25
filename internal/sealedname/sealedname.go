@@ -50,6 +50,8 @@ var (
 	codeRe = regexp.MustCompile(`(?i)[\[(]?\b(?:(OP|EB|ST|GD|SC|SV|ME|SWSH|SM|PRB)[- ]?(\d+(?:\.5)?)|set (\d+)\b)[\])]?`)
 	// countRe matches a count of products sold as one.
 	countRe = regexp.MustCompile(`(?i)\b(?:set of|all|x) ?(\d+)\b|^(\d+)x? `)
+	// bundledRe matches a bundle's count of packs. Pokemon's booster bundle has six.
+	bundledRe = regexp.MustCompile(`(?i)\b(\d+)[- ]packs?(?: booster)? bundle\b`)
 	// packsRe matches a count of packs, which one pack does not hold.
 	packsRe = regexp.MustCompile(`(?i)\((?:[2-9]|[1-9]\d+) packs?\)`)
 	// firstRe matches the print run that is not the unlimited one.
@@ -137,6 +139,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bD&D\b`), " "},
 	},
 	matcher.GamePokemon: {
+		{regexp.MustCompile(`(?i)\bbuild and battle\b`), "Build & Battle"},
 		{regexp.MustCompile(`(?i)\b3pk blister\b`), "3 Pack Blister"},
 		{regexp.MustCompile(`^(?:SWSH|SM|SV|ME) `), ""},
 		{regexp.MustCompile(`(?i)\bprerelease kit - build & battle box\b`), "Build & Battle Box"},
@@ -173,6 +176,7 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bloose booster\b`), "Booster"},
 	},
 	matcher.GameOnePiece: {
+		{regexp.MustCompile(`(?i) - english$`), ""},
 		{regexp.MustCompile(`(?i)\bheroines special set$`), "One Piece Heroines Special Set (Sealed Promotional Bundle)"},
 		{regexp.MustCompile(`(?i)^(?:one piece )?\[DP-\d+\] double pack (vol\. \d+) \[OP-?\d+\]`), "Double Pack Set $1"},
 		{regexp.MustCompile(`(?i)\(?\b(?:IB|DP)-0?(\d+)\b\)?`), "Vol. $1"},
@@ -461,6 +465,10 @@ func (f *Finder) fits(title, uuid string) bool {
 	}
 	words := wordsOf(co.Name)
 	if packsRe.MatchString(title) && words["pack"] && !words["box"] && !words["display"] && !words["case"] && !words["bundle"] && !words["set"] {
+		return false
+	}
+	bundled := bundledRe.FindStringSubmatch(title)
+	if f.backend.Game == matcher.GamePokemon && bundled != nil && bundled[1] != "6" && words["bundle"] {
 		return false
 	}
 	if f.backend.Game != matcher.GameYuGiOh {
