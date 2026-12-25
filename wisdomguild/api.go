@@ -234,7 +234,8 @@ func getTCGLow(ctx context.Context, client *http.Client, sig string) (map[string
 	}
 	resp, err := client.Do(req)
 	if err != nil {
-		return nil, err
+		// The error quotes the URL, which carries the signature.
+		return nil, errors.New(strings.ReplaceAll(err.Error(), "sig="+sig, "sig=REDACTED"))
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
