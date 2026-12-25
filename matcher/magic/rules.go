@@ -2329,11 +2329,31 @@ func (Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, candidat
 	return
 }
 
+// qualifierLast moves a bracket ahead of the name behind it, where the rest of
+// Prefilter reads one: "(Borderless) Sol Ring" is "Sol Ring (Borderless)".
+func qualifierLast(name string) string {
+	name = strings.TrimSpace(name)
+	closing := ")"
+	if strings.HasPrefix(name, "[") {
+		closing = "]"
+	} else if !strings.HasPrefix(name, "(") {
+		return name
+	}
+	qualifier, rest, _ := strings.Cut(name, closing)
+	rest = strings.TrimSpace(rest)
+	if rest == "" {
+		return name
+	}
+	return rest + " " + qualifier + closing
+}
+
 // Prefilter runs the Magic name preprocessing before the canonical-name
 // lookup: the edition may be embedded in the name in a few scraper syntaxes,
 // and a trailing variant may be parenthesized or dashed. It then applies the
 // handful of name-specific token/playtest fixups.
 func (Rules) Prefilter(b *matcher.Backend, inCard *matcher.InputCard) {
+	inCard.Name = qualifierLast(inCard.Name)
+
 	// Binderpos weird syntax, with the edition embedded in the name
 	if strings.Contains(inCard.Name, "[") {
 		vars := strings.Split(inCard.Name, "[")
@@ -2414,6 +2434,12 @@ func (Rules) AdjustName(b *matcher.Backend, inCard *matcher.InputCard) {
 
 	// Emblem of the Warmind is a known name, so it never gets here
 	inCard.Name = emblemLast(inCard.Name)
+
+	// A name of only a bracket or punctuation opens every card, and the
+	// prefix searches below would answer with an arbitrary one.
+	if matcher.Normalize(inCard.Name) == "" {
+		return
+	}
 
 	// Skip for tokens, we need them to be exact or the prefix search interferes
 	if strings.Contains(strings.ToLower(inCard.Name), "token") {
