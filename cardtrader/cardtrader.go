@@ -351,6 +351,8 @@ var tcgIDOverrides = map[int]int{
 	295089: 557943, // Engulfing Light (Red), Armory Deck: Boltyn
 	// Flesh and Blood: the id names the hero's Rainbow Foil promo, HER137.
 	331877: 638041, // Puffin, Hightail, SEA001
+	// Flesh and Blood: the id is in no TCGplayer catalog.
+	217064: 275749, // Aether Ashwing // Ash, Marvel
 	// Pokemon: the id names a different Judge.
 	357942: 685999, // Judge, Professor Program Stamp | 167/182
 	// One Piece DON!! promos: no id sent at all.
@@ -487,6 +489,8 @@ var tcgIDOverrides = map[int]int{
 	341996: 0,      // Shaddoll Fusion, 25YC-ENP09
 	342002: 0,      // Pot of Desires, 25YC-ENP10
 	346316: 637083, // Cyber Dragon, 25YC-ENP02 YCS Stamp
+	// One Piece: the id names the Demo Deck copy; lands by its Cardmarket id.
+	266511: 0, // Usopp, Revision Pack, OP01-004
 	// Pokemon: no id sent.
 	422076: 731799, // Kyogre ex, MEP 117
 	374072: 704904, // Ultra Ball, League Promo | 131/132, Europe International
