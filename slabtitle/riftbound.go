@@ -1286,8 +1286,12 @@ func (r *Riftbound) unexplained(candidate *riftboundCard, rest string) ([]string
 	printing := ""
 	for _, phrase := range r.printingPhrases {
 		if hasPhrase(rest, phrase) {
-			printing = r.printings[phrase]
-			rest = without(rest, phrase)
+			if printing != "" && printing != r.printings[phrase] {
+				printing = severalPrintings
+			} else {
+				printing = r.printings[phrase]
+			}
+			rest = withoutAll(rest, phrase)
 		}
 	}
 	rest = withoutWordsOf(rest, r.rarityPhrases, r.rarities, candidate.card.Rarity)

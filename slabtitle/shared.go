@@ -34,6 +34,9 @@ const (
 	methodNumberNameSet = "number_name_set"
 	languageEnglish     = "English"
 	finishNormal        = "Normal"
+	// The printing of a title naming two different ones, which no product is
+	// sold in.
+	severalPrintings = "several"
 	// The years a title can open with (reYear); a stated year outside them
 	// is not read.
 	minYear = 1900
