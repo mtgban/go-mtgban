@@ -28,6 +28,8 @@ func TestAdjustEditionAliases(t *testing.T) {
 		"Trading Card Game Classic",
 		"Trick or Trade BOOster Bundle",
 		"WoTC Promo",
+		"McDonald's Promos 2024",
+		"Best of Promos",
 	)
 
 	tests := []struct {
@@ -39,6 +41,8 @@ func TestAdjustEditionAliases(t *testing.T) {
 		{"a publisher name the catalog abbreviates", "Wizards Black Star Promos", "WoTC Promo"},
 		{"a deck the catalog collects in one set", "Pokémon Trading Card Game Classic: Venusaur & Lugia ex Deck", "Trading Card Game Classic"},
 		{"the wordplay the storefronts drop", "Trick or Trade", "Trick or Trade BOOster Bundle"},
+		{"a campaign the catalog files by year", "McDonald's Collection 2024", "McDonald's Promos 2024"},
+		{"a giveaway under tcgdex's name for it", "Best of game", "Best of Promos"},
 		{"a set the datastore carries is never rewritten", "Trick or Trade BOOster Bundle", "Trick or Trade BOOster Bundle"},
 		{"an edition naming nothing is left as it is", "Some Storefront Heading", "Some Storefront Heading"},
 	}
@@ -73,15 +77,23 @@ func TestEditionAliasesAreDistinct(t *testing.T) {
 
 // TestEditionAliasesNameRealSets pins the table against the datastore: every
 // value has to be a set carried under exactly that name, and every key must
-// not be, or the alias would shadow a real set's own printings.
+// not be one TCGplayer sells a card of, or the alias would shadow a real set's
+// own printings. A set of unsold cards alone is tcgdex's own name for the set
+// the alias answers with, and the lookup asks for it first.
 func TestEditionAliasesNameRealSets(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
 
+	sold := map[string]bool{}
+	for _, co := range b.UUIDs {
+		if co.Identifiers["tcgplayerProductId"] != "" {
+			sold[co.SetCode] = true
+		}
+	}
 	for name, set := range editionAliases {
 		if _, found := b.NormalizedSets[matcher.Normalize(set)]; !found {
 			t.Errorf("%q maps to %q, which names no set", name, set)
 		}
-		if _, found := b.NormalizedSets[matcher.Normalize(name)]; found {
+		if own, found := b.NormalizedSets[matcher.Normalize(name)]; found && sold[own.Code] {
 			t.Errorf("%q is a set of its own and must not be aliased", name)
 		}
 	}

@@ -68,16 +68,32 @@ var editionAliases = map[string]string{
 	// thing standing between the two.
 	"Mega Evolution Base Set": "ME01: Mega Evolution",
 
-	// The McDonald's campaigns, which the storefronts name and the catalog
-	// files by year. The years the catalog carries under the storefront's
-	// own spelling are not here: they name sets of their own, so the lookup
-	// above reaches them and an entry would only be
-	// a name this table promises not to hold.
+	// The McDonald's campaigns, which the storefronts and tcgdex name and
+	// the catalog files by year.
 	"McDonald's Collection 25th Anniversary": "McDonald's 25th Anniversary Promos",
 	"McDonald's Match Battle 2022":           "McDonald's Promos 2022",
 	"McDonald's Match Battle 2023":           "McDonald's Promos 2023",
 	"McDonald's Dragon Discovery":            "McDonald's Promos 2024",
+	"McDonald's Collection 2011":             "McDonald's Promos 2011",
+	"McDonald's Collection 2012":             "McDonald's Promos 2012",
+	"McDonald's Collection 2014":             "McDonald's Promos 2014",
+	"McDonald's Collection 2015":             "McDonald's Promos 2015",
+	"McDonald's Collection 2016":             "McDonald's Promos 2016",
+	"McDonald's Collection 2017":             "McDonald's Promos 2017",
+	"McDonald's Collection 2018":             "McDonald's Promos 2018",
+	"McDonald's Collection 2019":             "McDonald's Promos 2019",
+	"McDonald's Collection 2021":             "McDonald's 25th Anniversary Promos",
+	"McDonald's Collection 2022":             "McDonald's Promos 2022",
+	"McDonald's Collection 2023":             "McDonald's Promos 2023",
+	"McDonald's Collection 2024":             "McDonald's Promos 2024",
 	"McDonald's Collection 2026":             "McDonald's Promos 2026",
+
+	// The giveaways tcgdex and pokemontcg.io name for themselves.
+	"Best of Game":            "Best of Promos",
+	"Poké Card Creator Pack":  "Kids WB Promos",
+	"Pokémon Futsal 2020":     "Miscellaneous Cards & Products",
+	"Yellow A Alternate":      "Alternate Art Promos",
+	"30th Classic Collection": "ME: 30th Celebration Classic Collection",
 
 	// The wordplay the storefronts drop.
 	"Trick or Trade":      "Trick or Trade BOOster Bundle",
