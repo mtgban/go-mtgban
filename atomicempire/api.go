@@ -230,9 +230,11 @@ func parseOffers(s *goquery.Selection, quantity int) []offer {
 		if !found {
 			return
 		}
-		o := offer{id: id, grade: grade, quantity: quantity}
-		o.price, _ = matcher.ParsePrice(price)
-		offers = append(offers, o)
+		amount, err := matcher.ParsePrice(price)
+		if err != nil || amount <= 0 {
+			return
+		}
+		offers = append(offers, offer{id: id, grade: grade, price: amount, quantity: quantity})
 	}
 	s.Find("select.itemid option").Each(func(_ int, option *goquery.Selection) {
 		id, _ := option.Attr("value")
