@@ -337,6 +337,10 @@ func vendorGame(game matcher.Game, p product, v variant) (listing, bool) {
 // endNumberRE is the number a name closes with, "101/088".
 var endNumberRE = regexp.MustCompile(` [A-Z]*\d+(?:/[A-Z]*\d+)?$`)
 
+// foilHandleRE is the finish closing an address, "inflame-uprising-rainbow-foil"
+// but not "heat-wave-uprising-cold-foil-pre-order", which is no foil.
+var foilHandleRE = regexp.MustCompile(`-((?:rainbow|cold)-foil|(?:reverse-)?holofoil)(?:-\d+)?$`)
+
 // skuGame reads Hobbiesville, whose SKUs hold TCGplayer's id: "Net Ball
 // (Secret) (234/214) - Holofoil - Secret Rare", "Carina (Parallel) (OP07-005) -
 // 500 Years in the Future Foil" and "Green Ninja - PHHY-EN098 - 1st Edition -
@@ -369,6 +373,13 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 			if found {
 				l.finish = finish
 			}
+		}
+	}
+	if (game == matcher.GameFleshAndBlood && l.finish == "Normal") || (game == matcher.GamePokemon && l.finish == "") {
+		// Some foils are named one by their address alone
+		foil := foilHandleRE.FindStringSubmatch(p.Handle)
+		if foil != nil {
+			l.finish = strings.ReplaceAll(foil[1], "-", " ")
 		}
 	}
 	id := skuIDRE.FindStringSubmatch(v.SKU)
