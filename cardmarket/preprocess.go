@@ -1004,7 +1004,7 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 			}
 		}
 
-	case "Guilds of Ravanica: Extras",
+	case "Guilds of Ravnica: Extras",
 		"Ravnica Allegiance: Extras",
 		"War of the Spark: Extras":
 		// All cards from these set are Prerelease
