@@ -58,6 +58,20 @@ func (ct *Sealed) printf(format string, a ...any) {
 	}
 }
 
+// openedWords are the description words saying a product was opened.
+var openedWords = map[string]bool{
+	"opened": true, "reopened": true,
+}
+
+// notOpenedRe finds the wordings saying a product was not opened.
+var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un)|n['’]t)(?:[\s-]+(?:been|yet|ever))*[\s-]+opened\b`)
+
+// saysOpened reports whether a description calls the product opened.
+// "unopened" is a word of its own, so describes never reads it as one.
+func saysOpened(description string) bool {
+	return describes(notOpenedRe.ReplaceAllString(description, " "), openedWords)
+}
+
 func (ct *Sealed) processEntry(ctx context.Context, channel chan<- resultChan, expansionID int, expansionName string, productMap map[int][]string) error {
 	allProducts, err := ct.client.ProductsForExpansion(ctx, expansionID)
 	if err != nil {
@@ -90,7 +104,7 @@ func (ct *Sealed) processEntry(ctx context.Context, channel chan<- resultChan, e
 			case notTheListedCopy(product.Description),
 				matcher.Contains(product.Description, "empty booster"),
 				matcher.Contains(product.Description, "empty box"),
-				matcher.Contains(product.Description, "opened"),
+				saysOpened(product.Description),
 				matcher.Contains(product.Description, "only cards"),
 				matcher.Contains(product.Description, "missing"),
 				matcher.Contains(product.Description, "deck box only"):

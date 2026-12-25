@@ -50,3 +50,31 @@ func TestNotTheListedCopy(t *testing.T) {
 		}
 	}
 }
+
+func TestSaysOpened(t *testing.T) {
+	tests := []struct {
+		description string
+		want        bool
+	}{
+		{"Opened", true},
+		{"box opened, boosters sealed", true},
+		{"re-opened", true},
+		{"reopened box", true},
+		{"half-opened wrap", true},
+		{"opened but never played", true},
+		{"not sealed, opened", true},
+		{"unopened", false},
+		{"Factory sealed, un-opened", false},
+		{"never opened", false},
+		{"Not opened!", false},
+		{"has never been opened", false},
+		{"hasn't been opened", false},
+		{"", false},
+	}
+	for _, tt := range tests {
+		got := saysOpened(tt.description)
+		if got != tt.want {
+			t.Errorf("saysOpened(%q) = %t, want %t", tt.description, got, tt.want)
+		}
+	}
+}
