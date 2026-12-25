@@ -345,7 +345,7 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 				abu.printf("%s", err.Error())
 			}
 		}
-		if result.tradeEntry != nil {
+		if result.tradeEntry != nil && result.tradeEntry.BuyPrice > 0 {
 			err := abu.buylist.AddRelaxed(result.cardID, result.tradeEntry)
 			if err != nil {
 				abu.printf("%s", &result.theCard)
