@@ -810,7 +810,9 @@ func internalPreprocess(b *matcher.Backend, cardName, edition, variation, extra 
 		case strings.HasPrefix(extra, "DDA3"):
 			edition = "Duel Decks Anthology: Garruk vs. Liliana"
 		}
-		variation = strings.TrimLeft(extra[4:], "0")
+		if strings.HasPrefix(extra, "DDA") && len(extra) > 4 {
+			variation = strings.TrimLeft(extra[4:], "0")
+		}
 	case "Commander Legends: Extras":
 		if b.HasEtchedPrinting(cardName, "CMR") {
 			variation = "etched"
