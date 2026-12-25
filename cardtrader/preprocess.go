@@ -578,7 +578,10 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 		edition = "The List"
 		switch cardName {
 		case "Everythingamajig", "Ineffable Blessing":
-			variant = strings.Fields(bp.Version)[0]
+			fields := strings.Fields(bp.Version)
+			if len(fields) > 0 {
+				variant = fields[0]
+			}
 		default:
 			if len(b.MatchInSetNumber(cardName, "PLST", number)) > 0 {
 				variant = number
