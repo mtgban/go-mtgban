@@ -432,4 +432,10 @@ func TestAddListing(t *testing.T) {
 	if len(en.inventory) != 1 {
 		t.Errorf("sold %d Chinese Portal Plains, want 1", len(en.inventory))
 	}
+
+	// So does a Portuguese one.
+	en.addListing(Listing{ID: "2", Title: "(4ED-RW-FBB)Animate Wall/動く壁【ポルトガル語】", Code: "4ED-RW-004-PT-NM-fbb", Rows: []Row{{Label: "Portuguese NM", Price: 100, Stock: 1}}}, 1)
+	if len(en.inventory) != 2 {
+		t.Errorf("sold %d cards with the Portuguese Animate Wall, want 2", len(en.inventory))
+	}
 }
