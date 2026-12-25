@@ -202,6 +202,8 @@ func (cr *CardRush) match(title, pack, lang string) (cardID, name string, found 
 		return "", "", false
 	}
 	name = theCard.Name
+	// Match rewrites the card's language: "Portuguese (Brazil)" to "Portuguese".
+	language := theCard.Language
 
 	cardID, err = cr.backend.Match(theCard)
 	if errors.Is(err, matcher.ErrUnsupported) {
@@ -222,7 +224,7 @@ func (cr *CardRush) match(title, pack, lang string) (cardID, name string, found 
 
 	// A copy in another language than its printing's is another product.
 	co, err := cr.backend.GetUUID(cardID)
-	if err != nil || theCard.Language != "" && co.Language != theCard.Language {
+	if err != nil || language != "" && co.Language != language {
 		return "", "", false
 	}
 	return cardID, name, true
