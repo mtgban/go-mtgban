@@ -190,7 +190,7 @@ func (gn *Gamenerdz) processProduct(mode string, product GNProduct) error {
 		buylistLink := buylistURL(gn.line, product.DisplayName)
 
 		for _, variant := range product.BuyVariants {
-			if variant.OfferPrice == 0 {
+			if variant.OfferPrice == 0 || variant.OfferHidden {
 				continue
 			}
 
