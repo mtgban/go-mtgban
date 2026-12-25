@@ -337,6 +337,48 @@ func vendorGame(game matcher.Game, p product, v variant) (listing, bool) {
 // endNumberRE is the number a name closes with, "101/088".
 var endNumberRE = regexp.MustCompile(` [A-Z]*\d+(?:/[A-Z]*\d+)?$`)
 
+// skuGame reads Hobbiesville, whose SKUs hold TCGplayer's id: "Net Ball
+// (Secret) (234/214) - Holofoil - Secret Rare", "Carina (Parallel) (OP07-005) -
+// 500 Years in the Future Foil" and "Green Ninja - PHHY-EN098 - 1st Edition -
+// Super Rare - Photon Hypernova".
+func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
+	var l listing
+	name, tail := l.readGameGroups(game, p.Title)
+	// The number can stand between dashes, "Final Cross - BLMR-EN041 Ultra Rare
+	// 1st Edition"
+	number := gameNumber(game, p.Title)
+	_, rest, dashed := strings.Cut(p.Title, " - "+number+" ")
+	if l.number == "" && number != "" && dashed {
+		l.number, tail = number, rest
+		name, _, _ = strings.Cut(name, " - "+number)
+	}
+	l.readName(game, name)
+	l.edition, l.grade = p.Vendor, v.Title
+	if game == matcher.GameGundam && strings.HasPrefix(l.number, "T-") {
+		l.name = strings.TrimSuffix(l.name, " Token") + " Token"
+	}
+	for part := range strings.SplitSeq(tail, " - ") {
+		_, finish := cutFinish(part)
+		l.finish = cmp.Or(l.finish, finish)
+	}
+	if game == matcher.GameFleshAndBlood {
+		// The title leaves the print run's name to the tag. The other games'
+		// tags contradict their titles, which are right.
+		for _, tag := range p.Tags {
+			finish, found := strings.CutPrefix(tag, "Finish_")
+			if found {
+				l.finish = finish
+			}
+		}
+	}
+	id := skuIDRE.FindStringSubmatch(v.SKU)
+	if id != nil {
+		l.tcgID = id[1]
+	}
+	l.foreign = foreignRE.MatchString(p.Title) || strings.HasPrefix(v.SKU, "PKMJP-")
+	return l, true
+}
+
 // parenGame reads Wizard's Tower: "Yax, Concert Goer (008) - Cold Foil".
 func parenGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing

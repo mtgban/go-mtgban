@@ -78,6 +78,26 @@ func tagged(names ...string) string {
 	return strings.Join(names, " AND ")
 }
 
+// taggedSingles is the search of singles whose game is a tag.
+func taggedSingles(tag string) string {
+	return types("Single") + " AND " + tagged(tag)
+}
+
+// titledSealed is the search of the products of a vendor whose titles name the
+// game any of these ways, for a shop selling the vendor's other lines and the
+// game's merchandise beside it.
+func titledSealed(vendor string, names ...string) string {
+	query := "vendor:'" + vendor + "' AND NOT " + types("Single", "Graded Card", "Event", "Playmat", "Sleeves", "Deck Box",
+		"Binder", "Portfolio", "Supplies", "Books", "Manga", "Board Games", "Statue", "Toy", "Homeware", "Blind Box")
+	for i, name := range names {
+		names[i] = "title:'" + name + "'"
+	}
+	if len(names) > 0 {
+		query += " AND (" + strings.Join(names, " OR ") + ")"
+	}
+	return query
+}
+
 // shelves is the search of a shop spelling the way to each type out.
 func shelves(path string, names ...string) string {
 	for i, name := range names {
@@ -204,6 +224,31 @@ var stores = []store{
 			matcher.GameRiftbound: types("Card Games", "Trading Card Games") + " AND title:Riftbound",
 		},
 		read: binderPOS, readGame: bracketGame,
+	},
+	{
+		key: "hobbiesville", name: "Hobbiesville", shorthand: "HOBBIES", country: "CA",
+		url: "https://hobbiesville.com",
+		games: map[matcher.Game]string{
+			matcher.GameMagic:         taggedSingles("Brands_Magicthegathering"),
+			matcher.GameFleshAndBlood: taggedSingles("Brands_FAB"),
+			matcher.GameGundam:        taggedSingles("Brands_Gundam"),
+			matcher.GameLorcana:       taggedSingles("Brands:Lorcana"),
+			matcher.GameOnePiece:      taggedSingles("Brands_Onepiece"),
+			matcher.GamePokemon:       taggedSingles("Brands_Pokemon"),
+			matcher.GameRiftbound:     taggedSingles("Brand_Riftbound"),
+			matcher.GameYuGiOh:        taggedSingles("Brands_Yugioh"),
+		},
+		sealed: map[matcher.Game]string{
+			matcher.GameMagic:         titledSealed("Wizards Of The Coast", "MTG", "Magic The Gathering"),
+			matcher.GameFleshAndBlood: titledSealed("Flesh and Blood"),
+			matcher.GameGundam:        titledSealed("Bandai", "Gundam CG", "Gundam Card Game"),
+			matcher.GameLorcana:       titledSealed("Ravensburger", "Lorcana"),
+			matcher.GameOnePiece:      titledSealed("Bandai", "One Piece"),
+			matcher.GamePokemon:       titledSealed("Pokemon"),
+			matcher.GameRiftbound:     titledSealed("UVS Games", "Riftbound"),
+			matcher.GameYuGiOh:        titledSealed("Konami"),
+		},
+		read: skuTitle, readGame: skuGame,
 	},
 	{
 		key: "kingdomtitans", name: "Kingdom of the Titans", shorthand: "KTITANS", country: "CA",

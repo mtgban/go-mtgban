@@ -371,3 +371,41 @@ func TestGradeTitle(t *testing.T) {
 		t.Error("a title naming no set was read")
 	}
 }
+
+// TestSkuTitle reads Hobbiesville, whose SKUs hold TCGplayer's id.
+func TestSkuTitle(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for _, tc := range []struct {
+		title, sku, vendor, want string
+	}{
+		{"Air Elemental (2ED)", "MTG-2ED-8972-1", "Unlimited Edition", "Air Elemental|2ED|47|nonfoil"},
+		{"Monster Manual (Extended Art) (CLB-591): (Extended Art) Foil", "MTG-CLB-591-F-272650-1", "Commander Legends: Battle for Baldur's Gate", "Monster Manual // Zoological Study|CLB|591|foil"},
+		{"Roon of the Hidden Realm (Foil Etched) (2X2-535) Foil", "MTG-2X2-535-F-276607-1", "Double Masters 2022", "Roon of the Hidden Realm|2X2|535|etched"},
+		{"Pact of Negation (LIST-A25-68)", "MTG-LIST-A25-68-222479-1", "The List", "Pact of Negation|PLST|A25-68|nonfoil"},
+		{"Rakdos, Patron of Chaos (LIST-224)", "MTG-LIST-224-726609-1", "The List Reprints", "Rakdos, Patron of Chaos|PLST|MKM-224|nonfoil"},
+		// Both faces' numbers, in either order
+		{"Soldier // Insect Double-Sided Token (MSH-4 // 12) Foil", "MTG-MSH-4 // 12-F-703221-1", "Marvel Super Heroes", "Soldier // Insect|TMSH|4//12|foil"},
+		{"Elf Warrior // Cat (001) Doubled-Sided Token (FDN-19 // 1) Foil", "MTG-FDN-19 // 1-F-593429-1", "Foundations", "Cat // Elf Warrior|TFDN|1//19|foil"},
+	} {
+		s := &Shopify{backend: b, store: store{read: skuTitle}}
+		l, ok := s.read(product{Title: tc.title, Vendor: tc.vendor}, variant{Title: "Near Mint", SKU: tc.sku})
+		if !ok {
+			t.Errorf("%s: unread", tc.title)
+			continue
+		}
+		got := ""
+		cardID, err := s.match(l)
+		if err == nil {
+			co, _ := b.GetUUID(cardID)
+			got = co.String()
+		}
+		if got != tc.want {
+			t.Errorf("%s: got %q (%v), want %q", tc.title, got, err, tc.want)
+		}
+	}
+	// A List card is read by the set and number it reprints
+	l, _ := skuTitle(product{Title: "Pact of Negation (LIST-A25-68)", Vendor: "The List"}, variant{})
+	if l.setCode != "PLST" || l.origin != "A25" || l.number != "A25-68" {
+		t.Errorf("read as %q %q %q", l.setCode, l.origin, l.number)
+	}
+}

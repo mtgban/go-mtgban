@@ -287,3 +287,46 @@ func TestVendorGame(t *testing.T) {
 		}
 	}
 }
+
+// TestSkuGame reads Hobbiesville, whose SKUs hold TCGplayer's id.
+func TestSkuGame(t *testing.T) {
+	for _, tc := range []struct {
+		game                    matcher.Game
+		title, vendor, sku, tag string
+		want                    string
+	}{
+		{matcher.GamePokemon, "Silvally GX (Secret) (119/111) - Holofoil - Secret Rare", "SM - Crimson Invasion", "PKM-CIN-119-HF-SR-149141-1", "", "Silvally GX|SM04|119|holofoil"},
+		{matcher.GameOnePiece, "Thousand Sunny (Pirate Foil) (ST14-017) - Premium Booster -The Best- Vol. 2 Foil", "Premium Booster -The Best- Vol. 2", "ONE-ST14-017-C-F-656251-1", "", "Thousand Sunny|PRB02|ST14-017|foil"},
+		{matcher.GameRiftbound, "Mel - Soul's Reflection (151/166) - Vendetta Foil", "Vendetta", "RIF-VEN-151-706112-1", "", "Soul's Reflection|VEN|151|foil"},
+		{matcher.GameLorcana, "Tootles - Lost Boy (76/204) - Azurite Sea", "Azurite Sea", "LOR-AS-076-NF-588068-1", "", "Tootles - Lost Boy|6|76|nonfoil"},
+		// The number stands in brackets, or between dashes
+		{matcher.GameYuGiOh, "Cyber End Dragon (CRV-EN036) Ultra Rare  1st Edition", "Cybernetic Revolution", "YGO-CRV-EN036-UR-24510-1", "", "Cyber End Dragon|CRV|CRV-EN036|1stedition"},
+		{matcher.GameYuGiOh, "Crimson Gaia - RA05-EN070 Super Rare 1st Edition", "Rarity Collection 5", "YGO-RA05-EN070-SR-687121-1", "", "Crimson Gaia|RA05|RA05-EN070|1stedition"},
+		// The tag has the whole finish
+		{matcher.GameFleshAndBlood, "Blazing Aether (ARC118) - Arcane Rising Unlimited Edition", "Arcane Rising", "FAB-ARC118-UEN-225806-1", "Finish_Unlimited Edition Normal", "Blazing Aether|ARC|ARC118|unlimitededitionnormal"},
+		{matcher.GameFleshAndBlood, "Aether Ashwing // Ash (UPR042//UPR043) - Uprising", "Uprising", "FAB-UPR042//UPR043-N-275840-1", "Finish_Normal", "Aether Ashwing // Ash|UPR|UPR042//UPR043|nonfoil"},
+		// A token the title does not call one
+		{matcher.GameGundam, "Hy-Gogg (T-013) (T-013) -", "Steel Requiem", "GUN-SR-T-013-N-673532-1", "", "Hy-Gogg Token|GD03|T-013|nonfoil"},
+	} {
+		t.Run(string(tc.game)+"/"+tc.title, func(t *testing.T) {
+			b := gametest.Backend(t, tc.game)
+			s := &Shopify{backend: b, store: store{readGame: skuGame}}
+			l, ok := s.read(product{Title: tc.title, Vendor: tc.vendor, Tags: []string{tc.tag}}, variant{Title: "Near Mint", SKU: tc.sku})
+			if !ok {
+				t.Fatal("unread")
+			}
+			cardID, err := s.match(l)
+			if err != nil {
+				t.Fatal(err)
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil || co.String() != tc.want {
+				t.Errorf("got %s, want %s", co, tc.want)
+			}
+		})
+	}
+	l, _ := skuGame(matcher.GamePokemon, product{Title: "Mew ex - 205/165 - SV2a Pokemon Card 151 Holofoil"}, variant{SKU: "PKMJP-SV2a-205-HF-577147-1"})
+	if !l.foreign {
+		t.Error("a Japanese card was read as English")
+	}
+}
