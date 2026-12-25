@@ -1461,7 +1461,7 @@ func Preprocess(b *matcher.Backend, cardName, number, edition string) (*matcher.
 				// Special cases
 				switch editionNoSuffix {
 				case "Theros Beyond Death",
-					"Core 2021",
+					"Core Set 2021",
 					"Ikoria: Lair of Behemoths",
 					"Zendikar Rising":
 					promoTag = "V.1"
