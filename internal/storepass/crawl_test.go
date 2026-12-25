@@ -291,3 +291,30 @@ func TestCrawlStopsWhenCancelled(t *testing.T) {
 		t.Errorf("lost %d pages, want at most one round of 16", lost)
 	}
 }
+
+// A Counted crawl stops once it holds what the feed counts, and still reaches
+// every product.
+func TestCrawlCountedStops(t *testing.T) {
+	requests := map[bool]int{}
+	for _, counted := range []bool{false, true} {
+		feed := &fakeFeed{
+			products: feedFixture(),
+			window:   20,
+			pageSize: map[string]int{ModeRetail: 10, ModeBuylist: 12},
+			requests: map[string]int{},
+		}
+		server := httptest.NewServer(feed)
+		crawler := Crawler{Client: NewClient(server.URL, "store", "line"), MaxConcurrency: 2, Counted: counted}
+		seen, err := crawler.Crawl(context.Background(), ModeRetail, func(Product) {})
+		server.Close()
+		if err != nil || seen != len(feed.products) {
+			t.Errorf("counted %t: reached %d of %d products, %v", counted, seen, len(feed.products), err)
+		}
+		for _, n := range feed.requests {
+			requests[counted] += n
+		}
+	}
+	if requests[true] > 40 || requests[true] >= requests[false] {
+		t.Errorf("%d requests counted, %d not", requests[true], requests[false])
+	}
+}
