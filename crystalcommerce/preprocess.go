@@ -1297,7 +1297,7 @@ var editions = map[matcher.Game]map[string]string{
 		"CLV Pokemon TCG Classic - Venusaur Deck":               "Trading Card Game Classic",
 		"Trading Card Pokemon Game Classic Singles - SV":        "Trading Card Game Classic",
 		"Celebrations (25th Anniversary Set)":                   "Celebrations",
-		"Creator Pack Promos":                                   "Poké Card Creator Pack",
+		"Creator Pack Promos":                                   "Kids WB Promos",
 		"Detective Pikachu - SM":                                "Detective Pikachu",
 		"Dragon Majesty - SM":                                   "Dragon Majesty",
 		"Hidden Fates - SM":                                     "Hidden Fates",

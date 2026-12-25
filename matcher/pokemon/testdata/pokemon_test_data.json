@@ -53,17 +53,6 @@
         "uuid": "009-012_152689_holofoil"
     },
     {
-        "description": "Alolan Exeggutor 2019SM #2 Holofoil",
-        "input": {
-            "name": "Alolan Exeggutor",
-            "variant": "2",
-            "edition": "McDonald's Collection 2019",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2019sm-2_holofoil"
-    },
-    {
         "description": "Alolan Exeggutor SM06 #2 Reverse Holofoil",
         "input": {
             "name": "Alolan Exeggutor",
@@ -105,17 +94,6 @@
             "finish": "Holofoil"
         },
         "uuid": "tg11-tg30_452027_holofoil"
-    },
-    {
-        "description": "Ancient Mew MISCP #001 Holofoil",
-        "input": {
-            "name": "Ancient Mew",
-            "variant": "001",
-            "edition": "Miscellaneous Promos",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "miscp-001_holofoil"
     },
     {
         "description": "Antique Armor Fossil PBL #072 Normal",
@@ -350,17 +328,6 @@
         "uuid": "2-132_83893_reverseholofoil"
     },
     {
-        "description": "Blitzle 2011BW #6 Holofoil",
-        "input": {
-            "name": "Blitzle",
-            "variant": "6",
-            "edition": "McDonald's Collection 2011",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2011bw-6_holofoil"
-    },
-    {
         "description": "Blitzle NVI #35 Reverse Holofoil",
         "input": {
             "name": "Blitzle",
@@ -526,17 +493,6 @@
         "uuid": "74-100_479761"
     },
     {
-        "description": "Cetitan 2023SV #5 Holofoil",
-        "input": {
-            "name": "Cetitan",
-            "variant": "5",
-            "edition": "McDonald's Collection 2023",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2023sv-5_holofoil"
-    },
-    {
         "description": "Champions Festival PR-1451 #XY27 Top 16 Holofoil",
         "input": {
             "name": "Champions Festival",
@@ -640,17 +596,6 @@
             "finish": "Normal"
         },
         "uuid": "006-017_84253"
-    },
-    {
-        "description": "Chespin 2014XY #2 Holofoil",
-        "input": {
-            "name": "Chespin",
-            "variant": "2",
-            "edition": "McDonald's Collection 2014",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2014xy-2_holofoil"
     },
     {
         "description": "Chewtle SHF #026 Normal",
@@ -948,17 +893,6 @@
         "uuid": "014-025_250297_holofoil"
     },
     {
-        "description": "Cosmog 2017SM #6 Holofoil",
-        "input": {
-            "name": "Cosmog",
-            "variant": "6",
-            "edition": "McDonald's Collection 2017",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2017sm-6_holofoil"
-    },
-    {
         "description": "Cresselia PFL #039 Reverse Holofoil",
         "input": {
             "name": "Cresselia",
@@ -1041,16 +975,6 @@
             "finish": "Unlimited"
         },
         "uuid": "038-105_84642_unlimited"
-    },
-    {
-        "description": "Dark Venusaur BOG #7 Normal",
-        "input": {
-            "name": "Dark Venusaur",
-            "variant": "7",
-            "edition": "Best of game",
-            "finish": "Normal"
-        },
-        "uuid": "bog-7"
     },
     {
         "description": "Darkrai EX WCD2016 #74 Shunto Sadahiro Normal",
@@ -1338,17 +1262,6 @@
         "uuid": "075-131_648359_holofoil"
     },
     {
-        "description": "Eevee on the Ball FUT2020 #2 Holofoil",
-        "input": {
-            "name": "Eevee on the Ball",
-            "variant": "2",
-            "edition": "Pokémon Futsal 2020",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "fut2020-2_holofoil"
-    },
-    {
         "description": "Ekans TR #56 1st Edition",
         "input": {
             "name": "Ekans",
@@ -1418,17 +1331,6 @@
             "finish": "Reverse Holofoil"
         },
         "uuid": "31-73_146684_reverseholofoil"
-    },
-    {
-        "description": "Emolga 2012BW #6 Holofoil",
-        "input": {
-            "name": "Emolga",
-            "variant": "6",
-            "edition": "McDonald's Collection 2012",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2012bw-6_holofoil"
     },
     {
         "description": "Erika's Gloom G1 #045 1st Edition",
@@ -1933,17 +1835,6 @@
         "uuid": "049-131_610404_reverseholofoil"
     },
     {
-        "description": "Grubbin 2017SM #2 Holofoil",
-        "input": {
-            "name": "Grubbin",
-            "variant": "2",
-            "edition": "McDonald's Collection 2017",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2017sm-2_holofoil"
-    },
-    {
         "description": "Grumpig LA #56 Reverse Holofoil",
         "input": {
             "name": "Grumpig",
@@ -1985,16 +1876,6 @@
             "finish": "Holofoil"
         },
         "uuid": "073-132_714567_holofoil"
-    },
-    {
-        "description": "Hatenna 2024SV #5 Normal",
-        "input": {
-            "name": "Hatenna",
-            "variant": "5",
-            "edition": "McDonald's Collection 2024",
-            "finish": "Normal"
-        },
-        "uuid": "2024sv-5"
     },
     {
         "description": "Hatterene VMAX CRZ-GG #GG47 Holofoil",
@@ -2186,17 +2067,6 @@
         "uuid": "38-100_86264_reverseholofoil"
     },
     {
-        "description": "Inkay 2014XY #6 Holofoil",
-        "input": {
-            "name": "Inkay",
-            "variant": "6",
-            "edition": "McDonald's Collection 2014",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2014xy-6_holofoil"
-    },
-    {
         "description": "Inkay SWSH06 #069 Reverse Holofoil",
         "input": {
             "name": "Inkay",
@@ -2323,16 +2193,6 @@
             "finish": "Reverse Holofoil"
         },
         "uuid": "079-198_487935_reverseholofoil"
-    },
-    {
-        "description": "Kirlia 2023SV #15 Normal",
-        "input": {
-            "name": "Kirlia",
-            "variant": "15",
-            "edition": "McDonald's Collection 2023",
-            "finish": "Normal"
-        },
-        "uuid": "2023sv-15"
     },
     {
         "description": "Kirlia RS #34 Normal",
@@ -2575,17 +2435,6 @@
         "uuid": "37-100_86818_reverseholofoil"
     },
     {
-        "description": "Lotad 2015XY #2 Holofoil",
-        "input": {
-            "name": "Lotad",
-            "variant": "2",
-            "edition": "McDonald's Collection 2015",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2015xy-2_holofoil"
-    },
-    {
         "description": "Lotad SS #67 Reverse Holofoil",
         "input": {
             "name": "Lotad",
@@ -2647,27 +2496,6 @@
             "finish": "Holofoil"
         },
         "uuid": "sv66-sv94_197820_holofoil"
-    },
-    {
-        "description": "M Lucario-EX XYA #55a Normal",
-        "input": {
-            "name": "M Lucario-EX",
-            "variant": "55a",
-            "edition": "Yellow A Alternate",
-            "finish": "Normal"
-        },
-        "uuid": "xya-55a"
-    },
-    {
-        "description": "Machop 2018SM #6 Holofoil",
-        "input": {
-            "name": "Machop",
-            "variant": "6",
-            "edition": "McDonald's Collection 2018",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2018sm-6_holofoil"
     },
     {
         "description": "Magikarp BS #035 Normal",
@@ -2760,17 +2588,6 @@
             "finish": "Normal"
         },
         "uuid": "083-156_158201"
-    },
-    {
-        "description": "Maractus 2011BW #2 Holofoil",
-        "input": {
-            "name": "Maractus",
-            "variant": "2",
-            "edition": "McDonald's Collection 2011",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2011bw-2_holofoil"
     },
     {
         "description": "Martial Arts Dojo SM12 #268 Holofoil",
@@ -2962,16 +2779,6 @@
             "finish": "Reverse Holofoil"
         },
         "uuid": "067-196_283942_reverseholofoil"
-    },
-    {
-        "description": "Mudkip EX5-5 #4 Normal",
-        "input": {
-            "name": "Mudkip",
-            "variant": "4",
-            "edition": "Poké Card Creator Pack",
-            "finish": "Normal"
-        },
-        "uuid": "ex5.5-4"
     },
     {
         "description": "Mudkip KWBP #004 Normal",
@@ -3172,17 +2979,6 @@
         "uuid": "49-156_157666_reverseholofoil"
     },
     {
-        "description": "Pansage 2012BW #2 Holofoil",
-        "input": {
-            "name": "Pansage",
-            "variant": "2",
-            "edition": "McDonald's Collection 2012",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2012bw-2_holofoil"
-    },
-    {
         "description": "Patrat WHT #072 Poke Ball Pattern Holofoil",
         "input": {
             "name": "Patrat",
@@ -3297,49 +3093,6 @@
             "finish": "Normal"
         },
         "uuid": "061-078_276985"
-    },
-    {
-        "description": "Pikachu 2015XY #6 Holofoil",
-        "input": {
-            "name": "Pikachu",
-            "variant": "6",
-            "edition": "McDonald's Collection 2015",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2015xy-6_holofoil"
-    },
-    {
-        "description": "Pikachu 2016XY #6 Holofoil",
-        "input": {
-            "name": "Pikachu",
-            "variant": "6",
-            "edition": "McDonald's Collection 2016",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2016xy-6_holofoil"
-    },
-    {
-        "description": "Pikachu 2019SM #6 Holofoil",
-        "input": {
-            "name": "Pikachu",
-            "variant": "6",
-            "edition": "McDonald's Collection 2019",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2019sm-6_holofoil"
-    },
-    {
-        "description": "Pikachu 2021SWSH #25 Normal",
-        "input": {
-            "name": "Pikachu",
-            "variant": "25",
-            "edition": "McDonald's Collection 2021",
-            "finish": "Normal"
-        },
-        "uuid": "2021swsh-25"
     },
     {
         "description": "Pikachu AR #71 Normal",
@@ -3626,17 +3379,6 @@
         "uuid": "482007"
     },
     {
-        "description": "Psyduck 2018SM #2 Holofoil",
-        "input": {
-            "name": "Psyduck",
-            "variant": "2",
-            "edition": "McDonald's Collection 2018",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2018sm-2_holofoil"
-    },
-    {
         "description": "Pumpkaboo SWSH07 #076 Normal",
         "input": {
             "name": "Pumpkaboo",
@@ -3782,16 +3524,6 @@
         "uuid": "15_88620"
     },
     {
-        "description": "Rayquaza 2024SV #14 Normal",
-        "input": {
-            "name": "Rayquaza",
-            "variant": "14",
-            "edition": "McDonald's Collection 2024",
-            "finish": "Normal"
-        },
-        "uuid": "2024sv-14"
-    },
-    {
         "description": "Regice CES #45 Reverse Holofoil",
         "input": {
             "name": "Regice",
@@ -3854,16 +3586,6 @@
             "finish": "Normal"
         },
         "uuid": "86-109_477924"
-    },
-    {
-        "description": "Rocket's Scizor BOG #4 Normal",
-        "input": {
-            "name": "Rocket's Scizor",
-            "variant": "4",
-            "edition": "Best of game",
-            "finish": "Normal"
-        },
-        "uuid": "bog-4"
     },
     {
         "description": "Rocket's Scizor PR-1455 #004 Winner Normal",
@@ -3958,17 +3680,6 @@
             "finish": "Reverse Holofoil"
         },
         "uuid": "53-146_88971_reverseholofoil"
-    },
-    {
-        "description": "Scorbunny on the Ball FUT2020 #4 Holofoil",
-        "input": {
-            "name": "Scorbunny on the Ball",
-            "variant": "4",
-            "edition": "Pokémon Futsal 2020",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "fut2020-4_holofoil"
     },
     {
         "description": "Scrafty PAF #061 Normal",
@@ -4178,17 +3889,6 @@
         "uuid": "005-012_180453_holofoil"
     },
     {
-        "description": "Smeargle 2022SWSH #15 Holofoil",
-        "input": {
-            "name": "Smeargle",
-            "variant": "15",
-            "edition": "McDonald's Collection 2022",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2022swsh-15_holofoil"
-    },
-    {
         "description": "Smoochum SSP #075 Reverse Holofoil",
         "input": {
             "name": "Smoochum",
@@ -4304,17 +4004,6 @@
             "finish": "Reverse Holofoil"
         },
         "uuid": "65-108_89447_reverseholofoil"
-    },
-    {
-        "description": "Squirtle 2021SWSH #17 Holofoil",
-        "input": {
-            "name": "Squirtle",
-            "variant": "17",
-            "edition": "McDonald's Collection 2021",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2021swsh-17_holofoil"
     },
     {
         "description": "Squirtle BLE #033 Premium Collection Holofoil",
@@ -4661,17 +4350,6 @@
         "uuid": "081-217_675893"
     },
     {
-        "description": "Torchic 2016XY #2 Holofoil",
-        "input": {
-            "name": "Torchic",
-            "variant": "2",
-            "edition": "McDonald's Collection 2016",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2016xy-2_holofoil"
-    },
-    {
         "description": "Torchic CG #66 Normal",
         "input": {
             "name": "Torchic",
@@ -4914,17 +4592,6 @@
         "uuid": "32-214_178833"
     },
     {
-        "description": "Victini 2022SWSH #5 Holofoil",
-        "input": {
-            "name": "Victini",
-            "variant": "5",
-            "edition": "McDonald's Collection 2022",
-            "foil": true,
-            "finish": "Holofoil"
-        },
-        "uuid": "2022swsh-5_holofoil"
-    },
-    {
         "description": "Vigoroth PR-1533 #28 Normal",
         "input": {
             "name": "Vigoroth",
@@ -5069,16 +4736,6 @@
             "finish": "Normal"
         },
         "uuid": "010-017_90643"
-    },
-    {
-        "description": "Wurmple EX5-5 #2 Normal",
-        "input": {
-            "name": "Wurmple",
-            "variant": "2",
-            "edition": "Poké Card Creator Pack",
-            "finish": "Normal"
-        },
-        "uuid": "ex5.5-2"
     },
     {
         "description": "Wurmple KWBP #002 Normal",

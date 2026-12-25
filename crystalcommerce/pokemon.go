@@ -90,7 +90,7 @@ func pokemonEditions(l listing) []string {
 			names = []string{blackStars[prefix]}
 		}
 		names = append(names,
-			"Miscellaneous Cards & Products", "Miscellaneous Promos", "SWSH: Sword & Shield Promo Cards",
+			"Miscellaneous Cards & Products", "SWSH: Sword & Shield Promo Cards",
 			"SV: Scarlet & Violet Promo Cards", "Blister Exclusives", "Deck Exclusives",
 			"McDonald's 25th Anniversary Promos", "Kalos Starter Set", "WoTC Promo",
 		)
