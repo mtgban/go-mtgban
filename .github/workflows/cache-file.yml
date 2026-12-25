@@ -69,7 +69,7 @@ jobs:
         name: Download file
         run: |
           mkdir -p "${{ inputs.path }}"
-          curl -L "${{ inputs.url }}" -o "${{ steps.get_etag.outputs.filepath }}"
+          curl -fL --retry 3 "${{ inputs.url }}" -o "${{ steps.get_etag.outputs.filepath }}"
 
       - if: steps.cache_file.outputs.cache-hit != 'true' && inputs.game != ''
         name: Upload to B2
