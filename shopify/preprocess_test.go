@@ -58,6 +58,8 @@ func TestMatch(t *testing.T) {
 		// The copy's place in its run, and a photographed copy's grade
 		{hashSKU, "Rakdos, Lord of Riots (Retro Frame) [493/500] (Serial Numbered) [Ravnica Remastered] Foil", "Near Mint Foil", "", "Rakdos, Lord of Riots|RVR|379z|foil"},
 		{hashSKU, "Mox Pearl (Damaged) [Limited Edition Alpha] [PICS]", "Damaged", "", "Mox Pearl|LEA|263|nonfoil"},
+		// Never made in foil
+		{hashSKU, "Coral Eel [9th Edition]", "Near Mint Foil", "MTG-9ED-0S3-ZLTM0XQJGQ-4", ""},
 		{hashSKU, "Beast (010) // Fish Double-Sided Token [Commander 2021 Tokens]", "Near Mint", "TC21-10//3-EN-NF-1", ""},
 		{pairTitle, "Tyranid (017) // Tyranid (018) Double-Sided Token [40K - 17 // 18]", "Near Mint / English / Normal", "1", "Tyranid // Tyranid|T40K|17//18|nonfoil"},
 		// The datastore holds one face alone

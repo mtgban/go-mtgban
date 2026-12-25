@@ -1211,6 +1211,9 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 	if err != nil {
 		return "", err
 	}
+	if l.foil && !co.Foil && !co.Etched {
+		return "", fmt.Errorf("%w: %s", matcher.ErrCardWrongFinish, co)
+	}
 	_, known := b.Sets[l.setCode]
 	if known && l.number == "" && co.SetCode != l.setCode {
 		return "", fmt.Errorf("%w: %s on %s", errElsewhere, l.setCode, co)
