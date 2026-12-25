@@ -47,6 +47,10 @@ type Product struct {
 		URL string `json:"url"`
 	} `json:"featuredImage"`
 	Variants struct {
+		// PageInfo says whether the product has more variants than the query asks for.
+		PageInfo struct {
+			HasNextPage bool `json:"hasNextPage"`
+		} `json:"pageInfo"`
 		Nodes []Variant `json:"nodes"`
 	} `json:"variants"`
 }
@@ -64,7 +68,7 @@ type Variant struct {
 }
 
 const productFields = `id title handle vendor productType createdAt tags featuredImage { url }
-variants(first: 50) { nodes { id title sku availableForSale price { amount currencyCode } } }`
+variants(first: 50) { pageInfo { hasNextPage } nodes { id title sku availableForSale price { amount currencyCode } } }`
 
 const productsQuery = `query($query: String!, $first: Int!, $after: String) {
 products(first: $first, after: $after, sortKey: CREATED_AT, query: $query) {
