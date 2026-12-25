@@ -243,4 +243,15 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"a6b1c3de-bba4-4f73-830d-fa71cecf767f": {"mcmId", "291259", "290941"}, // PEMN 176
 	"085e9225-1ae4-4113-8659-7eb22ddae47b": {"mcmId", "290941", "291259"}, // PEMN 176s
 	"b1c8b04d-00d9-4d01-ae0c-e794d07aa28e": {"mcmId", "560927", "560579"}, // PSTX 245s
+	"eac4bcea-7012-4e26-8aef-4b57a1c804f2": {"mcmId", "792883", "792882"}, // PLST M20-193
+	"62a3fc08-6d95-43da-8479-4289018c2d58": {"mcmId", "901974", "724726"}, // PLST GPT-19
+	"a00881c4-5bef-47b1-ad00-eb7422bd2225": {"mcmId", "918180", "673905"}, // PLST JUD-72
+	"8bc13fc2-e254-4db5-ad4d-f92711a1a6ca": {"mcmId", "866276", "865801"}, // ECL 244
+	"f7c518b6-0d0d-4f44-9fa0-4e82697de55a": {"mcmId", "866275", "866276"}, // PECL 244p
+	"ebd30c7a-7a8c-4176-b1e7-91f4c4a55140": {"mcmId", "567757", "566871"}, // H1R 21
+	"2afc63e4-10be-415b-9512-f6c1a477af8f": {"mcmId", "567767", "566792"}, // H1R 31
+	"df5ed779-b400-489f-a419-4208de15efad": {"mcmId", "760228", "708378"}, // SLD 681
+	"970dcf24-6f33-4264-974c-65f0123bc1bd": {"mcmId", "678513", "678514"}, // P30H 2
+	"f76d1d4f-4911-46cd-8adb-af4b5eba48bb": {"mcmId", "678517", "678518"}, // P30H 4
+	"a07f9f4b-fdac-42c7-b3e7-1852578a35c1": {"mcmId", "678520", "678519"}, // P30H 5
 }
