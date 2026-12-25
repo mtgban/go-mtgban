@@ -69,3 +69,22 @@ func TestShelfFinishGuard(t *testing.T) {
 		})
 	}
 }
+
+// Both spellings of "Non-Holo" leave the treatment unclaimed.
+func TestSelectFinishNonHolo(t *testing.T) {
+	card := &matcher.Card{FoilUUIDs: map[string]string{
+		"normal": "a", "holofoil": "b", "1stedition": "c", "1steditionholofoil": "d",
+	}}
+	for wording, want := range map[string]string{
+		"001 Holo":                 "holofoil",
+		"001 Non-Holo":             "",
+		"001 Non Holo":             "",
+		"001 1st Edition Non Holo": "1stedition",
+		"001 1st Edition Holo":     "1steditionholofoil",
+	} {
+		got := selectFinish(&matcher.InputCard{Variation: wording}, card)
+		if got != want {
+			t.Errorf("selectFinish(%q) = %q, want %q", wording, got, want)
+		}
+	}
+}

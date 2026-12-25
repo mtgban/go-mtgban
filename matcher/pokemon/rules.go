@@ -1971,7 +1971,9 @@ func finishUUID(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Car
 // "1st Edition" name the base-set reprints). A wording naming no axis, or a
 // printing the product was not priced in, keeps the flag-driven default.
 func selectFinish(inCard *matcher.InputCard, card *matcher.Card) string {
-	words := strings.Fields(strings.ToLower(inCard.Variation))
+	// A spaced "Non Holo" is one word, or its "Holo" would claim the Holofoil
+	wording := strings.ReplaceAll(strings.ToLower(inCard.Variation), "non holo", "non-holo")
+	words := strings.Fields(wording)
 
 	var run, treatment string
 	if hasAllTokens(words, []string{"1st"}) || hasAllTokens(words, []string{"first"}) {
