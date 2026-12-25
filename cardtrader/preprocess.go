@@ -810,7 +810,7 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 					switch edition {
 					case "Hour of Devastation Promos":
 						if cardName == "Nicol Bolas, God-Pharaoh" && number == "140" {
-							variant = "Prerelase"
+							variant = "Prerelease"
 						}
 					case "Dominaria Promos":
 						if cardName == "Steel Leaf Champion" && bp.ID == 1833 {
