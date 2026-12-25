@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	cm "github.com/mtgban/go-cardmarket"
 
@@ -205,7 +206,8 @@ func loadBanSnapshot(ctx context.Context, game matcher.Game, sig string) (*banSn
 	}
 	resp, err := mtgban.NewHTTPClient().Do(req)
 	if err != nil {
-		return nil, err
+		// The error quotes the URL, which carries the signature.
+		return nil, errors.New(strings.ReplaceAll(err.Error(), "sig="+sig, "sig=REDACTED"))
 	}
 	defer resp.Body.Close()
 

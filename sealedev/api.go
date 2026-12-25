@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
@@ -179,7 +180,8 @@ func loadPrices(ctx context.Context, b *matcher.Backend, sig, selected string) (
 	}
 	resp, err := mtgban.NewHTTPClient().Do(req)
 	if err != nil {
-		return nil, err
+		// The error quotes the URL, which carries the signature.
+		return nil, errors.New(strings.ReplaceAll(err.Error(), "sig="+sig, "sig=REDACTED"))
 	}
 	defer resp.Body.Close()
 
