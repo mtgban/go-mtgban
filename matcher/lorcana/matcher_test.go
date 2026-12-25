@@ -75,6 +75,14 @@ var lorcanaSeeds = []gametest.Case{
 		In:   matcher.InputCard{ID: "544501", Name: "Let It Go (Disney Lorcana Challenge Top 128)", Edition: "Disney Lorcana Promo Cards", Variation: "2 Holofoil", Foil: true},
 	},
 	{
+		Desc: "the digits of a promotion's name are no collector number",
+		In:   matcher.InputCard{Name: "Let It Go (Disney Lorcana Challenge Top 128)", Edition: "Disney Lorcana Promo Cards", Foil: true},
+	},
+	{
+		Desc: "negative: a number no printing carries stays a miss beside a promotion's name",
+		In:   matcher.InputCard{Name: "Let It Go", Edition: "Disney Lorcana Promo Cards", Variation: "28 Top 128", Foil: true},
+	},
+	{
 		// A card sold in one finish is reached by a listing that names no
 		// finish at all, because requiring a plain printing would delete the
 		// only candidate there is, and 16 promos are sold foil alone.
