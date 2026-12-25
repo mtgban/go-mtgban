@@ -2,6 +2,7 @@ package magic
 
 import (
 	"encoding/json"
+	"errors"
 	"flag"
 	"fmt"
 	"io"
@@ -161,6 +162,29 @@ func TestMatch(t *testing.T) {
 		if err != nil {
 			t.Errorf("FAIL: Error while updating test data file: %s", err.Error())
 			return
+		}
+	}
+}
+
+// A qualifier ahead of the name reads as it does behind it, and a name of only
+// a bracket or punctuation names no card.
+func TestMatchLeadingQualifier(t *testing.T) {
+	realDatastore(t)
+	for _, tt := range []struct{ leading, trailing, edition string }{
+		{"(Showcase) Lotus Cobra", "Lotus Cobra (Showcase)", "Zendikar Rising"},
+		{"[Showcase] Lotus Cobra", "Lotus Cobra [Showcase]", "Zendikar Rising"},
+		{"[Zendikar Rising] Lotus Cobra", "Lotus Cobra [Zendikar Rising]", ""},
+	} {
+		want, wantErr := testBackend.Match(&matcher.InputCard{Name: tt.trailing, Edition: tt.edition})
+		got, err := testBackend.Match(&matcher.InputCard{Name: tt.leading, Edition: tt.edition})
+		if err != nil || wantErr != nil || got != want {
+			t.Errorf("%q answered %q (%v), want %q (%v)", tt.leading, got, err, want, wantErr)
+		}
+	}
+	for _, name := range []string{"(Borderless)", "[Foil]", "???"} {
+		id, err := testBackend.Match(&matcher.InputCard{Name: name, Edition: "Zendikar Rising"})
+		if !errors.Is(err, matcher.ErrCardDoesNotExist) {
+			t.Errorf("%q answered %q (%v)", name, id, err)
 		}
 	}
 }
