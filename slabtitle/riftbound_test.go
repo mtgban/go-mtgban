@@ -192,6 +192,8 @@ func TestRiftboundReadsTheFinish(t *testing.T) {
 	checkRiftbound(t, riftbound(t), []riftboundCase{
 		{"2026 Riftbound League Of Legends LoL Unleashed Foil Concentrate #091 CGC 10 PRISTINE", "091", Matched, 685200, "Foil", ""},
 		{"2026 Riftbound League Of Legends LoL Unleashed Concentrate #091 CGC 10 PRISTINE", "091", Ambiguous, 0, "", ReasonPrinting},
+		{"2026 Riftbound League Of Legends LoL Unleashed Foil Concentrate Non-Foil #091 CGC 10 PRISTINE", "091", Ambiguous, 0, "", ReasonPrinting},
+		{"2026 Riftbound League Of Legends LoL Unleashed Non-Foil Concentrate Non-Foil #091 CGC 10 PRISTINE", "091", Matched, 685200, "Normal", ""},
 		{"2025 Riftbound League Of Legends LoL Origins Charm #043 CGC 8 NM-MT", "043", Ambiguous, 0, "", ReasonPrinting},
 		{"2025 Riftbound League Of Legends LoL Origins Proving Grounds Foil Lux #6 CGC 10 GEM MINT", "006", Ambiguous, 0, "", ReasonPrinting},
 	})

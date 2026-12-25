@@ -1231,7 +1231,11 @@ func (g *Gundam) readAs(candidate *gundamCard, rest string, years yearSpan, sile
 	printing := ""
 	for _, phrase := range g.printingPhrases {
 		for hasPhrase(text, phrase) {
-			printing = g.printings[phrase]
+			if printing != "" && printing != g.printings[phrase] {
+				printing = severalPrintings
+			} else {
+				printing = g.printings[phrase]
+			}
 			text = without(text, phrase)
 		}
 	}

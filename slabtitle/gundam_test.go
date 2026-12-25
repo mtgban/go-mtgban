@@ -263,6 +263,7 @@ func TestGundamAFinishWordMustBeTheProducts(t *testing.T) {
 		{"2025 Gundam Promo Edition Beta Bandai TCG+ Store Trial Event Resource #RP-001 PSA 10", Ambiguous, 0, "", ReasonPrinting, ""},
 		{"2025 Gundam Promo Edition Beta Bandai TCG+ Store Trial Event Foil Resource #RP-001 PSA 10", Matched, 641564, "Holofoil", "", ""},
 		{"2025 Gundam Promo Edition Beta Bandai TCG+ Store Trial Event Non Foil Resource #RP-001 PSA 10", Matched, 641564, "Normal", "", ""},
+		{"2025 Gundam Promo Edition Beta Bandai TCG+ Store Trial Event Non Foil Resource #RP-001 PSA 10 Foil", Ambiguous, 0, "", ReasonPrinting, ""},
 	})
 }
 

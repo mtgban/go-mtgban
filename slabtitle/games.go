@@ -29,12 +29,12 @@ const (
 	// slab that states no finish as the regular card, a Secret Lair drop's
 	// name too.
 	MagicVersion = "magic-14"
-	// GundamVersion: gundam-12 leaves a Fanatics "LR+" title open between
-	// the card's LR+ and LR++ copies: Fanatics never writes "++".
-	GundamVersion = "gundam-12"
-	// RiftboundVersion: riftbound-12 refuses a trial deck as no set's
-	// product.
-	RiftboundVersion = "riftbound-12"
+	// GundamVersion: gundam-13 leaves a title naming both the foil and the
+	// plain printing open between them.
+	GundamVersion = "gundam-13"
+	// RiftboundVersion: riftbound-13 leaves a title naming both the foil and
+	// the plain printing open between them.
+	RiftboundVersion = "riftbound-13"
 	// LorcanaVersion: lorcana-12 reads the houses' distribution words, the
 	// prerelease packs' promotions and "Attack Vine".
 	LorcanaVersion = "lorcana-12"

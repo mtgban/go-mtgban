@@ -543,8 +543,8 @@ func TestEachGameIsMatchedWithItsOwnVersion(t *testing.T) {
 		{matcher.GameOnePiece, "One-Piece", "onepiece-17", "onepiece"},
 		{matcher.GameYuGiOh, "Yugioh", "yugioh-14", "yugioh"},
 		{matcher.GameMagic, "Magic", "magic-14", "magic"},
-		{matcher.GameGundam, "Gundam", "gundam-12", "gundam"},
-		{matcher.GameRiftbound, "Riftbound", "riftbound-12", "riftbound"},
+		{matcher.GameGundam, "Gundam", "gundam-13", "gundam"},
+		{matcher.GameRiftbound, "Riftbound", "riftbound-13", "riftbound"},
 		{matcher.GameLorcana, "Lorcana", "lorcana-12", "lorcana"},
 	} {
 		store := &fakeStore{rows: append(rowsOf("sale", 1), rowsOf("lot", 1)...)}
