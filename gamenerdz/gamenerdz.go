@@ -217,7 +217,7 @@ func (gn *Gamenerdz) processProduct(mode string, product GNProduct) error {
 				OriginalID: strconv.FormatInt(product.ProductID, 10),
 				InstanceID: strconv.FormatInt(variant.ID, 10),
 			})
-			if err != nil && !errors.Is(err, mtgban.ErrDuplicateEntry) {
+			if err != nil {
 				gn.printf("%d: %s", product.ProductID, err.Error())
 			}
 		}
