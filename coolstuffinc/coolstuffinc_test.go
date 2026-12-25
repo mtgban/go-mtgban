@@ -187,6 +187,7 @@ func TestSlabCondition(t *testing.T) {
 		// Wordings other stores print, which the storefront has not yet
 		{"1 CGC Pristine \u00a0CGC Pristine\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "CGC", Score: 10, Label: "Pristine"}, ""},
 		{"1 BGS Quad 10 \u00a0BGS Quad 10\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "BGS", Score: 10, Label: "Black Label"}, ""},
+		{"1 PSA 9 1st Edition \u00a0PSA 9 1st Edition\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "PSA", Score: 9}, ""},
 		{"1 PSA Authentic \u00a0PSA Authentic\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "PSA", Label: "PSA Authentic"}, "PSA Authentic"},
 		{"1 TAG \u00a0TAG\u00a0$99.99Add to Cart", mtgban.NM, &slab{Grader: "TAG", Label: "TAG"}, "TAG"},
 		// SGC has no grade table, as TAG has none: a score is kept, at NM.

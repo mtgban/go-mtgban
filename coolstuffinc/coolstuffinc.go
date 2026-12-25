@@ -424,7 +424,7 @@ var reSlab = regexp.MustCompile(`\b(PSA|BGS|CGC|TAG|SGC|ARS)(\d.*|\s.*)?$`)
 
 // slabCondition reads a slab off the condition wording and grades it by its
 // score: one between two half steps, or past the 10, is the one below, and
-// the words beside it are the label, less the printing they name. A slab
+// the words beside it are the label, less the printing or run they name. A slab
 // scored by a grader with no fold table (TAG, SGC) is NM. A slab it cannot
 // read is NM, an UnreadSlab, with its wording returned to log; that is "" for
 // any other. A wording naming no grader answers a nil slab.
@@ -440,6 +440,9 @@ func slabCondition(conditions string) (mtgban.Condition, *mtgban.Slab, string) {
 	slab := &mtgban.Slab{Grader: match[1]}
 	rest := match[2]
 	for marker := range conditionPrintings {
+		rest = strings.ReplaceAll(rest, marker, "")
+	}
+	for marker := range conditionRuns {
 		rest = strings.ReplaceAll(rest, marker, "")
 	}
 	var label []string
@@ -648,6 +651,7 @@ func (csi *Coolstuffinc) processSearch(ctx context.Context, results chan<- respo
 				// Read ahead of the one-off rule, which drops the wording: a
 				// slab names its printing too ("PSA 9 Pokemon Center").
 				printing := conditionPrinting(conditions)
+				runFinishes := conditionRun(conditions)
 				if oneOff {
 					conditions = "Near Mint"
 				}
@@ -656,7 +660,6 @@ func (csi *Coolstuffinc) processSearch(ctx context.Context, results chan<- respo
 					conditions = "Near Mint"
 				}
 
-				runFinishes := conditionRun(conditions)
 				if runFinishes != nil {
 					conditions = "Near Mint"
 				}
