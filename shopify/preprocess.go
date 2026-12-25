@@ -550,6 +550,41 @@ func gradeTitle(p product, _ variant) (listing, bool) {
 // a core set closes with its code, "Magic 2012 (M12)", and the grade.
 var gradeTitleRE = regexp.MustCompile(`^(.+) - ([^()]+?)(?: \(\w+\))? - (.+?)$`)
 
+var (
+	// "Summon: Bahamut (FIN-001): (enchantment)", "Damn (Borderless) (DSC-369)
+	// (Borderless) Foil" and "Chaoslace (2ED)"
+	skuTitleRE = regexp.MustCompile(`^(.+?)((?: \([^()]*\))*) \(([A-Z0-9:_]+)(?:-([^()]*))?\):?(?: ?\([^()]*\))*( Etched)?( Foil)?$`)
+
+	// "MTG-FIC-454-F-630986-1" closes with TCGplayer's id and the grade
+	skuIDRE = regexp.MustCompile(`-(\d{3,7})-\d$`)
+)
+
+// skuTitle reads Hobbiesville, whose SKUs hold TCGplayer's id.
+func skuTitle(p product, v variant) (listing, bool) {
+	m := skuTitleRE.FindStringSubmatch(p.Title)
+	if m == nil {
+		return listing{}, false
+	}
+	// "Wrath of God / Shrinking Storm" closes with the flavor name
+	name, _, _ := strings.Cut(m[1], " / ")
+	l := listing{name: name, setCode: m[3], number: cleanNumber(m[4]), edition: p.Vendor, grade: v.Title}
+	_, l.variation = splitGroups(m[2])
+	l.etched = m[5] != "" || strings.Contains(l.variation, "Etched")
+	// A card made in foil alone can be titled without
+	l.foil = m[6] != "" || slices.Contains(p.Tags, "Finish_foil")
+	l.readPromo()
+	origin, number, listed := strings.Cut(m[4], "-")
+	if listed && l.setCode == "PLST" {
+		l.origin, l.number = origin, origin+"-"+cleanNumber(number)
+	}
+	id := skuIDRE.FindStringSubmatch(v.SKU)
+	if id != nil {
+		l.tcgID = id[1]
+	}
+	l.readBack(m[4])
+	return l, true
+}
+
 // backNumber is the second number of "Beast (006) // Elemental (008) Double-
 // Sided Token", behind the first's place.
 func backNumber(name string) string {

@@ -1,0 +1,26 @@
+name: fleshandblood / hobbiesville
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-hobbiesville, fleshandblood-all]
+  schedule:
+    - cron: "43 23 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-hobbiesville
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: hobbiesville
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

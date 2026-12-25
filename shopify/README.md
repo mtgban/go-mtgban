@@ -30,9 +30,9 @@ selling price.
 
 Astral, Game Theory, Gamezilla and Hairy Tarantula have theirs behind a login;
 Troll Trader and Union County on a service whose robots.txt closes it; Kingdom of
-the Titans and Spanky's on services that refuse scrapers, Spanky's (Storepass)
-pointing to an API of its own; Fusion's was down when last looked at; and Smoke
-and Mirrors pays a fixed share of TCGplayer's lowest price.
+the Titans, Hobbiesville and Spanky's on services that refuse scrapers, the last
+two's (Storepass) pointing to an API of its own; Fusion's was down when last
+looked at; and Smoke and Mirrors pays a fixed share of TCGplayer's lowest price.
 
 Troll Trader's buylist is a Card Companion app, `/tools/cc_buylist/buylist/search`,
 that has no listing: a search returns at most 24 cards, so covering every set
@@ -50,11 +50,12 @@ takes about 15,000 of them, near nine hours one at a time. It is not scraped.
 | `pairTitle` | Kingdom of the Titans | `Name (Variation) [RVR - 361]`, handle closing with TCGplayer's id |
 | `gradeTitle` | Card Monster Games | `Name (Variation) - Magic 2012 (M12) - Near Mint Foil`, no set code and rarely a number; the SKU is TCGplayer's |
 | `parenTitle` | Wizard's Tower | `Name (EOE) - Foil`, a number on lands and variants alone |
+| `skuTitle` | Hobbiesville | `Name (Variation) (CLB-591): (Extended Art) Foil`, SKU `MTG-CLB-591-F-272650-1`, holding TCGplayer's id |
 | `vendorTitle` | Stomping Grounds | `Name (Variation) (FIC-454) - Commander: FINAL FANTASY Foil`, closing with the vendor, SKU `MTG-FIC-454-F-<hash>-1`; older stock is spelled as `binderPOS` |
 
 The other games have readers of their own in `games.go`, each spelled as that
 shop's Magic is: `bracketGame`, `companionGame`, `codeGame`, `dashGame`,
-`pairGame`, `parenGame` and `vendorGame`.
+`pairGame`, `parenGame`, `skuGame` and `vendorGame`.
 
 Grades follow `mtgban.ParseCondition`. Card Companion's scale is Troll
 Trader's: Excellent is SP, Good and Light Played MP, Played HP. Gamezilla
@@ -130,9 +131,9 @@ Spanky's titles a serialized copy `[493/500] (Serial Numbered)` and a
 photographed one `(LP #2) [...] [PICS]`, graded in the title.
 
 Art cards, minigames and blank World Championship cards are skipped without a
-line. Left refused on purpose: a foil treatment worded on a nonfoil, and a promo
-shelf holding two printings of the card in one finish with no picture to tell
-them apart.
+line. Left refused on purpose: a foil of a card never made in foil, a foil
+treatment worded on a nonfoil, and a promo shelf holding two printings of the
+card in one finish with no picture to tell them apart.
 
 Stomping Grounds names its pictures by one id or the other in every game
 (`pictured`), and gives a surge foil or a retro frame the number of the regular
@@ -144,6 +145,11 @@ is taken only where its art was printed in no other language.
 Card Monster Games names its pictures by TCGplayer's id too, but gives no set
 code and mixes some pictures up between a name's printings, so where the
 datastore knows the set a title names, the picture's card has to be of it.
+
+Hobbiesville tags each card with a finish, but the tag contradicts the title of
+some Pokemon and Magic cards, and the title is right. The tag is read for Flesh
+and Blood, whose titles leave part of the finish out, and for the Magic cards
+made in foil alone.
 
 ### Other games
 
@@ -196,6 +202,9 @@ by name otherwise (`internal/sealedname`, the CrystalCommerce stores' too):
    Masters Collector Booster` is not Double Masters 2022's.
 3. Failing that, `ResolveSealed` is asked, and its answer refused where the two
    disagree on a count or on what sort of product it is (`kindWords`).
+
+Hobbiesville sells model kits, figures and books by the makers of the games, so
+its searches (`titledSealed`) ask for the maker and the game's name in the title.
 
 A Magic booster of no named kind is the draft booster, unless the set has a
 set booster too. Refused and logged: assortments, lots, worn boxes, a "Play
