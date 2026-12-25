@@ -23,6 +23,9 @@ type Crawler struct {
 	// Strict makes a crawl that lost a page, or was cancelled, an error
 	// rather than a short answer, and ends it after the round that lost it.
 	Strict bool
+	// Counted ends the crawl once it has as many products as the feed says it
+	// holds, for a store whose count can be trusted.
+	Counted bool
 	// Logf reports what the crawl decided and the pages that would not
 	// load. A nil one stays quiet.
 	Logf func(format string, a ...any)
@@ -44,6 +47,9 @@ type crawlState struct {
 	finishes map[string]bool
 	process  func(Product)
 
+	// total is how many products to stop at, zero to look for more.
+	total int
+
 	// missed counts the pages that would not load.
 	missed int
 
@@ -58,6 +64,11 @@ func (s *crawlState) lose(err error) {
 	if s.lost == nil {
 		s.lost = err
 	}
+}
+
+// complete reports whether the crawl holds all the feed said it has.
+func (s *crawlState) complete() bool {
+	return s.total > 0 && len(s.seen) >= s.total
 }
 
 // Crawl hands process every product of one mode, once each, the first time
@@ -139,16 +150,22 @@ func (cr *Crawler) widen(ctx context.Context, mode string, filters map[string]st
 	if err != nil {
 		return err
 	}
-	hint, err := cr.Client.pages(ctx, mode, filters)
+	if state.complete() {
+		return nil
+	}
+	hint, count, err := cr.Client.size(ctx, mode, filters)
 	if err != nil {
 		return err
 	}
+	if cr.Counted && len(filters) == 0 {
+		state.total = count
+	}
 
-	if !cr.crawl(ctx, mode, SortForward, filters, hint, state) {
+	if !cr.crawl(ctx, mode, SortForward, filters, hint, state) || state.complete() {
 		return nil
 	}
 	before := len(state.seen)
-	if !cr.crawl(ctx, mode, SortBackward, filters, hint, state) {
+	if !cr.crawl(ctx, mode, SortBackward, filters, hint, state) || state.complete() {
 		return nil
 	}
 	if len(state.seen) == before {
@@ -240,7 +257,7 @@ func (cr *Crawler) crawl(ctx context.Context, mode, sortDir string, filters map[
 	// A round asks for no more pages than a few per worker, since a feed
 	// can report ten times the pages its window serves.
 	round := min(hint, 4*max(cr.MaxConcurrency, 1))
-	for start := 1; !sawEmpty && start <= maxPages && cr.stopped(ctx, state) == nil; start += round {
+	for start := 1; !sawEmpty && !state.complete() && start <= maxPages && cr.stopped(ctx, state) == nil; start += round {
 		pageNums := make([]int, 0, round)
 		for page := start; page < start+round && page <= maxPages; page++ {
 			pageNums = append(pageNums, page)

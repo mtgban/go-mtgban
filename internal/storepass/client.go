@@ -15,6 +15,8 @@ import (
 	"sort"
 	"strconv"
 
+	"golang.org/x/time/rate"
+
 	"github.com/mtgban/go-mtgban/internal/jsonflex"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -51,6 +53,10 @@ type Product struct {
 	// The product's own storefront page, which only the retail mode names.
 	URL            string          `json:"url"`
 	SelectedFinish string          `json:"selectedFinish"`
+	Vendor         string          `json:"vendor"`
+	ProductType    string          `json:"productType"`
+	Tags           []string        `json:"tags"`
+	ImageURL       string          `json:"image_url"`
 	ProductData    ProductData     `json:"product_data"`
 	BuyVariants    []BuyVariant    `json:"store_pass_variant_info"`
 	RetailVariants []RetailVariant `json:"variant_info"`
@@ -86,8 +92,40 @@ type BuyVariant struct {
 	OfferPrice       float64 `json:"offer_price"`
 	OfferPriceCredit float64 `json:"offer_price_credit"`
 	SelectedFinish   string  `json:"selected_finish"`
+	// NativeBuylist is how the store's rules priced the offer.
+	NativeBuylist struct {
+		Schedule struct {
+			Currency string `json:"currency"`
+		} `json:"schedule"`
+	} `json:"nativeBuylist"`
 	// An offer the store keeps off its own buylist page.
 	OfferHidden bool `json:"offer_hidden"`
+}
+
+// UnmarshalJSON reads the numbers a store's feed can quote, and a hidden flag
+// it can give as 0 or 1.
+func (v *BuyVariant) UnmarshalJSON(data []byte) error {
+	type plain BuyVariant
+	raw := struct {
+		*plain
+		ID               json.Number     `json:"id"`
+		OfferPrice       json.Number     `json:"offer_price"`
+		OfferPriceCredit json.Number     `json:"offer_price_credit"`
+		OfferHidden      json.RawMessage `json:"offer_hidden"`
+	}{plain: (*plain)(v)}
+	err := json.Unmarshal(data, &raw)
+	if err != nil {
+		return err
+	}
+	v.ID, _ = raw.ID.Int64()
+	v.OfferPrice, _ = raw.OfferPrice.Float64()
+	v.OfferPriceCredit, _ = raw.OfferPriceCredit.Float64()
+	switch string(raw.OfferHidden) {
+	case "", "null", "false", "0":
+	default:
+		v.OfferHidden = true
+	}
+	return nil
 }
 
 // RetailVariant is the storefront variant behind a product, which is where
@@ -101,9 +139,27 @@ type RetailVariant struct {
 	PurchasingDisabled bool    `json:"purchasing_disabled"`
 }
 
+// UnmarshalJSON reads the numbers a store's feed can quote.
+func (v *RetailVariant) UnmarshalJSON(data []byte) error {
+	type plain RetailVariant
+	raw := struct {
+		*plain
+		ID    json.Number `json:"id"`
+		Price json.Number `json:"price"`
+	}{plain: (*plain)(v)}
+	err := json.Unmarshal(data, &raw)
+	if err != nil {
+		return err
+	}
+	v.ID, _ = raw.ID.Int64()
+	v.Price, _ = raw.Price.Float64()
+	return nil
+}
+
 // Client reads one store's StorePass feed, one product line at a time.
 type Client struct {
 	client      *http.Client
+	limiter     *rate.Limiter
 	productLine string
 	storeID     string
 	words       string
@@ -123,6 +179,14 @@ func NewClient(host, storeID, productLine string) *Client {
 	c.searchURL = host + "/saas/search"
 	c.setsURL = host + "/saas/filters/sets"
 	return &c
+}
+
+// Paced returns a client sending a request a second at most. StorePass allows
+// 300 points a minute, a page costs five, and past them it answers 429.
+func (c *Client) Paced() *Client {
+	paced := *c
+	paced.limiter = rate.NewLimiter(1, 1)
+	return &paced
 }
 
 // Search returns a client for the products of the same line whose record
@@ -166,6 +230,12 @@ func (c *Client) buildURL(mode string, params map[string]string) string {
 }
 
 func (c *Client) get(ctx context.Context, reqURL string) ([]byte, error) {
+	if c.limiter != nil {
+		err := c.limiter.Wait(ctx)
+		if err != nil {
+			return nil, err
+		}
+	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, reqURL, http.NoBody)
 	if err != nil {
 		return nil, err
@@ -199,8 +269,8 @@ func (c *Client) query(ctx context.Context, reqURL string) (*Response, error) {
 	return &response, nil
 }
 
-// pages is the page count the feed reports for one slice of a mode.
-func (c *Client) pages(ctx context.Context, mode string, filters map[string]string) (int, error) {
+// size is the page and product counts the feed reports for one slice of a mode.
+func (c *Client) size(ctx context.Context, mode string, filters map[string]string) (pages, products int, err error) {
 	params := map[string]string{
 		"with_count": "true",
 		"no_track":   "true",
@@ -208,9 +278,9 @@ func (c *Client) pages(ctx context.Context, mode string, filters map[string]stri
 	maps.Copy(params, filters)
 	response, err := c.query(ctx, c.buildURL(mode, params))
 	if err != nil {
-		return 0, err
+		return 0, 0, err
 	}
-	return response.Pages, nil
+	return response.Pages, response.Count, nil
 }
 
 func (c *Client) page(ctx context.Context, mode string, page int, sort string, filters map[string]string) ([]Product, error) {
