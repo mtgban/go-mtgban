@@ -24,7 +24,8 @@ type Crawler struct {
 	// rather than a short answer, and ends it after the round that lost it.
 	Strict bool
 	// Counted ends the crawl once it has as many products as the feed says it
-	// holds, for a store whose count can be trusted.
+	// holds, for a store whose count can be trusted. With Strict, one ending
+	// well short of the count is an error.
 	Counted bool
 	// Logf reports what the crawl decided and the pages that would not
 	// load. A nil one stays quiet.
@@ -95,6 +96,13 @@ func (cr *Crawler) Crawl(ctx context.Context, mode string, process func(Product)
 	}
 	if err == nil && cr.Strict {
 		err = cr.stopped(ctx, state)
+	}
+	if err == nil && len(state.seen) < state.total {
+		cr.printf("Reached %d of %d products of %s", len(state.seen), state.total, mode)
+		// A few leave the feed while it is read
+		if cr.Strict && state.total-len(state.seen) > max(state.total/50, 1) {
+			err = fmt.Errorf("reached %d of %d products", len(state.seen), state.total)
+		}
 	}
 	return len(state.seen), err
 }
