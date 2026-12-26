@@ -73,7 +73,10 @@ func TestSealedLoad(t *testing.T) {
 			sealedProduct(5, "Odyssey Booster | Odyssey", "English", 70, 3),
 			sealedProduct(6, "Odyssey Booster Box | Odyssey", "Japanese", 100, 1),
 		},
-		2: {sealedProduct(7, "Odyssey Booster Box | Odyssey", "English", 900, 2)},
+		2: {
+			sealedProduct(7, "Odyssey Booster Box | Odyssey", "English", 900, 2),
+			sealedProduct(5, "Odyssey Booster | Odyssey", "English", 70, 3),
+		},
 	}
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/" {
@@ -120,7 +123,7 @@ func TestSealedLoad(t *testing.T) {
 			t.Errorf("%s: got %+v, want %+v", uuid, g, want)
 		}
 	}
-	if joined := strings.Join(log, "\n"); !strings.Contains(joined, "2 by name") {
+	if joined := strings.Join(log, "\n"); !strings.Contains(joined, "2 by name") || strings.Contains(joined, "5 \"Odyssey") {
 		t.Errorf("log: %s", joined)
 	}
 }

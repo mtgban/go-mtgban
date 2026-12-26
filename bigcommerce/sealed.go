@@ -111,9 +111,12 @@ func (s *Sealed) Load(ctx context.Context) error {
 	}
 
 	var products []product
+	// A product can be filed in two categories
+	seen := map[int]bool{}
 	for _, category := range s.store.sealed[s.backend.Game] {
 		err := s.client.products(ctx, category, func(p product) {
-			if english(p) {
+			if english(p) && !seen[p.ID] {
+				seen[p.ID] = true
 				products = append(products, p)
 			}
 		})

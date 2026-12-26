@@ -159,6 +159,8 @@ func (s *Sealed) load(ctx context.Context) error {
 	}
 	s.rate = rate
 	var products []product
+	// The shop files some products in two categories
+	seen := map[int]bool{}
 	for i, category := range sealedCategories[s.backend.Game] {
 		if i > 0 {
 			err := s.client.sleep(ctx, s.client.pause)
@@ -170,7 +172,12 @@ func (s *Sealed) load(ctx context.Context) error {
 		if err != nil {
 			return fmt.Errorf("%s: %w", category, err)
 		}
-		products = append(products, listings...)
+		for _, p := range listings {
+			if !seen[p.ID] {
+				seen[p.ID] = true
+				products = append(products, p)
+			}
+		}
 	}
 	s.price(products)
 	return nil
