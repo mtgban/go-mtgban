@@ -166,7 +166,7 @@ func lastPart(gid string) string {
 func (s *Shopify) Load(ctx context.Context) error {
 	rates, err := mtgban.GetExchangeRates(ctx)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}
 	s.rates = rates
 
