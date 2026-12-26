@@ -91,8 +91,9 @@ record built by hand or a dump written by anything else must keep to this.
   `PO`), `Price` (USD), `URL`, `SellerName`, `Bundle` (part of a
   direct-shipping hub), `OriginalID` (store product id), `InstanceID` (SKU),
   `CustomFields map[string]string`, `ExtraValues map[string]float64`, and
-  `Slab` (a grading service's label - grader, score, label - for a copy
-  sold in a slab, nil for a raw one; see ADR-0006).
+  `Slab` (a grading service's label - grader, score, label, and the copy's
+  certificate number where the store sends one - for a copy sold in a slab,
+  nil for a raw one; see ADR-0006).
 - `BuylistEntry`: swaps `Price` for `BuyPrice` + `PriceRatio` (buy/sell
   ratio, a desirability signal) and `SellerName` for `VendorName`.
 

@@ -21,6 +21,11 @@ type Slab struct {
 	// "Pristine", "Black Label", or the whole wording of a slab the scraper
 	// could not read.
 	Label string `json:"label,omitempty"`
+
+	// Cert is the grader's certificate number for this copy, empty when the
+	// store sends none: text, as it can start with zeros. Two certs are two
+	// copies, so a Slab holding one is no key for a grade.
+	Cert string `json:"cert,omitempty"`
 }
 
 // The grade label keys a slab title's verdict stores (GradeLabel): data in

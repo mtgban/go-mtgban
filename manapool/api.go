@@ -69,6 +69,9 @@ type Grading struct {
 
 	// Grade is from 0 to 10, to one decimal place.
 	Grade float64 `json:"grade"`
+
+	// CertNumber is the grader's number for this copy, empty when not given.
+	CertNumber string `json:"cert_number"`
 }
 
 const (

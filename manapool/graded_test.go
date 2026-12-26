@@ -15,7 +15,8 @@ import (
 
 // TestGradedPricesSlabs pins what each row of testdata/unique.json is
 // published as. The Swamp in it is signed and raw, and Mana Clash has no page:
-// neither is priced. The grades of Blessing, 9.7, and Aether Vial, 0, are made up.
+// neither is priced. The grades of Blessing, 9.7, and Aether Vial, 0, are made up,
+// and so is every cert.
 func TestGradedPricesSlabs(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 
@@ -46,11 +47,11 @@ func TestGradedPricesSlabs(t *testing.T) {
 	// By product id, which keeps the two Fears apart
 	want := map[string]offer{
 		"98338318-7b72-4aaa-8b6f-81d0fda3f49a": {"Sword of Truth and Justice|SLD|1867★|foil", mtgban.NM, mtgban.Slab{Grader: "TAG", Score: 10}, 123.998},
-		"abaa7bad-2cd2-4fd4-9c5c-2122672719e9": {"Blessing|3ED|6|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 9.5}, 78.15},
-		"527091fd-e5af-4feb-9fc8-b0008773d2c2": {"Demonic Hordes|3ED|104|nonfoil", mtgban.SP, mtgban.Slab{Grader: "PSA", Score: 6}, 62.52},
-		"7953bc12-5f5a-430a-bb65-6d051c0a0290": {"Fear|4ED|137|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 10}, 40.638},
-		"771cc101-7236-4d4d-9eca-90392a73693e": {"Fear|4ED|137|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 10}, 40.638},
-		"e2890746-a903-46a2-8cc8-3cc02aba5db9": {"Aether Vial|DST|91|foil", mtgban.NM, mtgban.Slab{Grader: "PSA", Label: "PSA 0"}, 83.36},
+		"abaa7bad-2cd2-4fd4-9c5c-2122672719e9": {"Blessing|3ED|6|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 9.5, Cert: "0000000001"}, 78.15},
+		"527091fd-e5af-4feb-9fc8-b0008773d2c2": {"Demonic Hordes|3ED|104|nonfoil", mtgban.SP, mtgban.Slab{Grader: "PSA", Score: 6, Cert: "00000002"}, 62.52},
+		"7953bc12-5f5a-430a-bb65-6d051c0a0290": {"Fear|4ED|137|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 10, Cert: "0000000003"}, 40.638},
+		"771cc101-7236-4d4d-9eca-90392a73693e": {"Fear|4ED|137|nonfoil", mtgban.NM, mtgban.Slab{Grader: "CGC", Score: 10, Cert: "0000000004"}, 40.638},
+		"e2890746-a903-46a2-8cc8-3cc02aba5db9": {"Aether Vial|DST|91|foil", mtgban.NM, mtgban.Slab{Grader: "PSA", Label: "PSA 0", Cert: "00000005"}, 83.36},
 	}
 	pages := map[string]string{}
 	for _, card := range list.Data {
