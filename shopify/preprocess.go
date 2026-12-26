@@ -561,6 +561,9 @@ var (
 
 	// "MTG-FIC-454-F-630986-1" closes with TCGplayer's id and the grade
 	skuIDRE = regexp.MustCompile(`-(\d{3,7})-\d$`)
+
+	// "(Japanese)" is a copy's language, "(JP Alternate Art)" a printing
+	copyLanguageRE = regexp.MustCompile(`\((?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|Russian)\)`)
 )
 
 // skuTitle reads Hobbiesville, whose SKUs hold TCGplayer's id.
@@ -573,6 +576,8 @@ func skuTitle(p product, v variant) (listing, bool) {
 	name, _, _ := strings.Cut(m[1], " / ")
 	l := listing{name: name, setCode: m[3], number: cleanNumber(m[4]), edition: p.Vendor, grade: v.Title, checked: true}
 	_, l.variation = splitGroups(m[2])
+	// "(Italian) (Serial Numbered)" is a printing
+	l.foreign = copyLanguageRE.MatchString(m[2]) && !strings.Contains(l.variation, "Serial")
 	l.etched = m[5] != "" || strings.Contains(l.variation, "Etched")
 	// A card made in foil alone can be titled without
 	l.foil = m[6] != "" || slices.Contains(p.Tags, "Finish_foil")
