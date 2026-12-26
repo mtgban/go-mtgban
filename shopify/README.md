@@ -28,9 +28,11 @@ and `internal/storepass` reads both. Its products carry the shop's own titles,
 tags and SKUs, so the `skuTitle` and `skuGame` readers place an offer as they
 place a listing. An offer is priced for StorePass's
 `selectedFinish`, which decides where the title names no finish; an offer whose
-title names another is skipped. Offers are in CAD per grade, with no limit on copies stated.
+title names another, or a Magic one with no finish, is skipped. Offers are in
+CAD per grade, with no limit on copies stated.
 StorePass allows 300 points a minute, a page costing five, so the client asks
-for one a second; Magic's crawl takes over an hour.
+for one a second; Magic's crawl takes over an hour. One ending more than 2%
+short of the feed's own count fails, for an empty page ends it early.
 
 The others are not. Wizard's Tower has its buylist on a WooCommerce site of its own,
 whose public product API gives the price and the stock of what it sells, not
@@ -104,8 +106,10 @@ Manor, and the arts of Alliances and Homelands whose wording the matcher does
 not know.
 
 A listing without a number is matched where the set holds one printing that
-fits, or one regular printing and no wording. Copies described as signed are
-left out.
+fits, or one regular printing and no wording. So can be one whose number the
+set does not hold, where the shop numbers cards its own way. It is refused
+where the shop's TCGplayer id is not that printing's, since the number can be
+that of a card the datastore lacks. Copies described as signed are left out.
 
 `trueSet` gives the set of a code or an edition a shop spells its own way,
 from two tables: `shopSets` by code (`EOSG` and the other Special Guests are

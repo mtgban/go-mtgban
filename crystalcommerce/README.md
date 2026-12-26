@@ -48,7 +48,9 @@ others with a wishlist button in its place. God's Arena has the form in one of
 a product's three layouts and the wishlist in the others for most of its
 buylist, and its product pages offer to buy none of those, so they are left out.
 A shop with no layout of every variant has the best of them read alone. The
-branches of a shop make the same offer, which is read once.
+branches of a shop make the same offer, which is read once. An
+offer stating no limit is kept with a quantity of 0, which means none, and one
+stating a limit of 0 is left out.
 
 The retail and the buylist of a shop load on their own, so one failing keeps the
 other. A shop whose buylist held next to nothing of a game has it left out of
