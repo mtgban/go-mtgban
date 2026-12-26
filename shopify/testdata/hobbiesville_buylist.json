@@ -1,5 +1,5 @@
 {
-	"count": 4,
+	"count": 5,
 	"pages": 1,
 	"products": [
 		{
@@ -309,6 +309,47 @@
 				"setName": "Commander: Aetherdrift",
 				"set": "drc",
 				"rarity": "common"
+			}
+		},
+		{
+			"id": "WAhICrnsHl",
+			"display_name": "Zhulodok, Void Gorger (CMM-779) Etched Foil",
+			"price": 44.75,
+			"vendor": "Commander Masters",
+			"selectedFinish": "foil",
+			"image_url": "https://cdn.shopify.com/s/files/1/0261/9795/0486/files/8ec9571f-17c0-4f16-adb5-8805d4b72591_e2826526-bc43-4c99-8a00-a4295eb30095.png?v=1788392680",
+			"product_id": 7774929879178,
+			"productType": "Single",
+			"tags": [
+				"Finish:foil"
+			],
+			"variant_info": [
+				{
+					"id": 43613324083338,
+					"title": "NM",
+					"price": 44.75,
+					"sku": "MTG-CMM-779-EF-R0FRXOAVZO"
+				}
+			],
+			"store_pass_variant_info": [
+				{
+					"id": 43613324083338,
+					"title": "NM",
+					"offer_price": 31.33,
+					"offer_price_credit": 35.81,
+					"selected_finish": "foil",
+					"nativeBuylist": {
+						"schedule": {
+							"currency": "CAD"
+						}
+					}
+				}
+			],
+			"product_data": {
+				"set_name": "Wilds of Eldraine Commander",
+				"setName": "Wilds of Eldraine Commander",
+				"set": "woc",
+				"rarity": "mythic"
 			}
 		}
 	]

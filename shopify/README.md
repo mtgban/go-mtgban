@@ -156,6 +156,10 @@ Card Monster Games names its pictures by TCGplayer's id too, but gives no set
 code and mixes some pictures up between a name's printings, so where the
 datastore knows the set a title names, the picture's card has to be of it.
 
+Hobbiesville names its pictures by either id too, and has cards listed under
+another's title and SKU, 73 of them as `Zhulodok, Void Gorger (CMM-779)`, so a
+picture of a card of another name refuses the listing (`checked`).
+
 Hobbiesville tags each card with a finish, but the tag contradicts the title of
 some Pokemon and Magic cards, and the title is right. The tag is read for Flesh
 and Blood, whose titles leave part of the finish out, and for the Magic cards
