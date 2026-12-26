@@ -84,7 +84,7 @@ func TestParseEditions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Edition{
+	want := []storeEdition{
 		{"3006", "★2026★ MTGお楽しみ開封セット"},
 		{"2961", "マジック・ザ・ギャザリング | スター・トレック"},
 		{"698", "Featured Products"},
@@ -110,7 +110,7 @@ func TestParseStorePage(t *testing.T) {
 	if l.ID != "35979" || l.Code != "ARN-UL-076-EN-NM-normal" || l.Title != "(ARN-UL)Library of Alexandria" || len(l.Rows) != 3 {
 		t.Fatalf("second listing read as %+v", l)
 	}
-	if l.Rows[1] != (Row{"English PR", 199999, 1}) || l.Rows[2] != (Row{"Italian NM", 0, 2}) {
+	if l.Rows[1] != (storeRow{"English PR", 199999, 1}) || l.Rows[2] != (storeRow{"Italian NM", 0, 2}) {
 		t.Errorf("rows read as %+v", l.Rows)
 	}
 

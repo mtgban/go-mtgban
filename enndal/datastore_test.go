@@ -346,7 +346,7 @@ func TestStoreCard(t *testing.T) {
 		// A recode keyed by finish.
 		{"CN2-MM-075-JP-NM-foil", "【Foil】(CN2-MM)Kaya, Ghost Assassin/幽霊暗殺者、ケイヤ", "English NM", "CN2", "222", matcher.FinishFoil},
 	} {
-		l := Listing{Code: tc.code, Title: tc.title}
+		l := storeListing{Code: tc.code, Title: tc.title}
 		theCard, err := storeCard(b, l, tc.label)
 		if err != nil {
 			t.Errorf("%s %s: %v", tc.code, tc.label, err)
@@ -373,14 +373,14 @@ func TestStoreCard(t *testing.T) {
 	}
 
 	// A bare List index names no printing of a card the List holds several times.
-	list := Listing{Code: "PLIST-CU-9999-EN-NM-normal", Title: "(PLIST-CU)Man-o'-War/大クラゲ"}
+	list := storeListing{Code: "PLIST-CU-9999-EN-NM-normal", Title: "(PLIST-CU)Man-o'-War/大クラゲ"}
 	_, listErr := storeCard(b, list, "English NM")
 	if !errors.Is(listErr, matcher.ErrUnsupported) {
 		t.Errorf("a bare List index gave %v, want ErrUnsupported", listErr)
 	}
 
 	// A Japanese copy of a printing made in English alone is not sold.
-	l := Listing{Code: "TRK-MW-0007-JP-normal", Title: "(TRK-MW)Captain Jean-Luc Picard/ジャン=リュック・ピカード艦長"}
+	l := storeListing{Code: "TRK-MW-0007-JP-normal", Title: "(TRK-MW)Captain Jean-Luc Picard/ジャン=リュック・ピカード艦長"}
 	_, err := storeCard(b, l, "Japanese NM")
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("a Japanese TRK copy gave %v, want ErrUnsupported", err)
@@ -388,7 +388,7 @@ func TestStoreCard(t *testing.T) {
 
 	// A promo code naming a set is refused where the printing lacks its
 	// finish: SLP 2 is foil alone.
-	l = Listing{Code: "Promo-SLP-0002-EN-NM-normal", Title: "(Promo-SLP)Ragavan, Nimble Pilferer/敏捷なこそ泥、ラガバン 【No.0002】"}
+	l = storeListing{Code: "Promo-SLP-0002-EN-NM-normal", Title: "(Promo-SLP)Ragavan, Nimble Pilferer/敏捷なこそ泥、ラガバン 【No.0002】"}
 	theCard, err := storeCard(b, l, "English NM")
 	if err == nil {
 		t.Errorf("a nonfoil SLP 2 gave %+v, want an error", *theCard)
@@ -428,13 +428,13 @@ func TestAddListing(t *testing.T) {
 
 	// A Simplified Chinese copy keeps its language through Match.
 	en = NewScraper(gametest.Backend(t, matcher.GameMagic))
-	en.addListing(Listing{ID: "1", Title: "【中国語簡体字】(POR-CL)Plains/平地【No.196】", Code: "POR-CL-196s-CS-NM-normal", Rows: []Row{{Label: "Chinese Simplified NM", Price: 3999, Stock: 1}}}, 1)
+	en.addListing(storeListing{ID: "1", Title: "【中国語簡体字】(POR-CL)Plains/平地【No.196】", Code: "POR-CL-196s-CS-NM-normal", Rows: []storeRow{{Label: "Chinese Simplified NM", Price: 3999, Stock: 1}}}, 1)
 	if len(en.inventory) != 1 {
 		t.Errorf("sold %d Chinese Portal Plains, want 1", len(en.inventory))
 	}
 
 	// So does a Portuguese one.
-	en.addListing(Listing{ID: "2", Title: "(4ED-RW-FBB)Animate Wall/動く壁【ポルトガル語】", Code: "4ED-RW-004-PT-NM-fbb", Rows: []Row{{Label: "Portuguese NM", Price: 100, Stock: 1}}}, 1)
+	en.addListing(storeListing{ID: "2", Title: "(4ED-RW-FBB)Animate Wall/動く壁【ポルトガル語】", Code: "4ED-RW-004-PT-NM-fbb", Rows: []storeRow{{Label: "Portuguese NM", Price: 100, Stock: 1}}}, 1)
 	if len(en.inventory) != 2 {
 		t.Errorf("sold %d cards with the Portuguese Animate Wall, want 2", len(en.inventory))
 	}
