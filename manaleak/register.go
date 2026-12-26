@@ -8,8 +8,15 @@ import (
 func init() {
 	mtgban.Register("manaleak", []matcher.Game{matcher.GameMagic},
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
-			scraper := NewScraper(b)
+			proxy, err := opts.ProxyPool()
+			if err != nil {
+				return nil, err
+			}
+			scraper := newScraper(b, proxy)
 			scraper.logCallback = opts.LogCallback
+			if proxy != nil {
+				scraper.printf("Requests go out through %s", proxy.Hostname())
+			}
 			if opts.MaxConcurrency != 0 {
 				scraper.maxConcurrency = opts.MaxConcurrency
 			}
