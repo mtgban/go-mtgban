@@ -43,7 +43,7 @@ re-registered fresh on every start and deregistered on every stop. A
 Droplet is a persistent VM - `provision.sh` registers once at boot and
 installs the runner as a systemd service (`svc.sh`, the runner's own
 installer), which starts on boot, restarts whenever the runner exits (see
-"Restarting a runner that exits", below), and keeps using the same on-disk
+"Restarts and updates", below), and keeps using the same on-disk
 registration rather than needing a fresh one each time.
 
 ## Why a GitHub App instead of a PAT
@@ -118,53 +118,33 @@ droplet must be powered off first (`doctl compute droplet-action
 power-off <droplet-id> --wait`, then `power-on` after) - the runner
 service picks back up on its own, no re-registration needed.
 
-## Unattended upgrades don't kill an in-flight job
+## Restarts and updates
 
-Ubuntu's `unattended-upgrades` installs security updates daily regardless
-of whether a job is running - harmless on its own, dpkg replacing a file
-on disk doesn't touch an already-running process. The real risk is
-`needrestart`'s default policy of auto-restarting services it thinks are
-using now-stale libraries: it silently killed a 6h Magic run mid-flight
-this way once, bouncing the runner service (twice) right underneath an
-in-flight job with no warning, logged only as `##[error]The runner has
-received a shutdown signal`.
+`maintenance.sh` sets these up, the same on this Droplet and on the one
+behind the `wisdomguild` runner. `provision.sh` runs it from `master` at the
+end. After changing it, copy it to each existing Droplet and run it there as
+root; that is safe while a job runs.
 
-`provision.sh` now sets `needrestart` to list-only
-(`$nrconf{restart} = 'l'`) so it never auto-restarts anything - packages
-still update on schedule, the runner just doesn't get bounced by
-needrestart itself. So the runner still eventually picks up patched
-libraries (list-only alone would leave it running stale ones
-indefinitely), the runner's own `ACTIONS_RUNNER_HOOK_JOB_STARTED`/
-`_JOB_COMPLETED` hooks (`~runner/hooks/`, wired through `~runner/.env`,
-the documented way to hand a self-hosted runner env vars a systemd unit
-has no other route for) mark `/run/runner/busy` for the length of each
-job, and an hourly `runner-safe-restart.timer` restarts the runner only
-when that marker is absent *and* `needrestart -b` actually flags it -
-never mid-job, but never stale forever either.
+- **The runner restarts whenever it exits.** It gives up for good on some
+  GitHub server errors ("Get next message failed with non-retryable
+  error"), and its `runsvc.sh` wrapper exits 0 all the same, so the
+  `restart.conf` drop-in sets `Restart=always`, not `on-failure`, with
+  `RestartSec=30`. A runner that stays down blocks every workflow in its
+  concurrency group. `systemctl stop` still keeps it stopped.
+- **Package updates never restart it.** Ubuntu's daily
+  `unattended-upgrades` ends in `needrestart`, which by default restarts
+  the services using upgraded libraries, killing the job in progress with
+  `The runner has received a shutdown signal`. It is set to list them only
+  (`$nrconf{restart} = 'l'`).
+- **An hourly check applies the updates while no job runs.**
+  `runner-safe-restart.timer` reboots the Droplet when an update asks for it
+  (`/run/reboot-required`), and otherwise restarts the runner when
+  `needrestart -b` lists it. It does nothing while a job runs, which it
+  tells by the runner's `Runner.Worker` process, or while an upgrade is
+  still installing.
 
-`/run/runner` rather than `/run` itself (root-owned, so the unprivileged
-hooks can't write there directly) or somewhere under `$RUNNER_HOME`
-(survives a reboot, which the marker must not): a `tmpfiles.d` entry
-recreates that one directory, owned by `runner`, on every boot, so a
-genuine reboot or power loss wipes the marker the same way it would
-have if `ACTIONS_RUNNER_HOOK_JOB_COMPLETED` had run cleanly. A runner
-that dies mid-job while the Droplet stays up leaves the marker set until
-the next job completes and clears it, which only puts off a library
-restart until then.
-
-## Restarting a runner that exits
-
-The runner gives up for good on some GitHub server errors ("Get next
-message failed with non-retryable error"), and its `runsvc.sh` wrapper
-exits 0 all the same. The unit `svc.sh` installs has no `Restart=`, so
-systemd reads that as a normal stop and leaves it down, while every job
-sharing the `bantool-cardmarket` concurrency group waits behind the one
-no runner picks up.
-
-`provision.sh` adds a `restart.conf` drop-in to the unit with
-`Restart=always` and `RestartSec=30`. `Restart=on-failure` would not do,
-since the exit counts as a success. `systemctl stop` and `./svc.sh stop`
-still keep the runner stopped.
+`journalctl -u runner-safe-restart.service` on a Droplet says what the check
+did and for which packages.
 
 ## Which workflows run here
 
