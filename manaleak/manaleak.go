@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/url"
 	"regexp"
 	"slices"
 	"strings"
@@ -53,11 +54,15 @@ type Manaleak struct {
 
 // NewScraper returns a scraper matching against b.
 func NewScraper(b *matcher.Backend) *Manaleak {
+	return newScraper(b, nil)
+}
+
+func newScraper(b *matcher.Backend, proxy *url.URL) *Manaleak {
 	ml := Manaleak{backend: b}
 	ml.inventory = mtgban.InventoryRecord{}
 	ml.buylist = mtgban.BuylistRecord{}
 	ml.listedNM = map[string]float64{}
-	ml.client = newClient(ml.printf)
+	ml.client = newClient(proxy, ml.printf)
 	ml.maxConcurrency = defaultConcurrency
 	return &ml
 }

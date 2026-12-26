@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/hashicorp/go-retryablehttp"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -202,7 +203,7 @@ func (p listing) idGuesses() []idGuess {
 // errNotFound is a page the storefront no longer serves.
 var errNotFound = errors.New("not found")
 
-// errBlocked is the store refusing the crawl, which no retry answers.
+// errBlocked is a refusal after any retries through the pool.
 var errBlocked = errors.New("the storefront answered 403, it is blocking the crawl")
 
 // client reads the Manaleak storefront, one request every pace.
@@ -213,10 +214,25 @@ type client struct {
 
 // newClient returns a client for the storefront, which reports its retries
 // through logCallback.
-func newClient(logCallback mtgban.LogCallbackFunc) *client {
+func newClient(proxy *url.URL, logCallback mtgban.LogCallbackFunc) *client {
 	ml := client{tick: time.NewTicker(pace)}
-	ml.client = mtgban.NewHTTPClient(mtgban.WithHTTPLogCallback(logCallback))
+	opts := []mtgban.HTTPOption{mtgban.WithHTTPLogCallback(logCallback)}
+	if proxy != nil {
+		// Keep the last 403 so get can stop the crawl with errBlocked.
+		opts = append(opts, mtgban.WithHTTPProxy(proxy),
+			mtgban.WithHTTPCheckRetry(retryForbidden),
+			mtgban.WithHTTPErrorHandler(retryablehttp.PassthroughErrorHandler))
+	}
+	ml.client = mtgban.NewHTTPClient(opts...)
 	return &ml
+}
+
+// retryForbidden gives the next pool address a chance on a refusal.
+func retryForbidden(ctx context.Context, resp *http.Response, err error) (bool, error) {
+	if err == nil && resp.StatusCode == http.StatusForbidden {
+		return true, nil
+	}
+	return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
 }
 
 func pageURL(base string, page int) string {
