@@ -77,7 +77,7 @@ func skuDigits(sku string) string {
 // matchBySKUNumber answers a listing again with the number its SKU ends in
 // instead of the one the store's number field gives. The answer is accepted
 // only when the printing's number ends in those digits.
-func matchBySKUNumber(b *matcher.Backend, card *Card, index int) (string, bool) {
+func matchBySKUNumber(b *matcher.Backend, card *storeCard, index int) (string, bool) {
 	digits := skuDigits(card.SKU)
 	if digits == "" || trailingNumber(card.Number) == trailingNumber(digits) {
 		return "", false
@@ -104,7 +104,7 @@ func matchBySKUNumber(b *matcher.Backend, card *Card, index int) (string, bool) 
 // the number its SKU's all-letter code prefixes, as the catalog files the
 // video game promos under one set, numbered PCK-001. Only a printing carrying
 // that very number, in the print run the listing states, is taken.
-func matchByShelfCode(b *matcher.Backend, card *Card, index int, input matcher.InputCard) (string, bool) {
+func matchByShelfCode(b *matcher.Backend, card *storeCard, index int, input matcher.InputCard) (string, bool) {
 	_, err := b.GetSetByName(input.Edition)
 	loc := skuNumberRe.FindStringSubmatchIndex(card.SKU)
 	if err == nil || loc == nil {

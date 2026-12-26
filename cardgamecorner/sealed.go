@@ -25,7 +25,7 @@ type Sealed struct {
 	logCallback mtgban.LogCallbackFunc
 
 	backend *matcher.Backend
-	client  *Client
+	client  *client
 
 	// productMap holds the datastore's products by the store's id, and
 	// mkmMap by their Cardmarket id.
@@ -44,7 +44,7 @@ func NewScraperSealed(b *matcher.Backend) (*Sealed, error) {
 	}
 	cgc := &Sealed{
 		backend:    b,
-		client:     NewClient(game),
+		client:     newClient(game),
 		productMap: map[string]string{},
 		mkmMap:     b.BuildSealedProductMap("mcmId"),
 		inventory:  mtgban.InventoryRecord{},
@@ -135,7 +135,7 @@ func sealedSaysAll(listing, product string) bool {
 
 // sealedName is the product's name as the catalog would write it, or false
 // where the name marks a printing in another language than English.
-func sealedName(product SealedProduct) (string, bool) {
+func sealedName(product sealedProduct) (string, bool) {
 	name := strings.TrimSpace(product.Name)
 	if tag := sealedLanguageTagRe.FindString(name); tag != "" && !strings.EqualFold(strings.TrimSpace(tag), "english") {
 		return "", false
@@ -158,7 +158,7 @@ const (
 )
 
 // matchProduct decides which datastore product a listing is.
-func (cgc *Sealed) matchProduct(product SealedProduct) mtgban.SealedMatch {
+func (cgc *Sealed) matchProduct(product sealedProduct) mtgban.SealedMatch {
 	match := mtgban.SealedMatch{StoreID: product.ID, Name: product.Name}
 	if uuid, found := cgc.productMap[product.ID]; found {
 		match.UUID = uuid
@@ -226,7 +226,7 @@ func (cgc *Sealed) findByName(name string) string {
 // findByImage returns the one product whose Cardmarket id the listing's image
 // is named after. The id says nothing of the language, which the caller has
 // settled.
-func (cgc *Sealed) findByImage(product SealedProduct) (string, mtgban.SealedVia) {
+func (cgc *Sealed) findByImage(product sealedProduct) (string, mtgban.SealedVia) {
 	image := mcmImageIDRe.FindStringSubmatch(product.Image)
 	if image == nil {
 		return "", 0
@@ -246,7 +246,7 @@ func (cgc *Sealed) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	products, err := cgc.client.GetSealed(ctx)
+	products, err := cgc.client.getSealed(ctx)
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}

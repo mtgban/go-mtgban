@@ -15,15 +15,15 @@ import (
 func TestPokemonFirstEdition(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
 	for _, tt := range []struct {
-		card Card
+		card storeCard
 		want string
 	}{
-		{Card{Name: "Shining Charizard", Edition: "Neo Destiny", Number: "107", Rarity: "Rare Secret"}, "107-105_89163_1steditionholofoil"},
-		{Card{Name: "Wartortle ", Edition: "Base", Number: "42", Rarity: "Uncommon"}, "042-102_107039_1stedition"},
-		{Card{Name: "Bebe's Search", Edition: "Mysterious Treasures", Number: "109", Rarity: "Uncommon"}, "109-123_83761"},
+		{storeCard{Name: "Shining Charizard", Edition: "Neo Destiny", Number: "107", Rarity: "Rare Secret"}, "107-105_89163_1steditionholofoil"},
+		{storeCard{Name: "Wartortle ", Edition: "Base", Number: "42", Rarity: "Uncommon"}, "042-102_107039_1stedition"},
+		{storeCard{Name: "Bebe's Search", Edition: "Mysterious Treasures", Number: "109", Rarity: "Uncommon"}, "109-123_83761"},
 	} {
 		card := tt.card
-		card.Variants = []Variant{{Print: "First Edition", Language: "EN", Foil: "Non Foil"}}
+		card.Variants = []storeVariant{{Print: "First Edition", Language: "EN", Foil: "Non Foil"}}
 		in, err := preprocessGame(b, &card, 0)
 		if err != nil {
 			t.Errorf("%s: preprocess: %v", card.Name, err)
@@ -63,19 +63,19 @@ func TestMatchPokemon(t *testing.T) {
 	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{363935: 169944}}
 	hoOh := "/products/pokemon/ho-/ho-oh-gx/sm-black-star-promos-ho-oh-gx-363935.jpg"
 	for _, tt := range []struct {
-		card Card
+		card storeCard
 		want string
 	}{
-		{Card{Name: "Pikachu", Edition: "McDonald's Collection 2019", Number: "6", Rarity: "Promo", SKU: "MCD190006"}, "006-012_200967_holofoil"},
-		{Card{Name: "Litten (Holo)", Edition: "McDonald's Collection 25th", Number: "15", Rarity: "Promo", SKU: "MCD250015V2"}, "015-025_232341_holofoil"},
-		{Card{Name: "Grass Energy", Edition: "Scarlet & Violet Energies", Number: "001", Rarity: "Common", SKU: "SVEen0001"}, "001_475425"},
-		{Card{Name: "Fire Energy (Cosmo Holo)", Edition: "Scarlet & Violet Energies", Number: "002", Rarity: "Rare Holo", SKU: "SVE0002"}, "002_517178_holofoil"},
-		{Card{Name: "Darkness Energy ", Edition: "Undaunted", Number: "79", Rarity: "Promo", SKU: "UD0079V2"}, "079-090_163857_reverseholofoil"},
-		{Card{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Oversized", SKU: "SM0080V2", Extra: hoOh}, "sm80_169944_holofoil"},
-		{Card{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Promo", SKU: "SM0080", Extra: hoOh}, "sm80_148425_holofoil"},
+		{storeCard{Name: "Pikachu", Edition: "McDonald's Collection 2019", Number: "6", Rarity: "Promo", SKU: "MCD190006"}, "006-012_200967_holofoil"},
+		{storeCard{Name: "Litten (Holo)", Edition: "McDonald's Collection 25th", Number: "15", Rarity: "Promo", SKU: "MCD250015V2"}, "015-025_232341_holofoil"},
+		{storeCard{Name: "Grass Energy", Edition: "Scarlet & Violet Energies", Number: "001", Rarity: "Common", SKU: "SVEen0001"}, "001_475425"},
+		{storeCard{Name: "Fire Energy (Cosmo Holo)", Edition: "Scarlet & Violet Energies", Number: "002", Rarity: "Rare Holo", SKU: "SVE0002"}, "002_517178_holofoil"},
+		{storeCard{Name: "Darkness Energy ", Edition: "Undaunted", Number: "79", Rarity: "Promo", SKU: "UD0079V2"}, "079-090_163857_reverseholofoil"},
+		{storeCard{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Oversized", SKU: "SM0080V2", Extra: hoOh}, "sm80_169944_holofoil"},
+		{storeCard{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Promo", SKU: "SM0080", Extra: hoOh}, "sm80_148425_holofoil"},
 	} {
 		card := tt.card
-		card.Variants = []Variant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
+		card.Variants = []storeVariant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
 		in, err := preprocess(b, &card, 0)
 		if err != nil {
 			t.Errorf("%s: preprocess: %v", card.SKU, err)

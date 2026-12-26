@@ -7,27 +7,27 @@ import (
 )
 
 func TestOwnersBySKU(t *testing.T) {
-	editions := []Edition{
+	editions := []storeEdition{
 		{ID: 1091, Name: "DCI Promo"},
 		{ID: 3105, Name: "Adventures in the Forgotten Realms"},
 		{ID: promoEditionID, Name: "Promo"},
 	}
 	listed := []listing{
 		// The catch-all edition loses to the shelf the card belongs on
-		{editions[2], Card{ID: 1, SKU: "p2024DCISLP023", Name: "Goblin Guide", OrigName: "Guida dei Goblin", Extra: "/goblin-guide.jpg"}},
-		{editions[0], Card{ID: 2, SKU: "p2024DCISLP023", Name: "Goblin Guide", OrigName: "Guida dei Goblin", Extra: "/goblin-guide.jpg"}},
+		{editions[2], storeCard{ID: 1, SKU: "p2024DCISLP023", Name: "Goblin Guide", OrigName: "Guida dei Goblin", Extra: "/goblin-guide.jpg"}},
+		{editions[0], storeCard{ID: 2, SKU: "p2024DCISLP023", Name: "Goblin Guide", OrigName: "Guida dei Goblin", Extra: "/goblin-guide.jpg"}},
 
 		// A repeat with the Italian name in the English field loses
-		{editions[1], Card{ID: 3, SKU: "AFR0205", Name: "Spoglie della Caccia", OrigName: "Spoglie della Caccia", Extra: "/spoils.jpg"}},
-		{editions[1], Card{ID: 4, SKU: "AFR0205", Name: "Spoils of the Hunt", OrigName: "Spoglie della Caccia", Extra: "/spoils.jpg"}},
+		{editions[1], storeCard{ID: 3, SKU: "AFR0205", Name: "Spoglie della Caccia", OrigName: "Spoglie della Caccia", Extra: "/spoils.jpg"}},
+		{editions[1], storeCard{ID: 4, SKU: "AFR0205", Name: "Spoils of the Hunt", OrigName: "Spoglie della Caccia", Extra: "/spoils.jpg"}},
 
 		// So does one without an image, whatever its id
-		{editions[1], Card{ID: 5, SKU: "DSC0033", Name: "Experimental Lab", OrigName: "Laboratorio", Extra: "/noimage.png"}},
-		{editions[1], Card{ID: 6, SKU: "DSC0033", Name: "Experimental Lab", OrigName: "Laboratorio", Extra: "/lab.jpg"}},
+		{editions[1], storeCard{ID: 5, SKU: "DSC0033", Name: "Experimental Lab", OrigName: "Laboratorio", Extra: "/noimage.png"}},
+		{editions[1], storeCard{ID: 6, SKU: "DSC0033", Name: "Experimental Lab", OrigName: "Laboratorio", Extra: "/lab.jpg"}},
 
 		// Between equals, the lower id
-		{editions[1], Card{ID: 8, SKU: "DFT0212", Name: "Loot", OrigName: "Loot", Extra: "/loot.jpg"}},
-		{editions[1], Card{ID: 7, SKU: "DFT0212", Name: "Loot", OrigName: "Loot", Extra: "/loot.jpg"}},
+		{editions[1], storeCard{ID: 8, SKU: "DFT0212", Name: "Loot", OrigName: "Loot", Extra: "/loot.jpg"}},
+		{editions[1], storeCard{ID: 7, SKU: "DFT0212", Name: "Loot", OrigName: "Loot", Extra: "/loot.jpg"}},
 	}
 
 	owners := ownersBySKU(listed, editions)

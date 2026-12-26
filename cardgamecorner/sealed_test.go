@@ -42,7 +42,7 @@ func TestSealedName(t *testing.T) {
 		{"Star Trek: Prerelease Pack Italiano", "", false},
 		{"Magic Booster Boxes - Shadows over Innistrad (36 Boosters) Japanese", "", false},
 	} {
-		got, english := sealedName(SealedProduct{Name: tt.title})
+		got, english := sealedName(sealedProduct{Name: tt.title})
 		if got != tt.want || english != tt.english {
 			t.Errorf("sealedName(%q) = %q, %v, want %q, %v", tt.title, got, english, tt.want, tt.english)
 		}
@@ -51,7 +51,7 @@ func TestSealedName(t *testing.T) {
 
 func TestSealedMatchProduct(t *testing.T) {
 	type listing struct {
-		product SealedProduct
+		product sealedProduct
 		want    string
 		via     mtgban.SealedVia
 		reason  string
@@ -68,38 +68,38 @@ func TestSealedMatchProduct(t *testing.T) {
 			},
 			[]string{"Theros Booster Box", "Star Trek Draft Night", "Star Trek Bundle", "Marvel Super Heroes Bundle"},
 			[]listing{
-				{SealedProduct{ID: "7", Name: "Anything the id names", Language: "IT"}, "Theros Booster Box", mtgban.SealedByID, ""},
+				{sealedProduct{ID: "7", Name: "Anything the id names", Language: "IT"}, "Theros Booster Box", mtgban.SealedByID, ""},
 				// The store leaves the name and language of a product empty
 				// now and then: its id still names it, and nothing else does.
-				{SealedProduct{ID: "7"}, "Theros Booster Box", mtgban.SealedByID, ""},
-				{SealedProduct{ID: "13", Language: "EN", Image: "/prodotti/897536.png"}, "", mtgban.SealedRefused, sealedNoMatch},
+				{sealedProduct{ID: "7"}, "Theros Booster Box", mtgban.SealedByID, ""},
+				{sealedProduct{ID: "13", Language: "EN", Image: "/prodotti/897536.png"}, "", mtgban.SealedRefused, sealedNoMatch},
 				// The image's Cardmarket id settles a name the resolver
 				// could not read.
-				{SealedProduct{ID: "8", Name: "MTG Frattura della Realtà Draft Night English", Language: "EN", Image: "/prodotti/897536.png"}, "Star Trek Draft Night", mtgban.SealedByBridge, ""},
-				{SealedProduct{ID: "9", Name: "MTG - Star Trek Fat Pack Bundle English", Language: "EN", Image: "/prodotti/Immagine.jpg"}, "Star Trek Bundle", mtgban.SealedByName, ""},
-				{SealedProduct{ID: "10", Name: "MTG - Star Trek Fat Pack Bundle Italiano", Language: "IT"}, "", mtgban.SealedRefused, sealedLanguage},
-				{SealedProduct{ID: "11", Name: "Theros Booster Box English", Language: "EN"}, "", mtgban.SealedRefused, sealedHoldsOwnID},
+				{sealedProduct{ID: "8", Name: "MTG Frattura della Realtà Draft Night English", Language: "EN", Image: "/prodotti/897536.png"}, "Star Trek Draft Night", mtgban.SealedByBridge, ""},
+				{sealedProduct{ID: "9", Name: "MTG - Star Trek Fat Pack Bundle English", Language: "EN", Image: "/prodotti/Immagine.jpg"}, "Star Trek Bundle", mtgban.SealedByName, ""},
+				{sealedProduct{ID: "10", Name: "MTG - Star Trek Fat Pack Bundle Italiano", Language: "IT"}, "", mtgban.SealedRefused, sealedLanguage},
+				{sealedProduct{ID: "11", Name: "Theros Booster Box English", Language: "EN"}, "", mtgban.SealedRefused, sealedHoldsOwnID},
 				// A set of scene boxes is not the bundle.
-				{SealedProduct{ID: "12", Name: "Bundle Scene Box Set Marvel Super Heroes English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
+				{sealedProduct{ID: "12", Name: "Bundle Scene Box Set Marvel Super Heroes English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
 			},
 		},
 		matcher.GamePokemon: {
 			nil,
 			[]string{"Perfect Order 3 Pack Blister [Chikorita]", "V Battle Deck [Corviknight V]"},
 			[]listing{
-				{SealedProduct{ID: "1", Name: "Pokémon V Battle Deck - Corviknight V English", Language: "EN"}, "V Battle Deck [Corviknight V]", mtgban.SealedByName, ""},
+				{sealedProduct{ID: "1", Name: "Pokémon V Battle Deck - Corviknight V English", Language: "EN"}, "V Battle Deck [Corviknight V]", mtgban.SealedByName, ""},
 				// Each blister comes in two versions, and the listing does
 				// not say which.
-				{SealedProduct{ID: "2", Name: "Perfect Order - 3 Pack Blister English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
-				{SealedProduct{ID: "3", Name: "Pokemon Toolkit 2026 (IT) English", Language: "EN"}, "", mtgban.SealedRefused, sealedLanguage},
+				{sealedProduct{ID: "2", Name: "Perfect Order - 3 Pack Blister English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
+				{sealedProduct{ID: "3", Name: "Pokemon Toolkit 2026 (IT) English", Language: "EN"}, "", mtgban.SealedRefused, sealedLanguage},
 			},
 		},
 		matcher.GameYuGiOh: {
 			nil,
 			[]string{"25th Anniversary Rarity Collection Booster Box", "Duelist Nexus Booster Box [1st Edition]"},
 			[]listing{
-				{SealedProduct{ID: "1", Name: "Duelist Nexus Booster Box English", Language: "EN"}, "Duelist Nexus Booster Box [1st Edition]", mtgban.SealedByName, ""},
-				{SealedProduct{ID: "2", Name: "Rarity Collection 2 25th Anniversary Booster Box English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
+				{sealedProduct{ID: "1", Name: "Duelist Nexus Booster Box English", Language: "EN"}, "Duelist Nexus Booster Box [1st Edition]", mtgban.SealedByName, ""},
+				{sealedProduct{ID: "2", Name: "Rarity Collection 2 25th Anniversary Booster Box English", Language: "EN"}, "", mtgban.SealedRefused, sealedNoMatch},
 			},
 		},
 	} {

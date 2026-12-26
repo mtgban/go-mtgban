@@ -195,7 +195,7 @@ var storeEnergyNumberRe = regexp.MustCompile(`^E[0-9]{3}$`)
 
 // pokemonName reads the name of a Pokemon listing, whose wording the store
 // spells its own way.
-func pokemonName(card *Card) string {
+func pokemonName(card *storeCard) string {
 	name := deltaSpeciesRe.ReplaceAllString(strings.TrimSpace(card.Name), "")
 
 	// A "?" stands for the symbol of the sex, which the original name may
@@ -293,7 +293,7 @@ var pokemonInsertRe = regexp.MustCompile(`^((Online|Live) Code Card|VSTAR Marker
 
 // preprocessGame reads a card of any game but Magic, whose listings name the
 // card, its set and its collector number plainly.
-func preprocessGame(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, error) {
+func preprocessGame(b *matcher.Backend, card *storeCard, index int) (*matcher.InputCard, error) {
 	// Graded slabs are sold on shelves of their own
 	if strings.Contains(card.Edition, "Gradat") {
 		return nil, matcher.ErrUnsupported
@@ -376,7 +376,7 @@ var onePiecePromoShelfRe = regexp.MustCompile(`^[A-Z]{2}[0-9]{2} - (.+): Promo$`
 var unbracketedVersionRe = regexp.MustCompile(`^(.+?) (V\.[0-9]+ - [^()]*?)\s*\)$`)
 
 // gameInput reads a listing's wording the way the game's rules expect it.
-func gameInput(game matcher.Game, card *Card, index int) *matcher.InputCard {
+func gameInput(game matcher.Game, card *storeCard, index int) *matcher.InputCard {
 	name := card.Name
 	number := card.Number
 	variant := card.Variants[index]
@@ -461,7 +461,7 @@ func gameInput(game matcher.Game, card *Card, index int) *matcher.InputCard {
 // gameFinish names the finish a listing prices, for the games whose
 // printings the foil flag cannot tell apart: a print run, and Pokemon's two
 // holo treatments.
-func gameFinish(game matcher.Game, card *Card, variant Variant, rainbow bool) string {
+func gameFinish(game matcher.Game, card *storeCard, variant storeVariant, rainbow bool) string {
 	firstEdition := variant.Print == "First Edition"
 	switch game {
 	case matcher.GameYuGiOh:

@@ -38,7 +38,7 @@ func TestMatchByProductImage(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			id, found := cgc.matchByProductImage(&Card{Name: tt.name, Extra: tt.image, Number: tt.number}, &matcher.InputCard{})
+			id, found := cgc.matchByProductImage(&storeCard{Name: tt.name, Extra: tt.image, Number: tt.number}, &matcher.InputCard{})
 			if found != (tt.want != "") || id != tt.want {
 				t.Errorf("matchByProductImage() = %q, %v, want %q", id, found, tt.want)
 			}
@@ -63,7 +63,7 @@ func TestMatchImageUnnumbered(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			card := &Card{Name: tt.name, Extra: image, Number: tt.number}
+			card := &storeCard{Name: tt.name, Extra: image, Number: tt.number}
 			id, found := cgc.matchImage(card, &matcher.InputCard{Name: "Monkey.D.Luffy"}, true)
 			if found != tt.want {
 				t.Errorf("matchImage() = %q, %v, want %v", id, found, tt.want)
@@ -99,7 +99,7 @@ func TestMatchByProductImagePokemon(t *testing.T) {
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			card := &Card{Extra: tt.image, Number: tt.number, SKU: tt.sku}
+			card := &storeCard{Extra: tt.image, Number: tt.number, SKU: tt.sku}
 			id, found := cgc.matchByProductImage(card, &matcher.InputCard{Finish: "Holofoil"})
 			if found != (tt.want != "") || id != tt.want {
 				t.Errorf("matchByProductImage() = %q, %v, want %q", id, found, tt.want)
@@ -115,7 +115,7 @@ func TestMatchImageUnnumberedPokemon(t *testing.T) {
 	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{275577: 108589}}
 	image := "/products/pokemon/anc/ancient-mew-pokmon-the-movie/pokemon-promo-ancient-mew-pokmon-the-movie-275577.jpg"
 
-	card := &Card{Name: "Ancient Mew (Pokémon The Movie)", Extra: image, SKU: "PR0011V1"}
+	card := &storeCard{Name: "Ancient Mew (Pokémon The Movie)", Extra: image, SKU: "PR0011V1"}
 	id, found := cgc.matchImage(card, &matcher.InputCard{Name: "Ancient Mew", Finish: "Holofoil"}, true)
 	if !found || id != "1_108589_holofoil" {
 		t.Errorf("matchImage() = %q, %v, want 1_108589_holofoil", id, found)
@@ -146,7 +146,7 @@ func TestStatesNumber(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
 			cgc := &Cardgamecorner{backend: &matcher.Backend{Game: tt.game}}
-			got := cgc.statesNumber(&Card{Name: tt.name, Number: tt.listed}, tt.number)
+			got := cgc.statesNumber(&storeCard{Name: tt.name, Number: tt.listed}, tt.number)
 			if got != tt.want {
 				t.Errorf("statesNumber() = %v, want %v", got, tt.want)
 			}
@@ -163,49 +163,49 @@ func TestMatchYuGiOh(t *testing.T) {
 
 	tests := []struct {
 		desc  string
-		card  Card
+		card  storeCard
 		print string
 		want  string
 	}{
 		{
 			"the image names the stamped version",
-			Card{Name: "Raigeki (V.2 - Ultra Rare)V1", Edition: "Rarity Collection 5", Rarity: "Ultra Rare", Number: "110", SKU: "RA05V2110V1", Extra: "/prodotti/singles/ygo/ra05/raigeki-v2-ultra-rare-v2_881339.jpg"},
+			storeCard{Name: "Raigeki (V.2 - Ultra Rare)V1", Edition: "Rarity Collection 5", Rarity: "Ultra Rare", Number: "110", SKU: "RA05V2110V1", Extra: "/prodotti/singles/ygo/ra05/raigeki-v2-ultra-rare-v2_881339.jpg"},
 			"First Edition", "ra05-en110_687251_1stedition",
 		},
 		{
 			"the image places what the wording refuses",
-			Card{Name: "Polymerization (V.3 - Secret Rare)", Edition: "Quarter Century Bonanza", Rarity: "Secret Rare", Number: "051", SKU: "RA03V3051V1", Extra: "/prodotti/singles/ygo/ra03/polymerization-v3-secret-rare_797782.jpg"},
+			storeCard{Name: "Polymerization (V.3 - Secret Rare)", Edition: "Quarter Century Bonanza", Rarity: "Secret Rare", Number: "051", SKU: "RA03V3051V1", Extra: "/prodotti/singles/ygo/ra03/polymerization-v3-secret-rare_797782.jpg"},
 			"First Edition", "ra03-en051_593867_1stedition",
 		},
 		{
 			"an image of another rarity",
-			Card{Name: "Flamvell Commando (V.1 - Ultra Rare)", Edition: "Ancient Prophecy", Rarity: "Ultra Rare", Number: "086", SKU: "ANPR0086V1", Extra: "/products/ygo/fla/flamvell-commando-v1-ultra-rare/ancient-prophecy-flamvell-commando-v1-ultra-rare-109543.jpg"},
+			storeCard{Name: "Flamvell Commando (V.1 - Ultra Rare)", Edition: "Ancient Prophecy", Rarity: "Ultra Rare", Number: "086", SKU: "ANPR0086V1", Extra: "/products/ygo/fla/flamvell-commando-v1-ultra-rare/ancient-prophecy-flamvell-commando-v1-ultra-rare-109543.jpg"},
 			"Unl.", "anpr-en086_33209_unlimited",
 		},
 		{
 			"an EN copy on an old shelf",
-			Card{Name: "Basic Insect", Edition: "Legend of Blue Eyes White Dragon ENG (LOB)", Rarity: "Common", Number: "008", SKU: "LOB0008", Extra: "/products/ygo/bas/basic-insect/legend-of-blue-eyes-white-dragon-basic-insect-102098.jpg"},
+			storeCard{Name: "Basic Insect", Edition: "Legend of Blue Eyes White Dragon ENG (LOB)", Rarity: "Common", Number: "008", SKU: "LOB0008", Extra: "/products/ygo/bas/basic-insect/legend-of-blue-eyes-white-dragon-basic-insect-102098.jpg"},
 			"Unl.", "lob-e006_unlimited",
 		},
 		{
 			"the image directory names the card the English name does not",
-			Card{Name: "Destiny Hero - Blade Master", Edition: "Duelist Pack: Aster Phoenix", Rarity: "Ultra Rare", Number: "011", SKU: "DP050011", Extra: "/products/ygo/des/destiny-hero-malicious/duelist-pack-aster-phoenix-destiny-hero-malicious-102954.jpg"},
+			storeCard{Name: "Destiny Hero - Blade Master", Edition: "Duelist Pack: Aster Phoenix", Rarity: "Ultra Rare", Number: "011", SKU: "DP050011", Extra: "/products/ygo/des/destiny-hero-malicious/duelist-pack-aster-phoenix-destiny-hero-malicious-102954.jpg"},
 			"First Edition", "dp05-en011_25632_1stedition",
 		},
 		{
 			"an image directory that is a set code is not a card",
-			Card{Name: "Cosmo Queen the Qeen of Prayers", Edition: "The Infinite Forbidden", Rarity: "Common", Number: "024", SKU: "INFO0024", Extra: "/prodotti/singles/ygo/info/cosmo-queen-the-queen-of-prayers_778153.jpg"},
+			storeCard{Name: "Cosmo Queen the Qeen of Prayers", Edition: "The Infinite Forbidden", Rarity: "Common", Number: "024", SKU: "INFO0024", Extra: "/prodotti/singles/ygo/info/cosmo-queen-the-queen-of-prayers_778153.jpg"},
 			"First Edition", "",
 		},
 		{
 			"an image of another print run",
-			Card{Name: "Protecting Spirit Loagaeth", Edition: "Dawn of Majesty", Rarity: "Super Rare", Number: "025", SKU: "DAMA0025", Extra: "/products/ygo/pro/protecting-spirit-loagaeth/dawn-of-majesty-protecting-spirit-loagaeth-573505.jpg"},
+			storeCard{Name: "Protecting Spirit Loagaeth", Edition: "Dawn of Majesty", Rarity: "Super Rare", Number: "025", SKU: "DAMA0025", Extra: "/products/ygo/pro/protecting-spirit-loagaeth/dawn-of-majesty-protecting-spirit-loagaeth-573505.jpg"},
 			"Unl.", "",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			tt.card.Variants = []Variant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
+			tt.card.Variants = []storeVariant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
 			input, err := preprocess(b, &tt.card, 0)
 			if err != nil {
 				t.Fatal(err)

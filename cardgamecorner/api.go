@@ -11,15 +11,15 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
-// Edition is a set as Card Game Corner files it for selling.
-type Edition struct {
+// storeEdition is a set as Card Game Corner files it for selling.
+type storeEdition struct {
 	ID   int    `json:"Id"`
 	Name string `json:"Espansione"`
 }
 
-// Card is one card on sale, with the copies in stock in each condition,
+// storeCard is one card on sale, with the copies in stock in each condition,
 // finish and language.
-type Card struct {
+type storeCard struct {
 	ID       int
 	SKU      string
 	Name     string
@@ -30,11 +30,11 @@ type Card struct {
 	OrigName string
 	URL      string
 	Number   string
-	Variants []Variant
+	Variants []storeVariant
 }
 
-// Variant is the stock of a card in one condition, finish and language.
-type Variant struct {
+// storeVariant is the stock of a card in one condition, finish and language.
+type storeVariant struct {
 	ID        int     `json:"idproduct"`
 	SKU       string  `json:"sku"`
 	Print     string  `json:"p1"`
@@ -63,8 +63,8 @@ type single struct {
 	Rarity   raw[[]string] `json:"p2"`
 }
 
-func (s *single) card() Card {
-	card := Card{
+func (s *single) card() storeCard {
+	card := storeCard{
 		ID:       int(s.ID.Raw),
 		SKU:      s.SKU.Raw,
 		Name:     s.ModelEn.Raw,
@@ -122,22 +122,22 @@ const (
 	promoEditionID = 1113
 )
 
-// Client reads the Card Game Corner storefront's catalog and stock.
-type Client struct {
+// client reads the Card Game Corner storefront's catalog and stock.
+type client struct {
 	client *http.Client
 	game   string
 }
 
-// NewClient returns a client for one of the storefront's games, named the
+// newClient returns a client for one of the storefront's games, named the
 // way it names them (GameMagic, GamePokemon, ...).
-func NewClient(game string) *Client {
-	cgc := Client{}
+func newClient(game string) *client {
+	cgc := client{}
 	cgc.client = mtgban.NewHTTPClient()
 	cgc.game = game
 	return &cgc
 }
 
-func (cgc *Client) do(ctx context.Context, method, endpoint string, body, out any) error {
+func (cgc *client) do(ctx context.Context, method, endpoint string, body, out any) error {
 	var reqBody bytes.Buffer
 	if body != nil {
 		err := json.NewEncoder(&reqBody).Encode(body)
@@ -164,9 +164,9 @@ func (cgc *Client) do(ctx context.Context, method, endpoint string, body, out an
 	return json.NewDecoder(resp.Body).Decode(out)
 }
 
-// GetEditionList returns the editions Card Game Corner sells, by id and name.
-func (cgc *Client) GetEditionList(ctx context.Context, addPromoEd bool) ([]Edition, error) {
-	var editionList []Edition
+// getEditionList returns the editions Card Game Corner sells, by id and name.
+func (cgc *client) getEditionList(ctx context.Context, addPromoEd bool) ([]storeEdition, error) {
+	var editionList []storeEdition
 	err := cgc.do(ctx, http.MethodGet, fmt.Sprintf(editionsEndpt, cgc.game), nil, &editionList)
 	if err != nil {
 		return nil, err
@@ -174,7 +174,7 @@ func (cgc *Client) GetEditionList(ctx context.Context, addPromoEd bool) ([]Editi
 
 	if addPromoEd {
 		// This edition is not present in the normal callback
-		editionList = append(editionList, Edition{
+		editionList = append(editionList, storeEdition{
 			ID:   promoEditionID,
 			Name: "Promo",
 		})
@@ -183,9 +183,9 @@ func (cgc *Client) GetEditionList(ctx context.Context, addPromoEd bool) ([]Editi
 	return editionList, nil
 }
 
-// GetInventoryForEdition returns the cards of an edition that have any copy
-// in stock, without their stock: GetVariants reads that by SKU.
-func (cgc *Client) GetInventoryForEdition(ctx context.Context, edition Edition) ([]Card, error) {
+// getInventoryForEdition returns the cards of an edition that have any copy
+// in stock, without their stock: getVariants reads that by SKU.
+func (cgc *client) getInventoryForEdition(ctx context.Context, edition storeEdition) ([]storeCard, error) {
 	// The loader holds no art series card
 	if strings.Contains(edition.Name, "Art Series") {
 		return nil, nil
@@ -199,7 +199,7 @@ func (cgc *Client) GetInventoryForEdition(ctx context.Context, edition Edition) 
 	}
 	search.Page.Size = singlesPageSize
 
-	var cards []Card
+	var cards []storeCard
 	for page := 1; ; page++ {
 		search.Page.Current = page
 
@@ -218,11 +218,11 @@ func (cgc *Client) GetInventoryForEdition(ctx context.Context, edition Edition) 
 	}
 }
 
-// GetVariants returns the stock of the cards with the given SKUs, in every
+// getVariants returns the stock of the cards with the given SKUs, in every
 // condition, finish and language. The search answers rows out of stock too,
 // asked for available ones or not, so a caller still checks the quantity.
-func (cgc *Client) GetVariants(ctx context.Context, skus []string) ([]Variant, error) {
-	var variants []Variant
+func (cgc *client) getVariants(ctx context.Context, skus []string) ([]storeVariant, error) {
+	var variants []storeVariant
 	err := cgc.do(ctx, http.MethodPost, variantsEndpt, variantsRequest{
 		OnlyAvailable: true,
 		SKUs:          skus,
@@ -233,9 +233,9 @@ func (cgc *Client) GetVariants(ctx context.Context, skus []string) ([]Variant, e
 	return variants, nil
 }
 
-// SealedProduct is one sealed product on sale, in one language: the store
+// sealedProduct is one sealed product on sale, in one language: the store
 // lists each language of a product on its own.
-type SealedProduct struct {
+type sealedProduct struct {
 	ID       string
 	SKU      string
 	Name     string
@@ -264,9 +264,9 @@ type productsResponse struct {
 	Results []sealedResult `json:"results"`
 }
 
-// GetSealed returns the sealed products in stock. A product's price is the
+// getSealed returns the sealed products in stock. A product's price is the
 // one it sells at, after any discount.
-func (cgc *Client) GetSealed(ctx context.Context) ([]SealedProduct, error) {
+func (cgc *client) getSealed(ctx context.Context) ([]sealedProduct, error) {
 	var search searchQuery
 	search.Filters.All = []map[string]any{
 		{"game": cgc.game},
@@ -275,7 +275,7 @@ func (cgc *Client) GetSealed(ctx context.Context) ([]SealedProduct, error) {
 	}
 	search.Page.Size = singlesPageSize
 
-	var products []SealedProduct
+	var products []sealedProduct
 	for page := 1; ; page++ {
 		search.Page.Current = page
 
@@ -285,7 +285,7 @@ func (cgc *Client) GetSealed(ctx context.Context) ([]SealedProduct, error) {
 			return nil, err
 		}
 		for _, r := range response.Results {
-			products = append(products, SealedProduct{
+			products = append(products, sealedProduct{
 				ID:       r.ID.Raw,
 				SKU:      r.SKU.Raw,
 				Name:     r.ModelEn.Raw,
