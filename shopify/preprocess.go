@@ -582,7 +582,8 @@ func skuTitle(p product, v variant) (listing, bool) {
 		l.origin, l.number = origin, origin+"-"+cleanNumber(number)
 	}
 	id := skuIDRE.FindStringSubmatch(v.SKU)
-	if id != nil {
+	// "MTG-PLST-287-1" has the number alone
+	if id != nil && id[1] != m[4] {
 		l.tcgID = id[1]
 	}
 	l.readBack(m[4])
@@ -1180,8 +1181,8 @@ func sameNumber(number string, l listing) bool {
 
 // onlyPrinting finds a name printed once in its set, whose number a shop can
 // have from another source: old sets carried none, and a promo shelf counts
-// its cards from 1. A number past the regular cards of any other set means a
-// printing the datastore lacks.
+// its cards from 1. A number past the regular cards of any other set, or a
+// TCGplayer id that is not the printing's, means one the datastore lacks.
 func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
 	set, found := b.Sets[l.setCode]
 	if !found || set.Type == "box" || set.Type != "promo" && atoi(digits(l.number)) > set.BaseSetSize {
@@ -1210,6 +1211,10 @@ func onlyPrinting(b *matcher.Backend, l listing, name string) (string, error) {
 		return "", nil
 	}
 	if len(cards) != 1 || !soldAs(cards[0], l) || !promoAgrees(b, l, cards[0]) || !treatmentAgrees(b, l, cards[0]) {
+		return "", nil
+	}
+	theirs := cards[0].Identifiers["tcgplayerProductId"]
+	if l.tcgID != "" && theirs != "" && theirs != l.tcgID {
 		return "", nil
 	}
 	// A picture of the card's other printing in the set is the shop's copy
