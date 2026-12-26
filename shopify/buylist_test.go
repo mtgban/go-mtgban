@@ -174,8 +174,19 @@ func TestTakeFinish(t *testing.T) {
 	if b.takeFinish(&l, "nonfoil") {
 		t.Error("a foil was taken at the nonfoil's price")
 	}
+	l = listing{etched: true}
+	if b.takeFinish(&l, "nonfoil") {
+		t.Error("an etched foil was taken at the nonfoil's price")
+	}
 	l = listing{}
-	if !b.takeFinish(&l, "foil") || !l.foil {
+	if b.takeFinish(&l, "") {
+		t.Error("an offer of no finish was taken")
+	}
+	if !b.takeFinish(&l, "foil") || !l.foil || l.etched {
 		t.Error("an unworded foil was not taken as one")
+	}
+	l = listing{}
+	if !b.takeFinish(&l, "etched") || !l.etched {
+		t.Error("an unworded etched foil was not taken as one")
 	}
 }

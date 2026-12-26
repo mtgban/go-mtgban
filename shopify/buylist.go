@@ -131,7 +131,7 @@ func (b *buyer) processOffers(sp storepass.Product) {
 	}
 	if !b.takeFinish(&l, sp.SelectedFinish) {
 		b.refused++
-		b.printf("%q is priced as %s", p.Title, sp.SelectedFinish)
+		b.printf("%q is priced as %q", p.Title, sp.SelectedFinish)
 		return
 	}
 	cardID, err := b.match(l)
@@ -188,10 +188,11 @@ func (b *buyer) takeFinish(l *listing, selected string) bool {
 	paid := matcher.FinishSlug(selected)
 	switch b.backend.Game {
 	case matcher.GameMagic:
-		if l.foil && paid == matcher.FinishNonfoil {
+		if selected == "" || (l.foil || l.etched) && paid == matcher.FinishNonfoil {
 			return false
 		}
 		l.foil = paid != matcher.FinishNonfoil
+		l.etched = l.etched || paid == matcher.FinishEtched
 	case matcher.GameFleshAndBlood:
 		// What was read is a tag's, wrong on some foils
 		l.finish = selected
