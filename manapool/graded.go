@@ -83,6 +83,7 @@ func (mp *Graded) price(list []Product) {
 
 		// The seller's own condition is left out: nearly every slab claims none
 		slab, grade, unread := readSlab(*card.Unique.Grading)
+		slab.Cert = card.Unique.Grading.CertNumber
 		if unread != "" {
 			mp.printf(mtgban.UnreadSlabFormat, unread)
 		}

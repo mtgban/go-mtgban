@@ -174,14 +174,14 @@ func TestGradedSeller(t *testing.T) {
 	slices.Sort(got)
 	want := []string{
 		"ABU Games 2ED 262 foil=false NM 9000.00 x1",
-		"ABU Games Graded 2ED 262 foil=false NM 20000.00 x1 {Grader:BGS Score:10 Label:Black Label}",
-		"ABU Games Graded 2ED 262 foil=false NM 5000.00 x1 {Grader:CGC Score:0 Label:CGC Less than 8 SP}",
-		"ABU Games Graded 2ED 262 foil=false NM 7000.00 x1 {Grader:BGS Score:9 Label:}",
-		"ABU Games Graded 2ED 262 foil=false SP 6324.99 x1 {Grader:BGS Score:8 Label:}",
-		"ABU Games Graded 2ED 262 foil=false SP 6324.99 x1 {Grader:BGS Score:8.5 Label:}",
-		"ABU Games Graded PLC 73 foil=true MP 25.45 x1 {Grader:BGS Score:0 Label:Less than 8}",
-		"ABU Games Graded PUMA U5 foil=true NM 124.69 x1 {Grader:CGC Score:9.5 Label:}",
-		"ABU Games Graded PUMA U5 foil=true NM 129.69 x1 {Grader:CGC Score:9.5 Label:}",
+		"ABU Games Graded 2ED 262 foil=false NM 20000.00 x1 {Grader:BGS Score:10 Label:Black Label Cert:}",
+		"ABU Games Graded 2ED 262 foil=false NM 5000.00 x1 {Grader:CGC Score:0 Label:CGC Less than 8 SP Cert:}",
+		"ABU Games Graded 2ED 262 foil=false NM 7000.00 x1 {Grader:BGS Score:9 Label: Cert:}",
+		"ABU Games Graded 2ED 262 foil=false SP 6324.99 x1 {Grader:BGS Score:8 Label: Cert:}",
+		"ABU Games Graded 2ED 262 foil=false SP 6324.99 x1 {Grader:BGS Score:8.5 Label: Cert:}",
+		"ABU Games Graded PLC 73 foil=true MP 25.45 x1 {Grader:BGS Score:0 Label:Less than 8 Cert:}",
+		"ABU Games Graded PUMA U5 foil=true NM 124.69 x1 {Grader:CGC Score:9.5 Label: Cert:}",
+		"ABU Games Graded PUMA U5 foil=true NM 129.69 x1 {Grader:CGC Score:9.5 Label: Cert:}",
 	}
 	if !slices.Equal(got, want) {
 		t.Errorf("inventory:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
