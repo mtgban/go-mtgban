@@ -117,7 +117,7 @@ var skippedEditions = map[string]bool{
 }
 
 func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
-	editions, err := GetEditions(ctx, en.storeClient)
+	editions, err := getEditions(ctx, en.storeClient)
 	if err != nil {
 		return err
 	}
@@ -132,16 +132,16 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 	// One request at a time, since the store's firewall blocks a burst. Each
 	// edition's first page says how many listings it has in stock.
 	pace := pacer{name: "store", floor: storePause, pause: storePause, wait: waitPace, logf: en.printf}
-	var listings []Listing
+	var listings []storeListing
 	var lost int
 	for _, edition := range ids {
 		pages := 1
 		for page := 1; page <= pages; page++ {
-			var items []Listing
+			var items []storeListing
 			var count int
 			err := pace.do(ctx, func() error {
 				var err error
-				items, count, err = GetStorePage(ctx, en.storeClient, edition, page)
+				items, count, err = getStorePage(ctx, en.storeClient, edition, page)
 				if errors.Is(err, errForbidden) {
 					return &throttle{retryAfter: storeBlock}
 				}
@@ -180,7 +180,7 @@ func (en *Enndal) loadStore(ctx context.Context, rate float64) error {
 	return nil
 }
 
-func (en *Enndal) addListing(listing Listing, rate float64) {
+func (en *Enndal) addListing(listing storeListing, rate float64) {
 	for _, r := range listing.Rows {
 		if r.Stock <= 0 || r.Price <= 0 {
 			continue

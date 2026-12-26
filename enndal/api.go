@@ -28,15 +28,16 @@ const (
 	storePageSize = 100
 )
 
-// Edition is a top-level edition of the store, as its category tree names it.
-type Edition struct {
+// storeEdition is a top-level edition of the store, as its category tree names
+// it.
+type storeEdition struct {
 	ID   string
 	Name string
 }
 
-// Listing is one product on a store page: a printing, with a row per language
+// storeListing is one product on a store page: a printing, with a row per language
 // and grade it is sold in.
-type Listing struct {
+type storeListing struct {
 	ID    string
 	Title string
 
@@ -44,11 +45,11 @@ type Listing struct {
 	// "TRK-MW-0007-JP-NM-normal".
 	Code string
 
-	Rows []Row
+	Rows []storeRow
 }
 
-// Row is one language and grade of a listing.
-type Row struct {
+// storeRow is one language and grade of a listing.
+type storeRow struct {
 	// Label is the language and grade, "English NM", with any variant
 	// after: "English NM (Fully Foiled)", "プロモパック版(Japanese) NM".
 	Label string
@@ -57,8 +58,8 @@ type Row struct {
 	Price, Stock int
 }
 
-// GetEditions returns the store's top-level editions.
-func GetEditions(ctx context.Context, client *http.Client) ([]Edition, error) {
+// getEditions returns the store's top-level editions.
+func getEditions(ctx context.Context, client *http.Client) ([]storeEdition, error) {
 	body, err := get(ctx, client, storeURL+"/")
 	if err != nil {
 		return nil, err
@@ -66,9 +67,9 @@ func GetEditions(ctx context.Context, client *http.Client) ([]Edition, error) {
 	return parseEditions(bytes.NewReader(body))
 }
 
-// GetStorePage returns one page of an edition's in-stock listings and the
+// getStorePage returns one page of an edition's in-stock listings and the
 // number of in-stock listings in the edition.
-func GetStorePage(ctx context.Context, client *http.Client, edition string, page int) ([]Listing, int, error) {
+func getStorePage(ctx context.Context, client *http.Client, edition string, page int) ([]storeListing, int, error) {
 	v := url.Values{}
 	v.Set("category_id", edition)
 	v.Set("disp_number", strconv.Itoa(storePageSize))
@@ -108,12 +109,12 @@ func get(ctx context.Context, client *http.Client, link string) ([]byte, error) 
 	return body, nil
 }
 
-func parseEditions(r io.Reader) ([]Edition, error) {
+func parseEditions(r io.Reader) ([]storeEdition, error) {
 	doc, err := goquery.NewDocumentFromReader(r)
 	if err != nil {
 		return nil, err
 	}
-	var editions []Edition
+	var editions []storeEdition
 	doc.Find("#categorytree p.level1 a").Each(func(_ int, s *goquery.Selection) {
 		link, err := url.Parse(s.AttrOr("href", ""))
 		if err != nil {
@@ -124,7 +125,7 @@ func parseEditions(r io.Reader) ([]Edition, error) {
 			return
 		}
 		name := strings.TrimSpace(s.Clone().Children().Remove().End().Text())
-		editions = append(editions, Edition{ID: id, Name: name})
+		editions = append(editions, storeEdition{ID: id, Name: name})
 	})
 	if len(editions) == 0 {
 		return nil, errors.New("store page lists no editions")
@@ -138,7 +139,7 @@ var (
 	reQuantity = regexp.MustCompile(`\((\d+)\)`)
 )
 
-func parseStorePage(r io.Reader) ([]Listing, int, error) {
+func parseStorePage(r io.Reader) ([]storeListing, int, error) {
 	doc, err := goquery.NewDocumentFromReader(r)
 	if err != nil {
 		return nil, 0, err
@@ -155,12 +156,12 @@ func parseStorePage(r io.Reader) ([]Listing, int, error) {
 		count, _ = strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
 	}
 
-	var listings []Listing
+	var listings []storeListing
 	doc.Find("#products_list .list_area").Each(func(_ int, s *goquery.Selection) {
 		anchor, _ := s.Find("a[name^=product]").Attr("name")
 		name := s.Find(".product_name")
 		link, _ := name.Attr("href")
-		listing := Listing{
+		listing := storeListing{
 			ID:    strings.TrimPrefix(anchor, "product"),
 			Title: strings.TrimSpace(name.Text()),
 		}
@@ -169,7 +170,7 @@ func parseStorePage(r io.Reader) ([]Listing, int, error) {
 			listing.Code = strings.Trim(code, "/")
 		}
 		s.Find("table.item_stock_table tr").Each(func(_ int, tr *goquery.Selection) {
-			row := Row{Label: strings.TrimSpace(tr.Find("th").Text())}
+			row := storeRow{Label: strings.TrimSpace(tr.Find("th").Text())}
 			price := reYen.FindString(tr.Find(".price").Text())
 			row.Price, _ = strconv.Atoi(strings.ReplaceAll(price, ",", ""))
 			quantity := reQuantity.FindStringSubmatch(tr.Find(".quantity").Text())

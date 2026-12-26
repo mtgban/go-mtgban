@@ -1142,7 +1142,7 @@ var sameNotes = []string{"", "Partially Matte", "Fully Foiled", "通常パック
 // storeCard reads one row of a store listing into the card it sells, in the
 // language the row names. A row may name a promo-pack or prerelease printing
 // of the listed card, or the 2021 reprint of a Mystery Booster playtest card.
-func storeCard(b *matcher.Backend, l Listing, label string) (*matcher.InputCard, error) {
+func storeCard(b *matcher.Backend, l storeListing, label string) (*matcher.InputCard, error) {
 	p, err := readPrinting(l.Title, l.Code)
 	if err != nil {
 		return nil, err
