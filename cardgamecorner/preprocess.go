@@ -155,7 +155,7 @@ var editionTable = map[string]string{
 	"Journey to Nyx": "Journey into Nyx",
 }
 
-func preprocess(b *matcher.Backend, card *Card, index int) (*matcher.InputCard, error) {
+func preprocess(b *matcher.Backend, card *storeCard, index int) (*matcher.InputCard, error) {
 	// A SKU the table names is read from it, whatever its wording says
 	named, found := skuPrintings[b.Game][card.SKU]
 	if found {
@@ -364,7 +364,7 @@ func tokenPairFaces(cardName string) (string, string) {
 // token set its shelf names, or its set code where the shelf names none, or
 // else both faces by name in the shelf's set. A sheet that anchors nowhere
 // is unsupported: no single face is the product on sale.
-func preprocessTokenPair(b *matcher.Backend, card *Card, first, second string, isFoil bool) (*matcher.InputCard, error) {
+func preprocessTokenPair(b *matcher.Backend, card *storeCard, first, second string, isFoil bool) (*matcher.InputCard, error) {
 	edition := card.Edition
 	lutName, found := editionTable[edition]
 	if found {
@@ -1027,7 +1027,7 @@ func promoBasicPlacement(sku string) (set, number string) {
 // trusted only where the landed card confirms it. The store's Number field is
 // not read: several SKUs of one land share it. input is a copy taken before
 // the first Match, which mutates it.
-func matchBasicByImage(b *matcher.Backend, card *Card, input matcher.InputCard) (string, bool) {
+func matchBasicByImage(b *matcher.Backend, card *storeCard, input matcher.InputCard) (string, bool) {
 	imageNumber := basicImageNumber(strings.TrimSuffix(path.Base(card.Extra), path.Ext(card.Extra)))
 	skuNumber := basicImageNumber(card.SKU)
 	if slices.Contains(storeOrderBasics, input.Edition) {
@@ -1082,7 +1082,7 @@ func matchNumbered(b *matcher.Backend, input *matcher.InputCard, number string) 
 // in, where the number field is empty or wrong; then as The List's reprint
 // on the shelves selling those. input is a copy taken before the first
 // Match, which mutates it.
-func matchByListedNumber(b *matcher.Backend, card *Card, input matcher.InputCard) (string, bool) {
+func matchByListedNumber(b *matcher.Backend, card *storeCard, input matcher.InputCard) (string, bool) {
 	number := strings.TrimLeft(card.Number, "0")
 	if number != "" {
 		attempt := input

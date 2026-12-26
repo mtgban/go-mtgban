@@ -31,34 +31,34 @@ func TestMatchBySKUNumber(t *testing.T) {
 
 	tests := []struct {
 		desc  string
-		card  Card
+		card  storeCard
 		print string
 		want  string
 	}{
 		{
 			"the SKU names the card",
-			Card{Name: "Winged Minion", Edition: "Dark Beginning 2", Number: "085", Rarity: "Common", SKU: "DB20128"},
+			storeCard{Name: "Winged Minion", Edition: "Dark Beginning 2", Number: "085", Rarity: "Common", SKU: "DB20128"},
 			"Unl.", "db2-en128_24260_unlimited",
 		},
 		{
 			"a version appended to the SKU",
-			Card{Name: "Deep Sea Diva (V.6 - Collectors Rare)", Edition: "Quarter Century Bonanza", Number: "007", Rarity: "Collectors Rare", SKU: "RA03V6004"},
+			storeCard{Name: "Deep Sea Diva (V.6 - Collectors Rare)", Edition: "Quarter Century Bonanza", Number: "007", Rarity: "Collectors Rare", SKU: "RA03V6004"},
 			"First Edition", "ra03-en004_592188_1stedition",
 		},
 		{
 			"the number field agrees",
-			Card{Name: "Winged Minion", Edition: "Dark Beginning 2", Number: "128", Rarity: "Common", SKU: "DB20128"},
+			storeCard{Name: "Winged Minion", Edition: "Dark Beginning 2", Number: "128", Rarity: "Common", SKU: "DB20128"},
 			"Unl.", "",
 		},
 		{
 			"the SKU is wrong too",
-			Card{Name: "Graff, Malebranche of the Burning Abyss (V.5 - Quarter Century Secret Rare)", Edition: "Quarter Century Stampede", Number: "235", Rarity: "Quarter Century Secret Rare", SKU: "RA04V5235"},
+			storeCard{Name: "Graff, Malebranche of the Burning Abyss (V.5 - Quarter Century Secret Rare)", Edition: "Quarter Century Stampede", Number: "235", Rarity: "Quarter Century Secret Rare", SKU: "RA04V5235"},
 			"First Edition", "",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			tt.card.Variants = []Variant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
+			tt.card.Variants = []storeVariant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
 			id, found := matchBySKUNumber(b, &tt.card, 0)
 			if found != (tt.want != "") || id != tt.want {
 				t.Errorf("matchBySKUNumber() = %q, %v, want %q", id, found, tt.want)
@@ -77,34 +77,34 @@ func TestMatchByShelfCode(t *testing.T) {
 	}
 	tests := []struct {
 		desc  string
-		card  Card
+		card  storeCard
 		print string
 		want  string
 	}{
 		{
 			"the shelf names no set",
-			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
+			storeCard{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
 			"Unl.", "pck-001_91481_unlimited",
 		},
 		{
 			"a SKU carrying a version",
-			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001V2"},
+			storeCard{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001V2"},
 			"Unl.", "pck-001_91481_unlimited",
 		},
 		{
 			"another print run",
-			Card{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
+			storeCard{Name: "Blue-Eyes White Dragon", Edition: "Power of Chaos: Kaiba the Revenge", Number: "001", Rarity: "Special", SKU: "PCK0001"},
 			"First Edition", "",
 		},
 		{
 			"the match answers another number",
-			Card{Name: "Celtic Guardian", Edition: "Power of Chaos: Kaiba the Revenge", Number: "005", Rarity: "Special", SKU: "LOB0005"},
+			storeCard{Name: "Celtic Guardian", Edition: "Power of Chaos: Kaiba the Revenge", Number: "005", Rarity: "Special", SKU: "LOB0005"},
 			"Unl.", "",
 		},
 	}
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			tt.card.Variants = []Variant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
+			tt.card.Variants = []storeVariant{{Print: tt.print, Foil: "Non Foil", Language: "EN"}}
 			input, err := preprocess(b, &tt.card, 0)
 			if err != nil {
 				t.Fatal(err)
@@ -117,7 +117,7 @@ func TestMatchByShelfCode(t *testing.T) {
 	}
 
 	card := tests[0].card
-	card.Variants = []Variant{{Print: "Unl.", Foil: "Non Foil", Language: "EN"}}
+	card.Variants = []storeVariant{{Print: "Unl.", Foil: "Non Foil", Language: "EN"}}
 	input, err := preprocess(b, &card, 0)
 	if err != nil {
 		t.Fatal(err)

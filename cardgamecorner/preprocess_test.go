@@ -538,7 +538,7 @@ func TestMatchBasicByImage(t *testing.T) {
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
 			input := matcher.InputCard{Name: "Plains", Edition: cmp.Or(tt.edition, "Battle for Zendikar"), Variation: "Version 1"}
-			id, found := matchBasicByImage(b, &Card{Extra: tt.image, SKU: tt.sku}, input)
+			id, found := matchBasicByImage(b, &storeCard{Extra: tt.image, SKU: tt.sku}, input)
 			if tt.want == "" {
 				if found {
 					co, _ := b.GetUUID(id)
@@ -579,7 +579,7 @@ func TestNumberedSKUPrefix(t *testing.T) {
 		{"Horned Loch-Whale // Lagoon Breach", "Wilds of Eldraine: Promos", "53", "PWOE0053", "PWOE 53p", "/prodotti/1/pwoe/horned-loch-whale-lagoon-breach_729941.jpg", "Foil"},
 		{"Lasyd Prowler", "Tarkir: Dragonstorm Promos", "149", "PTDM0149", "PTDM 149p", "/prodotti/1/ptdm/lasyd-prowler_818657.jpg", ""},
 	} {
-		card := Card{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Extra: tt.extra, Variants: []Variant{{Foil: cmp.Or(tt.finish, "Non Foil"), Language: "EN"}}}
+		card := storeCard{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Extra: tt.extra, Variants: []storeVariant{{Foil: cmp.Or(tt.finish, "Non Foil"), Language: "EN"}}}
 		input, err := preprocess(b, &card, 0)
 		if err != nil {
 			t.Fatal(err)
@@ -612,7 +612,7 @@ func TestRevisedEULanguages(t *testing.T) {
 		{"Revised EU FWB", "IT", "FWB"},
 		{"Revised EU FWB", "DE", "FWBDE"},
 	} {
-		card := Card{Name: "Volcanic Island", Edition: tt.edition, Variants: []Variant{{Foil: "Non Foil", Language: tt.language}}}
+		card := storeCard{Name: "Volcanic Island", Edition: tt.edition, Variants: []storeVariant{{Foil: "Non Foil", Language: tt.language}}}
 		input, err := preprocess(b, &card, 0)
 		if err != nil {
 			t.Fatal(err)
@@ -652,7 +652,7 @@ func TestMatchByListedNumber(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.desc, func(t *testing.T) {
-			card := Card{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Variants: []Variant{{Foil: "Non Foil", Language: "EN"}}}
+			card := storeCard{Name: tt.name, Edition: tt.edition, Number: tt.number, SKU: tt.sku, Variants: []storeVariant{{Foil: "Non Foil", Language: "EN"}}}
 			input, err := preprocess(b, &card, 0)
 			if err != nil {
 				t.Fatal(err)
@@ -705,19 +705,19 @@ func TestTokenPair(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	for _, tt := range []struct {
 		desc    string
-		card    Card
+		card    storeCard
 		foil    bool
 		wantSet string
 		wantNum string
 	}{
-		{"both numbers stated", Card{Name: "Goat Token (W 0/1) // Construct Token (A 1/1)", Edition: "Commander: The Brothers' War: Extras", Number: "T 3/8", SetCode: "BRC"}, false, "TBRC", "3//8"},
-		{"the second face cut short", Card{Name: "Cat Warrior Token (G 2/2) // Elemental Token (G */", Edition: "Commander 2018", Number: "T 15/16", SetCode: "c18"}, false, "TC18", "15//16"},
-		{"a single slash", Card{Name: "Angel Token (W 4/4) / Cat Token (W 2/2)", Edition: "Commander 2018", Number: "T 03/05", SetCode: "c18"}, false, "TC18", "3//5"},
-		{"the first number wrong, the second face anchors", Card{Name: "Knight Token (WU 2/2) // Assassin Token (B 1/1 Dea", Edition: "Commander: March of the Machine: Extras", Number: "T 10/17", SetCode: "moc"}, false, "TMOM", "10//17"},
-		{"a shelf named by its set code alone", Card{Name: "Dog Token (W 1/1) // Cat Token (G 1/1)", Edition: "Secret Lair Commander Deck: Raining Cats and Dogs", Number: "1516", SetCode: "sld"}, true, "SLD", "1516//1517"},
-		{"a partner cut past its name", Card{Name: "Warrior Token (W 1/1) // Elspeth, Sun's Champion E", Edition: "Commander: March of the Machine: Extras", Number: "T 10/43", SetCode: "moc"}, false, "", ""},
-		{"a foil native card printed only nonfoil", Card{Name: "Copy Token // Horror Token", Edition: "Guilds of Ravnica: Guild Kits", Number: "T 1/2", SetCode: "gk1"}, true, "", ""},
-		{"a pairing the datastore lacks", Card{Name: "Human Soldier Token (W 1/1) // Food Token (V.1)", Edition: "The Lord of the Rings: Tales of Middle-earth: Extras", Number: "T 1/9", SetCode: "LTR"}, false, "", ""},
+		{"both numbers stated", storeCard{Name: "Goat Token (W 0/1) // Construct Token (A 1/1)", Edition: "Commander: The Brothers' War: Extras", Number: "T 3/8", SetCode: "BRC"}, false, "TBRC", "3//8"},
+		{"the second face cut short", storeCard{Name: "Cat Warrior Token (G 2/2) // Elemental Token (G */", Edition: "Commander 2018", Number: "T 15/16", SetCode: "c18"}, false, "TC18", "15//16"},
+		{"a single slash", storeCard{Name: "Angel Token (W 4/4) / Cat Token (W 2/2)", Edition: "Commander 2018", Number: "T 03/05", SetCode: "c18"}, false, "TC18", "3//5"},
+		{"the first number wrong, the second face anchors", storeCard{Name: "Knight Token (WU 2/2) // Assassin Token (B 1/1 Dea", Edition: "Commander: March of the Machine: Extras", Number: "T 10/17", SetCode: "moc"}, false, "TMOM", "10//17"},
+		{"a shelf named by its set code alone", storeCard{Name: "Dog Token (W 1/1) // Cat Token (G 1/1)", Edition: "Secret Lair Commander Deck: Raining Cats and Dogs", Number: "1516", SetCode: "sld"}, true, "SLD", "1516//1517"},
+		{"a partner cut past its name", storeCard{Name: "Warrior Token (W 1/1) // Elspeth, Sun's Champion E", Edition: "Commander: March of the Machine: Extras", Number: "T 10/43", SetCode: "moc"}, false, "", ""},
+		{"a foil native card printed only nonfoil", storeCard{Name: "Copy Token // Horror Token", Edition: "Guilds of Ravnica: Guild Kits", Number: "T 1/2", SetCode: "gk1"}, true, "", ""},
+		{"a pairing the datastore lacks", storeCard{Name: "Human Soldier Token (W 1/1) // Food Token (V.1)", Edition: "The Lord of the Rings: Tales of Middle-earth: Extras", Number: "T 1/9", SetCode: "LTR"}, false, "", ""},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
 			finish := "Non Foil"
@@ -725,7 +725,7 @@ func TestTokenPair(t *testing.T) {
 				finish = "Foil"
 			}
 			card := tt.card
-			card.Variants = []Variant{{Foil: finish, Language: "EN"}}
+			card.Variants = []storeVariant{{Foil: finish, Language: "EN"}}
 			input, err := preprocess(b, &card, 0)
 			if tt.wantSet == "" {
 				if !errors.Is(err, matcher.ErrUnsupported) {

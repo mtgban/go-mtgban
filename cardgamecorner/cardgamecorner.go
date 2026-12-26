@@ -33,7 +33,7 @@ type Cardgamecorner struct {
 	bridge map[int]int
 
 	inventory mtgban.InventoryRecord
-	client    *Client
+	client    *client
 	backend   *matcher.Backend
 }
 
@@ -46,7 +46,7 @@ func NewScraper(b *matcher.Backend) (*Cardgamecorner, error) {
 	}
 	cgc := Cardgamecorner{}
 	cgc.inventory = mtgban.InventoryRecord{}
-	cgc.client = NewClient(game)
+	cgc.client = newClient(game)
 	cgc.backend = b
 	cgc.maxConcurrency = defaultConcurrency
 	return &cgc, nil
@@ -193,15 +193,15 @@ func (cgc *Cardgamecorner) processEntry(channel chan<- resultChan, cards []listi
 
 // listing is a card as one edition lists it.
 type listing struct {
-	edition Edition
-	card    Card
+	edition storeEdition
+	card    storeCard
 }
 
 // ownersBySKU picks the listing each SKU's stock is read against. Listings
 // sharing a SKU are one card listed twice, and the catch-all Promo edition,
 // or a copy missing the English name or the image, is the worse one to read
 // it against.
-func ownersBySKU(listed []listing, editions []Edition) map[string]listing {
+func ownersBySKU(listed []listing, editions []storeEdition) map[string]listing {
 	order := map[int]int{}
 	for i, edition := range editions {
 		order[edition.ID] = i
@@ -243,7 +243,7 @@ func ownersBySKU(listed []listing, editions []Edition) map[string]listing {
 // Every edition is listed before any stock is read, because the stock is
 // asked for by SKU alone, and a SKU can be listed more than once.
 func (cgc *Cardgamecorner) scrape(ctx context.Context) error {
-	editionList, err := cgc.client.GetEditionList(ctx, cgc.backend.Game == matcher.GameMagic)
+	editionList, err := cgc.client.getEditionList(ctx, cgc.backend.Game == matcher.GameMagic)
 	if err != nil {
 		return err
 	}
@@ -251,8 +251,8 @@ func (cgc *Cardgamecorner) scrape(ctx context.Context) error {
 	var listed []listing
 	var failedEditions atomic.Int32
 	mtgban.WorkerPool(ctx, cgc.maxConcurrency, editionList,
-		func(ctx context.Context, edition Edition, results chan<- listing) error {
-			cards, err := cgc.client.GetInventoryForEdition(ctx, edition)
+		func(ctx context.Context, edition storeEdition, results chan<- listing) error {
+			cards, err := cgc.client.getInventoryForEdition(ctx, edition)
 			if err != nil {
 				failedEditions.Add(1)
 				return err
@@ -291,12 +291,12 @@ func (cgc *Cardgamecorner) scrape(ctx context.Context) error {
 	var failedBatches atomic.Int32
 	mtgban.WorkerPool(ctx, cgc.maxConcurrency, batches,
 		func(ctx context.Context, batch []string, results chan<- resultChan) error {
-			variants, err := cgc.client.GetVariants(ctx, batch)
+			variants, err := cgc.client.getVariants(ctx, batch)
 			if err != nil {
 				failedBatches.Add(1)
 				return err
 			}
-			bySKU := map[string][]Variant{}
+			bySKU := map[string][]storeVariant{}
 			for _, v := range variants {
 				bySKU[v.SKU] = append(bySKU[v.SKU], v)
 			}

@@ -25,13 +25,13 @@ var swappedImageIDs = map[string]string{"691015": "691016", "691016": "691015"}
 // does, which the datastore cannot derive. The answer is accepted only when
 // the printing carries a collector number the listing itself states, since
 // the store also reuses one image across products.
-func (cgc *Cardgamecorner) matchByProductImage(card *Card, input *matcher.InputCard) (string, bool) {
+func (cgc *Cardgamecorner) matchByProductImage(card *storeCard, input *matcher.InputCard) (string, bool) {
 	return cgc.matchImage(card, input, false)
 }
 
 // matchImage is matchByProductImage, which with unnumbered also takes a
 // listing stating no number at all on its name.
-func (cgc *Cardgamecorner) matchImage(card *Card, input *matcher.InputCard, unnumbered bool) (string, bool) {
+func (cgc *Cardgamecorner) matchImage(card *storeCard, input *matcher.InputCard, unnumbered bool) (string, bool) {
 	image := mcmImageIDRe.FindStringSubmatch(card.Extra)
 	if image == nil {
 		return "", false
@@ -78,7 +78,7 @@ func (cgc *Cardgamecorner) matchImage(card *Card, input *matcher.InputCard, unnu
 // card's; a Yu-Gi-Oh number field states the end of the code or its digits;
 // a Pokemon listing states a number, or has none and its SKU ends in the
 // card's.
-func (cgc *Cardgamecorner) statesNumber(card *Card, number string) bool {
+func (cgc *Cardgamecorner) statesNumber(card *storeCard, number string) bool {
 	switch cgc.backend.Game {
 	case matcher.GameOnePiece:
 		// A DON!! printing has no number to state; its image is the only
@@ -125,7 +125,7 @@ var versionFieldRe = regexp.MustCompile(`^(?:V[0-9]+)?$`)
 // collector number, only an optional version tag, leaving the card's name as
 // what its image has to agree with. Pokemon takes digits in a SKU as a stated
 // number, so it reaches here only for the listings whose number field is empty.
-func namesUnnumbered(card *Card, name string) bool {
+func namesUnnumbered(card *storeCard, name string) bool {
 	if listedCodeRe.MatchString(card.Name) || !versionFieldRe.MatchString(strings.TrimSpace(card.Number)) {
 		return false
 	}
