@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/PuerkitoBio/goquery"
+	"github.com/RomainMichau/CycleTLS/cycletls"
 )
 
 func readFixture(t *testing.T, name string) *goquery.Document {
@@ -136,5 +137,48 @@ func TestSessionKept(t *testing.T) {
 	listings, _, err := client.listings(context.Background(), "617", 0)
 	if err != nil || len(listings) != 2 {
 		t.Errorf("read %d listings, %v", len(listings), err)
+	}
+}
+
+func TestSessionChoices(t *testing.T) {
+	client, err := newClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	client.send = func(link string, opts cycletls.Options, method string) (cycletls.Response, error) {
+		if !opts.DisableRedirect || method != http.MethodGet {
+			t.Fatal("expected a GET without redirects")
+		}
+		switch link {
+		case baseURL + "/index.html?l=e":
+			return cycletls.Response{Status: http.StatusFound, Cookies: []*http.Cookie{{Name: "PHPSESSID", Value: "first", Path: "/"}}}, nil
+		case baseURL + "/index.html?cx=usd":
+			if opts.Headers["Cookie"] != "PHPSESSID=first" {
+				t.Fatal("currency request lost the language session")
+			}
+			return cycletls.Response{Status: http.StatusFound}, nil
+		default:
+			t.Fatalf("unexpected request %s", link)
+			return cycletls.Response{}, nil
+		}
+	}
+	err = client.start(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestTransportError(t *testing.T) {
+	client, err := newClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const message = "-> \nEOF"
+	client.send = func(string, cycletls.Options, string) (cycletls.Response, error) {
+		return cycletls.Response{Body: message}, nil
+	}
+	_, err = client.get(t.Context(), baseURL)
+	if err == nil || err.Error() != message {
+		t.Fatalf("got %v, want transport error %q", err, message)
 	}
 }
