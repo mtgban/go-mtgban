@@ -131,6 +131,7 @@ func TestGundamReadsTheVariantWords(t *testing.T) {
 // them.
 func TestGundamNamesAPromoByItsLabel(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
+		{"2026 Gundam Promo 1st Anniversary Event Striker Pack #ST04-012 PSA 10", Matched, 713272, "Holofoil", "", ""},
 		{"2025 Gundam Promo Store Tournament Winner Pack 1 R+ Sayla Mass #GD01-087 BGS 9.5", Matched, 646544, "Holofoil", "", ""},
 		{"2025 Gundam Promo Store Tournament Participant Pack 1 Sayla Mass #GD01-087 BGS 9.5", Matched, 646542, "Holofoil", "", ""},
 		{"2025 Gundam Card Game Tournament Promo Participant Pack 01 Gundam Aerial #GD01-070 CGC 10", Matched, 646540, "Holofoil", "", ""},
@@ -166,7 +167,7 @@ func TestGundamNeverFilesASerialOrUnsoldProduct(t *testing.T) {
 		{"2026 Gundam Promo 1st Anniversary Event Serialized EX Base #EXBP-028 PSA 10", Ambiguous, 0, "", ReasonVariant, ""},
 		{"2026 Gundam Promo Premium Card Collection 02 Darkness Finger #GD05-110 PSA 10", Unmatched, 0, "", ReasonNoCard, ""},
 		{"2025 Gundam Promo Serial Numbered Card Challenge Upper Ranks Prize A Show of Resolve #GD01-100 PSA 10",
-			Unmatched, 0, "", ReasonNoCard, ""},
+			Ambiguous, 0, "", ReasonVariant, ""},
 	})
 }
 
@@ -467,12 +468,9 @@ func TestGundamASubjectIsAUnitOrPilotsName(t *testing.T) {
 	checkGundam(t, gundam(t), cases)
 }
 
-// A label the title spells only with the card's own name's words ("Pack" of "Striker Pack" for "1st Anniversary
-// Event Pack") cannot be told from a shorter label, and a card whose products TCGplayer does not sell has no
-// product to name.
+// A card whose products TCGplayer does not sell has no product to name.
 func TestGundamRefusesWhatOnlyAnUnsoldProductCouldBe(t *testing.T) {
 	checkGundam(t, gundam(t), []gundamCase{
-		{"2026 Gundam Promo 1st Anniversary Event Striker Pack #ST04-012 PSA 10", Ambiguous, 0, "", ReasonVariant, ""},
 		{"2025 Gundam Promo Resource #RP-068 PSA 10", Unmatched, 0, "", ReasonNoCard, ""},
 		{"2025 Gundam Promo Darkness Finger #GD05-110 PSA 10", Unmatched, 0, "", ReasonNoCard, ""},
 	})
