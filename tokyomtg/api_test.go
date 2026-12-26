@@ -167,3 +167,18 @@ func TestSessionChoices(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestTransportError(t *testing.T) {
+	client, err := newClient()
+	if err != nil {
+		t.Fatal(err)
+	}
+	const message = "-> \nEOF"
+	client.send = func(string, cycletls.Options, string) (cycletls.Response, error) {
+		return cycletls.Response{Body: message}, nil
+	}
+	_, err = client.get(t.Context(), baseURL)
+	if err == nil || err.Error() != message {
+		t.Fatalf("got %v, want transport error %q", err, message)
+	}
+}

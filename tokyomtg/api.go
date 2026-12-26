@@ -117,7 +117,7 @@ func (tc *tmClient) do(ctx context.Context, link string) (cycletls.Response, err
 	if err != nil {
 		return resp, err
 	}
-	if strings.HasPrefix(resp.Body, "Request returned a Syscall Error") {
+	if resp.Status == 0 || strings.HasPrefix(resp.Body, "Request returned a Syscall Error") {
 		return resp, errors.New(resp.Body)
 	}
 	tc.jar.SetCookies(req.URL, resp.Cookies)
