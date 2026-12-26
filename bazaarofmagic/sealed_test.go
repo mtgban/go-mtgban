@@ -99,7 +99,7 @@ func TestSealedMatchProduct(t *testing.T) {
 			t.Fatal(err)
 		}
 		for _, row := range test.listings {
-			got := bom.matchProduct(Listing{ID: row.id, Title: row.title})
+			got := bom.matchProduct(storeRow{ID: row.id, Title: row.title})
 			want := mtgban.SealedMatch{StoreID: row.id, Name: row.title, UUID: row.want, Via: row.via, Reason: row.reason}
 			if got != want {
 				t.Errorf("%s: got %+v, want %+v", game, got, want)

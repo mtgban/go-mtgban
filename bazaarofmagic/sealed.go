@@ -254,7 +254,7 @@ const (
 )
 
 // matchProduct decides which datastore product a listing is.
-func (bom *Sealed) matchProduct(row Listing) mtgban.SealedMatch {
+func (bom *Sealed) matchProduct(row storeRow) mtgban.SealedMatch {
 	match := mtgban.SealedMatch{StoreID: row.ID, Name: row.Title}
 	if uuid, found := bom.productMap[row.ID]; found {
 		match.UUID = uuid
@@ -330,7 +330,7 @@ func (bom *Sealed) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	rows, err := GetStock(ctx, bom.client, sealedCategories[bom.backend.Game])
+	rows, err := getStock(ctx, bom.client, sealedCategories[bom.backend.Game])
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}

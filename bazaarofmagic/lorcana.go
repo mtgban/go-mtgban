@@ -40,7 +40,7 @@ var chaseRarities = []string{"enchanted", "epic", "iconic"}
 // preprocessLorcana reads a Lorcana listing title in one of the store's sets.
 // Only a card the store sells in two printings has its number in the title,
 // so the number of any other is looked up.
-func preprocessLorcana(b *matcher.Backend, set Set, title string, finish string) (*listing, error) {
+func preprocessLorcana(b *matcher.Backend, set storeSet, title string, finish string) (*listing, error) {
 	name, qualifiers := splitTitle(title)
 	// The datastore holds no token.
 	if strings.HasSuffix(name, " token") {
@@ -180,7 +180,7 @@ func questSet(b *matcher.Backend, set *matcher.Set, name, number string) *matche
 
 // acceptsLorcana reports whether the printing a listing landed on is one the
 // listing can be: of its finish and its set, and borderless where it says so.
-func acceptsLorcana(_ *matcher.Backend, _ Set, l *listing, co *matcher.CardObject) bool {
+func acceptsLorcana(_ *matcher.Backend, _ storeSet, l *listing, co *matcher.CardObject) bool {
 	if l.card.Foil != co.Foil {
 		return false
 	}
