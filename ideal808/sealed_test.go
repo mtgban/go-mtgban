@@ -27,6 +27,8 @@ func TestSealedPrice(t *testing.T) {
 
 	s := newSealedScraper(b)
 	s.price([]product{
+		// A box with a picture of the shop's own, ahead of the one with the id
+		{id: "7", name: "Odyssey - Booster Box", set: "Odyssey", path: "/late", price: 6, quantity: 1},
 		{id: "1", tcgID: "11", name: "Unlimited Edition", set: "Odyssey", path: "/box", price: 900, quantity: 2},
 		{id: "2", tcgID: "12", name: "Odyssey - Booster Pack", set: "Odyssey", path: "/pack", price: 70, quantity: 3},
 		// Another product, whose title is the first one's
