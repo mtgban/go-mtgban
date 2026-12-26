@@ -103,7 +103,7 @@ func (cc *CrystalCommerce) resolve(p product) (string, bool) {
 
 // grade reads a variant's condition, or says it is not one to price.
 func (cc *CrystalCommerce) grade(p product, v variant) (mtgban.Condition, bool) {
-	if v.price <= 0 || v.quantity <= 0 {
+	if v.price <= 0 {
 		return "", false
 	}
 	cond, english, err := readVariant(graded(cc.backend.Game, p, v))
@@ -124,6 +124,9 @@ func (cc *CrystalCommerce) processProduct(p product) {
 	}
 
 	for _, v := range p.variants {
+		if v.quantity <= 0 {
+			continue
+		}
 		cond, found := cc.grade(p, v)
 		if !found {
 			continue
