@@ -39,8 +39,8 @@ const (
 	staticAccept = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
 )
 
-// MLProduct is one listing row: a product in one finish, priced in pounds.
-type MLProduct struct {
+// listing is one listing row: a product in one finish, priced in pounds.
+type listing struct {
 	Name       string
 	SetName    string
 	URL        string
@@ -86,11 +86,11 @@ type MLProduct struct {
 	// Grades are the conditions the product page holds in stock. The
 	// listing's price is always the top grade's, and it calls a row in
 	// stock when any grade is.
-	Grades []MLGrade
+	Grades []grade
 }
 
-// MLGrade is one condition a product page holds in stock, priced in pounds.
-type MLGrade struct {
+// grade is one condition a product page holds in stock, priced in pounds.
+type grade struct {
 	Name     string
 	Price    float64
 	Quantity int
@@ -128,7 +128,7 @@ var gradeOption = regexp.MustCompile(`^(.+?)\s*\(£([\d,.]+)\)\s*-\s*Qty:(\d+)$`
 
 // readImage classifies src against cardImage and fills the id field it
 // names.
-func (p *MLProduct) readImage(src string) {
+func (p *listing) readImage(src string) {
 	m := cardImage.FindStringSubmatch(src)
 	if m == nil {
 		return
@@ -147,7 +147,7 @@ func (p *MLProduct) readImage(src string) {
 // readPage fills in a row whose image named no card from its product page:
 // the set under Categories becomes the row's set, and the product code its id
 // when it carries one. Sealed product and repacks wear no "mtg" code.
-func (p *MLProduct) readPage(category, code string) {
+func (p *listing) readPage(category, code string) {
 	code, ok := strings.CutPrefix(code, "mtg")
 	if !ok {
 		return
@@ -184,7 +184,7 @@ type idGuess struct {
 
 // idGuesses lists the ids the row names a card by, most trusted first. A
 // bare product code is tried in both id spaces.
-func (p MLProduct) idGuesses() []idGuess {
+func (p listing) idGuesses() []idGuess {
 	switch {
 	case p.TCGProductID != "":
 		return []idGuess{{matcher.IDSpaceTCGplayer, p.TCGProductID, p.AmbiguousID}}
@@ -205,16 +205,16 @@ var errNotFound = errors.New("not found")
 // errBlocked is the store refusing the crawl, which no retry answers.
 var errBlocked = errors.New("the storefront answered 403, it is blocking the crawl")
 
-// MLClient reads the Manaleak storefront, one request every pace.
-type MLClient struct {
+// client reads the Manaleak storefront, one request every pace.
+type client struct {
 	client *http.Client
 	tick   *time.Ticker
 }
 
-// NewMLClient returns a client for the storefront, which reports its retries
+// newClient returns a client for the storefront, which reports its retries
 // through logCallback.
-func NewMLClient(logCallback mtgban.LogCallbackFunc) *MLClient {
-	ml := MLClient{tick: time.NewTicker(pace)}
+func newClient(logCallback mtgban.LogCallbackFunc) *client {
+	ml := client{tick: time.NewTicker(pace)}
 	ml.client = mtgban.NewHTTPClient(mtgban.WithHTTPLogCallback(logCallback))
 	return &ml
 }
@@ -230,7 +230,7 @@ func pageURL(base string, page int) string {
 	return u.String()
 }
 
-func (ml *MLClient) get(ctx context.Context, u string) (*goquery.Document, error) {
+func (ml *client) get(ctx context.Context, u string) (*goquery.Document, error) {
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()
@@ -263,9 +263,9 @@ func (ml *MLClient) get(ctx context.Context, u string) (*goquery.Document, error
 	return goquery.NewDocumentFromReader(resp.Body)
 }
 
-// GetPage fetches one listing page and answers its rows and the listing's
+// getPage fetches one listing page and answers its rows and the listing's
 // own total, off which the caller sizes the fan-out.
-func (ml *MLClient) GetPage(ctx context.Context, base string, page int) ([]MLProduct, int, error) {
+func (ml *client) getPage(ctx context.Context, base string, page int) ([]listing, int, error) {
 	doc, err := ml.get(ctx, pageURL(base, page))
 	if err != nil {
 		return nil, 0, err
@@ -279,10 +279,10 @@ func (ml *MLClient) GetPage(ctx context.Context, base string, page int) ([]MLPro
 	return parseListing(doc), total, nil
 }
 
-// GetProduct fetches a row's product page and fills in the grades it holds
+// getProduct fetches a row's product page and fills in the grades it holds
 // in stock, the finish its code states and, for a row whose image names no
 // card, the set and code it carries.
-func (ml *MLClient) GetProduct(ctx context.Context, product MLProduct) (MLProduct, error) {
+func (ml *client) getProduct(ctx context.Context, product listing) (listing, error) {
 	doc, err := ml.get(ctx, productURL+url.QueryEscape(product.ProductID))
 	if err != nil {
 		return product, err
@@ -299,8 +299,8 @@ func (ml *MLClient) GetProduct(ctx context.Context, product MLProduct) (MLProduc
 
 // parseGrades reads the conditions a product page holds in stock, each with
 // its own price and quantity.
-func parseGrades(doc *goquery.Document) []MLGrade {
-	var grades []MLGrade
+func parseGrades(doc *goquery.Document) []grade {
+	var grades []grade
 	doc.Find(".product-options .option-select").Each(func(_ int, opt *goquery.Selection) {
 		if !strings.HasPrefix(opt.Find("b").First().Text(), "Card Condition") {
 			return
@@ -318,7 +318,7 @@ func parseGrades(doc *goquery.Document) []MLGrade {
 			if err != nil || qty == 0 {
 				return
 			}
-			grades = append(grades, MLGrade{Name: m[1], Price: price, Quantity: qty})
+			grades = append(grades, grade{Name: m[1], Price: price, Quantity: qty})
 		})
 	})
 	return grades
@@ -333,10 +333,10 @@ func parseProduct(doc *goquery.Document) (category, code string) {
 	return category, code
 }
 
-func parseListing(doc *goquery.Document) []MLProduct {
-	var products []MLProduct
+func parseListing(doc *goquery.Document) []listing {
+	var products []listing
 	doc.Find("div.product-list-item").Each(func(_ int, row *goquery.Selection) {
-		var product MLProduct
+		var product listing
 
 		name := row.Find(".caption .name a").First()
 		product.Name = strings.TrimSpace(name.Text())

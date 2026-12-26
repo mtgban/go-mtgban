@@ -88,7 +88,7 @@ func TestCardImage(t *testing.T) {
 		// Sealed product and repacks live outside any "mtg" folder.
 		{src: "https://cdn.ionsuite.com/image/manaleak/data/Sealed Products/Reality Fracture/FRA Bundle-250x250.jpg"},
 	} {
-		var p MLProduct
+		var p listing
 		p.readImage(tt.src)
 		if p.TCGProductID != tt.tcg || p.MultiverseID != tt.mv || p.AmbiguousID != tt.ambiguous {
 			t.Errorf("%s: got tcg=%q mv=%q ambiguous=%v, want tcg=%q mv=%q ambiguous=%v",
@@ -131,7 +131,7 @@ func TestParseGrades(t *testing.T) {
 	}
 
 	got := parseGrades(doc)
-	want := []MLGrade{
+	want := []grade{
 		{Name: "Played", Price: 96.50, Quantity: 2},
 		{Name: "Heavy Play", Price: 81.66, Quantity: 2},
 	}
@@ -170,7 +170,7 @@ func TestReadPage(t *testing.T) {
 		{code: "MTGFDN"},
 		{code: ""},
 	} {
-		var p MLProduct
+		var p listing
 		p.readPage("Promos", tt.code)
 		if p.TCGProductID != tt.tcg || p.CodeID != tt.bare || p.Number != tt.index || p.Shelf != tt.shelf ||
 			p.FromPage != tt.card || p.Foil != tt.foil || p.AmbiguousID != tt.ambiguous {

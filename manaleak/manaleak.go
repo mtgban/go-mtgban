@@ -33,7 +33,7 @@ type Manaleak struct {
 	disableRetail  bool
 	disableBuylist bool
 
-	client *MLClient
+	client *client
 	rate   float64
 
 	inventoryDate time.Time
@@ -57,7 +57,7 @@ func NewScraper(b *matcher.Backend) *Manaleak {
 	ml.inventory = mtgban.InventoryRecord{}
 	ml.buylist = mtgban.BuylistRecord{}
 	ml.listedNM = map[string]float64{}
-	ml.client = NewMLClient(ml.printf)
+	ml.client = newClient(ml.printf)
 	ml.maxConcurrency = defaultConcurrency
 	return &ml
 }
@@ -169,7 +169,7 @@ var foilTail = regexp.MustCompile(`(?: ?-)? Foil$`)
 // its own id space; either answers by itself unless it needs the name to
 // confirm it. The name and set only speak for a row whose id the datastore
 // does not know.
-func (ml *Manaleak) match(product MLProduct) (string, error) {
+func (ml *Manaleak) match(product listing) (string, error) {
 	// Tokens are out of scope, and a product page names one by its set only.
 	tokenName, isToken := strings.CutSuffix(product.Name, " Token")
 	if product.FromPage && isToken && ml.backend.IsToken(tokenName) {
@@ -413,7 +413,7 @@ func (ml *Manaleak) inSibling(in matcher.InputCard, etched bool) (string, error)
 // index is the storefront's own, the shelf's program word may name the
 // printing. Otherwise the row counts only if the card has a single promo
 // printing, and is left unpriced if not.
-func (ml *Manaleak) onPromoShelf(product MLProduct, cardName, cardID string, err error, foil, etched bool) (string, error) {
+func (ml *Manaleak) onPromoShelf(product listing, cardName, cardID string, err error, foil, etched bool) (string, error) {
 	word, byProgram := promoShelfWords[product.Shelf]
 
 	var candidates []string
@@ -459,7 +459,7 @@ func (ml *Manaleak) onPromoShelf(product MLProduct, cardName, cardID string, err
 
 // codedPrinting answers the printing codedPromos files a row's code under,
 // where it is the row's card in the row's finish, and nothing otherwise.
-func (ml *Manaleak) codedPrinting(product MLProduct, cardName string, foil, etched bool) string {
+func (ml *Manaleak) codedPrinting(product listing, cardName string, foil, etched bool) string {
 	coded, found := codedPromos[product.Shelf+"_"+product.Number]
 	if !found {
 		return ""
@@ -527,11 +527,11 @@ func (ml *Manaleak) nameAgrees(cardID, cardName string) bool {
 }
 
 // wanted reports whether a row is priced and, on the retail side, in stock.
-func wanted(mode string, product MLProduct) bool {
+func wanted(mode string, product listing) bool {
 	return product.Price != 0 && (mode != modeRetail || !product.OutOfStock)
 }
 
-func (ml *Manaleak) processProduct(mode string, product MLProduct) {
+func (ml *Manaleak) processProduct(mode string, product listing) {
 	if !wanted(mode, product) {
 		return
 	}
@@ -575,7 +575,7 @@ func (ml *Manaleak) processProduct(mode string, product MLProduct) {
 
 // addGrades lists a row once per grade its product page holds in stock,
 // each at its own price and quantity.
-func (ml *Manaleak) addGrades(cardID string, product MLProduct) {
+func (ml *Manaleak) addGrades(cardID string, product listing) {
 	// The cheapest listing, whichever product page answers first
 	price := product.Price * ml.rate
 	listed, found := ml.listedNM[cardID]
@@ -623,8 +623,8 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 
 	// A row whose image names no card waits for its product page, and so
 	// does every retail row, whose grades only that page lists.
-	var paged []MLProduct
-	take := func(products []MLProduct) {
+	var paged []listing
+	take := func(products []listing) {
 		for _, product := range products {
 			if wanted(mode, product) && product.ProductID != "" &&
 				(mode == modeRetail || len(product.idGuesses()) == 0) {
@@ -637,7 +637,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 
 	// The first page carries the listing's own total, which sizes the
 	// fan-out over the rest.
-	products, total, err := ml.client.GetPage(ctx, base, 1)
+	products, total, err := ml.client.getPage(ctx, base, 1)
 	if err != nil {
 		return err
 	}
@@ -659,8 +659,8 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 	defer cancel(nil)
 
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, pageNums,
-		func(ctx context.Context, page int, results chan<- []MLProduct) error {
-			products, _, err := ml.client.GetPage(ctx, base, page)
+		func(ctx context.Context, page int, results chan<- []listing) error {
+			products, _, err := ml.client.getPage(ctx, base, page)
 			if errors.Is(err, errBlocked) {
 				cancel(err)
 			}
@@ -682,8 +682,8 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 
 	ml.printf("%s: %d product pages", mode, len(paged))
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, paged,
-		func(ctx context.Context, product MLProduct, results chan<- MLProduct) error {
-			product, err := ml.client.GetProduct(ctx, product)
+		func(ctx context.Context, product listing, results chan<- listing) error {
+			product, err := ml.client.getProduct(ctx, product)
 			if errors.Is(err, errNotFound) {
 				// Removed since the listing was read
 				return nil
@@ -698,7 +698,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 			results <- product
 			return nil
 		},
-		func(product MLProduct) {
+		func(product listing) {
 			ml.processProduct(mode, product)
 		},
 		ml.printf,
