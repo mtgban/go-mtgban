@@ -17,6 +17,7 @@ require (
 )
 
 require (
+	github.com/RomainMichau/CycleTLS/cycletls v1.0.30-compatible
 	github.com/RomainMichau/cloudscraper_go v0.4.2
 	github.com/lib/pq v1.12.3
 	github.com/montanaflynn/stats v0.15.0
@@ -26,10 +27,7 @@ require (
 	github.com/mtgban/simplecloud v0.1.5
 )
 
-require (
-	github.com/RomainMichau/CycleTLS/cycletls v1.0.30-compatible // indirect
-	go.opentelemetry.io/otel/log v1.47.0 // indirect
-)
+require go.opentelemetry.io/otel/log v1.47.0 // indirect
 
 require (
 	cel.dev/expr v0.25.3 // indirect

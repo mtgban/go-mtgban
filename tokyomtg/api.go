@@ -10,10 +10,10 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
-	"time"
 
 	"github.com/PuerkitoBio/goquery"
-	"github.com/mtgban/go-mtgban/mtgban"
+	"github.com/RomainMichau/CycleTLS/cycletls"
+	"github.com/RomainMichau/cloudscraper_go/cloudscraper"
 )
 
 const (
@@ -70,8 +70,9 @@ const highEndID = "312"
 // tmClient reads the storefront, which keeps the currency and language it
 // quotes in the session.
 type tmClient struct {
-	client *http.Client
-	base   string
+	send func(string, cycletls.Options, string) (cycletls.Response, error)
+	jar  http.CookieJar
+	base string
 }
 
 func newClient() (*tmClient, error) {
@@ -79,25 +80,48 @@ func newClient() (*tmClient, error) {
 	if err != nil {
 		return nil, err
 	}
-	client := mtgban.NewHTTPClient(
-		mtgban.WithHTTPHeaderTimeout(time.Minute),
-		mtgban.WithHTTPTimeout(2*time.Minute),
-		// The retrying client would follow a redirect before the jar reads
-		// the cookie it sets
-		mtgban.WithHTTPCheckRedirect(func(*http.Request, []*http.Request) error {
-			return http.ErrUseLastResponse
-		}),
-	)
-	client.Jar = jar
-	return &tmClient{client: client, base: baseURL}, nil
-}
-
-func (tc *tmClient) do(ctx context.Context, link string) (*http.Response, error) {
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
+	client, err := cloudscraper.Init(false, false)
 	if err != nil {
 		return nil, err
 	}
-	return tc.client.Do(req)
+	return &tmClient{send: client.Do, jar: jar, base: baseURL}, nil
+}
+
+func (tc *tmClient) do(ctx context.Context, link string) (cycletls.Response, error) {
+	err := ctx.Err()
+	if err != nil {
+		return cycletls.Response{}, err
+	}
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
+	if err != nil {
+		return cycletls.Response{}, err
+	}
+	for _, cookie := range tc.jar.Cookies(req.URL) {
+		req.AddCookie(cookie)
+	}
+	headers := map[string]string{}
+	cookieHeader := req.Header.Get("Cookie")
+	if cookieHeader != "" {
+		headers["Cookie"] = cookieHeader
+	}
+	// Keep the cookies set by each redirect before making the next choice.
+	resp, err := tc.send(link, cycletls.Options{
+		Headers:         headers,
+		DisableRedirect: true,
+		Timeout:         120,
+	}, http.MethodGet)
+	if err != nil {
+		return resp, err
+	}
+	err = ctx.Err()
+	if err != nil {
+		return resp, err
+	}
+	if strings.HasPrefix(resp.Body, "Request returned a Syscall Error") {
+		return resp, errors.New(resp.Body)
+	}
+	tc.jar.SetCookies(req.URL, resp.Cookies)
+	return resp, nil
 }
 
 func (tc *tmClient) get(ctx context.Context, link string) (*goquery.Document, error) {
@@ -105,11 +129,11 @@ func (tc *tmClient) get(ctx context.Context, link string) (*goquery.Document, er
 	if err != nil {
 		return nil, err
 	}
-	defer resp.Body.Close()
-	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("unexpected status %s", resp.Status)
+
+	if resp.Status != http.StatusOK {
+		return nil, fmt.Errorf("unexpected status %d", resp.Status)
 	}
-	return goquery.NewDocumentFromReader(resp.Body)
+	return goquery.NewDocumentFromReader(strings.NewReader(resp.Body))
 }
 
 // start opens a session quoting dollars, in English. The storefront answers
@@ -120,9 +144,9 @@ func (tc *tmClient) start(ctx context.Context) error {
 		if err != nil {
 			return err
 		}
-		resp.Body.Close()
-		if resp.StatusCode != http.StatusOK && resp.StatusCode != http.StatusFound {
-			return fmt.Errorf("%s: unexpected status %s", choice, resp.Status)
+
+		if resp.Status != http.StatusOK && resp.Status != http.StatusFound {
+			return fmt.Errorf("%s: unexpected status %d", choice, resp.Status)
 		}
 	}
 	return nil
