@@ -123,10 +123,13 @@ func (p *Placer) Price(listings []Listing, add func(uuid string, i int) bool) {
 	}
 	mtgban.DropSealedExtras(p.finder.backend, names, placed, named, p.printf)
 
+	// A product goes to the listing holding its id before one of its name
 	priced := map[int]mtgban.SealedVia{}
-	for i, id := range ids {
-		if len(placed[id]) > 0 && add(placed[id][0], i) {
-			priced[id] = via[id]
+	for _, first := range []bool{true, false} {
+		for i, id := range ids {
+			if len(placed[id]) > 0 && (via[id] == mtgban.SealedByID) == first && add(placed[id][0], i) {
+				priced[id] = via[id]
+			}
 		}
 	}
 	for _, reason := range slices.Sorted(maps.Keys(dropped)) {
