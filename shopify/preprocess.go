@@ -71,6 +71,10 @@ type listing struct {
 	// pictured marks a shop naming every picture by the card's id.
 	pictured bool
 
+	// checked marks a shop whose title can be another card's, and its picture
+	// not.
+	checked bool
+
 	// japanese marks a foreign copy in that language, the one some arts were
 	// printed in alone.
 	japanese bool
@@ -567,7 +571,7 @@ func skuTitle(p product, v variant) (listing, bool) {
 	}
 	// "Wrath of God / Shrinking Storm" closes with the flavor name
 	name, _, _ := strings.Cut(m[1], " / ")
-	l := listing{name: name, setCode: m[3], number: cleanNumber(m[4]), edition: p.Vendor, grade: v.Title}
+	l := listing{name: name, setCode: m[3], number: cleanNumber(m[4]), edition: p.Vendor, grade: v.Title, checked: true}
 	_, l.variation = splitGroups(m[2])
 	l.etched = m[5] != "" || strings.Contains(l.variation, "Etched")
 	// A card made in foil alone can be titled without
@@ -705,6 +709,13 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		}
 	}
 	cardID, err := matchTitle(b, l)
+	if err == nil && l.checked && !l.twoSided {
+		landed, landedErr := b.GetUUID(cardID)
+		shown, shownErr := b.GetUUID(imageUUID(b, l))
+		if landedErr == nil && shownErr == nil && landed.Name != shown.Name {
+			return "", fmt.Errorf("%w: pictured as %s", errElsewhere, shown)
+		}
+	}
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
 		return cardID, err
 	}

@@ -16,7 +16,8 @@ import (
 )
 
 // TestBuylist reads a page of Hobbiesville's Magic buylist: a plain offer, one
-// with a hidden and an unpriced grade, a Japanese copy and a sealed product.
+// with a hidden and an unpriced grade, a Japanese copy, a sealed product and
+// another card under Zhulodok's title.
 func TestBuylist(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	page, err := os.ReadFile("testdata/hobbiesville_buylist.json")
@@ -48,6 +49,9 @@ func TestBuylist(t *testing.T) {
 		t.Fatal(err)
 	}
 
+	if buying.refused != 1 {
+		t.Errorf("%d offers refused, want the one pictured as another card", buying.refused)
+	}
 	got := map[string][]mtgban.BuylistEntry{}
 	for cardID, entries := range buying.Buylist() {
 		co, err := b.GetUUID(cardID)
