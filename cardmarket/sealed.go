@@ -106,7 +106,8 @@ var openedRe = regexp.MustCompile(`(?i)(?:^|\PL)(?:open|opened|openned|opening|o
 
 // notOpenedRe finds the wordings saying it was not. "unopened" and "unused"
 // are words of their own, which openedRe never reads.
-var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un|niet|nooit)|n['’]t)(?:[\s-]+(?:been|yet|ever))*[\s-]+(?:open|opened|used|geopend)\b`)
+var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un|neither|niet|nooit)|n['’]t)(?:[\s-]+(?:been|yet|ever))*[\s-]+` +
+	`(?:re-?)?(?:open|opened|used|geopend)(?:\s+(?:or|nor|of)\s+(?:re-?)?(?:open|opened|used|geopend))*\b`)
 
 // saysOpened reports whether a comment calls the product opened or used.
 func saysOpened(comments string) bool {

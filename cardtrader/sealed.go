@@ -64,7 +64,7 @@ var openedWords = map[string]bool{
 }
 
 // notOpenedRe finds the wordings saying a product was not opened.
-var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un)|n['’]t)(?:[\s-]+(?:been|yet|ever))*[\s-]+opened\b`)
+var notOpenedRe = regexp.MustCompile(`(?i)(?:\b(?:never|not|non|un|neither)|n['’]t)(?:[\s-]+(?:been|yet|ever))*(?:[\s-]+used\s+(?:or|nor))?[\s-]+(?:re-?)?opened\b`)
 
 // saysOpened reports whether a description calls the product opened.
 // "unopened" is a word of its own, so describes never reads it as one.
