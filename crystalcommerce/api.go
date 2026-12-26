@@ -206,10 +206,11 @@ func parseResult(s *goquery.Selection, link string, read func(*goquery.Selection
 
 // boughtRe is how many copies a shop takes: "Limit 17", "Buylist Limit 5" and
 // "Buy qty 20".
-var boughtRe = regexp.MustCompile(`(?:Limit|Buy qty) (\d+)`)
+var boughtRe = regexp.MustCompile(`(?i)\b(?:limit|buy qty):?\s+(\d[\d,]*)`)
 
 // parseBuying reads the rows of the variants a shop buys. The cash price is the
-// first of a row, before the store credit. A row with no form is not bought.
+// first of a row, before the store credit. A row with no form, or a limit of 0,
+// is not bought; one that says no limit has a quantity of 0.
 func parseBuying(rows *goquery.Selection) []variant {
 	var variants []variant
 	rows.Each(func(_ int, row *goquery.Selection) {
@@ -223,7 +224,10 @@ func parseBuying(rows *goquery.Selection) []variant {
 		v.description = strings.TrimSuffix(strings.TrimSpace(info.Contents().First().Text()), ",")
 		m := boughtRe.FindStringSubmatch(row.Text())
 		if m != nil {
-			v.quantity, _ = strconv.Atoi(m[1])
+			v.quantity, _ = strconv.Atoi(strings.ReplaceAll(m[1], ",", ""))
+			if v.quantity == 0 {
+				return
+			}
 		}
 		cash, _, _ := strings.Cut(strings.TrimSpace(form.Find("span.price").First().Text()), "/")
 		v.price = parsePrice(cash)

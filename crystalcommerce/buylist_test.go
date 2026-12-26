@@ -53,6 +53,27 @@ func TestParseBuying(t *testing.T) {
 	}
 }
 
+// TestParseBuyingLimit reads how many copies a row says the shop takes.
+func TestParseBuyingLimit(t *testing.T) {
+	for limit, want := range map[string][]int{
+		"Limit 17": {17}, "Buylist limit 4": {4}, "Buy qty 1,000": {1000}, "No limit": {0}, "": {0}, "Limit 0": nil,
+	} {
+		products, err := parsePage(strings.NewReader(`<ul class="products"><li class="product"><div class="variants"><div class="variant-row">
+<span class="variant-short-info">NM-Mint, English, <em>`+limit+`</em></span><form class="add-to-cart-form" data-vid="17">
+<span class="regular price">$12.00</span></form></div></div></li></ul>`), buylist)
+		if err != nil || len(products) != 1 {
+			t.Fatalf("%q: got %v, %v", limit, products, err)
+		}
+		var got []int
+		for _, v := range products[0].variants {
+			got = append(got, v.quantity)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("%q: got %v, want %v", limit, got, want)
+		}
+	}
+}
+
 // TestBuyer loads both halves of a shop. Its branches offer one price for a
 // grade, which is one offer.
 func TestBuyer(t *testing.T) {
