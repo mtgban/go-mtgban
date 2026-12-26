@@ -318,3 +318,32 @@ func TestCrawlCountedStops(t *testing.T) {
 		t.Errorf("%d requests counted, %d not", requests[true], requests[false])
 	}
 }
+
+// A Strict and Counted crawl that an empty page ended short is an error, but
+// for the few products that leave a feed while it is read.
+func TestCrawlCountedShort(t *testing.T) {
+	products := feedFixture()
+	for _, tc := range []struct {
+		served int
+		short  bool
+	}{{len(products), false}, {len(products) - 7, false}, {len(products) / 2, true}} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			var response Response
+			page, _ := strconv.Atoi(r.URL.Query().Get("page"))
+			switch {
+			case r.URL.Query().Get("with_count") == "true":
+				response = Response{Count: len(products), Pages: 1}
+			case r.URL.Query().Get("sort") == SortForward:
+				start := min((page-1)*100, tc.served)
+				response.Products = products[start:min(start+100, tc.served)]
+			}
+			_ = json.NewEncoder(w).Encode(response)
+		}))
+		crawler := Crawler{Client: NewClient(server.URL, "store", "line"), MaxConcurrency: 1, Strict: true, Counted: true}
+		seen, err := crawler.Crawl(context.Background(), ModeBuylist, func(Product) {})
+		server.Close()
+		if seen != tc.served || (err != nil) != tc.short {
+			t.Errorf("serving %d: reached %d, %v", tc.served, seen, err)
+		}
+	}
+}
