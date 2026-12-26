@@ -202,6 +202,8 @@ func TestAddKeepsDifferentSlabsApart(t *testing.T) {
 		{Grader: "BGS", Score: 9.5},
 		{Grader: "CGC", Score: 10, Label: "Pristine"},
 		{Label: "SGC 10"},
+		{Grader: "PSA", Score: 10, Cert: "00000001"},
+		{Grader: "PSA", Score: 10, Cert: "00000002"},
 		{},
 		nil,
 	}

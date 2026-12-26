@@ -63,6 +63,7 @@ type Slab struct {
 	Grader string  `json:"grader,omitempty"` // one of Graders: "PSA", "BGS", ...
 	Score  float64 `json:"score,omitempty"`  // 1 to 10, in half steps
 	Label  string  `json:"label,omitempty"`  // "Pristine", "Black Label"
+	Cert   string  `json:"cert,omitempty"`   // the grader's number for the copy
 }
 
 Slab *Slab `json:"slab,omitempty"`
@@ -81,10 +82,15 @@ printed it: a new premium label must not cost the listing. A score the
 store does not give (ABU's "Less than 8") is zero, and the bucket goes in
 `Label`.
 
-Cert numbers and subgrades are left out. ABU's subgrades are copied between
-slabs, Card Kingdom's title number is not known to be a cert, and Hareruya's
-autographed slabs are dropped before grading; each can be added later as an
-`omitempty` field without touching a reader.
+`Cert` is the grader's certificate number, added on 2026-12-26 and read from
+Mana Pool, which sends it with its graded copies. It is text, since a number
+can start with zeros, and it names a slab only together with `Grader`. Two
+certs are two copies, so entries that differ in it stay apart. Card Kingdom's
+title number is still not read as one, as it is not known to be a cert.
+
+Subgrades are left out: ABU's are copied between slabs. They can be added
+later as an `omitempty` field without touching a reader. Hareruya's
+autographed slabs are dropped before grading.
 
 ### 2. The singles view of a slab is a fold, and the scraper does it
 

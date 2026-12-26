@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"math"
 	"net/url"
+	"strings"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -83,6 +84,7 @@ func (mp *Graded) price(list []Product) {
 
 		// The seller's own condition is left out: nearly every slab claims none
 		slab, grade, unread := readSlab(*card.Unique.Grading)
+		slab.Cert = strings.TrimSpace(card.Unique.Grading.CertNumber)
 		if unread != "" {
 			mp.printf(mtgban.UnreadSlabFormat, unread)
 		}
