@@ -383,6 +383,8 @@ func TestSkuTitle(t *testing.T) {
 		{"Roon of the Hidden Realm (Foil Etched) (2X2-535) Foil", "MTG-2X2-535-F-276607-1", "Double Masters 2022", "Roon of the Hidden Realm|2X2|535|etched"},
 		{"Pact of Negation (LIST-A25-68)", "MTG-LIST-A25-68-222479-1", "The List", "Pact of Negation|PLST|A25-68|nonfoil"},
 		{"Rakdos, Patron of Chaos (LIST-224)", "MTG-LIST-224-726609-1", "The List Reprints", "Rakdos, Patron of Chaos|PLST|MKM-224|nonfoil"},
+		// An id and a number of a printing the datastore lacks
+		{"Arcane Denial (DRC-071)", "MTG-DRC-071-9999999-1", "Commander: Aetherdrift", ""},
 		// Both faces' numbers, in either order
 		{"Soldier // Insect Double-Sided Token (MSH-4 // 12) Foil", "MTG-MSH-4 // 12-F-703221-1", "Marvel Super Heroes", "Soldier // Insect|TMSH|4//12|foil"},
 		{"Elf Warrior // Cat (001) Doubled-Sided Token (FDN-19 // 1) Foil", "MTG-FDN-19 // 1-F-593429-1", "Foundations", "Cat // Elf Warrior|TFDN|1//19|foil"},
