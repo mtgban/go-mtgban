@@ -229,7 +229,7 @@ func newClient(proxy *url.URL, logCallback mtgban.LogCallbackFunc) *client {
 
 // retryForbidden gives the next pool address a chance on a refusal.
 func retryForbidden(ctx context.Context, resp *http.Response, err error) (bool, error) {
-	if ctx.Err() == nil && err == nil && resp != nil && resp.StatusCode == http.StatusForbidden {
+	if err == nil && resp.StatusCode == http.StatusForbidden {
 		return true, nil
 	}
 	return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
