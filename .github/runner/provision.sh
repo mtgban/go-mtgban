@@ -5,8 +5,9 @@
 # start dance the old App Platform container needed - a Droplet is a
 # persistent VM, not a container an unrelated push could silently rebuild
 # out from under a multi-hour job, so there is no reason to re-register on
-# every start here. The service restarts itself on crash or reboot,
-# picking the same registration back up from disk.
+# every start here. The service starts on boot and restarts whenever the
+# runner exits (the restart.conf drop-in at the end), picking the same
+# registration back up from disk.
 #
 # GH_APP_PRIVATE_KEY_B64 below is a placeholder - DO NOT commit a real key
 # here. Fill in a local, uncommitted copy of this file
@@ -130,10 +131,8 @@ fi
 # under $RUNNER_HOME would instead outlive that crash indefinitely and
 # permanently stop runner-safe-restart.sh's `[ -e $BUSY_MARKER ] && exit
 # 0` from ever restarting the runner again - the opposite of what the
-# marker is for. (A runner process that dies without also taking the
-# whole Droplet down is a separate, still-open gap either way: nothing
-# here restarts a dead runner process, so a stuck marker doesn't matter
-# until something does.)
+# marker is for. A runner that dies mid-job while the Droplet stays up
+# leaves the marker set until the next job completes and clears it.
 #
 # /run itself is root:root 0755, which is what forced the marker onto
 # $RUNNER_HOME to begin with (the hooks run as the unprivileged runner
@@ -220,4 +219,16 @@ systemctl daemon-reload
 systemctl enable --now runner-safe-restart.timer
 
 ./svc.sh install runner
+
+# The runner exits for good on some GitHub server errors, and runsvc.sh
+# still exits 0, so Restart=on-failure would not bring it back.
+RUNNER_UNIT="$(cat "$RUNNER_HOME/.service")"
+mkdir -p "/etc/systemd/system/${RUNNER_UNIT}.d"
+cat > "/etc/systemd/system/${RUNNER_UNIT}.d/restart.conf" << 'EOF'
+[Service]
+Restart=always
+RestartSec=30
+EOF
+systemctl daemon-reload
+
 ./svc.sh start

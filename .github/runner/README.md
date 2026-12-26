@@ -42,9 +42,9 @@ are stateless and get rebuilt on every deploy, so the old `entrypoint.sh`
 re-registered fresh on every start and deregistered on every stop. A
 Droplet is a persistent VM - `provision.sh` registers once at boot and
 installs the runner as a systemd service (`svc.sh`, the runner's own
-installer), which just restarts itself on crash or reboot and keeps
-using the same on-disk registration rather than needing a fresh one each
-time.
+installer), which starts on boot, restarts whenever the runner exits (see
+"Restarting a runner that exits", below), and keeps using the same on-disk
+registration rather than needing a fresh one each time.
 
 ## Why a GitHub App instead of a PAT
 
@@ -148,9 +148,23 @@ hooks can't write there directly) or somewhere under `$RUNNER_HOME`
 recreates that one directory, owned by `runner`, on every boot, so a
 genuine reboot or power loss wipes the marker the same way it would
 have if `ACTIONS_RUNNER_HOOK_JOB_COMPLETED` had run cleanly. A runner
-process that crashes without also taking the whole Droplet down is a
-separate, still-open gap - nothing here restarts a dead runner process,
-so a stuck marker doesn't matter until something does.
+that dies mid-job while the Droplet stays up leaves the marker set until
+the next job completes and clears it, which only puts off a library
+restart until then.
+
+## Restarting a runner that exits
+
+The runner gives up for good on some GitHub server errors ("Get next
+message failed with non-retryable error"), and its `runsvc.sh` wrapper
+exits 0 all the same. The unit `svc.sh` installs has no `Restart=`, so
+systemd reads that as a normal stop and leaves it down, while every job
+sharing the `bantool-cardmarket` concurrency group waits behind the one
+no runner picks up.
+
+`provision.sh` adds a `restart.conf` drop-in to the unit with
+`Restart=always` and `RestartSec=30`. `Restart=on-failure` would not do,
+since the exit counts as a success. `systemctl stop` and `./svc.sh stop`
+still keep the runner stopped.
 
 ## Which workflows run here
 
