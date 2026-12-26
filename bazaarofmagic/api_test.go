@@ -38,7 +38,7 @@ func TestParseListing(t *testing.T) {
 		t.Errorf("total: got %d, want 4174", total)
 	}
 
-	want := []Listing{
+	want := []storeRow{
 		{ID: "9174849", Title: "A Good Day to Die (#438) (Klingon) (foil) (showcase)", Finish: "1", Price: 10},
 		{ID: "9169717", Title: "Forest (#325)", Finish: "0", Price: 0},
 		{ID: "4000001", Title: "Black Lotus", Finish: "0", Price: 40001},
@@ -98,7 +98,7 @@ func (a aisle) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func TestGetGroups(t *testing.T) {
 	shop := aisle{pages: map[string]int{}}
-	groups, total, err := GetGroups(context.Background(), &http.Client{Transport: shop}, "1")
+	groups, total, err := getGroups(context.Background(), &http.Client{Transport: shop}, "1")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -124,11 +124,11 @@ func TestGetSets(t *testing.T) {
 	client := &http.Client{Transport: roundTripFunc(func(req *http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(page)), Request: req}, nil
 	})}
-	sets, err := GetSets(context.Background(), client)
+	sets, err := getSets(context.Background(), client)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []Set{{"war", "War of the Spark"}, {"usg", "Urza's Saga"}}
+	want := []storeSet{{"war", "War of the Spark"}, {"usg", "Urza's Saga"}}
 	if !slices.Equal(sets, want) {
 		t.Errorf("got %v, want %v", sets, want)
 	}
@@ -150,7 +150,7 @@ func TestGetListingsShort(t *testing.T) {
 		{shop{total: 300}, 300, false},
 		{shop{total: 300, lost: 2}, pageSize, true},
 	} {
-		rows, err := GetListings(context.Background(), &http.Client{Transport: test.shop}, singlesURL, SinglesQuery("usg"))
+		rows, err := getListings(context.Background(), &http.Client{Transport: test.shop}, singlesURL, singlesQuery("usg"))
 		if len(rows) != test.want || (err != nil) != test.short {
 			t.Errorf("%+v: read %d rows, %v, want %d, short %v", test.shop, len(rows), err, test.want, test.short)
 		}
@@ -168,7 +168,7 @@ func TestGetStock(t *testing.T) {
 		{shop{total: pageSize*maxPages + 1}, 0},
 		{shop{}, 0},
 	} {
-		rows, err := GetStock(context.Background(), &http.Client{Transport: test.shop}, "1")
+		rows, err := getStock(context.Background(), &http.Client{Transport: test.shop}, "1")
 		if len(rows) != test.want || (err == nil) != (test.want > 0) {
 			t.Errorf("%+v: read %d rows, %v, want %d", test.shop, len(rows), err, test.want)
 		}
@@ -193,7 +193,7 @@ func TestScrapeBuylistCash(t *testing.T) {
 	}
 	bom.client = &http.Client{Transport: counter{}}
 	bom.rate = 1
-	bom.scrapeBuylist(context.Background(), []Set{{Code: "usg", Name: "Urza's Saga"}})
+	bom.scrapeBuylist(context.Background(), []storeSet{{Code: "usg", Name: "Urza's Saga"}})
 
 	want := map[mtgban.Condition]string{mtgban.NM: "85.50", mtgban.SP: "68.40", mtgban.MP: "51.30", mtgban.HP: "34.20"}
 	if len(bom.Buylist()) != 1 {

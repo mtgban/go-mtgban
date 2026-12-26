@@ -83,7 +83,7 @@ type entry struct {
 }
 
 // match reads one row and resolves it, logging what it cannot resolve.
-func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
+func (bom *BazaarOfMagic) match(set storeSet, row storeRow) (string, *listing, bool) {
 	read, fits := preprocess, accepts
 	if bom.backend.Game == matcher.GameLorcana {
 		read, fits = preprocessLorcana, acceptsLorcana
@@ -146,8 +146,8 @@ func (bom *BazaarOfMagic) match(set Set, row Listing) (string, *listing, bool) {
 }
 
 // matchPrinting resolves a row to the printing it is known to be.
-func (bom *BazaarOfMagic) matchPrinting(row Listing, code, number string) (string, *listing, bool) {
-	l, err := preprocess(bom.backend, Set{Code: code}, row.Title, row.Finish)
+func (bom *BazaarOfMagic) matchPrinting(row storeRow, code, number string) (string, *listing, bool) {
+	l, err := preprocess(bom.backend, storeSet{Code: code}, row.Title, row.Finish)
 	if err != nil {
 		return "", nil, false
 	}
@@ -184,7 +184,7 @@ func (bom *BazaarOfMagic) matchPrinting(row Listing, code, number string) (strin
 }
 
 // priceRetail reads one row for sale.
-func (bom *BazaarOfMagic) priceRetail(set Set, row Listing) (entry, bool) {
+func (bom *BazaarOfMagic) priceRetail(set storeSet, row storeRow) (entry, bool) {
 	if row.Price <= 0 {
 		return entry{}, false
 	}
@@ -210,7 +210,7 @@ func (bom *BazaarOfMagic) addRetail(e entry) {
 // scrapeCategory prices a game sold from one category, which is every one
 // but Magic.
 func (bom *BazaarOfMagic) scrapeCategory(ctx context.Context) error {
-	groups, total, err := GetGroups(ctx, bom.client, singlesCategories[bom.backend.Game])
+	groups, total, err := getGroups(ctx, bom.client, singlesCategories[bom.backend.Game])
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}
@@ -218,7 +218,7 @@ func (bom *BazaarOfMagic) scrapeCategory(ctx context.Context) error {
 	for _, group := range groups {
 		read += len(group.Listings)
 		for _, row := range group.Listings {
-			e, ok := bom.priceRetail(group.Set, row)
+			e, ok := bom.priceRetail(group.storeSet, row)
 			if ok {
 				bom.addRetail(e)
 			}
@@ -229,10 +229,10 @@ func (bom *BazaarOfMagic) scrapeCategory(ctx context.Context) error {
 	return nil
 }
 
-func (bom *BazaarOfMagic) scrapeRetail(ctx context.Context, sets []Set) {
+func (bom *BazaarOfMagic) scrapeRetail(ctx context.Context, sets []storeSet) {
 	lost := mtgban.WorkerPool(ctx, bom.maxConcurrency, sets,
-		func(ctx context.Context, set Set, results chan<- entry) error {
-			rows, err := GetListings(ctx, bom.client, singlesURL, SinglesQuery(set.Code))
+		func(ctx context.Context, set storeSet, results chan<- entry) error {
+			rows, err := getListings(ctx, bom.client, singlesURL, singlesQuery(set.Code))
 			for _, row := range rows {
 				e, ok := bom.priceRetail(set, row)
 				if ok {
@@ -250,10 +250,10 @@ func (bom *BazaarOfMagic) scrapeRetail(ctx context.Context, sets []Set) {
 	bom.inventoryDate = time.Now()
 }
 
-func (bom *BazaarOfMagic) scrapeBuylist(ctx context.Context, sets []Set) {
+func (bom *BazaarOfMagic) scrapeBuylist(ctx context.Context, sets []storeSet) {
 	lost := mtgban.WorkerPool(ctx, bom.maxConcurrency, sets,
-		func(ctx context.Context, set Set, results chan<- entry) error {
-			rows, err := GetListings(ctx, bom.client, buylistURL, BuylistQuery(set.Code))
+		func(ctx context.Context, set storeSet, results chan<- entry) error {
+			rows, err := getListings(ctx, bom.client, buylistURL, buylistQuery(set.Code))
 			for _, row := range rows {
 				if row.Price <= 0 {
 					continue
@@ -322,7 +322,7 @@ func (bom *BazaarOfMagic) Load(ctx context.Context) error {
 		return bom.scrapeCategory(ctx)
 	}
 
-	sets, err := GetSets(ctx, bom.client)
+	sets, err := getSets(ctx, bom.client)
 	if err != nil {
 		return err
 	}

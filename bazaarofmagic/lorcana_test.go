@@ -36,7 +36,7 @@ func TestPreprocessLorcana(t *testing.T) {
 		{"Promo Set 2", "Jafar, High Sultan of Lorcana (#33) (borderless)", "0", ""},
 		{"The First Chapter", "Aladdin, Street Rat (foil) (borderless)", "1", ""},
 	} {
-		l, err := preprocessLorcana(b, Set{Name: test.set}, test.title, test.finish)
+		l, err := preprocessLorcana(b, storeSet{Name: test.set}, test.title, test.finish)
 		if err != nil {
 			t.Errorf("%s: %v", test.title, err)
 			continue
@@ -51,7 +51,7 @@ func TestPreprocessLorcana(t *testing.T) {
 			t.Fatal(err)
 		}
 		var got string
-		if acceptsLorcana(b, Set{}, l, co) {
+		if acceptsLorcana(b, storeSet{}, l, co) {
 			got = co.SetCode + "#" + co.Number
 			if co.Foil {
 				got += "*"
@@ -70,7 +70,7 @@ func TestPreprocessLorcanaRainbow(t *testing.T) {
 		"Jack-Jack Parr, Incredible Potential (foil)":                "coldfoil",
 		"Jack-Jack Parr, Incredible Potential (double rainbow foil)": "holofoil",
 	} {
-		l, err := preprocessLorcana(b, Set{Name: "Wilds Unknown"}, title, "1")
+		l, err := preprocessLorcana(b, storeSet{Name: "Wilds Unknown"}, title, "1")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -95,7 +95,7 @@ func TestPreprocessLorcanaSkips(t *testing.T) {
 		"Hyperia City":                     "Ink Drop token (2)",
 		"Illumineer's Quest: Palace Heist": "The Reforged Crown (oversized)",
 	} {
-		_, err := preprocessLorcana(b, Set{Name: set}, title, "0")
+		_, err := preprocessLorcana(b, storeSet{Name: set}, title, "0")
 		if !errors.Is(err, errSkip) {
 			t.Errorf("%s: got %v, want errSkip", title, err)
 		}

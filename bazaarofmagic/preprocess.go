@@ -200,7 +200,7 @@ func splitTitle(title string) (name string, qualifiers []string) {
 // preprocess reads a Magic listing title in one of the store's sets. The edition
 // comes from the set code where the datastore knows it, and from the
 // store's set name otherwise.
-func preprocess(b *matcher.Backend, set Set, title string, finish string) (*listing, error) {
+func preprocess(b *matcher.Backend, set storeSet, title string, finish string) (*listing, error) {
 	name, qualifiers := splitTitle(title)
 	if strings.HasPrefix(name, "Art Card ") || slices.ContainsFunc(notCards, func(s string) bool { return strings.HasSuffix(name, s) }) {
 		return nil, errSkip
@@ -375,7 +375,7 @@ func preprocess(b *matcher.Backend, set Set, title string, finish string) (*list
 // accepts reports whether the printing a listing landed on is one the listing
 // can be. The matcher settles for the nearest printing it knows, so a promo
 // the datastore lacks lands on another of the same name.
-func accepts(b *matcher.Backend, set Set, l *listing, co *matcher.CardObject) bool {
+func accepts(b *matcher.Backend, set storeSet, l *listing, co *matcher.CardObject) bool {
 	if l.card.Foil != (co.Foil || co.Etched) {
 		return false
 	}
@@ -541,7 +541,7 @@ var setPromoTypes = []string{magic.PromoTypePromoPack, magic.PromoTypeBundle, ma
 // solePromo returns the one promo of l's name and finish the store's promo set
 // can hold, or "" where it holds none or several: a Friday Night Magic card or
 // the promo pack card handed out there, or a set's own promos.
-func solePromo(b *matcher.Backend, set Set, l *listing) (string, string) {
+func solePromo(b *matcher.Backend, set storeSet, l *listing) (string, string) {
 	base, isSetPromo := strings.CutSuffix(strings.TrimSuffix(set.Name, "'s"), " Promo")
 	if !isSetPromo {
 		base, isSetPromo = strings.CutSuffix(set.Name, " Promos")
