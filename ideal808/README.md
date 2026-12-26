@@ -35,8 +35,9 @@ promos, code cards and unopened products are skipped.
 
 `ideal808_sealed` asks for the shop's product type 1, which the buylist has
 none of. Its pictures are TCGplayer's too, so a product is placed by that id,
-and by name (`internal/sealedname`) where the datastore lacks it. Flesh and
-Blood's is not run, all of it being sold out.
+and by name (`internal/sealedname`) where the datastore lacks it or the picture
+is the shop's own. A product found by both goes to the listing with the id.
+Flesh and Blood's is not run, all of it being sold out.
 
 ## Buylist
 
