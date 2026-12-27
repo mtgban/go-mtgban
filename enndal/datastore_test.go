@@ -159,6 +159,11 @@ func TestBuylistCard(t *testing.T) {
 		{"BLC-MM-0102-EN-NM-foil", "【Foil】【レイズド・フォイル仕様】(BLC-MM)(BLC-MM)Hazel of the Rootbloom/根花のヘイゼル【No.0102】【英語】", "BLC", "102", matcher.FinishFoil},
 		// A title naming another card than the one at its number.
 		{"SLD-RR-1615-EN-NM-normal", "(SLD-RR)Goblin Warchief/ゴブリンの戦長【No.1615】【英語】", "SLD", "1615", matcher.FinishNonfoil},
+		// A play promo under the set's code, a Japanese one under its event's,
+		// and a copy without the date stamp.
+		{"TRK-playpromo-RR-0005-EN-NM-normal", "(TRK-Promo-RR)Encounter the Unknown/未知との遭遇【No.0005】【英語】", "PF26", "18", matcher.FinishNonfoil},
+		{"Promo-PWFM-2023Autumn-001-JP-NM-foil", "【Foil】(Promo-PWFM)Liliana of the Veil/ヴェールのリリアナ【日本語】", "PWCS", "2023-3", matcher.FinishFoil},
+		{"Promo-HHO-RA-013n-EN-NM-foil", "【Foil】(Promo-HHO)Stocking Tiger (2013年)【スタンプ無し】【英語】", "HHO", "13†", matcher.FinishFoil},
 		// A code copied from another promo lands by the title's card.
 		{"Promo-Nationals-2018-1-EN-NM-foil", "【Foil】(Promo-event)The Eternal Wanderer/永遠の放浪者（日本語）", "PW26", "4", matcher.FinishFoil},
 		{"Promo-Nationals-2018-1-EN-NM-foil", "【Foil】(Promo-Nationals)Flooded Strand/溢れかえる岸辺【英語】", "PNAT", "2018", matcher.FinishFoil},
@@ -193,8 +198,8 @@ func TestBuylistCard(t *testing.T) {
 	for _, tc := range []struct{ sku, name string }{
 		// The catalog has no foil at MSC 430.
 		{"MSC-RA-0430-EN-NM-foil", "(MSC-RA)Currency Converter/通貨変換機【英語】"},
-		// A play promo is not the set's own card 148.
-		{"TRK-PLAYPROMO-RR-0005-EN-NM-normal", "(TRK-PLAYPROMO-RR)Encounter the Unknown/未知との遭遇【英語】"},
+		// A play promo number that recoded does not list is not the set's own card 148.
+		{"TRK-playpromo-RR-0099-EN-NM-normal", "(TRK-Promo-RR)Encounter the Unknown/未知との遭遇【英語】"},
 		// FIC 253 is made as a surge foil alone, so a plain foil was never made.
 		{"FIC-UW-0253-EN-NM-foil", "【Foil】(FIC-UW)Secret Rendezvous/秘密のランデブー【ティファ、No.0253】【英語】"},
 		// The white-bordered Japanese 4th Edition is not in the datastore.

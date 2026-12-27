@@ -20,7 +20,7 @@ import (
 // grade is missing from newer sets' codes and the language from some store
 // rows'. Between set and number most codes carry the rarity and colour;
 // others say what the card is instead: "MH2-token-001",
-// "Promo-Judge-1-001", "TRK-PLAYPROMO-RR-0005". A variant after the number
+// "Promo-Judge-1-001", "TRK-playpromo-RR-0005". A variant after the number
 // says where the copy came from: an alternate art is the number's "★", a
 // booster's origin is the plain SKU's printing. A serialized foil ends
 // "-foil-serial".
@@ -291,6 +291,10 @@ var setAliases = map[string]string{
 	"JSS":                    "PSUS",
 	"APACLand":               "PALP",
 	"EUROLand":               "PELP",
+	"PWFM":                   "PWCS",
+	"PWFM2023spring":         "PWCS",
+	"PWS":                    "PWCS",
+	"PWCS2025summer":         "PWCS",
 }
 
 // finish is how a code's finish reads: foil, etched or neither, and the promo
@@ -418,7 +422,7 @@ var rowLanguages = map[string]string{
 // they name exactly one printing of the card in that language and finish.
 // Where they name none, a plain code falls back to name and set, and the
 // matcher refuses what it cannot tell apart; a code that says more than the
-// rarity and colour ("TRK-PLAYPROMO-RR") is refused.
+// rarity and colour ("M19-ch-001") is refused.
 func resolve(b *matcher.Backend, t title, c code, language string, f finish) (*matcher.InputCard, error) {
 	set := setCode(t.Set)
 	number := strings.TrimLeft(c.Number, "0")
@@ -965,6 +969,8 @@ var recoded = map[string]struct{ set, number string }{
 	"Promo-30th-RR-0002":     {"P30T", "2"},
 	"Promo-Buy_a_Box-046":    {"PLG20", "2"},
 	"Promo-GP-1-015":         {"PF19", "1"},
+	"Promo-HHO-RU-007n":      {"HHO", "7†"},
+	"Promo-HHO-RA-013n":      {"HHO", "13†"},
 	"Promo-MPS-032":          {"PMPS07", "2"},
 	"Promo-PLG22-RA-001":     {"PLG22", "1"},
 	"Promo-PMDA-0001":        {"PMDA", "1"},
@@ -977,6 +983,7 @@ var recoded = map[string]struct{ set, number string }{
 	"SLD-RA-1010":            {"SLD", "1011"},
 	"SLU-RL-SQ4":             {"SLU", "504"},
 	"THB-alternate-RW-295":   {"THB", "298"},
+	"TRK-playpromo-RR-0005":  {"PF26", "18"},
 	"promo_pack--0142":       {"PRNA", "245p"},
 	"Promo-aniki-002":        {"PMEI", "2019-4"},
 
