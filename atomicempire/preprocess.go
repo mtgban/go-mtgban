@@ -1,6 +1,7 @@
 package atomicempire
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"regexp"
@@ -42,6 +43,7 @@ var editions = map[string]string{
 	"Elspeth vs. Tezzeret":                     "Duel Decks: Elspeth vs. Tezzeret",
 	"Elves Vs Inventors":                       "Duel Decks: Elves vs. Inventors",
 	"Elves vs. Goblins":                        "Duel Decks: Elves vs. Goblins",
+	"From the Vault: 20":                       "From the Vault: Twenty",
 	"Garruk vs. Liliana":                       "Duel Decks: Garruk vs. Liliana",
 	"Guru Promos":                              "Guru",
 	"Heroes vs. Monsters":                      "Duel Decks: Heroes vs. Monsters",
@@ -80,6 +82,27 @@ var listCodes = []string{"PLST", "ULST", "MB1"}
 // "(281 - Full Art)", which is no year: "(2006)", "(428) (1997 - ...)".
 var numberRE = regexp.MustCompile(`\((?:[A-Z][A-Za-z -]* - )?0*(\d{1,3})(?: - [A-Z][A-Za-z -]*)?\)`)
 
+// drawnRE finds the number of a land beside its artist, "335-Springer".
+var drawnRE = regexp.MustCompile(`^(\d{3})-[A-Z][a-z]+$`)
+
+// names are the cards whose version is a part of their name.
+var names = map[string]string{
+	"Killbot (Curious)":    "Curious Killbot",
+	"Killbot (Delighted)":  "Delighted Killbot",
+	"Killbot (Despondent)": "Despondent Killbot",
+	"Killbot (Enraged)":    "Enraged Killbot",
+}
+
+// versions word a version as the datastore has it.
+var versions = strings.NewReplacer(
+	// The posters of The Hobbit are the covers of the book
+	"Book Cover", "Poster",
+	"Guilds of Ravnica: Guild Kits", "GK1",
+	"Ravnica Allegiance: Guild Kits", "GK2",
+	"Japanese Showcase, English Language", "Japan Showcase",
+	"English Language, Japanese Showcase", "Japan Showcase",
+)
+
 var (
 	errElsewhere = errors.New("landed on another printing")
 	errAmbiguous = errors.New("several printings fit")
@@ -101,6 +124,10 @@ var shelves = []struct{ set, words, edition string }{
 	{"Junior Series Promos", "E08", "Junior Series Europe"},
 	{"Junior Series Promos", "Junior APAC", "Junior APAC Series"},
 	{"Junior Series Promos", "", "Junior Super Series"},
+	{"Media Inserts Promo", "WotC Online Store", "Wizards of the Coast Online Store"},
+	{"Unique", "Concept DMU", "Dominaria United"},
+	{"Unique", "Concept", "Phyrexia: All Will Be One"},
+	{"WPN & Gateway Promo", "Standard Showdown", "Cowboy Bebop"},
 }
 
 // unsold are the misprints, which are no card of the datastore, and what the
@@ -148,16 +175,29 @@ func readListing(p *product) listing {
 	if emblem {
 		l.name = planeswalker + " Emblem"
 	}
+	l.name = cmp.Or(names[l.name], l.name)
 	name, words, found := strings.Cut(l.name, " (")
 	if found {
 		l.name = name
-		l.words = strings.Join(strings.Fields(strings.NewReplacer("(", " ", ")", " ").Replace(words)), " ")
-		// The posters of The Hobbit are the covers of the book
-		l.words = strings.Replace(l.words, "Book Cover", "Poster", 1)
+		l.words = versions.Replace(strings.Join(strings.Fields(strings.NewReplacer("(", " ", ")", " ").Replace(words)), " "))
 	}
 	m := numberRE.FindStringSubmatch(p.name)
 	if m != nil {
 		l.number = m[1]
+	}
+	m = drawnRE.FindStringSubmatch(l.words)
+	if m != nil {
+		l.number, l.words = m[1], m[1]
+	}
+	// "Gift Shop (2,3,6 lit)"
+	lights, lit := strings.CutSuffix(l.words, " lit")
+	if lit {
+		l.words = strings.ReplaceAll(lights, ",", "/")
+	}
+	// "Scavenger Regent // Exude Toxin // Scavenger Regent" goes by the front
+	faces := strings.Split(l.name, " // ")
+	if len(faces) == 3 && faces[0] == faces[2] {
+		l.name = faces[0]
 	}
 	return l
 }
@@ -272,6 +312,9 @@ func reword(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Car
 		return co, nil
 	}
 	framed := keep(prints, func(co *matcher.CardObject) bool { return special(co) && !labelled(co) })
+	if strings.HasPrefix(l.words, "Scene") {
+		framed = narrow(framed, func(co *matcher.CardObject) bool { return !co.HasFrameEffect("showcase") })
+	}
 	switch len(framed) {
 	case 0:
 		return co, nil
@@ -418,10 +461,10 @@ func (l *listing) saysLabel(co *matcher.CardObject) bool {
 
 // says reports whether a kind of promo starts the version, the "vault" of a
 // "Vault Frame" or the "firstplacefoil" of a "Borderless First Place". The
-// vague ones go without saying.
+// vague ones go without saying, and a scroll comes after its artist.
 func (l *listing) says(label string) bool {
 	words := strings.ToLower(strings.ReplaceAll(strings.TrimPrefix(l.words, "Borderless "), " ", ""))
-	return slices.Contains(vagueLabels, label) || strings.HasPrefix(words, strings.TrimSuffix(label, "foil"))
+	return slices.Contains(vagueLabels, label) || strings.HasPrefix(words, strings.TrimSuffix(label, "foil")) || label == "scroll" && strings.HasSuffix(words, label)
 }
 
 // special reports a printing in a frame of its own, which is not how the shop

@@ -24,7 +24,8 @@ func TestReadListing(t *testing.T) {
 		"Forest (Full Art - 281)": {name: "Forest", words: "Full Art - 281", number: "281"},
 		"Island (234 - Full Art)": {name: "Island", words: "234 - Full Art", number: "234"},
 		"Island (2006) (DCI)":     {name: "Island", words: "2006 DCI"},
-		"Memory Test (2,6 lit)":   {name: "Memory Test", words: "2,6 lit"},
+		"Memory Test (2,6 lit)":   {name: "Memory Test", words: "2/6"},
+		"Island (336-Bailey)":     {name: "Island", words: "336", number: "336"},
 		"Arcbond (Prerelease Promo) (17-18 January 2015)": {name: "Arcbond", words: "Prerelease Promo 17-18 January 2015"},
 	}
 	for title, want := range tests {
@@ -52,7 +53,10 @@ func TestMatch(t *testing.T) {
 		{"Into the Roil (Promo Pack)", "Zendikar Rising", "ZNR", "387", "nonfoil"},
 		{"[FOIL] Lingering Souls", "Friday Night Magic Promo", "F12", "9", "foil"},
 		{"Aether Vial (DST)", listSet, "PLST", "DST-91", "nonfoil"},
+		{"Belfry Spirit (Ravnica Allegiance: Guild Kits)", listSet, "PLST", "GK2-29", "nonfoil"},
+		{"[FOIL] Killbot (Enraged)", "Unstable", "UST", "145d", "foil"},
 		{"Isochron Scepter", secretLair, "SLC", "9", "nonfoil"},
+		{"Scavenger Regent // Exude Toxin // Scavenger Regent (Borderless)", "Tarkir: Dragonstorm", "TDM", "379", "nonfoil"},
 		{"Emblem - Chandra, Awakened Inferno", "Core Set 2020", "TM20", "11", "nonfoil"},
 
 		// The matcher does not know the versions, and answers with the ordinary card
@@ -72,6 +76,8 @@ func TestMatch(t *testing.T) {
 		{"Force of Will (Retro)", "Dominaria Remastered", "DMR", "284", "nonfoil"},
 		{"Titania, Nature's Force (Modern Frame)", "The Brothers' War Commander", "BRC", "25", "nonfoil"},
 		{"[FOIL] Jace, Unraveler of Secrets (SDCC 2016)", "Media Inserts Promo", "PS16", "69", "foil"},
+		{"Sheoldred, the Apocalypse (Concept) (DMU)", "Unique", "DMU", "435", "nonfoil"},
+		{"[FOIL] Lightning Strike (Standard Showdown)", "WPN & Gateway Promo", "PCBB", "4", "foil"},
 		{"[FOIL] Royal Assassin (#J05)", "Junior Series Promos", "PSUS", "11", "foil"},
 		{"[FOIL] Royal Assassin (#E05 Euro JSS)", "Junior Series Promos", "PJSE", "2E05", "foil"},
 
@@ -86,8 +92,6 @@ func TestMatch(t *testing.T) {
 		{"Captain Kathryn Janeway (Unimatrix Zero Scene)", "Star Trek", "", "", ""},
 		// The datastore has no Island of that number
 		{"Island (428) (1997 - Janosch Kuhn) (5ED)", "World Championship Decks", "", "", ""},
-		// It has no such copy on The List, and answers with the one of the kit
-		{"Belfry Spirit (Ravnica Allegiance: Guild Kits)", listSet, "", "", ""},
 		// It has no foil of it
 		{"[FOIL] Death Tyrant", "Forgotten Realms Commander", "", "", ""},
 		{"Cid, Timeless Artificer", "Final Fantasy", "", "", ""},
