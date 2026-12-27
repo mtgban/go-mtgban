@@ -35,6 +35,9 @@ type recorder struct {
 	// pending are the arguments of each pending query, saves those of each
 	// save, as the driver got them.
 	pending, saves [][]any
+	// named are the set and variant rows the query for the sets that name a
+	// finish answers.
+	named [][]driver.Value
 }
 
 func (r *recorder) log(format string, args ...any) {
@@ -77,6 +80,10 @@ func (c recConn) ExecContext(_ context.Context, query string, args []driver.Name
 }
 
 func (c recConn) QueryContext(_ context.Context, query string, args []driver.NamedValue) (driver.Rows, error) {
+	if query == namedQuery {
+		c.r.log("named %d args: game %v", len(args), values(args)[0])
+		return &recRows{cols: []string{"set_name", "variant"}, rows: c.r.named}, nil
+	}
 	if query != pendingQuery {
 		c.r.log("unknown query")
 		return nil, errors.New("unknown query")
@@ -152,7 +159,8 @@ func openRecorder(t *testing.T, written int64) (*sql.DB, *recorder) {
 	return db, rec
 }
 
-// The real statements, through database/sql: the pending query filtered by
+// The real statements, through database/sql: the sets of the game in which
+// CGC names a finish, then the pending query filtered by
 // the game's stored name, the one-statement save (no transaction around it)
 // keyed (kind, source, item_id) with kind "card", then the pending query
 // after the card saved, which answers none; no removal follows.
@@ -171,6 +179,7 @@ func TestRunIssuesTheRealQueriesInOrder(t *testing.T) {
 		t.Errorf("family %q, want graders-magic", family)
 	}
 	want := []string{
+		"named 1 args: game Magic",
 		fmt.Sprintf(`pending 8 args: game Magic, after "" "", family %s count %d`, family, count),
 		fmt.Sprintf(`save 19 args: rows {"card"} {"cgc"} {"628"}, version %s, matched_at %s, guard %s %d`,
 			version, pendingReadTime, family, count),
@@ -340,5 +349,55 @@ func TestTheLogNamesTheVersion(t *testing.T) {
 	want := "Magic: 1 cards matched with " + Version(matcher.GameMagic) + " (saved)\n"
 	if !strings.HasPrefix(log.String(), want) {
 		t.Errorf("log\n%s\nwant it to open with %q", log.String(), want)
+	}
+}
+
+// A game with no plain printing reads no sets: Gundam's first query is the
+// pending one.
+func TestAGameWithNoPlainPrintingReadsNoSets(t *testing.T) {
+	db, rec := openRecorder(t, 1)
+	_, err := Run(context.Background(), db, matcher.GameGundam, matched(), day, Options{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rec.events) == 0 || !strings.HasPrefix(rec.events[0], "pending ") {
+		t.Errorf("events %q, want the pending query first", rec.events)
+	}
+}
+
+// plainMatcher leaves a title on its printing, and places it when its
+// variant says Non-Foil.
+type plainMatcher struct{}
+
+func (plainMatcher) Match(row slabtitle.Row) slabtitle.Verdict {
+	if strings.Contains(row.Title, "Non-Foil") {
+		return slabtitle.Verdict{Status: slabtitle.Matched, ProductID: 1025, Printing: "Normal", Method: "name"}
+	}
+	return slabtitle.Verdict{Status: slabtitle.Ambiguous, Reason: slabtitle.ReasonPrinting, Candidates: []int64{1025}}
+}
+
+// A card of no finish is placed on its plain printing only where another
+// card of its set, pending or not, names a finish.
+func TestThePlainPrintingNeedsASetThatNamesAFinish(t *testing.T) {
+	for _, tt := range []struct {
+		name  string
+		named [][]driver.Value
+		want  Result
+	}{
+		{"named", [][]driver.Value{{"Limited Edition (Alpha)", "Foil"}}, Result{Read: 1, Matched: 1}},
+		{"another set named", [][]driver.Value{{"Limited Edition (Beta)", "Foil"}}, Result{Read: 1, Ambiguous: 1}},
+		{"no finish named", [][]driver.Value{{"Limited Edition (Alpha)", "Prerelease"}}, Result{Read: 1, Ambiguous: 1}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			db, rec := openRecorder(t, 1)
+			rec.named = tt.named
+			result, err := Run(context.Background(), db, matcher.GameMagic, plainMatcher{}, day, Options{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if result != tt.want {
+				t.Errorf("result %+v, want %+v", result, tt.want)
+			}
+		})
 	}
 }

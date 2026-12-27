@@ -9,9 +9,22 @@
 // game's own title matcher (slabtitle) places that title, so a grader's card
 // is read by the same rules as a house's slab. Where a grader names a set in
 // words the matcher does not read, data/set_names.json maps the name to the
-// one it reads. The title names the grader and a grade of 10, as the title
-// matchers place a title only when it names a slab; the verdict stores no
-// slab, as a grader's card has no grade.
+// one it reads, CGC's looked up with its set's code, so that no alias takes in
+// a set of another code. CGC's own words are written as the houses write
+// them: its set names lose the language and the set's code, and its rarity is
+// written only where it tells products apart (Title). The title names the grader and a
+// grade of 10, as the title matchers place a title only when it names a slab;
+// the verdict stores no slab, as a grader's card has no grade.
+//
+// CGC names a card's finish or edition and leaves the plain one unsaid, so a
+// CGC card whose title leaves the printing open, of a set in which CGC names a
+// finish on some card, is read again as its plain printing, and placed only
+// where exactly one comes of it and, for a card left on several products,
+// where those products are its finishes (plainVerdict). A finish counts as
+// words, never after "Non" ("Winner (Non-Foil)" names none). Which sets name a
+// finish is not part of the pending test: a set that gains a card naming one
+// moves its other cards only when they are matched again, and one that loses
+// its only such card leaves its earlier placements until an -all run.
 //
 // The caller hands Run an open *sql.DB, the game's slabtitle.Matcher and the
 // date of the datastore the matcher was built from; the package opens no
