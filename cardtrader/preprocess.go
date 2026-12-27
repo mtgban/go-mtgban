@@ -3,6 +3,7 @@ package cardtrader
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -198,6 +199,29 @@ func idNamesCard(co *matcher.CardObject, cardName string) bool {
 	}
 	front, _, split := strings.Cut(co.Name, " // ")
 	return split && matcher.Equals(front, cardName)
+}
+
+// languageTwins lists by language the other printings a blueprint sells beside
+// the one its ids name: same name and set, on a Cardmarket product the
+// blueprint links. A language two of them share is left empty.
+func languageTwins(b *matcher.Backend, bp *Blueprint, id string) map[string]string {
+	co, err := b.GetUUID(id)
+	if err != nil {
+		return nil
+	}
+	twins := map[string]string{}
+	for _, card := range b.MatchInSet(co.Name, co.SetCode) {
+		mkmID, err := strconv.Atoi(card.Identifiers["mcmId"])
+		if err != nil || card.Language == co.Language || !slices.Contains(bp.CardMarketIDs, mkmID) {
+			continue
+		}
+		_, shared := twins[card.Language]
+		twins[card.Language] = card.UUID
+		if shared {
+			twins[card.Language] = ""
+		}
+	}
+	return twins
 }
 
 // hasShelfPromo reports whether the card has a prerelease or promo pack
