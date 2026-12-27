@@ -96,7 +96,9 @@ func TestMatch(t *testing.T) {
 		{dashTitle, "Magic the Gathering - Jace vs Vraska - Aether Figment - 5/88", "Default Title", "MTGSCDJV5", "Aether Figment|DDM|5|nonfoil"},
 		{dashTitle, "Magic The Gathering - The List - Aven Riftwatcher - 8/348", "Default Title", "MTGSC-PLIST-015", "Aven Riftwatcher|PLST|PLC-1|nonfoil"},
 		{dashTitle, "Magic The Gathering - Mystery - Adanto Vanguard - 10/1694", "Default Title", "MTG-MB1-010", "Adanto Vanguard|PLST|XLN-1|nonfoil"},
-		{dashTitle, "Magic the Gathering - Jace vs Vraska - Island - 39/88", "Default Title", "MTGSCDJV39", ""},
+		{dashTitle, "Magic the Gathering - Jace vs Vraska - Island - 39/88", "Default Title", "MTGSCDJV39", "Island|DDM|39|nonfoil"},
+		// A box topper is not the set's own card, and is made in foil alone
+		{dashTitle, "Magic The Gathering - Ultimate Masters - Maelstrom Pulse - 24/40 (Box Topper Promo)", "Default Title", "MTGUMAPRO24", ""},
 		{dashTitle, "Magic The Gathering - Unfinity - Black Hole (Galaxy Foil) - 353/244", "Default Title", "MTGSC-UNF-353", "Black Hole|UNF|353|foil"},
 
 		{parenTitle, "Plains (0262) (EOE) - Foil", "NM - Near Mint", "MTG-095-F0-0058-1", "Plains|EOE|262|foil"},
@@ -139,6 +141,9 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Costume Shop (4-5-6) [Unfinity]", "NM-Mint Foil", "UNF-206-4-5-6-EN-FO-1", "Costume Shop|UNF|206f|foil"},
 		// Two showcases, and the borderless one goes as borderless
 		{binderPOS, "Craterhoof Behemoth (Showcase) [Tarkir: Dragonstorm]", "Near Mint Foil", "Z0MTGTarkirDS-F5Craterhoof Behemoth", "Craterhoof Behemoth|TDM|404|foil"},
+		{binderPOS, "Surgeon General Commander (Unfinity Foil Edition) [The List]", "NM-Mint Foil", "LIST-UND-072/096-EN-FO-1", "Surgeon General Commander|ULST|42|foil"},
+		{binderPOS, "Island (B02) [Ravnica Allegiance Guild Kit]", "NM Saint John Foil", "GK2-B02-EN-FO-3", "Island|PRW2|B02|foil"},
+		{cardCompanion, "Get Lost (2025-1) - PWCS", "Foil / Near Mint", "cc-pwcs-getlost-2025--nm-f", "Get Lost|PWCS|2025-1|foil"},
 	} {
 		scraper := Shopify{backend: b, store: store{read: tc.read}}
 		l, ok := scraper.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
@@ -357,6 +362,7 @@ func TestGradeTitle(t *testing.T) {
 		{"Crop Rotation - Secret Lair Countdown Kit - Near Mint", "457142", "Crop Rotation|SLC|3|nonfoil"},
 		// A treated foil beside the plain one, and a year that is no number
 		{"Toxin Sliver (Extended Art) (Step-and-Compleat Foil) - Secret Lair Drop Series - Near Mint Foil", "", "Toxin Sliver|SLD|635Φ|foil"},
+		{"Island (2004) - Arena Promos - Near Mint", "", "Island|PAL04|2|nonfoil"},
 	} {
 		p := product{Title: tc.title}
 		p.Image.URL = "https://cdn.shopify.com/s/files/1/0270/files/" + tc.image + "_in_400x400_a.jpg?v=1"
