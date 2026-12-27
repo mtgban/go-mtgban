@@ -134,7 +134,8 @@ outright: 401 tags some War Gods Limited Edition listings with the 1st
 Edition reprint's id. Where no printing of the card carries a number of that
 set code (WGRT, which TCGplayer never listed) the row is skipped; a set the
 datastore does not hold yet reads the same way. A title
-bracketing a language (`(Chinese)`) lands on that copy or is skipped, and a
+bracketing a language (`(Chinese)`) lands on that copy or is skipped, unless
+the datastore holds the title's number with no TCGplayer product, and a
 misprint (`(No Set Symbol Misprint)`) shares its card's id and is skipped
 unless that printing is filed as a misprint, as `(Unlimited Misprint)` cards
 are.

@@ -336,6 +336,18 @@ func TestResolveTCGTitleRefusals(t *testing.T) {
 			true,
 		},
 		{
+			"a Chinese card tagged with an id the datastore does not know",
+			matcher.GamePokemon,
+			gameRow("Taipei's Pikachu (Chinese) - 057/SV-P - Promo", "Holofoil", "Pokemon Singles", "TCG_587815"),
+			true,
+		},
+		{
+			"a Japanese promo the datastore holds, tagged with an id it does not know",
+			matcher.GameOnePiece,
+			gameRow("Monkey.D.Luffy (Japanese) - P-159 - 29th Anniversary Edition Promo - Sealed", "", "One Piece Singles", "TCG_999999999"),
+			false,
+		},
+		{
 			"an untagged row the datastore holds without a TCGplayer id",
 			matcher.GameYuGiOh,
 			gameRow("Barrel Dragon - DL1-E002 - Super Rare", "Unlimited", "Yugioh Singles"),
