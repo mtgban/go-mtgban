@@ -50,6 +50,10 @@ var (
 // with.
 func pokemonEditions(l listing) []string {
 	shelf := setNamed(matcher.GamePokemon, l.edition)
+	_, total, _ := strings.Cut(l.number, "/")
+	if shelf == "Platinum" {
+		shelf = cmp.Or(platinumSets[total], shelf)
+	}
 	names := []string{shelf}
 	prefix := strings.TrimRight(strings.Split(l.number, "/")[0], "0123456789")
 	switch prefix {
@@ -115,6 +119,14 @@ func pokemonEditions(l listing) []string {
 	return names
 }
 
+// platinumSets are the sets shelved with Platinum, by how many cards they
+// number.
+var platinumSets = map[string]string{
+	"111": "Rising Rivals",
+	"147": "Supreme Victors",
+	"99":  "Arceus",
+}
+
 // pokemonPromos are the shelves of promos of every kind.
 var pokemonPromos = []string{
 	"Miscellaneous Pokemon Cards & Products (Promos)", "Miscellaneous Promos", "Miscellaneous Promos - Pokemon", "Other Promos", "Alt Holo & Theme Deck Exclusives", "Pokemon English Promos", "Pokemon Promo", "Pokemon Promos",
@@ -167,6 +179,7 @@ var pokemonProducts = []struct{ word, set string }{
 	{"Prerelease", "HGSS Promos"},
 	{"Prerelease", "Diamond and Pearl Promos"},
 	{"Prerelease", "Nintendo Promos"},
+	{"Prize Pack Series", "Prize Pack Series Cards"},
 	{"League", "League & Championship Cards"},
 	{"Championship", "League & Championship Cards"},
 	{"Play! Pokemon", "League & Championship Cards"},
@@ -201,7 +214,7 @@ var pokemonLoud = []string{
 
 // pokemonSaid are the stamps a shop words on a promo that has but one print of
 // its number, where there is nothing to tell apart.
-var pokemonSaid = []string{"cosmo", "league", "prerelease", "release", "water"}
+var pokemonSaid = []string{"cosmo", "league", "prerelease", "release", "sheen", "water"}
 
 // pokemonMarks are the marks a wording stands for but does not spell.
 var pokemonMarks = map[string]string{
