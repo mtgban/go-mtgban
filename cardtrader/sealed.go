@@ -575,7 +575,7 @@ var accessoryWords = map[int]string{
 
 	CategoryPokemonMemorabilia: "", CategoryLorcanaMemorabilia: "",
 	CategoryOnePieceMemorabilia: "", CategoryRiftboundMemorabilia: "",
-	CategoryGundamMemorabilia: "",
+	CategoryGundamMemorabilia: "", CategoryYuGiOhMemorabilia: "field center card",
 
 	CategoryPokemonEmptyBoxsStorage: "", CategoryLorcanaStorageBoxes: "",
 
