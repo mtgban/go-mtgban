@@ -132,6 +132,9 @@ func TestMatch(t *testing.T) {
 
 		{binderPOS, "Lost Jitte [Outlaws of Thunder Junction: The Big Score]", "Near Mint", "Z0MTGOutlaTJTB-0Lost Jitte", "Lost Jitte|BIG|23|nonfoil"},
 		{binderPOS, "Heedless One [Duel Decks: Elves vs. Goblins]", "Near Mint", "EVG-7-EN-NF-1", "Heedless One|DD1|7|nonfoil"},
+		// The retro frames of another set, on the shelf of the card they reprint
+		{binderPOS, "Endurance (Retro) [Modern Horizons 2]", "Near Mint", "MH3-14-RETRO-EN-NF-1", "Endurance|H2R|14|nonfoil"},
+		{binderPOS, "Defile (Retro Foil Etched) [Modern Horizons]", "Near Mint Foil", "Z0MTGModHo1-F5Defile (Retro Foil Etched) [Modern Horizons]", "Defile|H1R|13|etched"},
 	} {
 		scraper := Shopify{backend: b, store: store{read: tc.read}}
 		l, ok := scraper.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
