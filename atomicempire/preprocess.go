@@ -69,6 +69,8 @@ var editions = map[string]string{
 // secretLair has the cards of Secret Lair's other sets too.
 const secretLair = "Secret Lair Drop"
 
+var secretLairCodes = []string{"SLD", "SLP", "SLC"}
+
 // listSet has the cards of The List and of the first Mystery Booster.
 const listSet = "The List & Mystery Booster"
 
@@ -175,6 +177,14 @@ func match(b *matcher.Backend, l listing) (string, error) {
 			break
 		}
 	}
+	if l.set == secretLair {
+		for _, code := range secretLairCodes {
+			if len(b.MatchInSet(l.name, code)) > 0 {
+				card.Edition = b.Sets[code].Name
+				break
+			}
+		}
+	}
 	if l.etched {
 		card.Variation = strings.TrimSpace(card.Variation + " Etched")
 	}
@@ -182,6 +192,17 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	var alias *matcher.AliasingError
 	if errors.As(err, &alias) && l.artist != "" {
 		cardID, err = alias.Probe()[0], nil
+		var set string
+		for _, probe := range alias.Probe() {
+			co, err := b.GetUUID(probe)
+			if err != nil || !sameArtist(l.artist, co.Artist) {
+				continue
+			}
+			if set != "" && set != co.SetCode {
+				return "", alias
+			}
+			cardID, set = probe, co.SetCode
+		}
 	}
 	if err != nil {
 		return "", err
@@ -274,6 +295,7 @@ func drawn(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Card
 	prints := keep(reprints(b, l, co, l.finish()), func(co *matcher.CardObject) bool {
 		return sameArtist(l.artist, co.Artist) && l.agrees(co)
 	})
+	prints = narrow(prints, func(co *matcher.CardObject) bool { return matcher.Equals(l.artist, co.Artist) })
 	if len(prints) == 0 {
 		return nil, fmt.Errorf("%w: %q of %s, by %s", errElsewhere, l.title, l.set, l.artist)
 	}
@@ -288,8 +310,15 @@ func drawn(b *matcher.Backend, l listing, co *matcher.CardObject) (*matcher.Card
 	return prints[0], nil
 }
 
+// jointRE parts the names of a card that several drew.
+var jointRE = regexp.MustCompile(` (?:&|//?) `)
+
+// sameArtist reports whether two credits have an artist in common, since the
+// shop can name one of the several who drew a card.
 func sameArtist(a, b string) bool {
-	return matcher.Normalize(a) == matcher.Normalize(b)
+	return slices.ContainsFunc(jointRE.Split(a, -1), func(one string) bool {
+		return slices.ContainsFunc(jointRE.Split(b, -1), func(other string) bool { return matcher.Equals(one, other) })
+	})
 }
 
 // closest leaves out the languages, the borderless and the foils a listing does
@@ -325,12 +354,13 @@ func reprints(b *matcher.Backend, l listing, co *matcher.CardObject, finish stri
 		return nil
 	}
 	cards := set.Cards
-	if l.set == secretLair && co.SetCode != "SLD" {
-		drops, err := b.GetSet("SLD")
-		if err != nil {
-			return nil
+	if l.set == secretLair {
+		for _, code := range secretLairCodes {
+			drops, err := b.GetSet(code)
+			if err == nil && code != co.SetCode {
+				cards = slices.Concat(cards, drops.Cards)
+			}
 		}
-		cards = slices.Concat(cards, drops.Cards)
 	}
 	var prints []*matcher.CardObject
 	for _, card := range cards {
