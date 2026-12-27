@@ -194,6 +194,19 @@ var spellings = map[matcher.Game][]struct {
 		{regexp.MustCompile(` #`), " "},
 		{regexp.MustCompile(`(\d/\d+) ?- ?`), "$1 - "},
 		{regexp.MustCompile(`- (MEP|SVP|SWSH) (\d{3})\b`), "- $1$2"},
+		// "Charizard - 20/149 Cosmos Holo Promo"
+		{regexp.MustCompile(`( - \d+/\d+) ([A-Z])`), "$1 - $2"},
+		// "Alakazam [4] LV.X" and "Raikou ☆"
+		{regexp.MustCompile(` \[4\]`), " E4"},
+		{regexp.MustCompile(`☆`), "Star"},
+		// The prints of an event, as the datastore has them
+		{regexp.MustCompile(` Stamp Prerelease `), " Prerelease "},
+		{regexp.MustCompile(`Regional Stamped Promo`), "Regional Championships"},
+		{regexp.MustCompile(`20\d\d Nationals`), "National Championships"},
+		{regexp.MustCompile(`Metal Promo Card`), "Metal Card"},
+		// "Cracked Ice Holo Green Tornado Theme Deck Exclusive"
+		{regexp.MustCompile(`(Cracked Ice Holo) .+ (Theme Deck Exclusive)`), "$1 $2"},
+		{regexp.MustCompile(`Exlcusive`), "Exclusive"},
 	},
 	matcher.GameYuGiOh: {
 		// "FET-EN035 -- Ultimate Rare" and "MGED-EN003 -Gold Rare"
@@ -341,7 +354,7 @@ func readListing(game matcher.Game, p product) listing {
 	if game == matcher.GameFleshAndBlood {
 		l.readRun(parts[1:])
 	}
-	if game == matcher.GamePokemon && l.finish == "1st Edition" && slices.ContainsFunc(l.words, func(word string) bool { return pokemonFinish(word) == "Holofoil" }) {
+	if game == matcher.GamePokemon && l.finish == "1st Edition" && slices.ContainsFunc(l.words, func(word string) bool { return word == "Secret Rare" || pokemonFinish(word) == "Holofoil" }) {
 		l.finish = "1st Edition Holofoil"
 	}
 	if game == matcher.GamePokemon && basicEnergyRE.MatchString(l.name) {
@@ -982,8 +995,9 @@ func (l listing) agrees(b *matcher.Backend, co *matcher.CardObject) bool {
 		return false
 	}
 	// A card of one foil has it called either
+	_, sold := co.FoilUUIDs["reverseholofoil"]
 	reverse := co.Finish == "reverseholofoil"
-	return reverse == (said == "reverseholofoil") || !severalFinishes(b, co)
+	return reverse == (said == "reverseholofoil") || !reverse && !sold || !severalFinishes(b, co)
 }
 
 // severalFinishes reports whether a printing is sold in another finish too.
@@ -1024,7 +1038,10 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Palkia & Dialgia LEGEND":      "Palkia & Dialga Legend",
 		"Rotom Dex Pok Finder Mode":    "Rotom Dex Poke Finder Mode",
 		"Unit Energy GFW":              "Unit Energy GRW",
+		"Barbacle":                     "Barbaracle",
 		"Basic Dark Energy":            "Basic Darkness Energy",
+		"Blend Energy GRPD":            "Blend Energy GFPD",
+		"Delta Species Rainbow Energy": "Delta Rainbow Energy",
 		"Giovanni's Nidoran♀":          "Giovanni's Nidoran F",
 		"Giovanni's Nidoran♂":          "Giovanni's Nidoran M",
 		"Letter of Encuragement":       "Letter of Encouragement",
@@ -1343,6 +1360,7 @@ var editions = map[matcher.Game]map[string]string{
 		"MEP Black Star Promos":                                 "ME: Mega Evolution Promo",
 		"Pokemon Oversized Promos":                              "Jumbo Cards",
 		"Oversized Promos":                                      "Jumbo Cards",
+		"SWSH: Lost Origins":                                    "SWSH11: Lost Origin",
 		"SWSH Base Set":                                         "SWSH01: Sword & Shield Base Set",
 		"First Partner Pack (Oversized)":                        "First Partner Pack",
 		"Pokemon - Classic Collection":                          "Trading Card Game Classic",

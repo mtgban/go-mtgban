@@ -308,6 +308,16 @@ func TestPokemon(t *testing.T) {
 		{"Basic Fire Energy - 010 - Futuristic Rare - Holo", "ME - 30th Celebration", "Basic Fire Energy|MEE|010|holofoil"},
 		{"Litten - SM02 - First Partner Pack Promo", "First Partner Pack (Oversized)", "Litten|FPP|SM02|nonfoil"},
 		{"Mimikyu ex - SVP004 - SVP Black Star Promos - Oversized Promo", "SVP Black Star Promos", "Mimikyu ex|PR-1528|004|holofoil"},
+		{"Aegislash - 85/146 - Regional Stamped Promo", "XY", "Aegislash|PR-1539|085|reverseholofoil"},
+		{"Aegislash 86/146 Sheen Holo Promo - XY Prerelease", "Pokemon English Promos", "Aegislash|PR-1451|86|holofoil"},
+		{"Alcremie V - 022/073 - Ultra Rare - Prize Pack Series", "Champion's Path", "Alcremie V|G22880|022|holofoil"},
+		{"Charizard - 20/149 Cosmos Holo Promo - XY Blister Exclusive", "Pokemon English Promos", "Charizard|BLE|020|holofoil"},
+		{"Serperior - 5/114 - Cracked Ice Holo Green Tornado Theme Deck Exclusive", "Deck Exclusives", "Serperior|PR-1840|005|holofoil"},
+		// The later Platinum sets, shelved with the first
+		{"Alakazam [4] - 38/111 - Uncommon - Reverse Holo", "Platinum", "Alakazam E4|RR|38|reverseholofoil"},
+		// The one foil it is sold in
+		{"Fire Energy - 89/95 - Common - Reverse Holo", "Call of Legends", "Fire Energy|CL|89|holofoil"},
+		{"Dark Raichu - 83/82 - Secret Rare - 1st Edition", "Team Rocket", "Dark Raichu|TR|83|1steditionholofoil"},
 		// Cards of another maker, and of sets sold in Japan alone
 		{"Gengar - 94", "Pokemon Topps Series 2", ""},
 		// Promos the datastore has only as the cards they reprint
@@ -323,7 +333,7 @@ func TestPokemon(t *testing.T) {
 		{"Butterfree 9/18 - Southern Island Promo", "Southern Islands", "Butterfree|SI|09|nonfoil"},
 		{"Dusclops - 061/172 - Promo", "Trick or Trade", "Dusclops|TTBB|061|nonfoil"},
 		{"League Staff - 153/185 - Reverse Holo Professor Program Promo", "SWSH04: Vivid Voltage", "League Staff|PPP|153|reverseholofoil"},
-		{"Blastoise - 14/100 - 2007 Nationals Rare", "EX Crystal Guardians", ""},
+		{"Blastoise - 14/100 - 2007 Nationals Rare", "EX Crystal Guardians", "Blastoise|PR-1539|014|nonfoil"},
 		{"Jangmo-o - SM40 (Sequin Holo Promo) - SM Black Star Promo", "SM Promos", ""},
 		// No number, and the set's one card of the name is another print
 		{"Lightning Energy - 2022 Unnumbered - Common - Reverse Holo", "Brilliant Stars", "[BRS] Lightning Energy|reverseholofoil"},
