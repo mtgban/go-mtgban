@@ -46,7 +46,7 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 	code, sku, number := magicPrinting(product)
 	name := magicName(product.DisplayName)
 	language := magicLanguage(product)
-	if g.neverPrinted(name, code) {
+	if unprinted[product.ID] || g.neverPrinted(name, code) {
 		return "", matcher.ErrUnsupported
 	}
 
@@ -147,6 +147,22 @@ func (g *Games401) resolveMagic(product product) (string, error) {
 // unprintedPromoSets are the promo sets whose stamped double-faced cards the
 // store lists although Scryfall deleted them as never printed.
 var unprintedPromoSets = []string{"PLCI", "PECL"}
+
+// unprinted are the store's listings of printings that were never made.
+var unprinted = map[int64]bool{
+	// Teferi, Master of Time (#275, #276, #277) - Promo Pack (PM21), plain and
+	// foil: the promo pack holds number 75 alone.
+	6633840509115: true,
+	6633840935099: true,
+	6633840312507: true,
+	6633843884219: true,
+	6633843392699: true,
+	6633841950907: true,
+	// Akki Coalflinger - EVG Reprint (PLST): The List holds DD1-33 alone.
+	7359059558587: true,
+	// Iroh, Firebending Instructor (TLE), nonfoil: number 240 is foil only.
+	8237399539899: true,
+}
 
 // neverPrinted reports a double-faced card of one of those sets the datastore
 // holds no printing of: a new set's missing promo is still refused loudly.
@@ -422,12 +438,12 @@ func languageName(word string) string {
 // advertisement card, sold with the deck but never played, an Ultra Pro
 // accessory puzzle piece, which no Magic datastore carries, or an art card,
 // which the Magic loader does not load. So are a bulk lot, a graded slab, a
-// theme card and a misprint listed as an error card.
+// theme card and a misprint listed as an error card or a misstamp.
 func notACard(product product) bool {
 	display := product.DisplayName
 	if strings.Contains(display, "(Ultra Pro Puzzle Quest)") ||
 		strings.Contains(display, "Art Series") || strings.Contains(display, "Art Card") ||
-		strings.Contains(display, "Error Card") {
+		strings.Contains(display, "Error Card") || strings.HasSuffix(display, "- Misstamp") {
 		return true
 	}
 	for _, tag := range product.Tags {

@@ -381,6 +381,11 @@ func TestResolveMagicRefusalsAndLanguage(t *testing.T) {
 	if !errors.Is(err, matcher.ErrUnsupported) {
 		t.Errorf("an art series card was not unsupported: %v", err)
 	}
+
+	_, err = g.resolve(row("Kwia Vigorbloom - Japan Showcase (Fracture Foil) - Reality Fracture - NM - Misstamp", "Foil", "MTG-999-729"))
+	if !errors.Is(err, matcher.ErrUnsupported) {
+		t.Errorf("a misstamped card was not unsupported: %v", err)
+	}
 }
 
 // A copy lands where its title and sku put it.
