@@ -30,6 +30,9 @@ var (
 	// code ahead, "UNL-059A"
 	setNumberRE = regexp.MustCompile(`^(?:[A-Z]{3}-)?([A-Z]{0,4}\d+[A-Za-z]?\*?)(?:/{1,2}[A-Z]{0,4}\d+)?$`)
 
+	// "SVP 208"
+	promoCodeRE = regexp.MustCompile(`^(?:SVP|MEP) ?`)
+
 	// "(Full Art)" and "[Fabled]"
 	anyGroupRE = regexp.MustCompile(`\(([^()]*)\)|\[([^\[\]]*)\]`)
 
@@ -110,6 +113,9 @@ func gameNumber(game matcher.Game, s string) string {
 		}
 		// The 25th anniversary's "MRD-25-EN127" is MRD-EN127 again
 		return strings.Replace(found[len(found)-1], "-25-", "-", 1)
+	}
+	if game == matcher.GamePokemon {
+		s = promoCodeRE.ReplaceAllString(s, "")
 	}
 	m := setNumberRE.FindStringSubmatch(strings.TrimSpace(s))
 	if m == nil {
@@ -209,7 +215,9 @@ func bracketGame(game matcher.Game, p product, v variant) (listing, bool) {
 			l.variation = strings.TrimSpace(strings.TrimSuffix(l.variation, l.edition))
 		}
 	}
-	if l.number == "" || gameNumbers[game] != nil && !strings.Contains(l.number, "-") {
+	// The place of a Battle Academy stamp is no number: "BAC20-PIK27"
+	placed := game == matcher.GamePokemon && deckStampRE.MatchString(l.variation)
+	if l.number == "" && !placed || gameNumbers[game] != nil && !strings.Contains(l.number, "-") {
 		sku := gameNumber(game, v.SKU)
 		m := binderSKURE.FindStringSubmatch(v.SKU)
 		if sku == "" && gameNumbers[game] == nil && m != nil {
@@ -356,6 +364,10 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 		l.number, tail = number, rest
 		name, _, _ = strings.Cut(name, " - "+number)
 	}
+	if game == matcher.GamePokemon && l.number == "" && number == "" && tail == "" {
+		// "Pidgeotto - 1st Edition - Rare"
+		name, tail, _ = strings.Cut(name, " - ")
+	}
 	l.readName(game, name)
 	l.edition, l.grade = p.Vendor, v.Title
 	if game == matcher.GameGundam && strings.HasPrefix(l.number, "T-") {
@@ -386,6 +398,9 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if id != nil {
 		l.tcgID = id[1]
 	}
+	// The picture and the SKU name one product
+	pictured, _ := pictureID(p.Image.URL)
+	l.pictured = pictured != "" && pictured == l.tcgID
 	l.foreign = foreignRE.MatchString(p.Title) || strings.HasPrefix(v.SKU, "PKMJP-")
 	return l, true
 }
@@ -409,6 +424,10 @@ func parenGame(game matcher.Game, p product, v variant) (listing, bool) {
 // dash or not, and the finish behind it.
 var dashGameNumberRE = regexp.MustCompile(`^(.+?)(?: -)? (\S*\d\S*)((?:(?: -)? \([^()]*\))*)$`)
 
+// megaRE is a mega evolution of the XY sets, "Mega Charizard EX" and
+// "MegaLatios-EX", where the later ones are "ex".
+var megaRE = regexp.MustCompile(`^Mega ?(.+?)[ -]EX$`)
+
 // colorTailRE is the colour a Yu-Gi-Oh! number closes with, "LDS1-EN023-Blue".
 var colorTailRE = regexp.MustCompile(`(\d) ?- ?(Green|Blue|Purple|Gold|Red|Bronze|Silver)$`)
 
@@ -420,7 +439,7 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if game == matcher.GameYuGiOh {
 		p.Title = colorTailRE.ReplaceAllString(p.Title, "$1 ($2)")
 	}
-	m := dashGameNumberRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\'`, "'").Replace(html.UnescapeString(p.Title)))
+	m := dashGameNumberRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\'`, "'", "â€™", "'").Replace(html.UnescapeString(p.Title)))
 	if m == nil {
 		return l, false
 	}
@@ -436,6 +455,14 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	}
 	name, _ := l.readGameGroups(game, path[at+3:])
 	l.name, l.edition = name, path[:at]
+	if game == matcher.GamePokemon {
+		edition, reversed := strings.CutSuffix(l.edition, " - (Reverse Holo)")
+		if reversed {
+			l.edition, l.finish = edition, "Reverse Holofoil"
+		}
+		l.name = strings.TrimSuffix(strings.TrimSuffix(l.name, " SVP"), " MEP")
+		l.name = megaRE.ReplaceAllString(l.name, "M $1 EX")
+	}
 	parallel := game == matcher.GameGundam && strings.Contains(l.variation, "+")
 	switch {
 	case parallel:
@@ -475,6 +502,7 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 		_, finish := cutFinish(group[1])
 		if finish == "" {
 			l.variation = strings.TrimSpace(l.variation + " " + group[1])
+			l.groups = append(l.groups, group[1])
 		}
 		l.finish = cmp.Or(finish, l.finish)
 	}
@@ -516,11 +544,26 @@ var gameEditions = map[matcher.Game]map[string]string{
 func matchGame(b *matcher.Backend, l listing) (string, error) {
 	co, named, numbered := idCard(b, l, l.tcgID)
 	if numbered && (named || l.pictured && l.number != "") {
-		return inGameFinish(b, co, l)
+		cardID, err := inGameFinish(b, co, l)
+		if err == nil || errors.Is(err, matcher.ErrUnsupported) {
+			return cardID, err
+		}
+		// A finish can be a product of its own, which the title tells, but for
+		// an art it does not word
+		titled, titledErr := matchGameTitle(b, l)
+		own, ownErr := b.GetUUID(titled)
+		if titledErr != nil || ownErr != nil || printedStamp(b, own) != "" {
+			return "", err
+		}
+		return titled, nil
 	}
 	cardID, err := matchGameTitle(b, l)
 	if err == nil {
 		return cardID, nil
+	}
+	if named {
+		// The id and the name outrank a misprinted number
+		return inGameFinish(b, co, l)
 	}
 	// A picture tells what the title could not, a mistyped number too where the
 	// shop names every picture by the id
@@ -553,6 +596,14 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
+	if l.number == "" {
+		for _, try := range nameTries(b.Game, l, set != nil) {
+			co := soleInSet(b, try, set)
+			if co != nil {
+				return inGameFinish(b, co, try)
+			}
+		}
+	}
 	var failed error
 	for _, try := range nameTries(b.Game, l, set != nil) {
 		co, err := matchName(b, try, set)
@@ -560,16 +611,19 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 			return inGameFinish(b, co, try)
 		}
 		if isAliasing(err) {
-			return "", err
+			failed = err
+			break
 		}
 		failed = cmp.Or(failed, err)
 	}
-	if l.number == "" {
-		co := soleInSet(b, l, set)
-		if co == nil {
-			return "", fmt.Errorf("no number in the title of %q", l.name)
+	if b.Game == matcher.GamePokemon {
+		co := cmp.Or(stampedCopy(b, l), professor(b, l, set))
+		if co != nil {
+			return inGameFinish(b, co, l)
 		}
-		return inGameFinish(b, co, l)
+	}
+	if l.number == "" {
+		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
 	return "", failed
 }
@@ -589,16 +643,30 @@ func soleInSet(b *matcher.Backend, l listing, set *matcher.Set) *matcher.CardObj
 			held = append(held, co)
 		}
 	}
+	stamp := deckStampRE.FindStringSubmatch(l.variation)
+	if stamp != nil {
+		// Battle Academy's energies have no number but the stamp's
+		held = slices.DeleteFunc(held, func(co *matcher.CardObject) bool {
+			return !strings.EqualFold(co.Watermark, stamp[2]+" "+stamp[1])
+		})
+		l.variation = strings.TrimSpace(strings.Replace(l.variation, stamp[0], "", 1))
+	}
 	if len(held) == 0 || slices.ContainsFunc(held, func(co *matcher.CardObject) bool {
 		return matcher.PrintingKey(co.Card) != matcher.PrintingKey(held[0].Card)
 	}) {
 		return nil
 	}
-	has := editionWords(printedStamp(b, held[0]))
-	if slices.ContainsFunc(editionWords(l.variation), func(word string) bool { return !slices.Contains(has, word) }) {
+	if !wordingHeld(b, l, held[0]) {
 		return nil
 	}
 	return held[0]
+}
+
+// wordingHeld reports whether a printing has every word of a listing's
+// wording among its labels.
+func wordingHeld(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
+	has := editionWords(printedStamp(b, co))
+	return !slices.ContainsFunc(editionWords(l.variation), func(word string) bool { return !slices.Contains(has, word) })
 }
 
 // idCard is the card of TCGplayer's id, and whether a listing's name and number
@@ -725,6 +793,8 @@ func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObj
 		}
 	}
 	switch {
+	case l.edition == "Theme Deck & Blisters Exclusives" && slices.Contains([]string{"MCAP", "BLE", "PR-1840"}, co.SetCode):
+		return true
 	case set != nil:
 		return co.SetCode == set.Code || strings.HasPrefix(co.SetCode, set.Code+"-") && set.Code != "PR"
 	case l.setCode != "":
@@ -738,7 +808,11 @@ func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObj
 
 // stampRE finds the brackets that make a Pokemon card a printing of its own,
 // sold under the number of the set's card.
-var stampRE = regexp.MustCompile(`(?i)\b(?:League|Cosmos?|Exclusives?|Stamp(?:ed)?|Staff|Pre-?release|Promo|GameStop|EB Games|Cracked Ice|Water Web|Sparkle Holo|Line Holo|Championships?|Holiday Calendar|Play!? Pokemon|Non-Holo|Metal Card|Jumbo|Place|Contest|Prize Pack)\b`)
+var stampRE = regexp.MustCompile(`(?i)\b(?:League|Cosm(?:os?|ic)|Exclusives?|Stamp(?:ed)?|Staff|Pre-?release|Promo|GameStop|EB Games|Cracked Ice|Water Web|Sparkle Holo|Line Holo|Championships?|Holiday Calendar|Play!? Pokemon|Non[- ]Holo|Metal Card|Jumbo|Oversized|Place|Contest|Prize Pack)\b`)
+
+// deckStampRE is the place a Battle Academy stamp gives a card in its deck,
+// "Pikachu Stamp #17".
+var deckStampRE = regexp.MustCompile(`(\w+) Stamp #(\d+)`)
 
 // stampFillers are the words a stamp is spelled with or without.
 var stampFillers = []string{"promo", "pokemon", "exclusive", "holo", "holofoil", "foil", "card", "theme", "serie", "game", "edition"}
@@ -746,17 +820,18 @@ var stampFillers = []string{"promo", "pokemon", "exclusive", "holo", "holofoil",
 // stampWords are the words that tell a stamp.
 func stampWords(s string) []string {
 	// The set a card is stamped for is not among its labels
-	if strings.HasSuffix(s, " Stamped") && !strings.HasPrefix(s, "Pok") {
+	if strings.HasSuffix(s, " Stamped") && !strings.HasPrefix(s, "Pok") || s == "Prismatic Evolutions Stamp" || s == "Stellar Crown Stamp" {
 		return []string{"stamp"}
 	}
-	s = strings.NewReplacer("Cosmo ", "Cosmos ", "Stamped", "Stamp", "Pre-release", "Prerelease", "'", "", "é", "e").Replace(s)
+	s = strings.NewReplacer("Cosmo ", "Cosmos ", "Cosmic ", "Cosmos ", "Stamped", "Stamp", "Oversized", "Jumbo", "Pre-release", "Prerelease", "'", "", "é", "e").Replace(s)
 	return slices.DeleteFunc(editionWords(s), func(word string) bool {
 		return slices.Contains(stampFillers, word)
 	})
 }
 
 // printedStamp is what the datastore says of a printing beside its name: a
-// Pokemon card's promo types, spelled back out.
+// Pokemon card's promo types, spelled back out, and the mark telling its copies
+// apart, "17 pikachu".
 func printedStamp(b *matcher.Backend, co *matcher.CardObject) string {
 	labels := make([]string, 0, len(co.PromoTypes))
 	for _, promoType := range co.PromoTypes {
@@ -766,7 +841,65 @@ func printedStamp(b *matcher.Backend, co *matcher.CardObject) string {
 		}
 		labels = append(labels, b.PromoTypeLabel(promoType))
 	}
-	return strings.Join(labels, " ")
+	return strings.TrimSpace(strings.Join(labels, " ") + " " + co.Watermark)
+}
+
+// stampedCopy is the one printing of a listing's name and number carrying the
+// stamp it words, wherever the datastore files it.
+func stampedCopy(b *matcher.Backend, l listing) *matcher.CardObject {
+	stamped := false
+	for _, group := range l.groups {
+		stamped = stamped || stampRE.MatchString(group)
+	}
+	if !stamped {
+		return nil
+	}
+	var held []*matcher.CardObject
+	for code := range b.Sets {
+		for _, card := range b.MatchInSet(l.name, code) {
+			co, err := b.GetUUID(card.UUID)
+			if err != nil || !sameGameNumber(co.Number, l.number) || co.Identifiers["tcgplayerProductId"] == "" || co.Language != "" && co.Language != "English" {
+				continue
+			}
+			if l.number == "" && co.Number != "" {
+				continue
+			}
+			stamp, agreed := stampAgrees(b, l, co)
+			staff := slices.Contains(co.PromoTypes, "staff") && !strings.Contains(strings.ToLower(l.variation), "staff")
+			if stamp && agreed && !staff {
+				held = append(held, co)
+			}
+		}
+	}
+	if len(held) == 0 || slices.ContainsFunc(held, func(co *matcher.CardObject) bool {
+		return matcher.PrintingKey(co.Card) != matcher.PrintingKey(held[0].Card)
+	}) {
+		return nil
+	}
+	return held[0]
+}
+
+// professor is the one supporter of a set under its number that the title
+// names without the character it shows, "Professor's Research".
+func professor(b *matcher.Backend, l listing, set *matcher.Set) *matcher.CardObject {
+	if set == nil || l.number == "" || l.variation != "" || l.name != "Professor's Research" && l.name != "Boss's Orders" {
+		return nil
+	}
+	var held *matcher.CardObject
+	for _, card := range set.Cards {
+		if !strings.HasPrefix(card.Name, l.name+" (") || !sameGameNumber(card.Number, l.number) {
+			continue
+		}
+		co, err := b.GetUUID(card.UUID)
+		if err != nil || co.Identifiers["tcgplayerProductId"] == "" {
+			continue
+		}
+		if held != nil && matcher.PrintingKey(held.Card) != matcher.PrintingKey(co.Card) {
+			return nil
+		}
+		held = co
+	}
+	return held
 }
 
 // stampAgrees reports whether a listing words a stamp, and whether a
@@ -786,6 +919,20 @@ func stampAgrees(b *matcher.Backend, l listing, co *matcher.CardObject) (stamp, 
 		return true, false
 	}
 	has := append(stampWords(printedStamp(b, co)), stampWords(set.Name)...)
+	if set.Code == "FPP" {
+		// Every card of the First Partner Pack is oversized
+		has = append(has, "jumbo")
+	}
+	// The set a stamp is for is the listing's, and the year of an event goes
+	// without saying in the datastore
+	named := append(editionWords(l.edition), editionWords(set.Name)...)
+	years := slices.ContainsFunc(has, func(word string) bool { return yearRE.MatchString(word) })
+	said = slices.DeleteFunc(said, func(word string) bool {
+		return !slices.Contains(has, word) && (slices.Contains(named, word) || !years && yearRE.MatchString(word) || word == "wizard" || word == "coast" || word == "unnumbered")
+	})
+	if len(said) == 0 {
+		return true, false
+	}
 	if strings.Contains(set.Name, "Promo") {
 		// Staff copies are told apart from the players', which are not
 		has = append(has, "prerelease")
@@ -897,11 +1044,24 @@ func nameTries(game matcher.Game, l listing, inSet bool) []listing {
 			l.variation = strings.TrimSpace(l.variation + " " + tail)
 			l.groups = append(slices.Clone(l.groups), tail)
 		}
-		for _, group := range l.groups {
+		for i, group := range l.groups {
+			stamp := deckStampRE.FindStringSubmatch(group)
+			if game == matcher.GamePokemon && stamp != nil {
+				// Battle Academy 2024 has the stamp in the name, "Wattrel - Pikachu 17"
+				placed := l
+				placed.groups = slices.Delete(slices.Clone(l.groups), i, i+1)
+				placed.variation = strings.TrimSpace(strings.Replace(l.variation, group, "", 1))
+				add(l.name+" - "+stamp[1]+" "+stamp[2], placed)
+			}
 			worded := l
 			worded.variation = strings.TrimSpace(strings.Replace(l.variation, group, "", 1))
 			worded.nameGroup = group
 			add(l.name+" ("+group+")", worded)
+			if game == matcher.GamePokemon && (group == "Male" || group == "Female") {
+				// "Nidoran (Male)" is Nidoran M
+				worded.nameGroup = ""
+				add(l.name+" "+group[:1], worded)
+			}
 		}
 		add(l.name, l)
 		add(strings.Replace(l.name, ", ", " - ", 1), l)
@@ -990,6 +1150,10 @@ func inGameFinish(b *matcher.Backend, co *matcher.CardObject, l listing) (string
 		}
 		if err == nil {
 			return cardID, nil
+		}
+		if b.Game == matcher.GamePokemon && uuids[slug+"holofoil"] != "" {
+			// "Unlimited" on a card with no plain copy
+			return uuids[slug+"holofoil"], nil
 		}
 		// A Poke Ball pattern is a card of its own, a reverse holo sold as a
 		// holo alone

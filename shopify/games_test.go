@@ -145,7 +145,11 @@ func TestPokemon(t *testing.T) {
 		{bracketGame, "Sandaconda (082/163) (EB Games Exclusive) [Sword & Shield: Battle Styles]", "Near Mint Holofoil", "SWSH5-082/163-EB-EN-HF-1", "Sandaconda|MCAP|082|holofoil"},
 		{bracketGame, "Oricorio (46/145) (League Promo) [Sun & Moon: Guardians Rising]", "Lightly Played Reverse Holofoil", "", "Oricorio|PR-1539|046|reverseholofoil"},
 		{bracketGame, "Dedenne (078/189) (Thank You Promo) [Sword & Shield: Darkness Ablaze]", "Lightly Played Reverse Holofoil", "", "Dedenne|PR-1539|078|reverseholofoil"},
-		{bracketGame, "Rare Candy (142/168) (League Promo) [Sun & Moon: Celestial Storm]", "Near Mint Reverse Holofoil", "", ""},
+		{bracketGame, "Rare Candy (142/168) (League Promo) [Sun & Moon: Celestial Storm]", "Near Mint Reverse Holofoil", "", "Rare Candy|PR-1539|142|reverseholofoil"},
+		{dashGame, "Pokemon - Scarlet & Violet - Paldea Evolved - Mankey - 106/193 - (Cosmic Holo)", "NM", "PKMSCSV2-106-COSMIC-NM", "Mankey|MCAP|106|holofoil"},
+		{bracketGame, "Hau (120/149) (Pikachu Stamp #42) [Battle Academy 2020]", "LP+ Fredericton", "BAC20-120/149-PIKA42-EN-NH-4", "Hau|BTA|120|nonfoil"},
+		// A mega evolution of the XY sets, spelled as the later ones are
+		{dashGame, "Pokemon - XY - Flashfire - Mega Charizard EX - 13/106", "PL", "PKMXYFF13-PL", "M Charizard EX|FLF|13|holofoil"},
 		// A reprint keeping the number of the card it celebrates
 		{companionGame, "Garchomp C Lv.X (145)", "Holofoil / Near Mint", "cc-cel25c-garchompclvx-145-nm-f", "Garchomp C LV.X|CCC|145|holofoil"},
 		// A code nobody knows is no reason to price another set's card
