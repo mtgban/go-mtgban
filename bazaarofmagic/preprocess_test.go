@@ -61,6 +61,10 @@ func TestPreprocessMatch(t *testing.T) {
 		{storeSet{"pov", "Overige promo's"}, "Sliver token (1/1)", "0", "P03#3", mtgban.NM},
 		{storeSet{"fnm", "Friday Night Magic"}, "Infernal Grasp (foil)", "1", "MID#389*", mtgban.NM},
 		{storeSet{"usg", "Urza's Saga"}, "Karn, Silver Golem (P)", "0", "USG#298", mtgban.PO},
+		// The inserts the datastore holds beside a set's tokens.
+		{storeSet{"neo", "Kamigawa: Neon Dynasty"}, "Substitute card (3)", "0", "SNEO#3", mtgban.NM},
+		{storeSet{"eld", "Throne of Eldraine"}, "On an Adventure card", "0", "TELD#20", mtgban.NM},
+		{storeSet{"iko", "Ikoria: Lair of Behemoths"}, "Companion card", "0", "TIKO#13", mtgban.NM},
 		// A land program's colors are its arts.
 		{storeSet{"apa", "Apac Lands"}, "Forest (clear)", "0", "PALP#11", mtgban.NM},
 		{storeSet{"eur", "Euro Lands"}, "Swamp (purple)", "0", "PELP#15", mtgban.NM},
