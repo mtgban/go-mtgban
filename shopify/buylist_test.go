@@ -131,7 +131,7 @@ func TestBuyFoils(t *testing.T) {
 }
 
 // TestBuyFinishes takes StorePass's finish where the title is silent, and
-// skips an offer whose title says another.
+// skips an offer whose title says another or that states none beside its title's.
 func TestBuyFinishes(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
 	i := slices.IndexFunc(stores, func(s store) bool { return s.key == "hobbiesville" })
@@ -151,11 +151,13 @@ func TestBuyFinishes(t *testing.T) {
 			RetailVariants: []storepass.RetailVariant{{ID: 1, SKU: "PKM-E-058-RH-R-88015-1"}}},
 		{DisplayName: "Flygon (015/97) - Reverse Holofoil - Rare", Vendor: "Dragon", SelectedFinish: "Normal",
 			RetailVariants: []storepass.RetailVariant{{ID: 1, SKU: "PKM-D-015-RH-R-85522-1"}}},
+		{DisplayName: "Keldeo (BW60/101) Promo  Holofoil", Vendor: "Black and White Promos",
+			RetailVariants: []storepass.RetailVariant{{ID: 1, SKU: "PKM-BBSP-BW60-H-1"}}},
 	} {
 		sp.ProductType, sp.BuyVariants = "Single", []storepass.BuyVariant{offer}
 		buying.processOffers(sp)
 	}
-	if len(buying.buylist) != 1 || buying.refused != 1 {
+	if len(buying.buylist) != 1 || buying.refused != 2 {
 		t.Fatalf("%d cards, %d refused", len(buying.buylist), buying.refused)
 	}
 	for cardID := range buying.buylist {

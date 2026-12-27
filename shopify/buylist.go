@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -117,7 +118,8 @@ func (b *buyer) processOffers(sp storepass.Product) {
 	if sp.ProductType != "Single" || len(sp.RetailVariants) == 0 {
 		return
 	}
-	p := product{Title: sp.DisplayName, Vendor: sp.Vendor, Tags: sp.Tags}
+	// The offer states its finish, which some tags contradict
+	p := product{Title: sp.DisplayName, Vendor: sp.Vendor}
 	p.Image.URL = sp.ImageURL
 	v := variant{SKU: sp.RetailVariants[0].SKU}
 	l, ok := b.read(p, v)
@@ -183,7 +185,8 @@ func (b *buyer) processOffers(sp storepass.Product) {
 }
 
 // takeFinish gives a listing the finish StorePass prices the offer for, which a
-// title can leave out. It answers false where the title names another.
+// title can leave out. It answers false where the title names one and the offer
+// none, or another, unless no printing of the card was ever made in the title's.
 func (b *buyer) takeFinish(l *listing, selected string) bool {
 	paid := matcher.FinishSlug(selected)
 	switch b.backend.Game {
@@ -194,15 +197,37 @@ func (b *buyer) takeFinish(l *listing, selected string) bool {
 		l.foil = paid != matcher.FinishNonfoil
 		l.etched = l.etched || paid == matcher.FinishEtched
 	case matcher.GameFleshAndBlood:
-		// What was read is a tag's, wrong on some foils
 		l.finish = selected
 	default:
 		if l.finish != "" && matcher.FinishSlug(l.finish) != paid {
-			return false
+			if selected == "" {
+				return false
+			}
+			titled, _ := b.match(*l)
+			finish := matcher.FinishSlug(l.finish)
+			l.finish = selected
+			sold, err := b.match(*l)
+			return err == nil && (titled == sold || !b.madeIn(sold, finish))
 		}
 		l.finish = selected
 	}
 	return true
+}
+
+// madeIn reports whether any printing of a card under its number is made in a
+// finish.
+func (b *buyer) madeIn(cardID, finish string) bool {
+	co, err := b.backend.GetUUID(cardID)
+	if err != nil {
+		return false
+	}
+	codes, _ := b.backend.Printings4Card(co.Name)
+	return slices.ContainsFunc(codes, func(code string) bool {
+		return slices.ContainsFunc(b.backend.MatchInSet(co.Name, code), func(card matcher.Card) bool {
+			made, err := b.backend.GetUUID(card.UUID)
+			return err == nil && made.Number == co.Number && (made.Finish == finish || made.FoilUUIDs[finish] != "")
+		})
+	})
 }
 
 // offerURL is the buylist page searching for a product's title, for an offer
