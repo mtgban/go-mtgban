@@ -833,6 +833,10 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 		return cardID, nil
 	}
 	l.setCode = trueSet(b, l)
+	cardID, err := matchTabled(b, l)
+	if err != nil || cardID != "" {
+		return cardID, err
+	}
 	if l.number != "" && (l.setCode != "" || l.shelf) || l.origin != "" {
 		cardID, err := lookup(b, l)
 		if err != nil || cardID != "" {
@@ -845,7 +849,7 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 			return cardID, err
 		}
 	}
-	cardID, err := matchWording(b, l)
+	cardID, err = matchWording(b, l)
 	if l.setCode+l.number == "" && isAliasing(err) {
 		// The set's regular printing is the one a title words nothing about
 		set, setErr := b.GetSetByName(l.edition)
@@ -1012,7 +1016,9 @@ func lookupName(b *matcher.Backend, l listing) (string, error) {
 	var fits, regular []matcher.Card
 	for _, card := range b.MatchInSet(canonical(b, l.name), l.setCode) {
 		if card.Language != "" && card.Language != "English" || !soldAs(card, l) ||
-			!promoAgrees(b, l, card) || !treatmentAgrees(b, l, card) {
+			!promoAgrees(b, l, card) || !treatmentAgrees(b, l, card) ||
+			// "Everythingamajig (A)" is lettered as its number is
+			len(l.variation) == 1 && !strings.HasSuffix(card.Number, strings.ToLower(l.variation)) {
 			continue
 		}
 		fits = append(fits, card)
@@ -1197,6 +1203,32 @@ func plainTreatment(l listing, cards []matcher.Card) []matcher.Card {
 		return bordered
 	}
 	return plain
+}
+
+// matchTabled finds the art or text a listing words among the cards of one
+// number, in the matcher's table of them, or by the lights of an attraction.
+func matchTabled(b *matcher.Backend, l listing) (string, error) {
+	set := b.Sets[l.setCode]
+	if set == nil {
+		set, _ = b.GetSetByName(l.edition)
+	}
+	if set == nil || l.variation == "" {
+		return "", nil
+	}
+	name := canonical(b, l.name)
+	worded := strings.Trim(strings.ToLower(l.variation), `"`)
+	number := ""
+	for _, word := range []string{worded, strings.TrimSuffix(worded, " art"), strings.TrimSuffix(worded, " creature")} {
+		number = cmp.Or(number, magic.VariantsTable[set.Name][name][word])
+	}
+	for _, card := range b.MatchInSet(name, set.Code) {
+		lights := magic.AttractionLights(&card)
+		lit := lights != "" && lights == strings.ReplaceAll(l.variation, "-", "/")
+		if (lit || number != "" && card.Number == number) && soldAs(card, l) && (l.number == "" || sameNumber(card.Number, l)) {
+			return inFinish(b, card.UUID, l)
+		}
+	}
+	return "", nil
 }
 
 // matchArt finds the art a listing's letter names, unless its wording names
