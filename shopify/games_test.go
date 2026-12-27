@@ -72,6 +72,8 @@ func TestFleshAndBlood(t *testing.T) {
 	testGame(t, gametest.Backend(t, matcher.GameFleshAndBlood), []gameCase{
 		{bracketGame, "Life for a Life (Blue) [ARC166] Unlimited Edition Normal", "Near Mint Unlimited Normal", "", "Life for a Life (Blue)|ARC|ARC166|unlimitededitionnormal"},
 		{dashGame, "Flesh & Blood - Welcome to Rathe - Alpha Rampage (Majestic) - WTR006 (Rainbow Foil)", "Default Title", "FABWTRSC-006F", "Alpha Rampage|WTR|WTR006|unlimitededitionrainbowfoil"},
+		// A two-sided token is filed under its first face
+		{vendorGame, "Ash // Aether Ashwing [UPR043/UPR042] (Uprising)  Cold Foil", "Near Mint Cold Foil", "UPR043/UPR042-EN-CF-1", "Ash // Aether Ashwing|UPR|UPR043|coldfoil"},
 		// Sold in two print runs, neither named
 		{dashGame, "Flesh & Blood - Monarch - Arc Light Sentinel (Majestic) MON005", "Default Title", "FABMONSC-005", ""},
 	})
@@ -89,6 +91,9 @@ func TestGundam(t *testing.T) {
 func TestLorcana(t *testing.T) {
 	testGame(t, gametest.Backend(t, matcher.GameLorcana), []gameCase{
 		{companionGame, "Ingenious Device (201)", "Foil / Near Mint", "cc-10-ingeniousdevice-201-nm-f", "Ingenious Device|10|201|coldfoil"},
+		// A foil with art of its own, and a quest's card numbered on behind the set
+		{companionGame, "Dewey - Lovable Showoff (2f)", "Foil / Near Mint", "cc-8-dewey-2f-nm-f", "Dewey - Lovable Showoff|8|2★|coldfoil"},
+		{companionGame, "Elsa - Ice Maker (224)", "Foil / Near Mint", "cc-7-elsa-224-nm-f", "Elsa - Ice Maker|Q2|224|coldfoil"},
 		{parenGame, "Goofy, Extreme Athlete (0139) - Cold Foil", "NM - Near Mint", "LOR-08-CF-178", "Goofy - Extreme Athlete|7|139|coldfoil"},
 		{pairGame, "Banzai - Gluttonous Predator [5 - 80/204]", "Near Mint / English / Normal", "", "Banzai - Gluttonous Predator|5|80|nonfoil"},
 		{dashGame, "Lorcana - The First Chapter - Cinderella - Gentle and Kind (Uncommon) - 03/204", "Default Title", "LORSC-TFC-003", "Cinderella - Gentle and Kind|1|3|nonfoil"},
@@ -200,6 +205,9 @@ func TestRiftbound(t *testing.T) {
 		{dashGame, "Riftbound: League of Legends TCG - Spiritforged - Against the Odds - 001/221", "Default Title", "RIFT-SFD-001-866723", "Against the Odds|SFD|1|nonfoil"},
 		// The one promo of its name, and one of several
 		{bracketGame, "Final Spark [Organized Play Promos]", "Near Mint Foil", "", "Final Spark|OPP|22|foil"},
+		{bracketGame, "Annie - Stubborn [Organized Play Promos]", "Near Mint Foil", "", "Annie, Stubborn|OPP|10|foil"},
+		// A promo rune filed in the set it is of
+		{bracketGame, "Order Rune (214b/298) [Riftbound Organized Play Promotional Cards] Foil", "Near Mint", "RIF-ROPPC-214b/298-F-AG1GF5HKHG-1", "Order Rune|OGN|214b|foil"},
 		{bracketGame, "Calm Rune [Organized Play Promos]", "Near Mint Foil", "", ""},
 	})
 }
