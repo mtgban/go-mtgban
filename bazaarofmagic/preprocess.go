@@ -155,6 +155,15 @@ var deadpoolDrop = map[string]int{
 // The case matters: Codsworth, Handy Helper is a card.
 var notCards = []string{" front card", " Front Card", " helper", " helper card", " reminder card", " substitute card", " sticker sheet"}
 
+// setInserts are the inserts the datastore holds beside a set's tokens, by the
+// store's name in lower case: the printing's name and the letter its set code
+// opens with.
+var setInserts = map[string]struct{ name, prefix string }{
+	"companion card":       {"Companion", "T"},
+	"on an adventure card": {"On an Adventure", "T"},
+	"substitute card":      {"Double-Faced Substitute Card", "S"},
+}
+
 // landArts is the art each color of a basic land program names, in collector
 // number order.
 var landArts = map[string]map[string]string{
@@ -334,6 +343,11 @@ func preprocess(b *matcher.Backend, set storeSet, title string, finish string) (
 		return out, nil
 	}
 	code := cmp.Or(storeCodes[set.Code], strings.ToUpper(set.Code))
+	insert, found := setInserts[strings.ToLower(name)]
+	if found {
+		name, code = insert.name, insert.prefix+code
+		out.card.Name = name
+	}
 	known, err := b.GetSet(code)
 	if err == nil {
 		edition = known.Name
