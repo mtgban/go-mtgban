@@ -235,7 +235,8 @@ func TestLorcana(t *testing.T) {
 	testListings(t, matcher.GameLorcana, []listed{
 		{"Beast - Thick-Skinned (Foil) | Ursula's Return", "LE-USR-B76C", nil, "Beast - Thick-Skinned|4|176|coldfoil"},
 		{"Airfoil (Foil) | Into the Inklands", "LE-ITI-A97C", nil, "Airfoil|3|97|coldfoil"},
-		{"Mad Hatter,Sinister Host (Deep Trouble) | Shimmering Skies", "LE-USR-Q10", nil, ""},
+		{"Mad Hatter,Sinister Host (Deep Trouble) | Shimmering Skies", "LE-USR-Q10", nil, "Mad Hatter - Sinister Host|Q1|10|nonfoil"},
+		{"Revive | Shimmering Skies | Shimmering Skies", "LE-SHI-027R", nil, "Revive|5|27|nonfoil"},
 		{"Disney Lorcana: Fabled Card Sleeves - Goof Troop", "RVN98625", nil, ""},
 	})
 }
