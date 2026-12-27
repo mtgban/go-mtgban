@@ -344,6 +344,7 @@ var storefrontTCGIDs = map[string]int64{
 	"zMW0v1rDDx": 189023,
 	"lKIASunba1": 189024,
 	"1S5Vz6ADrG": 189024,
+	"x79QqZVrsW": 717609,
 }
 
 // resolveProduct names the printing a product is, by the way its game reads
