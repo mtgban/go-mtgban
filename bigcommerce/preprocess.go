@@ -60,6 +60,17 @@ func condition(grade string) (mtgban.Condition, error) {
 	return cond, nil
 }
 
+// misspelt are the names the shop spells in ways of its own.
+var misspelt = map[matcher.Game]map[string]string{
+	matcher.GameMagic: {
+		"Carnage Alter":            "Carnage Altar",
+		"Khalni Heart Expedtion":   "Khalni Heart Expedition",
+		"Nemsis Trap":              "Nemesis Trap",
+		"Quest for Ancient Screts": "Quest for Ancient Secrets",
+		"Quest of the Gemblades":   "Quest for the Gemblades",
+	},
+}
+
 func readListing(game matcher.Game, p product) (listing, error) {
 	language := p.field("Language")
 	if language != "" && language != "English" {

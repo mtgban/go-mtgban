@@ -1,6 +1,7 @@
 package bigcommerce
 
 import (
+	"cmp"
 	"fmt"
 	"regexp"
 	"slices"
@@ -45,6 +46,7 @@ func readMagic(p product) (listing, error) {
 	l := listing{edition: edition}
 	l.name, l.words = cutGroups(title)
 	l.name = flavorRE.ReplaceAllString(l.name, "")
+	l.name = cmp.Or(misspelt[matcher.GameMagic][l.name], l.name)
 	l.foil = slices.ContainsFunc(append([]string{kind}, l.words...), saysFoil)
 
 	token := tokenTitleRE.FindStringSubmatch(l.name)
@@ -170,6 +172,11 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	if l.token && !slices.ContainsFunc(l.numbers, func(try string) bool { return digits(try) == digits(co.Number) }) {
 		return "", fmt.Errorf("%w: token %q on %s", errElsewhere, l.numbers, co)
 	}
+	// A dagger marks a misprint, which the shop would name
+	if wording == "" && strings.HasSuffix(co.Number, "†") {
+		return "", fmt.Errorf("%w: %s %s on %s", errElsewhere, set.Code, number, co)
+	}
+	held = slices.DeleteFunc(held, func(card matcher.Card) bool { return strings.HasSuffix(card.Number, "†") })
 	// Left to the wording, which the matcher refuses where it tells nothing
 	if number == "" && wording == "" && len(held) > 1 {
 		return "", fmt.Errorf("%w: %s holds %d and none under %q", errAmbiguous, set.Code, len(held), l.numbers)
