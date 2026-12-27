@@ -768,12 +768,26 @@ func match(b *matcher.Backend, l listing) (string, error) {
 			return "", fmt.Errorf("%w: pictured as %s", errElsewhere, shown)
 		}
 	}
+	if err == nil && promoShelves[l.edition] != nil {
+		landed, landedErr := b.GetUUID(cardID)
+		if landedErr == nil && (!shelfNumbers(b, l, landed.Card) || !slices.Contains(promoShelves[l.edition], landed.SetCode)) {
+			// The shelf's card of that number or year leads, and a card with
+			// none keeps its own: some are dated by their event, a year on
+			pictured, _ := picturedCard(b, l)
+			cardID = cmp.Or(pictured, matchShelf(b, l), cardID)
+		}
+	}
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
 		return cardID, err
 	}
+	// The picture leads, for TCGplayer numbers its shelves' cards by itself
 	pictured, _ := picturedCard(b, l)
 	if pictured != "" {
 		return pictured, nil
+	}
+	shelved := matchShelf(b, l)
+	if shelved != "" {
+		return shelved, nil
 	}
 	if themeCardRE.MatchString(l.name) {
 		return "", matcher.ErrUnsupported
@@ -896,6 +910,14 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 			return cardID, err
 		}
 	}
+	cardID, err = matchPromo(b, l)
+	if err != nil || cardID != "" {
+		return cardID, err
+	}
+	cardID, err = matchArchive(b, l)
+	if err != nil || cardID != "" {
+		return cardID, err
+	}
 	cardID, err = matchWording(b, l)
 	if l.setCode+l.number == "" && isAliasing(err) {
 		// The set's regular printing is the one a title words nothing about
@@ -988,6 +1010,133 @@ var shopEditions = map[string]string{
 	"Wizards Play Network 2008":                                     "DCI",
 	"Wizards Play Network 2009":                                     "DCI",
 	"Wizards Play Network 2010":                                     "DCI",
+}
+
+// promoShelves are the sets TCGplayer pools under one promo shelf, whose name
+// says nothing of which. A row holds every one of them, or a card of the sets
+// left out would go as its namesake in the others: a set TCGplayer adds to a
+// shelf needs adding here.
+var promoShelves = map[string][]string{
+	"MagicFest Cards": {"P30M", "PF19", "PF20", "PF23", "PF24", "PF25", "PF26", "PLG21"},
+	"Standard Showdown Promos": {
+		"PCBB", "PL24", "PL25", "PL26", "PPRO", "PSPL", "PSS1", "PSS2", "PSS3", "PSS4", "PSS5", "PW26",
+	},
+	// The bundle promos filed in their own sets are here too
+	"Unique and Miscellaneous Promos": {
+		"CP1", "CP2", "CP3", "LMAR", "P15A", "P30M", "PBFZ", "PDOM", "PDTK", "PEMN", "PEWK", "PF23", "PF25",
+		"PFRF", "PH17", "PH18", "PH19", "PHTR", "PJSC", "PKHM", "PKTK", "PL21", "PL22", "PL23", "PLG20",
+		"PLG21", "PLG22", "PLG24", "PLG25", "PLNY", "PLTC", "PM11", "PM20", "PMEI", "PNAT", "PNPH", "POGW",
+		"PORI", "PSNC", "PSOI", "PSPL", "PSVC", "PURL", "PW23", "PW24", "PW25", "PW26", "PWOR", "PWOS", "Q06",
+	},
+	"Media Promos": {
+		"H17", "HHO", "JP1", "LMAR", "PAKH", "PALA", "PARB", "PAVR", "PBFZ", "PDMU", "PDP10", "PDP12",
+		"PDP13", "PDP14", "PDP15", "PDRC", "PDTP", "PELD", "PEMN", "PF25", "PGRN", "PGTC", "PHPR", "PIDW",
+		"PIKO", "PKHM", "PKLD", "PLG24", "PLRW", "PM11", "PM13", "PM14", "PM15", "PM19", "PM20", "PM21",
+		"PMEI", "PMID", "PNEO", "PRED", "PRIX", "PRNA", "PS14", "PS15", "PS16", "PS17", "PS18", "PS19",
+		"PSDC", "PSNC", "PSOM", "PTHB", "PTSP", "PURL", "PVOW", "PWAR", "PWWK", "PXLN", "PZEN", "PZNR",
+	},
+	"Junior Series Promos": {"PJAS", "PJJT", "PJSE", "PSUS"},
+	"Judge Promos": {
+		"G00", "G01", "G02", "G03", "G04", "G05", "G06", "G07", "G08", "G09", "G10", "G11", "G99", "J12",
+		"J13", "J14", "J15", "J16", "J17", "J18", "J19", "J20", "JGP", "P22", "P23", "PJ21",
+	},
+	"Pro Tour Promos": {"LTR", "P15A", "PPRO", "PR23", "PR24", "PR25", "PR26", "PRCQ", "SLP"},
+}
+
+// matchShelf finds the one card of a name on a promo shelf that is all its
+// listing words, and none where the shelf has several.
+func matchShelf(b *matcher.Backend, l listing) string {
+	codes := promoShelves[l.edition]
+	name := canonical(b, l.name)
+	// "Liliana Vess (M12) Sample Deck" is no card, and canonical cuts it to one
+	if strings.Contains(l.name, "(") && !strings.Contains(name, "(") {
+		return ""
+	}
+	if l.edition == "Unique and Miscellaneous Promos" {
+		printings, _ := b.Printings4Card(name)
+		for _, code := range printings {
+			if !slices.Contains(codes, code) && slices.ContainsFunc(b.MatchInSet(name, code), isBundle) {
+				codes = append(slices.Clip(codes), code)
+			}
+		}
+	}
+	var fits []matcher.Card
+	for _, code := range codes {
+		for _, card := range b.MatchInSet(name, code) {
+			if card.Language != "" && card.Language != "English" || !soldAs(card, l) || !issuedAlone(b, card) ||
+				card.HasPromoType(magic.PromoTypePrerelease) || card.HasPromoType(magic.PromoTypePromoPack) || !shelfHolds(b, l, card) {
+				continue
+			}
+			fits = append(fits, card)
+		}
+	}
+	if len(fits) != 1 {
+		return ""
+	}
+	cardID, err := inFinish(b, fits[0].UUID, l)
+	if err != nil {
+		return ""
+	}
+	return cardID
+}
+
+func isBundle(card matcher.Card) bool {
+	return card.HasPromoType(magic.PromoTypeBundle)
+}
+
+// issuedAlone reports whether a printing is a promo and not a card of a booster
+// set, which files some promos behind its own.
+func issuedAlone(b *matcher.Backend, card matcher.Card) bool {
+	switch b.Sets[card.SetCode].Type {
+	case "core", "expansion", "draft_innovation":
+		return isBundle(card) || card.HasPromoType(magic.PromoTypeBuyABox) || card.HasPromoType(magic.PromoTypePlayPromo) ||
+			card.HasPromoType(magic.PromoTypeStoreChampionship) || card.HasPromoType(magic.PromoTypeTourney)
+	}
+	return true
+}
+
+// shelfNumbers reports whether every number a listing on a promo shelf gives
+// is a printing's own or the year it came out.
+func shelfNumbers(b *matcher.Backend, l listing, card matcher.Card) bool {
+	number := card.Number
+	// "2025-15" is numbered within the year
+	_, last, found := strings.Cut(number, "-")
+	if found {
+		number = last
+	}
+	released, err := b.CardReleaseDate(card.UUID)
+	for _, word := range append(strings.Fields(l.variation), digits(l.number)) {
+		said := atoi(word)
+		if said != 0 && said != atoi(digits(number)) && (err != nil || said != released.Year()) {
+			return false
+		}
+	}
+	return true
+}
+
+// shelfHolds reports whether a printing on a promo shelf has the numbers a
+// listing gives and all it words, by its treatment, its artist or its set.
+func shelfHolds(b *matcher.Backend, l listing, card matcher.Card) bool {
+	if !shelfNumbers(b, l, card) || !treatmentAgrees(b, l, card) {
+		return false
+	}
+	words := slices.DeleteFunc(strings.Fields(l.variation), func(word string) bool { return atoi(word) != 0 })
+	// The basics are told by their artist or year
+	if len(words) == 0 {
+		return l.variation != "" || !slices.Contains(card.Supertypes, "Basic")
+	}
+	worded := strings.Join(words, " ")
+	for word, has := range treatments {
+		if !strings.Contains(worded, word) {
+			continue
+		}
+		if !has(card) {
+			return false
+		}
+		worded = strings.Replace(worded, word, "", 1)
+	}
+	held := strings.Fields(card.Artist + " " + b.Sets[card.SetCode].Name)
+	return !slices.ContainsFunc(strings.Fields(worded), func(word string) bool { return !slices.Contains(held, word) })
 }
 
 // trueSet is the set of a code that some shops give two, or spell their own
@@ -1291,6 +1440,51 @@ func matchTabled(b *matcher.Backend, l listing) (string, error) {
 	return "", nil
 }
 
+// matchPromo is the one promo of a card that a promo shelf can mean, a launch
+// or a prerelease alike: the shops file both under "Prerelease Promos". A
+// promo pack copy is never on that shelf, but can be on a plain "Promos" one.
+func matchPromo(b *matcher.Backend, l listing) (string, error) {
+	if l.variation != "" && l.variation != "Launch" && l.variation != "Prerelease" {
+		return "", nil
+	}
+	set, err := b.GetSetByName(strings.Replace(l.edition, " Prerelease Promos", " Promos", 1))
+	if err != nil || set.Type != "promo" || !strings.HasSuffix(l.edition, " Promos") {
+		return "", nil
+	}
+	name := canonical(b, l.name)
+	inPack := func(card matcher.Card) bool { return card.HasPromoType(magic.PromoTypePromoPack) }
+	// A shelf not worded "Prerelease" can mean the promo pack copy, or the
+	// bundle, store and Spotlight promos, which are of other sets
+	if l.number+l.variation == "" && !strings.Contains(l.edition, "Prerelease") {
+		if slices.ContainsFunc(b.MatchInSet(name, set.Code), inPack) {
+			return "", nil
+		}
+		for _, code := range []string{set.ParentCode, "PSPL"} {
+			if slices.ContainsFunc(b.MatchInSet(name, code), func(card matcher.Card) bool { return issuedAlone(b, card) }) {
+				return "", nil
+			}
+		}
+	}
+	fits := slices.DeleteFunc(b.MatchInSet(name, set.Code), inPack)
+	if len(fits) != 1 || !soldAs(fits[0], l) || l.number != "" && digits(fits[0].Number) != digits(l.number) {
+		return "", nil
+	}
+	return inFinish(b, fits[0].UUID, l)
+}
+
+// matchArchive is the Japanese art of a Mystical Archive card.
+func matchArchive(b *matcher.Backend, l listing) (string, error) {
+	if l.number != "" || !strings.HasSuffix(l.edition, "Mystical Archive") || !strings.HasPrefix(l.variation, "Japanese") {
+		return "", nil
+	}
+	for _, card := range b.MatchInSet(canonical(b, l.name), "STA") {
+		if card.Language == "Japanese" {
+			return inFinish(b, card.UUID, l)
+		}
+	}
+	return "", nil
+}
+
 // matchArt finds the art a listing's letter names, unless its wording names
 // another.
 func matchArt(b *matcher.Backend, l listing, card matcher.Card) (string, error) {
@@ -1461,17 +1655,21 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 // with the other promos of the card, and an edition can be the promo packs'.
 func promoAgrees(b *matcher.Backend, l listing, card matcher.Card) bool {
 	promos := strings.Contains(l.edition, "Promo")
-	// A launch or intro pack promo can sit in a "Prerelease Promos" set, so it
-	// tells only where the title words nothing else, or a treatment alone
+	// A launch or intro pack promo can sit on a "Prerelease Promos" shelf, so it
+	// tells only where the title words nothing else, or a treatment alone, and
+	// the set has a prerelease of the card
 	_, treated := treatments[l.variation]
+	shelved := strings.Contains(l.edition, "Prerelease")
 	prerelease := strings.Contains(l.variation, "Prerelease") ||
-		(l.variation == "" || treated) && strings.Contains(l.edition, "Prerelease")
+		shelved && (l.variation == "" || treated) && slices.ContainsFunc(b.MatchInSet(card.Name, card.SetCode), func(other matcher.Card) bool {
+			return other.HasPromoType(magic.PromoTypePrerelease)
+		})
 	pack := strings.Contains(l.variation, "Promo Pack")
 	packs := strings.Contains(l.edition, "Promo Pack")
 	for _, promo := range []struct {
 		said, shelved bool
 		kind          string
-	}{{prerelease, false, magic.PromoTypePrerelease}, {pack, packs, magic.PromoTypePromoPack}} {
+	}{{prerelease, shelved, magic.PromoTypePrerelease}, {pack, packs, magic.PromoTypePromoPack}} {
 		has := card.HasPromoType(promo.kind)
 		if promo.said && !has || has && !promo.said && !promo.shelved && promos {
 			return false
@@ -1500,6 +1698,11 @@ var treatments = map[string]func(matcher.Card) bool{
 	"Confetti Foil":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeConfettiFoil) },
 
 	"Step-and-Compleat Foil": func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeStepAndCompleat) },
+
+	"Foil Etched":    func(c matcher.Card) bool { return c.HasFinish(matcher.FinishEtched) },
+	"Future Sight":   func(c matcher.Card) bool { return c.FrameVersion == "future" },
+	"Costco Bundle":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeResale) },
+	"SDCC Exclusive": func(c matcher.Card) bool { return c.HasPromoType("convention") },
 }
 
 // treatmentAgrees reports whether a printing has the treatment a listing

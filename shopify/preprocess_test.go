@@ -141,6 +141,18 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Costume Shop (4-5-6) [Unfinity]", "NM-Mint Foil", "UNF-206-4-5-6-EN-FO-1", "Costume Shop|UNF|206f|foil"},
 		// Two showcases, and the borderless one goes as borderless
 		{binderPOS, "Craterhoof Behemoth (Showcase) [Tarkir: Dragonstorm]", "Near Mint Foil", "Z0MTGTarkirDS-F5Craterhoof Behemoth", "Craterhoof Behemoth|TDM|404|foil"},
+		// A shelf of several sets, and one that is not where its card is filed
+		{binderPOS, "Disdainful Stroke [Standard Showdown Promos]", "Near Mint Foil", "Z0MTGPromo1mtg-F5Disdainful Stroke", "Disdainful Stroke|PCBB|2|foil"},
+		{binderPOS, "Steel Hellkite [Scars of Mirrodin Prerelease Promos]", "Near Mint Foil", "Z0MTGPromoDated-F7Steel Hellkite", "Steel Hellkite|PSOM|205★|foil"},
+		{binderPOS, "Turtle Lair (Costco Bundle) [Media Promos]", "Near Mint Foil", "Z0MTGPromo1mtg-F5Turtle Lair", "Turtle Lair|PMEI|2026-12|foil"},
+		// A set's bundle or promo pack copy or its prerelease, and nothing tells which
+		{binderPOS, "Prairie Stream [Battle for Zendikar Promos]", "Near Mint Foil", "Z0MTGPromo1mtg-F5Prairie Stream", ""},
+		{binderPOS, "Axebane Ferox [Murders at Karlov Manor Promos]", "Near Mint Foil", "Z0MTGPromo1mtg-F5Axebane Ferox", ""},
+		{binderPOS, "Liliana Vess (M12) Sample Deck [Unique and Miscellaneous Promos]", "Near Mint", "", ""},
+		// Of its namesakes there, the one of the number or the year it words
+		{gradeTitle, "Counterspell (0002) - Media Promos - Near Mint Foil", "Default Title", "8294040", "Counterspell|PURL|2|foil"},
+		{binderPOS, "Chandra, Pyromaster (SDCC 2013 Exclusive) [Media Promos]", "Near Mint Foil", "", "Chandra, Pyromaster|PSDC|132★|foil"},
+		{binderPOS, "Doctor Doom, King of Latveria (Borderless) (0003) [Unique and Miscellaneous Promos]", "Near Mint Foil", "", ""},
 		{binderPOS, "Surgeon General Commander (Unfinity Foil Edition) [The List]", "NM-Mint Foil", "LIST-UND-072/096-EN-FO-1", "Surgeon General Commander|ULST|42|foil"},
 		{binderPOS, "Island (B02) [Ravnica Allegiance Guild Kit]", "NM Saint John Foil", "GK2-B02-EN-FO-3", "Island|PRW2|B02|foil"},
 		{cardCompanion, "Get Lost (2025-1) - PWCS", "Foil / Near Mint", "cc-pwcs-getlost-2025--nm-f", "Get Lost|PWCS|2025-1|foil"},
