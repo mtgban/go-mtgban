@@ -1,0 +1,107 @@
+# matcher version: graders-magic-1401
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
+# Limited Edition (Alpha), its first 100 cards as its population service lists them. Each verdict was checked
+# against MTGJSON's LEA: a matched card is the set's one card of that name, its TCGplayer product and its one
+# printing; the two Forests are the set's two Forest products, which CGC tells apart by art the catalogue
+# does not name; Crusade has no TCGplayer product in the catalogue.
+cgc	628	Limited Edition (Alpha)	Air Elemental		1993		Uncommon	English	matched	1025	Normal
+cgc	629	Limited Edition (Alpha)	Ancestral Recall		1993		Rare	English	matched	1026	Normal
+cgc	630	Limited Edition (Alpha)	Animate Artifact		1993		Uncommon	English	matched	1027	Normal
+cgc	631	Limited Edition (Alpha)	Animate Dead		1993		Uncommon	English	matched	1028	Normal
+cgc	632	Limited Edition (Alpha)	Animate Wall		1993		Rare	English	matched	1029	Normal
+cgc	633	Limited Edition (Alpha)	Ankh of Mishra		1993		Rare	English	matched	1030	Normal
+cgc	634	Limited Edition (Alpha)	Armageddon		1993		Rare	English	matched	1031	Normal
+cgc	635	Limited Edition (Alpha)	Aspect of Wolf		1993		Rare	English	matched	1032	Normal
+cgc	636	Limited Edition (Alpha)	Bad Moon		1993		Rare	English	matched	1033	Normal
+cgc	637	Limited Edition (Alpha)	Badlands		1993		Rare	English	matched	91366	Normal
+cgc	638	Limited Edition (Alpha)	Balance		1993		Rare	English	matched	1035	Normal
+cgc	639	Limited Edition (Alpha)	Basalt Monolith		1993		Uncommon	English	matched	1036	Normal
+cgc	640	Limited Edition (Alpha)	Bayou		1993		Rare	English	matched	91367	Normal
+cgc	641	Limited Edition (Alpha)	Benalish Hero		1993		Common	English	matched	1038	Normal
+cgc	642	Limited Edition (Alpha)	Berserk		1993		Uncommon	English	matched	1039	Normal
+cgc	643	Limited Edition (Alpha)	Birds of Paradise		1993		Rare	English	matched	1040	Normal
+cgc	644	Limited Edition (Alpha)	Black Knight		1993		Uncommon	English	matched	1041	Normal
+cgc	645	Limited Edition (Alpha)	Black Lotus		1993		Rare	English	matched	1042	Normal
+cgc	646	Limited Edition (Alpha)	Black Vise		1993		Uncommon	English	matched	1043	Normal
+cgc	647	Limited Edition (Alpha)	Black Ward		1993		Uncommon	English	matched	1044	Normal
+cgc	648	Limited Edition (Alpha)	Blaze of Glory		1993		Rare	English	matched	1045	Normal
+cgc	649	Limited Edition (Alpha)	Blessing		1993		Rare	English	matched	1046	Normal
+cgc	650	Limited Edition (Alpha)	Blue Elemental Blast		1993		Common	English	matched	1047	Normal
+cgc	651	Limited Edition (Alpha)	Blue Ward		1993		Uncommon	English	matched	1048	Normal
+cgc	652	Limited Edition (Alpha)	Bog Wraith		1993		Uncommon	English	matched	1049	Normal
+cgc	653	Limited Edition (Alpha)	Braingeyser		1993		Rare	English	matched	1050	Normal
+cgc	654	Limited Edition (Alpha)	Burrowing		1993		Uncommon	English	matched	1051	Normal
+cgc	655	Limited Edition (Alpha)	Camouflage		1993		Uncommon	English	matched	1052	Normal
+cgc	656	Limited Edition (Alpha)	Castle		1993		Uncommon	English	matched	1053	Normal
+cgc	657	Limited Edition (Alpha)	Celestial Prism		1993		Uncommon	English	matched	1054	Normal
+cgc	658	Limited Edition (Alpha)	Channel		1993		Uncommon	English	matched	1055	Normal
+cgc	659	Limited Edition (Alpha)	Chaos Orb		1993		Rare	English	matched	1056	Normal
+cgc	660	Limited Edition (Alpha)	Chaoslace		1993		Rare	English	matched	1057	Normal
+cgc	661	Limited Edition (Alpha)	Circle of Protection: Blue		1993		Common	English	matched	1059	Normal
+cgc	662	Limited Edition (Alpha)	Circle of Protection: Green		1993		Common	English	matched	1060	Normal
+cgc	663	Limited Edition (Alpha)	Circle of Protection: Red		1993		Common	English	matched	1061	Normal
+cgc	664	Limited Edition (Alpha)	Circle of Protection: White		1993		Common	English	matched	1062	Normal
+cgc	665	Limited Edition (Alpha)	Clockwork Beast		1993		Rare	English	matched	1063	Normal
+cgc	666	Limited Edition (Alpha)	Clone		1993		Uncommon	English	matched	1064	Normal
+cgc	667	Limited Edition (Alpha)	Cockatrice		1993		Rare	English	matched	1065	Normal
+cgc	668	Limited Edition (Alpha)	Consecrate Land		1993		Uncommon	English	matched	1066	Normal
+cgc	669	Limited Edition (Alpha)	Conservator		1993		Uncommon	English	matched	1067	Normal
+cgc	670	Limited Edition (Alpha)	Contract from Below		1993		Rare	English	matched	1068	Normal
+cgc	671	Limited Edition (Alpha)	Control Magic		1993		Uncommon	English	matched	1069	Normal
+cgc	672	Limited Edition (Alpha)	Conversion		1993		Uncommon	English	matched	1070	Normal
+cgc	673	Limited Edition (Alpha)	Copper Tablet		1993		Uncommon	English	matched	1071	Normal
+cgc	674	Limited Edition (Alpha)	Copy Artifact		1993		Rare	English	matched	1072	Normal
+cgc	675	Limited Edition (Alpha)	Counterspell		1993		Uncommon	English	matched	1073	Normal
+cgc	676	Limited Edition (Alpha)	Craw Wurm		1993		Common	English	matched	1074	Normal
+cgc	677	Limited Edition (Alpha)	Creature Bond		1993		Common	English	matched	1075	Normal
+cgc	678	Limited Edition (Alpha)	Crusade		1993		Rare	English	unmatched	0	
+cgc	679	Limited Edition (Alpha)	Crystal Rod		1993		Uncommon	English	matched	1077	Normal
+cgc	680	Limited Edition (Alpha)	Cursed Land		1993		Uncommon	English	matched	1078	Normal
+cgc	681	Limited Edition (Alpha)	Cyclopean Tomb		1993		Rare	English	matched	1079	Normal
+cgc	682	Limited Edition (Alpha)	Dark Ritual		1993		Common	English	matched	1080	Normal
+cgc	683	Limited Edition (Alpha)	Darkpact		1993		Rare	English	matched	1081	Normal
+cgc	684	Limited Edition (Alpha)	Death Ward		1993		Common	English	matched	1082	Normal
+cgc	685	Limited Edition (Alpha)	Deathgrip		1993		Uncommon	English	matched	1083	Normal
+cgc	686	Limited Edition (Alpha)	Deathlace		1993		Rare	English	matched	1084	Normal
+cgc	687	Limited Edition (Alpha)	Demonic Attorney		1993		Rare	English	matched	1085	Normal
+cgc	688	Limited Edition (Alpha)	Demonic Hordes		1993		Rare	English	matched	1086	Normal
+cgc	689	Limited Edition (Alpha)	Demonic Tutor		1993		Uncommon	English	matched	1087	Normal
+cgc	690	Limited Edition (Alpha)	Dingus Egg		1993		Rare	English	matched	1088	Normal
+cgc	691	Limited Edition (Alpha)	Disenchant		1993		Common	English	matched	1089	Normal
+cgc	692	Limited Edition (Alpha)	Disintegrate		1993		Common	English	matched	1090	Normal
+cgc	693	Limited Edition (Alpha)	Disrupting Scepter		1993		Rare	English	matched	1091	Normal
+cgc	694	Limited Edition (Alpha)	Dragon Whelp		1993		Uncommon	English	matched	1092	Normal
+cgc	695	Limited Edition (Alpha)	Drain Life		1993		Common	English	matched	1093	Normal
+cgc	696	Limited Edition (Alpha)	Drain Power		1993		Rare	English	matched	1094	Normal
+cgc	697	Limited Edition (Alpha)	Drudge Skeletons		1993		Common	English	matched	1095	Normal
+cgc	698	Limited Edition (Alpha)	Dwarven Demolition Team		1993		Uncommon	English	matched	1096	Normal
+cgc	699	Limited Edition (Alpha)	Dwarven Warriors		1993		Common	English	matched	1097	Normal
+cgc	700	Limited Edition (Alpha)	Earth Elemental		1993		Uncommon	English	matched	1098	Normal
+cgc	701	Limited Edition (Alpha)	Earthbind		1993		Common	English	matched	1099	Normal
+cgc	702	Limited Edition (Alpha)	Earthquake		1993		Rare	English	matched	1100	Normal
+cgc	703	Limited Edition (Alpha)	Elvish Archers		1993		Rare	English	matched	1101	Normal
+cgc	704	Limited Edition (Alpha)	Evil Presence		1993		Uncommon	English	matched	1102	Normal
+cgc	705	Limited Edition (Alpha)	False Orders		1993		Common	English	matched	1103	Normal
+cgc	706	Limited Edition (Alpha)	Farmstead		1993		Rare	English	matched	1104	Normal
+cgc	707	Limited Edition (Alpha)	Fastbond		1993		Rare	English	matched	1105	Normal
+cgc	708	Limited Edition (Alpha)	Fear		1993		Common	English	matched	1106	Normal
+cgc	709	Limited Edition (Alpha)	Feedback		1993		Uncommon	English	matched	1107	Normal
+cgc	710	Limited Edition (Alpha)	Fire Elemental		1993		Uncommon	English	matched	1108	Normal
+cgc	711	Limited Edition (Alpha)	Fireball		1993		Common	English	matched	1109	Normal
+cgc	712	Limited Edition (Alpha)	Firebreathing		1993		Common	English	matched	1110	Normal
+cgc	713	Limited Edition (Alpha)	Flashfires		1993		Uncommon	English	matched	1111	Normal
+cgc	714	Limited Edition (Alpha)	Flight		1993		Common	English	matched	1112	Normal
+cgc	715	Limited Edition (Alpha)	Fog		1993		Common	English	matched	1113	Normal
+cgc	716	Limited Edition (Alpha)	Force of Nature		1993		Rare	English	matched	1114	Normal
+cgc	717	Limited Edition (Alpha)	Forcefield		1993		Rare	English	matched	1115	Normal
+cgc	718	Limited Edition (Alpha)	Forest (Mushrooms)		1993		Basic Land	English	ambiguous	0	
+cgc	719	Limited Edition (Alpha)	Forest (Path)		1993		Basic Land	English	ambiguous	0	
+cgc	720	Limited Edition (Alpha)	Fork		1993		Rare	English	matched	1119	Normal
+cgc	721	Limited Edition (Alpha)	Frozen Shade		1993		Common	English	matched	1120	Normal
+cgc	722	Limited Edition (Alpha)	Fungusaur		1993		Rare	English	matched	1121	Normal
+cgc	723	Limited Edition (Alpha)	Gaea's Liege		1993		Rare	English	matched	1122	Normal
+cgc	724	Limited Edition (Alpha)	Gauntlet of Might		1993		Rare	English	matched	1123	Normal
+cgc	725	Limited Edition (Alpha)	Giant Growth		1993		Common	English	matched	1124	Normal
+cgc	726	Limited Edition (Alpha)	Giant Spider		1993		Common	English	matched	1125	Normal
+cgc	727	Limited Edition (Alpha)	Glasses of Urza		1993		Uncommon	English	matched	1126	Normal
