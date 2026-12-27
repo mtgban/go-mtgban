@@ -258,6 +258,7 @@ func TestForeign(t *testing.T) {
 		{binderPOS, "Bounty Hunter [Tempest] (Traditional Chinese)", "Lightly Played", "TMP-110-EN-NF-2"},
 		{binderPOS, "Defiant Strike [Khans of Tarkir]", "Near Mint", "KTK-7-JP-NF-1"},
 		{hashSKU, "Tezzeret the Seeker (1111) (Borderless) JP [Secret Lair Drop]", "Near Mint", "MTG-SLD-1111-ABCDEFGHIJ-1"},
+		{hashSKU, "Counterspell (Korean) [Fourth Edition Foreign Black Border]", "Near Mint", ""},
 	} {
 		l, ok := tc.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
 		if !ok || !l.foreign {

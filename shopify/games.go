@@ -47,7 +47,7 @@ var (
 	// "Basic Fighting Energy 006"
 	energyRE = regexp.MustCompile(`^(.* Energy) (\d{3})$`)
 
-	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|JP)\b`)
+	foreignRE = regexp.MustCompile(`\b(?:Japanese|Korean|Chinese|German|French|Italian|Spanish|Portuguese|Russian|Dutch|JP)\b`)
 
 	// The Japanese and Chinese Pokemon sets Total Cards files without naming
 	// a language, the promos numbered "123/M-P" and the Chinese sets headed by

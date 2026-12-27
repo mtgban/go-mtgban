@@ -131,7 +131,10 @@ func splitTitle(title string) (listing, bool) {
 	return listing{
 		name: m[1], variation: variation, edition: m[3],
 		etched: m[4] != "", foil: m[5] != "",
-		foreign: m[6] != "",
+		// "Counterspell (Korean) [Fourth Edition Foreign Black Border]", a set
+		// that is Japanese here
+		foreign: m[6] != "" || strings.HasSuffix(m[3], "Foreign Black Border") && copyLanguageRE.MatchString(m[2]) &&
+			!strings.Contains(m[2], "(Japanese)"),
 	}, true
 }
 
@@ -341,10 +344,13 @@ var notWordRE = regexp.MustCompile(`\W+`)
 // 10" and "Near Mint Foil Japanese".
 func (l *listing) readCopy(title string) {
 	l.signed = l.signed || specialCopyRE.MatchString(title)
-	l.foreign = l.foreign || foreignRE.MatchString(title) || strings.HasPrefix(title, "SPANISH")
+	l.foreign = l.foreign || foreignCopyRE.MatchString(title)
 }
 
-var specialCopyRE = regexp.MustCompile(`(?i)\b(?:graded|gma|signed|signature|autographed|altered|alteration|stamped)\b`)
+// foreignCopyRE is foreignRE in any case, "LP SPANISH".
+var foreignCopyRE = regexp.MustCompile(`(?i)` + foreignRE.String())
+
+var specialCopyRE = regexp.MustCompile(`(?i)\b(?:graded|psa|cgc|bgs|gma|signed|signature|autographed|altered|alteration|stamped)\b`)
 
 // cardCompanion reads the shops Card Companion lists for, whose variants are
 // titled "Foil / Near Mint".
