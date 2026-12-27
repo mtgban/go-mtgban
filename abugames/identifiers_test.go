@@ -82,8 +82,7 @@ func TestPrimaryIdentifierNameValidation(t *testing.T) {
 }
 
 // Catalog replay cases for promo descriptors and separately filed foil twins.
-// Brass's Bounty IDs correct swapped text results; foil twins must be unique,
-// and adding descriptor support must not resurrect an unprinted finish.
+// Brass's Bounty IDs correct swapped text results; foil twins must be unique.
 func TestIdentifierCoverage(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 	data, err := os.ReadFile("testdata/identifier_coverage.json")

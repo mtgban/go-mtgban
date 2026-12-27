@@ -22,6 +22,7 @@ var identifierPromoTypes = map[string]string{
 	"storechampionship": PromoTypeStoreChampionship,
 	"wpn":               PromoTypeWPN,
 	"playerrewards":     PromoTypePlayerRewards,
+	"buyaboxpromo":      PromoTypeBuyABox,
 }
 
 // ValidatePrinting checks a known printing without Match's best-effort fallback
