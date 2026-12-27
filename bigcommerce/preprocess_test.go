@@ -169,9 +169,10 @@ func TestPokemon(t *testing.T) {
 		// The shop files the energies of Mega Evolution in the series before
 		{"Mega Evolution MEE 16 Basic Metal Energy (Holo)", "PE-MEE1-EN16", set("Scarlet & Violet Basic Energy"), "Basic Metal Energy|MEE|016|holofoil"},
 		{"Mega Evolution MEE 08 Basic Metal Energy (Non-Holo)", "PE-MEE1-EN08NH", set("Scarlet & Violet Basic Energy"), "Basic Metal Energy|MEE|8|nonfoil"},
+		{"SM Forbidden Light 108/131 Judge (League Promo Professor Program)", "PE-SM06-108LP", set("SM Forbidden Light"), "Judge|PPP|108|reverseholofoil"},
+		{"XY Flashfire 37/106 Heliolisk (Shatter Holo)", "PE-XY02-037SH", set("XY Flashfire"), "Heliolisk|PR-1840|037|holofoil"},
+		{"SM Crimson Invasion 075/111 Jangmo-o (Toys R Us Logo)", "PE-SM04-075TRU", set("SM Crimson Invasion"), "Jangmo-o|MCAP|075|holofoil"},
 		// Prints of their own the datastore does not have
-		{"XY Flashfire 37/106 Heliolisk (Shatter Holo)", "PE-XY02-037SH", set("XY Flashfire"), ""},
-		{"SM Crimson Invasion 075/111 Jangmo-o (Toys R Us Logo)", "PE-SM04-075TRU", set("SM Crimson Invasion"), ""},
 		{"Sun and Moon (Base Set) 119/149 Great Ball (Mewtwo Symbol)", "PE-SM01-119M", set("Sun & Moon (Base Set)"), ""},
 	})
 }

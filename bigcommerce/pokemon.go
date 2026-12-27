@@ -14,7 +14,7 @@ import (
 
 var (
 	// pokemonRE reads a card of a set, "XY Base Set 22/146 Pansear".
-	pokemonRE = regexp.MustCompile(`^(.*?) ([A-Z]{0,4}\d+[a-z]?)/[A-Z]{0,4}\d+ (.+)$`)
+	pokemonRE = regexp.MustCompile(`^(.*?) ([A-Z]{0,4}\d+[a-z]?/[A-Z]{0,4}\d+) (.+)$`)
 
 	// pokemonPromoRE reads one numbered on its own, "Sun & Moon Promo SM180
 	// Stakataka".
@@ -48,7 +48,8 @@ func readPokemon(p product) (listing, error) {
 	if m == nil {
 		return listing{}, errUnread
 	}
-	l := listing{edition: p.field("Pokémon Set"), rarity: p.field("Rarity"), numbers: []string{m[2]}}
+	number, total, _ := strings.Cut(m[2], "/")
+	l := listing{edition: p.field("Pokémon Set"), rarity: p.field("Rarity"), numbers: []string{number}, total: total}
 	if l.edition == "" || l.edition == "Energy Cards" || l.edition == "League Promo" || energy != nil ||
 		strings.HasSuffix(m[1], "n Classic Collection") || strings.HasSuffix(m[1], "s Classic Collection") {
 		// A shelf of several sets, or of another one, where the title has the
@@ -56,9 +57,12 @@ func readPokemon(p product) (listing, error) {
 		l.edition = m[1]
 	}
 	name, groups := cutGroups(m[3])
-	l.name = strings.NewReplacer("♀", " F", "♂", " M").Replace(pokemonTailRE.ReplaceAllString(name, ""))
+	name = pokemonTailRE.ReplaceAllString(name, "")
+	l.name = strings.NewReplacer("♀", " F", "♂", " M").Replace(cmp.Or(misspelt[matcher.GamePokemon][name], name))
 	for _, word := range groups {
 		word = strings.Join(strings.Fields(word), " ")
+		// The datastore has the stamped cards of the store without the word
+		word = strings.Replace(word, "Toys R Us Stamp", "Toys R Us", 1)
 		switch strings.ToLower(word) {
 		case "reverse holo":
 			l.finish = "Reverse Holofoil"
@@ -140,6 +144,9 @@ const leagueSet = "League & Championship Cards"
 // league promos too.
 const prizePackSet = "Prize Pack Series Cards"
 
+// professorSet has the cards of the Professor Program, league promos likewise.
+const professorSet = "Professor Program Promos"
+
 // matchPokemon finds a card in its set, or among the prints made for a product
 // or an event where the title words one, which have the number of the set's.
 func matchPokemon(b *matcher.Backend, l listing) (string, error) {
@@ -151,6 +158,9 @@ func matchPokemon(b *matcher.Backend, l listing) (string, error) {
 		if err == nil {
 			sets = append(sets, other)
 		}
+	}
+	if strings.Contains(wording, "Professor Program") {
+		add(professorSet)
 	}
 	if strings.Contains(wording, "Prize Pack") {
 		add(prizePackSet)
@@ -202,11 +212,23 @@ func matchPokemon(b *matcher.Backend, l listing) (string, error) {
 	return "", failed
 }
 
+// matchPokemonIn puts a listing to one set, with the total its number is out of
+// first: the datastore has some totals wrong.
 func matchPokemonIn(b *matcher.Backend, l listing, set *matcher.Set) (string, error) {
+	if l.total != "" {
+		cardID, err := matchPokemonNumber(b, l, set, l.numbers[0]+"/"+l.total)
+		if err == nil {
+			return cardID, nil
+		}
+	}
+	return matchPokemonNumber(b, l, set, l.numbers[0])
+}
+
+func matchPokemonNumber(b *matcher.Backend, l listing, set *matcher.Set, number string) (string, error) {
 	in := matcher.InputCard{
 		Name:      l.name,
 		Edition:   set.Name,
-		Variation: l.numbers[0] + " " + strings.Join(l.words, " "),
+		Variation: number + " " + strings.Join(l.words, " "),
 		Foil:      matcher.IsFoilFinish(matcher.FinishSlug(l.finish)),
 		Finish:    l.finish,
 	}
@@ -288,7 +310,7 @@ var pokemonStamps = []string{
 // name each: one silent on them is of another printing.
 var pokemonLoud = map[string][]string{
 	"cosmosholo":          {"cosmo"},
-	"crackediceholo":      {"cracked"},
+	"crackediceholo":      {"cracked", "shatter"},
 	"energysymbolpattern": {"energy"},
 	"holidaycalendar":     {"calendar", "holiday"},
 	"jumbo":               {"jumbo"},
@@ -306,8 +328,15 @@ func (l listing) stamped(b *matcher.Backend, co *matcher.CardObject) bool {
 	said := words(strings.Join(l.words, " "))
 	marks := strings.Join(co.PromoTypes, " ")
 	known := append(words(co.Name+" "+b.Sets[co.SetCode].Name), words(marks)...)
-	if b.Sets[co.SetCode].Name == prizePackSet {
+	switch b.Sets[co.SetCode].Name {
+	case prizePackSet, professorSet:
 		known = append(known, "league")
+	case "Deck Exclusives":
+		// The foil of the theme decks, which the shop calls shattered
+		known = append(known, "shatter")
+	}
+	if co.HasPromoType("toysrus") {
+		known = append(known, "cosmo", "logo")
 	}
 	for _, mark := range co.PromoTypes {
 		if mark == "cosmosholo" && onlyPrint(b, co) {
