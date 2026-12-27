@@ -88,9 +88,8 @@ func (cgc *Cardgamecorner) matchImage(card *storeCard, input *matcher.InputCard,
 // statesNumber reports whether the listing states the collector number a
 // printing carries. A One Piece name states its code, which the store cuts
 // short or gets wrong on a few, where the number field still holds the right
-// card's; a Yu-Gi-Oh number field states the end of the code or its digits;
-// a Pokemon listing states a number, or has none and its SKU ends in the
-// card's.
+// card's; a Yu-Gi-Oh number field states the end of the code or its digits.
+// A Yu-Gi-Oh or Pokemon listing with no number states the one its SKU ends in.
 func (cgc *Cardgamecorner) statesNumber(card *storeCard, number string) bool {
 	switch cgc.backend.Game {
 	case matcher.GameOnePiece:
@@ -111,6 +110,9 @@ func (cgc *Cardgamecorner) statesNumber(card *storeCard, number string) bool {
 		return sameCode(number, field) || strings.HasSuffix(number, "-"+field)
 	case matcher.GameYuGiOh:
 		listed := strings.ToUpper(strings.TrimSpace(card.Number))
+		if listed == "" {
+			listed = skuDigits(card.SKU)
+		}
 		if listed == "" {
 			return false
 		}
