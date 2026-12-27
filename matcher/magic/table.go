@@ -189,8 +189,6 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"e126e30c-c770-4eea-a25d-758f120b6b1a": {"tcgplayerProductId", "638178", "732639"}, // PLST ONE-287
 	"5e253dbc-10b3-4f0e-9bdf-9187b19a7132": {"tcgplayerProductId", "726499", "729983"}, // PLST 2XM-40
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {"tcgplayerProductId", "77445", "259704"},  // PHEL 208
-	"f7113ddc-cb3c-46da-a6c7-2567bd0affa9": {"tcgplayerProductId", "739114", "126471"}, // AER 14
-	"7ccd6864-1404-43c2-aa59-ccc8b3529a62": {"tcgplayerProductId", "126471", "739114"}, // AER 14†
 	// Cardmarket products: the intro pack cards from Khans to Eldritch Moon,
 	// but for Origins and Battle for Zendikar, swap theirs with their
 	// prerelease copies, and PSTX 245s repeats 245p's
@@ -264,4 +262,11 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"970dcf24-6f33-4264-974c-65f0123bc1bd": {"mcmId", "678513", "678514"}, // P30H 2
 	"f76d1d4f-4911-46cd-8adb-af4b5eba48bb": {"mcmId", "678517", "678518"}, // P30H 4
 	"a07f9f4b-fdac-42c7-b3e7-1852578a35c1": {"mcmId", "678520", "678519"}, // P30H 5
+	"9f0221f8-dddb-492a-8bef-a5c1db8cf459": {"mcmId", "572557", "574634"}, // PAFR 88a
+	"d1d4558e-099a-440c-8c2c-1c4fa6a522b8": {"mcmId", "572471", "572557"}, // PAFR 88p
+	"025fb0e7-913d-441f-a9d9-77d569f5a16a": {"mcmId", "574634", "572471"}, // PAFR 88s
+	// Given an Art Series card's product
+	"94352ffb-d716-484d-b018-4e1c033ef2f3": {"mcmId", "789421", "788429"}, // DSK 230
+	"f0c32b23-0586-4ac2-9304-d90b4636e7ae": {"mcmId", "789419", "788128"}, // DSK 337
+	"4fda5116-4124-4103-a329-2b397c0d62e4": {"mcmId", "798328", "789328"}, // PDSK 3s
 }
