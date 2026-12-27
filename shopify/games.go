@@ -38,7 +38,7 @@ var (
 
 	// The rarities Total Cards words on every card, which tell printings
 	// apart in Yu-Gi-Oh! alone
-	plainRarityRE = regexp.MustCompile(`^(?:Common|Uncommon|Rare|Super Rare|Ultra Rare|Secret Rare|Legendary|Epic|Majestic|Fabled|Token|Leader|Promo|Normal)(?: - |$)`)
+	plainRarityRE = regexp.MustCompile(`^(?:Common|Uncommon|Rare|Super Rare|Ultra Rare|Secret Rare|Legendary|Epic|Majestic|Fabled|Token|Leader|Promo|P|Normal)(?: - |$)`)
 
 	// Gundam's parallels are a rarity of their own, "LR+", and a Link Rare is
 	// a parallel named ahead of its rarity, "Link Uncommon +" and "LKRare +"
@@ -175,6 +175,9 @@ func (l *listing) readName(game matcher.Game, name string) {
 			l.number = cmp.Or(l.number, number)
 			name = name[:at]
 		}
+	}
+	if l.number != "" {
+		name = strings.TrimSuffix(name, " "+l.number)
 	}
 	m := energyRE.FindStringSubmatch(name)
 	if m != nil && l.number == "" {
@@ -364,9 +367,17 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 		l.number, tail = number, rest
 		name, _, _ = strings.Cut(name, " - "+number)
 	}
+	if l.number == "" && number != "" {
+		// Or bare, "Narikabura Arrow ST09-014 C Starter Deck 9"
+		name, _, _ = strings.Cut(name, " "+number)
+		l.number = number
+	}
 	if game == matcher.GamePokemon && l.number == "" && number == "" && tail == "" {
 		// "Pidgeotto - 1st Edition - Rare"
 		name, tail, _ = strings.Cut(name, " - ")
+	}
+	if strings.HasPrefix(name, "DON!! Card - ") {
+		name = "DON!! Card"
 	}
 	l.readName(game, name)
 	l.edition, l.grade = p.Vendor, v.Title
@@ -479,8 +490,14 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 		// "Zeong (Head)" is the "Zeong Token (Head)"
 		l.name += " Token"
 	}
+	if game == matcher.GameOnePiece && strings.HasPrefix(l.number, "P-") && !strings.HasPrefix(l.edition, "Premium Booster") {
+		// The shelf is the set a promo came out beside
+		l.edition = "One Piece Promotion Cards"
+	}
 	tail := m[3]
 	_, suffix, _ := strings.Cut(m[2], l.number)
+	// The first volume reprints a card plain and in two foils
+	first := game == matcher.GameOnePiece && l.edition == "Premium Booster" && l.variation == ""
 	// The second volume reprints a card of another set plain and in a foil
 	// of its own; its own numbers are a set's like any other
 	reprinted := l.edition == "Premium Booster 02" && !strings.HasPrefix(l.number, "PRB02-") && l.variation == ""
@@ -489,6 +506,12 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 		tail = " (Rainbow Foil)"
 	case suffix == "-CF":
 		tail = " (Cold Foil)"
+	case first && suffix == "":
+		l.variation = "Reprint"
+	case first && suffix == "a":
+		l.variation = "Jolly Roger Foil"
+	case first && suffix == "b":
+		l.variation = "Textured Foil"
 	case reprinted && suffix == "a":
 		l.variation = "Pirate Foil"
 	case reprinted && suffix == "":
@@ -593,7 +616,7 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	}
 	// Pokemon has cards with no number, which its matcher tells by their words,
 	// and a promo of Riftbound can be the one card of its name in its set
-	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound {
+	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound && l.name != "DON!! Card" {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
 	if l.number == "" {
@@ -773,9 +796,15 @@ func settle(b *matcher.Backend, l listing, set *matcher.Set, cardIDs []string) *
 // agrees reports whether a printing is what a listing says of its number,
 // set, rarity and stamp.
 func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObject) bool {
-	if !sameGameNumber(co.Number, l.number) || co.Language != "" && co.Language != "English" ||
+	// One Piece's anniversary sets are sold in English under this name
+	japanese := co.Language == "Japanese" && strings.Contains(l.variation, "Japanese Version")
+	if !sameGameNumber(co.Number, l.number) || co.Language != "" && co.Language != "English" && !japanese ||
 		!strings.Contains(matcher.Normalize(co.Name), matcher.Normalize(l.nameGroup)) ||
 		!rarityAgrees(b, l, co) || !reprintAgrees(b, l, co) ||
+		// TCGplayer files no errata copy apart from the first
+		b.Game == matcher.GameOnePiece && strings.HasPrefix(l.variation, "Errata") ||
+		// A DON!! card has its wording alone to be told by
+		b.Game == matcher.GameOnePiece && l.number == "" && !wordingHeld(b, l, co) ||
 		// The marvels and the backs of tokens are in the name here
 		b.Game == matcher.GameFleshAndBlood && !matcher.Equals(co.Name, l.name) {
 		return false
