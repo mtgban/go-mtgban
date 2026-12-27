@@ -1,6 +1,7 @@
 package tcgplayer
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -17,19 +18,28 @@ func catalogLinkKey(setName, name, number string) string {
 	return matcher.Normalize(setName) + "|" + matcher.Normalize(name) + "|" + strings.TrimLeft(number, "0")
 }
 
-// foreignWhiteBorder is the group of FWB's products, which mtgjson knows no
-// card of and which carry no number.
-const foreignWhiteBorder = "Revised Edition (Foreign White Border)"
+// namedGroups lists, for each group whose products carry no number and are
+// linked by name, the sets a product may land in.
+var namedGroups = map[string][]string{
+	"Revised Edition (Foreign White Border)": {"FWB"},
+	"Renaissance":                            {"REN", "RENDE", "RIN"},
+}
 
-// foreignWhiteBorderCard answers the FWB card a product of its group names.
-func foreignWhiteBorderCard(b *matcher.Backend, product tcgplayer.Product) string {
+// namedGroupCard answers the card with no product of its own that a product
+// of one of the namedGroups sells. Match reads the language off the product's
+// name, "Abomination (German)", and picks that language's set.
+func namedGroupCard(b *matcher.Backend, product tcgplayer.Product, group string) string {
 	name, variant := GetProductNameAndVariant(&product)
-	uuid, err := b.Match(&matcher.InputCard{Name: name, Variation: variant, Edition: foreignWhiteBorder})
+	uuid, err := b.Match(&matcher.InputCard{Name: name, Variation: variant, Edition: group})
 	if err != nil {
 		return ""
 	}
 	co, err := b.GetUUID(uuid)
-	if err != nil || co.SetCode != "FWB" {
+	if err != nil || !slices.Contains(namedGroups[group], co.SetCode) {
+		return ""
+	}
+	// A language copy carries its original's product id, which prices the original
+	if b.ConvertID(matcher.IDSpaceTCGplayer, co.Identifiers["tcgplayerProductId"]) == uuid {
 		return ""
 	}
 	return uuid
@@ -46,8 +56,8 @@ func foreignWhiteBorderCard(b *matcher.Backend, product tcgplayer.Product) strin
 // number, the product's group is named for the card's set (whole, or after
 // a "Promo Pack: "-style prefix), and each is the other's only candidate.
 //
-// The foreignWhiteBorder group is the exception: its products carry no number
-// and its cards are not English, so Match ties each by name and art letter.
+// The namedGroups are the exception: their products carry no number and their
+// cards are not English, so Match ties each by name, language and art letter.
 // Each is still the other's only candidate.
 func catalogLinks(b *matcher.Backend, dump *tcgplayer.CatalogDump) map[int]string {
 	claimed := map[string]bool{}
@@ -84,8 +94,9 @@ func catalogLinks(b *matcher.Backend, dump *tcgplayer.CatalogDump) map[int]strin
 		if claimed[strconv.Itoa(product.ProductID)] {
 			continue
 		}
-		if groups[product.GroupID] == foreignWhiteBorder {
-			uuid := foreignWhiteBorderCard(b, product)
+		group := groups[product.GroupID]
+		if namedGroups[group] != nil {
+			uuid := namedGroupCard(b, product, group)
 			if uuid != "" {
 				products[uuid] = append(products[uuid], product)
 			}
@@ -95,8 +106,8 @@ func catalogLinks(b *matcher.Backend, dump *tcgplayer.CatalogDump) map[int]strin
 		if number == "" {
 			continue
 		}
-		setNames := []string{groups[product.GroupID]}
-		_, after, found := strings.Cut(setNames[0], ": ")
+		setNames := []string{group}
+		_, after, found := strings.Cut(group, ": ")
 		if found {
 			setNames = append(setNames, after)
 		}
