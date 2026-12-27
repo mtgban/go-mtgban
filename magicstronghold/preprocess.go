@@ -39,6 +39,13 @@ var (
 	slabRE = regexp.MustCompile(`\b(?:PSA|BGS|CGC|Beckett) \d`)
 )
 
+// shelves are the sets of promos a listing with no wording of its own is of,
+// under a name the matcher does not hold it to.
+var shelves = map[string]string{
+	"Disney Lorcana Promo Cards": "DLPC",
+	"Secret Lair Promos":         "SLP",
+}
+
 // listing is what a product says of the card it sells.
 type listing struct {
 	// title is the name as the shop has it, "Ice (#7/9) - 1st Edition", of
@@ -93,6 +100,16 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if b.Game == matcher.GamePokemon && strings.HasPrefix(l.words, "JP ") {
 		return "", matcher.ErrUnsupported
 	}
+	if l.id == "" && l.words == "" {
+		// A Lorcana name can run on past the dash
+		for _, name := range []string{l.title, l.name} {
+			held := b.MatchInSet(name, shelves[l.set])
+			if len(held) == 1 {
+				l.id = held[0].UUID
+				break
+			}
+		}
+	}
 	japanese := b.Game == matcher.GameMagic && strings.HasPrefix(l.words, "JA")
 	card := &matcher.InputCard{ID: l.id, Foil: l.finish != "Regular"}
 	etched := b.Game == matcher.GameMagic && strings.HasPrefix(l.tail, "Foil Etched")
@@ -118,6 +135,10 @@ func match(b *matcher.Backend, l listing) (string, error) {
 		}
 	}
 	cardID, err := b.Match(card)
+	if etched && errors.Is(err, matcher.ErrCardWrongFinish) {
+		card.Finish = ""
+		cardID, err = b.Match(card)
+	}
 	if err != nil {
 		return "", err
 	}
@@ -143,8 +164,9 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	if japanese && co.Language != "Japanese" {
 		return "", matcher.ErrUnsupported
 	}
-	// The matcher answers a finish it does not have with another
-	if card.Foil != (co.Foil || co.Etched) || etched && !co.Etched {
+	// The matcher answers a finish it does not have with another. A card of one
+	// finish is no other, whatever the shop calls it
+	if card.Foil != (co.Foil || co.Etched) || etched && !co.Etched && len(co.FoilUUIDs) > 1 {
 		return "", fmt.Errorf("%w: %s %q on %s", errElsewhere, l.finish, l.title, co)
 	}
 	return cardID, nil
