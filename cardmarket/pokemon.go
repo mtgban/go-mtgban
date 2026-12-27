@@ -60,6 +60,16 @@ var pokemonCrossedLinks = map[int]bool{
 	883858: true, // Gardevoir ex, linked to Scream Tail
 	883865: true, // Scream Tail, linked to Gardevoir ex
 	651753: true, // Metal Energy, linked to the HGSS basic
+	275330: true, // Ledyba 73, linked to 72
+	275331: true, // Ledyba 72, linked to 73
+	275343: true, // Pineco 86, linked to 85
+	275344: true, // Pineco 85, linked to 86
+	275352: true, // Seel 95, linked to 94
+	275353: true, // Seel 94, linked to 95
+	275372: true, // Weedle 115, linked to 114
+	275373: true, // Weedle 114, linked to 115
+	865648: true, // Greninja BKP 40, linked to XY 41
+	865649: true, // Greninja XY 41, linked to BKP 40
 	// The Crown Zenith reverse-only basic energies, linked to the 2022
 	// Unnumbered energies, whose own products carry the plain prices.
 	695862: true, 695863: true, 695864: true, 695865: true,
@@ -70,7 +80,8 @@ var pokemonCrossedLinks = map[int]bool{
 // of the stamped, league, Countdown Calendar and promo copies Cardmarket
 // sells under the plain card's name and number, or under a deck slot's
 // number, which neither the bridge nor the wording tells from the plain
-// card.
+// card, and of the 2009 World Championship Dialga G and Dialga G LV.X, which
+// CardTrader links to each other and the wording does not reach.
 var pokemonStampLinks = map[int]int{
 	280585: 488813, 295325: 131300, 295411: 131301, 295426: 131303,
 	319255: 131861, 371657: 158422, 567076: 145860, 722693: 635612,
@@ -94,6 +105,7 @@ var pokemonStampLinks = map[int]int{
 	916469: 714870, 917602: 723261, 275578: 125567,
 	450323: 227091, 450353: 251200, 671274: 126022, 671277: 126020,
 	901314: 131305, 790698: 617801, 804345: 617803, 888578: 695405,
+	868953: 479894, 868955: 479895,
 	865204: 663284, 742042: 499365, 726923: 681225, 838393: 649940,
 	791827: 586830, 280579: 224355, 547906: 220092, 576708: 618732,
 	727118: 515291, 727120: 515288, 766960: 547651, 789025: 576969,
