@@ -20,6 +20,10 @@ import (
 
 const (
 	defaultConcurrency = 8
+
+	// How long the retail crawl may run before the buylist takes its turn,
+	// inside the 6 hours a job has.
+	retailTimeout = 4 * time.Hour
 )
 
 // Manaleak prices Manaleak's Magic singles, both what they sell and what
@@ -622,9 +626,9 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 		base = buylistURL
 	}
 
-	// A page that fails past the client's retries loses its rows, and a
-	// store missing them would publish as whole.
-	var failed atomic.Int32
+	// The pages that failed past the client's retries. A listing page takes
+	// a thousand rows with it, a product page only its own.
+	var failedPages, failedProducts atomic.Int32
 
 	// A row whose image names no card waits for its product page, and so
 	// does every retail row, whose grades only that page lists.
@@ -670,7 +674,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 				cancel(err)
 			}
 			if err != nil {
-				failed.Add(1)
+				failedPages.Add(1)
 				return fmt.Errorf("page %d: %s", page, err.Error())
 			}
 			results <- products
@@ -685,6 +689,11 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 		return fmt.Errorf("%s: %w", mode, err)
 	}
 
+	n := failedPages.Load()
+	if n > 0 {
+		return fmt.Errorf("%s: %d of %d listing pages failed", mode, n, pages)
+	}
+
 	ml.printf("%s: %d product pages", mode, len(paged))
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, paged,
 		func(ctx context.Context, product listing, results chan<- listing) error {
@@ -697,7 +706,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 				cancel(err)
 			}
 			if err != nil {
-				failed.Add(1)
+				failedProducts.Add(1)
 				return fmt.Errorf("product %s: %s", product.ProductID, err.Error())
 			}
 			results <- product
@@ -713,9 +722,11 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 	if err != nil {
 		return fmt.Errorf("%s: %w", mode, err)
 	}
-	n := failed.Load()
-	if n > 0 {
-		return fmt.Errorf("%s: %d of %d listing and product pages failed", mode, n, pages+len(paged))
+	// A few cards missing still publish; past one in a hundred the store is
+	// failing, and its stock would publish as gone.
+	n = failedProducts.Load()
+	if int(n)*100 > len(paged) {
+		return fmt.Errorf("%s: %d of %d product pages failed", mode, n, len(paged))
 	}
 	if mode == modeRetail {
 		ml.printf("%s: %d rows with a grade in stock, %d without", mode, ml.graded, ml.gradeless)
@@ -739,7 +750,9 @@ func (ml *Manaleak) Load(ctx context.Context) error {
 	var errs []error
 
 	if !ml.disableRetail {
-		err := ml.scrape(ctx, modeRetail)
+		retailCtx, cancel := context.WithTimeout(ctx, retailTimeout)
+		err := ml.scrape(retailCtx, modeRetail)
+		cancel()
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err))
 		} else {

@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io"
 	"net/http"
 	"net/url"
 	"regexp"
@@ -33,6 +34,10 @@ const (
 	// The store has blocked a crawl asking about 9 times a second. At this
 	// pace 50,000 requests take under 5 of a job's 6 hours.
 	pace = time.Second / 3
+
+	// How many more times a page whose body was cut short is asked for; the
+	// client's own retries end at the headers.
+	bodyRetries = 2
 
 	// The server answers 406 to a bare client, so every request wears a
 	// browser's User-Agent and Accept.
@@ -246,7 +251,17 @@ func pageURL(base string, page int) string {
 	return u.String()
 }
 
+// get fetches a page, asking again for one whose body was cut short.
 func (ml *client) get(ctx context.Context, u string) (*goquery.Document, error) {
+	for attempt := 0; ; attempt++ {
+		doc, err := ml.fetch(ctx, u)
+		if attempt == bodyRetries || !errors.Is(err, io.ErrUnexpectedEOF) {
+			return doc, err
+		}
+	}
+}
+
+func (ml *client) fetch(ctx context.Context, u string) (*goquery.Document, error) {
 	select {
 	case <-ctx.Done():
 		return nil, ctx.Err()

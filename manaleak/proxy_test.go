@@ -2,9 +2,12 @@ package manaleak
 
 import (
 	"errors"
+	"io"
 	"net/http"
 	"net/url"
+	"strings"
 	"testing"
+	"testing/iotest"
 	"time"
 
 	"github.com/hashicorp/go-retryablehttp"
@@ -52,5 +55,40 @@ func TestPoolRefusals(t *testing.T) {
 				t.Fatalf("got %d attempts and %v, want %d and %v", transport.attempts, err, tc.attempts, tc.want)
 			}
 		})
+	}
+}
+
+// cutTransport cuts short the body of its first answers.
+type cutTransport struct {
+	attempts, cut int
+}
+
+func (c *cutTransport) RoundTrip(req *http.Request) (*http.Response, error) {
+	c.attempts++
+	body := io.Reader(strings.NewReader("<html></html>"))
+	if c.attempts <= c.cut {
+		body = io.MultiReader(strings.NewReader("<html>"), iotest.ErrReader(io.ErrUnexpectedEOF))
+	}
+	return &http.Response{Request: req, StatusCode: http.StatusOK, Body: io.NopCloser(body)}, nil
+}
+
+func TestCutBody(t *testing.T) {
+	for _, tc := range []struct {
+		cut, attempts int
+		want          error
+	}{
+		{0, 1, nil},
+		{bodyRetries, bodyRetries + 1, nil},
+		{bodyRetries + 1, bodyRetries + 1, io.ErrUnexpectedEOF},
+	} {
+		c := newClient(nil, nil)
+		c.tick.Reset(time.Millisecond)
+		transport := &cutTransport{cut: tc.cut}
+		c.client.Transport.(*retryablehttp.RoundTripper).Client.HTTPClient.Transport = transport
+		_, err := c.get(t.Context(), inventoryURL)
+		c.tick.Stop()
+		if !errors.Is(err, tc.want) || transport.attempts != tc.attempts {
+			t.Errorf("%d cut: got %d attempts and %v, want %d and %v", tc.cut, transport.attempts, err, tc.attempts, tc.want)
+		}
 	}
 }
