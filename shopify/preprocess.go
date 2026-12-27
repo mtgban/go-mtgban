@@ -931,7 +931,10 @@ var shopEditions = map[string]string{
 // frames of Modern Horizons their set's, numbered from 1 again.
 func trueSet(b *matcher.Backend, l listing) string {
 	retro := strings.Contains(l.variation, "Retro Frame") && atoi(digits(l.number)) <= 50
+	timeshifted := timeshiftedSet(b, l)
 	switch {
+	case timeshifted != "":
+		return timeshifted
 	case l.setCode == "EVG" && l.edition == "Duel Decks: Elves vs. Goblins":
 		return "DD1"
 	case l.setCode == "MH1" && l.number != "" && retro:
@@ -962,6 +965,28 @@ func trueSet(b *matcher.Backend, l listing) string {
 		return l.setCode
 	}
 	return set.Code
+}
+
+// timeshiftedSet is the set of the retro frames a shop shelves under the
+// Modern Horizons they came with or the one whose card they reprint, and none
+// where the retro frame is the shelf's own.
+func timeshiftedSet(b *matcher.Backend, l listing) string {
+	var codes []string
+	switch l.edition {
+	case "Modern Horizons":
+		codes = []string{"H1R", "H2R"}
+	case "Modern Horizons 2":
+		codes = []string{"H2R"}
+	}
+	if !strings.Contains(l.variation, "Retro") {
+		return ""
+	}
+	for _, code := range codes {
+		if len(b.MatchInSet(canonical(b, l.name), code)) > 0 {
+			return code
+		}
+	}
+	return ""
 }
 
 // lookupName finds a listing without a number in its set: the one printing of
