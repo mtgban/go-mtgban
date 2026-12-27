@@ -43,8 +43,9 @@ func matchOnePiece(cgc *Cardgamecorner, card *storeCard, _ int, input *matcher.I
 }
 
 // matchPokemon answers from the product image what the wording cannot
-// place. Only the store's own Promo shelf, whose SKU digits are its own
-// index, takes an image on the card's name alone.
+// place, or places in another finish than the one listed. Only the store's
+// own Promo shelf, whose SKU digits are its own index, takes an image on the
+// card's name alone.
 func matchPokemon(cgc *Cardgamecorner, card *storeCard, _ int, input *matcher.InputCard) (string, error) {
 	// A later version of a number is a promo or an oversized copy of the
 	// card the wording names, and only its image says which, unless
@@ -58,6 +59,14 @@ func matchPokemon(cgc *Cardgamecorner, card *storeCard, _ int, input *matcher.In
 	}
 	retry := *input
 	cardID, err := cgc.backend.Match(input)
+	// An "(Energy Reverse)" is a product of its own, where the plain card
+	// the wording names is not sold in the finish listed
+	if err == nil && !pinned && !cgc.keepsFinish(cardID, retry.Finish) {
+		id, found := cgc.matchByProductImage(card, &retry)
+		if found && cgc.keepsFinish(id, retry.Finish) {
+			return id, nil
+		}
+	}
 	if err != nil && !errors.Is(err, matcher.ErrUnsupported) {
 		id, found := cgc.matchImage(card, &retry, card.Edition == "Pokémon Promo")
 		if found {

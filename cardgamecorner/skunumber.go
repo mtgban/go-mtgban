@@ -27,10 +27,12 @@ var skuPrintings = map[matcher.Game]map[string]skuPrinting{
 	},
 	matcher.GamePokemon: {
 		"BCR0134V2": {"", "PR-1539", "134"},
+		"FO0001V1":  {"", "PR-1418", "01 Prerelease"},
 		"HS0039V2":  {"", "PR-1539", "039"},
 		"PR0012":    {"", "PR-1539", "WotC League Promo"},
 		"RR0097V2":  {"", "PR-1539", "097"},
 		"SV0017V2":  {"Butterfree FB", "PR-1539", "017"},
+		"TR0008V1":  {"", "PR-1418", "08 Prerelease"},
 		"UD0079V2":  {"", "PR-1539", "079"},
 		"UL0024V2":  {"", "PR-1539", "024"},
 	},
