@@ -246,6 +246,7 @@ type entry struct {
 	uuid    string
 	setCode string
 	length  int
+	foreign bool
 	words   map[string]bool
 	set     map[string]bool
 }
@@ -275,7 +276,7 @@ func New(b *matcher.Backend) *Finder {
 		if b.Game == matcher.GameOnePiece {
 			name = gameBrands[b.Game].ReplaceAllString(name, " ")
 		}
-		p := entry{uuid: uuid, setCode: co.SetCode, length: len(strings.Fields(name)), words: wordsOf(name)}
+		p := entry{uuid: uuid, setCode: co.SetCode, length: len(strings.Fields(name)), foreign: matcher.SealedIsLanguageVariant(name), words: wordsOf(name)}
 		set, err := b.GetSet(co.SetCode)
 		if err == nil {
 			p.set = wordsOf(set.Name)
@@ -354,6 +355,10 @@ func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string
 		}
 	}
 	if foreignRe.MatchString(title) || matcher.SealedIsLanguageVariant(title) || matcher.SealedIsLanguageVariant(shelf) {
+		uuid := f.namesLanguage(title)
+		if uuid != "" {
+			return uuid, ""
+		}
 		return "", Foreign
 	}
 	if severalRe.MatchString(title) {
@@ -476,6 +481,22 @@ func (f *Finder) fits(title, uuid string) bool {
 	}
 	ours, theirs := editionRe.FindString(title), editionRe.FindString(co.Name)
 	return ours == "" || theirs == "" || firstRe.MatchString(ours) == firstRe.MatchString(theirs)
+}
+
+// namesLanguage returns the one product whose own name says the language of a
+// title that has the same words, "Duel Decks: Jace vs. Chandra Japanese".
+func (f *Finder) namesLanguage(title string) string {
+	names, _ := f.names(title)
+	var found []string
+	for _, p := range f.products {
+		if p.foreign && slices.ContainsFunc(names, func(name string) bool { return maps.Equal(wordsOf(name), p.words) }) {
+			found = append(found, p.uuid)
+		}
+	}
+	if len(found) != 1 {
+		return ""
+	}
+	return found[0]
 }
 
 // byWords returns the one product a name spells out, where the name may leave
