@@ -55,8 +55,13 @@ var hiddenArsenalRarities = map[string]string{
 }
 
 // lorcanaSKURE reads the number in a Lorcana product's code, "LE-ITI-107U",
-// where a foil has a letter for its hundreds: "LE-ARI-A89C" of 89.
-var lorcanaSKURE = regexp.MustCompile(`^LE-[A-Z0-9]+-([A-J]?)(\d{2,3})[A-Z]+$`)
+// where a foil has a letter for its hundreds: "LE-ARI-A89C" of 89. A card of
+// Illumineer's Quest has a Q: "LE-USR-Q10".
+var lorcanaSKURE = regexp.MustCompile(`^LE-([A-Z0-9]+)-([A-JQ]?)(\d{2,3})[A-Z]*$`)
+
+// quests are the sets of Illumineer's Quest, by the code of the one each came
+// out with.
+var quests = map[string]string{"USR": "Illumineer's Quest: Deep Trouble"}
 
 func readLorcana(p product) (listing, error) {
 	title, edition, found := cutLast(p.Name, " | ")
@@ -67,15 +72,25 @@ func readLorcana(p product) (listing, error) {
 	if m == nil {
 		return listing{}, errUnread
 	}
-	n, err := strconv.Atoi(m[2])
+	n, err := strconv.Atoi(m[3])
 	if err != nil {
 		return listing{}, err
 	}
-	if m[1] != "" {
-		n += int(m[1][0]-'A') * 100
+	letter := m[2]
+	if letter == "Q" {
+		letter, edition = "", quests[m[1]]
 	}
-	l := listing{edition: edition, rarity: p.field("Rarity"), numbers: []string{strconv.Itoa(n)}, foil: m[1] != ""}
+	if edition == "" {
+		return listing{}, errUnread
+	}
+	if letter != "" {
+		n += int(letter[0]-'A') * 100
+	}
+	// "Revive | Shimmering Skies | Shimmering Skies"
+	title = strings.TrimSuffix(title, " | "+edition)
+	l := listing{edition: edition, rarity: p.field("Rarity"), numbers: []string{strconv.Itoa(n)}, foil: letter != ""}
 	l.name, l.words = cutGroups(title)
+	l.name = cmp.Or(misspelt[matcher.GameLorcana][l.name], l.name)
 	return l, nil
 }
 

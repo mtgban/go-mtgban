@@ -69,6 +69,11 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Quest for Ancient Screts": "Quest for Ancient Secrets",
 		"Quest of the Gemblades":   "Quest for the Gemblades",
 	},
+	matcher.GameLorcana: {
+		"Abu - Bold Henchman":       "Abu - Bold Helmsman",
+		"Mad Hatter,Sinister Host":  "Mad Hatter - Sinister Host",
+		"Mattias - Arendelle Guard": "Mattias - Arendelle General",
+	},
 }
 
 func readListing(game matcher.Game, p product) (listing, error) {
