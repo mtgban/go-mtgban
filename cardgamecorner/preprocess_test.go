@@ -349,8 +349,8 @@ func TestImageProductID(t *testing.T) {
 	t.Run("an Italian shelf takes an id naming the Italian printing", func(t *testing.T) {
 		got := imageProductID(b, "Rinascimento", "/prodotti/singles/magic/ri/urzas-mine_19398.jpg", "Urza's Mine", "Rinascimento", "053", false)
 		co, err := b.GetUUID(got)
-		if err != nil || co.SetCode != "RIN" || co.Number != "178" {
-			t.Errorf("imageProductID resolved to %v, want RIN 178", co)
+		if err != nil || co.SetCode != "RIN" || co.Number != "176" {
+			t.Errorf("imageProductID resolved to %v, want RIN 176", co)
 		}
 	})
 
