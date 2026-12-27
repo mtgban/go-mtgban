@@ -18,6 +18,15 @@
 // matched again, found or not: a re-keyed product or a newly added sibling
 // then corrects a stale match. A sale the house removed is never read.
 //
+// Where the newspaper's grader tables exist, a row's certificate places it
+// too, and a row whose certificate learnt something since its verdict is
+// pending again (cert.go; SPECIFICATIONS.md §2.8, "Certificates"). Only a
+// grader's card of the run's game, whose verdict is of the game's graders'
+// family and made since the card last changed, places a row. Without the
+// tables, or without SELECT on one of them, the run asks for them once, logs
+// one line saying why the certificates were not read, and matches by title
+// alone.
+//
 // Each page of rows is read with the database's clock at the read
 // (statement_timestamp()), and its verdicts are saved with that time as their
 // matched_at, not the save's: a row the crawl rewrites between the read and
@@ -39,5 +48,7 @@
 // most one pooled connection at a time, and none while it is matching.
 //
 // The database role needs SELECT on auctionsalemodel and auctionlotmodel, and
-// SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel.
+// SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel; to read
+// certificates, SELECT on gradercertmodel, gradercardmodel and
+// gradercardmatchmodel.
 package auctionmatch

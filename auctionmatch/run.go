@@ -58,10 +58,15 @@ func StoredName(game matcher.Game) (string, bool) {
 // slabtitle.Version(game); it opens and closes nothing. datastoreDate is the
 // datastore's own meta.date (datastore.ReadDated): it is stored on each
 // verdict, and a row whose verdict carries an older one is pending again.
-// Sales are read first, then lots, each batch saved whole before the next is
-// read; a cancelled ctx stops Run between batches with the counts so far.
-// After the lot pass, unless DryRun, the verdicts of lots no longer live are
-// removed. SPECIFICATIONS.md §2.8 has the timeouts, locking and limits.
+// Before the first page it reads the game's certificates' cards (loadCerts),
+// which place a slab its title leaves unplaced; where the grader tables are
+// absent, or the role may not read them, it only asks for them, logs one line
+// saying why the certificates were not read, and matches by title alone.
+// Sales are read
+// first, then lots, each batch saved whole before the next is read; a
+// cancelled ctx stops Run between batches with the counts so far. After the
+// lot pass, unless DryRun, the verdicts of lots no longer live are removed.
+// SPECIFICATIONS.md §2.8 has the timeouts, locking and limits.
 func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher, datastoreDate time.Time,
 	opts Options) (Result, error) {
 	if db == nil {
@@ -70,8 +75,11 @@ func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher
 	if m == nil {
 		return Result{}, errors.New("auctionmatch: no matcher")
 	}
-	return runKinds(ctx, game, m.Match, opts,
-		func(ctx context.Context, kind matchrun.Kind[slabtitle.Row], stored, version string, kindOpts matchrun.Options,
+	load := func(ctx context.Context, stored string) (certs, error) {
+		return loadCerts(ctx, db, stored, GraderFamily(game))
+	}
+	return runKinds(ctx, game, m.Match, opts, load,
+		func(ctx context.Context, kind matchrun.Kind[certRow], stored, version string, kindOpts matchrun.Options,
 			into *matchrun.Result) error {
 			return matchrun.RunKind(ctx, db, kind, stored, version, datastoreDate, kindOpts, into)
 		})
@@ -80,14 +88,23 @@ func Run(ctx context.Context, db *sql.DB, game matcher.Game, m slabtitle.Matcher
 // passFunc runs one kind's pass for a game, known by its stored name, under
 // its matcher version, adding to into: Run's goes to the database through
 // matchrun.RunKind, and the tests' to a stand-in through matchrun.RunStore.
-type passFunc func(ctx context.Context, kind matchrun.Kind[slabtitle.Row], stored, version string,
+type passFunc func(ctx context.Context, kind matchrun.Kind[certRow], stored, version string,
 	opts matchrun.Options, into *matchrun.Result) error
 
+// certsFunc reads a game's certificates' cards, by its stored name, whether
+// the grader tables exist and may be read (and why not), and the clock it
+// read them at (loadCerts).
+type certsFunc func(ctx context.Context, stored string) (certs, error)
+
 // runKinds refuses what a run cannot run before it touches the database,
-// then makes one pass of each kind asked, sales before lots, matching with
-// matchTitle, and answers the counts so far.
+// reads the certificates once (logging why where they were not read), then
+// makes one pass of each kind asked, sales
+// before lots, matching with matchTitle and then by certificate, and answers
+// the counts so far. Where the grader tables exist each pass's log ends with
+// its disagreements between title and certificate (for lots, after the line
+// of the verdicts removed).
 func runKinds(ctx context.Context, game matcher.Game, matchTitle func(slabtitle.Row) slabtitle.Verdict, opts Options,
-	pass passFunc) (Result, error) {
+	load certsFunc, pass passFunc) (Result, error) {
 	stored, known := StoredName(game)
 	if !known {
 		return Result{}, fmt.Errorf("auctionmatch: game %q has no title matcher", game)
@@ -96,16 +113,30 @@ func runKinds(ctx context.Context, game matcher.Game, matchTitle func(slabtitle.
 	if err != nil {
 		return Result{}, err
 	}
+	if opts.Batch < 0 {
+		return Result{}, fmt.Errorf("auctionmatch: batch %d is negative", opts.Batch)
+	}
+	read, err := load(ctx, stored)
+	if err != nil {
+		return Result{}, err
+	}
+	if read.why != "" && opts.Log != nil {
+		opts.Log("%s: certificates not read, matching by title alone: %s", stored, read.why)
+	}
 	kindOpts := matchrun.Options{All: opts.All, DryRun: opts.DryRun, Batch: opts.Batch, Log: opts.Log}
 	var into Result
 	for _, name := range kinds {
-		kind, err := describe(name, matchTitle)
+		tally := &certTally{book: read.book}
+		kind, err := describe(name, tally.match(matchTitle), read)
 		if err != nil {
 			return into, err
 		}
 		err = pass(ctx, kind, stored, slabtitle.Version(game), kindOpts, &into)
 		if err != nil {
 			return into, err
+		}
+		if read.present {
+			tally.report(opts.Log)
 		}
 	}
 	return into, nil

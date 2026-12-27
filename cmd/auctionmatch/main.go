@@ -45,7 +45,9 @@
 // command opens the database, loads the datastore, and prints.
 //
 // The database role needs SELECT on auctionsalemodel and auctionlotmodel,
-// and SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel.
+// and SELECT, INSERT, UPDATE and DELETE on auctionmatchmodel; to read
+// certificates, SELECT on gradercertmodel, gradercardmodel and
+// gradercardmatchmodel (without it the run says so and matches by title).
 //
 // The newspaper's auction sales and lots jobs must have run on the database
 // first: its sales job adds auctionsalemodel.card_number, which the sale

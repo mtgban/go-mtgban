@@ -1567,10 +1567,69 @@ verdict of a higher count of the same family, or of the same version made
 against a datastore dated two or more days later, is never overwritten, and
 the saves it refused are counted in `Result.Skipped`.
 
+**Certificates.** A sale or lot whose house states a grader and a
+certificate (`cert`) is placed by it too (`auctionmatch/cert.go`). Before
+its first page a run asks which of the newspaper's grader tables
+(`gradercertmodel`, `gradercardmodel`, `gradercardmatchmodel`) are missing
+(`to_regclass`) and which the run's role may not read
+(`has_table_privilege(..., 'SELECT')`). Where one is missing or unreadable
+it sends nothing more, logs one line, `<Game>: certificates not read,
+matching by title alone:` and which tables are missing or may not be read,
+and matches by title alone, as before: a run never fails on SQLSTATE 42P01
+or 42501 from these tables. A slab matched by title in such a run gets its
+certificate only when it is next pending (a newer datastore date or matcher
+version), not at the moment access is granted. With them it reads, once per run, each
+certificate's card: first the card of a certificate the grader found
+(`status = 'found'`) whose card (`gradercardmodel`) is of the run's game and
+whose card verdict (`gradercardmatchmodel`, `kind = 'card'`, `source` the
+grader, `item_id` the `card_ref`) is `matched`, of the game's graders' family
+(`auctionmatch.GraderFamily`, "graders-pokemon") and made at or after the
+card's `changed_at`; then, for a certificate the graders do not place, the
+card the title verdicts of the game's other sales and lots of that grader and
+certificate agree on, those placed by a certificate aside. A card of another
+game, a verdict of another game's family (a card whose game changed keeps its
+old verdict, and its game is not among the words that move `changed_at`), or
+a verdict older than its card places nothing. A row is never placed by its
+own earlier verdict. Graders are compared upper-cased, and graders and
+numbers trimmed of spaces only (as PostgreSQL's `trim`). `gradercertmodel` is
+compared on its key as stored, the house's grader lower-cased and trimmed and
+its number trimmed: the newspaper's graders job writes the grader as
+`psa` and the number as the house's trimmed and all digits, so the primary key
+serves both the read and the pending clause below. The card then meets the
+title's verdict (`applyCert`):
+
+| Title's verdict | Result |
+|---|---|
+| matched, the certificate's product and printing | unchanged |
+| matched, another product or printing | unchanged, a disagreement |
+| ambiguous or unmatched, no candidates | matched by the certificate, method `cert` |
+| ambiguous or unmatched, the certificate's product a candidate | matched by the certificate, method `cert` |
+| ambiguous or unmatched, the certificate's product no candidate | unchanged, a disagreement |
+| rejected | unchanged: a rejection is about the listing, not the card |
+
+A certificate whose card names no printing is compared on the product. Each
+pass's log ends with `cert disagrees` and the first 20 rows that disagree,
+each with both product ids, in the run's log only; for lots these follow the
+line of the verdicts removed. With the grader tables the pending queries also
+take a row whose certificate has a `gradercertmodel` row, or a card verdict
+behind it, newer than the row's own `matched_at`, so a certificate looked up
+after a row was matched reaches it. That clause takes only a verdict of the
+run's own version against a datastore no more than a day newer, one the save
+may replace: a verdict the save keeps would otherwise be read on every run.
+The probe also reads the database's clock, and no page's verdicts are
+stamped later than it, so a certificate looked up after the run read its
+certificates is still newer than the verdict and reaches the row on the next
+run. A lookup committed after that read but stamped before it is not caught,
+as a crawl's rewrite committed after a page's read is not. The matcher
+versions are not raised for this: a stored verdict changes only where a
+certificate is known.
+
 **How a run saves.** A page's verdicts carry, as `matched_at`, the
 database's clock at the page's read, not the save's: the crawl stamps
 `updated_at` with the same clock, so a title rewritten between the read and
-the save is later than its verdict and pending on the next run. `Run` holds
+the save is later than its verdict and pending on the next run. Where the
+grader tables are read, `matched_at` is capped at the clock at which the
+certificates were read ("Certificates" above). `Run` holds
 at most one pooled connection, and none while it matches. A cancelled run
 stops between batches and keeps what it saved; a save or removal already
 begun finishes within `matchrun.SaveTimeout` (2 minutes) per batch and

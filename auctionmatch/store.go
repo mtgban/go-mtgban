@@ -21,52 +21,81 @@ const (
 	kindLot  = "lot"
 )
 
-// pendingSalesQuery reads a page of a game's sales that need a verdict. A
-// sale the house removed (removed_at set) is never read. Of the rest a sale is
-// pending by matchrun.PendingCondition, its last change being the house
-// rewriting the title or stating a card number (updated_at); a newer datastore
-// matters as a new set or a re-keyed product may change a verdict. $4 reads
-// every sale. $2 and $3 are the key of the last row already read. A sale's
-// year is not stored, so it reads as 0, not stated. The grade label is the
-// house's own (Alt's sale titles carry none; see slabtitle.Row). The last
-// column is the database's clock for the read (statement_timestamp(), see
-// readAt).
-var pendingSalesQuery = `
+// pendingSales answers the query that reads a page of a game's sales that
+// need a verdict. A sale the house removed (removed_at set) is never read. Of
+// the rest a sale is pending by matchrun.PendingCondition, its last change
+// being the house rewriting the title or stating a card number (updated_at);
+// a newer datastore matters as a new set or a re-keyed product may change a
+// verdict. With certs, where the grader tables exist, a sale whose
+// certificate learnt something since its verdict is pending too
+// (certPendingCondition). $4 reads every sale. $2 and $3 are the key of the
+// last row already read. A sale's year is not stored, so it reads as 0, not
+// stated. The grade label is the house's own (Alt's sale titles carry none;
+// see slabtitle.Row). The certificate follows; the last column is the
+// database's clock for the read (statement_timestamp(), see readAt).
+func pendingSales(certs bool) string {
+	return `
 SELECT s.source, s.sale_id, s.title,
   coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.grade_label, ''),
-  coalesce(s.card_number, ''), 0, statement_timestamp()
+  coalesce(s.card_number, ''), 0, coalesce(s.cert, ''), statement_timestamp()
 FROM auctionsalemodel s
 LEFT JOIN auctionmatchmodel m ON m.kind = 'sale' AND m.source = s.source AND m.item_id = s.sale_id
 WHERE s.game = $1
   AND s.removed_at IS NULL
   AND (s.source, s.sale_id) > ($2, $3)
-  AND ` + matchrun.PendingCondition("s.updated_at") + `
+  AND ` + pendingCondition("s", certs) + `
 ORDER BY s.source, s.sale_id
 LIMIT $6`
+}
 
-// pendingLotsQuery reads a page of a game's live lots that need a verdict,
-// by the sales' rules (a lot has no removed_at). Only a lot still open is
-// read: an ended lot is the sale's business. $4 reads every live lot; $2 and
-// $3 are the key of the last row already read.
-var pendingLotsQuery = `
+// pendingLots answers the query that reads a page of a game's live lots that
+// need a verdict, by the sales' rules (a lot has no removed_at). Only a lot
+// still open is read: an ended lot is the sale's business. $4 reads every
+// live lot; $2 and $3 are the key of the last row already read.
+func pendingLots(certs bool) string {
+	return `
 SELECT l.source, l.lot_id, l.title,
   coalesce(l.grader, ''), coalesce(l.grade, 0), coalesce(l.grade_label, ''),
-  coalesce(l.card_number, ''), coalesce(l.year, 0), statement_timestamp()
+  coalesce(l.card_number, ''), coalesce(l.year, 0), coalesce(l.cert, ''), statement_timestamp()
 FROM auctionlotmodel l
 LEFT JOIN auctionmatchmodel m ON m.kind = 'lot' AND m.source = l.source AND m.item_id = l.lot_id
 WHERE l.game = $1
   AND l.status = 'live' AND l.ends_at > now()
   AND (l.source, l.lot_id) > ($2, $3)
-  AND ` + matchrun.PendingCondition("l.updated_at") + `
+  AND ` + pendingCondition("l", certs) + `
 ORDER BY l.source, l.lot_id
 LIMIT $6`
+}
 
-// pendingQuery answers the pending query of a kind of row.
-func pendingQuery(kind string) (string, error) {
-	switch kind {
-	case kindSale:
+// pendingCondition is matchrun.PendingCondition over the row's table aliased
+// as given, and with certs the certificates' clause beside it.
+func pendingCondition(alias string, certs bool) string {
+	condition := matchrun.PendingCondition(alias + ".updated_at")
+	if !certs {
+		return condition
+	}
+	return "(" + condition + certPendingCondition(alias) + ")"
+}
+
+// The pending queries, without and with the certificates' clause.
+var (
+	pendingSalesQuery     = pendingSales(false)
+	pendingSalesCertQuery = pendingSales(true)
+	pendingLotsQuery      = pendingLots(false)
+	pendingLotsCertQuery  = pendingLots(true)
+)
+
+// pendingQuery answers the pending query of a kind of row, with the
+// certificates' clause when certs.
+func pendingQuery(kind string, certs bool) (string, error) {
+	switch {
+	case kind == kindSale && certs:
+		return pendingSalesCertQuery, nil
+	case kind == kindSale:
 		return pendingSalesQuery, nil
-	case kindLot:
+	case kind == kindLot && certs:
+		return pendingLotsCertQuery, nil
+	case kind == kindLot:
 		return pendingLotsQuery, nil
 	}
 	return "", fmt.Errorf("no table holds rows of kind %q", kind)
@@ -128,16 +157,22 @@ WHERE m.kind = 'lot'
     WHERE l.source = m.source AND l.lot_id = m.item_id AND l.status = 'live' AND l.ends_at > now())`
 
 // describe answers the kind of row named, matched with match, for
-// matchrun: its pending query, the save every kind shares, and for lots the
-// removal of the verdicts of lots no longer live.
-func describe(name string, match func(slabtitle.Row) slabtitle.Verdict) (matchrun.Kind[slabtitle.Row], error) {
-	pending, err := pendingQuery(name)
+// matchrun: its pending query (with the certificates' clause where the grader
+// tables are present), the save every kind shares, and for lots the removal
+// of the verdicts of lots no longer live. Where they are present no page's
+// read time is later than the certificates' (certs.readAt).
+func describe(name string, match func(certRow) slabtitle.Verdict, read certs) (matchrun.Kind[certRow], error) {
+	pending, err := pendingQuery(name, read.present)
 	if err != nil {
-		return matchrun.Kind[slabtitle.Row]{}, err
+		return matchrun.Kind[certRow]{}, err
 	}
-	kind := matchrun.Kind[slabtitle.Row]{
-		Name: name, Plural: plural[name], Pending: pending, Scan: scanRow(name), Key: rowKeyOf, Match: match,
-		Save: saveQuery,
+	var latest time.Time
+	if read.present {
+		latest = read.readAt
+	}
+	kind := matchrun.Kind[certRow]{
+		Name: name, Plural: plural[name], Pending: pending, Scan: scanRow(name, latest),
+		Key: func(row certRow) matchrun.Key { return rowKeyOf(row.Row) }, Match: match, Save: saveQuery,
 	}
 	if name == kindLot {
 		kind.Prune = pruneLotsQuery
@@ -158,13 +193,20 @@ func rowKeyOf(row slabtitle.Row) matchrun.Key { return matchrun.Key{Source: row.
 // database's now()) and matched_at come from the same server's clock, so
 // clock skew cannot arise. A crawl transaction that began before the read and
 // commits after it keeps an updated_at earlier than the read and is not
-// caught; that window is one upsert batch's duration.
-func scanRow(kind string) func(*sql.Rows, string) (slabtitle.Row, time.Time, error) {
-	return func(found *sql.Rows, game string) (slabtitle.Row, time.Time, error) {
-		row := slabtitle.Row{Kind: kind, Game: game}
+// caught; that window is one upsert batch's duration. A read time later than
+// latest, when it is not the zero time, reads as latest: the clock at which
+// the certificates were read (certs.readAt), so that what the graders learn
+// after it is newer than the verdicts and pending on the next run. The same
+// window holds for a lookup committed after that read and stamped before it.
+func scanRow(kind string, latest time.Time) func(*sql.Rows, string) (certRow, time.Time, error) {
+	return func(found *sql.Rows, game string) (certRow, time.Time, error) {
+		row := certRow{Row: slabtitle.Row{Kind: kind, Game: game}}
 		var readAt time.Time
 		err := found.Scan(&row.Source, &row.ID, &row.Title, &row.Grader, &row.Grade, &row.GradeLabel, &row.Number,
-			&row.Year, &readAt)
+			&row.Year, &row.Cert, &readAt)
+		if !latest.IsZero() && readAt.After(latest) {
+			readAt = latest
+		}
 		return row, readAt, err
 	}
 }

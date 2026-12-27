@@ -29,7 +29,7 @@ func TestQueriesNameTheContractColumns(t *testing.T) {
 		"ORDER BY s.source, s.sale_id",
 		"LIMIT $6",
 		"coalesce(s.grader, ''), coalesce(s.grade, 0), coalesce(s.grade_label, ''),\n",
-		"coalesce(s.card_number, ''), 0, statement_timestamp()",
+		"coalesce(s.card_number, ''), 0, coalesce(s.cert, ''), statement_timestamp()",
 	} {
 		if !strings.Contains(pendingSalesQuery, want) {
 			t.Errorf("pendingSalesQuery lacks %q", want)
@@ -180,7 +180,7 @@ func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 		"AND (m.datastore_date < $7 OR (m.datastore_date <= $7::date + 1 AND m.matched_at < l.updated_at))))",
 		"ORDER BY l.source, l.lot_id",
 		"LIMIT $6",
-		"coalesce(l.year, 0), statement_timestamp()",
+		"coalesce(l.year, 0), coalesce(l.cert, ''), statement_timestamp()",
 	} {
 		if !strings.Contains(pendingLotsQuery, want) {
 			t.Errorf("pendingLotsQuery lacks %q", want)
@@ -189,7 +189,7 @@ func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 	if strings.Contains(pendingLotsQuery, "auctionsalemodel") || strings.Contains(pendingLotsQuery, "'sale'") {
 		t.Error("the lot query reads sales")
 	}
-	if !strings.Contains(pendingSalesQuery, "coalesce(s.card_number, ''), 0, statement_timestamp()") {
+	if !strings.Contains(pendingSalesQuery, "coalesce(s.card_number, ''), 0, coalesce(s.cert, ''), statement_timestamp()") {
 		t.Error("the sale query does not read the stated card number")
 	}
 	if strings.Contains(pendingSalesQuery, "auctionlotmodel") || strings.Contains(pendingSalesQuery, "'lot'") {
@@ -198,13 +198,17 @@ func TestTheLotQueryReadsLiveLotsByTheSalesRules(t *testing.T) {
 }
 
 func TestEachKindReadsItsOwnQuery(t *testing.T) {
-	for kind, want := range map[string]string{kindSale: pendingSalesQuery, kindLot: pendingLotsQuery} {
-		got, err := pendingQuery(kind)
-		if err != nil || got != want {
-			t.Errorf("pendingQuery(%q) = another query or %v", kind, err)
+	for kind, want := range map[string][2]string{
+		kindSale: {pendingSalesQuery, pendingSalesCertQuery}, kindLot: {pendingLotsQuery, pendingLotsCertQuery},
+	} {
+		for i, certs := range []bool{false, true} {
+			got, err := pendingQuery(kind, certs)
+			if err != nil || got != want[i] {
+				t.Errorf("pendingQuery(%q, %v) = another query or %v", kind, certs, err)
+			}
 		}
 	}
-	_, err := pendingQuery("both")
+	_, err := pendingQuery("both", false)
 	if err == nil {
 		t.Error("pendingQuery accepted a kind that is no table")
 	}
