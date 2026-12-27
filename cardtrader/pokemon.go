@@ -13,15 +13,25 @@ var (
 	pkmNotHoloVersion = regexp.MustCompile(`(?i)\bnon[- ]?holo\b|\breverse\b`)
 )
 
-// pkmShelfEditions are the Pokemon shelves Card Trader heads by the era's
-// black star promos where the catalog names the era's promo set. The
-// matcher's own alias table leaves these out because other storefronts
-// file jumbos under the same words; Card Trader says "Jumbo" in the
-// version, and a jumbo keeps the shelf's own name.
+// pkmShelfEditions are the Pokemon promo shelves Card Trader heads by a name
+// of its own, by the name the catalog gives the set. The matcher's own alias
+// table leaves out the black star promos because other storefronts file
+// jumbos under the same words; Card Trader says "Jumbo" in the version, and a
+// jumbo keeps the shelf's own name.
 var pkmShelfEditions = map[string]string{
-	"SV Black Star Promos":   "SV: Scarlet & Violet Promo Cards",
-	pkmProfessorProgramShelf: "Professor Program Promos",
+	"SV Black Star Promos":      "SV: Scarlet & Violet Promo Cards",
+	pkmProfessorProgramShelf:    "Professor Program Promos",
+	"Southeast Asia Gym Promos": pkmSoutheastAsiaSet,
 }
+
+// pkmSoutheastAsiaSet is the catalog's set of the promos given out in
+// Southeast Asia. Card Trader also files some on the era's black star promos,
+// told apart only by a version opening with pkmAsiaStamp, which no row of the
+// set carries as a promo type.
+const (
+	pkmSoutheastAsiaSet = "Southeast Asia Exclusives"
+	pkmAsiaStamp        = "Asia Promo Stamp"
+)
 
 // pkmProfessorProgramShelf is the shelf Card Trader heads by the promo
 // program's own name, where the catalog spells the set "Professor Program
@@ -36,9 +46,9 @@ const pkmProfessorProgramShelf = "Professor Program"
 const pkmHolidayCalendarShelf = "Holiday Calendar"
 
 // pkmShelfVersion spells a Pokemon blueprint's version the way the catalog
-// does, on the shelves where Card Trader's own wording never matches a row.
+// does, where Card Trader's own wording never matches a row.
 func pkmShelfVersion(bp *Blueprint) string {
-	version := bp.Version
+	version := strings.TrimPrefix(bp.Version, pkmAsiaStamp+" | ")
 	switch bp.Expansion.Name {
 	case pkmProfessorProgramShelf:
 		if rest, found := strings.CutPrefix(version, "Professor Program Stamp"); found {

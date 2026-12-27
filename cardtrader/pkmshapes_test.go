@@ -22,6 +22,16 @@ func TestPkmShelves(t *testing.T) {
 	if got := gameEdition(b, GamePokemon, &bp); got != "SV Black Star Promos" {
 		t.Errorf("gameEdition(jumbo) = %q, want the shelf kept", got)
 	}
+	stamped := Blueprint{Name: "Luxray", Version: "Asia Promo Stamp | 028/088"}
+	stamped.Expansion.Name = "MEP Black Star Promos"
+	edition := gameEdition(b, GamePokemon, &stamped)
+	if edition != "Southeast Asia Exclusives" {
+		t.Errorf("gameEdition(Asia Promo Stamp) = %q", edition)
+	}
+	variation := gameVariation(GamePokemon, &stamped, "028")
+	if variation != "028 028/088" {
+		t.Errorf("gameVariation(Asia Promo Stamp) = %q", variation)
+	}
 	for _, tt := range []struct{ version, number, want string }{
 		{"FFE-9JT-SUX | 2006 Non-Holo Promo", "2006", "FFE-9JT-SUX | 2006 Non-Holo Promo"},
 		{"2006 Unnumbered", "KUF-7XB-05C", "2006 Unnumbered"},
