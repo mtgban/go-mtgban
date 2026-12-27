@@ -531,15 +531,16 @@ func correctIdentifiers(sets map[string]*Set) {
 
 func correctCardIdentifiers(cards []Card) {
 	for _, card := range cards {
-		fix, found := scryfallCorrections[card.Identifiers["scryfallId"]]
-		if !found || card.Identifiers[fix.tag] != fix.was {
-			continue
+		for _, fix := range scryfallCorrections[card.Identifiers["scryfallId"]] {
+			if card.Identifiers[fix.tag] != fix.was {
+				continue
+			}
+			if fix.is == "" {
+				delete(card.Identifiers, fix.tag)
+				continue
+			}
+			card.Identifiers[fix.tag] = fix.is
 		}
-		if fix.is == "" {
-			delete(card.Identifiers, fix.tag)
-			continue
-		}
-		card.Identifiers[fix.tag] = fix.is
 	}
 }
 

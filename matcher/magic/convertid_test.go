@@ -60,17 +60,17 @@ func TestConvertIDFilesTheBaseSibling(t *testing.T) {
 }
 
 // uncorrected holds what the datastore itself gives each printing of
-// scryfallCorrections, read before the loader corrects it.
-var uncorrected map[string]string
+// scryfallCorrections, by scryfall id and tag, read before the loader
+// corrects it.
+var uncorrected map[[2]string]string
 
-func readUncorrected(sets map[string]*Set) map[string]string {
-	ids := map[string]string{}
+func readUncorrected(sets map[string]*Set) map[[2]string]string {
+	ids := map[[2]string]string{}
 	for _, set := range sets {
 		for _, card := range slices.Concat(set.Cards, set.Tokens) {
 			scryfallID := card.Identifiers["scryfallId"]
-			fix, found := scryfallCorrections[scryfallID]
-			if found {
-				ids[scryfallID] = card.Identifiers[fix.tag]
+			for _, fix := range scryfallCorrections[scryfallID] {
+				ids[[2]string{scryfallID, fix.tag}] = card.Identifiers[fix.tag]
 			}
 		}
 	}
@@ -82,26 +82,28 @@ func readUncorrected(sets map[string]*Set) map[string]string {
 // logged as due to be deleted.
 func TestScryfallCorrections(t *testing.T) {
 	realDatastore(t)
-	for scryfallID, fix := range scryfallCorrections {
-		if uncorrected[scryfallID] == fix.is {
-			t.Logf("due: scryfall id %s already carries %s %s; delete its scryfallCorrections row", scryfallID, fix.tag, fix.is)
-		}
+	for scryfallID, fixes := range scryfallCorrections {
 		uuid := testBackend.ConvertID(matcher.IDSpaceScryfall, scryfallID)
 		co, err := testBackend.GetUUID(uuid)
 		if err != nil {
 			t.Errorf("scryfall id %s: %v", scryfallID, err)
 			continue
 		}
-		id, found := co.Identifiers[fix.tag]
-		if id != fix.is || found != (fix.is != "") {
-			t.Errorf("%s %s: %s is %q (carried: %v), want %q", co.SetCode, co.Number, fix.tag, id, found, fix.is)
-		}
-		if fix.tag != "tcgplayerProductId" || fix.is == "" {
-			continue
-		}
-		got := testBackend.ConvertID(matcher.IDSpaceTCGplayer, fix.is)
-		if got != uuid {
-			t.Errorf("%s %s: product %s resolved to %q, want %q", co.SetCode, co.Number, fix.is, got, uuid)
+		for _, fix := range fixes {
+			if uncorrected[[2]string{scryfallID, fix.tag}] == fix.is {
+				t.Logf("due: scryfall id %s already carries %s %s; delete its scryfallCorrections row", scryfallID, fix.tag, fix.is)
+			}
+			id, found := co.Identifiers[fix.tag]
+			if id != fix.is || found != (fix.is != "") {
+				t.Errorf("%s %s: %s is %q (carried: %v), want %q", co.SetCode, co.Number, fix.tag, id, found, fix.is)
+			}
+			if fix.tag != "tcgplayerProductId" || fix.is == "" {
+				continue
+			}
+			got := testBackend.ConvertID(matcher.IDSpaceTCGplayer, fix.is)
+			if got != uuid {
+				t.Errorf("%s %s: product %s resolved to %q, want %q", co.SetCode, co.Number, fix.is, got, uuid)
+			}
 		}
 	}
 }
