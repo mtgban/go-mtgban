@@ -135,6 +135,8 @@ func TestMatch(t *testing.T) {
 		// The retro frames of another set, on the shelf of the card they reprint
 		{binderPOS, "Endurance (Retro) [Modern Horizons 2]", "Near Mint", "MH3-14-RETRO-EN-NF-1", "Endurance|H2R|14|nonfoil"},
 		{binderPOS, "Defile (Retro Foil Etched) [Modern Horizons]", "Near Mint Foil", "Z0MTGModHo1-F5Defile (Retro Foil Etched) [Modern Horizons]", "Defile|H1R|13|etched"},
+		// Two showcases, and the borderless one goes as borderless
+		{binderPOS, "Craterhoof Behemoth (Showcase) [Tarkir: Dragonstorm]", "Near Mint Foil", "Z0MTGTarkirDS-F5Craterhoof Behemoth", "Craterhoof Behemoth|TDM|404|foil"},
 	} {
 		scraper := Shopify{backend: b, store: store{read: tc.read}}
 		l, ok := scraper.read(product{Title: tc.title}, variant{Title: tc.variant, SKU: tc.sku})
@@ -350,6 +352,8 @@ func TestGradeTitle(t *testing.T) {
 		{"Dryad Arbor - Future Sight - Near Mint Foil", "677189", "Dryad Arbor|FUT|174|foil"},
 		{"Galaxy Sword - Sword of Forge and Frontier - Secret Lair Drop Series - Near Mint", "478553", "Sword of Forge and Frontier|SLD|2817|nonfoil"},
 		{"Crop Rotation - Secret Lair Countdown Kit - Near Mint", "457142", "Crop Rotation|SLC|3|nonfoil"},
+		// A treated foil beside the plain one, and a year that is no number
+		{"Toxin Sliver (Extended Art) (Step-and-Compleat Foil) - Secret Lair Drop Series - Near Mint Foil", "", "Toxin Sliver|SLD|635Φ|foil"},
 	} {
 		p := product{Title: tc.title}
 		p.Image.URL = "https://cdn.shopify.com/s/files/1/0270/files/" + tc.image + "_in_400x400_a.jpg?v=1"

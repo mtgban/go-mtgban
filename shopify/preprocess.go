@@ -297,7 +297,7 @@ func vendorTitle(p product, v variant) (listing, bool) {
 		l.edition = p.Vendor
 		l.name, l.variation = splitGroups(codeGroupRE.ReplaceAllString(name, "") + " " + wording)
 		l.etched = finish == "Etched Foil" || strings.Contains(l.variation, "Etched")
-		l.foil = finish != ""
+		l.foil = finish != "" || strings.HasSuffix(l.variation, "Surge Foil")
 		l.readGrade(v.Title)
 		l.readHashSKU(v.SKU)
 	} else {
@@ -717,6 +717,12 @@ func match(b *matcher.Backend, l listing) (string, error) {
 	cardID, err := matchTitle(b, l)
 	if err == nil && l.checked && !l.twoSided {
 		landed, landedErr := b.GetUUID(cardID)
+		// The surge foil is a product of its own, which the id is not
+		sold, soldErr := b.GetUUID(b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID))
+		if landedErr == nil && soldErr == nil && landed.HasPromoType(magic.PromoTypeSurgeFoil) &&
+			!sold.HasPromoType(magic.PromoTypeSurgeFoil) && !strings.Contains(l.variation, "Surge") {
+			return "", fmt.Errorf("%w: %s sold as %s", errElsewhere, landed, sold)
+		}
 		shown, shownErr := b.GetUUID(imageUUID(b, l))
 		if landedErr == nil && shownErr == nil && landed.Name != shown.Name {
 			return "", fmt.Errorf("%w: pictured as %s", errElsewhere, shown)
@@ -1009,6 +1015,9 @@ func lookupName(b *matcher.Backend, l listing) (string, error) {
 			regular = append(regular, card)
 		}
 	}
+	if len(fits) > 1 && (l.variation == "Borderless" || l.variation == "Showcase") {
+		fits = plainTreatment(l, fits)
+	}
 	switch {
 	case len(fits) == 1:
 		return inFinish(b, fits[0].UUID, l)
@@ -1157,6 +1166,31 @@ func wordedFoil(l listing, card matcher.Card) bool {
 		}
 	}
 	return false
+}
+
+// specialRE finds the promo types of the foils and inks that titles name
+// beside a card's border or frame, "Endurance (Borderless) (Textured Foil)".
+var specialRE = regexp.MustCompile(`foil$|ink|^(?:doubleexposure|textured|gilded|embossed|oilslick|japanshowcase)$`)
+
+// plainTreatment is the printings a border or frame alone names: those of no
+// special foil. A borderless card with a showcase frame goes as borderless
+// where the set has both.
+func plainTreatment(l listing, cards []matcher.Card) []matcher.Card {
+	var plain, bordered []matcher.Card
+	for _, card := range cards {
+		if slices.ContainsFunc(card.PromoTypes, specialRE.MatchString) ||
+			l.variation == "Showcase" && !card.HasFrameEffect("showcase") {
+			continue
+		}
+		plain = append(plain, card)
+		if card.BorderColor != "borderless" {
+			bordered = append(bordered, card)
+		}
+	}
+	if l.variation == "Showcase" && len(bordered) > 0 {
+		return bordered
+	}
+	return plain
 }
 
 // matchArt finds the art a listing's letter names, unless its wording names
@@ -1310,7 +1344,9 @@ func matchWording(b *matcher.Backend, l listing) (string, error) {
 	}
 	// The dark mana symbol is the one Arabian Nights cards have unless worded
 	dark := strings.Contains(l.variation, "Dark Mana") && !strings.HasSuffix(co.Number, "†")
-	if arts > 1 && !dark && (l.variation != "" || !strings.EqualFold(digits(co.Number), co.Number)) {
+	// A rainbow foil is the starred copy of a Secret Lair card
+	rainbow := strings.Contains(l.variation, "Rainbow Foil") && strings.HasSuffix(co.Number, "★")
+	if arts > 1 && !dark && !rainbow && (l.variation != "" || !strings.EqualFold(digits(co.Number), co.Number)) {
 		// The matcher can settle on the first of several arts whatever the
 		// wording says
 		blank := matcher.InputCard{Name: l.name, Edition: l.edition, Foil: l.foil, Finish: in.Finish}
@@ -1364,6 +1400,8 @@ var treatments = map[string]func(matcher.Card) bool{
 	"Ripple Foil":    func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeRippleFoil) },
 	"Fracture Foil":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeFractureFoil) },
 	"Confetti Foil":  func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeConfettiFoil) },
+
+	"Step-and-Compleat Foil": func(c matcher.Card) bool { return c.HasPromoType(magic.PromoTypeStepAndCompleat) },
 }
 
 // treatmentAgrees reports whether a printing has the treatment a listing
