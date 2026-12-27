@@ -298,6 +298,12 @@ func vendorTitle(p product, v variant) (listing, bool) {
 	v.Title = strings.NewReplacer(" (Japanese)", "", " Japanese", "", "Japanese - ", "").Replace(v.Title)
 	if ok {
 		l.edition = p.Vendor
+		// "Secret Lair Drop / Shield of War and Peace (Borderless)" has the
+		// flavor name behind the set
+		if strings.HasPrefix(wording, "/ ") {
+			_, groups, _ := strings.Cut(wording, "(")
+			wording = strings.TrimSuffix("("+groups, "(")
+		}
 		l.name, l.variation = splitGroups(codeGroupRE.ReplaceAllString(name, "") + " " + wording)
 		l.etched = finish == "Etched Foil" || strings.Contains(l.variation, "Etched")
 		l.foil = finish != "" || strings.HasSuffix(l.variation, "Surge Foil")
@@ -379,6 +385,9 @@ func cardCompanion(p product, v variant) (listing, bool) {
 	// The List's are numbered by their origin, "M11-218"
 	origin, number, found := strings.Cut(m[2], "-")
 	switch {
+	case found && l.setCode == "PWCS":
+		// Numbered within the year, "2025-3"
+		l.number = m[2]
 	case found && l.setCode == "PLST":
 		l.origin, l.number = origin, origin+"-"+cleanNumber(number)
 	case found:
@@ -414,6 +423,11 @@ func cardCompanion(p product, v variant) (listing, bool) {
 		l.foil = true
 	case "Etched":
 		l.foil, l.etched = true, true
+		if l.setCode == "STA" {
+			// Lettered for the finish, "92e"
+			l.number = strings.TrimSuffix(l.number, "e")
+			l.exact = []string{l.number}
+		}
 	case "Signed":
 		l.signed = true
 	default:
@@ -442,11 +456,13 @@ func codeTitle(p product, v variant) (listing, bool) {
 }
 
 var (
-	// "Star Trek - Common Goal - 0190 (Foil)", past the name of the game
-	dashTitleRE = regexp.MustCompile(`(?i)^Magic the Gathering - (.+) - (.+) - ([^\s()]*\d[^\s()]*)(?: \(([^()]+)\))?$`)
+	// "Star Trek - Common Goal - 0190 (Foil)", past the name of the game. A dash
+	// can stand in a group, "Hulk, Always Angry (Scene - Heroes United) - 0502"
+	dashTitleRE = regexp.MustCompile(`(?i)^Magic the Gathering - (.+) - ([^()](?:[^()]|\([^()]*\))*?)(?: -|- ) ?([^\s()]*\d[^\s()]*)(?:(?: -)? \(([^()]+)\))?$`)
 
-	// "MTGSC-TRK-0190-917769", "MTG-KHM-322", "MTGSC-STXF-251" and "MTGSCGRN130"
-	dashSKURE = regexp.MustCompile(`^MT[SCG]+(?:-([A-Z0-9]{3,6})-|([A-Z0-9]{3}))\d`)
+	// "MTGSC-TRK-0190-917769", "MTG-KHM-322", "MTSCG-STXF-251", "MTGSCGRN130",
+	// "MTG-RNA244" and "MTGSCM19-262"
+	dashSKURE = regexp.MustCompile(`^MT(?:SCG|GSC|G)(?:-([A-Z0-9]{3,6})-|-?([A-Z0-9]{3})-?)\d`)
 
 	// "Counterspell (010) (MP2) - Foil", with a word past the number on one
 	parenTitleRE = regexp.MustCompile(`^(.+?)(?: \[[^\]]+\])?((?: \([^()]*\)(?: Showcase)?)*) \(([A-Z0-9]{2,5})\)(?: - (.+))?$`)
@@ -475,12 +491,12 @@ var cardmarketGrades = map[string]string{
 // dashTitle reads Total Cards, which lists most cards in one grade it does
 // not name, and only stocks near mint there.
 func dashTitle(p product, v variant) (listing, bool) {
-	m := dashTitleRE.FindStringSubmatch(strings.ReplaceAll(p.Title, "–", "-"))
+	m := dashTitleRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\\'`, "'", `\'`, "'").Replace(p.Title))
 	if m == nil {
 		return listing{}, false
 	}
 	name, variation := splitGroups(m[2])
-	l := listing{name: name, variation: variation, edition: m[1], number: cleanNumber(m[3])}
+	l := listing{name: strings.TrimSuffix(name, " -"), variation: variation, edition: m[1], number: cleanNumber(m[3])}
 	// The finish closes the title or stands among the name's groups
 	l.foil = strings.Contains(strings.ToLower(m[4]+" "+variation), "foil")
 	l.etched = strings.Contains(m[4]+" "+variation, "Etched")
@@ -501,8 +517,7 @@ func dashTitle(p product, v variant) (listing, bool) {
 	case artSeriesRE.MatchString(m[3]) && len(l.setCode) == 4 && (l.setCode[0] == 'A' || l.setCode[3] == 'A'):
 		l.variation = "Art Series"
 	case l.setCode == "MB1" || l.setCode == "MB1F":
-		// Numbered in an order of their own, as the List is
-		l.edition, l.setCode, l.number = "Mystery Booster", "", ""
+		l.readMystery()
 	case l.edition == "The List":
 		l.setCode, l.number = "", ""
 	}
@@ -512,6 +527,12 @@ func dashTitle(p product, v variant) (listing, bool) {
 		l.grade = grade
 	}
 	return l, true
+}
+
+// readMystery drops the number of a Mystery Booster card, which counts in an
+// order of the product's own.
+func (l *listing) readMystery() {
+	l.edition, l.setCode, l.number = "Mystery Booster", "", ""
 }
 
 // parenTitle reads Wizard's Tower, which numbers only the cards a set prints
@@ -550,11 +571,20 @@ func gradeTitle(p product, _ variant) (listing, bool) {
 	name, groups := splitGroups(m[1])
 	l := listing{name: name, edition: strings.TrimSuffix(m[2], " Kit"), pictured: true}
 	l.readGroups(m[1])
+	if datedShelfRE.MatchString(l.edition) && yearRE.MatchString(l.number) {
+		// "Forest (2004) - Arena Promos" is dated, not numbered
+		l.variation, l.number = strings.TrimSpace(l.variation+" "+l.number), ""
+	}
 	l.readGrade(m[3])
 	l.etched = strings.Contains(groups, "Etched")
 	l.readBack(backNumber(m[1]))
 	return l, true
 }
+
+var (
+	datedShelfRE = regexp.MustCompile(`^(?:Arena Promos|FNM Promos|MagicFest Cards)$`)
+	yearRE       = regexp.MustCompile(`^(?:19|20)\d\d$`)
+)
 
 // gradeTitleRE parts the card, which can hold a dash of its own, the set, which
 // a core set closes with its code, "Magic 2012 (M12)", and the grade.
@@ -591,6 +621,9 @@ func skuTitle(p product, v variant) (listing, bool) {
 	origin, number, listed := strings.Cut(m[4], "-")
 	if listed && l.setCode == "PLST" {
 		l.origin, l.number = origin, origin+"-"+cleanNumber(number)
+	}
+	if l.setCode == "MB1" {
+		l.readMystery()
 	}
 	id := skuIDRE.FindStringSubmatch(v.SKU)
 	// "MTG-PLST-287-1" has the number alone
@@ -659,8 +692,9 @@ func splitGroups(name string) (string, string) {
 func (l *listing) readGroups(groups string) {
 	var words []string
 	for _, group := range groupRE.FindAllStringSubmatch(groups, -1) {
-		if l.number == "" && group[1] != "" && group[1][0] >= '0' && group[1][0] <= '9' {
-			l.number = cleanNumber(group[1])
+		number := cleanNumber(group[1])
+		if l.number == "" && number != "" && number[0] >= '0' && number[0] <= '9' {
+			l.number = number
 			continue
 		}
 		words = append(words, group[1])
@@ -833,9 +867,22 @@ func matchTitle(b *matcher.Backend, l listing) (string, error) {
 		return cardID, nil
 	}
 	l.setCode = trueSet(b, l)
+	switch {
+	case l.setCode == "PUMA" && l.number != "" && l.number[0] != 'U':
+		l.number = "U" + l.number
+	case l.setCode == "ULST":
+		// The shops give them the origin's number, as the List's
+		l.origin, l.number = "", ""
+	}
 	cardID, err := matchTabled(b, l)
 	if err != nil || cardID != "" {
 		return cardID, err
+	}
+	if l.setCode == "" && l.number != "" && !l.shelf {
+		set, err := b.GetSetByName(l.edition)
+		if err == nil {
+			l.setCode = set.Code
+		}
 	}
 	if l.number != "" && (l.setCode != "" || l.shelf) || l.origin != "" {
 		cardID, err := lookup(b, l)
@@ -925,6 +972,7 @@ var shopSets = map[string]string{
 	"PHED": "PLST", "PLIST": "PLST", "FICS": "FIC", "PSLD": "SLD",
 	"PWPN": "DCI", "PWP08": "DCI", "PWP09": "DCI", "PWP10": "DCI", "PWP11": "DCI", "PARC": "DCI",
 	"UMA:BT": "PUMA", "FRF_UGIN": "UGIN", "30A-P": "P30A", "PI13": "PIDW", "PMOC": "MOC",
+	"DJV": "DDM", "SVC": "DDN", "KOT": "KTK", "15M": "M15",
 }
 
 // shopEditions are the sets of the editions the datastore names otherwise,
@@ -964,6 +1012,18 @@ func trueSet(b *matcher.Backend, l listing) string {
 		return "PRW2"
 	case l.setCode == "SPE" && l.edition == "Marvel Universe: Eternal-Legal":
 		return "MAR"
+	case l.edition == "Secret Lair: From Cute to Brute" && len(b.MatchInSet(canonical(b, l.name), "SLD")) == 0:
+		// Its double-faced cards are the List's
+		return "PLST"
+	case l.edition == "FINAL FANTASY Promos" && strings.Contains(l.variation, "Costco"):
+		return "PMEI"
+	case l.edition == "Ultimate Masters" && strings.Contains(l.variation, "Box Topper"):
+		return "PUMA"
+	case l.edition == "Murders at Karlov Manor Prerelease Promos" && len(b.MatchInSet(canonical(b, l.name), "PMKM")) == 0:
+		// Three of its prerelease cards are numbered in the set itself
+		return "MKM"
+	case strings.Contains(l.edition+l.variation, "Unfinity Foil Edition"):
+		return "ULST"
 	case strings.HasSuffix(l.edition, " Special Guests"):
 		return "SPG"
 	case shopSets[l.setCode] != "":
@@ -1530,7 +1590,8 @@ func digits(number string) string {
 	if !found {
 		origin, last = "", number
 	}
-	last = strings.TrimRight(last, "abcdefghijklmnopqrstuvwxyz★†")
+	// "B03" of the guild kits' lands is what cleanNumber calls B3
+	last = paddingRE.ReplaceAllString(strings.TrimRight(last, "abcdefghijklmnopqrstuvwxyz★†"), "$1$2")
 	if !digitsRE.MatchString(last) {
 		return number
 	}
