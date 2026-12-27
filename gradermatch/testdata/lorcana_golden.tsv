@@ -1,0 +1,90 @@
+# matcher version: graders-lorcana-1204
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
+# Lorcana cards, drawn across its English sets. Each matched card was checked against the Lorcana datastore:
+# the product of that set, number and name, and its printing; a card of no variant is the non-foil one, CGC
+# writing "Cold Foil" of each of its foils. The ambiguous rows stay so: The First Chapter's demo copies, promos
+# whose event the catalogue does not name, and a challenge promo whose finish CGC leaves unsaid; the rejected
+# rows are copies the catalogue does not sell.
+# A row may hold a thirteenth column, the verdict's method, which then holds too. A card of no finish is read as
+# its plain printing only in a set where another card of the table names a finish, as Run reads the game's.
+cgc	2239480	Reign of Jafar - English	Genie	189/204	2025	Cold Foil	Uncommon (Book)	English	matched	633426	Cold Foil
+cgc	2328481	Fabled - English	Powerline	233/204	2025	Rainbow Foil	Enchanted (Hexagon)	English	matched	649231	Holofoil
+cgc	2699739	Attack of the Vine! - English	Dash Parr	114/207	2026	Cold Foil	Common (Circle)	English	matched	704623	Cold Foil
+cgc	2079138	Promotional Cards - English	Aladdin	9/P2	2024	Azurite Sea Event Cold Foil		English	matched	588076	Cold Foil
+cgc	1546631	Rise of the Floodborn - English	Mrs. Judson	153/204	2023	Cold Foil	Rare (Triangle)	English	matched	525268	Cold Foil
+cgc	1362694	The First Chapter - English	Genie	76/204	2023	Cold Foil	Rare (Triangle)	English	matched	508766	Cold Foil
+cgc	1627668	Into the Inklands - English	Never Land	32/204	2024	Cold Foil	Common (Circle)	English	matched	534089	Cold Foil
+cgc	1890920	Shimmering Skies - English	Blast From Your Past	28/204	2024	Cold Foil	Super Rare (Diamond)	English	matched	561468	Cold Foil
+cgc	1746934	Ursula's Return - English	Megara	80/204	2024	Cold Foil	Uncommon (Book)	English	matched	549622	Cold Foil
+cgc	2412166	Whispers in the Well - English	Ariel	241/204	2025	Lore Star Foil	Iconic (Octagon)	English	matched	657885	Holofoil
+cgc	2239580	Archazia's Island - English	Hiro Hamada	90/204	2025	Cold Foil	Common (Circle)	English	matched	618250	Cold Foil
+cgc	2667583	Wilds Unknown - English	Three Arrows	222/204	2026	Rainbow Foil	Epic	English	matched	690215	Holofoil
+cgc	2036363	Azurite Sea - English	Abu	114/204	2024	Cold Foil	Common (Circle)	English	matched	592025	Cold Foil
+cgc	1746527	Illumineer's Quest: Deep Trouble - English	Lash Out	22/31	2024			English	matched	552767	Normal
+cgc	2525733	Winterspell - English	Distract	164/204	2026	Cold Foil	Common (Circle)	English	matched	676228	Cold Foil
+cgc	2796925	Hyperia City (EN 14) - English	Priscilla	219/204	2026	(Foil)	Epic	English	matched	722569	Holofoil
+cgc	2481759	Tournament Promos - English	Simba	8/C2	2025	Lorcana Challenge		English	matched	655963	Normal
+cgc	1523948	Disney100 - English	Maui	23/P1	2023	Foil	Promo	English	matched	516460	Holofoil
+cgc	2683316	Illumineer's Quest: Palace Heist - English	Jasmine	9/35	2025		Special	English	matched	634297	Normal
+cgc	2702332	Curator's Collection: Heroines Edition - English	Tinker Bell	6/CC1	2026	Foil		English	matched	702603	Holofoil
+cgc	1863598	D23 Expo - English	Mickey Mouse	07/D23	2024	Rainbow Foil		English	matched	559564	Holofoil
+cgc	2838541	Illumineer's Quest - The Great Hunny Rescue - English	Violet Parr	247/207	2026		Super Rare (Diamond)	English	matched	721878	Cold Foil
+cgc	2239088	Reign of Jafar - English	Mushu	218/204	2025	Rainbow Foil	Enchanted (Hexagon)	English	matched	632228	Holofoil
+cgc	2328487	Fabled - English	Scar	239/204	2025	Rainbow Foil	Enchanted (Hexagon)	English	matched	651108	Holofoil
+cgc	2704298	Attack of the Vine! - English	Winnie the Pooh & Piglet	234/207	2026	Rainbow Foil	Enchanted (Hexagon)	English	matched	704725	Holofoil
+cgc	1523938	Promotional Cards - English	Cinderella	14/P1	2023	LGS Promo Cold Foil		English	matched	518408	Cold Foil
+cgc	1547550	Rise of the Floodborn - English	Arthur	69/204	2023	Cold Foil	Common (Circle)	English	matched	527744	Cold Foil
+cgc	1362820	The First Chapter - English	Frying Pan	202/204	2023	Cold Foil	Uncommon (Book)	English	matched	492999	Cold Foil
+cgc	1627362	Into the Inklands - English	Miss Bianca	10/204	2024	Cold Foil	Common (Circle)	English	matched	539063	Cold Foil
+cgc	1890836	Shimmering Skies - English	Dopey	181/204	2024	Cold Foil	Common (Circle)	English	matched	559667	Cold Foil
+cgc	1746608	Ursula's Return - English	Sisu	125/204	2024	Cold Foil	Legendary (Pentagon)	English	matched	550601	Cold Foil
+cgc	2412142	Whispers in the Well - English	Daisy Duck	217/204	2025	Rainbow Foil	Epic	English	matched	660363	Holofoil
+cgc	2239572	Archazia's Island - English	Show Me More!	82/204	2025	Cold Foil	Super Rare (Diamond)	English	matched	619449	Cold Foil
+cgc	2652516	Wilds Unknown - English	Lyle Tiberius Rourke	214/204	2026	Rainbow Foil	Epic	English	matched	692210	Holofoil
+cgc	2036505	Azurite Sea - English	Mr. Arrow	182/204	2024	Cold Foil	Common (Circle)	English	matched	587970	Cold Foil
+cgc	1746540	Illumineer's Quest: Deep Trouble - English	Captain Hook	3/31	2024			English	matched	552748	Normal
+cgc	2525649	Winterspell - English	Copper	84/204	2026	Cold Foil	Rare (Triangle)	English	matched	676202	Cold Foil
+cgc	2796861	Hyperia City (EN 14) - English	Baymax	158/204	2026	Cold Foil	Legendary (Pentagon)	English	matched	722508	Cold Foil
+cgc	2247706	Tournament Promos - English	A Whole New World	10/C1	2025	World Championship Rainbow Foil		English	matched	654595	Holofoil
+cgc	1523942	Disney100 - English	Mickey Mouse	18/P1	2023	Foil	Promo	English	matched	516448	Holofoil
+cgc	2525384	Winterspell - English	Do You Want To Build A Snowman?	61/204	2026		Rare (Triangle)	English	matched	668577	Normal
+cgc	1891039	Shimmering Skies - English	Scroop	82/204	2024		Super Rare (Diamond)	English	matched	561301	Normal
+cgc	1627611	Into the Inklands - English	Bernard	2/204	2024		Rare (Triangle)	English	matched	537218	Normal
+cgc	1525087	Rise of the Floodborn - English	The Queen	26/204	2023		Super Rare (Diamond)	English	matched	516386	Normal
+cgc	1746699	Ursula's Return - English	Great Stone Dragon	167/204	2024		Uncommon (Book)	English	matched	549341	Normal
+cgc	1362546	The First Chapter - English	He's Got A Sword!	132/204	2023		Common (Circle)	English	matched	508782	Normal
+cgc	2239164	Archazia's Island - English	Donald Duck	73/204	2025		Legendary (Pentagon)	English	matched	619445	Normal
+cgc	2699443	Attack of the Vine! - English	Maleficent & Diablo	63/207	2026		Rare (Triangle)	English	matched	704581	Normal
+cgc	2706240	Wilds Unknown - English	Card Advantage	198/204	2026		Uncommon (Book)	English	matched	692086	Normal
+cgc	2035436	Azurite Sea - English	Yzma	56/204	2024		Legendary (Pentagon)	English	matched	578174	Normal
+cgc	2238887	Reign of Jafar - English	Lady	11/204	2025		Rare (Triangle)	English	matched	631355	Normal
+cgc	2796857	Hyperia City (EN 14) - English	Minnie Mouse	155/204	2026		Super Rare (Diamond)	English	matched	722505	Normal
+cgc	2328085	Fabled - English	Winnie the Pooh	41/204	2025		Common (Circle)	English	matched	649988	Normal
+cgc	2412030	Whispers in the Well - English	Peter Pan	105/204	2025		Common (Circle)	English	matched	659189	Normal
+cgc	2525360	Winterspell - English	Tigger	37/204	2026		Common (Circle)	English	matched	673737	Normal
+cgc	2795898	Wilds Unknown - English	Jack-Jack Parr	121/204	2026	Starter Set Rainbow Foil	Super Rare (Diamond)	English	ambiguous	0	
+cgc	2221722	Rise of the Floodborn - English	Happy	11/204	2025	Cold Foil	Common (Circle)	English	ambiguous	0	
+cgc	1601633	The First Chapter - English	Mickey Mouse	51/204	2023		Demo	English	ambiguous	0	
+cgc	1775283	Tournament Promos - English	Cinderella	3/C1	2024	Lorcana Challenge (Non-Holo)		English	ambiguous	0	
+cgc	1505261	Promotional Cards - English	Donald Duck	13/P1	2023	Spiel Essen		English	ambiguous	0	
+cgc	992748	D23 Expo - English	Maleficent	5/P1	2022	1st Edition Foil	Promo	English	ambiguous	0	
+cgc	2699577	Attack of the Vine! - English	The Vine	197/207	2026		Super Rare (Diamond)	English	ambiguous	0	
+cgc	1837152	Rise of the Floodborn - English	Elsa	39/204	2023	Cold Foil Corrected Art (no disjointed tree branch)	Common (Circle)	English	ambiguous	0	
+cgc	1775284	Tournament Promos - English	Rapunzel	4/C1	2024	Lorcana Challenge		English	ambiguous	0	
+cgc	2468387	Promotional Cards - English	Mickey Mouse	10/P3	2025	Cruise Promo Cold Foil		English	ambiguous	0	
+cgc	1891078	Oversized Promo Cards - English	Tinker Bell	157/204	2024	Into The Inklands Gift Set		English	ambiguous	0	
+cgc	2440970	Whispers in the Well - English	Jasmine - Soothing Princess	149/204	2025	Whisper Foil	Uncommon (Book)	English	ambiguous	0	
+cgc	2657054	Fabled - English	Mulan	142/204	2025	Rainbow Foil	Super Rare (Diamond)	English	ambiguous	0	
+cgc	2362309	Archazia's Island - English	Elsa	224/204	2025	Illumineer's Quest Palace Heist Foil	Super Rare (Diamond)	English	ambiguous	0	
+cgc	1746528	Illumineer's Quest: Deep Trouble - English	Half Hexwell Crown	223/204	2024	Glimmer Foil	Rare (Triangle)	English	ambiguous	0	
+cgc	1701713	Insert Cards - English	Mickey Mouse - Brave Little Tailor		2023	Top Left		English	unmatched	0	
+cgc	2849153	Tournament Promos - English	Minnie Mouse	19/C2	2026	World Championship Participation		English	unmatched	0	
+cgc	2380995	Tournament Promos - English	Mickey Mouse	5/C1	2025	Chinese Challenge Season 2 4th Place		English	rejected	0	
+cgc	1627637	Into the Inklands - English	Peter Pan	215/204	2024	Rainbow Foil Pre-Errata "Peter Pan}.)"	Enchanted (Hexagon)	English	rejected	0	
+cgc	1862955	D23 Collection (2024) - English	Oswald	06/D23	2024	Rainbow Foil Extended Art		English	rejected	0	
+cgc	2733213	D23 Collection (2026) - English	Angel	10/D23	2026	Rainbow Foil	Promo	English	rejected	0	
+cgc	1961279	Promotional Cards - English	Prince John	1/P2	2024	LGS Promo Cold Foil		English	rejected	0	
+cgc	1362540	The First Chapter - English	Te Ka	126/204	2023		Super Rare (Diamond)	English	unmatched	0	
+cgc	2239149	Archazia's Island - English	Te Ka	58/204	2025		Common (Circle)	English	unmatched	0	
+cgc	2800294	Hyperia City (EN 14) - English	Tia Victoria	42/204	2026	Cold Foil	Common (Circle)	English	unmatched	0	

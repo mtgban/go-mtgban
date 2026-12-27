@@ -1,0 +1,84 @@
+# matcher version: graders-onepiece-1704
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's One
+# Piece cards, drawn across its English sets. Each matched card was checked against the One Piece datastore:
+# the product of that set, number and name, the parallel where CGC names one ("Alt Art", "SP", "Manga") and the
+# base card where it names none. The ambiguous rows stay so: a card of no variant beside its parallel, or a
+# promo whose event the catalogue does not name; the rejected rows are copies the catalogue does not sell.
+cgc	2429847	Learn Together Deck Set (LD-01) - English	Monkey D. Luffy	ST21-001	2025	Luffy Deck	L	English	matched	656655	Foil
+cgc	2425737	Carrying on His Will (OP13) - English	Gol D. Roger	OP13-064	2025	(Borderless) Alt Art	SR	English	matched	657326	Foil
+cgc	2219535	Anime 25th Collection (EB-02) - English	Sengoku	EB02-044	2025	(Borderless) Alt Art	SR	English	matched	629143	Foil
+cgc	2117394	Royal Blood (OP10) - English	Monkey D. Luffy	OP10-118	2025	(Borderless) Alt Art	SEC	English	matched	617170	Foil
+cgc	2381816	Premium Collection Best Selection Vol.4 - English	Laffitte	OP09-095	2025	(Borderless) Alt Art	R	English	matched	649689	Foil
+cgc	1841335	500 Years in the Future (OP07) - English	Slow-Slow Beam Sword	OP07-076	2024	Pre-Release	C	English	matched	552083	Normal
+cgc	1548742	Awakening of the New Era (OP05) - English	Satori	OP05-105	2023		R	English	matched	528666	Foil
+cgc	959719	Tournament Promos - English	Monkey D. Luffy	P-001	2022	Super Pre-Release Winner		English	matched	450301	Foil
+cgc	2565364	Japanese 3rd Anniversary Set - English	Charlotte Katakuri	OP11-067	2026		SR	English	matched	680494	Foil
+cgc	2568126	Adventure on KAMI's Island (OP15-EB04) - English	Kyros	OP15-042	2026	Dash Pack	R	English	matched	686293	Foil
+cgc	2382879	Premium Booster: The Best Vol.2 (PRB-02) - English	Ideo	OP04-077	2025	Pirate Foil	C	English	matched	656034	Foil
+cgc	1490267	Kingdoms of Intrigue (OP04) - English	Kyros	OP04-082	2023	(Borderless) Alt Art	R	English	matched	514437	Foil
+cgc	2362450	Promotional Cards - English	Carrot	P-070	2025	Event Pack Vol.6		English	matched	619199	Foil
+cgc	1006360	Starter Deck: The Seven Warlords of the Sea (ST03) - English	Bartholomew Kuma	ST03-010	2022	Super Pre-Release	C	English	matched	422877	Normal
+cgc	2734757	The World's Strongest Warriors (OP17) - English	Charlotte Linlin	OP17-049	2026	(Borderless) Alt Art	R	English	matched	710540	Foil
+cgc	2521835	Heroines Edition (EB-03) - English	Rebecca	EB03-048	2026		R	English	matched	672799	Foil
+cgc	2745133	The Time of Battle (OP16) - English	Morley	OP16-033	2026	Release Event	C	English	matched	696723	Normal
+cgc	2497119	Legacy of the Master (OP12) - English	Trafalgar Lammy	OP12-105	2025	Release Event	C	English	matched	649253	Normal
+cgc	1255628	Paramount War (OP02) - English	Hydra	OP02-090	2023	Pre-Release	U	English	matched	486729	Normal
+cgc	2705831	Premium Collection Best Selection Vol.6 - English	Roronoa Zoro	OP13-037	2026	(Borderless) Alt Art	R	English	matched	694877	Foil
+cgc	1989652	Premium Booster: The Best (PRB-01) - English	Kingdom of GERMA	OP06-079	2024	(Jolly Roger) Foil	C	English	matched	587575	Foil
+cgc	2486108	The Azure Sea's Seven (OP14-EB04) - English	X.Drake	OP14-016	2026		R	English	matched	671360	Foil
+cgc	2154253	Premium Collection Best Selection Vol.3 - English	Raise Max	OP06-016	2025	(Borderless) Alt Art	U	English	matched	626669	Foil
+cgc	1943531	Emperors in the New World (OP09) - English	Marshall D. Teach	OP09-092	2024		C	English	matched	597033	Normal
+cgc	1557484	Ultra Deck: The Three Captains (ST10) - English	Eustass "Captain" Kid	ST10-003	2023		L	English	matched	525046	Foil
+cgc	1670271	Wings of the Captain (OP06) - English	Monkey D. Luffy	OP06-013	2024	(Borderless) Alt Art	R	English	matched	539278	Foil
+cgc	2606751	Two Legends (OP08) - English	Edward Weevil	OP08-042	2024	Pre-Release	UC	English	matched	576463	Normal
+cgc	2221670	A Fist of Divine Speed (OP11) - English	Jinbe	OP11-031	2025	(Borderless) Alt Art	SR	English	matched	632394	Foil
+cgc	2584115	Starter Deck: Green Uta (ST16) - English	The World's Continuation	P-059	2024		P	English	matched	580994	Normal
+cgc	2757972	Pillars of Strength (OP03) - English	Buggy	OP03-008	2023	Pre-Release	UC	English	matched	501697	Normal
+cgc	2716922	Starter Deck: Purple Charlotte Katakuri (ST34) - English	Charlotte Linlin	ST34-004	2026		SR	English	matched	706345	Foil
+cgc	2823353	Heroines Edition Vol.2 (EB-05) - English	Black Maria	EB05-037	2026	(Borderless) Alt Art	R	English	matched	723149	Foil
+cgc	1255540	Starter Deck: Absolute Justice (ST06) - English	Tashigi	ST06-006	2023		C	English	matched	485252	Normal
+cgc	1006355	Starter Deck: Animal Kingdom Pirates (ST04) - English	Blast Breath	ST04-016	2022	Super Pre-Release	C	English	matched	426897	Normal
+cgc	2828025	The Dominance of God (OP18) - English	Monkey D. Luffy	OP18-022	2026	(Borderless) Alt Art	L	English	matched	732599	Foil
+cgc	2835832	Set Sail Deck Set (SD-01) - English	Nico Robin	OP15-109	2026	Luffy Deck #3	R	English	matched	716669	Normal
+cgc	1720017	Memorial Collection (EB01) - English	Kouzuki Oden	EB01-001	2024	(Map Text Box) Alt Art	L	English	matched	544524	Foil
+cgc	2497046	Starter Deck: Green Jewelry Bonney (ST24) - English	Kid & Killer	ST24-002	2025		SR	English	matched	634617	Foil
+cgc	2481405	Starter Deck: Egghead (ST29) - English	Jinbe	ST29-005	2026	Borderless	C	English	matched	671560	Foil
+cgc	1006390	Starter Deck: Straw Hat Crew (ST01) - English	Thousand Sunny	ST01-017	2022	Super Pre-Release	C	English	matched	421107	Normal
+cgc	959743	Romance Dawn (OP01) - English	Speed	OP01-104	2022		C	English	matched	454640	Normal
+cgc	2029685	Starter Deck: Purple Monkey D. Luffy (ST18) - English	Luffy-Tarou	ST18-005	2024		SR	English	matched	581035	Foil
+cgc	1992708	Starter Deck: 3D2Y (ST14) - English	Nami	ST14-006	2024		SR	English	matched	548417	Foil
+cgc	1991913	Premium Collection Best Selection Vol.2 - English	Karasu	OP05-005	2024	(Borderless) Alt Art	R	English	matched	587221	Foil
+cgc	1466657	Starter Deck: Yamato (ST09) - English	Kouzuki Oden	ST09-005	2023		SR	English	matched	503654	Foil
+cgc	1528004	Tournament Promos - English	Eustass "Captain" Kid	P-003	2022	Championship Stamp Winner		English	ambiguous	0	
+cgc	2429710	Carrying on His Will (OP13) - English	St. Topman Warcury	OP13-089	2025	Red Alt. Art Parallel	R	English	ambiguous	0	
+cgc	959774	Romance Dawn (OP01) - English	Ms. All Sunday	OP01-079	2022		R	English	ambiguous	0	
+cgc	2382987	Premium Booster: The Best Vol.2 (PRB-02) - English	Roronoa Zoro	OP09-076	2025		R	English	ambiguous	0	
+cgc	2386310	Starter Deck: Ace & Newgate (ST22) - English	A.O.	ST22-014	2025	(Black & White) Alt Art	C	English	ambiguous	0	
+cgc	1989572	Premium Booster: The Best (PRB-01) - English	Ulti	OP05-043	2024	(No symbol in artist credit)	SR	English	ambiguous	0	
+cgc	1548651	Awakening of the New Era (OP05) - English	Pica	OP05-032	2023		SR	English	ambiguous	0	
+cgc	2483367	The Azure Sea's Seven (OP14-EB04) - English	Foxy	EB04-036	2026		SR	English	ambiguous	0	
+cgc	2643562	The Time of Battle (OP16) - English	Buggy	OP16-041	2026		L	English	ambiguous	0	
+cgc	2504042	Promotional Cards - English	Kujyaku	OP11-004	2025	Treasure Cup Top 64		English	ambiguous	0	
+cgc	2480336	Carrying on His Will (OP13) - English	Boa Sandersonia	OP13-050	2025	3rd Anniversary (3rd Anniversary Stamp)	C	English	ambiguous	0	
+cgc	2468554	Tournament Promos - English	Buggy	P-084	2025	OP-10 Release Event Participation (Non-Foil)		English	ambiguous	0	
+cgc	2565528	Emperors in the New World (OP09) - English	Brook	OP09-073	2024	2nd Anniversary (2nd Anniversary Stamp)	C	English	ambiguous	0	
+cgc	2716913	Starter Deck: Purple Charlotte Katakuri (ST34) - English	Charlotte Pudding	EB03-035	2026	(Non-Foil)	R	English	ambiguous	0	
+cgc	1931803	Two Legends (OP08) - English	Queen	OP08-080	2024		R	English	ambiguous	0	
+cgc	2477801	Learn Together Deck Set (LD-01) - English	Monkey D. Luffy	OP11-118	2025	Nami Deck (Non-Foil)	SEC	English	ambiguous	0	
+cgc	1155744	Paramount War (OP02) - English	Sakazuki	OP02-099	2023		SR	English	ambiguous	0	
+cgc	2453156	Carrying on His Will (OP13) - English	Shanks	OP13-065	2025		R	English	ambiguous	0	
+cgc	1670462	Wings of the Captain (OP06) - English	Roronoa Zoro	OP06-118	2024	(Borderless) Alt Art	SEC	English	ambiguous	0	
+cgc	1490200	Kingdoms of Intrigue (OP04) - English	Sugar	OP04-024	2023		SR	English	ambiguous	0	
+cgc	2383157	Premium Booster: The Best Vol.2 (PRB-02) - English	Don!! - Shirahoshi		2025			English	unmatched	0	
+cgc	2383140	Premium Booster: The Best Vol.2 (PRB-02) - English	O-Nami	ST18-002	2025	(EN above Japan on Border)	C	English	rejected	0	
+cgc	1989456	Premium Booster: The Best (PRB-01) - English	Makino	OP02-015	2024	Borderless	U	English	rejected	0	
+cgc	2297640	A Fist of Divine Speed (OP11) - English	Don!!		2025	Double Pack Set Vol.7 (Textured Foil)		English	unmatched	0	
+cgc	2749165	Tournament Promos - English	Monkey D. Luffy	P	2026	4th Anniversary		English	unmatched	0	
+cgc	2071466	Promotional Cards - English	Donquixote Rosinante	OP05-030	2024	Welcome Pack Vol.1 (Borderless, Non-Holo)	R	English	rejected	0	
+cgc	2504268	Tin Pack Vol.2 (Coins In BG) - English	Monkey D. Luffy	P-075	2026	(EN above Japan on Border)	Promo	English	rejected	0	
+cgc	1661326	Tournament Promos - English	Monkey D. Luffy	P-006	2023	CS '23 Celebration Pack (Silver Foil)		English	rejected	0	
+cgc	2810399	Promotional Cards - English	Don!! - Mera Mera Air Max Plus		2026	Nike x One Piece Collection (Not For Sale)		English	unmatched	0	
+cgc	2734860	The World's Strongest Warriors (OP17) - English	Don!!		2026	Gold		English	unmatched	0	
+cgc	1551621	Premium Collection FILM RED (Foil) - English	Nico Robin	OP01-017	2023	Alternate Art Parallel	R	English	rejected	0	
+cgc	2584089	Legacy of the Master (OP12) - English	Make Whitebeard the King of the Pirates	OP12-058	2025	Release Event	C	English	unmatched	0	
