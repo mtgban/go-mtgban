@@ -57,10 +57,10 @@ func TestEnergyName(t *testing.T) {
 // TestMatchPokemon pins what a listing's wording does not say: the set a
 // shelf of the store's own name holds, the energies the catalog calls basic,
 // the printing a SKU is listed for, and the promo or jumbo a later version of
-// a number is, which its image names.
+// a number is, or the pattern of a reverse holo, which its image names.
 func TestMatchPokemon(t *testing.T) {
 	b := gametest.Backend(t, matcher.GamePokemon)
-	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{363935: 169944}}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{363935: 169944, 870135: 676992}}
 	hoOh := "/products/pokemon/ho-/ho-oh-gx/sm-black-star-promos-ho-oh-gx-363935.jpg"
 	for _, tt := range []struct {
 		card storeCard
@@ -73,9 +73,12 @@ func TestMatchPokemon(t *testing.T) {
 		{storeCard{Name: "Darkness Energy ", Edition: "Undaunted", Number: "79", Rarity: "Promo", SKU: "UD0079V2"}, "079-090_163857_reverseholofoil"},
 		{storeCard{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Oversized", SKU: "SM0080V2", Extra: hoOh}, "sm80_169944_holofoil"},
 		{storeCard{Name: "Ho-Oh GX", Edition: "Sun & Moon: Black Star Promos", Number: "80", Rarity: "Promo", SKU: "SM0080", Extra: hoOh}, "sm80_148425_holofoil"},
+		{storeCard{Name: "Erika's Oddish (Energy Reverse)", Edition: "Ascended Heroes: Additionals", Number: "001", Rarity: "Common", SKU: "xASC0001", Extra: "/prodotti/singles/pokemon/images/xasc/erikas-oddish-energy-reverse_870135.jpg", Variants: []storeVariant{{Print: "Unl.", Language: "EN", Foil: "Reverse Holo"}}}, "001-217_676992_reverseholofoil"},
 	} {
 		card := tt.card
-		card.Variants = []storeVariant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
+		if card.Variants == nil {
+			card.Variants = []storeVariant{{Print: "Unl.", Language: "EN", Foil: "Non Foil"}}
+		}
 		in, err := preprocess(b, &card, 0)
 		if err != nil {
 			t.Errorf("%s: preprocess: %v", card.SKU, err)
