@@ -129,6 +129,7 @@ var pokemonProducts = map[string]string{
 	"Rhyhorn - 23/30 - [XY Trainer Kit (Latios)]":                                                                "98372",
 	"Sceptile - Theme Deck - 10/100 - Rare Holo [dp7-10]":                                                        "123628",
 	"Scizor - 94/149 - Promo [Blister Pack] [BW7MSP-94]":                                                         "227093",
+	"Scraggy - 67/108 - Promotional - Mirror Reverse Holo Black & White Variety BListers Exclusive":              "739639",
 	"Shinx - 98/130 - Promo [City Championships] [DP1MSP-98]":                                                    "213022",
 	"Skarmory [FB] - 83 - Promotional - Crosshatch Holo Pokemon League Thorton Season 2010":                      "178010",
 	"Snubbull - 90/149 - Promo [Build-A-Bear Workshop] [SM1MSP-90]":                                              "230942",
@@ -157,8 +158,9 @@ var pokemonProducts = map[string]string{
 
 // yugiohProducts are the Yu-Gi-Oh! titles the export sends without an id.
 var yugiohProducts = map[string]string{
-	"Cynet Codec - LOD2-EN003 - Unknown Rarity": "197571",
-	"Skull Flame - WB01-EN002 - Super Rare":     "81816",
+	"Cyber Dragon - MF03-EN010 - Normal Parallel Rare": "158248",
+	"Cynet Codec - LOD2-EN003 - Unknown Rarity":        "197571",
+	"Skull Flame - WB01-EN002 - Super Rare":            "81816",
 }
 
 // riftboundProducts are the Radiance promo runes, which the export sends
