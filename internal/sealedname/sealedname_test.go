@@ -57,6 +57,8 @@ func TestFind(t *testing.T) {
 			"RAV|Ravnica|Ravnica Booster Pack",
 			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Deck Doom Prevails",
 			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Deck Doom Prevails Collector's Edition",
+			"WAR|War of the Spark|War of the Spark Booster Box",
+			"WAR|War of the Spark|War of the Spark Japanese Booster Box",
 			"DDM|Duel Decks: Jace vs. Vraska|Duel Decks: Jace vs. Vraska",
 			"DDM|Duel Decks: Jace vs. Vraska|Duel Decks: Jace vs. Vraska Jace Deck",
 			"CMD|Commander 2011|Commander 2011 Commander Deck Heavenly Inferno",
@@ -119,6 +121,8 @@ func TestFind(t *testing.T) {
 			{"The Hobbit Play Booster Box (Japanese)", "", Foreign},
 			{"The Hobbit Play Booster Box (FR)", "", Foreign},
 			{"The Hobbit Play Booster Box (JAP)", "", Foreign},
+			// The datastore has some products in another language
+			{"War of the Spark Booster Box - Japanese", "War of the Spark Japanese Booster Box", ""},
 			{"MTG Secrets of Strixhaven Theme Deck Bundle (EN)", "", NoMatch},
 			// Words of accessories that a product's own name has
 			{"Born of the Gods Event Deck", "Born of the Gods Event Deck", ""},
