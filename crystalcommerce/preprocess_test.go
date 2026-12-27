@@ -124,6 +124,7 @@ func TestOnePiece(t *testing.T) {
 		{"Alvida - OP12-042 - C", "One Piece TCG Prerelease Promos", "Alvida|OP12-RE|OP12-042|nonfoil"},
 		{"Brook - Deck 01 - ST01-011 - C", "One Piece Singles: Starter Decks", "Brook|ST-01|ST01-011|nonfoil"},
 		{"DON!! Card (Luffy) (Gold) - Foil", "PRB01 : Premium Booster", "[PRB01] DON!! Card|foil"},
+		{"DON!! Card (Ace) - Foil", "Premium Booster -The Best-", "[PRB01] DON!! Card|foil"},
 		// A card, not a language
 		{"Russian - EB05-038 - C", "EB05 - Heroine's Edition Vol. 2", "Russian|EB05|EB05-038|nonfoil"},
 		{"Vinsmoke Yonji - OP06-066 - C - (Wings of the Captain Pre-release Promo)", "One Piece Prerelease Promos", "Vinsmoke Yonji|OP06-PRE|OP06-066|nonfoil"},
@@ -153,16 +154,28 @@ func TestGundamParallel(t *testing.T) {
 // TestOnePieceArts keeps two arts of one number apart.
 func TestOnePieceArts(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameOnePiece)
-	var found []string
-	for _, name := range []string{"Koala - EB03-042 - SR - Foil", "Koala (SP) - EB03-042 - SR - Foil"} {
-		cardID, err := match(b, readListing(b.Game, product{name: name, category: "Extra Booster: One Piece Heroines Edition"}))
-		if err != nil {
-			t.Fatalf("%s: %v", name, err)
-		}
-		found = append(found, cardID)
-	}
-	if found[0] == found[1] {
-		t.Errorf("both are %s", found[0])
+	for _, tc := range []struct{ name, category, product string }{
+		{"Koala - EB03-042 - SR - Foil", "Extra Booster: One Piece Heroines Edition", "672791"},
+		{"Koala (SP) - EB03-042 - SR - Foil", "Extra Booster: One Piece Heroines Edition", "672825"},
+		// The set's own print, where another has one by the name
+		{"Roronoa Zoro - OP01-001 - L - Alternate Art - Foil", "OP-01 Romance Dawn", "454513"},
+		{"Portgas. D. Ace - OP02-013 - SR - Alternate Art - Foil", "OP-02 Paramount War", "486333"},
+		{"Portgas. D. Ace - OP02-013 - SR - Manga Art - Foil", "OP-02 Paramount War", "485862"},
+		{"Buggy (Paralle) - OP09-051 - R - Foil", "Emperors in the New World", "596984"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cardID, err := match(b, readListing(b.Game, product{name: tc.name, category: tc.category}))
+			if err != nil {
+				t.Fatal(err)
+			}
+			co, err := b.GetUUID(cardID)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if co.Identifiers["tcgplayerProductId"] != tc.product {
+				t.Errorf("got %s of %s, want %s", co.Identifiers["tcgplayerProductId"], co, tc.product)
+			}
+		})
 	}
 }
 

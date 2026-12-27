@@ -171,6 +171,15 @@ var spellings = map[matcher.Game][]struct {
 	},
 	matcher.GameOnePiece: {
 		{regexp.MustCompile(`\[(Winner|Participant)\]`), "($1)"},
+		// Behind a dash, a set's own parallel and manga print. In parentheses
+		// an art is worded as the datastore has it
+		{regexp.MustCompile(` - Alternate(?: Art)?( - Foil|$)`), " - Parallel$1"},
+		{regexp.MustCompile(` - Parallel Art 2\b`), " - Alternate Art"},
+		{regexp.MustCompile(` - Manga Art\b|( - OP02-013 - SR) - Parallel Art\b`), "$1 - Parallel Manga Alternate Art"},
+		// The cards of the set with a manga print beside the alternate art
+		{regexp.MustCompile(`\(Parallel?\)( - OP09-(?:004|051|093|118|119)\b)`), "(Manga)$1"},
+		// "DON!! Card (Luffy) (Gold) - Don - Foil"
+		{regexp.MustCompile(`^(DON!!.*) - Don\b`), "$1"},
 	},
 	matcher.GameMagic: {
 		// "Abbey Matron [Version 2]"
@@ -253,6 +262,10 @@ func readListing(game matcher.Game, p product) listing {
 				break
 			}
 		}
+	}
+	if game == matcher.GameOnePiece && insertRE.MatchString(parts[0]) {
+		// It has no number for its name to run to
+		end = 1
 	}
 	if game == matcher.GameLorcana {
 		// "Aladdin - Heroic Outlaw - Enchanted - 211/204"
