@@ -11,7 +11,7 @@ Most files here are bantool workflows, one per store a game prices:
 | `run-bantool.yml` | Reusable: runs one store and publishes its dumps (below). |
 | `cache-file.yml` | Reusable: downloads a file (Magic's datastore) and caches it for a run. |
 | `cache-b2.yml` | Reusable: caches another game's datastore from the private bucket for `ci.yml`'s tests. |
-| `ci.yml` | Build, vet, lint and the test suites. |
+| `ci.yml` | Build, vet, lint and the test suites. Each game with a title matcher runs `./gradermatch/...` under its datastore, so the graders' golden table of that game (`gradermatch/testdata/<game>_golden.tsv`; a game with none is skipped) is tested; the Gundam job also runs `./cmd/gradermatch/...`. |
 | `hostile-review-wake.yml` | Wakes the hostile review on PR activity. |
 
 ## A store's workflow
@@ -155,8 +155,8 @@ The repository secrets, a local `.env` and bantool use these names; bantool
 reads the datastore with the dumps pair where the datastore's is unset. The
 `b2` command line takes one pair, `B2_APPLICATION_KEY_ID` and
 `B2_APPLICATION_KEY`, for whichever bucket it opens, as `cache-b2.yml` sets it.
-`internal/datastore`, which the tests, `cmd/auctionmatch` and `cmd/ebaymatch`
-read through, takes that pair first and the datastore's where both are unset.
+`internal/datastore`, which the tests, `cmd/auctionmatch`, `cmd/ebaymatch` and
+`cmd/gradermatch` read through, takes that pair first and the datastore's where both are unset.
 
 ## Adding a store
 

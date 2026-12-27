@@ -23,7 +23,8 @@ cmd/* tools, GitHub Actions                          orchestration & ops
 scraper packages (tcgplayer/, cardkingdom/, ...)     one package per store
 slabtitle/, auctionmatch/                            auction titles → cards (§2.8)
 ebaymatch/                                           eBay listings → cards, sealed → products (§2.9)
-internal/matchrun/                                   the loop both share
+gradermatch/                                         graders' cards → cards (§2.10)
+internal/matchrun/                                   the loop all three share
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules
@@ -2229,6 +2230,96 @@ listings". `report -kind sealed -game G` prints the game's live sealed
 listings by their sealed verdict's status and reason, made since the title
 last changed or else "not matched yet".
 
+### 2.10 Graders' cards - `gradermatch`, `cmd/gradermatch`
+
+The newspaper's graders job stores the cards the grading companies list: CGC's
+population service and PSA's public API each give, per card, the words the
+grader uses for it. `gradercardmodel` holds one card per row, keyed (grader,
+card_ref), with the game under its stored name. The packages below place each
+card among a game's cards and write one verdict per card to
+`gradercardmatchmodel`, which the site reads (ADR-0011). The games are those
+`slabtitle` has a title matcher for (Magic, Pokemon, One-Piece, Yugioh,
+Lorcana, Riftbound, Gundam; `auctionmatch.StoredName` names them).
+
+| Package | Role |
+|---|---|
+| `gradermatch/` | `Title` writes a card as a slab title; `Run` reads the pending cards from a `*sql.DB` it is handed, matches each title with the game's `slabtitle.Matcher`, upserts `gradercardmatchmodel`; `Version` |
+| `cmd/gradermatch/` | the command: opens the database (`AUCTION_DSN`), loads the datastore, calls `gradermatch.Run`, prints counts and the `report` |
+| `internal/matchrun/` | the paging, saving and stopping `auctionmatch`, `ebaymatch` and `gradermatch` share |
+
+**A card becomes a title.** `Title` writes the card as an auction house would
+write a slab: the year, the game's words ("Pokemon", "One Piece"), a language
+other than English, the set name, the variant, the card's name, `#` and the
+number, the grader in capitals and a grade of 10, each part left out where the
+card has none. The game's title matcher (`slabtitle`) then reads that title,
+so a grader's card is placed by the rules that place a house's slab and every
+fix to them applies here. The grade is a stand-in: the title matchers place a
+title only when it names a slab, and a grader's card has no grade, so the
+verdict is stored without the slab it read (grader, grade and label are
+empty). Where a grader names a set in words the matcher does not read,
+`gradermatch/data/set_names.json` maps the grader's set name to the one the
+matcher reads, by grader and game. PSA's brand opens with the game's words
+("POKEMON ..."), which are dropped, as the title writes them itself. CGC's
+description (a rarity such as "Uncommon") is left out: no house writes it in a
+title.
+
+**`no_set`.** A card with no set wording left to write (no set name, or a PSA
+brand that is only the game's words) is not matched: a title naming no set
+could be placed under the wrong printing. Its verdict is `unmatched` with the
+reason `no_set`.
+
+**The version.** Verdicts are stored under `graders-<game>-<n>` (for example
+`graders-magic-101`): a family apart from the houses' and the marketplaces',
+with n the count of the game's title matcher version times 100 plus
+`composeRevision`, the count of changes to how `Title` writes a card (the alias
+file included). Either moving matches every card of the game again.
+
+**When a card is matched again.** A card is pending as an auction row is
+(`matchrun.PendingCondition`): it has no verdict, or a verdict made under an
+older version, or from an older datastore, or before the card's `changed_at`.
+`changed_at` is the database's clock, stamped by the graders job when it
+writes a change to one of the words the title is written from; the read that
+finds the pending cards and the save of their verdicts use the database's
+clock too (`statement_timestamp()`), never Go's, so the two stamps compare.
+A write that began before a read and commits after it keeps an earlier
+`changed_at` and is not caught; that window is one write's duration, as for
+auctions.
+
+**No verdict is removed.** Cards are never deleted, and a card whose game
+changes keeps its old verdict until a run of its new game replaces it. A
+reader joins each verdict to its card (`gradercardmodel.grader = source` and
+`card_ref = item_id`) and filters on the card's game, never taking the
+verdict's version family as the game.
+
+**The command.** `gradermatch match -game G -datastore PATH [-all] [-dry-run]
+[-batch N]` loads the datastore (`datastore.ReadDated`, then `slabtitle.New`)
+and runs `gradermatch.Run`, printing the run's log with the prefix
+`[GRADERMATCH] `. `-all` reads every card of the game; `-dry-run` matches and
+counts without saving; `-batch` (default 1000) is the cards read, matched and
+saved at a time. An interrupt or SIGTERM stops the run between batches.
+`gradermatch report -game G` prints the game's verdicts by grader, status and
+reason (a card with no verdict of the game's family made since it last
+changed counts as "not matched yet") and the set names that most often end
+without a card, the worklist for `set_names.json`. The connection string is
+read from `AUCTION_DSN` and replaced by `<dsn>` in anything printed. Exit
+codes: 0, 1 on a failure, 2 on a usage error. Where `gradercardmodel` does
+not exist (PostgreSQL SQLSTATE 42P01, the relation read from the error's
+message, as the error carries no table name), `match` and `report` print
+`the graders' tables are not there yet` and exit 0: the runner may get the
+binary before the newspaper's graders job has created the tables. A missing
+`gradercardmatchmodel` or any other missing table is a failure (exit 1), so a
+dropped or misnamed table is not silent. The database role needs `SELECT` on
+`gradercardmodel`, and `SELECT`, `INSERT` and `UPDATE` on
+`gradercardmatchmodel`.
+
+**Tests.** `gradermatch`'s tests pin the title, the version and the real
+statements against a recording `database/sql` driver; `TestGolden` places the
+cards of `testdata/<game>_golden.tsv` under the game's datastore (Magic's
+table exists so far; a game whose table is absent is skipped). The CI job of
+each game that has a title matcher runs `./gradermatch/...`, so the golden
+runs under that game's datastore (§2.7); the Gundam job, which runs
+`cmd/auctionmatch`, runs `./cmd/gradermatch/...` too.
+
 ---
 
 ## 3. Scraper packages
@@ -2422,7 +2513,8 @@ For new work, copy `starcitygames` (API) or `strikezone` (HTML).
 ## 4. Tooling - `cmd/` and CI
 
 Committed tools: **bantool** (the production orchestrator), **auctionmatch**
-(auction verdicts, §2.8), **ebaymatch** (eBay verdicts, §2.9), **boosterGen**, **boosterList**, **manapoolOrders**,
+(auction verdicts, §2.8), **ebaymatch** (eBay verdicts, §2.9), **gradermatch**
+(graders' cards, §2.10), **boosterGen**, **boosterList**, **manapoolOrders**,
 and **tcgid4scryfall** (TCG id → Scryfall id export). A long tail of further
 tools exists only as untracked working-tree WIP: anything under `cmd/` not
 listed above is local and unreviewed, and some of it embeds live
@@ -2498,6 +2590,10 @@ credentials.
   `report` prints their counts, the share of listings with an effective match
   and the titles that most often end without a card, or under `-kind sealed`
   the sealed counts (§2.9).
+- **gradermatch** - `match` writes the verdicts of one game's stored
+  graders' cards, `report` prints their counts and the set names that most
+  often end without a card; both exit 0 when `gradercardmodel` is not there
+  yet (§2.10).
 - **manapoolOrders** - Mana Pool buyer-order CSV dumps.
 - **boosterGen / boosterList** - boosterGen draws boosters itself from
   `set.Booster` with weightedrand, not through `matcher/sealed`; boosterList

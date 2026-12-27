@@ -8,11 +8,13 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/internal/vocabulary"
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/slabtitle"
 )
 
 // pathOfCall finds a call to vocabulary.PathOf.
@@ -113,6 +115,37 @@ func TestEveryGatedSuiteRunsUnderItsDatastore(t *testing.T) {
 			if !runs(pkg, jobs[env]) {
 				t.Errorf("%s hands %s to gametest.Backend, but the ci.yml job exporting %s does not run ./%s/...", pkg, game, env, pkg)
 			}
+		}
+	}
+}
+
+// TestEveryTitleGameRunsTheGradersPackage fails when the ci.yml job of a game
+// with a title matcher does not run ./gradermatch/..., whose golden table of
+// the game needs that job's datastore, or when the job running
+// ./cmd/auctionmatch/... does not run ./cmd/gradermatch/... beside it.
+func TestEveryTitleGameRunsTheGradersPackage(t *testing.T) {
+	ci, err := os.ReadFile(filepath.Join(moduleRoot(t), ".github", "workflows", "ci.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	jobs := map[string][]string{}
+	// ciJob expects LF, which a Windows checkout does not have.
+	for _, m := range ciJob.FindAllStringSubmatch(strings.ReplaceAll(string(ci), "\r\n", "\n"), -1) {
+		jobs[m[1]] = strings.Fields(m[2])
+	}
+	for _, game := range slabtitle.Games() {
+		// Magic's job runs every package.
+		if game == matcher.GameMagic {
+			continue
+		}
+		env := vocabulary.Games[game]
+		if !slices.Contains(jobs[env], "./gradermatch/...") {
+			t.Errorf("the ci.yml job exporting %s (%s) does not run ./gradermatch/...", env, game)
+		}
+	}
+	for env, patterns := range jobs {
+		if slices.Contains(patterns, "./cmd/auctionmatch/...") && !slices.Contains(patterns, "./cmd/gradermatch/...") {
+			t.Errorf("the ci.yml job exporting %s runs ./cmd/auctionmatch/... but not ./cmd/gradermatch/...", env)
 		}
 	}
 }
