@@ -41,7 +41,8 @@ func TestMatch(t *testing.T) {
 		{matcher.GameMagic, "Duskmourn: House of Horrors - Japanese Showcase", "Enduring Tenacity (JA) - Foil Showcase", "Foil", "magic_singles/dsk/e74a0fbc-7150-4c44-983f-ac31e74644fd_7_1783909388.jpg", "skipped"},
 		{matcher.GameMagic, "Strixhaven: Mystical Archive", "Counterspell - Foil Etched Extended Art", "Foil", "magic_singles/sta/ffdf9d2a-c163-43df-9a2f-20b8749c86ae-etched_1616723809.jpg", "Counterspell|STA|15|etched"},
 		{matcher.GameMagic, "Strixhaven: Mystical Archive - Japanese", "Weather the Storm (JA, #121★) - Foil Etched Extended Art", "Foil", "magic_singles/sta/9f7b9f50-2b6c-4ef5-8b72-0bf7e160909e-etched_1616959917.jpg", "Weather the Storm|STA|121|etched"},
-		{matcher.GameMagic, "Secret Lair Promos", "Living End - Foil Extended Art Promo", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/f48ba294-73f6-47e7-a726-c84052d76b7a.webp", ""},
+		{matcher.GameMagic, "Secret Lair Promos", "Living End - Foil Extended Art Promo", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/f48ba294-73f6-47e7-a726-c84052d76b7a.webp", "Living End|SLP|30|foil"},
+		{matcher.GameMagic, "Foundations", "Sol Ring - Foil Etched Buy-a-Box Promo", "Foil", "magic_singles/pfdn/120e2b4b-afc7-4bf0-a09f-568e08f6bd8f_1783908554.jpg", "Sol Ring|PFDN|1|foil"},
 		{matcher.GameMagic, "Secret Lair", "Blanka, Ferocious Friend", "Regular", "magic_singles/sld/26fecfd4-40c1-4ed3-bf58-22c7b98699a9_1783924007.jpg", "The Howling Abomination|SLD|431|nonfoil"},
 		{matcher.GameMagic, "Secret Lair", "Doric, Nature's Warden // Doric, Owlbear Avenger - Foil", "Foil", "magic_singles/sld/fb348aec-ab4e-4940-9235-43f2ef581195_1783917474_1783917474.jpg", "Casal, Lurkwood Pathfinder // Casal, Pathbreaker Owlbear|SLD|1241|foil"},
 		{matcher.GameMagic, "Secret Lair", "Command Tower (#7064) - Rainbow Foil Extended Art", "Foil", "https://magicstronghold-images.s3.amazonaws.com/inventory/3323b17a-eb81-435c-84dc-9f46d902ce32.webp", "Command Tower|SLD|7064★|foil"},
@@ -59,6 +60,7 @@ func TestMatch(t *testing.T) {
 		{matcher.GameFleshAndBlood, "Bright Lights", "Evo Charging Rods", "Regular", "", "Evo Charging Rods|EVO|EVO049|nonfoil"},
 
 		{matcher.GameLorcana, "01 - The First Chapter", "Aladdin - Heroic Outlaw (Enchanted) - Holofoil", "Holofoil", "lorcana_singles/13239/510157.jpg", "Aladdin - Heroic Outlaw|1|211|holofoil"},
+		{matcher.GameLorcana, "Disney Lorcana Promo Cards", "Cinderella - Stouthearted", "Regular", "", "Cinderella - Stouthearted|DLPC|3|nonfoil"},
 		{matcher.GameLorcana, "08 - Reign of Jafar", "Alice - Courageous Keyholder", "Regular", "https://magicstronghold-images.s3.amazonaws.com/inventory/3d11ae5e-39da-458b-8930-9a83025535b3.webp", "Alice - Courageous Keyholder|8|127|nonfoil"},
 
 		{matcher.GameOnePiece, "EB01 - Memorial Collection", "Tony Tony.Chopper (Alternate Art) (Manga) - Foil", "Foil", "one_piece_card_game_singles/13305/544532.jpg", "Tony Tony.Chopper|EB01|EB01-006|foil"},
