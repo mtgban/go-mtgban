@@ -9,6 +9,7 @@ import (
 	"maps"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"unicode"
 
@@ -68,6 +69,7 @@ var (
 // finishWords are the finishes the shops name, longest first, and what
 // TCGplayer calls them. A bare foil is any the card is sold in.
 var finishWords = []struct{ said, finish string }{
+	{"1st Edition Extended Art Rainbow Foil", "1st Edition Rainbow Foil"},
 	{"1st Edition Rainbow Foil", "1st Edition Rainbow Foil"},
 	{"1st Edition Cold Foil", "1st Edition Cold Foil"},
 	{"1st Edition Holofoil", "1st Edition Holofoil"},
@@ -113,6 +115,10 @@ func gameNumber(game matcher.Game, s string) string {
 		found := re.FindAllString(strings.ToUpper(s), -1)
 		if len(found) == 0 {
 			return ""
+		}
+		if game == matcher.GameFleshAndBlood {
+			// A two-sided token is filed under its first face's number
+			return found[0]
 		}
 		number := found[len(found)-1]
 		if skuTailRE.MatchString(number) {
@@ -225,6 +231,9 @@ func bracketGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if finish == "" && tailFinish == "" && game == matcher.GameYuGiOh {
 		l.finish = ""
 	}
+	if strings.Contains(v.Title, "Extended Art") {
+		l.variation = strings.TrimSpace(l.variation + " Extended Art")
+	}
 	number := gameNumber(game, tail)
 	switch {
 	case number != "":
@@ -243,7 +252,7 @@ func bracketGame(game matcher.Game, p product, v variant) (listing, bool) {
 	}
 	// The place of a Battle Academy stamp is no number: "BAC20-PIK27"
 	placed := game == matcher.GamePokemon && deckStampRE.MatchString(l.variation)
-	if l.number == "" && !placed || gameNumbers[game] != nil && !strings.Contains(l.number, "-") {
+	if l.number == "" && !placed || gameNumbers[game] != nil && game != matcher.GameFleshAndBlood && !strings.Contains(l.number, "-") {
 		sku := gameNumber(game, v.SKU)
 		m := binderSKURE.FindStringSubmatch(v.SKU)
 		if sku == "" && gameNumbers[game] == nil && m != nil {
@@ -281,6 +290,18 @@ func companionGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if game == matcher.GamePokemon && l.setCode == "G1" {
 		// pokemontcg.io's code for Generations, the datastore's for Gym Heroes
 		l.setCode = "GEN"
+	}
+	if game == matcher.GameLorcana {
+		at := strings.TrimRight(l.number, "fp")
+		n, err := strconv.Atoi(at)
+		if err == nil {
+			l.number = at
+			quest := map[string]string{"4": "Q1", "7": "Q2", "8": "Q2"}[l.setCode]
+			if n > 222 && quest != "" {
+				// The quests' own cards are numbered on behind the set's
+				l.setCode = quest
+			}
+		}
 	}
 	tail = strings.Replace(strings.TrimPrefix(tail, "- "), "Alternative Art", "Alternate Art", 1)
 	if tail != "" {
@@ -384,6 +405,12 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if game == matcher.GameYuGiOh {
 		p.Title = strings.NewReplacer("(PCR)", "(Prismatic Collector's Rare)", "(PUR)", "(Prismatic Ultimate Rare)").Replace(p.Title)
 	}
+	front, back, faced := strings.Cut(p.Title, " // ")
+	if game == matcher.GameFleshAndBlood && faced {
+		// "Ash (Marvel) // Aether Ashwing (Marvel)" words both faces
+		front, _, _ = strings.Cut(front, " (")
+		p.Title = front + " // " + back
+	}
 	name, tail := l.readGameGroups(game, p.Title)
 	// The number can stand between dashes, "Final Cross - BLMR-EN041 Ultra Rare
 	// 1st Edition"
@@ -397,6 +424,10 @@ func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 		// Or bare, "Narikabura Arrow ST09-014 C Starter Deck 9"
 		name, _, _ = strings.Cut(name, " "+number)
 		l.number = number
+	}
+	if l.number == "" && game == matcher.GameFleshAndBlood {
+		// Or in the SKU alone, "FAB-ARC039/076"
+		l.number = gameNumber(game, v.SKU)
 	}
 	if game == matcher.GamePokemon && l.number == "" && number == "" && tail == "" {
 		// "Pidgeotto - 1st Edition - Rare"
@@ -819,6 +850,9 @@ func settle(b *matcher.Backend, l listing, set *matcher.Set, cardIDs []string) *
 	return held[0]
 }
 
+// runeRE is the number of a promo rune, "166b" and "R05b".
+var runeRE = regexp.MustCompile(`^(?:R\d+|\d+)b$`)
+
 // agrees reports whether a printing is what a listing says of its number,
 // set, rarity and stamp.
 func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObject) bool {
@@ -848,6 +882,9 @@ func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObj
 		}
 	}
 	switch {
+	case set != nil && set.Code == "OPP" && b.Game == matcher.GameRiftbound && runeRE.MatchString(co.Number):
+		// The promo runes, which the datastore files in the set they are of
+		return true
 	case set != nil && b.Game == matcher.GameYuGiOh && l.number != "" && strings.HasPrefix(co.SetCode, strings.SplitN(l.number, "-", 2)[0]):
 		// The number carries the set's code, which a tin's shelf shares with
 		// the packs inside it
@@ -1127,8 +1164,15 @@ func nameTries(game matcher.Game, l listing, inSet bool) []listing {
 			// "Yummy★Snatchy", which TCGplayer writes with no star
 			add(strings.NewReplacer("★", "", "☆", "").Replace(l.name), l)
 		}
+		if game == matcher.GameLorcana {
+			add(strings.TrimSuffix(l.name, " - Enchanted"), l)
+		}
 		add(strings.Replace(l.name, ", ", " - ", 1), l)
 		add(strings.Replace(l.name, " - ", ", ", 1), l)
+		front, back, faced := strings.Cut(l.name, " // ")
+		if game == matcher.GameFleshAndBlood && faced {
+			add(back+" // "+front, l)
+		}
 		if game == matcher.GameFleshAndBlood {
 			// The number alone tells a card's pitch where the title does not
 			pitches := []string{"Red", "Yellow", "Blue"}
@@ -1157,7 +1201,8 @@ func nameTries(game matcher.Game, l listing, inSet bool) []listing {
 // namesCard reports whether a listing can be spelling a printing's name.
 func namesCard(l listing, co *matcher.CardObject) bool {
 	return slices.ContainsFunc(nameTries("", l, false), func(try listing) bool {
-		return matcher.Equals(try.name, co.Name)
+		// Riftbound's legends go by their title, "Exemplar of Demacia"
+		return matcher.Equals(try.name, co.Name) || strings.HasSuffix(try.name, ", "+co.Name)
 	})
 }
 
@@ -1316,8 +1361,9 @@ var gameNumberRE = regexp.MustCompile(`^(.*?)0*(\d+)([A-Za-z]?\*?)$`)
 func sameGameNumber(number, listed string) bool {
 	number, _, _ = strings.Cut(number, "/")
 	listed, _, _ = strings.Cut(listed, "/")
-	// Lorcana stars a foil with art of its own
-	number = strings.TrimSuffix(number, "★")
+	// Lorcana stars a foil with art of its own, and TCGplayer closes one common
+	// of Welcome to Rathe with its rarity, "WTR042-C"
+	number = strings.TrimSuffix(strings.TrimSuffix(number, "★"), "-C")
 	a, z := gameNumberRE.FindStringSubmatch(number), gameNumberRE.FindStringSubmatch(listed)
 	if a == nil || z == nil {
 		return strings.EqualFold(number, listed)
