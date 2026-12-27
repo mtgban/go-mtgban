@@ -243,8 +243,11 @@ func fabTreatment(product Product) string {
 // blueprint's product stands: the printing named by tcgID, or one carrying no
 // promo type. A promo printing reached by name alone keeps the strict rule.
 // Where a sibling at the number is sold in the treatment, the listing belongs
-// to it and is skipped, unless it is the only one and no blueprint carries its
-// product id: nothing else lists it, so the listing lands there.
+// to it and is skipped, unless exactly one such sibling has a product id no
+// blueprint carries, and the listing lands there. A sibling with no product id
+// may be the one meant, so it counts as unlisted and never answers. Picked out
+// of several, the sibling may add no promo type to the listing's printing: a
+// special version can have a blueprint of its own that carries no product id.
 // siblings is the fabNumbers index of the same backend and listed the
 // fabListedIDs of its blueprints.
 func fabListingID(b *matcher.Backend, siblings map[string][]*matcher.CardObject, listed map[string]bool, cardID string, tcgID int, product Product) string {
@@ -268,16 +271,22 @@ func fabListingID(b *matcher.Backend, siblings map[string][]*matcher.CardObject,
 		return ""
 	}
 	others := fabTreatmentAtNumber(siblings, co, want)
-	switch len(others) {
-	case 0:
+	if len(others) == 0 {
 		return cardID
-	case 1:
-		id := others[0].Identifiers["tcgplayerProductId"]
-		if id != "" && !listed[id] {
-			return others[0].UUID
+	}
+	var unlisted []*matcher.CardObject
+	for _, other := range others {
+		if !listed[other.Identifiers["tcgplayerProductId"]] {
+			unlisted = append(unlisted, other)
 		}
 	}
-	return ""
+	if len(unlisted) != 1 || unlisted[0].Identifiers["tcgplayerProductId"] == "" {
+		return ""
+	}
+	if len(others) > 1 && !carriesPromoTypes(co, unlisted[0].PromoTypes) {
+		return ""
+	}
+	return unlisted[0].UUID
 }
 
 // fabListedIDs collects the TCGplayer product ids the blueprints carry.

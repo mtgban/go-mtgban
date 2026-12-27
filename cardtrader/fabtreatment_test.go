@@ -15,7 +15,9 @@ import (
 // whose product no blueprint carries is the listing's own: Hex Gauntlet's
 // only Cold Foil is its extended art, which nothing else lists. Two such
 // siblings name neither: Star Fall // Volzar's Normal has a Cold Foil at
-// each of its numbers.
+// each of its numbers, and lands on Star Fall's once Volzar is listed. Of
+// Enigma's two Marvels, the one no blueprint carries by id is still a version
+// of its own, so a plain Enigma listed Cold Foil lands on neither.
 func TestFabListingID(t *testing.T) {
 	b := &matcher.Backend{UUIDs: map[string]*matcher.CardObject{
 		"ros021_coldfoil":           {Card: matcher.Card{UUID: "ros021_coldfoil", Finish: "Cold Foil", Number: "ROS021", Identifiers: map[string]string{"tcgplayerProductId": "565399"}}, Foil: true},
@@ -29,9 +31,12 @@ func TestFabListingID(t *testing.T) {
 		"sea245_rainbowfoil":        {Card: matcher.Card{Finish: "Rainbow Foil", Number: "SEA245", PromoTypes: []string{"treasure"}, Identifiers: map[string]string{"tcgplayerProductId": "633612"}}, Foil: true},
 		"puzzle_rainbowfoil":        {Card: matcher.Card{Name: "Macro Puzzle Card", Finish: "Rainbow Foil", Identifiers: map[string]string{"tcgplayerProductId": "688781"}}, Foil: true},
 		"fab457_736392_coldfoil":    {Card: matcher.Card{UUID: "fab457_736392_coldfoil", Finish: "Cold Foil", Number: "FAB457", PromoTypes: []string{"golden"}, Identifiers: map[string]string{"tcgplayerProductId": "736392"}}, Foil: true},
+		"mst025_551472":             {Card: matcher.Card{Finish: "Normal", Number: "MST025", Identifiers: map[string]string{"tcgplayerProductId": "551472"}}},
+		"mst025_543929_coldfoil":    {Card: matcher.Card{UUID: "mst025_543929_coldfoil", Finish: "Cold Foil", Number: "MST025", PromoTypes: []string{"marvel"}, Identifiers: map[string]string{"tcgplayerProductId": "543929"}}, Foil: true},
+		"mst025_555725_coldfoil":    {Card: matcher.Card{UUID: "mst025_555725_coldfoil", Finish: "Cold Foil", Number: "MST025", PromoTypes: []string{"japanesealternateart", "marvel"}, Identifiers: map[string]string{"tcgplayerProductId": "555725"}}, Foil: true},
 		"artcard_normal":            {Card: matcher.Card{Name: "Art Card", Finish: "Normal", Identifiers: map[string]string{"tcgplayerProductId": "618220"}}},
 	}}
-	b.AllUUIDs = []string{"ros021_coldfoil", "ros009_584673_coldfoil", "ros009_ros021_normal", "her009_1steditioncoldfoil", "wtr001_normal", "wtr001_unlimitednormal", "iar004_706647", "iar004_724676_coldfoil", "sea245_rainbowfoil", "puzzle_rainbowfoil", "artcard_normal", "fab457_736392_coldfoil"}
+	b.AllUUIDs = []string{"ros021_coldfoil", "ros009_584673_coldfoil", "ros009_ros021_normal", "her009_1steditioncoldfoil", "wtr001_normal", "wtr001_unlimitednormal", "iar004_706647", "iar004_724676_coldfoil", "sea245_rainbowfoil", "puzzle_rainbowfoil", "artcard_normal", "fab457_736392_coldfoil", "mst025_551472", "mst025_543929_coldfoil", "mst025_555725_coldfoil"}
 	siblings := fabNumbers(b)
 	for _, tc := range []struct {
 		cardID, treatment string
@@ -52,6 +57,8 @@ func TestFabListingID(t *testing.T) {
 		{"iar004_706647", "Cold Foil", 706647, nil, "iar004_724676_coldfoil"},
 		{"iar004_706647", "Cold Foil", 706647, map[string]bool{"724676": true}, ""},
 		{"ros009_ros021_normal", "Cold Foil", 0, nil, ""},
+		{"ros009_ros021_normal", "Cold Foil", 0, map[string]bool{"565399": true}, "ros009_584673_coldfoil"},
+		{"mst025_551472", "Cold Foil", 551472, map[string]bool{"543929": true}, ""},
 		{"iar004_724676_coldfoil", "Gold Foil", 0, nil, ""},
 		{"puzzle_rainbowfoil", "Regular", 688781, nil, "puzzle_rainbowfoil"},
 		{"artcard_normal", "Regular", 0, nil, "artcard_normal"},
