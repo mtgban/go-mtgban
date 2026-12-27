@@ -19,20 +19,29 @@ import (
 )
 
 const (
-	// The retail singles all file under the Wizards of the Coast brand page;
-	// the buylist mirrors the category tree, where 416 is the singles.
-	inventoryURL = "https://www.manaleak.com/wizards-of-the-coast/"
+	// The retail singles all file under the Wizards of the Coast brand, read
+	// through the storefront's own filter, which can hold a listing to a
+	// price and to stock; the buylist mirrors the category tree, where 416
+	// is the singles.
+	inventoryURL = "https://www.manaleak.com/index.php?route=module/journal2_super_filter/products&module_id=54&oc_route=product/manufacturer/info&manufacturer_id=1"
 	buylistURL   = "https://www.manaleak.com/index.php?route=buylist/category&path=416"
 
 	// A product page, which the storefront serves without a redirect.
 	productURL = "https://www.manaleak.com/index.php?route=product/product&product_id="
 
+	// The lowest listing price, in pounds, a retail row is read at. Only a
+	// product page names the grades in stock, and the storefront answers too
+	// slowly to open one for each of its 50,000 rows in stock.
+	minRetailPrice = 1
+
+	// The filter reads a price range by both ends; this one is past any card.
+	maxRetailPrice = 10_000_000
+
 	// A page width the storefront serves. The sort is pinned so the pages
 	// keep their order while the crawl fans out over them.
 	pageLimit = 1000
 
-	// The store has blocked a crawl asking about 9 times a second. At this
-	// pace 50,000 requests take under 5 of a job's 6 hours.
+	// The store has blocked a crawl asking about 9 times a second.
 	pace = time.Second / 3
 
 	// How many more times a page whose body was cut short is asked for; the
@@ -240,8 +249,15 @@ func retryForbidden(ctx context.Context, resp *http.Response, err error) (bool, 
 	return retryablehttp.DefaultRetryPolicy(ctx, resp, err)
 }
 
-func pageURL(base string, page int) string {
-	u, _ := url.Parse(base)
+// pageURL is the address of one listing page. The filter takes its paging in
+// the same parameter as its conditions.
+func pageURL(mode string, page int) string {
+	if mode == modeRetail {
+		filters := fmt.Sprintf("availability=1/sort=pd.name/order=ASC/limit=%d/minPrice=%d/maxPrice=%d/page=%d",
+			pageLimit, minRetailPrice, maxRetailPrice, page)
+		return inventoryURL + "&filters=" + url.QueryEscape(filters)
+	}
+	u, _ := url.Parse(buylistURL)
 	q := u.Query()
 	q.Set("limit", strconv.Itoa(pageLimit))
 	q.Set("page", strconv.Itoa(page))
@@ -296,8 +312,8 @@ func (ml *client) fetch(ctx context.Context, u string) (*goquery.Document, error
 
 // getPage fetches one listing page and answers its rows and the listing's
 // own total, off which the caller sizes the fan-out.
-func (ml *client) getPage(ctx context.Context, base string, page int) ([]listing, int, error) {
-	doc, err := ml.get(ctx, pageURL(base, page))
+func (ml *client) getPage(ctx context.Context, mode string, page int) ([]listing, int, error) {
+	doc, err := ml.get(ctx, pageURL(mode, page))
 	if err != nil {
 		return nil, 0, err
 	}
@@ -388,8 +404,9 @@ func parseListing(doc *goquery.Document) []listing {
 
 		product.OutOfStock = row.HasClass("outofstock")
 
-		src, _ := row.Find(".image img").First().Attr("data-src")
-		product.readImage(src)
+		// The filter's rows load their image at once, the others lazily
+		img := row.Find(".image img").First()
+		product.readImage(img.AttrOr("data-src", img.AttrOr("src", "")))
 
 		products = append(products, product)
 	})

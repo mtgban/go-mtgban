@@ -64,6 +64,48 @@ func TestParseBuylistListing(t *testing.T) {
 	}
 }
 
+// TestParseFilteredListing pins a retail row as the storefront's filter
+// serves it, whose image is not lazily loaded.
+func TestParseFilteredListing(t *testing.T) {
+	f, err := os.Open("testdata/filtered_row.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	doc, err := goquery.NewDocumentFromReader(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	products := parseListing(doc)
+	if len(products) != 1 {
+		t.Fatalf("parsed %d products, want 1", len(products))
+	}
+	row := products[0]
+	if row.Name != "Advantageous Proclamation - Foil" || row.ProductID != "42950" ||
+		row.MultiverseID != "382206" || row.Price != 1 || row.OutOfStock {
+		t.Errorf("filtered row parsed as %+v", row)
+	}
+}
+
+// TestWantedRetail pins the rows read when the storefront's filter lets every
+// row through.
+func TestWantedRetail(t *testing.T) {
+	for _, tc := range []struct {
+		row  listing
+		want bool
+	}{
+		{listing{Price: minRetailPrice}, true},
+		{listing{Price: minRetailPrice - 0.01}, false},
+		{listing{Price: minRetailPrice, OutOfStock: true}, false},
+	} {
+		got := wanted(modeRetail, tc.row)
+		if got != tc.want {
+			t.Errorf("wanted(%+v) = %v, want %v", tc.row, got, tc.want)
+		}
+	}
+}
+
 // TestCardImage pins every image-path shape manaleak.com serves through
 // readImage: three that carry an id (TCGplayer, multiverse, and an
 // unconfirmed TCGplayer id from the bare "-WxH" form), and two that carry

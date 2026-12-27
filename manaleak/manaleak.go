@@ -535,9 +535,13 @@ func (ml *Manaleak) nameAgrees(cardID, cardName string) bool {
 	return slices.Contains(ids, cardID)
 }
 
-// wanted reports whether a row is priced and, on the retail side, in stock.
+// wanted reports whether a row is priced and, on the retail side, in stock at
+// minRetailPrice or more, whatever the storefront's filter let through.
 func wanted(mode string, product listing) bool {
-	return product.Price != 0 && (mode != modeRetail || !product.OutOfStock)
+	if mode == modeRetail {
+		return !product.OutOfStock && product.Price >= minRetailPrice
+	}
+	return product.Price != 0
 }
 
 func (ml *Manaleak) processProduct(mode string, product listing) {
@@ -621,11 +625,6 @@ const (
 )
 
 func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
-	base := inventoryURL
-	if mode == modeBuylist {
-		base = buylistURL
-	}
-
 	// The pages that failed past the client's retries. A listing page takes
 	// a thousand rows with it, a product page only its own.
 	var failedPages, failedProducts atomic.Int32
@@ -646,7 +645,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 
 	// The first page carries the listing's own total, which sizes the
 	// fan-out over the rest.
-	products, total, err := ml.client.getPage(ctx, base, 1)
+	products, total, err := ml.client.getPage(ctx, mode, 1)
 	if err != nil {
 		return err
 	}
@@ -669,7 +668,7 @@ func (ml *Manaleak) scrape(ctx context.Context, mode string) error {
 
 	mtgban.WorkerPool(ctx, ml.maxConcurrency, pageNums,
 		func(ctx context.Context, page int, results chan<- []listing) error {
-			products, _, err := ml.client.getPage(ctx, base, page)
+			products, _, err := ml.client.getPage(ctx, mode, page)
 			if errors.Is(err, errBlocked) {
 				cancel(err)
 			}
