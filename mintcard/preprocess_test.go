@@ -93,8 +93,12 @@ func TestPreprocessCatchAllShelves(t *testing.T) {
 		wantSet, wantNumber string
 	}{
 		{"Ruby, Daring Tracker (PWFM 2024 Spring)", "Promo: Unique and Miscellaneous", "PMSC", "PWCS", "2024-02"},
+		{"Monstrous Rage (PWS 2025 Autumn)", "Promo: Unique and Miscellaneous", "PMSC", "PWCS", "2025-5"},
+		{"Orb of Dragonkind (002)", "Promo: Unique and Miscellaneous", "PMSC", "PLG21", "J2"},
+		{"Serra Angel (25th Anniversary Convention)", "Promo: Unique and Miscellaneous", "PMSC", "PDOM", "33c"},
 		{"Saheeli, the Sun's Brilliance (JP Exclusive)", "Promo: WPN & Gateway", "PWPN", "PWCS", "2024-05"},
 		{"Destroy Evil (30th Anniversary Celebration Tokyo)", "Promo: 30th Anniversary", "P30", "P30T", "1"},
+		{"Shivan Dragon (30th Anniversary Celebration Tokyo)", "Promo: 30th Anniversary", "P30", "P30T", "2"},
 	} {
 		theCard, err := preprocess(b, tt.name, "", "Foil", "Japanese", tt.edition, tt.code)
 		if err != nil {

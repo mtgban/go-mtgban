@@ -30,25 +30,45 @@ var nameTable = map[string]string{
 }
 
 // name2edition maps a card on one of the promo shelves that name no set to
-// the set the datastore files it in, keyed by shelf code and then name: the
-// same name on another shelf is another printing.
+// the set the datastore files it in, keyed by shelf code and then by name:
+// the same name on another shelf is another printing. A key may also be the
+// name with its wording, "Serra Angel (25th Anniversary Convention)", or the
+// promo the wording opens with, "PWFM". See shelfEdition.
 var name2edition = map[string]map[string]string{
 	"PMSC": {
-		"Serra Angel":          "PWOS",
-		"Fiendish Duo":         "PKHM",
-		"Lightning Bolt":       "PW26",
-		"Ruby, Daring Tracker": "PWCS",
-		"Wood Elves":           "PW26",
+		"Serra Angel":       "PWOS",
+		"Fiendish Duo":      "PKHM",
+		"Lightning Bolt":    "PW26",
+		"Orb of Dragonkind": "PLG21",
+		"PWCS":              "PWCS",
+		"PWFM":              "PWCS",
+		"PWS":               "PWCS",
+		"Wood Elves":        "PW26",
+		"Serra Angel (25th Anniversary Convention)": "PDOM",
 	},
 	"PWPN": {
 		"Saheeli, the Sun's Brilliance": "PWCS",
 	},
 	"P30": {
 		"Destroy Evil": "P30T",
+		"Shivan Dragon (30th Anniversary Celebration Tokyo)": "P30T",
 	},
 	"PSSP": {
 		"Carnage, Crimson Chaos": "PW25",
 	},
+}
+
+// shelfEdition looks a promo shelf's listing up in name2edition: by its name
+// and wording, by the promo the wording opens with, then by its name alone.
+func shelfEdition(setCode, cardName, variant string) (string, bool) {
+	promo, _, _ := strings.Cut(variant, " ")
+	for _, key := range []string{cardName + " (" + variant + ")", promo, cardName} {
+		edition, found := name2edition[setCode][key]
+		if found {
+			return edition, true
+		}
+	}
+	return "", false
 }
 
 // codeTable maps the set codes the storefront invents onto the datastore's.
@@ -154,9 +174,13 @@ func preprocess(b *matcher.Backend, cardName, number, finish, langauge, edition,
 
 	switch setCode {
 	case "PMSC", "PWPN", "P30", "PSSP":
-		fixup, found := name2edition[setCode][cardName]
+		fixup, found := shelfEdition(setCode, cardName, variant)
 		if found {
 			edition = fixup
+			// The shelf leaves the J out of the Japanese Orbs' numbers
+			if cardName == "Orb of Dragonkind" {
+				variant = "J" + strings.TrimLeft(variant, "0")
+			}
 			// The set is the printing; a variant saying "Promo" would
 			// have Match drop it and search every edition
 			variant = strings.TrimSpace(strings.ReplaceAll(variant, "Play Promo", ""))
