@@ -456,8 +456,9 @@ heavyweight path, and it lives entirely in `matcher/magic/mtgjson.go`
 Magic color-name map) and the two-sided token minting in
 `matcher/magic/tokenpairs.go`. Before anything is indexed,
 `correctIdentifiers` puts the store ids of `scryfallCorrections` on the
-printings Scryfall gives them wrongly or not at all, only where the
-printing still carries the wrong value. Core's `matcher/table.go` retains only the
+printings Scryfall gives them wrongly or not at all, or takes a wrong one off
+where the row names none, only where the printing still carries the wrong
+value. Core's `matcher/table.go` retains only the
 language maps (`LanguageCode2LanguageTag` and its inverse).
 
 - `skipSet()` drops online-only / art-series / empty sets. Tokens are filed

@@ -136,7 +136,8 @@ var arnGuilds = []string{"Azorius", "Gruul", "Orzhov", "Rakdos", "Simic"}
 
 // scryfallCorrections are store ids Scryfall gives a printing wrongly or not
 // at all, which MTGJSON copies as they are. Each is reported to Scryfall,
-// and is put on the printing only while it still carries the wrong value.
+// and is put on the printing only while it still carries the wrong value. A
+// row with an empty id takes the wrong one off.
 var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	// TCGplayer products MTGJSON carries none of
 	"ec1503bc-b144-4a63-8144-afa3140685db": {"tcgplayerProductId", "", "730221"}, // SLD 2734
@@ -187,6 +188,7 @@ var scryfallCorrections = map[string]struct{ tag, was, is string }{
 	"110dd279-0aa1-43a7-a2de-42abde34220f": {"tcgplayerProductId", "638135", "731806"}, // PLST MID-301
 	"91ae4a21-e22b-4c35-958a-722389e862d8": {"tcgplayerProductId", "638176", "731812"}, // PLST MAT-67
 	"e126e30c-c770-4eea-a25d-758f120b6b1a": {"tcgplayerProductId", "638178", "732639"}, // PLST ONE-287
+	"74f9c35d-1c6b-4cbe-a7e3-af7f56776496": {"tcgplayerProductId", "638174", ""},       // PLST NEO-341, the id of NEO-100
 	"5e253dbc-10b3-4f0e-9bdf-9187b19a7132": {"tcgplayerProductId", "726499", "729983"}, // PLST 2XM-40
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {"tcgplayerProductId", "77445", "259704"},  // PHEL 208
 	// Cardmarket products: the intro pack cards from Khans to Eldritch Moon,

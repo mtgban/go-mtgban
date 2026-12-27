@@ -535,6 +535,10 @@ func correctCardIdentifiers(cards []Card) {
 		if !found || card.Identifiers[fix.tag] != fix.was {
 			continue
 		}
+		if fix.is == "" {
+			delete(card.Identifiers, fix.tag)
+			continue
+		}
 		card.Identifiers[fix.tag] = fix.is
 	}
 }
