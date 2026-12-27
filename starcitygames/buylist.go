@@ -62,7 +62,8 @@ type sellListVariant struct {
 
 // sellListProduct is a product as the index describes it: its offers, and the
 // wording a product the catalog export does not list is resolved from. The
-// finish and rarity are numbers, or an empty string where a product has none.
+// finish, rarity and external id are numbers, and the index sends an empty
+// string for a number it lacks.
 type sellListProduct struct {
 	Name            string            `json:"name"`
 	Language        string            `json:"language"`
@@ -70,6 +71,7 @@ type sellListProduct struct {
 	Rarity          any               `json:"rarity"`
 	CollectorNumber string            `json:"collector_number"`
 	SetName         string            `json:"set_name"`
+	ExternalID      any               `json:"external_id"`
 	Variants        []sellListVariant `json:"variants"`
 }
 
@@ -196,7 +198,7 @@ func (scg *SCGClient) sellListOffers(ctx context.Context, game int) (map[string]
 			resp, err := scg.searchSellList(ctx, map[string]any{
 				"q": "", "limit": sellListPage, "offset": page.offset, "filter": page.filter,
 				"attributesToRetrieve": []string{
-					"name", "language", "finish", "rarity", "collector_number", "set_name",
+					"name", "language", "finish", "rarity", "collector_number", "set_name", "external_id",
 					"variants.sku", "variants.status", "variants.variant_value", "variants.buy_price",
 				},
 			})

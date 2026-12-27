@@ -80,7 +80,6 @@ func TestFileListed(t *testing.T) {
 	}
 	listed := map[string]sellListProduct{
 		// Catalogued, and where the catalog's spellings are learned from.
-		"SGL-MTG-3BB-88-ITN":           hit("Vesuvan Doppelganger", "3rd Edition - Black Border", "it", "88", nonfoil, rare),
 		"SGL-MTG-PRM-30A_2023_004-ENF": hit("Wall of Roots", "Promo", "en", "004", foil, promo),
 		// Only the index lists these.
 		"SGL-MTG-3BB-105-ITN":           hit("Demonic Tutor", "3rd Edition - Black Border", "it", "105", nonfoil, rare),
@@ -91,11 +90,21 @@ func TestFileListed(t *testing.T) {
 		"SGL-MTG-WCHP-01JT_MMQ_324-ENN": hit("Rishadan Port", "World Championships", "en", "324", nonfoil, rare),
 		// A sideboard card the main deck also plays.
 		"SGL-MTG-WCHP-03PK_JUD_062s-ENN": hit("Cabal Therapy", "World Championships", "en", "062", nonfoil, rare),
+		// One of two sideboard cards sharing a number.
+		"SGL-MTG-WCHP-98BH_WTH_007s-ENN": hit("Aura of Silence", "World Championships", "en", "007", nonfoil, rare),
 		// The foil 30th Anniversary Tokyo card, whose name finds only the
 		// unfoiled media promo.
 		"SGL-MTG-PRM-30C_2023_002-JAF": hit("Shivan Dragon", "Promo", "ja", "002", foil, promo),
 		"SGL-MTG-PRM-DM_2023_003-JAF":  hit("Serra Angel", "Promo", "ja", "DM_2023_003", foil, promo),
 		"SGL-MTG-PRM-JSS_J03_001-ENF":  hit("Giant Growth", "Promo", "en", "008", foil, promo),
+	}
+
+	// A catalogued product the index still bids on under an older sku.
+	const older = "SGL-MTG-3BB-088-ITN"
+	for _, sku := range []string{"SGL-MTG-3BB-88-ITN", older} {
+		product := hit("Vesuvan Doppelganger", "3rd Edition - Black Border", "it", "88", nonfoil, rare)
+		product.ExternalID = float64(1)
+		listed[sku] = product
 	}
 
 	scg, err := NewScraper(b, "")
@@ -141,6 +150,7 @@ func TestFileListed(t *testing.T) {
 		"SGL-MTG-WCHP-99KB_ULG_126-ENN":  "WC99 kb126",
 		"SGL-MTG-WCHP-01JT_MMQ_324-ENN":  "WC01 jt324",
 		"SGL-MTG-WCHP-03PK_JUD_062s-ENN": "WC03 pk62sb",
+		"SGL-MTG-WCHP-98BH_WTH_007s-ENN": "WC98 bh7bsb",
 		"SGL-MTG-PRM-30C_2023_002-JAF":   "P30T 2",
 		"SGL-MTG-PRM-DM_2023_003-JAF":    "PMDA 3",
 		"SGL-MTG-PRM-JSS_J03_001-ENF":    "PSUS 8",
@@ -154,7 +164,7 @@ func TestFileListed(t *testing.T) {
 		}
 	}
 
-	summary := "[SCG] 8 singles only the sell list carries, 0 worded in a way the catalog never spelled, 0 landed on another printing"
+	summary := "[SCG] 9 singles only the sell list carries, 0 worded in a way the catalog never spelled, 0 landed on another printing"
 	if !slices.Contains(logs, summary) {
 		t.Errorf("the run said %q, want the summary %q", logs, summary)
 	}

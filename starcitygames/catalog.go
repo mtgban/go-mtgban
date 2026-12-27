@@ -1421,8 +1421,11 @@ func catalogFinish(game int, p CatalogProduct) string {
 }
 
 // swappedSkuNumbers names the printing behind a sku whose number is another
-// card's in the same set, keyed by set segment and number.
+// card's in the same set, or leaves out the letter telling two cards of a World
+// Championship deck apart, keyed by set segment and number.
 var swappedSkuNumbers = map[string]struct{ set, number string }{
+	"WCHP-98BH_WTH_007s": {"WC98", "bh7bsb"}, // bh7asb is Armageddon
+
 	"TRK2-329": {"TRK", "331"},
 	"TRK2-331": {"TRK", "329"},
 }
@@ -1985,11 +1988,15 @@ var fabNames = map[string]string{
 // fabNumberRespellings spells the collector numbers the catalog misspells:
 // Attention Grabbers is APS006, the sixth card of the Pleiades armory deck,
 // on the card and everywhere but this sku. Malice (Marvel) is IAR054; the
-// catalog's IAR2-055 sku misnumbers it, and IAR055 is Vox Necropolis.
+// catalog's IAR2-055 sku misnumbers it, and IAR055 is Vox Necropolis. The two
+// double-sided tokens of the Azalea armory deck share the front AAZ030, and
+// their skus name the back alone.
 var fabNumberRespellings = map[string]string{
 	"APS056":  "APS006",
 	"1HK01":   "1HK012",
 	"IAR2055": "IAR054",
+	"AAZ031":  "AAZ030//AAZ031",
+	"AAZ032":  "AAZ030//AAZ032",
 }
 
 // fabWordings are the labels the datastore tells the printings of one
@@ -2039,8 +2046,10 @@ var fabDuplicateStock = map[string]bool{
 // a Rainbow Foil of two cards TCGplayer prints only in Normal and Cold Foil
 // (Hyper Driver (Red) DYN110, Flat Trackers HVY155), and the Mastery Pack
 // sheets of tokens and hero cards sold as one product (MPG H01, MPW 134 to
-// 154, MPA 151 to 154) that name no single printing.
+// 154, MPA 151 to 154) that name no single printing. AAZ-030 names the front
+// two double-sided Azalea tokens share, and not which back it has.
 var fabUnmade = map[string]bool{
+	"SGL-FAB-AAZ-030-ENN":             true,
 	"SGL-FAB-DYN-110-ENR":             true,
 	"SGL-FAB-HVY-155-ENR":             true,
 	"SGL-FAB-MPA-151_154_153_152-ENN": true,
