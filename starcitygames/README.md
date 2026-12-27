@@ -141,8 +141,8 @@ same set + name so it can't wander.
 
 FaB carries a `tcgplayer_id` on almost every product. It lands through the
 id loop when the printing carries one of the sku's own numbers, read the way
-`fabNumbers` reads them, which keeps SCG's pitch swaps (SEA142 filed under
-SEA143's id) on the wording path. SCG files one id on a card's plain sku and
+`fabNumbers` reads them; an id naming another number, such as the other pitch
+of a pair, is left to the wording. SCG files one id on a card's plain sku and
 on its marked one ("HNT-155" and "HNT2-155"), so an unmarked sku whose id
 lands on a treatment is left to the wording too (`fabUnmarkedTreatment`).
 Otherwise resolution is sku- and wording-driven, via `fabMatch` trying the

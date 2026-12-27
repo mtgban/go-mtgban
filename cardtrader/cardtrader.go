@@ -351,6 +351,10 @@ var tcgIDOverrides = map[int]int{
 	// Flesh and Blood: the id names the other half of a printed pair.
 	334549: 633634, // Saltwater Swell (Yellow), Lost Treasure | Cold Foil
 	334550: 633633, // Saltwater Swell (Blue), Lost Treasure | Cold Foil
+	334431: 633285, // Saltwater Swell (Yellow), SEA142
+	334432: 633284, // Saltwater Swell (Blue), SEA143
+	391754: 695228, // Heaven's Claws (Yellow), OMN173, labeled Blue
+	391755: 695227, // Heaven's Claws (Blue), OMN174, labeled Yellow
 	295093: 557937, // Take Flight (Red), Armory Deck: Boltyn
 	295089: 557943, // Engulfing Light (Red), Armory Deck: Boltyn
 	// Flesh and Blood: the id names the hero's Rainbow Foil promo, HER137.
