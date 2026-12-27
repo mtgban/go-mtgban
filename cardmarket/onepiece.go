@@ -94,14 +94,14 @@ var onePieceNonEnglish = map[int]bool{
 // Regional prizes and alternate arts CardTrader links with an id of 0 or not
 // at all, the non-foil reprints of the Reprints and Learn Together Deck
 // shelves, The Best's Brulee, which CardTrader links to the starter deck
-// card, and the Offline Regional Otamas, which it links to the Online ones.
-// It answers before the bridge.
+// card, and the Offline Regional Otamas and Finalist Bonney, which it links to
+// the Online ones. It answers before the bridge.
 var onePieceEventLinks = map[int]int{
 	776930: 552131, 780212: 552138, 787474: 580043, 787493: 580052, 787496: 580053,
 	792749: 552131, 794716: 584365, 794717: 583773, 794718: 584366,
 	806194: 607976, 806198: 607978, 806200: 607979,
 	825209: 641163,
-	837221: 681246, 837872: 646747, 840669: 646734,
+	837221: 681246, 837872: 646747, 840667: 646729, 840669: 646734,
 	840672: 646733, 840673: 646731, 840688: 646720, 840710: 646727,
 	845293: 539552, 845294: 525694, 845295: 539549, 845297: 539553,
 	845298: 539557, 845299: 539555, 845300: 539550, 845301: 539548,
