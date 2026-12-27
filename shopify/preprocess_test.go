@@ -45,7 +45,7 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Royal Herbalist (Male) [Alliances]", "NM-Mint", "ALL-HERBALIST-MALE-EN-NF-1", "Royal Herbalist|ALL|15a|nonfoil"},
 		// The codes do not say which art, or contradict the wording
 		{binderPOS, "Target Minotaur (Vine Art) [Unstable]", "NM-Mint", "UST-98-VINE-ART-EN-NF-1", ""},
-		{binderPOS, "Torch the Witness (Green) [Murders at Karlov Manor]", "NM-Mint", "MKM-146-GREEN-EN-NF-1", ""},
+		{binderPOS, "Torch the Witness (Green) [Murders at Karlov Manor]", "NM-Mint", "MKM-146-GREEN-EN-NF-1", "Torch the Witness|MKM|146†|nonfoil"},
 		{binderPOS, "Anaba Bodyguard (Halina Flavor Text) [Homelands]", "Heavily Played", "HML-66A-EN-NF-4", ""},
 		{binderPOS, "Angel's Tomb (Retro Frame) [Innistrad Remastered]", "NM-Mint", "INR-253-RETRO-EN-NF-1", ""},
 		{binderPOS, "Barroom Brawl [Commander Legends: Battle for Baldur's Gate Prerelease Promos]", "NM-Mint Foil", "PCLB-217-EN-FO-1", "Barroom Brawl|PCLB|217s|foil"},

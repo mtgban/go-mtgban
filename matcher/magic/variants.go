@@ -2515,6 +2515,8 @@ var hmlVariants = map[string]map[string]string{
 		"version 2": "84b",
 	},
 	"Cemetery Gate": {
+		"grandmother sengir flavor text": "44a",
+
 		"zombie":         "44a",
 		"no zombie":      "44b",
 		"or035":          "44a",
@@ -2715,6 +2717,8 @@ var hmlVariants = map[string]map[string]string{
 		"version 2": "97b",
 	},
 	"Torture": {
+		"grandmother sengir flavor text": "59a",
+
 		"hooded figure":         "59a",
 		"man with markings":     "59b",
 		"or130":                 "59a",
@@ -3182,42 +3186,72 @@ var mirVariants = map[string]map[string]string{
 
 var mkmVariants = map[string]map[string]string{
 	"Case File Auditor": {
+		"blue":  "7",
+		"black": "7†",
+
 		"a": "7",
 		"b": "7†",
 	},
 	"Wojek Investigator": {
+		"blue": "36",
+		"red":  "36†",
+
 		"a": "36",
 		"b": "36†",
 	},
 	"Sudden Setback": {
+		"green": "72",
+		"black": "72†",
+
 		"a": "72",
 		"b": "72†",
 	},
 	"Surveillance Monitor": {
+		"white": "73",
+		"black": "73†",
+
 		"a": "73",
 		"b": "73†",
 	},
 	"Case of the Gorgon's Kiss": {
+		"red":   "79",
+		"green": "79†",
+
 		"a": "79",
 		"b": "79†",
 	},
 	"Clandestine Meddler": {
+		"red":   "82",
+		"white": "82†",
+
 		"a": "82",
 		"b": "82†",
 	},
 	"Torch the Witness": {
+		"blue":  "146",
+		"green": "146†",
+
 		"a": "146",
 		"b": "146†",
 	},
 	"Break Out": {
+		"blue":  "190",
+		"white": "190†",
+
 		"a": "190",
 		"b": "190†",
 	},
 	"Kraul Whipcracker": {
+		"red":   "213",
+		"black": "213†",
+
 		"a": "213",
 		"b": "213†",
 	},
 	"Undercover Crocodelf": {
+		"white": "239",
+		"green": "239†",
+
 		"a": "239",
 		"b": "239†",
 	},
@@ -3436,6 +3470,28 @@ var porVariants = map[string]map[string]string{
 		"pink sky":             "204",
 		"blue morning horizon": "205",
 		"white trees":          "206",
+	},
+	"Anaconda": {
+		"with flavor text": "158",
+	},
+	"Blaze": {
+		"with flavor text": "118",
+	},
+	"Elite Cat Warrior": {
+		"with flavor text": "163",
+	},
+	"Monstrous Growth": {
+		"with flavor text": "173",
+	},
+	"Raging Goblin": {
+		"with flavor text": "145",
+	},
+	"Warrior's Charge": {
+		"with flavor text": "38",
+	},
+	"Hand of Death": {
+		"without creature color explanation": "96",
+		"with creature color explanation":    "96†",
 	},
 }
 
@@ -4303,6 +4359,11 @@ var ulstVariants = map[string]map[string]string{
 
 var ustVariants = map[string]map[string]string{
 	"Amateur Auteur": {
+		"ravnica! the musical":   "3a",
+		"innistrad! the musical": "3b",
+		"theros! the musical":    "3c",
+		"zendikar! the musical":  "3d",
+
 		"ravnica":        "3a",
 		"innistrad":      "3b",
 		"theros":         "3c",
@@ -4319,6 +4380,11 @@ var ustVariants = map[string]map[string]string{
 		"v.2": "3d",
 	},
 	"Beast in Show": {
+		"a stunning example...":       "103a",
+		"we've not seen one...":       "103b",
+		"something really special...": "103c",
+		"not a surprise...":           "103d",
+
 		"tyrranax":  "103a",
 		"gnarlid":   "103b",
 		"baloth":    "103c",
@@ -4364,6 +4430,8 @@ var ustVariants = map[string]map[string]string{
 		"1.1.7": "147f",
 	},
 	"Extremely Slow Zombie": {
+		"...nnnnnssssss!": "54d",
+
 		"summer":    "54a",
 		"fall":      "54b",
 		"winter":    "54c",
@@ -4410,6 +4478,9 @@ var ustVariants = map[string]map[string]string{
 		"v.3": "82f",
 	},
 	"Ineffable Blessing": {
+		"choose flavorful or bland":                "113a",
+		"choose white-bordered or silver-bordered": "113c",
+
 		"choose flavor":                  "113a",
 		"choose artist":                  "113b",
 		"choose border":                  "113c",
@@ -4442,6 +4513,10 @@ var ustVariants = map[string]map[string]string{
 		"v.6": "113f",
 	},
 	"Knight of the Kitchen Sink": {
+		"protection from black border":           "12a",
+		"protection from even collector numbers": "12b",
+		"protection from odd collector numbers":  "12d",
+
 		"black borders":                            "12a",
 		"even collector numbers":                   "12b",
 		"loose lips":                               "12c",
@@ -4473,6 +4548,11 @@ var ustVariants = map[string]map[string]string{
 		"v.5": "12f",
 	},
 	"Novellamental": {
+		"my grandmother had sold...":     "41a",
+		"this pendant was...":            "41b",
+		"the chain fit my neck...":       "41c",
+		"my heart filled with warmth...": "41d",
+
 		"''my grandmother…''": "41a",
 		"''this pendant…''":   "41b",
 		"''the chain…''":      "41c",
@@ -4493,6 +4573,12 @@ var ustVariants = map[string]map[string]string{
 		"v.4": "41d",
 	},
 	"Secret Base": {
+		"john thacker":  "165a",
+		"matt gaser":    "165b",
+		"seb mckinnon":  "165c",
+		"dave allsop":   "165d",
+		"simon dominic": "165e",
+
 		"order of the widget":      "165a",
 		"agents of s.n.e.a.k.":     "165b",
 		"agents of sneak":          "165b",
@@ -4516,6 +4602,9 @@ var ustVariants = map[string]map[string]string{
 		"the league of dastardly doom": "165c",
 	},
 	"Sly Spy": {
+		"serious, nonstop espionage and kidnapping":   "67a",
+		"skilled, notably efficient assassin-kickers": "67d",
+
 		"reveal hand":                                "67a",
 		"destroy creature facing left":               "67b",
 		"lose a finger":                              "67c",
@@ -4554,6 +4643,8 @@ var ustVariants = map[string]map[string]string{
 		"v.3": "67f",
 	},
 	"Target Minotaur": {
+		"vine": "98d",
+
 		"ice":       "98a",
 		"rain":      "98b",
 		"fire":      "98c",
