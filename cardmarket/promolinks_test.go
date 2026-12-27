@@ -453,6 +453,8 @@ func TestPokemonStampLinks(t *testing.T) {
 		{867902, "Lightning Energy", "XY", "WCD 2013", "WCD2013", "", ""},
 		{868431, "Mega Signal", "MEG 121", "Southeast Asia Promos", "SEA", "121", ""},
 		{868759, "Bebe's Search", "RR 89", "WCD 2010", "WCD2010", "89", ""},
+		{868953, "Dialga G", "PL 7", "WCD 2009", "WCD2009", "7", ""},
+		{868955, "Dialga G LV.X", "PL 122", "WCD 2009", "WCD2009", "122", ""},
 		{870996, "Dawn", "PFL 087", "Promos", "PR-1539", "087", ""},
 		{882857, "Metang", "49", "EX Delta Species", "PR-1423", "49", ""},
 		{882863, "Exeggutor", "41", "EX Holon Phantoms", "PR-1423", "41", ""},
