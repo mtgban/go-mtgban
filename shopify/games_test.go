@@ -107,6 +107,10 @@ func TestOnePiece(t *testing.T) {
 		// The second volume's reprint, and its foil
 		{dashGame, "One Piece - Premium Booster 02 - Curly.Dadan (Uncommon) - OP02-005", "Default Title", "OPSC-PRB02-OP02-005", "Curly.Dadan|PRB02|OP02-005|nonfoil"},
 		{dashGame, "One Piece - Premium Booster 02 - Curly.Dadan (Uncommon) - OP02-005a", "Default Title", "OPSC-PRB02-OP02-005a", "Curly.Dadan|PRB02|OP02-005|foil"},
+		{dashGame, "One Piece - Premium Booster - Air Door (Uncommon) - PRB-01-OP03-094", "Default Title", "OPSC-PRB-01-OP03-094", "Air Door|PRB01|OP03-094|nonfoil"},
+		{bracketGame, "DON!! Card (Boa Hancock) [Extra Booster: One Piece Heroines Edition]", "Near Mint Foil", "EB03-BOA-EN-FO-1", "[EB03] DON!! Card|foil"},
+		// The one record is not the errata's
+		{bracketGame, "Monkey.D.Luffy (Errata) (P-001) [One Piece Promotion Cards]", "Near Mint Foil", "", ""},
 	})
 	// The volume's own cards have an alternate art instead
 	var own []string
@@ -121,7 +125,7 @@ func TestOnePiece(t *testing.T) {
 	if own[0] == own[1] {
 		t.Errorf("PRB02-003a and its plain card are both %s", own[0])
 	}
-	// A DON!! card has no number to be told by, and is a card all the same
+	// A DON!! card told by neither a number nor its wording is a card all the same
 	l, _ := bracketGame(b.Game, product{Title: "DON!! Card (Gold) [Royal Blood]"}, variant{Title: "Near Mint"})
 	_, err := matchGame(b, l)
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) {
@@ -301,6 +305,7 @@ func TestSkuGame(t *testing.T) {
 	}{
 		{matcher.GamePokemon, "Silvally GX (Secret) (119/111) - Holofoil - Secret Rare", "SM - Crimson Invasion", "PKM-CIN-119-HF-SR-149141-1", "", "Silvally GX|SM04|119|holofoil"},
 		{matcher.GameOnePiece, "Thousand Sunny (Pirate Foil) (ST14-017) - Premium Booster -The Best- Vol. 2 Foil", "Premium Booster -The Best- Vol. 2", "ONE-ST14-017-C-F-656251-1", "", "Thousand Sunny|PRB02|ST14-017|foil"},
+		{matcher.GameOnePiece, "DON!! Card - Super Pre-Release Starter Deck 1: Straw Hat Crew", "Super Pre-Release Starter Deck 1: Straw Hat Crew", "ONE-DON!!-NF-434340-1", "", "[ST-01-PRE] DON!! Card|nonfoil"},
 		{matcher.GameRiftbound, "Mel - Soul's Reflection (151/166) - Vendetta Foil", "Vendetta", "RIF-VEN-151-706112-1", "", "Soul's Reflection|VEN|151|foil"},
 		{matcher.GameLorcana, "Tootles - Lost Boy (76/204) - Azurite Sea", "Azurite Sea", "LOR-AS-076-NF-588068-1", "", "Tootles - Lost Boy|6|76|nonfoil"},
 		// The number stands in brackets, or between dashes
