@@ -14,6 +14,17 @@ import (
 // B", where the datastore numbers its arts.
 var letteredRE = regexp.MustCompile(`^(?:Tempest|\d+th Edition) [A-D]$`)
 
+// schemeSets are the sets of oversized schemes.
+var schemeSets = []string{"Archenemy Schemes", "Archenemy: Nicol Bolas Schemes", "DCI Promos"}
+
+// shelfSets are the sets of the shelves that hold several, the first with a
+// card being its own.
+var shelfSets = map[string][]string{
+	"Archenemy Schemes":           schemeSets,
+	"Archenemy Schemes Oversized": schemeSets,
+	"Secret Lair Drop":            {"Secret Lair Drop", "Secret Lair Promo"},
+}
+
 // frames are the wordings of a frame that is not the plain one.
 var frames = []string{"Alternate Art", "Borderless", "Dungeon Module", "Extended Art", "Showcase"}
 
@@ -69,11 +80,16 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 		// Its shelf holds MagicFest's too
 		in.Edition = "Grand Prix Promos"
 	}
-	if slices.Contains(l.words, "Future Frame") && strings.Contains(in.Edition, "Mystery Booster") {
+	reframed := slices.Contains(l.words, "Future Frame") || slices.Contains(l.words, "White Border")
+	if reframed && strings.Contains(in.Edition, "Mystery Booster") {
 		in.Edition = "Mystery Booster 2"
 	}
 	if slices.Contains(l.words, "2024 Standard Showdown") {
 		in.Edition = "MKM Standard Showdown"
+	}
+	year := eventYearRE.FindStringSubmatch(wording)
+	if year != nil && holds(b, eventSets[year[1]]+" "+year[2], l.name) {
+		in.Edition = eventSets[year[1]] + " " + year[2]
 	}
 	launch := slices.Contains(l.words, "Launch Promo")
 	if launch {
@@ -89,8 +105,11 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 			return id, nil
 		}
 	}
-	if in.Edition == "Secret Lair Drop" && !holds(b, in.Edition, l.name) && holds(b, "Secret Lair Promo", l.name) {
-		in.Edition = "Secret Lair Promo"
+	for _, name := range shelfSets[in.Edition] {
+		if holds(b, name, l.name) {
+			in.Edition = name
+			break
+		}
 	}
 	edition := in.Edition
 	cardID, err := b.Match(&in)
