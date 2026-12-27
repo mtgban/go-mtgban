@@ -129,7 +129,7 @@ const (
 	slabScoreExpr  = `(10(?:[.,’]\d+)?|[1-9](?:[.,’]\d+)?)`
 
 	// The words that may stand between a description's opening and its slab.
-	slabOpeningWords = `(?:(?:GRADED|GRADAT[AO]|SLAB|MINT)[\s:-]+)*`
+	slabOpeningWords = `(?:(?:GRADED?|GRADAT[AO]|SLAB|GEM|MINT|NM|MT)[\s:;,()-]+)*`
 
 	// A score ends short of any letter, digit or ordinal mark, past the quad and
 	// basic subgrade marks of BGS: "9.5Q+", "9quad++".
@@ -138,7 +138,7 @@ const (
 
 // reSlab reads a grader and its score off a listing's description, the only
 // place Card Trader names them: "[PSA 10.0 Gem-Mint]", "bgs 8,5", "CGC grade 9".
-var reSlab = regexp.MustCompile(`(?i)\b` + slabGraderExpr + `[\s:=\]-]*` +
+var reSlab = regexp.MustCompile(`(?i)\b` + slabGraderExpr + `[\s:=()\[\]-]*` +
 	`(?:(?:GEM|MINT|MT|NEAR|NM|EX|VG|GOOD|FAIR|FR|POOR|PR|PR[IE]STINE|BLACK|LABEL|BLACKLABEL|UNIVERSAL|GRADED|GRADE|GRADING|GRADAT[AO]|VOTO)[\s:+/-]+)*` +
 	slabScoreExpr + slabScoreEnd)
 
@@ -147,7 +147,7 @@ var reSlab = regexp.MustCompile(`(?i)\b` + slabGraderExpr + `[\s:=\]-]*` +
 // no word follows the grader, and without a word for the grade the two end the
 // description, "9.5 bgs", "MANGA 10 AIGRADING".
 var reSlabScoreFirst = regexp.MustCompile(`(?i)(?:\b(?:GRADED?|GRADAT[AO])\s+` +
-	slabScoreExpr + `\s+(?:BY\s+` + slabGraderExpr + `\b|` + slabGraderExpr + `(?:\s*[^\s\pL\pN]|\s*$))` +
+	slabScoreExpr + `\s+(?:(?:BY|DA)\s+` + slabGraderExpr + `\b|` + slabGraderExpr + `(?:\s*[^\s\pL\pN]|\s*$))` +
 	`|(?:^|\s)` + slabScoreExpr + `\s+(?:GEM\s+)?(?:MINT\s+)?` + slabGraderExpr + `$)`)
 
 // reSlabGrader is the first grader a description names, which may compare
@@ -168,7 +168,7 @@ var reSlabTag = regexp.MustCompile(`^\[([^\]]+)\]`)
 // reSlabOpening is a description that opens by naming the slab and its score,
 // "BGS 8.5 (9 - 8 - 8.5 - 8.5)", "[PSA 10] graded": sellers who leave the
 // graded flag off still word it so.
-var reSlabOpening = regexp.MustCompile(`(?i)^\s*\[?\s*` + slabOpeningWords + slabGraderExpr + `[\s:=\]-]*` +
+var reSlabOpening = regexp.MustCompile(`(?i)^[\s(\[]*` + slabOpeningWords + slabGraderExpr + `[\s:=()\[\]-]*` +
 	slabOpeningWords + slabScoreExpr + slabScoreEnd)
 
 // reSlabRaw reads the rest of a description past its opening score as calling
