@@ -25,9 +25,9 @@ const (
 // gameBrands are how the shops write each game's name.
 var gameBrands = map[matcher.Game]*regexp.Regexp{
 	matcher.GameMagic:         regexp.MustCompile(`(?i)\b(?:magic:? the gathering|mtg)\b(?: universes beyond\b)?`),
-	matcher.GamePokemon:       regexp.MustCompile(`(?i)\bpok[eé]?mon\b(?: tcg\b)?`),
-	matcher.GameYuGiOh:        regexp.MustCompile(`(?i)(?:\byu-?gi-?oh\b!?|\bygo\b)(?: tcg\b)?`),
-	matcher.GameOnePiece:      regexp.MustCompile(`(?i)\bone piece\b(?: (?:card game|tcg|cg)\b)?`),
+	matcher.GamePokemon:       regexp.MustCompile(`(?i)\bpok[eé]?mon\b(?: (?:tcg|trading card game)\b)?`),
+	matcher.GameYuGiOh:        regexp.MustCompile(`(?i)(?:\byu-?gi-?oh\b!?|\bygo\b)(?: (?:tcg|trading card games?)\b)?`),
+	matcher.GameOnePiece:      regexp.MustCompile(`(?i)\bone piece\b(?: (?:(?:trading )?card game|tcg|cg)\b)?`),
 	matcher.GameLorcana:       regexp.MustCompile(`(?i)(?:\bdisney )?\blorcana\b(?: tcg\b)?`),
 	matcher.GameRiftbound:     regexp.MustCompile(`(?i)\[?\briftbound\b(?::? league of legends\b)?(?: (?:tcg|trading card game)\b)?\]?`),
 	matcher.GameGundam:        regexp.MustCompile(`(?i)\[?\bgundam(?:cg)?\b(?: (?:trading )?(?:card game|tcg|cg)\b)?\]?`),
@@ -37,9 +37,9 @@ var gameBrands = map[matcher.Game]*regexp.Regexp{
 
 var (
 	// notSealedRe matches what the shops shelve beside sealed product.
-	notSealedRe = regexp.MustCompile(`(?i)\b(?:sleeves?|deck box(?:es)?|deck case|play ?mats?|portfolio|album|toploaders?|deck protectors?|dice|spindown|guide|code card|empty|sticker|puzzle|token|gundam assemble|complete set|legendary deck building|repack|mystery box|dividers|pin|event|storage box|n[mp] promo|art card|card case|acrylic|protector|(?:collector'?s|zip|card) binder|xenoskin|zipfolio|flexxfolio|notebook|goods set|bulk|pro-binder|binder only|life (?:pad|counter)|deckbox|sleeving pack|boulder 100\+?|keychain|jumbo cards?|counter markers?|figure (?:&|and) card|loose cards)\b|\bcoins?$`)
+	notSealedRe = regexp.MustCompile(`(?i)\b(?:sleeves?|deck box(?:es)?|deck case|play ?mats?|portfolio|album|toploaders?|deck protectors?|dice|spindown|guide|code card|empty|sticker|puzzle|token|gundam assemble|complete set|legendary deck building|repack|mystery box|dividers|pin|event|storage box|n[mp] promo|art card|card case|acrylic|protector|(?:collector'?s|zip|card) binder|xenoskin|zipfolio|flexxfolio|notebook|goods set|bulk|pro-binder|binder only|life (?:pad|counter)|deckbox|sleeving pack|boulder 100\+?|keychain|jumbo cards?|counter markers?|figure (?:&|and) card|loose cards|portfolios|glimmers? of the realms?|advent calendar of|model kit|grand ship collection|chopper robot|thousand sunny|anime heroes|sound loader|pre-built deck|sealed promos|9 ?pkt|panini|upper deck (?:fleer|dc)|kakawow|overpower|weiss schwarz|hololive|union arena|shadowverse|totym|godzilla card game|one-touch|battlemat|alcove flip|oversized coin|interactive encyclopedia|lorebook|metal coin|3-ring|relic tokens|trading stickers|accessories bundle|gaming trove|sanctum box)\b|\b(?:coins?|die)$`)
 	// foreignRe matches the short marks of a printing that is not English.
-	foreignRe = regexp.MustCompile(`\((?:FR|JP|J|DE|IT|ES|KR|CN)\)|\b(?:Boite|Coffret|(?i:fran[cç]ais))`)
+	foreignRe = regexp.MustCompile(`\((?:FR|JP|JAP|JPN|J|DE|IT|ES|KR|CN)\)|\[(?:SPA|JAP|JPN|KOR|RUS|POR|GER|FRE|ITA)\]|\bFR$|\b(?:Boite|Coffret|(?i:fran[cç]ais))`)
 	// severalRe matches a listing that sends any one of several products.
 	severalRe = regexp.MustCompile(`(?i)\b(?:random|assorted|styles may vary|box sets|pack lots?|both)\b|(?:^|[^(\d])\d+ prerelease packs\b`)
 	// wornRe matches a product whose box is not in new condition.

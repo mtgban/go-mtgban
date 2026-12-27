@@ -118,6 +118,7 @@ func TestFind(t *testing.T) {
 			{"The Hobbit 4 Prerelease Packs", "", Several},
 			{"The Hobbit Play Booster Box (Japanese)", "", Foreign},
 			{"The Hobbit Play Booster Box (FR)", "", Foreign},
+			{"The Hobbit Play Booster Box (JAP)", "", Foreign},
 			{"MTG Secrets of Strixhaven Theme Deck Bundle (EN)", "", NoMatch},
 			// Words of accessories that a product's own name has
 			{"Born of the Gods Event Deck", "Born of the Gods Event Deck", ""},
@@ -172,6 +173,7 @@ func TestFind(t *testing.T) {
 			{"Surging Sparks - Scarlet & Violet - Booster Bundle", "", NoMatch},
 			{"Scarlet & Violet: Surging Sparks Booster Bundle", "", NoMatch},
 			{"Pokemon ME02.5 Ascended Heroes Booster Bundle Box", "", NoMatch},
+			{"Ascended Heroes Booster Bundle Metal Coin", "", Other},
 			{"Pokemon ME04 Chaos Rising Checklane Blister - Toxel", "Chaos Rising Single Pack Blister [Toxel]", ""},
 			// A set has a blister of each of several cards
 			{"Pokemon TCG ME04 Chaos Rising Checklane Blister (EN)", "", NoMatch},
