@@ -66,6 +66,18 @@ var tcgplayerIDWins = map[int]bool{
 	421290: true,
 	421291: true,
 	421292: true,
+	// Rinascimento's Urza lands, each carrying the id of another art
+	42177: true,
+	42178: true,
+	42179: true,
+	42181: true,
+	42184: true,
+	42185: true,
+	42187: true,
+	42200: true,
+	42202: true,
+	42204: true,
+	42205: true,
 }
 
 // neverPrintedPromos lists "<Set> Promos" blueprints no printing answers to,
