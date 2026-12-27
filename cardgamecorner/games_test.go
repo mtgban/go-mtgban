@@ -6,17 +6,22 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-func TestPokemonInsert(t *testing.T) {
-	for name, want := range map[string]bool{
-		"Online Code Card (Elite Trainer Box)":          true,
-		"Live Code Card (151 Ultra-Premium Collection)": true,
-		"VSTAR Marker": true,
-		"Eevee Evolutions Tin [Flareon V] (Live Code Card)": false,
-		"Pikachu VSTAR": false,
+func TestNonCard(t *testing.T) {
+	for _, tt := range []struct {
+		game matcher.Game
+		name string
+		want bool
+	}{
+		{matcher.GamePokemon, "Online Code Card (Elite Trainer Box)", true},
+		{matcher.GamePokemon, "Live Code Card (151 Ultra-Premium Collection)", true},
+		{matcher.GamePokemon, "VSTAR Marker", true},
+		{matcher.GamePokemon, "Eevee Evolutions Tin [Flareon V] (Live Code Card)", false},
+		{matcher.GamePokemon, "Pikachu VSTAR", false},
+		{matcher.GameOnePiece, "Watermelon Luffy x Eiichiro Oda Signature Natsucomi Promo", true},
 	} {
-		got := pokemonInsertRe.MatchString(name)
-		if got != want {
-			t.Errorf("pokemonInsertRe(%q) = %t, want %t", name, got, want)
+		got := nonCardRes[tt.game].MatchString(tt.name)
+		if got != tt.want {
+			t.Errorf("nonCardRes[%s](%q) = %t, want %t", tt.game, tt.name, got, tt.want)
 		}
 	}
 }
