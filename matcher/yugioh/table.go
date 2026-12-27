@@ -84,6 +84,9 @@ var editionAliases = map[string]string{
 	"Legendary Collection Kaiba (2025 Reprint)":           "Legendary Collection Kaiba (2020 Date Reprint)",
 	"Legendary Collection Kaiba Mega Pack (2025 Reprint)": "Legendary Collection Kaiba (2020 Date Reprint)",
 
+	"Structure Deck: Seto Kaiba (Reprint)": "Structure Deck: Seto Kaiba",
+	"Structure Deck: Yugi Muto (Reprint)":  "Structure Deck: Yugi Muto",
+
 	"Speed Duel Starter Decks: Destiny Masters":         "Speed Duel Decks: Destiny Masters",
 	"Speed Duel Starter Decks: Duelists of Tomorrow":    "Speed Duel Decks: Duelists of Tomorrow",
 	"Speed Duel Starter Decks: Match of the Millennium": "Speed Duel Decks: Match of the Millennium",
