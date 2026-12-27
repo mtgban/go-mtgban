@@ -70,6 +70,29 @@ The `grader*` tables hold the graders' own figures and are shown on our own
 pages only: never served through an API, feed, export or dataset, and never
 joined into the `ppt*` or `ebay*` tables.
 
+### 6. CGC's words are written as the houses write them
+
+CGC adds words of its own to a set name (the card's language, the set's
+code), writes a Magic number with the set's count, and keeps the rarity in a
+description; `Title` drops them, writes One Piece variants in the houses'
+words, and writes the rarity only where it tells one number's products apart
+(Gundam, Yu-Gi-Oh!) or marks a copy the catalog does not sell (Lorcana's
+"Demo").
+
+### 7. A plain printing is read only where its set shows CGC names finishes
+
+CGC names a card's finish or edition and leaves the plain one unsaid. A CGC
+card whose title leaves the printing open is read again with the game's plain
+words ("Non-Holo", "Non-Foil", "Unlimited") and placed only where exactly one
+plain printing comes of it; a card left on several products is placed only
+where each of them is one of its finishes. This is done only in a set in
+which some card of the game names one of the game's other finishes in its
+variant, read as words and never after "Non" ("Winner (Non-Foil)" names
+none): elsewhere nothing shows that CGC's silence means the plain printing.
+That evidence is read from every card of the game before the pass but is not
+part of the pending test, so a set that gains or loses its evidence moves its
+other cards only when they are matched again (`-all`, or a new version).
+
 ## Alternatives
 
 - **A reading of its own per game, working on the grader's fields.** It
@@ -82,6 +105,9 @@ joined into the `ppt*` or `ebay*` tables.
 - **Write the grade the card's grader lists.** A grader's card has none; a
   made-up grade would be stored as if it were a fact.
 - **Prune verdicts of cards no longer listed.** Cards are never deleted.
+- **Read every card of no finish as its plain printing.** In a set where CGC
+  names no finish on any card (a Buy-a-Box promo, a Secret Lair drop of
+  borderless cards only) its silence says nothing of the printing.
 
 ## Consequences
 

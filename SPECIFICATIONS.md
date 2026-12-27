@@ -2249,19 +2249,69 @@ Lorcana, Riftbound, Gundam; `auctionmatch.StoredName` names them).
 
 **A card becomes a title.** `Title` writes the card as an auction house would
 write a slab: the year, the game's words ("Pokemon", "One Piece"), a language
-other than English, the set name, the variant, the card's name, `#` and the
-number, the grader in capitals and a grade of 10, each part left out where the
-card has none. The game's title matcher (`slabtitle`) then reads that title,
+other than English, the set name, the variant, the rarity (only where it tells
+products apart, below), the card's name, `#` and the number, the grader in
+capitals and a grade of 10, each part left out where the card has none. The game's title matcher (`slabtitle`) then reads that title,
 so a grader's card is placed by the rules that place a house's slab and every
 fix to them applies here. The grade is a stand-in: the title matchers place a
 title only when it names a slab, and a grader's card has no grade, so the
 verdict is stored without the slab it read (grader, grade and label are
 empty). Where a grader names a set in words the matcher does not read,
 `gradermatch/data/set_names.json` maps the grader's set name to the one the
-matcher reads, by grader and game. PSA's brand opens with the game's words
-("POKEMON ..."), which are dropped, as the title writes them itself. CGC's
-description (a rarity such as "Uncommon") is left out: no house writes it in a
-title.
+matcher reads, by grader and game. A CGC name is looked up without its
+language but with its set's code ("Mega-Pack Tin (MP25)"), so an alias never
+takes in a set of another code; only a name with no alias loses its code.
+PSA's brand opens with the game's words
+("POKEMON ..."), which are dropped, as the title writes them itself.
+
+CGC's words are written as the houses write them:
+
+- Its set name loses the card's language (" - English") and the set's code,
+  in brackets ("Unleashed (UNL)", "Hyperia City (EN 14)") or before "EN"
+  ("Surging Sparks - SSP EN"); a year in brackets stays. A Magic set opening
+  "SLD: " is the catalog's one Secret Lair Drop.
+- A One Piece variant in CGC's words ("(Borderless) Alt Art", "SP Ver. (SP
+  next to number)") is written in the houses' ("Alt Art", "SP").
+- A Magic number loses the set's count CGC writes after it ("089/287" is
+  "#089"), which the title readers do not take as a collector number.
+- CGC's description is a rarity no house writes in a title, and is left out,
+  except where the rarity tells one number's products apart: Gundam's ("R",
+  "LR+", a plus naming the parallel) and Yu-Gi-Oh!'s, in the houses' words
+  ("(Diag. Pat) Sec Rare" is "Secret Rare"; one still in brackets is left
+  out). Lorcana's "Demo" marks The First Chapter's demo copies, which the
+  catalog does not sell, and is written so that they are not read as the
+  set's own copy.
+
+**The plain printing.** CGC names a card's finish or edition ("Reverse Holo",
+"Foil", "Cold Foil", "1st Edition") and leaves the plain one unsaid. Where a
+CGC card's title leaves the printing open (Ambiguous, `printing` or
+`several_cards`), its variant is none or one CGC also writes with a finish
+("Borderless" beside "Foil Borderless"), and its set is one in which a card of
+the game, pending or not, names one of the game's other finishes in its
+variant ("Reverse Holo" or "1st Edition" for Pokemon, "Foil" for Magic, Lorcana
+and Riftbound, "1st Edition" for Yu-Gi-Oh!; `Run` reads these sets before the
+pass), the title is read again with each of the game's plain words
+("Non-Holo" and "Holo" for Pokemon, "Non-Foil" for Magic, Lorcana and
+Riftbound, "Unlimited" for Yu-Gi-Oh!). The card is placed only where exactly one plain printing of a
+product the first reading left comes of them; a Pokemon card sold both
+non-holo and holo stays Ambiguous. A card left on `several_cards` is placed
+only where the catalog sells its finishes as products of their own: it is read
+with each of the game's other finishes too, and every product it was left on
+must be reached by a finish's reading (the product it places, or those it is
+left between, as Pokemon's reverse holo patterns); a product no finish reaches
+is another card, and the card stays Ambiguous. A set in which CGC names no
+finish (a Buy-a-Box promo, a Secret Lair drop of borderless cards only) gives
+no sign that its silence means the plain printing, and its cards stay as the
+title left them. A finish is read as words, in any case, and not after "Non":
+CGC's "Winner (Non-Foil)" or "Non-Foil Art/Text", written of 34 Magic cards in
+13 sets, names the plain printing and is no sign of a foil, and "Foiled" is no
+"Foil". This evidence is
+not part of the pending test, in either direction: a card that first names a
+finish in its set moves the set's other cards only when they are matched again
+(`-all`, or a new version), and where the evidence is withdrawn (the only card
+naming a finish is renamed or leaves the set) the cards it placed keep those
+placements until an `-all` run. The verdict's method ends
+`+cgc_plain_printing`.
 
 **`no_set`.** A card with no set wording left to write (no set name, or a PSA
 brand that is only the game's words) is not matched: a title naming no set
@@ -2314,8 +2364,10 @@ dropped or misnamed table is not silent. The database role needs `SELECT` on
 
 **Tests.** `gradermatch`'s tests pin the title, the version and the real
 statements against a recording `database/sql` driver; `TestGolden` places the
-cards of `testdata/<game>_golden.tsv` under the game's datastore (Magic's
-table exists so far; a game whose table is absent is skipped). The CI job of
+cards of `testdata/<game>_golden.tsv` under the game's datastore (each game
+with a title matcher has one; a game whose table is absent is skipped), the
+table's own cards telling the sets in which CGC names a finish; a row may hold
+a thirteenth column, the verdict's method, which then holds too. The CI job of
 each game that has a title matcher runs `./gradermatch/...`, so the golden
 runs under that game's datastore (§2.7); the Gundam job, which runs
 `cmd/auctionmatch`, runs `./cmd/gradermatch/...` too.

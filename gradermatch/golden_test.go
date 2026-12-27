@@ -13,6 +13,15 @@ import (
 	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/slabtitle"
+
+	// Each game's loader, so that gametest.Backend reads its datastore.
+	_ "github.com/mtgban/go-mtgban/matcher/gundam"
+	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
+	_ "github.com/mtgban/go-mtgban/matcher/onepiece"
+	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
+	_ "github.com/mtgban/go-mtgban/matcher/riftbound"
+	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
 )
 
 // updateGolden holds a -update-graders-<game> flag per game with a title
@@ -33,7 +42,8 @@ func goldenFlags() map[matcher.Game]*bool {
 const goldenVersionPrefix = "# matcher version: "
 
 // A golden row's columns: the card as the grader's table stores it, then the
-// verdict it pins.
+// verdict it pins: status, product, printing and, where a row holds a
+// thirteenth column, colMethod, the method too.
 const (
 	colGrader = iota
 	colRef
@@ -48,6 +58,7 @@ const (
 	colProduct
 	colPrinting
 	goldenColumns
+	colMethod = goldenColumns
 )
 
 // goldenLine is one line of a golden table: its text without the line end,
@@ -77,8 +88,9 @@ func readGoldenTable(data []byte, stored string) ([]goldenLine, int, error) {
 			version = len(lines)
 		case text != "" && !strings.HasPrefix(text, "#"):
 			fields := strings.Split(text, "\t")
-			if len(fields) != goldenColumns {
-				return nil, 0, fmt.Errorf("golden row has %d fields, want %d: %q", len(fields), goldenColumns, text)
+			if len(fields) != goldenColumns && len(fields) != colMethod+1 {
+				return nil, 0, fmt.Errorf("golden row has %d fields, want %d or %d: %q", len(fields), goldenColumns,
+					colMethod+1, text)
 			}
 			year, err := strconv.Atoi(fields[colYear])
 			if err != nil {
@@ -101,14 +113,21 @@ func readGoldenTable(data []byte, stored string) ([]goldenLine, int, error) {
 	return lines, version, nil
 }
 
-// verdictColumns spells a verdict as a golden row's last columns.
-func verdictColumns(verdict slabtitle.Verdict) []string {
-	return []string{string(verdict.Status), strconv.FormatInt(verdict.ProductID, 10), verdict.Printing}
+// verdictColumns spells a verdict as a golden row's last columns, the
+// method among them where the row holds one.
+func verdictColumns(verdict slabtitle.Verdict, method bool) []string {
+	columns := []string{string(verdict.Status), strconv.FormatInt(verdict.ProductID, 10), verdict.Printing}
+	if method {
+		columns = append(columns, verdict.Method)
+	}
+	return columns
 }
 
 // Each game's golden table of graders' cards, testdata/<game>_golden.tsv,
 // is matched under the game's datastore (gametest.Backend) exactly as Run
-// matches a card, and each row's status, product and printing hold; a game
+// matches a card, the table's own cards standing for the game's in telling
+// the sets in which CGC names a finish (namedSets), and each row's status,
+// product and printing hold, and its method where it states one; a game
 // whose table is absent is skipped. With -update-graders-<game> the table is
 // rewritten with the verdicts given now and the current version, every
 // other byte kept.
@@ -145,13 +164,20 @@ func runGolden(t *testing.T, game matcher.Game) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	var cards []Card
+	for _, line := range lines {
+		if line.card != nil {
+			cards = append(cards, *line.card)
+		}
+	}
+	named := namedSets(cards)
 	rows := 0
 	for i, line := range lines {
 		if line.card == nil {
 			continue
 		}
 		rows++
-		got := verdictColumns(verdictOf(m.Match, *line.card))
+		got := verdictColumns(verdictOf(m.Match, named, *line.card), len(line.fields) > colMethod)
 		want := line.fields[colStatus:]
 		if updating {
 			if strings.Join(got, "\t") != strings.Join(want, "\t") {
