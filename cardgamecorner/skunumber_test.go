@@ -6,6 +6,7 @@ import (
 	"github.com/mtgban/go-mtgban/internal/gametest"
 	"github.com/mtgban/go-mtgban/matcher"
 
+	_ "github.com/mtgban/go-mtgban/matcher/magic"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"
 )
 
@@ -125,5 +126,27 @@ func TestMatchByShelfCode(t *testing.T) {
 	id, err := matchYuGiOh(cgc, &card, 0, input)
 	if err != nil || id != "pck-001_91481_unlimited" {
 		t.Errorf("matchYuGiOh() = %q, %v, want pck-001_91481_unlimited", id, err)
+	}
+}
+
+// A SKU the table places on an etched printing sells it as its foil, next to
+// the plain card's non-foil.
+func TestEtchedSKU(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameMagic)
+	for finish, want := range map[string]string{"Foil": "etched", "Non Foil": "nonfoil"} {
+		card := storeCard{Name: "Gruul Signet", Number: "288", SKU: "SLDAN0288", Variants: []storeVariant{{Foil: finish, Language: "EN"}}}
+		input, err := preprocess(b, &card, 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		id, err := b.Match(input)
+		if err != nil {
+			t.Errorf("%s: %v", finish, err)
+			continue
+		}
+		co, err := b.GetUUID(id)
+		if err != nil || co.SetCode != "SLD" || co.Number != "288" || co.Finish != want {
+			t.Errorf("%s landed on %v, want SLD 288 %s", finish, co, want)
+		}
 	}
 }

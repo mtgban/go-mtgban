@@ -164,11 +164,17 @@ func preprocess(b *matcher.Backend, card *storeCard, index int) (*matcher.InputC
 			return nil, err
 		}
 		name, _, _ := strings.Cut(card.Name, " (")
+		foil := card.Variants[index].Foil == "Foil"
+		// The etched printing a row names is the SKU's foil copies alone
+		number := named.number
+		if !foil {
+			number = strings.TrimSuffix(number, " Foil Etched")
+		}
 		return &matcher.InputCard{
 			Name:      cmp.Or(named.name, name),
 			Edition:   set.Name,
-			Variation: named.number,
-			Foil:      card.Variants[index].Foil == "Foil",
+			Variation: number,
+			Foil:      foil,
 			Finish:    gameFinish(b.Game, card, card.Variants[index], false),
 		}, nil
 	}
