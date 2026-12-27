@@ -52,6 +52,7 @@ func TestMatch(t *testing.T) {
 		{"Into the Roil (Promo Pack)", "Zendikar Rising", "ZNR", "387", "nonfoil"},
 		{"[FOIL] Lingering Souls", "Friday Night Magic Promo", "F12", "9", "foil"},
 		{"Aether Vial (DST)", listSet, "PLST", "DST-91", "nonfoil"},
+		{"Isochron Scepter", secretLair, "SLC", "9", "nonfoil"},
 		{"Emblem - Chandra, Awakened Inferno", "Core Set 2020", "TM20", "11", "nonfoil"},
 
 		// The matcher does not know the versions, and answers with the ordinary card
@@ -150,14 +151,14 @@ func TestPlace(t *testing.T) {
 		{"85762", "[FOIL] Generous Gift", sld, "Ayako Ishiguro", "369"},
 		{"94096", "[FOIL] Blasphemous Act", sld, "Martin Ansin", "322"},
 		{"134209", "Buried Alive (Borderless)", sld, "Filipe Pagliuso", "1673"},
-		// The datastore has none by WolfSkullJack. The foil claims a card alone, but
-		// two others claim its nonfoil
-		{"114830", "Dragonlord Silumgar", sld, "WolfSkullJack", ""},
-		{"114831", "[FOIL] Dragonlord Silumgar", sld, "WolfSkullJack", ""},
+		// The foil claims a card alone, but two others claim its nonfoil
+		{"114830", "Dragonlord Silumgar", sld, "WolfSkullJack", "9"},
+		{"114831", "[FOIL] Dragonlord Silumgar", sld, "WolfSkullJack", "9"},
 		{"3", "Dragonlord Silumgar", sld, "Alison Johnstun", "1974"},
 		// The same card in another language
 		{"4", "Elvish Mystic", sld, "Ekaterina Burmak", "805"},
 		{"5", "K'rrik, Son of Yawgmoth (Phyrexian)", sld, "Chase Stone", "1204"},
+		{"8", "Deathrite Shaman", sld, "Mark Riddick", "2012"},
 		// The matcher answers with the one of another set
 		{"111298", "Themberchaud", sld, "Yang Luo", "728"},
 		{"151300", "[FOIL] Casey Jones, Vigilante", tmt, "Koji Nishino", "286"},
