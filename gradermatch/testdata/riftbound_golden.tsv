@@ -1,0 +1,94 @@
+# matcher version: graders-riftbound-1304
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
+# Riftbound cards, drawn across its English sets. Each matched card was checked against the Riftbound
+# datastore: the product of that set and number, named as the card or, for a legend, under its title, and its
+# printing; a common or uncommon of no variant is the non-foil one where CGC writes "Foil" of a card of its set.
+# The ambiguous rows stay so: an overnumbered card beside its signed copy of the same number, a promo whose
+# event the catalogue does not name, or a common of a set where CGC names no foil; the rejected rows are sample decks, tokens and sets the catalogue does not sell.
+# A row may hold a thirteenth column, the verdict's method, which then holds too. A card of no finish is read as
+# its plain printing only in a set where another card of the table names a finish, as Run reads the game's.
+cgc	2270431	Origins (OGN) - English	Darius	243/298	2025		Epic (Orange Pentagon)	English	matched	653039	Foil
+cgc	2717190	Vendetta (VEN) - English	Akali	189*/166	2026	Signature	Overnumbered (Hexagon and Overnumber)	English	matched	709668	Foil
+cgc	2439230	Spiritforged (SFD) - English	Ornn	085a/221	2026		Alt Art (Hexagon)	English	matched	666461	Foil
+cgc	2567306	Unleashed (UNL) - English	Pyke	145a/219	2026		Alt Art (Hexagon)	English	matched	684608	Foil
+cgc	2790960	Radiance (RAD) - English	Riven	114/167	2026		Epic (Orange Pentagon)	English	matched	723219	Foil
+cgc	2270515	Origins Proving Grounds (OPG) - English	Tibbers	018/024	2025		Epic (Orange Pentagon)	English	matched	653153	Normal
+cgc	2284771	Origins (OGN) - English	Teemo	307*/298	2025	Signature	Overnumbered (Hexagon and Overnumber)	English	matched	653110	Foil
+cgc	2724544	Vendetta (VEN) - English	Ambessa	136/166	2026		Epic (Orange Pentagon)	English	matched	706001	Foil
+cgc	2439433	Spiritforged (SFD) - English	Order Rune	R06	2026		Common (Circle)	English	matched	678184	Normal
+cgc	2722577	Unleashed (UNL) - English	Fury Rune	R01a	2026		Alt Art (Hexagon)	English	matched	692932	Foil
+cgc	2791031	Radiance (RAD) - English	Evelynn	153/167	2026		Rare (Purple Diamond)	English	matched	722844	Foil
+cgc	2270510	Origins Proving Grounds (OPG) - English	Garen	013/024	2025		Epic (Orange Pentagon)	English	matched	653148	Normal
+cgc	2270289	Origins (OGN) - English	Viktor	117/298	2025		Rare (Purple Diamond)	English	matched	652899	Foil
+cgc	2724798	Vendetta (VEN) - English	Shadow Dash	148/166	2026		Epic (Orange Pentagon)	English	matched	707683	Foil
+cgc	2439348	Spiritforged (SFD) - English	Ornn	189/221	2026		Rare (Purple Diamond)	English	matched	664924	Foil
+cgc	2567163	Unleashed (UNL) - English	Jhin	022/219	2026		Rare (Purple Diamond)	English	matched	684489	Foil
+cgc	2790877	Radiance (RAD) - English	Chaos Rune	R05a	2026		Alt Art (Hexagon)	English	matched	722859	Foil
+cgc	2270506	Origins Proving Grounds (OPG) - English	Master Yi	009/024	2025		Epic (Orange Pentagon)	English	matched	653144	Normal
+cgc	2270188	Origins (OGN) - English	Darius	027/298	2025		Rare (Purple Diamond)	English	matched	652798	Foil
+cgc	2724715	Vendetta (VEN) - English	Nasus	145/166	2026		Rare (Purple Diamond)	English	matched	706015	Foil
+cgc	2439157	Spiritforged (SFD) - English	Ferrous Forerunner	021/221	2026		Rare (Purple Diamond)	English	matched	666364	Foil
+cgc	2567367	Unleashed (UNL) - English	Diana	197/219	2026		Rare (Purple Diamond)	English	matched	684103	Foil
+cgc	2790986	Radiance (RAD) - English	Seraphic Wyvern	92/167	2026		Epic (Orange Pentagon)	English	matched	723428	Foil
+cgc	2270519	Origins Proving Grounds (OPG) - English	Final Spark	022/024	2025		Epic (Orange Pentagon)	English	matched	653157	Normal
+cgc	2270293	Origins (OGN) - English	Ahri	119a/298	2025		Alt Art (Hexagon)	English	matched	653231	Foil
+cgc	2722966	Vendetta (VEN) - English	Ahri	SP3/006	2026		Special Alt Art (Hexagon / No a/b/c in #)	English	matched	705996	Foil
+cgc	2439266	Spiritforged (SFD) - English	Ancient Henge	117/221	2026		Epic (Orange Pentagon)	English	matched	666481	Foil
+cgc	2567166	Unleashed (UNL) - English	Rengar	024/219	2026		Rare (Purple Diamond)	English	matched	685487	Foil
+cgc	2790868	Radiance (RAD) - English	Seraphine	138a/167	2026		Alt Art (Hexagon)	English	matched	722336	Foil
+cgc	2270504	Origins Proving Grounds (OPG) - English	Garen	007/024	2025		Rare (Purple Diamond)	English	matched	653142	Normal
+cgc	2270252	Origins (OGN) - English	Whiteflame Protector	082/298	2025		Epic (Orange Pentagon)	English	matched	652862	Foil
+cgc	2724772	Vendetta (VEN) - English	Renekton	019a/166	2026		Alt Art (Hexagon)	English	matched	706090	Foil
+cgc	2439428	Spiritforged (SFD) - English	Mind Rune	R03a	2026		Alt Art (Hexagon)	English	matched	678229	Foil
+cgc	2567314	Unleashed (UNL) - English	Vex	150a/219	2026		Alt Art (Hexagon)	English	matched	685950	Foil
+cgc	2790883	Radiance (RAD) - English	Ziggs	023a/167	2026		Alt Art (Hexagon)	English	matched	722347	Foil
+cgc	2270511	Origins Proving Grounds (OPG) - English	Lux	014/024	2025		Epic (Orange Pentagon)	English	matched	653149	Normal
+cgc	2270283	Origins (OGN) - English	Kai'Sa	112/298	2025		Rare (Purple Diamond)	English	matched	652893	Foil
+cgc	2724687	Vendetta (VEN) - English	Lightning Rush	156/166	2026		Epic (Orange Pentagon)	English	matched	706056	Foil
+cgc	2439335	Spiritforged (SFD) - English	Azir	177a/221	2026		Alt Art (Hexagon)	English	matched	666474	Foil
+cgc	2567300	Unleashed (UNL) - English	Conscription	140/219	2026		Rare (Purple Diamond)	English	matched	686331	Foil
+cgc	2439185	Spiritforged (SFD) - English	Poro Snax	046/221	2026		Uncommon (Triangle)	English	matched	666842	Normal	number_name_set+cgc_plain_printing
+cgc	2567155	Unleashed (UNL) - English	Right of Conquest	015/219	2026		Uncommon (Triangle)	English	matched	685584	Normal
+cgc	2270345	Origins (OGN) - English	Cemetery Attendant	165/298	2025		Common (Circle)	English	ambiguous	0	
+cgc	2724535	Vendetta (VEN) - English	Affectionate Poro	024/166	2026		Common (Circle)	English	ambiguous	0	
+cgc	2439182	Spiritforged (SFD) - English	Emperor's Divide	043/221	2026		Uncommon (Triangle)	English	matched	666839	Normal
+cgc	2567321	Unleashed (UNL) - English	Loyal Poro	156/219	2026		Common (Circle)	English	matched	684611	Normal
+cgc	2270174	Origins (OGN) - English	Pouty Poro	013/298	2025		Common (Circle)	English	ambiguous	0	
+cgc	2439180	Spiritforged (SFD) - English	Apprentice Smith	041/221	2026		Uncommon (Triangle)	English	matched	666583	Normal
+cgc	2567225	Unleashed (UNL) - English	Gustwalker	075/219	2026		Uncommon (Triangle)	English	matched	685196	Normal
+cgc	2270404	Origins (OGN) - English	Vanguard Captain	218/298	2025		Common (Circle)	English	ambiguous	0	
+cgc	2439283	Spiritforged (SFD) - English	Beast Below	132/221	2026		Uncommon (Triangle)	English	matched	666836	Normal
+cgc	2567284	Unleashed (UNL) - English	Isolate	124/219	2026		Common (Circle)	English	matched	685530	Normal
+cgc	2550248	Tournament Promos - English	Garen	023/024	2026	Spiritforged Nexus Night		English	ambiguous	0	
+cgc	2790988	Radiance (RAD) - English	Ekko	168/167	2026		Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2439401	Spiritforged (SFD) - English	Seal of Discord	234/221	2026		Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2724700	Vendetta (VEN) - English	Mel	195/166	2026		Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2516307	Arcane Box Set (ARC) - English	Viktor	246b/298	2025		Promo	English	ambiguous	0	
+cgc	2791019	Promotional Cards - English	Heimerdinger	132/167	2026	Radiance Pre-Rift	Rare (Purple Diamond)	English	ambiguous	0	
+cgc	2567414	Unleashed (UNL) - English	LeBlanc	235/219	2026		Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2820692	K/DA: Couture Collection - English	Evelynn	002*/005	2026		Showcase	English	ambiguous	0	
+cgc	2841830	Tournament Promos - English	Edge of Night	139/221	2026	Summoner Skirmish Champion		English	ambiguous	0	
+cgc	2759430	Secret Garden Bundle (SGN) - English	Ivern - Green Father	002/003	2026		Promo	English	ambiguous	0	
+cgc	2284768	Origins (OGN) - English	Leona	306/298	2025		Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2817229	Radiance (RAD) - English	Evelynn - Agony's Embrace	175*/167	2026	Signature	Overnumbered (Hexagon and Overnumber)	English	ambiguous	0	
+cgc	2795041	Origins Proving Grounds (OPG) - English	Flash	011/024	2026	Promo (Promo Banner Above Rarity)	Common (Circle)	English	ambiguous	0	
+cgc	2770298	Vendetta (VEN) - English	Shadow Clone // Tentacle	T05 // T06	2026	Vault Promo	Common (Circle)	English	ambiguous	0	
+cgc	2297771	Promotional Cards - English	Ahri	066/298	2025	Launch Exclusive		English	ambiguous	0	
+cgc	2800225	Tournament Promos - English	Calm Rune	042b/298	2025	Origins Nexus Night		English	ambiguous	0	
+cgc	2511937	Origins (OGN) - English	Thousand-Tailed Watcher	116/298	2025	Trial Deck (Sample)	Rare (Purple Diamond)	English	rejected	0	
+cgc	2801205	Secret Garden Bundle (SGN) - English	Bird // Brush	T01 // T03	2026		Token	English	unmatched	0	
+cgc	2790993	Radiance (RAD) - English	Orianna	171*/167	2026	Signature	Overnumbered (Hexagon and Overnumber)	English	unmatched	0	
+cgc	2771359	Promotional Cards - English	Gust	FND-169/298	2024	Jinx Trial Deck (Sample) (White Border)	Common (Circle)	English	rejected	0	
+cgc	2546224	Promotional Cards - English	Buff		2025	Riot Fist Bump		English	unmatched	0	
+cgc	2759573	Promotional Cards - English	Poppy	178a/219	2026	Regional Qualifier Top 8		English	rejected	0	
+cgc	2567137	Unleashed (UNL) - English	Bird	T02	2026		Token	English	unmatched	0	
+cgc	2629658	Insert Cards - English	Equipment		2025			English	unmatched	0	
+cgc	2767211	T1 Worlds Champion Signature Edition (T1S) - English	Xin Zhao	002/005	2026		Alt Art (Hexagon)	English	rejected	0	
+cgc	2801204	Secret Garden Bundle (SGN) - English	Bird // Sprite	T02 // T07	2026		Token	English	rejected	0	
+cgc	2442284	Worlds Bundle (2025) - English	Teemo	263a/298	2025		Promo	English	rejected	0	
+cgc	2768964	T1 Worlds Champion Signature Edition (T1S) - English	Galio	003*/005	2026	Signature	Alt Art (Hexagon)	English	unmatched	0	
+# Foils CGC names, which show it names finishes in these sets; Origins and Vendetta show none, so their plain
+# commons stay ambiguous.
+cgc	2439560	Spiritforged (SFD) - English	Against the Odds	001/221	2026	Foil	Common (Circle)	English	matched	665140	Foil	number_name_set
+cgc	2567421	Unleashed (UNL) - English	Arena Kingpin	001/219	2026	Foil	Common (Circle)	English	matched	685942	Foil

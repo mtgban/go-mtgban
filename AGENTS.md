@@ -382,6 +382,15 @@ written without one. An allowance that allowed no move fails the run once
 the table is written. Git ignores the allow file; delete it once the table
 is written.
 
+`gradermatch`'s tables, `gradermatch/testdata/<game>_golden.tsv`, one per
+game above, state the matcher version too (`gradermatch.Version`, which
+moves with the game's `slabtitle` version and with `composeRevision`), and
+fail even without a datastore when it is stale: a game's `slabtitle` bump
+needs its table regenerated, and a `composeRevision` raise all seven, each
+under its datastore, e.g. `go test ./gradermatch/ -run 'TestGolden/magic$'
+-update-graders-magic`. That regeneration refuses no move, so read the rows
+it logs.
+
 The marketplace reading has tables of its own, run the same way by
 `runMarketGolden`: `slabtitle/testdata/ebay_<game>_cases.tsv`, of titles
 written for the tests, and, from the directory `EBAY_GOLDEN_DIR` names,

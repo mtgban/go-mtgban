@@ -1,0 +1,86 @@
+# matcher version: graders-gundam-1304
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's Gundam
+# cards, drawn across its English sets. Each matched card was checked against the Gundam datastore: the
+# product of that set, number and name, its rarity the one CGC writes (a plus naming the parallel) and its one
+# printing. The ambiguous rows stay so: a plain rarity beside the plus copy of one number, two products of one
+# printing, or a promo whose event the catalogue does not name; the rejected rows are sets the catalogue does
+# not sell as such.
+cgc	2387643	Dual Impact (GD02) - English	Hyaku-Shiki	GD02-072	2025	(Holofoil)	R+	English	matched	659311	Holofoil
+cgc	2260660	Newtype Rising (GD01) - English	Shenlong Gundam	GD01-029	2025	(Holofoil)	R+	English	matched	645360	Holofoil
+cgc	2684023	Eternal Nexus (EB01) - English	Gundam Full Armor (Thunderbolt) (EX)	EB01-009	2026	(Holofoil)	U+	English	matched	702821	Holofoil
+cgc	2258107	Zeon's Rush (ST03) - English	Gaza D	ST03-004	2025	(Holofoil)	C+	English	matched	641519	Holofoil
+cgc	2386417	Iron Bloom (ST05) - English	McGillis' Schwalbe Graze	ST05-007	2025	(Holofoil)	LR+	English	matched	653643	Holofoil
+cgc	2710541	Freedom Ascension (GD05) - English	Dragon Gundam	GD05-035	2026		R+	English	matched	707556	Holofoil
+cgc	2732793	Premium Accessory Set Mobile Suit Gundam Wing - English	Resource - Gundam Sandrock	RP-031	2026		P	English	matched	681978	Holofoil
+cgc	2520750	Steel Requiem (GD03) - English	Kampfer	GD03-017	2026	(Holofoil)	LR++	English	matched	675703	Holofoil
+cgc	2592068	Phantom Aria (GD04) - English	Uso Ewin	GD04-081	2026	(Holofoil)	R+	English	matched	691948	Holofoil
+cgc	2657831	Celestial Drive (ST07) - English	Gundam Kyrios	ST07-007	2026	(Holofoil)	C+	English	matched	671991	Holofoil
+cgc	2080128	Edition Beta - English	Suletta Mercury	ST01-011	2024	(Holofoil)	C+	English	matched	616605	Holofoil
+cgc	2816550	Silent Barrage (ST13) - English	Gundam Aerial	ST13-006	2026	(Holofoil)	LR+	English	matched	720977	Holofoil
+cgc	2794921	Raging Onslaught (ST12) - English	Gundam Epyon	ST12-001	2026		LR+	English	matched	721021	Holofoil
+cgc	2258070	SEED Strike (ST04) - English	Vesalius	ST04-016	2025	(Holofoil)	C+	English	matched	641563	Holofoil
+cgc	2819940	Stardust Trails (GD06) - English	Hamma-Hamma	GD06-020	2026	(Holofoil)	R+	English	matched	727913	Holofoil
+cgc	2258017	Heroic Beginnings (ST01) - English	GM	ST01-005	2025	(Holofoil)	C+	English	matched	641456	Holofoil
+cgc	2816551	Heavy Dominion (ST14) - English	Palace Athene	ST14-003	2026	(Holofoil)	C+	English	matched	720990	Holofoil
+cgc	2810707	Special Booster Bundle 01 - English	EX Base	EXBP-030	2026	(Holofoil)	P	English	matched	717020	Holofoil
+cgc	2628756	Clan Unity (ST06) - English	Fierce Unity	ST06-013	2025	(Holofoil)	C+	English	matched	659114	Holofoil
+cgc	2814360	Generation Pulse (ST10) - English	Phoenix Gundam (Power Unleashed) (EX)	ST10-006	2026	(Holofoil)	LR+	English	matched	702837	Holofoil
+cgc	2790762	Aquatic Assault (ST11) - English	Char's Z'Gok	ST11-001	2026	(Holofoil)	LR+	English	matched	721005	Holofoil
+cgc	2568241	Destiny Ignition (ST09) - English	EX Base	EXB-002	2026	(Holofoil)	C+	English	matched	684037	Holofoil
+cgc	2754802	Deck Build Box Freedom Ascension (SC01) - English	EX Base - Shining Gundam	EXBP-026	2026	(Holofoil)	P	English	matched	708070	Holofoil
+cgc	2258075	Wings of Advance (ST02) - English	Wing Gundam	ST02-001	2025	(Holofoil)	LR+	English	matched	641484	Holofoil
+cgc	2705021	Tournament Promos - English	Cagalli Yula Athha	GD01-096	2025	Championship Participation Pack 01		English	matched	654583	Holofoil
+cgc	2823465	Flash of Radiance (ST08) - English	Xi Gundam	ST08-001	2026		LR+	English	matched	671968	Holofoil
+cgc	2387550	Dual Impact (GD02) - English	Psycho Gundam	GD02-001	2025	(Holofoil)	LR+	English	matched	659247	Holofoil
+cgc	2260601	Newtype Rising (GD01) - English	Extreme Hatred	GD01-112	2025	(Holofoil)	R	English	matched	643261	Holofoil
+cgc	2683405	Eternal Nexus (EB01) - English	Narrative Gundam A-Packs (EX)	EB01-003	2026	(Holofoil)	R+	English	matched	702818	Holofoil
+cgc	2258121	Zeon's Rush (ST03) - English	Char Aznable	ST03-011	2025	(Holofoil)	C+	English	matched	641526	Holofoil
+cgc	2386423	Iron Bloom (ST05) - English	With Iron and Blood	ST05-013	2025	(Holofoil)	C+	English	matched	653649	Holofoil
+cgc	2710656	Freedom Ascension (GD05) - English	Shining Finger	GD05-120	2026		U	English	matched	705656	Normal
+cgc	2713375	Premium Accessory Set Mobile Suit Gundam Wing - English	Heero Yuy	ST02-010	2026		C+	English	matched	653364	Holofoil
+cgc	2520758	Steel Requiem (GD03) - English	Full Armor Unicorn Gundam	GD03-010	2026	(Holofoil)	U+	English	matched	676109	Holofoil
+cgc	2592030	Phantom Aria (GD04) - English	Resource	R-034	2026	(Holofoil)	C+	English	matched	689790	Holofoil
+cgc	2522009	Celestial Drive (ST07) - English	Gundam Exia	ST07-001	2026	(Holofoil)	LR+	English	matched	671986	Holofoil
+cgc	2080133	Edition Beta - English	Wing Gundam	ST02-001	2024	(Holofoil)	LR+	English	matched	616611	Holofoil
+cgc	2790760	Silent Barrage (ST13) - English	Gundam Throne Zwei	ST13-008	2026	(Holofoil)	C+	English	matched	720979	Holofoil
+cgc	2790757	Raging Onslaught (ST12) - English	Unicorn Gundam 02 Banshee	ST12-006	2026	(Holofoil)	LR+	English	matched	721026	Holofoil
+cgc	2258040	SEED Strike (ST04) - English	Aile Strike Gundam	ST04-001	2025	(Holofoil)	LR+	English	matched	641548	Holofoil
+cgc	2819906	Stardust Trails (GD06) - English	Archangel	GD05-123	2026	SP Ver. (Holofoil)	U+	English	matched	727899	Holofoil
+cgc	2258009	Heroic Beginnings (ST01) - English	Gundam	ST01-001	2025	(Holofoil)	LR+	English	matched	641452	Holofoil
+cgc	2816552	Heavy Dominion (ST14) - English	The-O	ST14-001	2026	(Holofoil)	LR+	English	matched	720988	Holofoil
+cgc	2628750	Clan Unity (ST06) - English	Amate Yuzuriha (Machu)	ST06-009	2025	(Holofoil)	C+	English	matched	659107	Holofoil
+cgc	2731316	Generation Pulse (ST10) - English	Super Gundam	ST10-004	2026	(Holofoil)	C+	English	matched	702835	Holofoil
+cgc	2816553	Aquatic Assault (ST11) - English	Kapool	ST11-009	2026	(Holofoil)	C+	English	matched	721013	Holofoil
+cgc	2568243	Destiny Ignition (ST09) - English	EX Resource	EXR-002	2026	(Holofoil)	C+	English	matched	684038	Holofoil
+cgc	2258087	Wings of Advance (ST02) - English	Heero Yuy	ST02-010	2025	(Holofoil)	C+	English	matched	641493	Holofoil
+cgc	2759245	Tournament Promos - English	Resource	RP-056	2026	ST10/EB01 Release Event		English	matched	704495	Holofoil
+cgc	2387552	Dual Impact (GD02) - English	Gundam Epyon	GD02-002	2025	(Holofoil)	LR+	English	matched	659248	Holofoil
+cgc	2726139	Wings of Advance (ST02) - English	Zechs Merquise	ST02-011	2025	Bonus Pack	C+	English	ambiguous	0	
+cgc	2260536	Newtype Rising (GD01) - English	Shamblo	GD01-047	2025	(Holofoil)	R	English	ambiguous	0	
+cgc	2383641	Promotional Cards - English	EX Base - Gundam	EXBP-005	2025	Bandai Card Games Fest '25-26 (Holofoil)		English	ambiguous	0	
+cgc	2387620	Dual Impact (GD02) - English	Gundam Gusion Rebake	GD02-055	2025	(Holofoil)	LR	English	ambiguous	0	
+cgc	2658519	Tournament Promos - English	Aile Strike Gundam	GD03-072	2026	Store Tournament Winner Pack 03 (GCG Symbol. Holofoil)		English	ambiguous	0	
+cgc	2383624	Tournament Promos - English	EX Base - GQuuuuuuX	EXBP-010	2025	SD Gundam G Generation Eternal Pack (Holofoil)		English	ambiguous	0	
+cgc	2568261	Destiny Ignition (ST09) - English	Force Impulse Gundam	ST09-002	2026	(Holofoil)	LR	English	ambiguous	0	
+cgc	2515392	Steel Requiem (GD03) - English	Gundam NT-1	GD03-001	2026		LR	English	ambiguous	0	
+cgc	2258039	SEED Strike (ST04) - English	Aile Strike Gundam	ST04-001	2025	(Holofoil)	LR	English	ambiguous	0	
+cgc	2710512	Freedom Ascension (GD05) - English	Nu Gundam	GD05-017	2026		LR	English	ambiguous	0	
+cgc	2591976	Phantom Aria (GD04) - English	Gundam Kyrios	GD04-034	2026	(Holofoil)	LR	English	ambiguous	0	
+cgc	2258026	Heroic Beginnings (ST01) - English	Amuro Ray	ST01-010	2025		C	English	ambiguous	0	
+cgc	2258074	Wings of Advance (ST02) - English	Wing Gundam	ST02-001	2025	(Holofoil)	LR	English	ambiguous	0	
+cgc	2386410	Iron Bloom (ST05) - English	Unforseen Incident	ST01-014	2025		C	English	ambiguous	0	
+cgc	2731315	Generation Pulse (ST10) - English	Zeta Gundam (EX)	ST10-001	2026	(Holofoil)	LR	English	ambiguous	0	
+cgc	2284714	Official Card Case Set 01 - English	EX Base - Strike Gundam	EXBP-002	2025	(Holofoil)		English	ambiguous	0	
+cgc	2657824	Celestial Drive (ST07) - English	Gundam Exia	ST07-001	2026	(Holofoil)	LR	English	ambiguous	0	
+cgc	2080108	Edition Beta - English	A Show of Resolve	GD01-100	2024		U	English	ambiguous	0	
+cgc	2061031	Promotional Cards - English	Resource - Heero Yuy	RP-001	2025	Demo Participation		English	rejected	0	
+cgc	2681469	Premium Assemble Set Iron-Blooded Orphans (PC01A) - English	EX Resource - Kudelia Aina Bernstein	EXRP-004	2026		P	English	rejected	0	
+cgc	2769157	Premium Accessory Set Mobile Suit Gundam IBO(PB02) - English	Resource - Schwalbe Graze	RP-043	2026		P	English	rejected	0	
+cgc	2386356	Official Playmat & Card Set(Suletta/Miorine EVX02) - English	EX Resource - Suletta & Miorine	EXRP-003	2025	(Holofoil)		English	rejected	0	
+cgc	2702352	Phantom Aria (GD04) - English	Victory Gundam	GD004-003	2026	(Holofoil)	LR+	English	unmatched	0	
+cgc	2681467	Premium Assemble Set GQuuuuuuX (PC02A) - English	EX Resource - Machu	EXRP-009	2026		P	English	rejected	0	
+cgc	2766730	Promotional Cards - English	EX Base - Strike Freedom Gundam	EXBP-028	2026	1st Anniversary Event Pack (# to 999)		English	rejected	0	
+cgc	2681471	Premium Assemble Set Iron-Blooded Orphans (PC01A) - English	EX Resource - Lafter Frankland	EXRP-006	2026		P	English	rejected	0	
+cgc	2726133	Premium Accessory Set Mobile Suit Gundam IBO(PB02) - English	Awakened Power	GD02-110	2026		R+	English	rejected	0	
+cgc	2681463	Premium Assemble Set GQuuuuuuX (PC02A) - English	EX Resource - Deux Murasame	EXRP-013	2026		P	English	rejected	0	

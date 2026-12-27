@@ -1,0 +1,103 @@
+# matcher version: graders-pokemon-2704
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
+# Pokemon cards, drawn across its English sets. Each matched card was checked against the Pokemon datastore:
+# the product of that set, number and name, and its printing; a card of no variant is no reverse holo, CGC
+# writing "Reverse Holo" of each, so it is the non-holo printing, or the holo where the card has no other. The
+# ambiguous rows stay so: a card sold both non-holo and holo with neither named, and promos or decks the
+# catalogue does not name; the rejected rows are test prints, decks and copies the catalogue does not sell.
+# A row may hold a thirteenth column, the verdict's method, which then holds too. A card of no finish is read as
+# its plain printing only in a set where another card of the table names a finish, as Run reads the game's.
+cgc	486722	Unified Minds - English	Lickilicky	162/236	2019	Reverse Holo	Rare	English	matched	195162	Reverse Holofoil
+cgc	473076	Expedition - English	Machop	117/165	2002	Reverse Holo	Common	English	matched	86991	Reverse Holofoil
+cgc	519308	Champion's Path - English	Piers	078/073	2020	Rainbow Rare Holo		English	matched	223077	Holofoil
+cgc	471504	Team Rocket - 1st Edition - English	Voltorb	69/82	2000		Common	English	matched	90409	1st Edition
+cgc	489043	Evolutions - English	Magneton	38/108	2016	Reverse Holo	Rare	English	matched	124051	Reverse Holofoil
+cgc	481946	Arceus - English	Sceptile	30/99	2009	Reverse Holo	Rare	English	matched	88951	Reverse Holofoil
+cgc	2397818	Phantasmal Flames - PFL EN - English	Oricorio ex	018/094	2025	Holo		English	matched	662206	Holofoil
+cgc	471030	Base Set 2 - English	Magneton	9/130	2000	Holo	Rare	English	matched	42497	Holofoil
+cgc	647596	Fusion Strike - English	Judge	235/264	2021	Reverse Holo		English	matched	253110	Reverse Holofoil
+cgc	483517	Platinum - English	Bronzong G	41/127	2009	Reverse Holo	Uncommon	English	matched	84000	Reverse Holofoil
+cgc	2265600	White Flare - WHT EN - English	Blitzle	031/086	2025	Poké Ball Reverse Holo		English	matched	642386	Holofoil
+cgc	471575	Team Rocket - Unlimited - English	Grimer	57/82	2000		Common	English	matched	85905	Unlimited
+cgc	476192	EX Legend Maker - English	Sentret	62/92	2006	Reverse Holo	Common	English	matched	89065	Reverse Holofoil
+cgc	2042412	Prismatic Evolutions - PRE EN - English	Noibat	090/131	2025	Reverse Holo		English	matched	610445	Reverse Holofoil
+cgc	1565204	Paldean Fates - PAF EN - English	Pawmo	143/091	2024	Shiny Rare Holo		English	matched	534579	Holofoil
+cgc	2747459	30th Celebration - 30C EN - English	Lugia	121/128	2026	Holo		English	matched	716510	Holofoil
+cgc	478633	XY - English	Herdier	109/146	2014	Reverse Holo	Uncommon	English	matched	86072	Reverse Holofoil
+cgc	483540	Black & White - English	Samurott	31/114	2011	Holo	Rare	English	matched	88907	Holofoil
+cgc	471215	Base Set - Unlimited - English	Switch	95/102	1999		Common	English	matched	42439	Normal
+cgc	482698	Secret Wonders - English	Ho-Oh	10/132	2007	Reverse Holo	Rare	English	matched	86124	Reverse Holofoil
+cgc	1225758	Scarlet & Violet - SV1EN - English	Greedent	152/198	2023	Reverse Holo		English	matched	488043	Reverse Holofoil
+cgc	2814916	Delta Reign - DLR EN - English	Kommo-o	075/103	2026	Holo		English	matched	726538	Holofoil
+cgc	474531	EX Dragon (2003 Copyright, w/ "e" Symbol) - English	TV Reporter	88/97	2003	Reverse Holo	Uncommon	English	matched	90083	Reverse Holofoil
+cgc	471001	Fossil - 1st Edition - English	Raichu	29/62	1999		Rare	English	matched	106531	1st Edition
+cgc	1446491	Scarlet & Violet 151 - MEW EN - English	Omastar	139/165	2023	Reverse Holo		English	matched	516702	Reverse Holofoil
+cgc	478836	Plasma Storm - English	Vespiquen	5/135	2013	Reverse Holo	Rare	English	matched	90330	Reverse Holofoil
+cgc	477766	Noble Victories - English	Foongus	9/101	2011	Reverse Holo	Common	English	matched	85537	Reverse Holofoil
+cgc	478321	Boundaries Crossed - English	Unfezant	125/149	2012	Reverse Holo	Rare	English	matched	90161	Reverse Holofoil
+cgc	476218	EX Holon Phantoms - English	Deoxys δ	6/110	2006	Holo	Rare	English	matched	84767	Holofoil
+cgc	475005	EX Hidden Legends - English	Luvdisc	40/101	2004	Reverse Holo	Uncommon	English	matched	86932	Reverse Holofoil
+cgc	491237	Celestial Storm - English	Mudkip	32/168	2018	Reverse Holo	Common	English	matched	170849	Reverse Holofoil
+cgc	486806	Black Star Promos - XY - English	Honedge	XY12	2014	Flashfire 1-Pack Blister (Cosmos Holo)		English	matched	96373	Holofoil
+cgc	844451	Black Star Promos - Sword & Shield - English	Charmander	SWSH232	2022	Pokémon GO Pin Collection		English	matched	275829	Holofoil
+cgc	476077	EX Delta Species - English	Hypno	23/113	2005	Reverse Holo	Rare	English	matched	86253	Reverse Holofoil
+cgc	516312	POP Series 7 - English	Kirlia	8/17	2008	(Non Holo)		English	matched	86467	Normal
+cgc	2644173	Black Star Promos - Mega Evolution MEP EN - English	Charmeleon	079	2026	Chaos Rising 3-Pack Blister (Cosmos Holo)		English	matched	694693	Holofoil
+cgc	482113	Call of Legends - English	Leafeon	13/95	2011	Reverse Holo	Rare	English	matched	86681	Reverse Holofoil
+cgc	481428	Undaunted - English	Houndour	54/90	2010	Reverse Holo	Common	English	matched	86231	Reverse Holofoil
+cgc	718008	Brilliant Stars - English	Chimecho	063/172	2022	Reverse Holo		English	matched	263779	Reverse Holofoil
+cgc	472640	Neo Destiny - Unlimited - English	Light Dewgong	45/105	2002		Uncommon	English	matched	86736	Unlimited
+cgc	647497	Fusion Strike - English	Clauncher	074/264	2021			English	matched	253224	Normal
+cgc	481134	Noble Victories - English	Vanilluxe	29/101	2011		Rare	English	matched	90273	Normal
+cgc	490656	Fates Collide - English	Wormadam	59/124	2016		Uncommon	English	matched	117816	Normal	number_name_set+cgc_plain_printing
+cgc	480590	Phantom Forces - English	Diggersby	88/119	2014		Rare	English	matched	94656	Normal
+cgc	489012	BREAKpoint - English	Ducklett	36/122	2016		Common	English	matched	111543	Normal
+cgc	481474	Arceus - English	Manectric	22/99	2009		Rare	English	matched	87163	Normal
+cgc	477253	EX Dragon Frontiers - English	Swellow δ	40/101	2006		Uncommon	English	matched	89696	Normal
+cgc	483981	Rising Rivals - English	Beedrill	15/111	2009		Rare	English	matched	83771	Normal
+cgc	1446366	Scarlet & Violet 151 - MEW EN - English	Graveler	075/165	2023			English	matched	516572	Normal
+cgc	485001	Cosmic Eclipse - English	Tag Call	206/236	2019		Uncommon	English	matched	201326	Normal
+cgc	2492269	Ascended Heroes - ASC EN - English	Team Rocket's Meowth	161/217	2026			English	matched	675973	Normal
+cgc	484018	Call of Legends - English	Donphan	42/95	2011		Uncommon	English	matched	84879	Normal
+cgc	474646	EX Sandstorm (2003 Copyright, w/ "e" Symbol) - English	Omanyte	70/100	2003		Common	English	matched	87857	Normal
+cgc	489657	Ultra Prism - English	Carnivine	12/156	2018		Common	English	matched	157629	Normal
+cgc	474360	EX Dragon (2003 Copyright, w/ "e" Symbol) - English	Nincada	67/97	2003		Common	English	matched	87757	Normal
+cgc	2570163	Shrouded Fable - SFA EN - English	Colress's Tenacity	057/064	2024	TCG Gym SE Asia Exclusive		English	ambiguous	0	
+cgc	515944	Fossil - Unlimited - English	Slowbro	43/62	2000	1999-2000	Uncommon	English	ambiguous	0	
+cgc	2512641	Ascended Heroes - ASC EN - English	Rotom	092/217	2026	Dusk Ball Reverse Holo		English	ambiguous	0	
+cgc	473266	Expedition - English	Clefable	7/165	2002	Reverse Holo (Gold E-Reader Logo)	Rare	English	ambiguous	0	
+cgc	487253	Black Star Promos - Sun & Moon - English	Alolan Meowth	SM51	2017	Guardians Rising Collector's Album 2-Pack Blister (Holo)	Promo	English	ambiguous	0	
+cgc	1182751	Make Ready Test Sheet - English	Sandslash // Rhydon	41 // 45	1999	Fossil // Water Blast Deck		English	ambiguous	0	
+cgc	476385	EX Unseen Forces - English	Unown	P/28	2005	Unown Sub-set Holo	Rare	English	ambiguous	0	
+cgc	484133	Undaunted - English	Rayquaza & Deoxys LEGEND	90/90	2010	(Bottom Half) Holo		English	ambiguous	0	
+cgc	511719	Steam Siege - English	Ampharos	40/114	2016	(Non-Holo) Ring of Lightning Deck		English	ambiguous	0	
+cgc	599418	EX Battle Stadium (2004 Copyright, No "e" Symbol) - English	Seaking	21/109	2004	Blaziken Deck		English	ambiguous	0	
+cgc	512185	Ultra Prism - English	Empoleon	34/156	2018	Cracked Ice Holo Imperial Command		English	ambiguous	0	
+cgc	513963	Base Set - Unlimited - English	Pokémon Breeder	76/102	2000	1999-2000	Rare	English	ambiguous	0	
+cgc	487407	Black Star Promos - Nintendo - English	Beldum	022	2004	Pokémon League Winner		English	ambiguous	0	
+cgc	487422	Black Star Promos - Nintendo - English	Tropical Tidal Wave	027	2005	World Championships Semi-Finalist		English	ambiguous	0	
+cgc	516188	POP Series 1 - English	Sceptile	4/17	2004			English	ambiguous	0	
+cgc	1993200	Scarlet & Violet 151 - MEW EN - English	Charmander	004/165	2024	(Rev. Cos. Holo)Costco Exclusive (2023 on Card) 5-Pack Tin		English	ambiguous	0	
+cgc	512896	BREAKthrough - English	Gengar	60/162	2015	(Non-Holo) Night Striker Deck		English	ambiguous	0	
+cgc	627675	Sword & Shield - English	Rillaboom	014/202	2020	Fall Collector Chest (Cosmos Holo)		English	ambiguous	0	
+cgc	518691	World Championship Decks - English	Kartana GX	70/111	2018	Victory Map Robin Schulz		English	rejected	0	
+cgc	992600	Jungle - Unlimited - Test Print - English	Flareon	19/64	1999	White Border		English	rejected	0	
+cgc	992634	Unnumbered Energy Cards - English	Lightning Energy		2006	League Participation (Disco) Holo		English	unmatched	0	
+cgc	486570	Sword & Shield - English	Cinderace	036/202	2020	Incorrect Retreat Cost (1) Rev. Holo	Rare	English	rejected	0	
+cgc	2523328	Black Star Promos - WotC - English	Mewtwo	3	1999	Japanese Kanzenban VHS		English	rejected	0	
+cgc	627737	Play! Pokemon Promos - English	Psychic Energy		2007	Holo		English	unmatched	0	
+cgc	515804	Trainer Deck A - Brock's Deck - English	Defender	80/102	1999			English	rejected	0	
+cgc	512743	Base Set (Shadowless) - English	Pikachu	58/102	1999	Shadowless Red Cheeks - E3 Convention	Common	English	rejected	0	
+cgc	513988	Base Set - 1st Edition - English	Raichu	14/102	1999	Gray Stamp Holo	Rare	English	rejected	0	
+cgc	2428631	Twilight Masquerade - TWM EN - English	Morpeko	072/167	2025	Play! Pokémon Prize Pack #6		English	rejected	0	
+# Reverse holos and 1st Editions CGC names in the sets above, which show it names finishes there: a card of no
+# variant in them is read as its plain printing.
+cgc	474677	EX Sandstorm (2003 Copyright, w/ "e" Symbol) - English	Armaldo	1/100	2003	Reverse Holo	Rare	English	matched	83619	Reverse Holofoil	number_name_set
+cgc	476633	EX Dragon Frontiers - English	Typhlosion δ	12/101	2006	Reverse Holo	Rare	English	matched	90110	Reverse Holofoil
+cgc	477700	Phantom Forces - English	Roggenrola	48/119	2014	Reverse Holo	Common	English	matched	94506	Reverse Holofoil
+cgc	484445	Rising Rivals - English	Arcanine	1/111	2009	Reverse Holo	Rare	English	matched	83585	Reverse Holofoil
+cgc	485015	Cosmic Eclipse - English	Oddish	2/236	2019	Reverse Holo	Common	English	matched	201132	Reverse Holofoil
+cgc	489444	BREAKpoint - English	Chikorita	1/122	2016	Reverse Holo	Common	English	matched	111504	Reverse Holofoil
+cgc	490351	Ultra Prism - English	Exeggcute	1/156	2018	Reverse Holo	Common	English	matched	157618	Reverse Holofoil
+cgc	491074	Fates Collide - English	Shuckle	1/124	2016	Reverse Holo	Uncommon	English	matched	117764	Reverse Holofoil

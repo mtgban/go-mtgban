@@ -1,10 +1,13 @@
 # matcher version: graders-magic-1404
 # grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
 # separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
-# Limited Edition (Alpha), its first 100 cards as its population service lists them. Each verdict was checked
-# against MTGJSON's LEA: a matched card is the set's one card of that name, its TCGplayer product and its one
-# printing; the two Forests are the set's two Forest products, which CGC tells apart by art the catalogue
-# does not name; Crusade has no TCGplayer product in the catalogue.
+# Limited Edition (Alpha), its first 100 cards as its population service lists them, then cards of later sets.
+# Each verdict was checked against MTGJSON: an Alpha card is the set's one card of that name, its TCGplayer
+# product and its one printing; the two Forests are the set's two Forest products, which CGC tells apart by
+# art the catalogue does not name; Crusade has no TCGplayer product in the catalogue. A later card is the
+# product of its set and number, named as the card, and its printing.
+# A row may hold a thirteenth column, the verdict's method, which then holds too. A card of no finish is read as
+# its plain printing only in a set where another card of the table names a finish, as Run reads the game's.
 cgc	628	Limited Edition (Alpha)	Air Elemental		1993		Uncommon	English	matched	1025	Normal
 cgc	629	Limited Edition (Alpha)	Ancestral Recall		1993		Rare	English	matched	1026	Normal
 cgc	630	Limited Edition (Alpha)	Animate Artifact		1993		Uncommon	English	matched	1027	Normal
@@ -105,3 +108,32 @@ cgc	724	Limited Edition (Alpha)	Gauntlet of Might		1993		Rare	English	matched	11
 cgc	725	Limited Edition (Alpha)	Giant Growth		1993		Common	English	matched	1124	Normal
 cgc	726	Limited Edition (Alpha)	Giant Spider		1993		Common	English	matched	1125	Normal
 cgc	727	Limited Edition (Alpha)	Glasses of Urza		1993		Uncommon	English	matched	1126	Normal
+# Cards of later sets: Secret Lair drops, a count CGC writes after the number, the Commander sets' aliases, and
+# a card of no finish, or of a frame CGC also writes with a foil, read as its non-foil printing where CGC names
+# a foil in its set.
+cgc	1184381	Dominaria Remastered - English	No Mercy	308	2023	Retro-Frame	Mythic Rare	English	matched	457117	Normal
+cgc	1630662	Commander: Karlov Manor - English	Mossfire Valley	0274	2024		Rare	English	matched	535871	Normal
+cgc	1680299	Fallout - English	Cass, Hand of Vengeance	0410	2024	Extended Art	Rare	English	matched	539706	Normal
+cgc	1959435	Commander: Duskmourn - English	Valgavoth, Harrower of Souls	0006	2024	Borderless	Mythic Rare	English	matched	575095	Normal
+cgc	2123808	SLD: Dressed to Kill - English	Veyran, Voice of Duality	1915	2025	Foil Borderless	Mythic Rare	English	matched	617984	Foil
+cgc	2142880	SLD: Dressed to Kill - English	Veyran, Voice of Duality	1915	2025	Borderless	Mythic Rare	English	matched	617983	Normal	name_set+cgc_plain_printing
+cgc	334536	Commander 2015 - English	Thornwood Falls	315/342	2015		Common	English	matched	108170	Normal	name_set
+cgc	467419	Theros Beyond Death - English	Kunoros, Hound of Athreos	222/254	2020		Rare	English	matched	206656	Normal	name_set+cgc_plain_printing
+cgc	623434	SLD: Happy Little Gathering - English	Plains	100	2020		Promo	English	matched	228732	Normal	name_set+cgc_plain_printing
+cgc	628420	SLD: Happy Little Gathering - English	Plains	100	2020	Foil	Promo	English	matched	228732	Foil	name_set
+cgc	844604	Battle for Baldur's Gate - English	Viconia, Drow Apostate	394	2022	Showcase	Uncommon	English	matched	272704	Normal	name_set+cgc_plain_printing
+cgc	844972	Battle for Baldur's Gate - English	Gale, Waterdeep Prodigy	072/361	2022	Foil	Rare	English	matched	272640	Foil
+# Cards that stay ambiguous: a Fallen Empires art, a Showcase Borderless the catalogue sells in more than one
+# finish, and cards of no finish in sets where CGC names none (a Buy-a-Box promo, a Secret Lair drop of
+# borderless cards only).
+cgc	1205649	Phyrexia All Will Be One - English	Slobad, Iron Goblin	311	2023	Showcase Borderless	Rare	English	ambiguous	0	
+cgc	2660929	SLD: Purr Majesty - English	Court of Grace	2685	2026	Borderless	Rare	English	ambiguous	0	
+cgc	456680	Buy-a-Box, Theros: Beyond Death - English	Athreos, Shroud-Veiled		2020		Promo	English	ambiguous	0	
+cgc	5342	Fallen Empires - English	Hymn to Tourach		1994	Danforth	Common (1)	English	ambiguous	0	
+# Foils CGC names in the sets above, which show it names finishes there.
+cgc	1184531	Dominaria Remastered - English	Auramancer	001/261	2023	Foil	Common	English	matched	457157	Foil
+cgc	1205683	Phyrexia All Will Be One - English	Elesh Norn, Mother of Machines	345	2023	Oilslick Foil	Mythic Rare	English	matched	475565	Foil
+cgc	1280468	Theros Beyond Death - English	Gallia of the Endless Dance	217/254	2020	Foil Artist Proof	Rare	English	rejected	0	
+cgc	1630389	Commander: Karlov Manor - English	Kaust, Eyes of the Glade	0001	2024	Foil	Mythic Rare	English	matched	532995	Foil
+cgc	1642246	Fallout - English	Sol Ring	0887	2024	Surge Foil	Mythic Rare	English	matched	539392	Foil
+cgc	1959426	Commander: Duskmourn - English	Aminatou, Veil Piercer	0001	2024	Foil Borderless	Mythic Rare	English	matched	575094	Foil

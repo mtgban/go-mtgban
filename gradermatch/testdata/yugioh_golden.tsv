@@ -1,0 +1,102 @@
+# matcher version: graders-yugioh-1404
+# grader	ref	set name	name	card number	year	variant	description	language	status	product id	printing, tab
+# separated: a card as gradercardmodel stores it (year 0 for none), and the verdict Run gives it. CGC's
+# Yu-Gi-Oh! cards, drawn across its English sets. Each matched card was checked against the Yu-Gi-Oh!
+# datastore: the product of that set, number, name and rarity, and its edition; a card of no edition is the
+# Unlimited one where the product is sold in more than one. The ambiguous rows stay so: reprints and special
+# editions the catalogue does not tell apart, and rarities in colours of their own; the rejected rows are sets
+# the catalogue does not sell under that code.
+# A row may hold a thirteenth column, the verdict's method, which then holds too. A card of no finish is read as
+# its plain printing only in a set where another card of the table names a finish, as Run reads the game's.
+cgc	732345	Soul of the Duelist - English	Inferno Fire Blast	SOD-EN042	2004	1st Edition	Ultimate Rare	English	matched	58830	1st Edition
+cgc	2636968	Rarity Collection V - English	Spright Blue	RA05-EN021	2026	1st Edition	Starlight Rare	English	matched	690345	1st Edition
+cgc	763669	Battle Pack 2: War of the Giants - English	Vylon Tetra	BP02-EN106	2013	1st Edition	Mosaic Rare	English	matched	69561	1st Edition
+cgc	2355932	Quarter Century Stampede - English	Dueltaining	RA04-EN286	2025	1st Edition	Platinum Secret Rare	English	matched	627647	1st Edition
+cgc	729861	Cybernetic Revolution - English	Fire Darts	CRV-EN049	2005	1st Edition	Ultimate Rare	English	matched	58732	1st Edition
+cgc	974956	Dimension Force - English	Red-Eyes Zombie Dragon Lord	DIFO-EN039	2022	1st Edition	Ultra Rare	English	matched	271727	1st Edition
+cgc	739365	Ghosts From the Past - English	Dragunity Oubliette	GFTP-EN042	2021	1st Edition	Ultra Rare	English	matched	235771	1st Edition
+cgc	1459253	Starter Deck: Yugi Evolution - English	Neo the Magic Swordsman	SYE-012	2004	1st Edition	Common	English	matched	25221	1st Edition
+cgc	1354045	Duelist Nexus - English	Red-Eyes Black Meteor Dragon	DUNE-EN095	2023	1st Edition	Super Rare	English	matched	504987	1st Edition
+cgc	2024712	Quarter Century Bonanza - English	Master Hyperion	RA03-EN252	2024	1st Edition	Platinum Secret Rare	English	matched	593112	1st Edition
+cgc	1134033	Darkwing Blast - English	Bystial Magnamhut	DABL-EN006	2022	1st Edition	Super Rare	English	matched	450156	1st Edition
+cgc	1558724	25th Anniversary Rarity Collection - English	Nibiru, the Primal Being	RA01-EN015	2023	1st Edition	Collector's Rare	English	matched	524972	1st Edition
+cgc	765974	Turbo Pack: Booster One - English	Black Whirlwind	TU01-EN005	2009		Super Rare	English	matched	33229	Unlimited
+cgc	2450442	Mega-Pack Tin (MP25) - English	Obliterate!!!	MP25-EN029	2025	1st Edition	Starlight Rare	English	matched	651429	1st Edition
+cgc	2276230	Battles of Legend: Monster Mayhem - English	Dragonmaid Tidying	BLMM-EN069	2025	1st Edition	Ultra Rare	English	matched	635960	1st Edition
+cgc	1309331	Wild Survivors - English	Souleating Oviraptor	WISU-EN012	2023	1st Edition	Rare	English	matched	497865	1st Edition
+cgc	740118	Crimson Crisis - English	Zeta Reticulant	CRMS-EN094	2009	1st Edition	(Diag. Pat) Sec Rare	English	matched	29062	1st Edition
+cgc	740629	Duelist Pack: Aster Phoenix - English	Elemental Hero Phoenix Enforcer	DP05-EN012	2007	1st Edition	Rare	English	matched	25633	1st Edition
+cgc	1756744	25th Anniversary Rarity Collection II - English	Magicians' Souls	RA02-EN014	2024	1st Edition	Quarter Century (25th Stamp) Sec Rare	English	matched	550944	1st Edition
+cgc	721435	Gladiator's Assault - English	Necroface	GLAS-EN090	2007	1st Edition	(Diag. Pat) Sec Rare	English	matched	26337	1st Edition
+cgc	2741703	Magnificent Monsters - English	Deception of the Sinful Spoils	MAMO-EN098	2026	1st Edition	Ultra Rare	English	matched	714816	1st Edition
+cgc	723534	The Shining Darkness - English	Splendid Rose	TSHD-EN043	2010	1st Edition	Ultimate Rare	English	matched	58449	1st Edition
+cgc	760439	Premium Pack - English	Magician of Black Chaos	PP01-EN001	2007		(Diag. Pat) Sec Rare	English	matched	26343	Unlimited
+cgc	742355	The Lost Millennium - English	Reshef the Dark Being	TLM-EN033	2005	1st Edition	Ultimate Rare	English	matched	58755	1st Edition
+cgc	733016	Maximum Gold - English	Harpie's Feather Duster	MAGO-EN042	2020	1st Edition	Premium Gold Rare	English	matched	227465	1st Edition
+cgc	753990	Rise of Destiny - English	Sasuke Samurai #4	RDS-EN016	2004	1st Edition	Rare	English	matched	23435	1st Edition
+cgc	765634	Champion Pack: Game Two - English	Smashing Ground	CP02-EN005	2007		Super Rare	English	matched	26463	Unlimited
+cgc	1225884	Speed Duel GX: Duel Academy Box - English	Elemental HERO Flame Wingman	SGX1-ENA21	2022	1st Edition	(Diag. Pat) Sec Rare	English	matched	266298	1st Edition
+cgc	742956	The New Challengers - English	CXyz Barian Hope	NECH-EN096	2014	1st Edition	Super Rare	English	matched	94618	1st Edition
+cgc	726725	Tin of Lost Memories - English	Witchcrafter Pittore	MP20-EN220	2020	1st Edition	Ultra Rare	English	matched	220917	1st Edition
+cgc	2470908	Phantom Revenge - English	Kewl Tune Reco	PHRE-EN033	2025	1st Edition	Ultra Rare	English	matched	665449	1st Edition
+cgc	746624	Duelist Alliance - English	Stellarknight Delteros	DUEA-EN053	2014	1st Edition	Ghost Rare	English	matched	92387	1st Edition
+cgc	814478	Battle of Chaos - English	D/D/D Deviser King Deus Machinex	BACH-EN044	2022	1st Edition	Ultra Rare	English	matched	262308	1st Edition
+cgc	748730	Force of the Breaker - English	Triggered Summon	FOTB-EN046	2007	1st Edition	Ultimate Rare	English	matched	58543	1st Edition
+cgc	746407	Legendary Collection 3: Yugi's World Mega Pack - English	Trap Hole	LCYW-EN177	2012	1st Edition	Ultra Rare	English	matched	66977	1st Edition
+cgc	741743	Premium Pack 2 - English	Elemental Hero Woodsman	PP02-EN004	2008		(Diag. Pat) Sec Rare	English	matched	32200	Unlimited
+cgc	721711	Battles of Legend: Armageddon - English	Number F0: Utopic Future Slash	BLAR-EN046	2020	1st Edition	(Diag. Pat) Sec Rare	English	matched	217991	1st Edition
+cgc	742209	Circuit Break - English	Evenly Matched	CIBR-EN077	2017	1st Edition	(Diag. Pat) Sec Rare	English	matched	148377	1st Edition
+cgc	751089	Dragons of Legend: Unleashed - English	Dark Magician Girl the Dragon Knight	DRL3-EN044	2016	1st Edition	Ultra Rare	English	matched	121497	1st Edition
+cgc	730510	Egyptian God Deck: Slifer the Sky Dragon - English	Millennium Seeker	EGS1-EN005	2021	1st Edition	Ultra Rare	English	matched	241903	1st Edition
+cgc	751069	Legendary Collection 3: Yugi's World Mega Pack - English	Jack's Knight	LCYW-EN016	2012		Ultra Rare	English	matched	66816	Unlimited
+cgc	748521	Duelist Pack: Yugi - English	Sorcerer of Dark Magic	DPYG-EN010	2009		Super Rare	English	matched	32976	Unlimited
+cgc	748332	Toon Chaos - English	Black Luster Soldier - Envoy of the Beginning	TOCH-EN029	2020		Collector's Rare	English	matched	215645	Unlimited
+cgc	753760	Ra Yellow Mega Pack - English	Elemental HERO Burstinatrix	RYMP-EN002	2012		Common	English	matched	57943	Unlimited	number_name_set_rarity+cgc_plain_printing
+cgc	723419	Duelist Pack: Kaiba - English	Paladin of White Dragon	DPKB-EN024	2010		Rare	English	matched	35071	Unlimited
+cgc	756351	Legendary Decks II - English	Rocket Warrior	LDK2-ENJ13	2016		Common	English	matched	123581	Unlimited
+cgc	739406	The Dark Emperor Structure Deck - English	Caius the Shadow Monarch	SDDE-EN001	2008		Ultra Rare	English	matched	33003	Unlimited
+cgc	743883	Soul Fusion - English	Cyberse Clock Dragon	SOFU-EN034	2018		Ultra Rare	English	matched	177996	Unlimited
+cgc	727473	Soul of the Duelist - English	Charcoal Inpachi	SOD-EN001	2004		Ultimate Rare	English	matched	58812	Unlimited
+cgc	743877	Flaming Eternity - English	Lightning Vortex	FET-EN040	2005		Super Rare	English	matched	23516	Unlimited
+cgc	1236843	Shadow Specters - English	Bujintei Kagutsuchi	SHSP-EN053	2013		Ultimate Rare	English	matched	72459	Unlimited
+cgc	974315	Power of the Elements - English	Morphtronic Scannen	POTE-EN095	2022		Common	English	matched	280059	Unlimited
+cgc	751012	DSoD: Secret Edition - English	Blue-Eyes White Dragon	MVP1-ENS55	2020	1st Ed. Movie Pack	(Diag. Pat) Sec Rare	English	ambiguous	0	
+cgc	838400	LOB Reprint - English	Raigeki	LOB-053	2010		Super Rare	English	ambiguous	0	
+cgc	2441606	Legendary Collection Kaiba Reprint - English	Crush Card Virus	LCKC-EN046	2025	Mega Pack	Ultra Rare	English	ambiguous	0	
+cgc	1873857	Retro Pack Reprint (2020 Copyright) - English	Giant Soldier of Stone	RP01-EN010	2024		Common	English	ambiguous	0	
+cgc	1257588	Pharaoh's Servant Reprint (2020 Copyright) - English	Lightforce Sword	PSV-EN005	2023		Rare	English	ambiguous	0	
+cgc	755386	Mega-Tin Mega Pack - English	Toon Cyber Dragon	MP16-EN074	2016	1st Edition	Rare	English	ambiguous	0	
+cgc	1257391	Metal Raiders Reprint (2020 Copyright) - English	Fake Trap	MRD-EN056	2023		Rare	English	ambiguous	0	
+cgc	1455011	25th Anniversary Tin - English	Firewall Dragon	TN23-EN008	2023	Limited Edition (Ltd Ed)	Quarter Century (25th Stamp) Sec Rare	English	ambiguous	0	
+cgc	765261	Yu-Gi-Oh! The Movie: Pyramid of Light - English	Sorcerer of Dark Magic	MOV-EN002	2004	Limited Edition (Limited Ed) Theater	Common	English	ambiguous	0	
+cgc	853227	Legendary Collection 2:The Duel Academy Years - English	Cyber Dragon	LCGX-EN175	2018	(Stars in EOA)	Ultra Rare	English	ambiguous	0	
+cgc	2741574	Magnificent Monsters - English	Cyberse Code Magician	MAMO-EN017	2026	1st Edition	Ultra Rare	English	ambiguous	0	
+cgc	2014394	Quarter Century Bonanza - English	Sky Striker Ace - Shizuku	RA03-EN043	2024	1st Ed. Alternate Art	25th Rare	English	ambiguous	0	
+cgc	945722	Legendary Duelists: Season 3 - English	Number C40: Gimmick Puppet of Dark Strings	LDS3-EN065	2022	1st Edition	(Blue Name) Ultra Rare	English	ambiguous	0	
+cgc	1237095	Speed Duel GX: Duel Academy Box - English	Ultimate Ancient Gear Golem	SGX1-END21	2022	1st Edition Dr. Vellian Crowler Deck	Common	English	ambiguous	0	
+cgc	736647	(Stars in EOA) Spell Ruler Reprint - English	Axe of Despair	SRL-002	2017		Ultra Rare	English	ambiguous	0	
+cgc	1201593	(Stars in EOA) Duelist Pack: Yugi Reprint - English	Dark Magician	DPYG-EN001	2017	Yugi & Kaiba Collector Box	Rare	English	ambiguous	0	
+cgc	1866098	Legendary Decks II Reprint (2020 copyright) - English	First of the Dragons	LDK2-ENK41	2024		Common	English	ambiguous	0	
+cgc	767109	Yu-Gi-Oh! 3D Bonds Beyond Time - English	Malefic Cyber End Dragon	YMP1-EN004	2011	Movie Pack Limited Edition	(Diag. Pat) Sec Rare	English	ambiguous	0	
+cgc	768983	Remote Duel at Home Sweepstakes - English	Blue-Eyes Alternative White Dragon	SBPR-EN003	2022	Limited Edition (Limited Ed) Mail-In	(Blue Name) Secret Rare	English	rejected	0	
+cgc	728252	2-Player Starter Deck: Yuya & Declan - English	Mirror Force	YS15-END16	2015	1st Edition	Common	English	unmatched	0	
+cgc	765538	Tag Force 2 Promos - English	Dark Bribe	GX04-EN002	2007	PSP	Super Rare	English	rejected	0	
+cgc	2012055	Legacy of Destruction - English	Supreme King Z-ARC-Sync. Universe	LEDE-EN100	2024	1st Edition	Super Rare	English	unmatched	0	
+cgc	2464985	Mega-Pack Tin (MP25) - English	Mementomictlan Tecuhtlica	MP25-EN010	2025	1st Edition	Starlight Rare	English	unmatched	0	
+cgc	909414	Yugi's Legendary Decks Reprint - English	Slifer the Sky Dragon	YGLD-ENG01	2017	Limited Edition (Stars in EOA)	Ultra Rare	English	rejected	0	
+cgc	2798950	Chaos Origins - English	The Chaotic Phantasmal Sacred Beasts	CORI-EN029	2026	1st Ed. Extended Art - Name Error		English	rejected	0	
+cgc	761972	Gold Sarcophagus Tin - English	Vampire Fraulein	MP19-EN235	2019	1st Edition	Ultra Rare	English	rejected	0	
+cgc	1257825	Invasion of Chaos Reprint (2020 Copyright) - English	Fuhma Shuriken	IOC-EN031	2023		Rare	English	rejected	0	
+cgc	1547794	Demo Speed Dueling Kit - English	Sebek's Blessing	SL00-EN064	2017		Common	English	unmatched	0	
+# 1st Editions CGC names in the sets above, which show it names editions there: a card of no edition in them is
+# read as its Unlimited.
+cgc	718837	Shadow Specters - English	Divine Dragon Knight Felgrand	SHSP-EN056	2013	1st Edition	Ghost Rare	English	matched	72448	1st Edition
+cgc	718848	Duelist Pack: Yugi - English	Black Luster Soldier	DPYG-EN017	2009	1st Edition	Rare	English	matched	32983	1st Edition
+cgc	719055	Ra Yellow Mega Pack - English	Crystal Beast Cobalt Eagle	RYMP-EN045	2012	1st Edition	Super Rare	English	matched	57986	1st Edition
+cgc	719424	Flaming Eternity - English	A Feather of the Phoenix	FET-EN037	2005	1st Edition	Ultimate Rare	English	matched	58775	1st Edition
+cgc	719469	Toon Chaos - English	Frightfur Sabre-Tooth	TOCH-EN048	2020	1st Edition	Super Rare	English	matched	215446	1st Edition
+cgc	720032	Legendary Decks II - English	The Black Stone of Legend	LDK2-ENJ05	2016	1st Edition	Ultra Rare	English	matched	123569	1st Edition
+cgc	720635	Duelist Pack: Kaiba - English	Return from the Different Dimension	DPKB-EN038	2010	1st Edition	Super Rare	English	matched	35085	1st Edition
+cgc	723191	Soul Fusion - English	Some Summer Summoner	SOFU-EN049	2018	1st Edition	Super Rare	English	matched	178089	1st Edition
+cgc	739084	The Dark Emperor Structure Deck - English	Caius the Shadow Monarch	SDDE-EN001	2008	1st Edition	Ultra Rare	English	matched	33003	1st Edition	number_name_set_rarity
+cgc	950333	Power of the Elements - English	Destiny HERO-Destroyer Pheonix Enforcer	POTE-EN100	2022	1st Edition	Prismatic Secret Rare	English	unmatched	0	

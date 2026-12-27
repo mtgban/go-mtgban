@@ -61,8 +61,9 @@ or misnamed table is not silent.
 
 Cards are never deleted, so nothing is pruned. A card whose game changes keeps
 its old verdict until a run of the new game replaces it; a reader joins each
-verdict to its card and filters on the card's game rather than on the
-verdict's version family.
+verdict to its card and filters on the card's game. `auctionmatch` also
+requires the verdict to be of that game's graders' family, since a card's
+game is not among the fields that mark it changed.
 
 ### 5. The graders' figures are display-only
 
@@ -121,12 +122,15 @@ other cards only when they are matched again (`-all`, or a new version).
 - Readers must filter on the card's game, as the verdict table has no game
   column.
 - The golden tables (`gradermatch/testdata/<game>_golden.tsv`) hold the
-  graders' own words and no seller's; only Magic's exists so far.
+  graders' own words and no seller's, one for each game with a title
+  matcher. Each states the version its verdicts are from, so a move of a
+  game's title matcher version or of `composeRevision` means regenerating
+  the tables under the games' datastores.
 
 ## Action items
 
 - [x] go-mtgban: `gradermatch`, `cmd/gradermatch`, the CI jobs and
       SPECIFICATIONS.md §2.10.
-- [ ] other games: a golden table each, then the alias file's entries.
+- [x] other games: a golden table each, then the alias file's entries.
 - [ ] newspaper: create `gradercardmodel` and `gradercardmatchmodel` and run
       `gradermatch match` from the runner's cron.
