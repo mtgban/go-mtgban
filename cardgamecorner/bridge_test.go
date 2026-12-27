@@ -160,7 +160,7 @@ func TestStatesNumber(t *testing.T) {
 // copy on an old shelf keeps its wording.
 func TestMatchYuGiOh(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameYuGiOh)
-	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{881339: 687251, 797782: 593867, 109543: 58482, 102098: 21771, 573505: 245779}}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{881339: 687251, 797782: 593867, 109543: 58482, 102098: 21771, 573505: 245779, 497230: 222320}}
 
 	tests := []struct {
 		desc  string
@@ -177,6 +177,11 @@ func TestMatchYuGiOh(t *testing.T) {
 			"the image places what the wording refuses",
 			storeCard{Name: "Polymerization (V.3 - Secret Rare)", Edition: "Quarter Century Bonanza", Rarity: "Secret Rare", Number: "051", SKU: "RA03V3051V1", Extra: "/prodotti/singles/ygo/ra03/polymerization-v3-secret-rare_797782.jpg"},
 			"First Edition", "ra03-en051_593867_1stedition",
+		},
+		{
+			"the SKU states the number the number field leaves out",
+			storeCard{Name: "Toon Kingdom (V.2 - Ultra Rare)", Edition: "Dragons of Legend: The Complete Series", Rarity: "Ultra Rare", SKU: "DLCS0074V2", Extra: "/products/ygo/too/toon-kingdom/dragons-of-legend-the-complete-series-toon-kingdom-497230.jpg"},
+			"First Edition", "dlcs-en074_222320_1stedition",
 		},
 		{
 			"an image of another rarity",
