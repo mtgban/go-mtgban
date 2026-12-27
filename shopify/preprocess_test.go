@@ -43,10 +43,10 @@ func TestMatch(t *testing.T) {
 		// No number at all
 		{binderPOS, "Dauthi Embrace [Tempest]", "NM-Mint", "TMP-DAUTHI-EMBRACE-EN-NF-1", "Dauthi Embrace|TMP|120|nonfoil"},
 		{binderPOS, "Royal Herbalist (Male) [Alliances]", "NM-Mint", "ALL-HERBALIST-MALE-EN-NF-1", "Royal Herbalist|ALL|15a|nonfoil"},
-		// The codes do not say which art, or contradict the wording
-		{binderPOS, "Target Minotaur (Vine Art) [Unstable]", "NM-Mint", "UST-98-VINE-ART-EN-NF-1", ""},
+		// The wording tells the art the codes do not, or contradict
+		{binderPOS, "Target Minotaur (Vine Art) [Unstable]", "NM-Mint", "UST-98-VINE-ART-EN-NF-1", "Target Minotaur|UST|98d|nonfoil"},
 		{binderPOS, "Torch the Witness (Green) [Murders at Karlov Manor]", "NM-Mint", "MKM-146-GREEN-EN-NF-1", "Torch the Witness|MKM|146†|nonfoil"},
-		{binderPOS, "Anaba Bodyguard (Halina Flavor Text) [Homelands]", "Heavily Played", "HML-66A-EN-NF-4", ""},
+		{binderPOS, "Anaba Bodyguard (Halina Flavor Text) [Homelands]", "Heavily Played", "HML-66A-EN-NF-4", "Anaba Bodyguard|HML|66b|nonfoil"},
 		{binderPOS, "Angel's Tomb (Retro Frame) [Innistrad Remastered]", "NM-Mint", "INR-253-RETRO-EN-NF-1", ""},
 		{binderPOS, "Barroom Brawl [Commander Legends: Battle for Baldur's Gate Prerelease Promos]", "NM-Mint Foil", "PCLB-217-EN-FO-1", "Barroom Brawl|PCLB|217s|foil"},
 		{binderPOS, "Feral Hydra (Oversized) [Oversize Cards]", "Near Mint", "ALA-131-EN-NF-1", ""},
@@ -135,6 +135,8 @@ func TestMatch(t *testing.T) {
 		// The retro frames of another set, on the shelf of the card they reprint
 		{binderPOS, "Endurance (Retro) [Modern Horizons 2]", "Near Mint", "MH3-14-RETRO-EN-NF-1", "Endurance|H2R|14|nonfoil"},
 		{binderPOS, "Defile (Retro Foil Etched) [Modern Horizons]", "Near Mint Foil", "Z0MTGModHo1-F5Defile (Retro Foil Etched) [Modern Horizons]", "Defile|H1R|13|etched"},
+		// The lights of an attraction
+		{binderPOS, "Costume Shop (4-5-6) [Unfinity]", "NM-Mint Foil", "UNF-206-4-5-6-EN-FO-1", "Costume Shop|UNF|206f|foil"},
 		// Two showcases, and the borderless one goes as borderless
 		{binderPOS, "Craterhoof Behemoth (Showcase) [Tarkir: Dragonstorm]", "Near Mint Foil", "Z0MTGTarkirDS-F5Craterhoof Behemoth", "Craterhoof Behemoth|TDM|404|foil"},
 	} {
