@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -383,14 +384,17 @@ func (wg *WisdomGuild) collect(offers map[string][]offer, t target, row Row) {
 }
 
 // match finds the printing a row stands for. A row naming no set, or a
-// frame or promo it does not say which of, could be any printing, and a
-// copy in another language than English is another product: those are
+// promo it does not say which of, could be any printing, and a copy in
+// another language than English is another product: those are
 // ErrUnsupported, and so is a set the row does not tell apart.
 func (wg *WisdomGuild) match(name string, row Row) (string, error) {
-	if row.Set == "" || row.Special || row.Promo || row.Language != "ENG" {
+	if row.Set == "" || row.Promo || row.Language != "ENG" {
 		return "", matcher.ErrUnsupported
 	}
 	edition := cmp.Or(setCodes[row.Set], row.Set)
+	if row.Special {
+		return wg.matchSpecial(name, edition, row.Foil)
+	}
 	cardID, err := wg.backend.Match(&matcher.InputCard{
 		Name:    name,
 		Edition: edition,
@@ -414,6 +418,46 @@ func (wg *WisdomGuild) match(name string, row Row) (string, error) {
 		return "", matcher.ErrUnsupported
 	}
 	return cardID, nil
+}
+
+// specialFrames are the promo types of a printing in a frame or art of its
+// own, any of which the site marks the same way.
+var specialFrames = []string{
+	magic.PromoTypeBoosterfun, magic.PromoTypeBorderless, magic.PromoTypeExtendedArt,
+	magic.PromoTypeShowcase, magic.PromoTypeRetroFrame,
+}
+
+// matchSpecial finds the printing of a row marked as a frame or art other than
+// the plain one. The site does not name which, so it is told only where the
+// set holds one such printing in the row's finish, beside one plain at most.
+// An etched copy may be sold as a foil, so a foil row is left open by one.
+func (wg *WisdomGuild) matchSpecial(name, set string, foil bool) (string, error) {
+	finish := matcher.FinishNonfoil
+	if foil {
+		finish = matcher.FinishFoil
+	}
+	var special []matcher.Card
+	plain := 0
+	for _, card := range wg.backend.MatchInSet(name, set) {
+		if card.Language != "English" {
+			continue
+		}
+		if foil && card.HasFinish(matcher.FinishEtched) {
+			return "", matcher.ErrUnsupported
+		}
+		if !card.HasFinish(finish) {
+			continue
+		}
+		if slices.ContainsFunc(specialFrames, card.HasPromoType) {
+			special = append(special, card)
+		} else {
+			plain++
+		}
+	}
+	if len(special) != 1 || plain > 1 {
+		return "", matcher.ErrUnsupported
+	}
+	return wg.backend.MatchIDFinish(special[0].UUID, finish)
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
