@@ -182,6 +182,7 @@ func TestYuGiOh(t *testing.T) {
 		{"Eria the Water Charmer (Secret Rare)", "YE-CH02-EN001B", rarity("Secret Rare"), "Eria the Water Charmer|CH02|CH02-EN001|1stedition"},
 		// The title has the rarity right, and the field does not
 		{"CORI-EN022 Phara the Primordial Goddess (Extended Art) (Starlight Rare)", "YE-CORI-EN022C", rarity("Ultra Rare"), "Phara the Primordial Goddess|CORI|CORI-EN022|1stedition"},
+		{"HAC1-EN008 Lava Golem", "YE-HAC1-EN008", map[string]string{"Rarity": "Duel Terminal Ultra Parallel Rare", "Yugioh Set": "Hidden Arsenal: Chapter 1"}, "Lava Golem|HAC1|HAC1-EN008|1stedition"},
 		// The datastore has neither the silver nor the gold print
 		{"BLC1-EN012 Judgment Dragon (Silver Ultra Rare)", "YE-BLC1-EN012B", rarity("Ultra Rare"), ""},
 		{"MAMO-EN008 Starjunk Synchron (Extended Art) (Ultra Rare)", "YE-MAMO-ENA08B", rarity("Ultra Rare"), ""},

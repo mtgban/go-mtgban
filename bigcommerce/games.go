@@ -1,6 +1,7 @@
 package bigcommerce
 
 import (
+	"cmp"
 	"errors"
 	"fmt"
 	"regexp"
@@ -40,7 +41,17 @@ func readYuGiOh(p product) (listing, error) {
 			l.rarity = word
 		}
 	}
+	if l.edition == "Hidden Arsenal: Chapter 1" {
+		l.rarity = cmp.Or(hiddenArsenalRarities[l.rarity], l.rarity)
+	}
 	return l, nil
+}
+
+// hiddenArsenalRarities are the rarities the datastore has under another name
+// in Hidden Arsenal: Chapter 1.
+var hiddenArsenalRarities = map[string]string{
+	"Duel Terminal Normal Parallel Rare": "Duel Terminal Technology Common",
+	"Duel Terminal Ultra Parallel Rare":  "Duel Terminal Technology Ultra Rare",
 }
 
 // lorcanaSKURE reads the number in a Lorcana product's code, "LE-ITI-107U",
