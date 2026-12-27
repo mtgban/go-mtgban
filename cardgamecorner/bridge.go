@@ -19,6 +19,19 @@ var listedCodeRe = regexp.MustCompile(`\(([A-Za-z]+[0-9]*-?[0-9]+[a-zA-Z]*)\)`)
 // plain product.
 var swappedImageIDs = map[string]string{"691015": "691016", "691016": "691015"}
 
+// foilImageIDs holds the Cardmarket ids of the One Piece products sold in foil
+// alone whose TCGplayer product also has a non-foil: the store lists every One
+// Piece card as Non Foil.
+var foilImageIDs = map[string]bool{
+	"700885": true, // Brook, OP02-040
+	"700886": true, // Monkey.D.Luffy, OP02-041
+	"792749": true, // Monkey.D.Luffy, P-043 V.2
+	"852255": true, // DON!! Lim V.2
+	"852264": true, // DON!! Nami V.2
+	"852285": true, // DON!! Smoker V.2
+	"852388": true, // Roronoa Zoro, OP06-118
+}
+
 // matchByProductImage answers a listing from the Cardmarket product id its
 // image is named after: the id the datastore publishes, else the TCGplayer id
 // the bridge links it to. The store numbers its versions the way Cardmarket
@@ -60,7 +73,7 @@ func (cgc *Cardgamecorner) matchImage(card *storeCard, input *matcher.InputCard,
 	if input.Finish != "" {
 		cardID, err = b.MatchIDFinish(id, input.Finish)
 	} else {
-		cardID, err = b.MatchID(id, input.Foil)
+		cardID, err = b.MatchID(id, input.Foil || foilImageIDs[imageID])
 	}
 	if err != nil {
 		return "", false

@@ -14,7 +14,7 @@ import (
 // printing carries the code the listing's own name or number field states.
 func TestMatchByProductImage(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameOnePiece)
-	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{747537: 527020, 760553: 541619, 747879: 527027, 691016: 288249, 911351: 712746}}
+	cgc := &Cardgamecorner{backend: b, bridge: map[int]int{747537: 527020, 760553: 541619, 747879: 527027, 691016: 288249, 792749: 552131, 911351: 712746}}
 
 	tests := []struct {
 		desc   string
@@ -29,6 +29,7 @@ func TestMatchByProductImage(t *testing.T) {
 		{"a code the printing does not carry", "Eustass \"Captain\" Kid (OP05-075) (V.3)", "/prodotti/one_piece/747537.png", "", ""},
 		{"a code written without its dash", "Eustass \"Captain\" Kid (OP05074) (V.3)", "/prodotti/one_piece/747537.png", "", "op05-074_527020_foil"},
 		{"the store's crossed Kid pictures", "Eustass\"Captain\"Kid (ST02-001) (V.1)", "/prodotti/singles/onepiece/st02/eustasscaptainkid-st02-001-v1_691015.jpg", "", "st02-001_288249_foil"},
+		{"a foil-only product sharing the non-foil's id", "Monkey.D.Luffy (P-043) (V.2)", "/prodotti/singles/onepiece/p/monkeydluffy-p-043-v2_792749.jpg", "", "p-043_552131_foil"},
 		{"a name stating no code", "Eustass \"Captain\" Kid", "/prodotti/one_piece/747537.png", "", ""},
 		{"an id no source links", "Eustass \"Captain\" Kid (OP05-074)", "/prodotti/one_piece/999999.png", "", ""},
 		{"an image naming no id", "Eustass \"Captain\" Kid (OP05-074)", "/noimage.png", "", ""},
