@@ -8,7 +8,7 @@ permissions:
   contents: read
 jobs:
   catalog:
-    if: github.head_ref == 'codex/csi-catalog'
+    if: github.event.pull_request.number == 1988 && github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'codex/csi-catalog'
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
@@ -18,7 +18,8 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - name: Read three public Magic catalog pages
+      - name: Read public Magic catalog through Oxylabs
         env:
           CSI_LIVE_SMOKE: '1'
+          OXYLAB_PROXY_POOL: ${{ secrets.OXYLAB_PROXY_POOL }}
         run: go test ./... -run '^TestCSILiveCatalog$' -count=1 -v

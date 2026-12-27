@@ -46,7 +46,15 @@ func TestCSILiveCatalog(t *testing.T) {
 	}
 	ctx, cancel := context.WithTimeout(t.Context(), 90*time.Second)
 	defer cancel()
-	client := newCSIHTTPClient(mtgban.WithHTTPRetries(0))
+	opts := mtgban.Options{Authenticator: mtgban.MapAuthenticator{
+		"OXYLAB_PROXY_POOL": os.Getenv("OXYLAB_PROXY_POOL"),
+	}}
+	proxy, err := opts.ProxyPool()
+	if err != nil || proxy == nil {
+		t.Fatal("Oxylabs pool missing or invalid; refusing direct fallback")
+	}
+	t.Log("Using configured Oxylabs pool, no retries")
+	client := newCSIHTTPClient(mtgban.WithHTTPRetries(0), mtgban.WithHTTPProxy(proxy))
 	base := client.Transport
 	c := Coolstuffinc{client: client, backend: &matcher.Backend{Game: matcher.GameMagic}, logCallback: t.Logf}
 	var size, total int
@@ -73,7 +81,7 @@ func TestCSILiveCatalog(t *testing.T) {
 		}
 		t.Logf("page=%d status=%d bytes=%d x-amzn-waf-action=%q challenge=%t products=%d offers=%d duration=%s", page, probe.status, probe.size, probe.action, probe.challenge, products, offers, elapsed)
 		if err != nil || probe.challenge || probe.status != http.StatusOK || products != 50 || offers == 0 {
-			t.Errorf("page %d failed catalog check: %v", page, err)
+			t.Errorf("page %d failed catalog check (error type %T)", page, err)
 			if err != nil || probe.challenge {
 				return
 			}
