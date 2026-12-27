@@ -539,6 +539,11 @@ func (g *Games401) resolveTCGTitle(product product) (string, error) {
 	if refused != nil {
 		return "", refused
 	}
+	// A foreign copy is not one to report, unless the datastore holds the
+	// printing by another id.
+	if language != "" && !g.holdsTitleNumber(product.DisplayName) {
+		return "", fmt.Errorf("%w: no %s copy", matcher.ErrUnsupported, language)
+	}
 	return "", errors.New("no TCGplayer id the datastore knows")
 }
 
