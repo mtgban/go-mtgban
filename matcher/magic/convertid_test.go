@@ -92,10 +92,11 @@ func TestScryfallCorrections(t *testing.T) {
 			t.Errorf("scryfall id %s: %v", scryfallID, err)
 			continue
 		}
-		if co.Identifiers[fix.tag] != fix.is {
-			t.Errorf("%s %s: %s is %q, want %q", co.SetCode, co.Number, fix.tag, co.Identifiers[fix.tag], fix.is)
+		id, found := co.Identifiers[fix.tag]
+		if id != fix.is || found != (fix.is != "") {
+			t.Errorf("%s %s: %s is %q (carried: %v), want %q", co.SetCode, co.Number, fix.tag, id, found, fix.is)
 		}
-		if fix.tag != "tcgplayerProductId" {
+		if fix.tag != "tcgplayerProductId" || fix.is == "" {
 			continue
 		}
 		got := testBackend.ConvertID(matcher.IDSpaceTCGplayer, fix.is)
