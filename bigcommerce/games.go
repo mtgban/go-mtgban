@@ -84,6 +84,7 @@ func matchGame(b *matcher.Backend, l listing) (string, error) {
 		if l.otherArt() {
 			in.Variation += " Alternate Art"
 		}
+		in.Variation = strings.TrimSpace(in.Variation + " " + l.color())
 	}
 	cardID, err := b.Match(&in)
 	var alias *matcher.AliasingError
@@ -131,7 +132,11 @@ func settle(b *matcher.Backend, l listing, alias *matcher.AliasingError) (string
 // listing.
 func agrees(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
 	if b.Game == matcher.GameYuGiOh {
-		return strings.EqualFold(co.Number, l.numbers[0]) && l.otherArt() == slices.ContainsFunc(co.PromoTypes, isOtherArt) &&
+		color := ""
+		if slices.Contains(colors, co.Variant) {
+			color = co.Variant
+		}
+		return strings.EqualFold(co.Number, l.numbers[0]) && l.color() == color && l.otherArt() == slices.ContainsFunc(co.PromoTypes, isOtherArt) &&
 			slices.Contains([]string{slug(l.rarity), "prismatic" + slug(l.rarity)}, slug(b.RarityLabel(co.Rarity)))
 	}
 	return digits(co.Number) == digits(l.numbers[0])
@@ -141,6 +146,19 @@ func agrees(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
 // number by the art.
 func (l listing) otherArt() bool {
 	return slices.ContainsFunc(l.words, func(word string) bool { return isOtherArt(slug(word)) })
+}
+
+// colors tell apart the prints of one rare by the color of their name. A gold
+// one is the ordinary print.
+var colors = []string{"Blue", "Green", "Purple", "Red"}
+
+// color is the color a title has its card's name in.
+func (l listing) color() string {
+	i := slices.IndexFunc(l.words, func(word string) bool { return slices.Contains(colors, word) })
+	if i < 0 {
+		return ""
+	}
+	return l.words[i]
 }
 
 func isOtherArt(mark string) bool {

@@ -203,6 +203,31 @@ func TestYuGiOhPrintRuns(t *testing.T) {
 	}
 }
 
+func TestYuGiOhColors(t *testing.T) {
+	b := gametest.Backend(t, matcher.GameYuGiOh)
+	for title, want := range map[string]string{
+		"LDS3-EN004 Gernia (Gold)": "",
+		"LDS3-EN004 Gernia (Blue)": "Blue",
+	} {
+		tc := listed{name: title, sku: "YE-LDS3-EN004", fields: map[string]string{"Rarity": "Ultra Rare"}}
+		l, err := readListing(b.Game, tc.product(t))
+		if err != nil {
+			t.Fatal(err)
+		}
+		cardID, err := match(b, l)
+		if err != nil {
+			t.Fatalf("%s: %v", title, err)
+		}
+		co, err := b.GetUUID(cardID)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.Variant != want {
+			t.Errorf("%s: got %q, want %q", title, co.Variant, want)
+		}
+	}
+}
+
 func TestLorcana(t *testing.T) {
 	testListings(t, matcher.GameLorcana, []listed{
 		{"Beast - Thick-Skinned (Foil) | Ursula's Return", "LE-USR-B76C", nil, "Beast - Thick-Skinned|4|176|coldfoil"},
