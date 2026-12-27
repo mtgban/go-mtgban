@@ -68,8 +68,8 @@ func (s *catalogSpellings) learn(hit sellListProduct, p CatalogProduct) {
 	countSpelling(s.rarities, sellListID(hit.Rarity), p.Rarity)
 }
 
-// sellListID is the index's number for a finish or rarity as a key, or empty
-// where it gives none.
+// sellListID is the index's number for a finish, rarity or product as a key, or
+// empty where it gives none.
 func sellListID(value any) string {
 	n, ok := value.(float64)
 	if !ok {
@@ -153,10 +153,25 @@ func (scg *Starcitygames) listedProduct(sku string, hit sellListProduct) (Catalo
 // does not list at all, foreign printings and Flesh and Blood promos for the
 // most part. With no vendor id they resolve from the sku and the wording, as
 // a catalog product without one does, and they carry no retail.
+//
+// A product sharing its external id with one the catalog lists is that same
+// product under a retired sku, with a bid of its own left behind.
 func (scg *Starcitygames) fileListed() {
+	externalIDs := map[string]bool{}
+	for sku, hit := range scg.listed {
+		id := sellListID(hit.ExternalID)
+		_, found := scg.catalogued[sku]
+		if found && id != "" {
+			externalIDs[id] = true
+		}
+	}
+
 	var listed, unspelled, misplaced int
 	for _, sku := range slices.Sorted(maps.Keys(scg.listed)) {
 		if _, found := scg.catalogued[sku]; found || !strings.HasPrefix(sku, "SGL-") {
+			continue
+		}
+		if externalIDs[sellListID(scg.listed[sku].ExternalID)] {
 			continue
 		}
 		listed++
