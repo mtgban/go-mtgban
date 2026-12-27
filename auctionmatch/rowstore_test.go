@@ -37,8 +37,8 @@ type rowStore interface {
 // passes, each through matchrun.RunStore where Run's go through RunKind.
 func run(ctx context.Context, store rowStore, game matcher.Game, matchTitle func(slabtitle.Row) slabtitle.Verdict,
 	datastoreDate time.Time, opts Options) (Result, error) {
-	return runKinds(ctx, game, matchTitle, opts,
-		func(ctx context.Context, kind matchrun.Kind[slabtitle.Row], stored, version string, kindOpts matchrun.Options,
+	return runKinds(ctx, game, matchTitle, opts, noGraderTables,
+		func(ctx context.Context, kind matchrun.Kind[certRow], stored, version string, kindOpts matchrun.Options,
 			into *matchrun.Result) error {
 			bound := boundStore{store: store, kind: kind.Name, game: stored, version: version, all: kindOpts.All,
 				datastoreDate: datastoreDate}
@@ -46,7 +46,11 @@ func run(ctx context.Context, store rowStore, game matcher.Game, matchTitle func
 		})
 }
 
-// boundStore is a rowStore bound to one pass: a matchrun.Store.
+// noGraderTables is the certificates of a database without the grader tables.
+func noGraderTables(context.Context, string) (certs, error) { return certs{}, nil }
+
+// boundStore is a rowStore bound to one pass: a matchrun.Store. Its rows
+// state no certificate.
 type boundStore struct {
 	store               rowStore
 	kind, game, version string
@@ -54,13 +58,23 @@ type boundStore struct {
 	datastoreDate       time.Time
 }
 
-func (b boundStore) Pending(ctx context.Context, after matchrun.Key, limit int) ([]slabtitle.Row, time.Time, error) {
-	return b.store.pending(ctx, b.kind, b.game, b.version, b.all, rowKey{after.Source, after.ID}, limit, b.datastoreDate)
+func (b boundStore) Pending(ctx context.Context, after matchrun.Key, limit int) ([]certRow, time.Time, error) {
+	rows, readAt, err := b.store.pending(ctx, b.kind, b.game, b.version, b.all, rowKey{after.Source, after.ID}, limit,
+		b.datastoreDate)
+	var out []certRow
+	for _, row := range rows {
+		out = append(out, certRow{Row: row})
+	}
+	return out, readAt, err
 }
 
-func (b boundStore) Save(ctx context.Context, rows []slabtitle.Row, verdicts []slabtitle.Verdict,
+func (b boundStore) Save(ctx context.Context, rows []certRow, verdicts []slabtitle.Verdict,
 	readAt time.Time) (int, error) {
-	return b.store.save(ctx, rows, verdicts, b.version, b.datastoreDate, readAt)
+	plain := make([]slabtitle.Row, len(rows))
+	for i, row := range rows {
+		plain[i] = row.Row
+	}
+	return b.store.save(ctx, plain, verdicts, b.version, b.datastoreDate, readAt)
 }
 
 func (b boundStore) Prune(ctx context.Context) (int64, error) {

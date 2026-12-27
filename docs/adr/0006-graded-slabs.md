@@ -87,6 +87,11 @@ Mana Pool, which sends it with its graded copies. It is text, since a number
 can start with zeros, and it names a slab only together with `Grader`. Two
 certs are two copies, so entries that differ in it stay apart. Card Kingdom's
 title number is still not read as one, as it is not known to be a cert.
+The auction houses' certificates, stored by the newspaper beside each sale
+and lot, also place a slab the title leaves unplaced, once the grader's
+record or another row of the same certificate names its card; a certificate
+that names another card than a placed title is counted, never used
+(`SPECIFICATIONS.md` §2.8, "Certificates").
 
 Subgrades are left out: ABU's are copied between slabs. They can be added
 later as an `omitempty` field without touching a reader. Hareruya's
