@@ -1172,9 +1172,17 @@ var storefrontIDs = map[int64]string{
 	6814365483195:  "173854", // Island (rl336b) (WC02), its sku writing rl336a
 	7526238191803:  "487403", // Relentless Rats - URL Promo - Italian, filed in PM11
 	15584780484795: "662898", // Teemo - Scout (GG EZ) - 197b/298, untagged
+	11829889871:    "186262", // Tamiyo's Journal (Foil) (SOI), tagged the nonfoil entry 434
+	15494174638267: "488290", // Sol Ring - Elven (408), untagged
+	7999824593083:  "189587", // Vivien, Champion of the Wilds, Japanese prerelease, untagged
+	15518902649019: "591814", // Llanowar Elves - Japan Showcase Fracture Foil, untagged
+	15502795178171: "641851", // Gemstone Caverns - Borderless (Galaxy Foil) - NM-, untagged
+	7981576290491:  "581066", // Token (Kaiba) - MP24-EN052, filed as MP24-EN02
+	7741697654971:  "739639", // Scraggy - 67/108 - Mirror Reverse Holo, untagged
 
 	// Printings TCGplayer has no product for, by the datastore's id.
 	8234967728315:  "svp-148",                  // Miraidon - SVP148, tagged an unheld id
+	7733222834363:  "64-92_mkm679290",          // Skitty - 64/92 (Kraze Club Magazine)
 	7733113913531:  "35-106_mkm449698",         // Loudred - 35/106 (Regional Championships)
 	7146496196795:  "22-83_mkm722694_holofoil", // Magikarp - 22/83 (20th Anniversary Stamp)
 	7146553704635:  "8-83_mkm722692_holofoil",  // Tangela - 8/83 (20th Anniversary Stamp)
