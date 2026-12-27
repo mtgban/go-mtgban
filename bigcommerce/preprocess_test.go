@@ -72,6 +72,8 @@ func TestMagic(t *testing.T) {
 		{"Lumbering Falls (Poster Stellar Sights Galaxy Foil) | Edge of Eternities Stellar Sights", "ME-EOS-B59R", nil, "Lumbering Falls|EOS|159|foil"},
 		// "Non-Foil" is not a foil, however it is spelled
 		{"Reflecting Pool (Borderless Stellar Sights) | Edge of Eternities Stellar Sights", "ME-EOS-036M", kind("Variants - Non-Foil (English)"), "Reflecting Pool|EOS|36|nonfoil"},
+		// The misprint is of the same number
+		{"Game of Chaos | 5th Edition", "ME-5ED-233R", nil, "Game of Chaos|5ED|232|nonfoil"},
 		// The number of an old set is the shop's own
 		{"Inheritance | Alliances", "ME-ALL-006U", nil, "Inheritance|ALL|4|nonfoil"},
 		{"Veteran's Voice (Window) | Alliances", "ME-ALL-124C", nil, "Veteran's Voice|ALL|84a|nonfoil"},
