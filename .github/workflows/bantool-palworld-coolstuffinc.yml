@@ -4,9 +4,6 @@ on:
   workflow_dispatch: {}
   repository_dispatch:
     types: [palworld-coolstuffinc, palworld-all]
-  schedule:
-    - cron: "25 3 * * *"
-    - cron: "25 15 * * *"
 
 permissions:
   contents: read

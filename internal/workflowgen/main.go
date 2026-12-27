@@ -27,6 +27,8 @@ type workflow struct {
 	// Cron is one schedule, or several separated by "; " for a cadence no
 	// single expression describes, such as every 45 minutes.
 	Cron string
+	// Paused keeps dispatch wiring but suspends the regular schedule.
+	Paused bool
 	// Group is the concurrency group shared with the vendor's other runs,
 	// or empty for a run that starts whenever its cron fires.
 	Group string
@@ -133,9 +135,11 @@ on:
   workflow_dispatch: {}
   repository_dispatch:
     types: [<<.Game>>-<<.Store>>, <<.Game>>-all]
+<<- if not .Paused>>
   schedule:
 <<- range .Crons>>
     - cron: "<<.>>"
+<<- end>>
 <<- end>>
 
 permissions:

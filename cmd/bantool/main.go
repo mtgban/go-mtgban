@@ -205,6 +205,12 @@ func targets() map[matcher.Game]map[string]*scraperOption {
 		all[game] = scrapers
 	}
 
+	// Online buying is paused on the new Cool Stuff Inc storefront.
+	for _, scrapers := range all {
+		if opt, ok := scrapers["coolstuffinc"]; ok {
+			opt.OnlySeller = true
+		}
+	}
 	all[matcher.GameYuGiOh]["coolstuffinc_sealed"].OnlySeller = true
 	all[matcher.GameLorcana]["coolstuffinc_sealed"].OnlySeller = true
 

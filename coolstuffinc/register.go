@@ -22,7 +22,7 @@ var sealedGames = []matcher.Game{
 // ResourceIncludeOOS names the optional out-of-stock listing input.
 const ResourceIncludeOOS = "coolstuffinc.include_oos"
 
-// WithIncludeOOS includes listings without a nonfoil NM price.
+// WithIncludeOOS requests all products, including sold-out ones. Only stocked offers are priced.
 func WithIncludeOOS() mtgban.Option {
 	return mtgban.WithResource(ResourceIncludeOOS, true)
 }

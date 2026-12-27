@@ -341,9 +341,15 @@ func (csi *Sealed) markPriced(pid string, via mtgban.SealedVia) {
 	csi.priced[pid] = via
 }
 
-// Load fetches everything this scraper offers, then says how many products
-// it priced, by how each was placed. See mtgban.Scraper.
-func (csi *Sealed) Load(ctx context.Context) error {
+var errSealedPaused = errors.New("Cool Stuff Inc has paused sealed sales and online buying")
+
+// Load refuses to publish empty inventories until sealed products return.
+func (csi *Sealed) Load(context.Context) error {
+	return errSealedPaused
+}
+
+// loadLegacy exercises the previous feeds with the archived fixtures.
+func (csi *Sealed) loadLegacy(ctx context.Context) error {
 	csi.priced = nil
 	err := csi.load(ctx)
 	byID, bridged, named := mtgban.CountSealedVia(csi.priced)
@@ -351,7 +357,7 @@ func (csi *Sealed) Load(ctx context.Context) error {
 	return err
 }
 
-// load is the work Load does before that line.
+// load reads the legacy sealed feeds.
 func (csi *Sealed) load(ctx context.Context) error {
 	// The saved-query page and the buylist exist for Magic alone; the
 	// other games ride the same set-facet search the singles use, with
@@ -712,22 +718,9 @@ func newSealedMatcher(b *matcher.Backend) (*Sealed, error) {
 	return NewScraperSealed(b)
 }
 
-// MatchSealedCatalog pulls the sealed products of the backend's game from
-// the storefront's sealed searches and its buylist, the way Load does, and
-// answers what the scraper's matching decides for each, by store id. It
-// prices nothing and needs no credential. The search mixes card rows in, so
-// a search row is reported only when it is placed; every buylist box is
-// reported, placed, skipped or refused. A row with no id is left out. When
-// the two feeds place one id on different products, the export refuses it
-// and names both, while the scraper prices each feed's own answer. A lost
-// search, searches answering no row at all, or rows none of which carries a
-// product id, is an error.
-func MatchSealedCatalog(ctx context.Context, b *matcher.Backend) ([]mtgban.SealedMatch, error) {
-	csi, err := newSealedMatcher(b)
-	if err != nil {
-		return nil, err
-	}
-	return csi.matchSealedCatalog(ctx)
+// MatchSealedCatalog is paused until CSI restores the sealed catalog.
+func MatchSealedCatalog(context.Context, *matcher.Backend) ([]mtgban.SealedMatch, error) {
+	return nil, errSealedPaused
 }
 
 // matchSealedCatalog is the export's fetch and match, over csi's client.

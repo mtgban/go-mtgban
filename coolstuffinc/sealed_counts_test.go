@@ -41,7 +41,7 @@ func TestSealedPricedLine(t *testing.T) {
 		logs = append(logs, fmt.Sprintf(format, a...))
 	}
 
-	err = csi.Load(context.Background())
+	err = csi.loadLegacy(context.Background())
 	if err != nil {
 		t.Fatalf("Load(): %v", err)
 	}

@@ -13,7 +13,6 @@ import (
 	"net/url"
 	"regexp"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -33,8 +32,6 @@ const (
 
 	// The feed names no buylist quantity; this is the most CSI buys of one.
 	maxBuylistQuantity = 20
-
-	csiInventoryURL = "https://www.coolstuffinc.com/sq/?s="
 )
 
 // The games this scraper covers, as the storefront names them.
@@ -78,24 +75,20 @@ var name2shorthand = map[string]string{
 	"Cool Stuff Inc Graded":   "CSIGraded",
 }
 
-// Coolstuffinc prices Cool Stuff Inc's singles, both what they sell and what
-// they buy.
+// Coolstuffinc prices the singles Cool Stuff Inc sells.
 type Coolstuffinc struct {
 	logCallback mtgban.LogCallbackFunc
 	partner     string
 
-	// If set to true scrape will include all entries without a nonfoil NM price
-	// but will be almost twice as slow
+	// Include sold-out products in the search. Only stocked offers are priced.
 	includeOOS bool
 
 	inventoryDate  time.Time
-	buylistDate    time.Time
 	maxConcurrency int
 
 	targetEdition string
 
-	disableRetail  bool
-	disableBuylist bool
+	disableRetail bool
 
 	inventory mtgban.InventoryRecord
 	buylist   mtgban.BuylistRecord
@@ -553,6 +546,7 @@ func (l sellListing) match(b *matcher.Backend, theCard *matcher.InputCard) (stri
 	return b.Match(theCard)
 }
 
+// processSearch replays the old shelf format for the historical listing fixtures.
 func (csi *Coolstuffinc) processSearch(ctx context.Context, results chan<- responseChan, itemName string, rarities []string) error {
 	skipOOS := !csi.includeOOS
 	switch itemName {
@@ -786,123 +780,6 @@ func (csi *Coolstuffinc) processSearch(ctx context.Context, results chan<- respo
 	return nil
 }
 
-func (csi *Coolstuffinc) scrape(ctx context.Context) error {
-	link := csiInventoryURL + csi.shelf
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
-	if err != nil {
-		return err
-	}
-	resp, err := csi.client.Do(req)
-	if err != nil {
-		return err
-	}
-	defer resp.Body.Close()
-
-	err = checkStatus(resp)
-	if err != nil {
-		return err
-	}
-
-	doc, err := goquery.NewDocumentFromReader(resp.Body)
-	if err != nil {
-		return err
-	}
-
-	var itemNames []string
-	var rarities []string
-	doc.Find(`fieldset`).Each(func(i int, s *goquery.Selection) {
-		title := s.Find(`h2[class="mb10"] b`).Text()
-		switch title {
-		case "Item Set":
-			s.Find(`div[class="toggleTable"]`).Find("li").Each(func(j int, se *goquery.Selection) {
-				itemName, _ := se.Find(`input[type="checkbox"]`).Attr("value")
-				switch {
-				case strings.Contains(itemName, "Bulk"),
-					strings.Contains(itemName, "Random Lots"),
-					strings.Contains(itemName, "Relic Token"),
-					itemName == "Magic":
-					return
-				}
-
-				itemNames = append(itemNames, itemName)
-			})
-		case "Rarity":
-			// Reading the tiers off the page the editions come from
-			// spares a fixed list, which would ask every game for
-			// Magic's tiers.
-			rarities = singlesRarities(s)
-		}
-	})
-	// Sort for predictable results
-	sort.Strings(itemNames)
-
-	csi.printf("Found %d items over %d rarity tiers", len(itemNames), len(rarities))
-
-	start := time.Now()
-
-	if csi.targetEdition != "" {
-		filtered := itemNames[:0]
-		for _, item := range itemNames {
-			if item == csi.targetEdition {
-				filtered = append(filtered, item)
-			}
-		}
-		itemNames = filtered
-	}
-
-	// The search answers a product on every shelf it is filed on, and a
-	// Heroines Edition card sits on two, so the same offer arrives twice
-	// with one url, one condition and one quantity. The second is the
-	// first again, not a second seller, and adding it would only be
-	// refused as the duplicate it is.
-	seen := map[string]bool{}
-	walkCtx, walk := newWalk(ctx)
-	defer walk.stop()
-	mtgban.WorkerPool(walkCtx, csi.maxConcurrency, itemNames,
-		func(ctx context.Context, itemName string, results chan<- responseChan) error {
-			csi.printf("Processing %s", itemName)
-			err := csi.processSearch(ctx, results, itemName, rarities)
-			if err != nil {
-				err = fmt.Errorf("%s: %w", itemName, err)
-			}
-			return walk.add(err)
-		},
-		func(record responseChan) {
-			if offerSeen(seen, record) {
-				return
-			}
-			var err error
-			if record.relaxed {
-				err = csi.inventory.AddRelaxed(record.cardID, record.invEntry)
-			} else {
-				err = csi.inventory.Add(record.cardID, record.invEntry)
-			}
-			// The search lists a card once per shelf it sits on, so the
-			// same listing arrives twice; the second is the same entry.
-			if err != nil && !strings.Contains(err.Error(), "same url, and qty") {
-				csi.printf("%s", err.Error())
-			}
-		},
-		csi.printf,
-	)
-
-	csi.printf("This operation took %v", time.Since(start))
-
-	err = walk.lostError(ctx, len(itemNames), "editions")
-	if err != nil {
-		return err
-	}
-
-	// A refused search answers its form again under a 200, with no rows.
-	if csi.targetEdition == "" && len(csi.inventory) == 0 {
-		return errors.New("no listings found in any edition")
-	}
-
-	csi.inventoryDate = time.Now()
-
-	return nil
-}
-
 // offerSeen reports whether this very offer was already collected - the
 // same printing at the same condition from the same seller behind one url,
 // on the same offer row - and records it otherwise. The url and the
@@ -1040,8 +917,6 @@ func (csi *Coolstuffinc) parseBL(ctx context.Context) error {
 		}
 	}
 
-	csi.buylistDate = time.Now()
-
 	return nil
 }
 
@@ -1055,28 +930,18 @@ func magicPhantomFoilTwin(co *matcher.CardObject, isFoil int, hasNonfoilRow bool
 // mtgban.ScraperConfig.
 func (csi *Coolstuffinc) SetConfig(opt mtgban.ScraperOptions) {
 	csi.disableRetail = opt.DisableRetail
-	csi.disableBuylist = opt.DisableBuylist
 }
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (csi *Coolstuffinc) Load(ctx context.Context) error {
-	var errs []error
-
-	if !csi.disableRetail {
-		err := csi.scrape(ctx)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err))
-		}
+	if csi.disableRetail {
+		return fmt.Errorf("%w: online selling is paused", mtgban.ErrBuylistLoad)
 	}
-
-	if !csi.disableBuylist {
-		err := csi.parseBL(ctx)
-		if err != nil {
-			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
-		}
+	err := csi.scrape(ctx)
+	if err != nil {
+		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
 	}
-
-	return errors.Join(errs...)
+	return nil
 }
 
 // Inventory returns what Load collected. See mtgban.Seller.
@@ -1114,7 +979,6 @@ func (csi *Coolstuffinc) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CSI"
 	info.Family = family
 	info.InventoryTimestamp = &csi.inventoryDate
-	info.BuylistTimestamp = &csi.buylistDate
 	info.CreditMultiplier = 1.25
 	info.Game = csi.backend.Game
 	return
