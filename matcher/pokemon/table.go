@@ -186,6 +186,17 @@ var nameRespellings = map[string]string{
 	// storefronts spell all three out.
 	"Bubbly Water Energy": "Bubbly W Energy",
 	"Nitro Fire Energy":   "Nitro R Energy",
+
+	// The special energies the other way round, and the names one storefront
+	// platform spells out whole.
+	"Magnetic M Energy":                        "Magnetic Metal Energy",
+	"Horror Psychic Energy":                    "Horror P Energy",
+	"Aromatic Energy":                          "Aromatic Grass Energy",
+	"Coating Energy":                           "Coating Metal Energy",
+	"Wash Energy":                              "Wash Water Energy",
+	"Blend Energy WaterLightningFightingMetal": "Blend Energy WLFM",
+	"Blend Energy GrassFirePsychicDarkness":    "Blend Energy GFPD",
+	"Target Whistle Team Flare Gear":           "Target Whistle",
 }
 
 // normalizedRespellings indexes that table the way a name arrives, so the
