@@ -829,7 +829,8 @@ func sealedIsLooseSet(product cm.ProductList) bool {
 // loose cards a listing says are not sealed. Magic's are what MTGJSON never
 // lists: third-party tokens, lots, single promo cards in a wrapper, the packs
 // of a Secret Lair kit, sleeved and Omega boosters, the Spanish Salvat decks
-// and a deck sold without its planeswalker.
+// and a deck sold without its planeswalker. Pokemon's is the case of 24
+// sleeved boosters, where the datastore's sleeved case holds 144.
 var sealedNotOursMarks = map[cm.Game][]string{
 	cm.GameMagic: {
 		"relic tokens", "creature forge", "gnd cards", "tokens for mtg",
@@ -841,7 +842,8 @@ var sealedNotOursMarks = map[cm.Game][]string{
 		"(sleeve", "(omega", "oversized", "customset",
 		"salvat", "(without ",
 	},
-	cm.GameYuGiOh: {"rush duel", "(ocg)", "structure deck r:", "(non-sealed)"},
+	cm.GamePokemon: {"24 sleeved booster case"},
+	cm.GameYuGiOh:  {"rush duel", "(ocg)", "structure deck r:", "(non-sealed)"},
 }
 
 // sealedNotOursEndings are the same for a name that ends on them. A deck's own

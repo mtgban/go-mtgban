@@ -66,6 +66,8 @@ func TestSealedNotOurs(t *testing.T) {
 		{cm.GameYuGiOh, "Legendary Decks II", false},
 		{cm.GameYuGiOh, "Structure Deck: Rise of the True Dragons", false},
 		{cm.GamePokemon, "Rush Duel Booster Box", false},
+		{cm.GamePokemon, "Surging Sparks 24 Sleeved Booster Case", true},
+		{cm.GamePokemon, "Surging Sparks Sleeved Booster Case", false},
 		{cm.GameMagic, "Relic Tokens: Eternal Collection Booster", true},
 		{cm.GameMagic, "100 random Commons", true},
 		{cm.GameMagic, "Salvat: Elfos Deck", true},
