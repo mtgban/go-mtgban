@@ -297,18 +297,20 @@ func slabGrader(name string) string {
 	}
 }
 
-var langMap = map[string]string{
-	"en":    "",
-	"fr":    "French",
-	"de":    "German",
-	"es":    "Spanish",
-	"it":    "Italian",
-	"jp":    "Japanese",
-	"kr":    "Korean",
-	"pt":    "Portuguese",
-	"ru":    "Russian",
-	"zh-cn": "Chinese",
-	"zh-tw": "Chinese",
+// langMap reads Card Trader's language codes: input is what Match is handed,
+// printed the full name a printing carries in the datastore.
+var langMap = map[string]struct{ input, printed string }{
+	"en":    {"", "English"},
+	"fr":    {"French", "French"},
+	"de":    {"German", "German"},
+	"es":    {"Spanish", "Spanish"},
+	"it":    {"Italian", "Italian"},
+	"jp":    {"Japanese", "Japanese"},
+	"kr":    {"Korean", "Korean"},
+	"pt":    {"Portuguese", "Portuguese (Brazil)"},
+	"ru":    {"Russian", "Russian"},
+	"zh-cn": {"Chinese", "Chinese Simplified"},
+	"zh-tw": {"Chinese", "Chinese Traditional"},
 }
 
 // listingID resolves a listing on the printing id its blueprint names. A
@@ -799,6 +801,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 	}
 
 	var blueprintCard *matcher.InputCard
+	var twins map[string]string
 	if ct.gameID == GameMagic {
 		var err error
 		blueprintCard, err = Preprocess(ct.backend, blueprint)
@@ -808,6 +811,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 			}
 			return
 		}
+		twins = languageTwins(ct.backend, blueprint, blueprintCard.ID)
 	}
 
 	// Listings of one blueprint mostly fail alike, so each distinct refusal
@@ -851,15 +855,15 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 			// matched on its own copy of the blueprint's
 			card := *blueprintCard
 			theCard = &card
-			lang := product.Properties.MTGLanguage
-			if lang != "" {
-				lang, found = langMap[strings.ToLower(lang)]
+			if product.Properties.MTGLanguage != "" {
+				lang, found := langMap[strings.ToLower(product.Properties.MTGLanguage)]
 				if !found {
 					ct.printf("unsupported '%s' language", product.Properties.MTGLanguage)
 					ct.printf("%s %+v", theCard, product)
 					continue
 				}
-				theCard.Language = lang
+				theCard.Language = lang.input
+				theCard.ID = cmp.Or(twins[lang.printed], theCard.ID)
 			}
 		case GameLorcana, GameRiftbound, GameOnePiece, GameYuGiOh, GameFleshAndBlood,
 			GamePokemon, GameGundam, GamePalworld:
