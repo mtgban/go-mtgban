@@ -22,6 +22,9 @@ type listing struct {
 	setCode string
 	numbers []string
 
+	// total is how many cards the set of a Pokemon card numbers.
+	total string
+
 	// words are the parts of the title telling printings apart.
 	words []string
 
@@ -73,6 +76,19 @@ var misspelt = map[matcher.Game]map[string]string{
 		"Abu - Bold Henchman":       "Abu - Bold Helmsman",
 		"Mad Hatter,Sinister Host":  "Mad Hatter - Sinister Host",
 		"Mattias - Arendelle Guard": "Mattias - Arendelle General",
+	},
+	matcher.GamePokemon: {
+		"Amonguss":        "Amoonguss",
+		"Dewpidier":       "Dewpider",
+		"Duoblade":        "Doublade",
+		"Farfetche'd":     "Farfetch'd",
+		"Flaafy":          "Flaaffy",
+		"Flecthinder":     "Fletchinder",
+		"Formantis":       "Fomantis",
+		"Meinfoo":         "Mienfoo",
+		"Patat":           "Patrat",
+		"Tool Retriver":   "Tool Retriever",
+		"Unit Energy GFW": "Unit Energy GRW",
 	},
 }
 
