@@ -271,4 +271,16 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"94352ffb-d716-484d-b018-4e1c033ef2f3": {{"mcmId", "789421", "788429"}}, // DSK 230
 	"f0c32b23-0586-4ac2-9304-d90b4636e7ae": {{"mcmId", "789419", "788128"}}, // DSK 337
 	"4fda5116-4124-4103-a329-2b397c0d62e4": {{"mcmId", "798328", "789328"}}, // PDSK 3s
+	// Rinascimento's Urza lands, each given the products of another art
+	"f0b8934e-9ff0-4c3e-987e-9c4fb1445b77": {{"tcgplayerProductId", "182427", "182425"}, {"mcmId", "19399", "19401"}}, // RIN 175, clawed sphere
+	"d2de2721-7f82-4cef-bca7-ac04dbb3779c": {{"tcgplayerProductId", "182425", "182426"}, {"mcmId", "19401", "19398"}}, // RIN 176, tower
+	"5c07c384-8ce9-4be0-a739-699a294fcf47": {{"tcgplayerProductId", "182428", "182427"}, {"mcmId", "19400", "19399"}}, // RIN 177, mouth
+	"e17d4495-efce-40e3-aa94-27d45b4ce636": {{"tcgplayerProductId", "182426", "182428"}, {"mcmId", "19398", "19400"}}, // RIN 178, pulley
+	"00fe59e8-d1ab-4f74-a7f4-a8feca3705ee": {{"tcgplayerProductId", "182431", "182429"}, {"mcmId", "19404", "19403"}}, // RIN 179, columns
+	"3c933622-1db9-48ce-9d76-fa1bca42d615": {{"tcgplayerProductId", "182429", "182430"}, {"mcmId", "19403", "19402"}}, // RIN 180, sphere
+	"e3d0ec69-69ba-4185-b268-5f6890ada0d6": {{"tcgplayerProductId", "182430", "182431"}, {"mcmId", "19402", "19404"}}, // RIN 181, rock in pot
+	"a0240c3c-7219-4d5d-ac85-c369e4b180eb": {{"tcgplayerProductId", "182436", "182433"}, {"mcmId", "19406", "19409"}}, // RIN 183, shore
+	"f6ecf34e-7642-43d4-855b-36e125e4c69e": {{"tcgplayerProductId", "182435", "182434"}, {"mcmId", "19408", "19407"}}, // RIN 184, mountains
+	"139f0169-80b1-4c9b-9e0f-370cedd0022c": {{"tcgplayerProductId", "182434", "182435"}, {"mcmId", "19407", "19408"}}, // RIN 185, plains
+	"dc2c039e-fbf9-4e45-874d-b0ab0d923e52": {{"tcgplayerProductId", "182433", "182436"}, {"mcmId", "19409", "19406"}}, // RIN 186, forest
 }
