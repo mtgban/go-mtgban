@@ -108,11 +108,14 @@ ebaymatch/                 matches the eBay listings and products stored in the
                            newspaper database with slabtitle's marketplace reading,
                            and the sealed listings with sealedtitle, and upserts
                            their verdicts (ADR-0010)
-internal/matchrun/         the paging, saving and pruning loop auctionmatch and
-                           ebaymatch share
+gradermatch/               matches the cards the graders list, stored in the
+                           newspaper database, by the slab title a house would
+                           give each, and upserts their verdicts (ADR-0011)
+internal/matchrun/         the paging, saving and pruning loop auctionmatch,
+                           ebaymatch and gradermatch share
 cmd/                       tools; cmd/bantool is the production orchestrator,
                            cmd/auctionmatch runs auctionmatch, cmd/ebaymatch runs
-                           ebaymatch
+                           ebaymatch, cmd/gradermatch runs gradermatch
 ```
 
 `slabtitle` keeps the shared run in `runner.go` (`run`, `titleRules`,
@@ -193,8 +196,9 @@ review comment. The tree is gofmt-clean today; keep it that way.
 Do not narrow the test or vet invocation to a subset of packages. Tests live
 in `mtgban/`, in `matcher/`, every `matcher/<game>`
 sub-package and `matcher/sealed`, in `slabtitle/`, `sealedtitle/`,
-`auctionmatch/`, `ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and
-`cmd/bantool/`, in `internal/` (`datastore`, `matchrun`, `sealedname`, `storefront`, `storepass`,
+`auctionmatch/`, `ebaymatch/`, `gradermatch/`, `cmd/auctionmatch/`,
+`cmd/ebaymatch/`, `cmd/gradermatch/` and `cmd/bantool/`, in `internal/`
+(`datastore`, `matchrun`, `sealedname`, `storefront`, `storepass`,
 `testrules`, `vocabulary` and `workflowgen`), and in most of the scraper packages
 (only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic`'s tests include
@@ -265,8 +269,9 @@ serve suites that sit at different depths in the tree - and they do:
 for that reason.
 
 **Locally**, `go test` does not source `.env` on its own - only
-`cmd/bantool`, `cmd/auctionmatch` and `cmd/ebaymatch` do, via a blank
-`godotenv/autoload` import in their own `main.go`. Export the variables yourself before running a suite that needs
+`cmd/bantool`, `cmd/auctionmatch`, `cmd/ebaymatch` and `cmd/gradermatch` do,
+via a blank `godotenv/autoload` import in their own `main.go`. Export the
+variables yourself before running a suite that needs
 one, e.g. `set -a; . .env; set +a; go test ./matcher/...`, or
 `source .env && go test ./...` if your shell's `source` does the same. CI
 needs none of this: it exports every `<GAME>_PATH` directly as job env

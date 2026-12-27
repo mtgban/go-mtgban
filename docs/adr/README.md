@@ -17,6 +17,7 @@ new ADR that supersedes it rather than rewriting history.
 | [0008](0008-sgc-slabs.md) | SGC is a grader, read the way TAG is (amends ADR-0006) | Accepted |
 | [0009](0009-slab-titles-matched-by-hand.md) | Slab titles are read by hand, and a silent title is left open | Accepted |
 | [0010](0010-sellers-titles-read-number-first.md) | Sellers' titles are read number-first, and a product's verdict needs its record or three agreeing listings | Accepted |
+| [0011](0011-graders-cards-matched-as-titles.md) | A grader's card is matched as a title | Accepted |
 
 ## Format
 
