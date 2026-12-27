@@ -43,7 +43,7 @@ var (
 	// severalRe matches a listing that sends any one of several products.
 	severalRe = regexp.MustCompile(`(?i)\b(?:random|assorted|styles may vary|box sets|pack lots?|both)\b|(?:^|[^(\d])\d+ prerelease packs\b`)
 	// wornRe matches a product whose box is not in new condition.
-	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box wear|packaging damage)\b`)
+	wornRe = regexp.MustCompile(`(?i)\b(?:damaged|dented|opened|box (?:wear|damage)|packaging damage)\b`)
 	// asideRe matches the notes on a sale or on what a product holds.
 	asideRe = regexp.MustCompile(`(?i)\s*[\[(](?:en|english|pre[- ]?order|release|limit|limt|ships|order \d+|\d+/\d+/\d+|\d+ (?:boosters?|cards?|packs?|boxes|decks|units|ct)|\d{1,3})\b[^)\]]*[)\]]|\*+ ?no trade credit[ *]*|^\*\*[^*]+\*\*|\bsealed nib\b| -+ (?:cash|in stock|limit \d|no cards|tcgplayer)\b.*$|\b\d+ct\b|\(\d+ct\)`)
 	// codeRe matches a set's code, and its number at Lorcana.
@@ -52,6 +52,8 @@ var (
 	countRe = regexp.MustCompile(`(?i)\b(?:set of|all|x) ?(\d+)\b|^(\d+)x? `)
 	// bundledRe matches a bundle's count of packs. Pokemon's booster bundle has six.
 	bundledRe = regexp.MustCompile(`(?i)\b(\d+)[- ]packs?(?: booster)? bundle\b`)
+	// volumeRe matches a product's number in its series.
+	volumeRe = regexp.MustCompile(`(?i)\bvol(?:ume|\.)? ?0*(\d+)\b`)
 	// packsRe matches a count of packs, which one pack does not hold.
 	packsRe = regexp.MustCompile(`(?i)\((?:[2-9]|[1-9]\d+) packs?\)`)
 	// firstRe matches the print run that is not the unlimited one.
@@ -68,11 +70,21 @@ var (
 	spaceRe  = regexp.MustCompile(`\s+`)
 )
 
-// wordings respell a title the way the datastore names its products.
-var wordings = map[matcher.Game][]struct {
+// wording respells a part of a title.
+type wording struct {
 	re   *regexp.Regexp
 	with string
-}{
+}
+
+// englishLabels respell what reads as another language on an English product.
+var englishLabels = []wording{
+	{regexp.MustCompile(`(?i) \(boite / box\)|\bboite booster / booster box\b`), " Booster Box"},
+	{regexp.MustCompile(`(?i)\(paquet / pack\)`), "Booster Pack"},
+	{regexp.MustCompile(`(?i)[- ]+jp (raging bolt)\b`), " (JP $1)"},
+}
+
+// wordings respell a title the way the datastore names its products.
+var wordings = map[matcher.Game][]wording{
 	matcher.GameMagic: {
 		{regexp.MustCompile(`(?i)\buniverses beyond\b:?`), " "},
 		{regexp.MustCompile(`(?i)^strixhaven ((?:collector|set|draft) booster)\b`), "Strixhaven: School of Mages $1"},
@@ -139,6 +151,9 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bD&D\b`), " "},
 	},
 	matcher.GamePokemon: {
+		{regexp.MustCompile(`(?i)\b(?:2023|2024) (charizard ex (?:super-)?premium)`), "$1"},
+		{regexp.MustCompile(`(?i)^2022 SWSH ultra premium collection charizard$`), "Sword & Shield Ultra-Premium Collection: Charizard"},
+		{regexp.MustCompile(`(?i)\bdeck crafter's collection(?: \[2026\])?$`), "Deck Crafter's Collection - Meowth ex"},
 		{regexp.MustCompile(`(?i)\bbuild and battle\b`), "Build & Battle"},
 		{regexp.MustCompile(`(?i)\b3pk blister\b`), "3 Pack Blister"},
 		{regexp.MustCompile(`^(?:SWSH|SM|SV|ME) `), ""},
@@ -185,6 +200,9 @@ var wordings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`(?i)\bbooster case\b`), "Booster Box Case"},
 	},
 	matcher.GameYuGiOh: {
+		{regexp.MustCompile(`(?i)^2023 (speed duel gx) box`), "$1"},
+		{regexp.MustCompile(`(?i)\bkaiba legendary collection box unlimited edition \(2025 reprint\)`), "Legendary Collection Kaiba Box Set [Unlimited] (2020 Date Reprint)"},
+		{regexp.MustCompile(`(?i)\bbattles of legend: chapter 1 - 1st edition case of 8$`), "Battles of Legend: Chapter 1 Box Display"},
 		{regexp.MustCompile(`(?i)\btuckbox\b`), "Tuck Box (Retail Exclusive)"},
 		{regexp.MustCompile(`(?i)\begyptian gods? structure deck\b`), "Egyptian God Deck"},
 		{regexp.MustCompile(`(?i)\blegendary 5D'?s deck collection\b`), "Legendary 5D's: Box Set"},
@@ -273,7 +291,7 @@ func New(b *matcher.Backend) *Finder {
 		if b.Game == matcher.GameFleshAndBlood {
 			name = heroTitleRe.ReplaceAllString(name, "")
 		}
-		if b.Game == matcher.GameOnePiece {
+		if b.Game == matcher.GameOnePiece || b.Game == matcher.GameRiftbound {
 			name = gameBrands[b.Game].ReplaceAllString(name, " ")
 		}
 		p := entry{uuid: uuid, setCode: co.SetCode, length: len(strings.Fields(name)), foreign: matcher.SealedIsLanguageVariant(name), words: wordsOf(name)}
@@ -289,6 +307,13 @@ func New(b *matcher.Backend) *Finder {
 // themeShelfRe matches a shelf of theme decks, which some shops title by the
 // deck's name alone.
 var themeShelfRe = regexp.MustCompile(`(?i)\btheme decks?\b`)
+
+var (
+	// commanderCaseRe matches a set's commander decks sold as one.
+	commanderCaseRe = regexp.MustCompile(`(?i)\bcommander(?: decks?)?(?: ((?:collector'?s|premium) edition))? (?:case|display|set|bundle)(?: \(?((?:collector'?s|premium) edition)\)?)?(?: [(\[](?:set of )?\d[^)\]]*[)\]])?$`)
+	// commanderSetRe matches the ones not said to be a case.
+	commanderSetRe = regexp.MustCompile(`(?i)\bcommander(?: decks?)?(?: (?:collector'?s|premium) edition)? (?:set|bundle)\b`)
+)
 
 // packShelfRe matches a shelf of booster packs.
 var packShelfRe = regexp.MustCompile(`(?i)\bbooster packs?\b`)
@@ -345,15 +370,90 @@ func within(words map[string]bool, sets ...map[string]bool) bool {
 
 // Find returns the product a listing's title names, or why there is none. The
 // shelf is where the shop files it, and dearest the most a variant for sale
-// costs, in dollars.
+// costs, in dollars. A title that names none as written is asked again respelled.
 func (f *Finder) Find(title, shelf string, dearest float64) (uuid, reason string) {
-	b := f.backend
-	own := gameBrands[b.Game].MatchString(title)
+	own := gameBrands[f.backend.Game].MatchString(title)
 	for game, brand := range gameBrands {
-		if !own && game != b.Game && brand.MatchString(title) {
+		if !own && game != f.backend.Game && brand.MatchString(title) {
 			return "", Other
 		}
 	}
+	for _, wording := range englishLabels {
+		title = wording.re.ReplaceAllString(title, wording.with)
+	}
+	uuid, reason = f.find(title, shelf, dearest)
+	if uuid != "" {
+		return uuid, ""
+	}
+	// No respelling makes a worn product new, or a foreign one English
+	if wornRe.MatchString(title) {
+		return "", reason
+	}
+	for _, again := range f.respell(title) {
+		if reason == Foreign {
+			uuid = f.namesLanguage(again)
+		} else {
+			uuid, _ = f.find(again, shelf, dearest)
+		}
+		if uuid != "" {
+			return uuid, ""
+		}
+	}
+	return "", reason
+}
+
+// respell rewrites a title by the wordings that only one that names nothing
+// needs, most telling first.
+func (f *Finder) respell(title string) []string {
+	game := f.backend.Game
+	plain := tidy(plainChars.Replace(gameBrands[game].ReplaceAllString(title, " ")))
+	name := plain
+	for _, wording := range slices.Concat(respellings[""], respellings[game]) {
+		name = tidy(wording.re.ReplaceAllString(name, wording.with))
+	}
+	if losesKind(plain, name) {
+		return nil
+	}
+	var names []string
+	// A case holds one of each deck, which the datastore calls their set too
+	if game == matcher.GameMagic && commanderCaseRe.MatchString(name) {
+		if !commanderSetRe.MatchString(name) {
+			names = append(names, commanderCaseRe.ReplaceAllString(name, "Commander Deck Display $1$2"))
+		}
+		names = append(names,
+			commanderCaseRe.ReplaceAllString(name, "Commander Decks $1$2 Set of 4"),
+			commanderCaseRe.ReplaceAllString(name, "Commander Decks $1$2 Set of 5"))
+	}
+	if name != plain {
+		names = append(names, name)
+	}
+	return names
+}
+
+// tellingRe matches the words that tell a product from another of the same name.
+var tellingRe = regexp.MustCompile(`\b(?:case|binder|spring|summer|autumn|fall|winter|20\d\d|(?:collector'?s|premium) edition|half|lot|poster)\b`)
+
+// losesKind says whether a respelling drops one of those words, or an
+// accessory's. A booster display is a box, and a case or a display may be the
+// set of all it holds.
+func losesKind(title, again string) bool {
+	title, again = strings.ToLower(title), strings.ToLower(again)
+	left := wordsOf(again)
+	set := left["set"] && countRe.MatchString(again)
+	if wordsOf(title)["display"] && !left["display"] && !set && !(left["booster"] && left["box"]) {
+		return true
+	}
+	for _, word := range slices.Concat(tellingRe.FindAllString(title, -1), notSealedRe.FindAllString(title, -1)) {
+		if !strings.Contains(again, word) && !(word == "case" && set) {
+			return true
+		}
+	}
+	return false
+}
+
+// find returns the product a title names as written, or why there is none.
+func (f *Finder) find(title, shelf string, dearest float64) (uuid, reason string) {
+	b := f.backend
 	if foreignRe.MatchString(title) || matcher.SealedIsLanguageVariant(title) || matcher.SealedIsLanguageVariant(shelf) {
 		uuid := f.namesLanguage(title)
 		if uuid != "" {
@@ -461,8 +561,8 @@ func endsAsAccessory(name string) bool {
 	return len(found) > 0 && found[len(found)-1][1] == len(name)
 }
 
-// fits says whether a product can be what a title counts out in packs and, in
-// Yu-Gi-Oh, is of the print run it names, where both name one.
+// fits says whether a product can be what a title counts out in packs and is of
+// the volume and, in Yu-Gi-Oh, the print run it names, where both name one.
 func (f *Finder) fits(title, uuid string) bool {
 	co, err := f.backend.GetUUID(uuid)
 	if err != nil {
@@ -470,6 +570,10 @@ func (f *Finder) fits(title, uuid string) bool {
 	}
 	words := wordsOf(co.Name)
 	if packsRe.MatchString(title) && words["pack"] && !words["box"] && !words["display"] && !words["case"] && !words["bundle"] && !words["set"] {
+		return false
+	}
+	ourVol, theirVol := volumeRe.FindStringSubmatch(title), volumeRe.FindStringSubmatch(co.Name)
+	if ourVol != nil && theirVol != nil && ourVol[1] != theirVol[1] {
 		return false
 	}
 	bundled := bundledRe.FindStringSubmatch(title)
@@ -662,6 +766,17 @@ func saidCount(name string) string {
 	return cmp.Or(m[1], m[2])
 }
 
+var (
+	// plainChars writes the shops' characters one way, and boxWords their boxes.
+	plainChars = strings.NewReplacer("é", "e", "™", "", "’", "'")
+	boxWords   = strings.NewReplacer("Booster Display Box", "Booster Box", "Booster Box Display", "Booster Box", "et of Two", "et of 2")
+)
+
+// tidy closes the gaps a rewrite leaves.
+func tidy(name string) string {
+	return strings.Trim(spaceRe.ReplaceAllString(name, " "), " :-|*")
+}
+
 // names rewrites a title toward the datastore's wording, most telling first,
 // and returns the set its code gives.
 func (f *Finder) names(title string) (names []string, set string) {
@@ -674,9 +789,7 @@ func (f *Finder) names(title string) (names []string, set string) {
 			name = strings.TrimSuffix(strings.TrimSuffix(name, note[0]), " - "+noted.Name)
 		}
 	}
-	name = strings.NewReplacer("é", "e", "™", "", "’", "'", "Booster Display Box", "Booster Box", "Booster Box Display", "Booster Box", "et of Two", "et of 2").Replace(name)
-	tidy := func(s string) string { return strings.Trim(spaceRe.ReplaceAllString(s, " "), " :-|*") }
-	name = tidy(name)
+	name = tidy(boxWords.Replace(plainChars.Replace(name)))
 	plain := name
 	for _, wording := range wordings[game] {
 		name = tidy(wording.re.ReplaceAllString(name, wording.with))

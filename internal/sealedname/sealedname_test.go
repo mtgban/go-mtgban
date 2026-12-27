@@ -54,9 +54,13 @@ func TestFind(t *testing.T) {
 			"ZNR|Zendikar Rising|Zendikar Rising Draft Booster Pack",
 			"ZNR|Zendikar Rising|Zendikar Rising Set Booster Pack",
 			"KTK|Khans of Tarkir|Khans of Tarkir Booster Pack",
+			"KTK|Khans of Tarkir|Khans of Tarkir Booster Box",
 			"RAV|Ravnica|Ravnica Booster Pack",
 			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Deck Doom Prevails",
 			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Deck Doom Prevails Collector's Edition",
+			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Decks Set of 4",
+			"MSC|Marvel Super Heroes Commander|Marvel Super Heroes Commander Decks Collector's Edition Set of 4",
+			"BRC|The Brothers' War Commander|The Brothers' War Commander Deck Display",
 			"WAR|War of the Spark|War of the Spark Booster Box",
 			"WAR|War of the Spark|War of the Spark Japanese Booster Box",
 			"DDM|Duel Decks: Jace vs. Vraska|Duel Decks: Jace vs. Vraska",
@@ -67,8 +71,10 @@ func TestFind(t *testing.T) {
 			"SLD|Secret Lair Drop|Secret Lair Drop Stardew Valley Life in Pelican Town",
 			"SLD|Secret Lair Drop|Secret Lair Drop Stardew Valley Life in Pelican Town Foil",
 			"SLD|Secret Lair Drop|Secret Lair Drop Arcade Racers",
+			"SLD|Secret Lair Drop|Secret Lair Drop Arcade Racers Rainbow Foil",
 			"SOS|Secrets of Strixhaven|Secrets of Strixhaven Bundle",
 			"SOS|Secrets of Strixhaven|Secrets of Strixhaven 60-Card Theme Deck Eerie",
+			"SOS|Secrets of Strixhaven|Secrets of Strixhaven Theme Decks Set of 2",
 			"TD0|Magic Online Theme Decks|Magic Online Theme Deck Set",
 			"BNG|Born of the Gods|Born of the Gods Event Deck",
 			"SCD|Starter Commander Decks|Starter Commander Deck Token Triumph",
@@ -112,18 +118,27 @@ func TestFind(t *testing.T) {
 			{"Marvel Super Heroes Scene Box - Heroes United & Villains Unleashed", "", Several},
 			{"**Exclusive Sale** The Hobbit Play Booster Pack", "The Hobbit Play Booster Pack", ""},
 			{"Commander Deck (Political Puppets)", "Commander 2011 Commander Deck Political Puppets", ""},
-			{"Commander Deck (Heavenly Inferno)", "", NoMatch},
+			{"Commander Deck (Heavenly Inferno)", "Commander 2011 Commander Deck Heavenly Inferno", ""},
 			{"Secret Lair Drop Series: Secret Lair x Stardew Valley: Life in Pelican Town (NONFOIL)", "Secret Lair Drop Stardew Valley Life in Pelican Town", ""},
 			{"Secret Lair x Stardew Valley: Life in Pelican Town (Traditional Foil Edition)", "Secret Lair Drop Stardew Valley Life in Pelican Town Foil", ""},
-			{"Secret Lair - Arcade Racers (Foil)", "", NoMatch},
+			{"Secret Lair - Arcade Racers (Foil)", "Secret Lair Drop Arcade Racers Rainbow Foil", ""},
 			{"The Hobbit Play Booster Box (Slight Box Wear)", "", Worn},
 			{"The Hobbit 4 Prerelease Packs", "", Several},
 			{"The Hobbit Play Booster Box (Japanese)", "", Foreign},
 			{"The Hobbit Play Booster Box (FR)", "", Foreign},
 			{"The Hobbit Play Booster Box (JAP)", "", Foreign},
 			// The datastore has some products in another language
-			{"War of the Spark Booster Box - Japanese", "War of the Spark Japanese Booster Box", ""},
-			{"MTG Secrets of Strixhaven Theme Deck Bundle (EN)", "", NoMatch},
+			{"War of the Spark booster box (JAP)", "War of the Spark Japanese Booster Box", ""},
+			// A label in two languages is an English product's
+			{"Khans of Tarkir (Boite / Box)", "Khans of Tarkir Booster Box", ""},
+			{"Khans of Tarkir (Boite / Box) (Japanese)", "", Foreign},
+			// "Deck Case" is an accessory, and a case of the set's decks
+			{"The Brothers' War Commander Deck Case", "The Brothers' War Commander Deck Display", ""},
+			{"Marvel Super Heroes Commander Deck Case", "Marvel Super Heroes Commander Decks Set of 4", ""},
+			{"Marvel Super Heroes Commander Deck Case (Collector's Edition)", "Marvel Super Heroes Commander Decks Collector's Edition Set of 4", ""},
+			{"Marvel Super Heroes Commander Deck Bundle of 4 (Collector's Edition)", "", NoMatch},
+			{"The Hobbit Deck Case", "", Other},
+			{"MTG Secrets of Strixhaven Theme Deck Bundle (EN)", "Secrets of Strixhaven Theme Decks Set of 2", ""},
 			// Words of accessories that a product's own name has
 			{"Born of the Gods Event Deck", "Born of the Gods Event Deck", ""},
 			{"Starter Commander Deck - Token Triumph", "Starter Commander Deck Token Triumph", ""},
@@ -158,6 +173,9 @@ func TestFind(t *testing.T) {
 			"PBL|ME05: Pitch Black|Pitch Black Premium Checklane Blister [Gengar Line]",
 			"MCAP|Miscellaneous Cards & Products|Pokemon TCG: Trainer's Toolkit (2024)",
 			"MCAP|Miscellaneous Cards & Products|Pokemon TCG: Trainer's Toolkit (2025)",
+			"CEL|Celebrations|Celebrations Collector Chest Case",
+			"SIT|SWSH12: Silver Tempest|Fall 2022 Collector Chest Case",
+			"WCD2025|2025 World Championship Decks|2025 World Championship Deck: Yuyu Okita (JP Raging Bolt)",
 		}, []listing{
 			{"Sun & Moon: Guardians Rising - Booster Pack", "Guardians Rising Booster Pack", ""},
 			{"Pokémon TCG: Sun & Moon - Booster Pack", "Sun & Moon Booster Pack", ""},
@@ -176,7 +194,7 @@ func TestFind(t *testing.T) {
 			{"Scarlet & Violet - Booster Bundle", "Scarlet & Violet Booster Bundle", ""},
 			{"Surging Sparks - Scarlet & Violet - Booster Bundle", "", NoMatch},
 			{"Scarlet & Violet: Surging Sparks Booster Bundle", "", NoMatch},
-			{"Pokemon ME02.5 Ascended Heroes Booster Bundle Box", "", NoMatch},
+			{"Pokemon ME02.5 Ascended Heroes Booster Bundle Box", "Ascended Heroes Booster Bundle", ""},
 			{"Ascended Heroes Booster Bundle Metal Coin", "", Other},
 			{"Pokemon ME04 Chaos Rising Checklane Blister - Toxel", "Chaos Rising Single Pack Blister [Toxel]", ""},
 			// A set has a blister of each of several cards
@@ -191,12 +209,20 @@ func TestFind(t *testing.T) {
 			{"Chaos Rising Build & Battle Kit", "Chaos Rising Build & Battle Box", ""},
 			{"Guardians Rising 3-Pack Blister Booster [Turtonator]", "Guardians Rising 3 Pack Blister [Turtonator]", ""},
 			{"White Flare Booster Packs (Black Bolt & White Flare)", "White Flare Booster Pack", ""},
+			// A respelling keeps the season, the language and the wear
+			{"Fall 2022 Collector Chest Tin Case (Dialga/Palkia)", "Fall 2022 Collector Chest Case", ""},
+			{"Collector Chest Tin Case - Fall 2024", "", NoMatch},
+			{"Fall 2022 Collector Chest Tin Case (Dialga/Palkia) [JAP]", "", Foreign},
+			{"Fall 2022 Collector Chest Tin Case (Dialga/Palkia) (Box Damage)", "", Worn},
+			{"2025 World Championship JP Raging Bolt Deck", "2025 World Championship Deck: Yuyu Okita (JP Raging Bolt)", ""},
+			{"2025 World Championship JP Raging Bolt Deck (Damaged)", "", Worn},
 		}},
 		{matcher.GameOnePiece, []string{
 			"OP18|The Dominance of God|The Dominance of God Booster Box",
 			"OP17|The World's Strongest Warriors|The World's Strongest Warriors Booster Box",
 			"PRB01|Premium Booster -The Best-|Premium Booster - Booster Box",
 			"PRB02|Premium Booster -The Best- Vol. 2|Premium Booster Vol. 2 - Booster Box",
+			"OP-PR|One Piece Promotion Cards|One Piece Tin Pack Set Vol. 1 -Monkey.D.Luffy-",
 			"ST-33|Starter Deck 33 BLUE Kuzan|Starter Deck 33: BLUE Kuzan",
 			"ST-33|Starter Deck 33 BLUE Kuzan|Starter Deck 33: BLUE Kuzan Display",
 		}, []listing{
@@ -204,6 +230,8 @@ func TestFind(t *testing.T) {
 			{"One Piece CG ST-33 Blue Kuzan Starter Deck (EN)", "Starter Deck 33: BLUE Kuzan", ""},
 			{"One Piece PRB-02 Premium Booster Box - English", "Premium Booster Vol. 2 - Booster Box", ""},
 			{"One Piece CG OP-19 Booster Box", "", NoMatch},
+			{"One Piece [TS-01] Tin Pack Set Vol. 01 -Monkey.D.Luffy-", "One Piece Tin Pack Set Vol. 1 -Monkey.D.Luffy-", ""},
+			{"One Piece [TS-03] Tin Pack Set Vol. 3 -Monkey.D.Luffy 1-", "", NoMatch},
 		}},
 		{matcher.GameRiftbound, []string{
 			"RAD|Radiance|Radiance - Vault Bundle",
@@ -223,10 +251,23 @@ func TestFind(t *testing.T) {
 			{"Dawn of Palpagos - Booster Box (Palworld OCG) (1st Edition)", "Dawn of Palpagos Booster Box", ""},
 			{"Dawn of Palpagos - Booster Box (Palworld OCG) (2nd Edition)", "Dawn of Palpagos Booster Box (2nd Edition)", ""},
 		}},
+		{matcher.GameLorcana, []string{
+			"12|Wilds Unknown|Disney Lorcana: Wilds Unknown 2-Player Starter Set",
+			"12|Wilds Unknown|Disney Lorcana: Wilds Unknown 2-Player Starter Set Display",
+		}, []listing{
+			{"Disney Lorcana Two-Player Starter Deck - Elastigirl / Buzz Lightyear", "Disney Lorcana: Wilds Unknown 2-Player Starter Set", ""},
+			{"Disney Lorcana Two-Player Starter Deck Display - Elastigirl / Buzz Lightyear", "Disney Lorcana: Wilds Unknown 2-Player Starter Set Display", ""},
+			{"Disney Lorcana Buzz Lightyear & Elastigirl Playmat", "", Other},
+		}},
 		{matcher.GameGundam, []string{
 			"SC01|Deck Build Box Freedom Ascension|Freedom Ascension Deck Build Box",
+			"GCG-PR|Gundam Promotional Cards|Premium Card Collection GUNDAM ASSEMBLE - Mobile Suit Gundam: GQuuuuuuX- [PC02A]",
+			"GCG-PR|Gundam Promotional Cards|Premium Card Collection GUNDAM ASSEMBLE Display - Mobile Suit Gundam: GQuuuuuuX- [PC02A]",
 		}, []listing{
 			{"Gundam TCG: Freedom Ascension Deck Build Box (SC-01)", "Freedom Ascension Deck Build Box", ""},
+			{"Gundam Card Game - Gundam Assemble Set - PC-02A - Mobile Suit Gundam GQuuuuuuX", "Premium Card Collection GUNDAM ASSEMBLE - Mobile Suit Gundam: GQuuuuuuX- [PC02A]", ""},
+			{"Gundam Card Game - Gundam Assemble Set - PC-02A - Mobile Suit Gundam GQuuuuuuX Display", "Premium Card Collection GUNDAM ASSEMBLE Display - Mobile Suit Gundam: GQuuuuuuX- [PC02A]", ""},
+			{"Gundam Assemble: Mobile Suit Gundam GQuuuuuuX Unit Set", "", Other},
 		}},
 		{matcher.GameYuGiOh, []string{
 			"MAMO|Magnificent Monsters|Magnificent Monsters Box",
@@ -290,11 +331,20 @@ func TestFindRefuses(t *testing.T) {
 
 	pokemon := New(backend(matcher.GamePokemon,
 		"SM01|SM Base Set|Sun & Moon Booster Pack", "SM10|SM - Unbroken Bonds|Unbroken Bonds Booster Pack",
-		"SVI|SV01: Scarlet & Violet Base Set|Scarlet & Violet Booster Pack"))
+		"SVI|SV01: Scarlet & Violet Base Set|Scarlet & Violet Booster Pack",
+		"MCAP|Miscellaneous Cards & Products|Pokemon Day 2026 Collection",
+		"MCAP|Miscellaneous Cards & Products|Pokemon Day 2026 Collection Case",
+		"MCAP|Miscellaneous Cards & Products|Shining Mini Tin Display"))
 	for title, want := range map[string]string{
 		"Unbroken Bonds -Sun & Moon - Booster Pack":  "Unbroken Bonds Booster Pack",
 		"Unbroken Bonds Booster Pack -- Dedenne Art": "Unbroken Bonds Booster Pack",
 		"Unbroken Bonds Booster Pack - Set of 4":     "",
+		"2026 Pokemon Day Collection - Pokemon":      "Pokemon Day 2026 Collection",
+		"2026 Pokemon Day Collection CASE (6 Boxes)": "Pokemon Day 2026 Collection Case",
+		"2026 Pokemon Day Collection Playmat":        "",
+		// What a respelling throws away is still in the title
+		"Shining Mini Tins Display Box - ALL 8 Mini Tins":      "Shining Mini Tin Display",
+		"Shining Mini Tins Display Box - ALL 8 Mini Tins Case": "",
 	} {
 		uuid, _ := pokemon.Find(title, "", 10)
 		if uuid != want {
