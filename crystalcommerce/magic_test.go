@@ -15,6 +15,13 @@ func TestMagic(t *testing.T) {
 		{"Abigale, Eloquent First-Year - Extended Art", "Lorwyn Eclipsed", "Abigale, Eloquent First-Year|ECL|368|nonfoil"},
 		{"Forest (246A)", "Zendikar", "Forest|ZEN|246a|nonfoil"},
 		{"Abzan Ascendancy (2014) - Foil - Prerelease Promo", "Promo: Prerelease", "Abzan Ascendancy|PKTK|160s|foil"},
+		{"Butcher of the Horde Foil - Prerelease Promo", "Khans Of Tarkir", "Butcher of the Horde|PKTK|168s|foil"},
+		{"Ajani, Caller of the Pride - SDCC 2013 Exclusive Promo", "Promo: Media Promos", "Ajani, Caller of the Pride|PSDC|1★|foil"},
+		{"Anaba Shaman (Looking Left)", "Homelands", "Anaba Shaman|HML|67a|nonfoil"},
+		{"Abrupt Decay - White Border", "Mystery Booster", "Abrupt Decay|MB2|78|nonfoil"},
+		// A shelf of the schemes of two sets, some printed again in a third
+		{".Choose Your Champion - Oversized", "Archenemy Schemes Oversized", "Choose Your Champion|OARC|5★|nonfoil"},
+		{".Choose Your Demise - Oversized", "Archenemy Schemes Oversized", "Choose Your Demise|OE01|4★|nonfoil"},
 		// Shelves named otherwise than their set
 		{"Abundant Growth", "Commander: AFR", "Abundant Growth|AFC|150|nonfoil"},
 		{"Battle-Rattle Shaman", "Foundations - Jumpstart", "Battle-Rattle Shaman|J25|128|nonfoil"},

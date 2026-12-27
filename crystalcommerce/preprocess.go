@@ -188,6 +188,12 @@ var spellings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`^([^(]+ \([^()]+\)) (Secret Lair|Store Championship|FNM|P\d\d)\b`), "$1 - $2"},
 		// "Emblem - Tamiyo, the Moon Sage"
 		{regexp.MustCompile(`^Emblem - ([^/]+?)( - Foil)?$`), "$1 Emblem$2"},
+		// "Butcher of the Horde Foil - Prerelease Promo"
+		{regexp.MustCompile(`(\w) Foil - Prerelease`), "$1 - Foil - Prerelease"},
+		// "Vessel of the All-Consuming- Extended Art"
+		{regexp.MustCompile(`(\w)- (Extended Art)\b`), "$1 - $2"},
+		// "Anaba Shaman (Looking Left)"
+		{regexp.MustCompile(`\(Looking (Left|Right)\)`), "(facing $1)"},
 	},
 	matcher.GamePokemon: {
 		// "Pikachu #58/102", "Mew 8/18- Holo" and "Mew ex - SVP 053"
