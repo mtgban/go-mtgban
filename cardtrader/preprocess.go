@@ -36,6 +36,15 @@ var tcgplayerIDWins = map[int]bool{
 	30519:  true, // Swamp, WC99 js340b, carries js339's id
 	255877: true, // Crystalline Crawler, The List, carries PLST CM2-183's id and number
 	255893: true, // Forgotten Ancient, The List, carries PLST NCC-291's id and number
+	// A prerelease and a pack copy, each carrying the other's id
+	8097:   true, // Markov Dreadknight, intro pack
+	8098:   true, // Markov Dreadknight, prerelease
+	10328:  true, // Necromaster Dragon, intro pack
+	10329:  true, // Necromaster Dragon, prerelease
+	10331:  true, // Harbinger of the Hunt, intro pack
+	10332:  true, // Harbinger of the Hunt, prerelease
+	161532: true, // Vorpal Sword, prerelease
+	162477: true, // Vorpal Sword, promo pack
 	// Marvel's History of Heroes surge foils, SLC 85-99 and 101-114, each
 	// carrying the plain card's id
 	421263: true,

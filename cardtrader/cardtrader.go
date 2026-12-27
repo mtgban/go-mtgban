@@ -373,6 +373,7 @@ var tcgIDOverrides = map[int]int{
 	408729: 710245, // Shachi & Penguin, Championship 26-27 Celebration Pack, ST10-008
 	358980: 710746, // EB-03, Heroines Special Set, Gold Foil
 	419003: 727951, // Nami, Participation, Heroines Battle Vol.2
+	426322: 739649, // Benn.Beckman, Store Treasure Cup 2026, OP17-027 numbered OP06-093s
 	// One Piece: the id names another event's print of the card.
 	326797: 712033, // O-Nami, Dash Pack 2025, sent the Illustration Box's 623070
 	// Magic: the id names Commander: Reality Fracture's Fabled Passage.
@@ -410,6 +411,8 @@ var tcgIDOverrides = map[int]int{
 	422993: 729818,
 	422994: 729815, // Basic Darkness Energy, MEE 007
 	133447: 153249, // Grass Energy, Pokemon Organized Play
+	396496: 714944, // Rayquaza, PXP Stamp, 153/217 numbered 053
+	117211: 125138, // Gardevoir, Non-Holo Theme Deck, 7/109, also sold as 236984
 	// Pokemon: Crown Zenith's reverse holo energies are the 2022 Unnumbered
 	// ones, filed under Brilliant Stars.
 	241352: 264247, // Grass
@@ -714,6 +717,15 @@ var tcgIDOverrides = map[int]int{
 	62970:  81306,  // Scapegoat (Red), TKN1-EN004
 	// Magic: the Scryfall id names the card before it on the shelf.
 	155490: 237359, // Nicol Bolas, God-Pharaoh, PHOU 140p
+	// Magic: a prerelease and a pack copy, each sent the other's ids.
+	8097:   115405, // Markov Dreadknight, PSOI 122
+	8098:   116888, // Markov Dreadknight, PSOI 122s
+	10328:  96447,  // Necromaster Dragon, PDTK 226
+	10329:  97029,  // Necromaster Dragon, PDTK 226s
+	10331:  96444,  // Harbinger of the Hunt, PDTK 223
+	10332:  97037,  // Harbinger of the Hunt, PDTK 223s
+	161532: 244534, // Vorpal Sword, PAFR 124s
+	162477: 244425, // Vorpal Sword, PAFR 124p
 	// Magic: the id sent is a sealed product; Cardmarket 914142 names the card.
 	415429: 721395, // Aeon Engine, PLST C19-52
 	// Magic: the id sent is a sealed product or Aeon Engine's; the Odds and Ends
