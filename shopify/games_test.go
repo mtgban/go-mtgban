@@ -221,6 +221,10 @@ func TestYuGiOh(t *testing.T) {
 		{companionGame, "Chaos Space (CR) (TOCH-EN009)", "1st Edition / Near Mint", "cc-toch-chaosspacecr-009-nm-1st", "Chaos Space|TOCH|TOCH-EN009|1stedition"},
 		// A colour closes the number, and is no part of a name
 		{dashGame, "Yu-Gi-Oh! - Legendary Duelists: Season 2 - Blue-Eyes Spirit Dragon (Ultra Rare) LDS2-EN020-Blue", "Default Title", "YGOSCLDS2-EN020-Blue", "Blue-Eyes Spirit Dragon|LDS2|LDS2-EN020|1stedition"},
+		{dashGame, "Yu-Gi-Oh! - Justice Hunters - Lollipo☆Yummy (Ultra Rare) JUSH-EN018", "Default Title", "YGOSC-JUSH-EN018", "LollipoYummy|JUSH|JUSH-EN018|1stedition"},
+		{dashGame, "Yu-Gi-Oh! - Hidden Summoners - Rebirth of Nephthys (Super Rare) DBHS-009", "Default Title", "YGOSCDBHS-009", "Rebirth of Nephthys|HISU|HISU-EN009|1stedition"},
+		// A token with no number, in a set the title leaves out
+		{bracketGame, "Field Center Token: Number F0: Utopic Future Zexal (Duelist's Advance) Promo", "Near Mint 1st Edition", "DUAD-UNDEFINED-EN-1E-1", "[TKN] Field Center Token: Number F0: Utopic Future Zexal|1stedition"},
 		// Printed in one run, which the shop calls by the other's name
 		{dashGame, "Yu-Gi-Oh! - Collectible Tins 2009 Wave 1 - Power Tool Dragon (Secret Rare) CT06-EN001", "Unlimited / EX", "", "Power Tool Dragon|CT06|CT06-EN001|limited"},
 		// and never a first edition

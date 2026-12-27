@@ -21,7 +21,7 @@ import (
 var gameNumbers = map[matcher.Game]*regexp.Regexp{
 	matcher.GameOnePiece:      regexp.MustCompile(`\b(?:(?:OP|ST|EB|PRB)\d\d|P)-\d{3}`),
 	matcher.GameGundam:        regexp.MustCompile(`\b(?:(?:GD|ST|EB)\d\d|T|R|EXB|EXR|EXBP|EXRP|RP)-\d{3}`),
-	matcher.GameYuGiOh:        regexp.MustCompile(`\b[A-Z0-9]{2,5}-(?:25-)?(?:[A-Z]{0,4}\d{1,4}|ENTKN)`),
+	matcher.GameYuGiOh:        regexp.MustCompile(`\b[A-Z0-9]{2,5}-(?:25-)?(?:[A-Z]{0,4}\d{1,4}K?|ENTKN)`),
 	matcher.GameFleshAndBlood: regexp.MustCompile(`\b[A-Z0-9]{2,3}\d{3}`),
 }
 
@@ -32,6 +32,9 @@ var (
 
 	// "SVP 208"
 	promoCodeRE = regexp.MustCompile(`^(?:SVP|MEP) ?`)
+
+	// The grade and print run closing a SKU, "DUDE-MAI-FC-EN-UL-3"
+	skuTailRE = regexp.MustCompile(`^(?:UL|LI|1E|EN)-\d$`)
 
 	// "(Full Art)" and "[Fabled]"
 	anyGroupRE = regexp.MustCompile(`\(([^()]*)\)|\[([^\[\]]*)\]`)
@@ -111,8 +114,13 @@ func gameNumber(game matcher.Game, s string) string {
 		if len(found) == 0 {
 			return ""
 		}
-		// The 25th anniversary's "MRD-25-EN127" is MRD-EN127 again
-		return strings.Replace(found[len(found)-1], "-25-", "-", 1)
+		number := found[len(found)-1]
+		if skuTailRE.MatchString(number) {
+			return ""
+		}
+		// The 25th anniversary's "MRD-25-EN127" is MRD-EN127 again, and Hidden
+		// Summoners has the code of the Japanese set at Total Cards
+		return strings.Replace(strings.Replace(number, "-25-", "-", 1), "DBHS-", "HISU-", 1)
 	}
 	if game == matcher.GamePokemon {
 		s = promoCodeRE.ReplaceAllString(s, "")
@@ -186,11 +194,26 @@ func (l *listing) readName(game matcher.Game, name string) {
 	l.name = name
 }
 
+// tokenSets are the sets of Yu-Gi-Oh!'s tokens with no number, by the kind
+// their names open with.
+var tokenSets = map[string]string{
+	"Art Token":          "Legendary Duelists: Season 1",
+	"Field Center Token": "Yu-Gi-Oh! Tokens",
+}
+
 // bracketGame reads the shops whose titles are BinderPOS's: "Pearl (Alternate
 // Art) [Adventure on Kami's Island]", "Dark Illusion [SDMA-EN036] Common" and
 // "Runic Reaping (Red) [DYN185] (Dynasty)  Rainbow Foil".
 func bracketGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing
+	if game == matcher.GameYuGiOh {
+		p.Title = strings.NewReplacer("- ENSP", "-ENSP", "Field Center Card:", "Field Center Token:").Replace(p.Title)
+		kind, _, _ := strings.Cut(p.Title, ":")
+		if tokenSets[kind] != "" {
+			// These have no number, and their set goes unsaid
+			p.Title = strings.TrimSuffix(p.Title, " Promo") + " [" + tokenSets[kind] + "]"
+		}
+	}
 	name, tail := l.readGameGroups(game, p.Title)
 	if name == "" || tail == p.Title {
 		return l, false
@@ -358,6 +381,9 @@ var foilHandleRE = regexp.MustCompile(`-((?:rainbow|cold)-foil|(?:reverse-)?holo
 // Super Rare - Photon Hypernova".
 func skuGame(game matcher.Game, p product, v variant) (listing, bool) {
 	var l listing
+	if game == matcher.GameYuGiOh {
+		p.Title = strings.NewReplacer("(PCR)", "(Prismatic Collector's Rare)", "(PUR)", "(Prismatic Ultimate Rare)").Replace(p.Title)
+	}
 	name, tail := l.readGameGroups(game, p.Title)
 	// The number can stand between dashes, "Final Cross - BLMR-EN041 Ultra Rare
 	// 1st Edition"
@@ -616,7 +642,7 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	}
 	// Pokemon has cards with no number, which its matcher tells by their words,
 	// and a promo of Riftbound can be the one card of its name in its set
-	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound && l.name != "DON!! Card" {
+	if l.number == "" && b.Game != matcher.GamePokemon && b.Game != matcher.GameRiftbound && l.name != "DON!! Card" && !strings.Contains(l.name, " Token: ") {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
 	if l.number == "" {
@@ -822,6 +848,10 @@ func agrees(b *matcher.Backend, l listing, set *matcher.Set, co *matcher.CardObj
 		}
 	}
 	switch {
+	case set != nil && b.Game == matcher.GameYuGiOh && l.number != "" && strings.HasPrefix(co.SetCode, strings.SplitN(l.number, "-", 2)[0]):
+		// The number carries the set's code, which a tin's shelf shares with
+		// the packs inside it
+		return true
 	case l.edition == "Theme Deck & Blisters Exclusives" && slices.Contains([]string{"MCAP", "BLE", "PR-1840"}, co.SetCode):
 		return true
 	case set != nil:
@@ -1093,6 +1123,10 @@ func nameTries(game matcher.Game, l listing, inSet bool) []listing {
 			}
 		}
 		add(l.name, l)
+		if game == matcher.GameYuGiOh {
+			// "Yummy★Snatchy", which TCGplayer writes with no star
+			add(strings.NewReplacer("★", "", "☆", "").Replace(l.name), l)
+		}
 		add(strings.Replace(l.name, ", ", " - ", 1), l)
 		add(strings.Replace(l.name, " - ", ", ", 1), l)
 		if game == matcher.GameFleshAndBlood {
@@ -1140,6 +1174,15 @@ func rarityAgrees(b *matcher.Backend, l listing, co *matcher.CardObject) bool {
 		label := b.RarityLabel(card.Rarity)
 		if card.Number == co.Number && len(label) > len(said) && strings.Contains(words, label) {
 			said = label
+		}
+	}
+	if b.Game == matcher.GameYuGiOh && l.tcgID != "" && b.ConvertID(matcher.IDSpaceTCGplayer, l.tcgID) == "" {
+		// A product the datastore lacks can be of a rarity the number lacks
+		for _, rarity := range b.Rarities {
+			label := b.RarityLabel(rarity)
+			if len(label) > len(said) && strings.Contains(words, label) {
+				said = label
+			}
 		}
 	}
 	return said == "" || said == b.RarityLabel(co.Rarity)
