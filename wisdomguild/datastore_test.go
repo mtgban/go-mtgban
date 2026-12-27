@@ -143,17 +143,41 @@ func TestFlavorNamed(t *testing.T) {
 	}
 }
 
-// TestMatchForeignOnly checks that an English row in a set printed only in
-// another language finds no printing.
-func TestMatchForeignOnly(t *testing.T) {
+// TestMatch checks the printing a row lands on, or that it finds none: an
+// English row in a set printed only in another language, and one marked as a
+// special frame where the set holds several, or an etched copy beside it.
+func TestMatch(t *testing.T) {
 	wg := NewScraper(gametest.Backend(t, matcher.GameMagic), "")
-	for _, tc := range []struct{ name, set string }{
-		{"Badlands", "FBB"},
-		{"Lightning Bolt", "4BB"},
+	for _, tc := range []struct {
+		name          string
+		set           string
+		special, foil bool
+		number        string
+	}{
+		{"Badlands", "FBB", false, false, ""},
+		{"Lightning Bolt", "4BB", false, false, ""},
+		{"Malleable Impostor", "WOC", false, false, "10"},
+		{"Malleable Impostor", "WOC", true, false, "46"},
+		{"Sheoldred, the Apocalypse", "DMU", true, false, ""},
+		{"Bell Borca, Spectral Sergeant", "CMR", true, true, ""},
 	} {
-		_, err := wg.match(tc.name, Row{Set: tc.set, Language: "ENG", Grade: "NM"})
-		if !errors.Is(err, matcher.ErrUnsupported) {
+		id, err := wg.match(tc.name, Row{Set: tc.set, Language: "ENG", Grade: "NM", Special: tc.special, Foil: tc.foil})
+		if tc.number == "" {
+			if !errors.Is(err, matcher.ErrUnsupported) {
+				t.Errorf("%s in %s: %v, want ErrUnsupported", tc.name, tc.set, err)
+			}
+			continue
+		}
+		if err != nil {
 			t.Errorf("%s in %s: %v", tc.name, tc.set, err)
+			continue
+		}
+		co, err := wg.backend.GetUUID(id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if co.SetCode != tc.set || co.Number != tc.number || co.Foil != tc.foil {
+			t.Errorf("%s in %s landed on %s", tc.name, tc.set, co)
 		}
 	}
 }
