@@ -747,10 +747,11 @@ func FormatBlueprints(blueprints []Blueprint, inExpansions []Expansion, sealed b
 	return formatted, expansions
 }
 
-// gameEdition names the set a blueprint's shelf sells, which is the shelf's
-// own name everywhere but the shelves gundamShelfSets, ygoBlueprintEditions,
-// opBlueprintEditions and pkmShelfEditions rename, and the Pokemon versions
-// opening with pkmAsiaStamp.
+// gameEdition names the set a blueprint is sold under: its expansion's own
+// name, unless gundamShelfSets or pkmShelfEditions (Jumbo versions aside)
+// renames the expansion, opBlueprintEditions or ygoBlueprintEditions the
+// blueprint, it is a DON!! card of "One Piece Promos", or its Pokemon version
+// opens with pkmAsiaStamp.
 func gameEdition(b *matcher.Backend, gameID int, bp *Blueprint) string {
 	if gameID == GameGundam {
 		code, found := gundamShelfSets[bp.Expansion.Name]
