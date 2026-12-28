@@ -1291,8 +1291,7 @@ files each. `abugames`, `bazaarofmagic`, `cardgamecorner`, `cardkingdom`,
 `toamagic` have a
 `preprocess_test.go` to copy the table-test shape from; several more
 packages carry tests of some other shape (a `*_test.go` covering a specific
-fix) without one, and `mtgstocks` and `secretdeskorrigans`
-have none.
+fix) without one, and `mtgstocks` has none.
 
 **CI provisions every game's datastore.** `.github/workflows/ci.yml` runs one
 `cache-<game>` job per game. Only `cache-datastore` (Magic) uses the reusable
@@ -2197,7 +2196,7 @@ inserted via the `Add*` family. Every scraper has a tagged `printf` helper
 (`x.logCallback("[TAG] "+format, a...)`). File convention: `<store>.go` /
 `api.go` / `preprocess.go` / optional `sealed.go` (a *separate* scraper struct
 with its own `SealedMode` `Info`, holding the same `b`). Deviations: strikezone,
-miniaturemarket, toamagic and secretdeskorrigans have no `api.go`, and
+miniaturemarket and toamagic have no `api.go`, and
 cardmarket and cardkingdom take their clients from `go-cardmarket` and
 `go-cardkingdom`; manaleak, wisdomguild, vegassingles, merlion,
 arcanafrisia, cardsphere, miniaturemarket, manapool and sealedev have no
@@ -2223,8 +2222,8 @@ cardrush, tokyomtg, games401's retail, bazaarofmagic's Lorcana singles and the s
 scrapers of bazaarofmagic and gamenerdz count failures and fail the run;
 cardtrader, cardmarket's `Index` and `Sealed`, Card Kingdom's graded scraper,
 hareruya, strikezone, mtgseattle, enndal's retail, gamenerdz's singles,
-games401's buylist, bazaarofmagic's Magic singles, toamagic and
-secretdeskorrigans log and publish what they read, and those bantool runs,
+games401's buylist, bazaarofmagic's Magic singles and toamagic
+log and publish what they read, and those bantool runs,
 `Index` apart, close with how much they lost ("Lost 3 of 120 expansions").
 bazaarofmagic counts a Magic set short of the total its listing states as lost,
 and cardtrader an expansion whose blueprints fail, on a line of its own.
@@ -2342,7 +2341,7 @@ by the store's own id first, then by name),
 identifiers), `wisdomguild` (JPY, Magic retail alone: the cheapest in-line
 offer per printing and grade across Japanese shops, one page every 5s, on a
 self-hosted runner; it crawls only cards over a $1 TCG Low, read from the
-site's API with `BAN_API_KEY`), and the unregistered `secretdeskorrigans` (CAD, French) and `toamagic`
+site's API with `BAN_API_KEY`), and the unregistered `toamagic`
 (retail alone, English), which bantool does not run.
 
 `sealedev` builds sealed-EV "scrapers" from matcher probabilities or
