@@ -302,7 +302,7 @@ the later Pokemon and YuGiOh jobs use the same group too.`,
 		Group:  "bantool-wisdomguild",
 		Runner: `["self-hosted", "wisdomguild"]`,
 		Note: `A run reads ~11,400 cards one page at a time, 5s apart as the site's
-robots.txt asks, an estimated 18h, so it has a 4 GB runner of its own. The
+robots.txt asks, an estimated 18h, so it has a runner of its own. The
 concurrency group queues a slow run's successor instead of overlapping it.`,
 	},
 	{Game: "magic", Store: "wizardtower", Cron: "5 7 * * *", Group: "bantool-wizardtower"},
