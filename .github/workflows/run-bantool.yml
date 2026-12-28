@@ -103,6 +103,7 @@ jobs:
           B2_APPLICATION_KEY_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_DATASTORE }}"
           B2_APPLICATION_KEY_ID_DATASTORE: "${{ secrets.B2_APPLICATION_KEY_ID_DATASTORE }}"
           BAN_API_KEY: "${{ secrets.BAN_API_KEY }}"
+          CARDSPHERE_AUTH: "${{ secrets.CARDSPHERE_AUTH }}"
           CARDTRADER_TOKEN_BEARER: "${{ secrets.CARDTRADER_TOKEN_BEARER }}"
           F2F_KEY: "${{ secrets.F2F_KEY }}"
           MKM_APP_SECRET: "${{ secrets.MKM_APP_SECRET }}"

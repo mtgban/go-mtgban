@@ -196,7 +196,7 @@ sub-package and `matcher/sealed`, in `slabtitle/`, `sealedtitle/`,
 `auctionmatch/`, `ebaymatch/`, `cmd/auctionmatch/`, `cmd/ebaymatch/` and
 `cmd/bantool/`, in `internal/` (`datastore`, `matchrun`, `sealedname`, `storefront`, `storepass`,
 `testrules`, `vocabulary` and `workflowgen`), and in most of the scraper packages
-(only `cardsphere`, `mtgstocks`, and `secretdeskorrigans` have none).
+(only `mtgstocks` and `secretdeskorrigans` have none).
 A subset run can pass while CI fails. `matcher/magic`'s tests include
 the Magic replay suite (see "The golden suites" below).
 

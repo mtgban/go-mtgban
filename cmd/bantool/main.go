@@ -49,6 +49,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/bigcommerce"
 	_ "github.com/mtgban/go-mtgban/cardkingdom"
 	_ "github.com/mtgban/go-mtgban/cardrush"
+	_ "github.com/mtgban/go-mtgban/cardsphere"
 	_ "github.com/mtgban/go-mtgban/coolstuffinc"
 	_ "github.com/mtgban/go-mtgban/crystalcommerce"
 	_ "github.com/mtgban/go-mtgban/enndal"
