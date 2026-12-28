@@ -309,3 +309,7 @@ lands beside it.
   scored slab published as NM with its grader, score and label
   ([ADR-0008](0008-sgc-slabs.md)). ARS is outside the list: its slabs are
   published unread, as Decision 2 says.
+- Decision 5 first left graded sellers out of every price comparison: the
+  arbitrage pages, `/data/prices`, and the price alerts skipped them too.
+  Since 2026-11-25 those keep them, as comparing a slab with a raw copy or a
+  raw buylist is worth doing, and the decision above reads that way.
