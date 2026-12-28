@@ -205,8 +205,9 @@ func (card *DatastoreCard) readIdentifiers() {
 	l.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", l.TcgPlayerID)
 	l.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", l.CardmarketID)
 	l.TcgdexID = matcher.LinkString(card.Identifiers, "tcgdexId", l.TcgdexID)
-	if id := matcher.LinkID(card.Identifiers, "formerTcgPlayerId", 0); id != 0 {
-		l.FormerTcgPlayerIDs = []int{id}
+	former := matcher.LinkID(card.Identifiers, "formerTcgPlayerId", 0)
+	if former != 0 {
+		l.FormerTcgPlayerIDs = []int{former}
 	}
 }
 
