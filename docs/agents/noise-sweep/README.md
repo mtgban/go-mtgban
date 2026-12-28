@@ -6,7 +6,9 @@ recorded, verified reason a listing cannot land. Read this whole document
 before starting the work it describes; it is written for any AI coding agent
 or human contributor working in this repository, not for one tool
 specifically. `detectors.md` and `harnesses.md` sit beside it and are read
-on demand, as the sections below point to them.
+on demand, as the sections below point to them. `tools/` holds the scripts
+that fetch and rank the CI logs and run a whole sweep; `tools/README.md`
+describes them.
 
 ---
 
