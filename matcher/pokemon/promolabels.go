@@ -260,16 +260,10 @@ var promoTypeWords = map[string]string{
 	"xy":           "XY",
 }
 
-// PromoTypeLabel spells a promo type the way a reader should see it
-// (promoTypeLabel), for a reader outside the matcher.
-func PromoTypeLabel(promoType string) string {
-	return promoTypeLabel(promoType)
-}
-
-// promoTypeLabel spells a promo type the way a reader should see it: the
+// PromoTypeLabel spells a promo type the way a reader should see it: the
 // words written down above where the token is one the builder published,
 // and the words of the label itself title-cased where it is not.
-func promoTypeLabel(promoType string) string {
+func PromoTypeLabel(promoType string) string {
 	if label, found := promoTypeLabels[promoType]; found {
 		return label
 	}

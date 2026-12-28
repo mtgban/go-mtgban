@@ -154,7 +154,7 @@ func TestFinishSelection(t *testing.T) {
 func TestPromoTypeLabelSpellings(t *testing.T) {
 	for token := range promoTypeLabels {
 		t.Run(token, func(t *testing.T) {
-			label := promoTypeLabel(token)
+			label := PromoTypeLabel(token)
 			if slug := matcher.PromoTypeSlug(label); slug != token {
 				t.Errorf("token %q reads back as %q, which is the token %q", token, label, slug)
 			}
