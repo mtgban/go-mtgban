@@ -67,3 +67,26 @@ func TestExpiredCookieEndsTheRun(t *testing.T) {
 		t.Errorf("got %v, want %v", err, ErrNotAuthenticated)
 	}
 }
+
+func TestGetBulkPrintings(t *testing.T) {
+	client := NewClient("")
+	client.client.Transport = siteFunc(func(req *http.Request) *http.Response {
+		body := `{"url":"https://files.example.com/pricing.jsonl"}`
+		if req.URL.Host == "files.example.com" {
+			body = "{\"cardsphere_id\":1,\"finish\":\"F\"}\n{\"cardsphere_id\":2,\"finish\":\"N\"}\n"
+		}
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Header:     http.Header{},
+			Body:       io.NopCloser(strings.NewReader(body)),
+		}
+	})
+
+	printings, err := client.GetBulkPrintings(t.Context())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(printings) != 2 || printings[1].CardsphereID != 2 || printings[1].Finish != "N" {
+		t.Errorf("got %v", printings)
+	}
+}
