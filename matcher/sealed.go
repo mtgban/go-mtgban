@@ -1312,16 +1312,23 @@ func (b *Backend) AddSealed(uuid, name, setCode, image string, ids map[string]st
 }
 
 // SealedIdentifiers is the map a loader hands AddSealed: a sealed entry's
-// identifiers, with tcgplayerProductId filled from tcgPlayerID when absent.
+// identifiers, with tcgplayerProductId read as LinkID reads a card's. One that
+// is absent or no usable id is filled from tcgPlayerID, or left empty, which
+// AddSealed drops, when that is 0.
 func SealedIdentifiers(identifiers map[string]string, tcgPlayerID int) map[string]string {
-	if tcgPlayerID == 0 || identifiers["tcgplayerProductId"] != "" {
+	var productID string
+	id := LinkID(identifiers, "tcgplayerProductId", tcgPlayerID)
+	if id != 0 {
+		productID = strconv.Itoa(id)
+	}
+	if identifiers["tcgplayerProductId"] == productID {
 		return identifiers
 	}
 	ids := maps.Clone(identifiers)
 	if ids == nil {
 		ids = map[string]string{}
 	}
-	ids["tcgplayerProductId"] = strconv.Itoa(tcgPlayerID)
+	ids["tcgplayerProductId"] = productID
 	return ids
 }
 

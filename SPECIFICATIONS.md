@@ -1062,8 +1062,8 @@ the ancillary file below. The datastore loaders read a sealed entry's
 optional `identifiers` object, string values keyed by go-mtgban's identifier
 names, where each store has its own, and hand `AddSealed` its map through
 `matcher.SealedIdentifiers`, which fills `tcgplayerProductId` from
-`externalLinks.tcgPlayerId` when the object lacks it; `AddSealed` drops empty
-values.
+`externalLinks.tcgPlayerId` when the object lacks it or holds one that is not
+a positive decimal; `AddSealed` drops empty values.
 
 The ids are collected from the scrapers' own output, in every game. A sealed
 scraper publishes the store's product id as each entry's `OriginalID`,

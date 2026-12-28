@@ -75,6 +75,9 @@ func TestSealedIdentifiers(t *testing.T) {
 		{"both merged", map[string]string{"mcmId": "7"}, 5, map[string]string{"tcgplayerProductId": "5", "mcmId": "7"}},
 		{"neither", nil, 0, nil},
 		{"empty in the map", map[string]string{"tcgplayerProductId": ""}, 5, map[string]string{"tcgplayerProductId": "5"}},
+		{"zero in the map", map[string]string{"tcgplayerProductId": "0"}, 5, map[string]string{"tcgplayerProductId": "5"}},
+		{"spaced in the map", map[string]string{"tcgplayerProductId": " 123", "mcmId": "7"}, 5, map[string]string{"tcgplayerProductId": "5", "mcmId": "7"}},
+		{"zero and no int", map[string]string{"tcgplayerProductId": "0", "mcmId": "7"}, 0, map[string]string{"tcgplayerProductId": "", "mcmId": "7"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			got := SealedIdentifiers(tt.identifiers, tt.tcgPlayerID)
