@@ -180,11 +180,13 @@ func (ac *AllCards) readIdentifiers() {
 		l.TcgPlayerID = matcher.LinkID(card.Identifiers, "tcgplayerProductId", l.TcgPlayerID)
 		l.CardmarketID = matcher.LinkID(card.Identifiers, "mcmId", l.CardmarketID)
 		l.CardTraderID = matcher.LinkID(card.Identifiers, "cardtraderId", l.CardTraderID)
-		if id := matcher.LinkID(card.Identifiers, "tcgplayerAlternativeProductId", 0); id != 0 {
-			l.TcgPlayerExtraIDs = []int{id}
+		tcgplayerExtra := matcher.LinkID(card.Identifiers, "tcgplayerAlternativeProductId", 0)
+		if tcgplayerExtra != 0 {
+			l.TcgPlayerExtraIDs = []int{tcgplayerExtra}
 		}
-		if id := matcher.LinkID(card.Identifiers, "mcmAlternativeId", 0); id != 0 {
-			l.CardmarketExtraIDs = []int{id}
+		cardmarketExtra := matcher.LinkID(card.Identifiers, "mcmAlternativeId", 0)
+		if cardmarketExtra != 0 {
+			l.CardmarketExtraIDs = []int{cardmarketExtra}
 		}
 	}
 }
