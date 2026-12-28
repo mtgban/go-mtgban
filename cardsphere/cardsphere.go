@@ -153,6 +153,11 @@ func gradePrices(offer *OfferList) map[mtgban.Condition]float64 {
 	if worst == 0 {
 		return nil
 	}
+	// The site lists a printing it has no price for at a cent, and takes no
+	// offer on it: the card's own page shows none
+	if offer.MaxIndex <= 1 {
+		return nil
+	}
 	// The site rounds each index down to a cent
 	if math.Abs(float64(offer.MinIndex)-float64(offer.MaxIndex)*worst/best) > 1.01 {
 		return nil
