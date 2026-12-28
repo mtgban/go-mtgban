@@ -276,7 +276,7 @@ var setCodePrefixRe = regexp.MustCompile(`^[A-Za-z]+-?[0-9]+(?:-[A-Za-z]+[0-9]+)
 // When the rest of the wording asks for a variant printing, the edition
 // stops narrowing them: a variant usually shares its collector number with
 // the base card while being filed in another set - the alternate arts in
-// PRB-01, the event printings in OP-PR - and storefronts name the base
+// PRB01, the event printings in OP-PR - and storefronts name the base
 // card's set for all of them. Narrowing on it would delete the printing
 // being asked for before FilterCards ever tiers the candidates, pricing a
 // promo as the base common. The edition still reaches the tiering as
@@ -968,7 +968,7 @@ func editionTiebreak(b *matcher.Backend, inCard *matcher.InputCard, cards []matc
 
 	// A storefront files a set's event printings under that set's promo
 	// line: cardmarket's "Promos: Pillars of Strength" is the set the
-	// datastore calls "Pillars of Strength Pre-Release Cards". Neither name
+	// datastore calls "Pillars of Strength Release Event Cards". Neither name
 	// contains the other, so the marker has to be read as the selection it
 	// is or the whole promo line prices as the base commons.
 	// A marker with nothing behind it - a bare "Promos:" bucket - names no
@@ -1073,7 +1073,7 @@ var shelfLineRe = regexp.MustCompile(`(?i)^reprints?\s*[:-]\s*`)
 // winner's leading words in the winner's order - "The Azure Sea's Seven
 // Release" against "The Azure Sea's Seven Release Event Cards", where
 // "Pillars of Strength Cards" reaches past the marker of "Pillars of
-// Strength Pre-Release Cards" and is decoration on the coded set instead.
+// Strength Release Event Cards" and is decoration on the coded set instead.
 func canonicalEdition(b *matcher.Backend, edition, code string) string {
 	want := editionTokens(edition)
 	if len(want) == 0 {
@@ -1957,7 +1957,7 @@ func reprintSetNamed(b *matcher.Backend, inCard *matcher.InputCard, edition stri
 //
 // A code naming one printing of this card's number has said which card the
 // listing is outright, and the edition is worth overruling. A Premium
-// Booster code is worth overruling even where it names several: PRB-01
+// Booster code is worth overruling even where it names several: PRB01
 // always holds an Alternate Art beside a plain Reprint at one number, and
 // demanding uniqueness there deleted both rows before the tiering below
 // could read "PRB01 Alternate Art" and choose between them. Every other
