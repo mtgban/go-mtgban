@@ -50,7 +50,8 @@ jobs:
       - name: Vet
         run: go vet ./...
 
-      # Two passes, so external test packages are not linted without types.
+      # Two passes, so a package and its external tests are not type-checked
+      # as one; the script says what the second still misses.
       - name: Lint
         run: scripts/lint.sh github.com/mgechev/revive@v1.17.1
 
@@ -327,11 +328,10 @@ jobs:
           name: coverage
           path: coverage.out
 
-  # The scraper packages listed beside a game's matcher are the ones whose
-  # catalogs span several games and keep every game's tests together: only
-  # the job holding that game's datastore can run them, and the Magic job
-  # that compiles them holds AllPrintings and nothing else, so without this
-  # they skipped everywhere and reported green.
+  # The packages listed beside a game's matcher keep every game's tests
+  # together, and only the job holding that game's datastore can run them:
+  # the Magic jobs hold AllPrintings alone, so there these tests skip and
+  # report green.
   test-lorcana:
     needs: cache-lorcana
     runs-on: ubuntu-latest

@@ -2,7 +2,9 @@
 # Runs revive on the module in the current directory, with the .revive.toml
 # beside scripts/, in two passes: revive type-checks a directory as one
 # package, so where package x and package x_test share a directory one of
-# them loses its findings at random.
+# them loses its findings at random. The second pass names the external test
+# files, and revive type-checks each named file alone: a finding that needs a
+# type from another file of its package can still be missed.
 #
 # Usage: scripts/lint.sh github.com/mgechev/revive@<version>
 set -euo pipefail
