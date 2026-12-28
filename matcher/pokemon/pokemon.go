@@ -298,7 +298,7 @@ func (payload *Datastore) newBackend() *matcher.Backend {
 		// The builder folds a qualifier to lower case on the way in, so the
 		// words are title-cased back and the game's own suffixes looked up.
 		for _, promoType := range describingPromoTypes(card) {
-			b.AddPromoType(matcher.PromoTypeSlug(promoType), promoTypeLabel(promoType))
+			b.AddPromoType(matcher.PromoTypeSlug(promoType), PromoTypeLabel(promoType))
 		}
 		if qualified := qualifiedName(card, printingsByName); qualified != "" {
 			b.AddName(qualified)
