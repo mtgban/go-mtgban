@@ -96,8 +96,9 @@ type alias struct {
 // setWords are the ways a title names each set, by code, longest first.
 type setWords map[string][]string
 
-// add files the ways a title names a set, sorted longest first in place,
-// a phrase listed twice kept once.
+// add files the ways a title names a set, sorted longest first in place. A
+// repeat the sort leaves beside its twin is dropped; any other is harmless, as
+// named answers the first.
 func (s setWords) add(code string, named []string) {
 	slices.SortStableFunc(named, func(a, b string) int { return len(b) - len(a) })
 	s[code] = slices.Compact(named)

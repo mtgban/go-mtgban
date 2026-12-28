@@ -20,8 +20,9 @@ type Status string
 const (
 	// Matched: one card and one printing.
 	Matched Status = "matched"
-	// Ambiguous: several cards or printings are left and nothing in the
-	// title tells them apart; Candidates lists the products.
+	// Ambiguous: the title leaves the card, its copy or its printing open, or
+	// says something the one card left does not account for. Reason says
+	// which, and Candidates lists the products left.
 	Ambiguous Status = "ambiguous"
 	// Rejected: the row is not a card this catalog can hold, or the nearest
 	// card is not the card. Reason says which.
@@ -39,8 +40,9 @@ const (
 	ReasonNonSetProduct = "non_set_product"
 	ReasonNotGraded     = "not_graded"
 	// ReasonVariant: Rejected, the title names a copy priced apart from the
-	// card (stamped, signed, misprinted); or Ambiguous, the only product left
-	// is such a copy and the title does not name it.
+	// card (stamped, signed, misprinted); or Ambiguous, the title may mean
+	// such a copy and does not settle which, or means one numbered by serial,
+	// which the catalog does not price apart.
 	ReasonVariant      = "variant"
 	ReasonNoSetOverlap = "no_set_overlap"
 	ReasonNoCard       = "no_card"
@@ -65,7 +67,7 @@ const (
 	ReasonQualifiedGrade = "qualified_grade"
 	// ReasonNumberMismatch: the house's stated number and the title's disagree
 	// and stand between the row and a match (disagreement); Candidates lists
-	// what each number would have matched.
+	// what each number would have matched, if they were looked up.
 	ReasonNumberMismatch = "number_mismatch"
 )
 
@@ -116,6 +118,7 @@ type Verdict struct {
 	// Score is 1 for a verdict that reached a set, 0 otherwise; stored by
 	// auctionmatch.
 	Score float64
-	// Candidates are the products left when Status is Ambiguous.
+	// Candidates are the products left when Status is Ambiguous, none where
+	// the row was settled before any lookup.
 	Candidates []int64
 }
