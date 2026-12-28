@@ -125,10 +125,10 @@ cancelling. A workflow without a group runs whenever its cron fires.
 
 Everything runs on `ubuntu-latest` except Magic, Pokemon and Yu-Gi-Oh's
 `cardmarket_market`, whose catalogs take longer than GitHub's hosted jobs
-allow, and Magic's `wisdomguild`. They pass
-`runs-on: '["self-hosted", "cardmarket-market"]'` (the runner in
-[`.github/runner/`](../runner/README.md)) and
-`'["self-hosted", "wisdomguild"]'`.
+allow, and Magic's `wisdomguild`, which reads its store a page at a time for
+most of a day. They pass `runs-on: '["self-hosted", "cardmarket-market"]'` and
+`'["self-hosted", "wisdomguild"]'`, each label a runner of its own;
+[`.github/runner/`](../runner/README.md) describes both and how to set one up.
 
 ## Variables and secrets
 

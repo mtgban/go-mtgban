@@ -1,5 +1,6 @@
 #!/bin/bash
-# cloud-init user-data for the cardmarket-market self-hosted runner Droplet.
+# cloud-init user-data for a self-hosted runner Droplet, the one RUNNER_LABEL
+# names: "cardmarket-market" or "wisdomguild".
 # Registers once at boot and installs the runner as a systemd service
 # (svc.sh, the runner's own installer) rather than the register-on-every-
 # start dance the old App Platform container needed - a Droplet is a
@@ -10,13 +11,13 @@
 # registration back up from disk.
 #
 # GH_APP_PRIVATE_KEY_B64 below is a placeholder - DO NOT commit a real key
-# here. Fill in a local, uncommitted copy of this file
-# (base64 < private-key.pem | tr -d '\n') before passing it as
-# --user-data-file to doctl compute droplet create.
+# here. Fill it in (base64 < private-key.pem | tr -d '\n'), and set
+# RUNNER_LABEL, in a local, uncommitted copy of this file before passing it
+# as --user-data-file to doctl compute droplet create.
 set -euo pipefail
 
 GH_REPO="mtgban/go-mtgban"
-RUNNER_LABELS="cardmarket-market"
+RUNNER_LABEL="cardmarket-market"
 GH_APP_ID="4953260"
 GH_APP_INSTALLATION_ID="161916144"
 GH_APP_PRIVATE_KEY_B64="REPLACE_ME"
@@ -70,13 +71,13 @@ REG_TOKEN=$(curl -sf -X POST \
     | jq -er .token)
 rm -f "${KEY_PATH}"
 
-export GH_REPO RUNNER_LABELS REG_TOKEN
-sudo -u runner --preserve-env=GH_REPO,RUNNER_LABELS,REG_TOKEN -H bash -c '
+export GH_REPO RUNNER_LABEL REG_TOKEN
+sudo -u runner --preserve-env=GH_REPO,RUNNER_LABEL,REG_TOKEN -H bash -c '
 cd "$HOME" && ./config.sh \
     --url "https://github.com/$GH_REPO" \
     --token "$REG_TOKEN" \
-    --name cardmarket-market-droplet \
-    --labels "$RUNNER_LABELS" \
+    --name "$RUNNER_LABEL-droplet" \
+    --labels "$RUNNER_LABEL" \
     --unattended \
     --replace'
 

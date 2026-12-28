@@ -1,4 +1,19 @@
-# cardmarket-market self-hosted runner
+# Self-hosted runners
+
+Two Droplets, each a GitHub Actions runner with a label of its own.
+`provision.sh` sets up either one:
+
+| Label | Registered as | Size, region | Runs |
+|---|---|---|---|
+| `cardmarket-market` | `cardmarket-market-droplet` | `s5-2vcpu-4gb-30gb`, `atl1` | Magic, Pokemon, and YuGiOh's `cardmarket_market` |
+| `wisdomguild` | `wisdomguild-githubaction-droplet` | `s-1vcpu-2gb`, `nyc3` | Magic's `wisdomguild` |
+
+`wisdomguild` reads its store one page at a time, 5s apart, for most of a
+day, past what a hosted job is allowed. The rest of this page was written for
+`cardmarket-market`; the GitHub App, the setup steps, and "Restarts and
+updates" serve both.
+
+## The cardmarket-market runner
 
 A GitHub Actions self-hosted runner, labeled `cardmarket-market`, for the
 `cardmarket_market` workflows too large for `ubuntu-latest`'s ~5-6h
@@ -70,7 +85,8 @@ installation id `161916144`, both already in `provision.sh` - ids alone
 grant nothing without the private key, safe to commit). What's left:
 
 1. **Create the Droplet**: from a local, uncommitted copy of
-   `provision.sh` with `GH_APP_PRIVATE_KEY_B64`'s placeholder replaced by
+   `provision.sh` with `RUNNER_LABEL` set to the runner's label and
+   `GH_APP_PRIVATE_KEY_B64`'s placeholder replaced by
    the same base64'd private key the App Platform deploy used
    (`base64 < private-key.pem | tr -d '\n'` of the App's downloaded
    `.pem` - the same App, so the same key works; no need to generate a
@@ -85,11 +101,14 @@ grant nothing without the private key, safe to commit). What's left:
      --user-data-file <path to your local, filled-in copy of provision.sh>
    ```
 
-   Never commit that local copy.
+   Never commit that local copy. For `wisdomguild`, change the name, region,
+   and size to the table's.
 2. Confirm the runner shows up at
    <https://github.com/mtgban/go-mtgban/settings/actions/runners> - idle,
-   labeled `cardmarket-market`. Cloud-init takes a minute or two to run
-   before it appears.
+   under its label. Cloud-init takes a minute or two to run before it
+   appears. `provision.sh` registers it as `<label>-droplet`, replacing a
+   runner of that name; one registered under another name, as `wisdomguild`
+   is today, has to be removed there by hand.
 
 To rotate the private key later (only ever a deliberate choice, nothing
 forces it): generate a new one from the App's settings page, `ssh` in,
@@ -153,3 +172,7 @@ this runner (`runs-on: '["self-hosted", "cardmarket-market"]'`) and run
 daily. Each workflow's own comment gives its measured run time and why its
 slot was picked, and the `bantool-cardmarket` concurrency group they share
 with the other Cardmarket runs keeps them from overlapping.
+
+Magic's `wisdomguild` is routed to the `wisdomguild` runner
+(`runs-on: '["self-hosted", "wisdomguild"]'`), in a concurrency group of its
+own.
