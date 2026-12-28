@@ -342,12 +342,6 @@ type sealedPlacement struct {
 	matches map[int]mtgban.SealedMatch
 }
 
-// buildProductMap links each sealed blueprint to the datastore product it
-// prices, as placeBlueprints settles it.
-func (ct *Sealed) buildProductMap(blueprints map[int]*Blueprint) map[int][]string {
-	return ct.placeBlueprints(blueprints).productMap
-}
-
 // placeBlueprints settles every blueprint through matchBlueprint, logging
 // each one the resolver refuses - a skipped blueprint is not ours and says
 // nothing - and prunes the names that reached a product

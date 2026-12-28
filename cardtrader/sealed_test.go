@@ -10,6 +10,12 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
+// buildProductMap links each sealed blueprint to the datastore product it
+// prices, as placeBlueprints settles it.
+func (ct *Sealed) buildProductMap(blueprints map[int]*Blueprint) map[int][]string {
+	return ct.placeBlueprints(blueprints).productMap
+}
+
 // TestBuildProductMap pins the sealed product-map fallbacks blueprint by
 // blueprint: the datastore's cardtraderId index answers first, the
 // TCGplayer id bridges a blueprint that index does not answer even when
