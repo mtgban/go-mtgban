@@ -36,9 +36,9 @@ Brute Force Games is on the platform too, and has no row: it shows no prices.
 ## Buylist
 
 `/buylist/advanced_search` lists what a shop buys the way the retail search
-lists what it sells, by the same categories. A row's `buys` names the games it
-is read for, and `credit` what the shop pays in store credit against cash, one
-ratio for all it buys.
+lists what it sells, by the same categories, 1,000 products a page. A row's
+`buys` names the games it is read for, and `credit` what the shop pays in store
+credit against cash, one ratio for all it buys.
 
 A variant is an offer only with a form to sell it beside it: the shops list
 others with a wishlist button in its place. God's Arena has the form in one of

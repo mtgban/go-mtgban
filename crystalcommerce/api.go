@@ -25,6 +25,11 @@ const (
 	// told otherwise, and take as long over 250 as over a few pages of 25.
 	pageSize = 250
 
+	// buylistPageSize is pageSize for a buylist, whose search is slow whatever
+	// it returns: 40 seconds at Cape Fear Games, which answers 2,500 products
+	// with an error.
+	buylistPageSize = 1000
+
 	// pagePause is how long a walk waits between two pages. Every shop is
 	// served by the same machines, which refuse a client in a hurry.
 	pagePause = 2 * time.Second
@@ -99,6 +104,7 @@ func (c *client) pageURL(side half, categories []int, page int) string {
 		"page":              {strconv.Itoa(page)},
 	}
 	if side == buylist {
+		query.Set("per_page", strconv.Itoa(buylistPageSize))
 		return c.url + "/buylist/advanced_search?" + query.Encode()
 	}
 	query.Set("search[in_stock]", "1")
@@ -122,8 +128,8 @@ func (c *client) page(ctx context.Context, side half, categories []int, page int
 }
 
 // products hands fn everything one half has of the categories. The walk ends at the
-// first page adding nothing, so a shop serving fewer than pageSize products a
-// page is still read whole. What sells or arrives meanwhile shifts the pages
+// first page adding nothing, so a shop serving fewer products a page than asked
+// for is still read whole. What sells or arrives meanwhile shifts the pages
 // after it; a product served twice is handed over once.
 func (c *client) products(ctx context.Context, side half, categories []int, fn func(product)) error {
 	seen := map[string]bool{}

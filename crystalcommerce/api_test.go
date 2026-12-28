@@ -47,9 +47,15 @@ func TestPageURL(t *testing.T) {
 	if !strings.Contains(got, category+"12&"+category+"385&") {
 		t.Errorf("%s does not ask for both categories", got)
 	}
+	if !strings.Contains(got, "per_page=250&") {
+		t.Errorf("%s does not ask for 250 products", got)
+	}
 	got = c.pageURL(buylist, []int{12}, 2)
 	if !strings.HasPrefix(got, "https://shop.test/buylist/advanced_search?") || strings.Contains(got, "in_stock") {
 		t.Errorf("%s is not the buylist's", got)
+	}
+	if !strings.Contains(got, "per_page=1000&") {
+		t.Errorf("%s does not ask for 1,000 products", got)
 	}
 }
 
