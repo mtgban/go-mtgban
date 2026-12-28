@@ -154,6 +154,16 @@ func TestSealedNameOtherGamesUntouched(t *testing.T) {
 	}
 }
 
+// resolveListing names the sealed product a storefront listing prices, or
+// says why none was found: matchListing's answer as a uuid or a reason.
+func (mm *Miniaturemarket) resolveListing(id, listed string) (string, string) {
+	match := mm.matchListing(id, listed)
+	if match.UUID == "" {
+		return "", match.Reason
+	}
+	return match.UUID, ""
+}
+
 // TestResolveListing pins that every listing this scraper does not price
 // says why. The reasons are what a run reports (a language variant
 // aside), and a run reporting none of them while pricing nothing is
