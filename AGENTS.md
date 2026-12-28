@@ -23,13 +23,14 @@ how it's found, the fix shapes (a general rule, a closed table, a
 refusal), and the repeatable method for catching the next one.
 
 The opposite exception is a vendor that publishes **no** identifier at
-all: Cool Stuff Inc's buylist and retail feeds carry none, for any game it
-prices, so every resolution is wording- and shelf-driven
-and the shelf itself is sometimes wrong. `coolstuffinc/README.md` names
-the recurring shape found independently across several
-games - a promo shelf holding a printing that collides with a real set's,
-told apart only by a note or bracket the code has to read - and where it
-has, and hasn't yet, been fixed.
+all: Cool Stuff Inc's singles buylist and retail feeds carry none, for any
+game it prices, so every singles resolution is wording- and shelf-driven
+and the shelf itself is sometimes wrong. Its sealed products resolve by the
+store's own id first, where the datastore holds one (`csiId`).
+`coolstuffinc/README.md` names the recurring shape found independently across
+several games - a promo shelf holding a printing that collides with a real
+set's, told apart only by a note or bracket the code has to read - and where
+it has, and hasn't yet, been fixed.
 
 `cardmarket/README.md` is a different kind of read: not a defect class,
 but the design of `Market` (the live-listing singles scraper built

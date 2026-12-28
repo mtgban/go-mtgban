@@ -166,18 +166,17 @@ of Magic. Giving it a type of its own is what settles which naming a scraper is 
 from: a multi-game scraper reads `b.Game` off its datastore, converts it to the
 vendor's own naming through one unexported map, and reports `Game` back from
 the backend. The vendor's spellings stay exported - each package's API
-helpers take one - but nothing outside has to know them to ask for a game. The scrapers that serve more than one game are
-bazaarofmagic, cardgamecorner, cardmarket, cardtrader, coolstuffinc,
-facetofacegames, gamenerdz, games401, miniaturemarket, starcitygames,
-strikezone, tcgplayer's `TCGGame`/`TCGGameIndex`/`TCGSYPList`, and
-vegassingles. The behavior flags
-are `MetadataOnly` (index prices only, no conditions or quantities),
+helpers take one - but nothing outside has to know them to ask for a game.
+The games a scraper serves are the ones its `register.go` hands
+`mtgban.Register`. The behavior flags are `MetadataOnly` (index prices only,
+no conditions or quantities),
 `QuantityPriority` (a `MetadataOnly` source whose quantities still count;
 set only by `tcg_syplist`), `NoQuantityInventory`,
 `SealedMode`, `GradedMode` (a singles seller of slabs only, every entry
 with its `Slab`; it is named for its store, so the flag and the shorthand
 are what tell it apart), `AuctionMode` (a live auction house: every price is a
-bid, not an ask, so it stays out of price comparisons; ADR-0007), `CreditMultiplier`
+bid, not an ask, so callers leave it out of price comparisons, which `Arbit`
+and `Mismatch` do not do for them; ADR-0007), `CreditMultiplier`
 (store-credit ratio), `Family` (the store's short code, shared by all its
 scrapers and required by `NewScraper`; lowercased, it is the store's key in
 the site's API plans, so it never changes), plus
