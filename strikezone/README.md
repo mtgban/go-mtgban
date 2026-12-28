@@ -48,6 +48,15 @@ own. A better grade listed below a worse one's price is left as listed. The
 filled grades share the offer's quantity rather than adding to it: a Light
 Play offer for two copies takes two in all, whatever their grades.
 
+## Outdated Pokemon buylist pages
+
+Strike Zone stopped buying Pokemon on 2026-11-24, but each buylist page is a
+file it rewrites on its own schedule: a page written since is empty, and an
+older one still lists its offers. `parseRows` skips the rows of a Pokemon
+buylist page whose `Last-Modified` is before `pokemonBuyingStopped`, and still
+follows its links. Pages written after that date are read, so offers count
+again as soon as the store lists new ones.
+
 ## Cart ids
 
 Every buylist and store entry's `InstanceID` is the id Strike Zone's CSV cart
