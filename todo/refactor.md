@@ -40,7 +40,7 @@ Already decided; not to be raised again unless asked:
 - A generic inventory/buylist record; `WorkerPool` panic recovery or
   buffering.
 - Shared Shopify and Crystal Commerce clients; reviving or deleting the
-  tabled scrapers (mtgstocks, cardsphere, toamagic).
+  tabled scrapers (mtgstocks, toamagic).
 - Deleting the debug options and the exports kept for local tools
   (`WithIncludeOOS`, `WithTargetProduct`, `NewABUClientWithBearer`,
   `ConvertProducts`, Card Kingdom's `CookieClient` and cart methods, the
