@@ -3,6 +3,7 @@ package cardsphere
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"net/http"
 	"net/http/cookiejar"
@@ -14,13 +15,22 @@ import (
 	"github.com/hashicorp/go-retryablehttp"
 )
 
+// rememberCookie is the site's long-lived login. The server answers it with a
+// fresh short-lived session cookie, which the client's jar then carries.
+const rememberCookie = "cardsphere-remember-5"
+
+// ErrNotAuthenticated is what a request answers when the site sends it to the
+// login page: the remember cookie is expired, revoked or missing.
+var ErrNotAuthenticated = errors.New("not authenticated: the " + rememberCookie + " cookie is expired or missing")
+
 // Client reads the Cardsphere API.
 type Client struct {
 	client *http.Client
 }
 
-// NewClient returns a client using the given token.
-func NewClient(token string) *Client {
+// NewClient returns a client logged in with the value of the site's
+// cardsphere-remember-5 cookie.
+func NewClient(remember string) *Client {
 	cs := Client{}
 	// The api is very sensitive to multiple concurrent requests,
 	// This backoff strategy lets the system chill out a bit before retrying
@@ -28,22 +38,20 @@ func NewClient(token string) *Client {
 		mtgban.WithHTTPBackoff(retryablehttp.LinearJitterBackoff),
 		mtgban.WithHTTPRetryWait(2*time.Second, 10*time.Second),
 		mtgban.WithHTTPRetries(20),
+		// A refused login is a redirect to an HTML page
+		mtgban.WithHTTPCheckRedirect(func(*http.Request, []*http.Request) error {
+			return http.ErrUseLastResponse
+		}),
 	)
 
 	jar, _ := cookiejar.New(nil)
-
-	var cookies []*http.Cookie
-	cookie := &http.Cookie{
-		Name:   "cardsphere-session-5",
-		Value:  token,
-		Path:   "/",
-		Domain: ".cardsphere.com",
-	}
-	cookies = append(cookies, cookie)
-
 	u, _ := url.Parse(csURL)
-	u.RawQuery = ""
-	jar.SetCookies(u, cookies)
+	jar.SetCookies(u, []*http.Cookie{{
+		Name:   rememberCookie,
+		Value:  remember,
+		Path:   "/",
+		Secure: true,
+	}})
 
 	cs.client.Jar = jar
 	return &cs
@@ -104,6 +112,13 @@ func (cs *Client) GetOfferList(ctx context.Context, offset int) ([]OfferList, er
 		return nil, err
 	}
 	defer resp.Body.Close()
+
+	if resp.StatusCode >= 300 && resp.StatusCode < 400 {
+		return nil, ErrNotAuthenticated
+	}
+	if resp.StatusCode != http.StatusOK {
+		return nil, fmt.Errorf("unexpected status %s", resp.Status)
+	}
 
 	var pricelist []OfferList
 	err = json.NewDecoder(resp.Body).Decode(&pricelist)
