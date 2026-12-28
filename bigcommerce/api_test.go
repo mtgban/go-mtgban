@@ -81,7 +81,7 @@ func TestProducts(t *testing.T) {
 }
 
 // TestProductsRecover walks a list whose token runs out and whose query is
-// refused on the way.
+// refused, then cut short, on the way.
 func TestProductsRecover(t *testing.T) {
 	asked, logins := 0, 0
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -96,6 +96,9 @@ func TestProductsRecover(t *testing.T) {
 			w.WriteHeader(http.StatusUnauthorized)
 		case asked == 3:
 			fmt.Fprint(w, `{"errors": [{"message": "Throttled"}]}`)
+		case asked == 4:
+			w.Header().Set("Content-Length", "1000")
+			fmt.Fprint(w, `{"data": `)
 		default:
 			fmt.Fprint(w, testPage(asked == 1, "second"))
 		}
@@ -109,7 +112,7 @@ func TestProductsRecover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if products != 2 || logins != 2 || asked != 4 {
+	if products != 2 || logins != 2 || asked != 5 {
 		t.Errorf("got %d products off %d queries and %d logins", products, asked, logins)
 	}
 }
