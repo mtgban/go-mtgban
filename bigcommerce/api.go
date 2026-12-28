@@ -134,6 +134,8 @@ var tokenRE = regexp.MustCompile(`eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+`)
 var (
 	errToken   = errors.New("token not taken")
 	errRefused = errors.New("query refused")
+	// errCutShort is an answer whose connection dropped before its end.
+	errCutShort = errors.New("answer cut short")
 )
 
 // client reads one storefront.
@@ -142,7 +144,8 @@ type client struct {
 	url      string
 	currency string
 	pause    time.Duration
-	// refusal is the wait after a first refused query; each next is longer.
+	// refusal is the wait after a first refused or cut short query; each next
+	// is longer.
 	refusal time.Duration
 
 	token string
@@ -186,7 +189,7 @@ func (c *client) do(req *http.Request) ([]byte, error) {
 	defer resp.Body.Close()
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("%w: %w", errCutShort, err)
 	}
 	if resp.StatusCode != http.StatusOK {
 		err := fmt.Errorf("unexpected status %s", resp.Status)
@@ -257,11 +260,13 @@ func (c *client) page(ctx context.Context, category int, after string) (*product
 }
 
 // steadyPage is page, asked again where the token has run out on the way, for
-// one off the home page anew, or where the storefront refuses the query.
+// one off the home page anew, or where the storefront refuses the query or its
+// answer is cut short.
 func (c *client) steadyPage(ctx context.Context, category int, after string) (*productPage, error) {
 	renewed := false
 	for try := 1; ; try++ {
 		page, err := c.page(ctx, category, after)
+		again := errors.Is(err, errRefused) || errors.Is(err, errCutShort)
 		switch {
 		case errors.Is(err, errToken) && !renewed:
 			renewed = true
@@ -269,7 +274,7 @@ func (c *client) steadyPage(ctx context.Context, category int, after string) (*p
 			if err != nil {
 				return nil, err
 			}
-		case errors.Is(err, errRefused) && try < refusalTries:
+		case again && try < refusalTries:
 			select {
 			case <-ctx.Done():
 				return nil, ctx.Err()
