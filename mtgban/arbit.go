@@ -391,7 +391,8 @@ func (r *resolvedOpts) arbitrage(cardID string, entry InventoryEntry, price floa
 
 // Arbit reports the cards a vendor buys for more than a seller asks, the
 // trade that pays for itself. Every card id is resolved against b, only cards
-// both sides carry are considered, and opts filters the rest.
+// both sides carry are considered, and opts filters the rest. Leaving out
+// an AuctionMode seller, whose prices are bids, is the caller's to do.
 func Arbit(b *matcher.Backend, opts *ArbitOpts, vendor Vendor, seller Seller) []ArbitEntry {
 	// The CSV functions refuse a nil backend with an error naming themselves,
 	// because they produce output and an unresolved id would silently write a
@@ -484,7 +485,8 @@ var defaultGradeMap = map[Condition]float64{
 // Mismatch compares two sellers rather than the two sides of one book,
 // reporting where probe asks less than reference for the same card. Same
 // arithmetic as Arbit, against a price the market has settled on instead of
-// against an offer to buy.
+// against an offer to buy. As with Arbit, the caller leaves out AuctionMode
+// sellers.
 func Mismatch(b *matcher.Backend, opts *ArbitOpts, reference, probe Seller) []ArbitEntry {
 	if b == nil {
 		return nil
