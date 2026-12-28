@@ -290,16 +290,6 @@ func extrasNameACard(b *matcher.Backend, extras, candidate []string) bool {
 	return false
 }
 
-// resolveListing names the sealed product a storefront listing prices, or
-// says why none was found: matchListing's answer as a uuid or a reason.
-func (mm *Miniaturemarket) resolveListing(id, listed string) (string, string) {
-	match := mm.matchListing(id, listed)
-	if match.UUID == "" {
-		return "", match.Reason
-	}
-	return match.UUID, ""
-}
-
 // noDatastoreID is why a Magic listing the datastore holds no id for is
 // dropped; Magic sealed is matched by id alone.
 const noDatastoreID = "no datastore id"
