@@ -99,6 +99,41 @@ func (cs *Cardsphere) printf(format string, a ...any) {
 	}
 }
 
+// addBulkPrintings maps the site ids the datastore lacks, through the Scryfall
+// id the site's own pricing file gives each.
+func (cs *Cardsphere) addBulkPrintings(bulk []BulkPrinting) {
+	for i := range bulk {
+		id := strconv.Itoa(bulk[i].CardsphereID)
+		_, plain := cs.printings[printingKey{id, false}]
+		_, etched := cs.printings[printingKey{id, true}]
+		if plain || etched || bulk[i].ScryfallID == "" {
+			continue
+		}
+		cardID := cs.matchBulk(&bulk[i])
+		if cardID != "" {
+			cs.printings[printingKey{id, false}] = cardID
+		}
+	}
+}
+
+// matchBulk returns the printing a row names, or nothing when the datastore
+// does not have it in that finish.
+func (cs *Cardsphere) matchBulk(row *BulkPrinting) string {
+	if row.Finish != "F" && row.Finish != "N" {
+		return ""
+	}
+	foil := row.Finish == "F"
+	cardID, err := cs.backend.MatchID(row.ScryfallID, foil, foil && strings.Contains(row.SetName, "Etched"))
+	if err != nil {
+		return ""
+	}
+	co, err := cs.backend.GetUUID(cardID)
+	if err != nil || (co.Foil || co.Etched) != foil {
+		return ""
+	}
+	return cardID
+}
+
 // gradePrices returns what an offer pays at each condition it accepts, in
 // cents, or nothing when it does not say. MaxOffer is the price of the best
 // condition and MinOffer that of the worst. Those between follow the index,
@@ -196,6 +231,11 @@ func (cs *Cardsphere) addOffers(offers []OfferList) {
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (cs *Cardsphere) Load(ctx context.Context) error {
 	cs.printings = indexPrintings(cs.backend)
+	bulk, err := cs.client.GetBulkPrintings(ctx)
+	if err != nil {
+		cs.printf("bulk file: %v", err)
+	}
+	cs.addBulkPrintings(bulk)
 
 	var lost int
 	for offset := 0; offset < csMaxOffset; offset += csPageSize {
