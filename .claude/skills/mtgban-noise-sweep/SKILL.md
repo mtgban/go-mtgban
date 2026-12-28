@@ -11,3 +11,7 @@ with `detectors.md` and `harnesses.md` beside it. Read that file now and
 follow it - this repo keeps one copy of the method there, not a duplicate
 here, so every agent working in this repository (Claude Code, Codex, or a
 human) reads the same document rather than two that can drift apart.
+
+For a sweep over many targets, also read
+[`tools/README.md`](../../../docs/agents/noise-sweep/tools/README.md): the
+scripts that fetch and rank the logs, and the orchestrators.
