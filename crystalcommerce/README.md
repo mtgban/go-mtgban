@@ -31,9 +31,6 @@ gives the branch alone, which is filed as SP for its price. What is picked up in
 store, signed or graded is left out, and so are the sleeves, boxes and decks some
 shops shelve with the singles.
 
-The unregistered `secretdeskorrigans` reads Le Secret des Korrigans on its own;
-the shop's row here is what runs.
-
 Brute Force Games is on the platform too, and has no row: it shows no prices.
 
 ## Buylist
