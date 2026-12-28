@@ -67,6 +67,11 @@ const (
 	modeBuylist = "buylist"
 )
 
+// pokemonBuyingStopped is when Strike Zone stopped buying Pokemon. A buylist
+// page is a file the store rewrites one at a time, so one last written before
+// this still lists offers it no longer takes.
+var pokemonBuyingStopped = time.Date(2026, time.November, 25, 0, 0, 0, 0, time.UTC)
+
 // The pages the crawl must not enter: the re-sorted copies of every category,
 // which would double its rows, and each game's sealed hubs, whose products
 // are not singles. Gift_Sets and Collector_Tins hang off both the Pokemon
@@ -136,20 +141,27 @@ type respChan struct {
 	bl     *mtgban.BuylistEntry
 }
 
-func (sz *Strikezone) getDoc(ctx context.Context, link string) (*goquery.Document, error) {
+// getDoc fetches a page and answers when the store last wrote it, zero where
+// the response does not say.
+func (sz *Strikezone) getDoc(ctx context.Context, link string) (*goquery.Document, time.Time, error) {
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
 	if err != nil {
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	resp, err := sz.client.Do(req)
 	if err != nil {
-		return nil, err
+		return nil, time.Time{}, err
 	}
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusOK {
-		return nil, fmt.Errorf("GET %s: %s", link, resp.Status)
+		return nil, time.Time{}, fmt.Errorf("GET %s: %s", link, resp.Status)
 	}
-	return goquery.NewDocumentFromReader(resp.Body)
+	doc, err := goquery.NewDocumentFromReader(resp.Body)
+	if err != nil {
+		return nil, time.Time{}, err
+	}
+	modified, _ := http.ParseTime(resp.Header.Get("Last-Modified"))
+	return doc, modified, nil
 }
 
 func absoluteURL(base, href string) string {
@@ -407,8 +419,20 @@ func shelfName(h1 string) string {
 	return strings.TrimPrefix(shelf, "Singles ")
 }
 
-func (sz *Strikezone) parseRows(doc *goquery.Document, pageURL, mode string, channel chan<- respChan) {
+// outdatedBuylist reports whether a page's offers predate the store's end of
+// Pokemon buying.
+func (sz *Strikezone) outdatedBuylist(mode string, modified time.Time) bool {
+	return mode == modeBuylist && sz.backend.Game == matcher.GamePokemon &&
+		!modified.IsZero() && modified.Before(pokemonBuyingStopped)
+}
+
+func (sz *Strikezone) parseRows(doc *goquery.Document, modified time.Time, pageURL, mode string, channel chan<- respChan) {
 	edition := shelfName(doc.Find("h1").First().Text())
+
+	if sz.outdatedBuylist(mode, modified) {
+		sz.printf("Skipping %s, last updated %s", edition, modified.Format(time.DateOnly))
+		return
+	}
 
 	sz.printf("Parsing %s", edition)
 
@@ -467,12 +491,12 @@ func (sz *Strikezone) processPage(ctx context.Context, channel chan<- respChan, 
 		return nil
 	}
 
-	doc, err := sz.getDoc(ctx, pageURL)
+	doc, modified, err := sz.getDoc(ctx, pageURL)
 	if err != nil {
 		return err
 	}
 
-	sz.parseRows(doc, pageURL, mode, channel)
+	sz.parseRows(doc, modified, pageURL, mode, channel)
 
 	var errs []error
 	for _, child := range sz.childLinks(doc, pageURL, mode) {
@@ -495,7 +519,7 @@ func (sz *Strikezone) scrape(ctx context.Context, mode string) error {
 	}
 	sz.printf("Visiting %s", link)
 
-	doc, err := sz.getDoc(ctx, link)
+	doc, modified, err := sz.getDoc(ctx, link)
 	if err != nil {
 		return err
 	}
@@ -528,7 +552,7 @@ func (sz *Strikezone) scrape(ctx context.Context, mode string) error {
 			consume(resp)
 		}
 	}()
-	sz.parseRows(doc, link, mode, hubCh)
+	sz.parseRows(doc, modified, link, mode, hubCh)
 	close(hubCh)
 	hubWG.Wait()
 
