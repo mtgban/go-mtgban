@@ -20,7 +20,7 @@ require (
 	github.com/RomainMichau/CycleTLS/cycletls v1.0.30-compatible
 	github.com/RomainMichau/cloudscraper_go v0.4.2
 	github.com/lib/pq v1.12.3
-	github.com/montanaflynn/stats v0.15.0
+	github.com/montanaflynn/stats v0.16.1
 	github.com/mroth/weightedrand/v2 v2.1.0
 	github.com/mtgban/go-cardkingdom v0.2.1
 	github.com/mtgban/go-tcgplayer v0.3.0
