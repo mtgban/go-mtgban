@@ -25,6 +25,11 @@ func TestGradePrices(t *testing.T) {
 			map[mtgban.Condition]float64{mtgban.SP: 900},
 		},
 		{
+			"a printing the site has no price for takes no offer",
+			OfferList{MinOffer: 3100, MaxOffer: 3100, MinIndex: 1, MaxIndex: 1, Conditions: []int{40, 30, 20, 10}},
+			nil,
+		},
+		{
 			"a capped offer pays every grade the same",
 			OfferList{MinOffer: 500, MaxOffer: 500, MinIndex: 1200, MaxIndex: 2000, Conditions: []int{40, 10}},
 			map[mtgban.Condition]float64{mtgban.NM: 500, mtgban.HP: 500},
