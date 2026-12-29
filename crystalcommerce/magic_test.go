@@ -47,6 +47,7 @@ func TestMagic(t *testing.T) {
 		{"Cloud Pirates (2)", "Portal 1", "Cloud Pirates|POR|46d|nonfoil"},
 		{"Abbey Matron", "Homelands", ""},
 		{"Emblem - Tamiyo, the Moon Sage", "Avacyn Restored", "Tamiyo, the Moon Sage Emblem|TAVR|8|nonfoil"},
+		{"Thought Vessel - Future Frame", "Mystery Booster Commander Edition", "Thought Vessel|MBC|78|nonfoil"},
 		// Promos filed under the ordinary card's set
 		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
 		{"Enlightened Tutor - Arena 2000 - Foil", "Classic Sixth Edition", "Enlightened Tutor|PAL00|6|foil"},
