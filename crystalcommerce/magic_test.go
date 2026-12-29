@@ -63,6 +63,9 @@ func TestMagic(t *testing.T) {
 		{"Trap Essence Foil (2014) - Foil - Prerelease Promo", "Promo: Prerelease", "Trap Essence|PKTK|209s|foil"},
 		{"Deathcap Glade - Promo Pack", "Promo Pack: Secrets of Strixhaven", "Deathcap Glade|PSOS|253p|nonfoil"},
 		{"Steam Vents - Promo Pack", "Promo Pack: Throne of Eldraine", "Steam Vents|PGRN|257p|nonfoil"},
+		{"Emblem - Jace", "Shadows Over Innistrad", "Jace, Unraveler of Secrets Emblem|TSOI|17|nonfoil"},
+		{"Spider // Emblem - Lolth, Spider Queen Double-sided Token - Foil", "Adventures in the Forgotten Realms", ""},
+		{"Oakenform - Welcome Deck Exclusive", "Promo: Unique & Misc.", "Oakenform|M20|341|nonfoil"},
 		// Promos filed under the ordinary card's set
 		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
 		{"Enlightened Tutor - Arena 2000 - Foil", "Classic Sixth Edition", "Enlightened Tutor|PAL00|6|foil"},

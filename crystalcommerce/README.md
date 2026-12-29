@@ -94,7 +94,8 @@ proofs are skipped. A frame listed by itself is not the rarer foil's, nor is a
 out, unless the listing counts them as TCGplayer does, "(2)" or "[Version 2]",
 and the card has two. Art cards and land packs are no cards of ours, and are
 skipped once the matcher has refused them. An emblem is named the datastore's
-way, "Tamiyo, the Moon Sage Emblem".
+way, "Tamiyo, the Moon Sage Emblem", in full where the shop leaves it at
+"Tamiyo" and the set has one.
 
 The other games go to the matcher too, with the finish the name closes with.
 Where it returns several printings, the finish, the set, the print run and the

@@ -70,6 +70,10 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 			}
 		}
 	}
+	who, isEmblem := strings.CutSuffix(l.name, " Emblem")
+	if err != nil && isEmblem && !strings.Contains(who, "//") {
+		l.name = emblem(b, l.edition, who)
+	}
 	wording := strings.Join(l.words, " ")
 	if len(l.words) == 2 && artRE.MatchString(l.words[0]) {
 		// What the art shows is no wording the matcher knows
@@ -104,6 +108,12 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 		id, err := landPrint(b, l, in.Edition)
 		if id != "" || err != nil {
 			return id, err
+		}
+	}
+	if slices.ContainsFunc(l.words, deckOnlyRE.MatchString) {
+		id := deckOnly(b, l)
+		if id != "" {
+			return id, nil
 		}
 	}
 	if l.prereleaseYear() != 0 {
@@ -401,6 +411,54 @@ func settleFrame(l listing, held []*matcher.CardObject) []*matcher.CardObject {
 		})
 	}
 	return held
+}
+
+// emblem finds the name of a set's emblem from its planeswalker's first, "Jace"
+// for "Jace, Unraveler of Secrets", or gives it back where not just one fits.
+func emblem(b *matcher.Backend, edition, who string) string {
+	own, err := b.GetSetByName(setNamed(b.Game, edition))
+	if err != nil {
+		return who + " Emblem"
+	}
+	sets := []*matcher.Set{own}
+	tokens, err := b.GetSetByName(own.Name + " Tokens")
+	if err == nil && tokens != own {
+		sets = append(sets, tokens)
+	}
+	var names []string
+	for _, set := range sets {
+		for _, card := range set.Cards {
+			named := words(card.Name)
+			if !strings.HasSuffix(card.Name, " Emblem") || slices.Contains(names, card.Name) {
+				continue
+			}
+			if !slices.ContainsFunc(words(who), func(word string) bool { return !slices.Contains(named, word) }) {
+				names = append(names, card.Name)
+			}
+		}
+	}
+	if len(names) != 1 {
+		return who + " Emblem"
+	}
+	return names[0]
+}
+
+// deckOnlyRE finds the wording of the cards found only in the decks sold
+// beside Core Set 2020, numbered after its own.
+var deckOnlyRE = regexp.MustCompile(`^(?:Welcome|Spellslinger) Deck Exclusive$`)
+
+func deckOnly(b *matcher.Backend, l listing) string {
+	set, err := b.GetSetByName("Core Set 2020")
+	if err != nil {
+		return ""
+	}
+	for _, card := range set.Cards {
+		number, _ := strconv.Atoi(card.Number)
+		if card.Name == l.name && !l.shiny() && number > set.BaseSetSize {
+			return card.UUID
+		}
+	}
+	return ""
 }
 
 // reframe trades a printing whose frame is not the one listed for the one of
