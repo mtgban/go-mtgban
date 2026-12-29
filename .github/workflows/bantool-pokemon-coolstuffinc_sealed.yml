@@ -4,9 +4,6 @@ on:
   workflow_dispatch: {}
   repository_dispatch:
     types: [pokemon-coolstuffinc_sealed, pokemon-all]
-  schedule:
-    - cron: "27 9 * * *"
-    - cron: "27 21 * * *"
 
 permissions:
   contents: read

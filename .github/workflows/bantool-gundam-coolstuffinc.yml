@@ -4,9 +4,6 @@ on:
   workflow_dispatch: {}
   repository_dispatch:
     types: [gundam-coolstuffinc, gundam-all]
-  schedule:
-    - cron: "2 3 * * *"
-    - cron: "2 15 * * *"
 
 permissions:
   contents: read

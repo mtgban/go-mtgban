@@ -198,9 +198,6 @@ func (f storeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // TestLostRequestFailsLoad pins that a retail walk missing any of its
 // requests fails and dates nothing, whichever request was refused.
 func TestLostRequestFailsLoad(t *testing.T) {
-	const form = `<fieldset><h2 class="mb10"><b>Item Set</b></h2><div class="toggleTable"><ul>` +
-		`<li><input type="checkbox" value="Coldsnap"></li><li><input type="checkbox" value="Ice Age"></li>` +
-		`</ul></div></fieldset>`
 	const links = `<div class="search-result-links">1 - 25 of 60 Results</div>`
 
 	ctx, cancel := context.WithCancel(context.Background())
@@ -215,17 +212,18 @@ func TestLostRequestFailsLoad(t *testing.T) {
 		want   string
 	}{
 		{"singles form", false, matcher.GameMagic, context.Background(), func(req *http.Request) bool {
-			return req.URL.Query().Get("s") != ""
+			return req.URL.Query().Get("catalog") == "search"
 		}, "unexpected 404 status code"},
-		{"one edition", false, matcher.GameMagic, context.Background(), func(req *http.Request) bool {
-			return req.FormValue("f[ItemSet][]") == "Ice Age"
-		}, "walked 1 of 2 editions: Ice Age: unexpected 404 status code"},
-		{"cancelled on the first edition", false, matcher.GameMagic, ctx, func(req *http.Request) bool {
-			if req.Method == http.MethodPost {
+		{"last page", false, matcher.GameMagic, context.Background(), func(req *http.Request) bool {
+			return req.URL.Query().Get("page") == "3"
+		}, "walked 1 of 2 remaining pages: page 3: unexpected 404 status code"},
+		{"cancelled after the first page", false, matcher.GameMagic, ctx, func(req *http.Request) bool {
+			if req.URL.Query().Get("page") == "2" {
 				cancel()
+				return true
 			}
-			return req.Method == http.MethodPost
-		}, "walked 0 of 2 editions: context canceled"},
+			return false
+		}, "walked 0 of 2 remaining pages: context canceled"},
 		{"one sealed query", true, matcher.GameLorcana, context.Background(), func(req *http.Request) bool {
 			return req.FormValue("name") == "deck"
 		}, "walked 1 of 10 searches: deck: unexpected 404 status code"},
@@ -241,7 +239,10 @@ func TestLostRequestFailsLoad(t *testing.T) {
 				if tt.refuse(req) {
 					return http.StatusNotFound, "<html></html>"
 				}
-				return http.StatusOK, "<html>" + form + links + pagingRow + "</html>"
+				if !tt.sealed {
+					return http.StatusOK, catalogFixture(req.URL.Query().Get("page"), 3)
+				}
+				return http.StatusOK, "<html>" + links + pagingRow + "</html>"
 			})}
 			b := &matcher.Backend{Game: tt.game}
 
@@ -249,10 +250,10 @@ func TestLostRequestFailsLoad(t *testing.T) {
 			var date time.Time
 			if tt.sealed {
 				csi := Sealed{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1, disableBuylist: true}
-				err = csi.Load(tt.ctx)
+				err = csi.loadLegacy(tt.ctx)
 				date = csi.inventoryDate
 			} else {
-				csi := Coolstuffinc{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1, disableBuylist: true}
+				csi := Coolstuffinc{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1}
 				err = csi.Load(tt.ctx)
 				date = csi.inventoryDate
 			}
@@ -280,7 +281,7 @@ func TestLostRequestStopsWalk(t *testing.T) {
 		game   matcher.Game
 		want   string
 	}{
-		{"editions", false, matcher.GameMagic, "walked 0 of 3 editions: Alliances: unexpected 404"},
+		{"catalog pages", false, matcher.GameMagic, "walked 0 of 2 remaining pages: page 2: unexpected 404"},
 		{"sealed searches", true, matcher.GameLorcana, "walked 0 of 10 searches: booster: unexpected 404"},
 		{"sealed pages", true, matcher.GameMagic, "walked 0 of 3 pages: page 1: unexpected 404"},
 	} {
@@ -291,6 +292,9 @@ func TestLostRequestStopsWalk(t *testing.T) {
 				// The singles form and the sealed page count come first
 				if req.Method == http.MethodGet && first == "" {
 					first = req.URL.String()
+					if !tt.sealed {
+						return http.StatusOK, catalogFixture("1", 3)
+					}
 					return http.StatusOK, page
 				}
 				refused++
@@ -301,9 +305,9 @@ func TestLostRequestStopsWalk(t *testing.T) {
 			var err error
 			if tt.sealed {
 				csi := Sealed{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1, disableBuylist: true}
-				err = csi.Load(context.Background())
+				err = csi.loadLegacy(context.Background())
 			} else {
-				csi := Coolstuffinc{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1, disableBuylist: true}
+				csi := Coolstuffinc{client: client, shelf: csiGames[tt.game], backend: b, maxConcurrency: 1}
 				err = csi.Load(context.Background())
 			}
 			if err == nil || !strings.Contains(err.Error(), tt.want) {
@@ -319,7 +323,10 @@ func TestLostRequestStopsWalk(t *testing.T) {
 // TestWholeWalkLoads pins that a retail walk losing nothing loads and is
 // dated.
 func TestWholeWalkLoads(t *testing.T) {
-	client := &http.Client{Transport: storeTransport(func(*http.Request) (int, string) {
+	client := &http.Client{Transport: storeTransport(func(req *http.Request) (int, string) {
+		if req.URL.Query().Get("catalog") == "search" {
+			return http.StatusOK, catalogFixture("1", 1)
+		}
 		return http.StatusOK, `<html><fieldset><h2 class="mb10"><b>Item Set</b></h2><div class="toggleTable"><ul>` +
 			`<li><input type="checkbox" value="Coldsnap"></li></ul></div></fieldset>` +
 			`<div class="search-result-links">1 - 25 of 60 Results</div>` + pagingRow + `</html>`
@@ -328,7 +335,7 @@ func TestWholeWalkLoads(t *testing.T) {
 	// Naming the edition allows a walk that prices nothing
 	singles := Coolstuffinc{
 		client: client, shelf: GameMagic, backend: &matcher.Backend{Game: matcher.GameMagic},
-		targetEdition: "Coldsnap", disableBuylist: true,
+		targetEdition: "Coldsnap",
 	}
 	err := singles.Load(context.Background())
 	if err != nil || singles.inventoryDate.IsZero() {
@@ -337,7 +344,7 @@ func TestWholeWalkLoads(t *testing.T) {
 
 	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameLorcana} {
 		sealed := Sealed{client: client, shelf: csiGames[game], backend: &matcher.Backend{Game: game}, disableBuylist: true}
-		err := sealed.Load(context.Background())
+		err := sealed.loadLegacy(context.Background())
 		if err != nil || sealed.inventoryDate.IsZero() {
 			t.Errorf("%s sealed Load answered %v, dated %v", game, err, sealed.inventoryDate)
 		}

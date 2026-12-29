@@ -1,15 +1,35 @@
 # coolstuffinc
 
-Prices Cool Stuff Inc's singles and sealed product, buy and sell, across
-Magic, Lorcana, Riftbound, Yu-Gi-Oh, One Piece, Pokemon, Gundam and
-Palworld. Registered as bantool targets under `coolstuffinc` for every one
-of those games (`singlesGames`) and `coolstuffinc_sealed` for all but
-Gundam and Palworld (`sealedGames`), built by `NewScraper(b)` and
-`NewScraperSealed(b)` for the backend's game. No Flesh and Blood shelf
-exists here - that is Star City Games' territory, see
-`starcitygames/README.md` - and no credential is needed: the only setting
-is an optional affiliate id, which arrives as `opts.Affiliate` (bantool's
-`AFFILIATE`, which CI sets from the repository variable `CSI_PARTNER`).
+## Current storefront
+
+The scheduled singles scrapers read the English retail catalogs for Magic,
+Pokémon, Yu-Gi-Oh, One Piece and Riftbound. The storefront has no Palworld
+search and returned zero singles for Lorcana and Gundam. Those three
+schedules and all sealed schedules are paused in `internal/workflowgen/targets.go`.
+The targets remain registered for dispatch. Online buying is unavailable,
+so bantool runs singles as retail only. A buylist-only or sealed load fails
+before fetching any pages.
+
+`catalog.go` requests `GET /?catalog=search` with the game's slug, list view,
+singles scope and 50 products per page. By default it asks for in-stock
+products. `WithIncludeOOS` broadens the search, but sold-out offers are
+never priced. The first page establishes the total and page width.
+Each subsequent page must agree with its expected range and row count.
+A failed request, changed total, empty catalog or verification page leaves
+the previous inventory and timestamp intact.
+
+Each `article.magic-gallery-card` supplies the name, edition, collector
+number, rarity and product URL. The offer table gives the finish, printing
+details, grade, quantity and price. Yu-Gi-Oh lists the rarity in the finish
+column. The product link carries both `item` and `variant`. Keep `item` as
+the original ID, but never use it as a legacy PID override. The per-game
+retail resolvers still decide which matcher UUID to price.
+
+## Historical feeds and matching rules
+
+The following notes describe the previous storefront and the fixtures
+retained for its matching rules. The old search POST, buylist JSON and
+sealed queries are no longer used by scheduled loads.
 
 ## The core problem
 
@@ -41,9 +61,7 @@ this scraper reads but never writes, populated upstream
 retail row's `data-pid` and the `/p/<id>` link path alike. Every other
 resolution, sealed or singles, any game, goes through wording.
 
-## Data sources
-
-Every feed is live.
+## Legacy data sources
 
 - **Retail/singles**: an HTML search, `POST https://www.coolstuffinc.com/sq/`,
   one request per storefront "Item Set" shelf (the checkbox list at

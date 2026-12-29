@@ -4,9 +4,6 @@ on:
   workflow_dispatch: {}
   repository_dispatch:
     types: [riftbound-coolstuffinc_sealed, riftbound-all]
-  schedule:
-    - cron: "12 2 * * *"
-    - cron: "12 14 * * *"
 
 permissions:
   contents: read
