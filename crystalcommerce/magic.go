@@ -24,6 +24,9 @@ var shelfSets = map[string][]string{
 	"Archenemy Schemes":           schemeSets,
 	"Archenemy Schemes Oversized": schemeSets,
 	"Secret Lair Drop":            {"Secret Lair Drop", "Secret Lair Promo"},
+	"Teenage Mutant Ninja Turtles Commander": {
+		"Teenage Mutant Ninja Turtles Commander", "Teenage Mutant Ninja Turtles Source Material",
+	},
 }
 
 // frames are the wordings of a frame that is not the plain one.

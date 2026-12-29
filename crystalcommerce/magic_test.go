@@ -54,6 +54,7 @@ func TestMagic(t *testing.T) {
 		{"Plains (334)", "Tempest", "Plains|TMP|334|nonfoil"},
 		{"Mountain (211)", "Portal", ""},
 		{"Thought Vessel - Future Frame", "Mystery Booster Commander Edition", "Thought Vessel|MBC|78|nonfoil"},
+		{"Brainstorm - Borderless", "Teenage Mutant Ninja Turtles Eternal-Legal", "Brainstorm|PZA|4|nonfoil"},
 		// Promos filed under the ordinary card's set
 		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
 		{"Enlightened Tutor - Arena 2000 - Foil", "Classic Sixth Edition", "Enlightened Tutor|PAL00|6|foil"},
