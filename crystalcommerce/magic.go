@@ -288,8 +288,8 @@ func sister(b *matcher.Backend, shelf string, co *matcher.CardObject) bool {
 }
 
 // settle narrows the printings the matcher could not tell apart to those of
-// the listing's set, finish, artist and, on The List, source. Those of several
-// sets are left alone, a finish saying nothing of the set.
+// the listing's set, finish, frame, artist and, on The List, source. Those of
+// several sets are left alone, a finish saying nothing of the set.
 func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*matcher.CardObject {
 	var held []*matcher.CardObject
 	for _, cardID := range cardIDs {
@@ -310,6 +310,7 @@ func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*
 	if slices.ContainsFunc(held, func(co *matcher.CardObject) bool { return co.SetCode != held[0].SetCode }) {
 		return nil
 	}
+	held = settleFrame(l, held)
 	held = keep(held, func(co *matcher.CardObject) bool { return co.Etched == l.etched() })
 	held = keep(held, func(co *matcher.CardObject) bool { return (co.Foil || co.Etched) == l.shiny() })
 	held = keep(held, func(co *matcher.CardObject) bool { return slices.Contains(l.words, co.Artist) })
@@ -382,11 +383,40 @@ func settleSet(b *matcher.Backend, l listing, held []*matcher.CardObject) []*mat
 	})
 }
 
+// rareFoils mark the printings the shops never list by their frame alone.
+var rareFoils = []string{
+	magic.PromoTypeHeadliner, magic.PromoTypeNeonInk, magic.PromoTypeSurgeFoil, magic.PromoTypeTextured,
+}
+
+// settleFrame narrows the printings of a listing told by its frame alone. One
+// both showcase and borderless is listed as "Borderless".
+func settleFrame(l listing, held []*matcher.CardObject) []*matcher.CardObject {
+	if len(l.words) != 1 || !l.saysFrame() {
+		return held
+	}
+	held = keep(held, func(co *matcher.CardObject) bool { return !slices.ContainsFunc(rareFoils, co.HasPromoType) })
+	if l.words[0] == "Showcase" {
+		held = keep(held, func(co *matcher.CardObject) bool {
+			return co.HasFrameEffect(magic.FrameEffectShowcase) && co.BorderColor != magic.BorderColorBorderless
+		})
+	}
+	return held
+}
+
 // reframe trades a printing whose frame is not the one listed for the one of
 // its set that is: the matcher passes over a "Showcase" it cannot place, and
 // takes an etched card for a plain one. A number settles the frame by itself,
 // but not that it is etched. A frame the set does not have is refused.
 func reframe(b *matcher.Backend, l listing, co *matcher.CardObject) (string, error) {
+	if co.SetCode == "PLST" && l.saysFrame() {
+		// It has no frames of its own, "ZNR-290" being Zendikar Rising's 290
+		code, number, _ := strings.Cut(co.Number, "-")
+		for _, card := range b.MatchInSetNumber(co.Name, code, number) {
+			if l.framed(&matcher.CardObject{Card: card}) {
+				return co.UUID, nil
+			}
+		}
+	}
 	if l.framed(co) || l.number != "" && (co.Etched || !l.etched()) {
 		return co.UUID, nil
 	}

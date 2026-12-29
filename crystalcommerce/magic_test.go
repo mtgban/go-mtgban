@@ -104,7 +104,13 @@ func TestMagicFrames(t *testing.T) {
 		// A frame or finish the datastore does not have there
 		{"Coram, the Undertaker (7) - Foil Etched", "Commander: Modern Horizons 3", ""},
 		{"Abundant Growth - Foil Etched", "Commander: AFR", ""},
-		{"Canyon Jerboa - Showcase - The List", "The List Reprints", ""},
+		{"Canyon Jerboa - Showcase - The List", "The List Reprints", "Canyon Jerboa|PLST|ZNR-290|nonfoil"},
+		{"Bartizan Bats - Showcase - The List", "The List Reprints", ""},
+		// Neither the borderless showcase nor the surge foil, listed as such
+		{"Betor, Kin to All - Showcase", "Tarkir: Dragonstorm", "Betor, Kin to All|TDM|308|nonfoil"},
+		{"Betor, Kin to All - Borderless", "Tarkir: Dragonstorm", "Betor, Kin to All|TDM|353|nonfoil"},
+		{"Smaug, Wicked Worm - Foil - Borderless", "The Hobbit", "Smaug, Wicked Worm|HOB|245|foil"},
+		{"Smaug, Wicked Worm - Surge Foil - Borderless", "The Hobbit", "Smaug, Wicked Worm|HOB|281|foil"},
 		// Two showcase frames
 		{"Pantlaza, Sun-Favored - Showcase", "Commander: The Lost Caverns of Ixalan", ""},
 	})
