@@ -55,6 +55,14 @@ func TestMagic(t *testing.T) {
 		{"Mountain (211)", "Portal", ""},
 		{"Thought Vessel - Future Frame", "Mystery Booster Commander Edition", "Thought Vessel|MBC|78|nonfoil"},
 		{"Brainstorm - Borderless", "Teenage Mutant Ninja Turtles Eternal-Legal", "Brainstorm|PZA|4|nonfoil"},
+		// Told by the year, and by what a pack could hold
+		{"Blast Zone (2019) - Foil - Prerelease Promo", "Promo: Prerelease", "Blast Zone|PWAR|244s|foil"},
+		{"Blast Zone (2022) - Foil - Prerelease Promo", "Promo: Prerelease", "Blast Zone|PBRO|258s|foil"},
+		{"Temple of Malady (2020) - Foil - Prerelease Promo", "Promo: Prerelease", "Temple of Malady|PM21|253s|foil"},
+		{"Treasure Map // Treasure Cove (2023) - Foil - Prerelease Promo", "Promo: Prerelease", ""},
+		{"Trap Essence Foil (2014) - Foil - Prerelease Promo", "Promo: Prerelease", "Trap Essence|PKTK|209s|foil"},
+		{"Deathcap Glade - Promo Pack", "Promo Pack: Secrets of Strixhaven", "Deathcap Glade|PSOS|253p|nonfoil"},
+		{"Steam Vents - Promo Pack", "Promo Pack: Throne of Eldraine", "Steam Vents|PGRN|257p|nonfoil"},
 		// Promos filed under the ordinary card's set
 		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
 		{"Enlightened Tutor - Arena 2000 - Foil", "Classic Sixth Edition", "Enlightened Tutor|PAL00|6|foil"},

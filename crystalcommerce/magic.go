@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 )
 
 // letteredRE finds a championship deck's basic land told by a letter, "Tempest
@@ -105,6 +106,12 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 			return id, err
 		}
 	}
+	if l.prereleaseYear() != 0 {
+		id := prerelease(b, l)
+		if id != "" {
+			return id, nil
+		}
+	}
 	version := l.number
 	if len(l.words) == 1 && version == "" {
 		version = strings.TrimPrefix(l.words[0], "Version ")
@@ -153,6 +160,10 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	}
 	if len(l.words) == 0 && l.number == "" && sister(b, edition, co) {
 		return "", fmt.Errorf("%w: %q for %s", errAmbiguous, edition, co)
+	}
+	if l.prereleaseYear() > released(b, co)+1 {
+		// The shops are at times a year off, but this is a later card
+		return "", fmt.Errorf("%w: %d on %s", errElsewhere, l.prereleaseYear(), co)
 	}
 	if co.HasPromoType("prerelease") && slices.Contains(l.words, "Media Promo") {
 		return "", fmt.Errorf("%w: %q on %s", errElsewhere, l.words, co)
@@ -295,6 +306,7 @@ func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*
 			return co.SetCode == set.Code || b.Sets[co.SetCode].ParentCode == set.Code
 		})
 	}
+	held = settleSet(b, l, held)
 	if slices.ContainsFunc(held, func(co *matcher.CardObject) bool { return co.SetCode != held[0].SetCode }) {
 		return nil
 	}
@@ -305,6 +317,68 @@ func settle(b *matcher.Backend, l listing, edition string, cardIDs []string) []*
 	return keep(held, func(co *matcher.CardObject) bool {
 		source, _, found := strings.Cut(co.Number, "-")
 		return found && (source == l.number || slices.Contains(l.words, source))
+	})
+}
+
+// yearRE finds the year of a prerelease, "Blast Zone (2022)".
+var yearRE = regexp.MustCompile(`^20\d\d$`)
+
+// prereleaseYear is when a prerelease card listed with its year came out, or 0.
+func (l listing) prereleaseYear() int {
+	if !slices.Equal(l.words, []string{"Prerelease Promo"}) || !yearRE.MatchString(l.number) {
+		return 0
+	}
+	year, _ := strconv.Atoi(l.number)
+	return year
+}
+
+func released(b *matcher.Backend, co *matcher.CardObject) int {
+	date, _, _ := strings.Cut(b.Sets[co.SetCode].ReleaseDate, "-")
+	year, _ := strconv.Atoi(date)
+	return year
+}
+
+// prerelease finds the one prerelease card of a name in a year, which the
+// matcher does not read: "Temple of Malady" was one in 2019 and in 2020.
+func prerelease(b *matcher.Backend, l listing) string {
+	cardIDs, err := b.SearchEquals(l.name)
+	if err != nil {
+		return ""
+	}
+	var fits []string
+	for _, cardID := range cardIDs {
+		co, err := b.GetUUID(cardID)
+		if err != nil || !co.HasPromoType(magic.PromoTypePrerelease) || co.Language != "English" {
+			continue
+		}
+		if released(b, co) == l.prereleaseYear() && (co.Foil || !l.shiny()) {
+			fits = append(fits, cardID)
+		}
+	}
+	if len(fits) != 1 {
+		return ""
+	}
+	return fits[0]
+}
+
+// settleSet narrows the cards of a promo pack to the latest there were when it
+// came out: it holds cards of the sets before its own, a reprint in its latest
+// version.
+func settleSet(b *matcher.Backend, l listing, held []*matcher.CardObject) []*matcher.CardObject {
+	date := func(co *matcher.CardObject) string { return b.Sets[co.SetCode].ReleaseDate }
+	name, packed := strings.CutPrefix(l.edition, "Promo Pack: ")
+	pack, err := b.GetSetByName(setNamed(b.Game, name))
+	if !packed || err != nil {
+		return held
+	}
+	latest := ""
+	for _, co := range held {
+		if b.Sets[co.SetCode].Type == "promo" && date(co) <= pack.ReleaseDate {
+			latest = max(latest, date(co))
+		}
+	}
+	return keep(held, func(co *matcher.CardObject) bool {
+		return b.Sets[co.SetCode].Type == "promo" && date(co) == latest
 	})
 }
 
