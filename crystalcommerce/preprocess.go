@@ -188,8 +188,9 @@ var spellings = map[matcher.Game][]struct {
 		{regexp.MustCompile(`^([^(]+ \([^()]+\)) (Secret Lair|Store Championship|FNM|P\d\d)\b`), "$1 - $2"},
 		// "Emblem - Tamiyo, the Moon Sage"
 		{regexp.MustCompile(`^Emblem - ([^/]+?)( - Foil)?$`), "$1 Emblem$2"},
-		// "Butcher of the Horde Foil - Prerelease Promo"
-		{regexp.MustCompile(`(\w) Foil - Prerelease`), "$1 - Foil - Prerelease"},
+		// "Butcher of the Horde Foil - Prerelease Promo" and "Trap Essence
+		// Foil (2014) - Foil - Prerelease Promo"
+		{regexp.MustCompile(`(\w) Foil( \(\d{4}\))?(?: - Foil)? - Prerelease`), "$1$2 - Foil - Prerelease"},
 		// "Vessel of the All-Consuming- Extended Art"
 		{regexp.MustCompile(`(\w)- (Extended Art)\b`), "$1 - $2"},
 		// "Anaba Shaman (Looking Left)"
