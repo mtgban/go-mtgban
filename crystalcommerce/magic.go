@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
@@ -94,6 +95,12 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 	launch := slices.Contains(l.words, "Launch Promo")
 	if launch {
 		in.Edition = "Launch Party & Release Event Promos"
+	}
+	if slices.Contains(basicLands, l.name) {
+		id, err := landPrint(b, l, in.Edition)
+		if id != "" || err != nil {
+			return id, err
+		}
 	}
 	version := l.number
 	if len(l.words) == 1 && version == "" {
@@ -400,6 +407,61 @@ func versioned(b *matcher.Backend, edition, name, version string) (string, bool)
 		}
 	}
 	return found[version], len(found) == 2 && found[version] != ""
+}
+
+// basicLands are in the order TCGplayer counts them, where the datastore goes
+// by color.
+var basicLands = []string{"Forest", "Island", "Mountain", "Plains", "Swamp"}
+
+// landPackRE finds which pack of five a promo land came in, "APAC Set 2" and
+// "Broceliande ES2".
+var landPackRE = regexp.MustCompile(`^(APAC Set |.*\bES)([123])$`)
+
+// landShifts are how far the numbers of an old set's lands run behind the
+// datastore's, the arts being in one order in both.
+var landShifts = map[string]map[string]int{
+	"Mirage":  {"Forest": 55, "Island": 38, "Mountain": 42, "Plains": 25, "Swamp": 28},
+	"Tempest": {"Forest": 39, "Island": 22, "Mountain": 24, "Plains": 7, "Swamp": 5},
+}
+
+// landPrint finds a basic land numbered in a way of the shops' own, and
+// nothing of any other.
+func landPrint(b *matcher.Backend, l listing, edition string) (string, error) {
+	if l.shiny() {
+		return "", nil
+	}
+	listed, _ := strconv.Atoi(l.number)
+	if edition == "Portal" && l.name == "Mountain" && listed == 211 {
+		// The shops' first art and the datastore's last
+		return "", fmt.Errorf("%w: number %d", errAmbiguous, listed)
+	}
+	number := 0
+	shift, shifted := landShifts[edition][l.name]
+	if shifted {
+		number = listed + shift
+	}
+	for _, word := range l.words {
+		pack := landPackRE.FindStringSubmatch(word)
+		if pack == nil {
+			continue
+		}
+		edition = "European Land Program"
+		if pack[1] == "APAC Set " {
+			edition = "Asia Pacific Land Program"
+		}
+		nth, _ := strconv.Atoi(pack[2])
+		number = 5*(nth-1) + slices.Index(basicLands, l.name) + 1
+	}
+	set, err := b.GetSetByName(edition)
+	if err != nil || number == 0 {
+		return "", nil
+	}
+	for _, card := range set.Cards {
+		if card.Name == l.name && card.Number == strconv.Itoa(number) {
+			return card.UUID, nil
+		}
+	}
+	return "", nil
 }
 
 // holds reports whether a set has a card.
