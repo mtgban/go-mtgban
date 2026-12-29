@@ -59,6 +59,7 @@ type Sealed struct {
 	disableBuylist bool
 
 	client  *GNClient
+	shop    *shopClient
 	backend *matcher.Backend
 	shelf   sealedShelf
 
@@ -80,6 +81,7 @@ func NewScraperSealed(b *matcher.Backend) (*Sealed, error) {
 	s := &Sealed{
 		maxConcurrency: sealedConcurrency,
 		client:         NewGNClient(lineSealed),
+		shop:           newShopClient(),
 		backend:        b,
 		shelf:          shelf,
 		productMap:     map[string]string{},
@@ -109,10 +111,10 @@ func (s *Sealed) printf(format string, a ...any) {
 	}
 }
 
-// crawl reads the game's slice of the line in one mode, each product once,
+// crawl reads the offers on the game's slice of the line, each product once,
 // sorted by id. A lost page or an empty answer is an error: either would
 // replace a full record with part of one.
-func (s *Sealed) crawl(ctx context.Context, mode string) ([]GNProduct, error) {
+func (s *Sealed) crawl(ctx context.Context) ([]GNProduct, error) {
 	products := map[int64]GNProduct{}
 	for _, words := range s.shelf.searches {
 		crawler := storepass.Crawler{
@@ -121,17 +123,17 @@ func (s *Sealed) crawl(ctx context.Context, mode string) ([]GNProduct, error) {
 			Logf:           s.printf,
 			Strict:         true,
 		}
-		_, err := crawler.Crawl(ctx, mode, func(product GNProduct) {
+		_, err := crawler.Crawl(ctx, modeBuylist, func(product GNProduct) {
 			if product.ProductID != 0 {
 				products[product.ProductID] = product
 			}
 		})
 		if err != nil {
-			return nil, fmt.Errorf("%s %q: %w", mode, words, err)
+			return nil, fmt.Errorf("%s %q: %w", modeBuylist, words, err)
 		}
 	}
 	if len(products) == 0 {
-		return nil, fmt.Errorf("%s: no products", mode)
+		return nil, fmt.Errorf("%s: no products", modeBuylist)
 	}
 	return slices.SortedFunc(maps.Values(products), func(a, b GNProduct) int {
 		return cmp.Compare(a.ProductID, b.ProductID)
@@ -145,20 +147,19 @@ func (s *Sealed) Load(ctx context.Context) error {
 	var errs []error
 	priced := map[int64]mtgban.SealedVia{}
 	if !s.disableRetail {
-		products, err := s.crawl(ctx, modeRetail)
+		err := s.loadRetail(ctx, priced)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err))
 		} else {
-			s.price(modeRetail, products, s.addRetail, priced)
 			s.inventoryDate = time.Now()
 		}
 	}
 	if !s.disableBuylist {
-		products, err := s.crawl(ctx, modeBuylist)
+		products, err := s.crawl(ctx)
 		if err != nil {
 			errs = append(errs, fmt.Errorf("%w: %w", mtgban.ErrBuylistLoad, err))
 		} else {
-			s.price(modeBuylist, products, s.addBuylist, priced)
+			s.priceOffers(products, priced)
 			s.buylistDate = time.Now()
 		}
 	}
@@ -167,9 +168,44 @@ func (s *Sealed) Load(ctx context.Context) error {
 	return errors.Join(errs...)
 }
 
-// price matches every product and hands the placed ones to add, which says
-// whether it recorded a price.
-func (s *Sealed) price(mode string, products []GNProduct, add func(string, GNProduct) bool, priced map[int64]mtgban.SealedVia) {
+// loadRetail prices the products whose id the datastore holds, off their own
+// pages: the feed lists no sealed product that is in stock. A page that fails
+// is an error, as a lost page of the feed is.
+func (s *Sealed) loadRetail(ctx context.Context, priced map[int64]mtgban.SealedVia) error {
+	inventory := mtgban.InventoryRecord{}
+	for _, id := range slices.Sorted(maps.Keys(s.productMap)) {
+		product, err := s.shop.product(ctx, id)
+		if errors.Is(err, errNoPage) {
+			s.printf("%s %q: %v", id, s.productMap[id], err)
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("product %s: %w", id, err)
+		}
+		if !product.InStock || product.Available < 1 || !product.Purchasable || product.Price.WithoutTax.Value == 0 {
+			continue
+		}
+		err = inventory.AddUnique(s.productMap[id], &mtgban.InventoryEntry{
+			Price:      product.Price.WithoutTax.Value,
+			Quantity:   product.Available,
+			URL:        product.URL,
+			OriginalID: id,
+			InstanceID: product.SKU,
+		})
+		if err != nil {
+			s.printf("%s: %v", id, err)
+			continue
+		}
+		productID, _ := strconv.ParseInt(id, 10, 64)
+		priced[productID] = mtgban.SealedByID
+	}
+	s.inventory = inventory
+	s.printf("%s priced %d of %d products", modeRetail, len(inventory), len(s.productMap))
+	return nil
+}
+
+// priceOffers matches every product and records the offers on the placed ones.
+func (s *Sealed) priceOffers(products []GNProduct, priced map[int64]mtgban.SealedVia) {
 	var count int
 	dropped := map[string]int{}
 	for _, product := range products {
@@ -184,37 +220,15 @@ func (s *Sealed) price(mode string, products []GNProduct, add func(string, GNPro
 			}
 			continue
 		}
-		if add(match.UUID, product) {
+		if s.addBuylist(match.UUID, product) {
 			count++
 			priced[product.ProductID] = match.Via
 		}
 	}
-	s.printf("%s priced %d of %d products", mode, count, len(products))
+	s.printf("%s priced %d of %d products", modeBuylist, count, len(products))
 	for _, reason := range slices.Sorted(maps.Keys(dropped)) {
-		s.printf("%s dropped %d products: %s", mode, dropped[reason], reason)
+		s.printf("%s dropped %d products: %s", modeBuylist, dropped[reason], reason)
 	}
-}
-
-func (s *Sealed) addRetail(uuid string, product GNProduct) bool {
-	var added bool
-	for _, variant := range product.RetailVariants {
-		if variant.Price == 0 || variant.InventoryLevel < 1 || variant.PurchasingDisabled {
-			continue
-		}
-		err := s.inventory.AddUnique(uuid, &mtgban.InventoryEntry{
-			Price:      variant.Price,
-			Quantity:   variant.InventoryLevel,
-			URL:        product.URL,
-			OriginalID: strconv.FormatInt(product.ProductID, 10),
-			InstanceID: variant.SKU,
-		})
-		if err != nil {
-			s.printf("%d: %v", product.ProductID, err)
-			continue
-		}
-		added = true
-	}
-	return added
 }
 
 func (s *Sealed) addBuylist(uuid string, product GNProduct) bool {
@@ -384,11 +398,10 @@ func sealedName(game matcher.Game, listed string) string {
 	return sealedOnePieceCode.ReplaceAllString(name, "")
 }
 
-// MatchSealedCatalog reads the store's sealed catalog of b's game, retail and
-// buylist, and answers what the scraper's matching decides for each product,
-// by id. It prices nothing. Neither list holds the whole catalog: the retail
-// one is what is in stock, the buylist one what the store has an offer on. A
-// page that fails in either is an error rather than a short answer.
+// MatchSealedCatalog reads the products of b's game the store's feed lists,
+// and answers what the scraper's matching decides for each, by id. It prices
+// nothing. The feed holds no sealed product that is in stock. A page that
+// fails is an error rather than a short answer.
 func MatchSealedCatalog(ctx context.Context, b *matcher.Backend) ([]mtgban.SealedMatch, error) {
 	s, err := NewScraperSealed(b)
 	if err != nil {
@@ -399,19 +412,13 @@ func MatchSealedCatalog(ctx context.Context, b *matcher.Backend) ([]mtgban.Seale
 
 // matchSealedCatalog is the export's fetch and match, over s's client.
 func (s *Sealed) matchSealedCatalog(ctx context.Context) ([]mtgban.SealedMatch, error) {
-	catalog := map[int64]GNProduct{}
-	for _, mode := range []string{modeBuylist, modeRetail} {
-		products, err := s.crawl(ctx, mode)
-		if err != nil {
-			return nil, err
-		}
-		for _, product := range products {
-			catalog[product.ProductID] = product
-		}
+	products, err := s.crawl(ctx)
+	if err != nil {
+		return nil, err
 	}
-	matches := make([]mtgban.SealedMatch, 0, len(catalog))
-	for _, id := range slices.Sorted(maps.Keys(catalog)) {
-		matches = append(matches, s.matchProduct(catalog[id]))
+	matches := make([]mtgban.SealedMatch, 0, len(products))
+	for _, product := range products {
+		matches = append(matches, s.matchProduct(product))
 	}
 	return matches, nil
 }

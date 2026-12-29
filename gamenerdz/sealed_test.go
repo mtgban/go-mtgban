@@ -7,8 +7,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
+
+	"golang.org/x/time/rate"
 
 	"github.com/mtgban/go-mtgban/internal/storepass"
 	"github.com/mtgban/go-mtgban/matcher"
@@ -156,31 +159,40 @@ func TestSealedNotSealedByID(t *testing.T) {
 	}
 }
 
-// sealedFeed serves one page of rows per mode and fails the mode named by
-// broken, recording the words each request searched for.
+// sealedFeed serves one page of rows and the product pages held by id, failing
+// the half named by broken and recording the words each request searched for.
 type sealedFeed struct {
-	rows   map[string][]GNProduct
+	rows   []GNProduct
+	pages  map[string]string
 	broken string
 	words  map[string]bool
 }
 
 func (f *sealedFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	q := r.URL.Query()
-	f.words[q.Get("product_line")+"/"+q.Get("q")] = true
-	mode := modeBuylist
-	if q.Get(modeRetail) == "true" {
-		mode = modeRetail
+	if r.URL.Path == "/products.php" {
+		page := f.pages[q.Get("productId")]
+		switch {
+		case f.broken == modeRetail:
+			http.Error(w, "lost", http.StatusBadRequest)
+		case page == "":
+			http.NotFound(w, r)
+		default:
+			_, _ = w.Write([]byte(page))
+		}
+		return
 	}
+	f.words[q.Get("product_line")+"/"+q.Get("q")] = true
 	var response storepass.Response
 	switch q.Get("page") {
 	case "":
 		response.Pages = 1
 	case "1":
-		if mode == f.broken {
+		if f.broken == modeBuylist {
 			http.Error(w, "lost", http.StatusBadRequest)
 			return
 		}
-		response.Products = f.rows[mode]
+		response.Products = f.rows
 	}
 	_ = json.NewEncoder(w).Encode(response)
 }
@@ -188,8 +200,13 @@ func (f *sealedFeed) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func sealedScraper(t *testing.T, feed *sealedFeed) *Sealed {
 	t.Helper()
 	s, err := NewScraperSealed(sealedBackend(t, matcher.GameLorcana,
-		map[string]string{"Disney Lorcana: Fabled Booster Box": "10"},
-		"Disney Lorcana: Fabled Booster Box", "Disney Lorcana: Azurite Sea Booster Box"))
+		map[string]string{
+			"Disney Lorcana: Fabled Booster Box": "10", "Disney Lorcana: Ursula's Return Booster Box": "12",
+			"Disney Lorcana: Into the Inklands Booster Box": "13", "Disney Lorcana: Archazia's Island Booster Box": "14",
+		},
+		"Disney Lorcana: Fabled Booster Box", "Disney Lorcana: Azurite Sea Booster Box",
+		"Disney Lorcana: Ursula's Return Booster Box", "Disney Lorcana: Into the Inklands Booster Box",
+		"Disney Lorcana: Archazia's Island Booster Box"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -197,22 +214,35 @@ func sealedScraper(t *testing.T, feed *sealedFeed) *Sealed {
 	server := httptest.NewServer(feed)
 	t.Cleanup(server.Close)
 	s.client = storepass.NewClient(server.URL, storeID, lineSealed)
+	s.shop.host = server.URL
+	s.shop.limiter = rate.NewLimiter(rate.Inf, 1)
 	s.maxConcurrency = 1
 	return s
 }
 
-func sealedRows() map[string][]GNProduct {
-	fabled := GNProduct{ID: "a", ProductID: 10, DisplayName: "Disney Lorcana TCG: Fabled - Booster Box", Price: 100, URL: "https://www.gamenerdz.com/fabled"}
+func sealedRows() []GNProduct {
+	fabled := GNProduct{ID: "a", ProductID: 10, DisplayName: "Disney Lorcana TCG: Fabled - Booster Box", Price: 100}
 	azurite := GNProduct{ID: "b", ProductID: 11, DisplayName: "Disney Lorcana TCG: Azurite Sea - Booster Box (24)", Price: 200}
-	inStock, offered, hidden := fabled, fabled, azurite
-	inStock.RetailVariants = []GNRetailVariant{{SKU: "sku", Price: 100, InventoryLevel: 3}, {SKU: "gone", Price: 90}}
-	offered.BuyVariants = []GNBuyVariant{{ID: 7, OfferPrice: 50}}
-	hidden.BuyVariants = []GNBuyVariant{{ID: 8, OfferPrice: 60, OfferHidden: true}}
-	return map[string][]GNProduct{modeRetail: {inStock}, modeBuylist: {offered, hidden}}
+	fabled.BuyVariants = []GNBuyVariant{{ID: 7, OfferPrice: 50}}
+	azurite.BuyVariants = []GNBuyVariant{{ID: 8, OfferPrice: 60, OfferHidden: true}}
+	return []GNProduct{fabled, azurite}
+}
+
+// sealedPages holds a product in stock, one sold out and one in stock with no
+// copy to sell; the store has no page of id 13.
+func sealedPages(t *testing.T) map[string]string {
+	t.Helper()
+	page, err := os.ReadFile("testdata/product.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	soldOut := strings.Replace(string(page), `"instock":true`, `"instock":false`, 1)
+	noCopy := strings.Replace(string(page), `"available_to_sell":23`, `"available_to_sell":0`, 1)
+	return map[string]string{"10": string(page), "12": soldOut, "14": noCopy}
 }
 
 func TestSealedLoad(t *testing.T) {
-	feed := &sealedFeed{rows: sealedRows()}
+	feed := &sealedFeed{rows: sealedRows(), pages: sealedPages(t)}
 	s := sealedScraper(t, feed)
 	err := s.Load(context.Background())
 	if err != nil {
@@ -227,7 +257,8 @@ func TestSealedLoad(t *testing.T) {
 	if len(s.Inventory()) != 1 || len(retail) != 1 {
 		t.Fatalf("inventory = %v", s.Inventory())
 	}
-	if retail[0].Price != 100 || retail[0].Quantity != 3 || retail[0].OriginalID != "10" || retail[0].URL != "https://www.gamenerdz.com/fabled" {
+	if retail[0].Price != 179.97 || retail[0].Quantity != 23 || retail[0].OriginalID != "10" || retail[0].InstanceID != "WOCD3628" ||
+		retail[0].URL != "https://www.gamenerdz.com/magic-the-gathering-foundations-play-booster-box" {
 		t.Errorf("retail = %+v", retail[0])
 	}
 	offers := s.Buylist()[uuid]
@@ -256,8 +287,7 @@ func TestSealedLoadLostPage(t *testing.T) {
 }
 
 func TestMatchSealedCatalog(t *testing.T) {
-	rows := sealedRows()
-	rows[modeRetail] = append(rows[modeRetail], GNProduct{ID: "c", ProductID: 9, DisplayName: "Disney Lorcana TCG: Scar - Playmat"})
+	rows := append(sealedRows(), GNProduct{ID: "c", ProductID: 9, DisplayName: "Disney Lorcana TCG: Scar - Playmat"})
 	matches, err := sealedScraper(t, &sealedFeed{rows: rows}).matchSealedCatalog(context.Background())
 	if err != nil {
 		t.Fatal(err)
@@ -270,10 +300,8 @@ func TestMatchSealedCatalog(t *testing.T) {
 		t.Errorf("matches = %v, want %s", got, want)
 	}
 
-	for _, mode := range []string{modeRetail, modeBuylist} {
-		_, err := sealedScraper(t, &sealedFeed{rows: sealedRows(), broken: mode}).matchSealedCatalog(context.Background())
-		if err == nil {
-			t.Errorf("a lost %s page was not an error", mode)
-		}
+	_, err = sealedScraper(t, &sealedFeed{rows: sealedRows(), broken: modeBuylist}).matchSealedCatalog(context.Background())
+	if err == nil {
+		t.Error("a lost page was not an error")
 	}
 }
