@@ -81,7 +81,7 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 		in.Edition = "Grand Prix Promos"
 	}
 	reframed := slices.Contains(l.words, "Future Frame") || slices.Contains(l.words, "White Border")
-	if reframed && strings.Contains(in.Edition, "Mystery Booster") {
+	if reframed && strings.Contains(in.Edition, "Mystery Booster") && in.Edition != "Mystery Booster Commander Edition" {
 		in.Edition = "Mystery Booster 2"
 	}
 	if slices.Contains(l.words, "2024 Standard Showdown") {
