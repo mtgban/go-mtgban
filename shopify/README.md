@@ -16,7 +16,9 @@ The Storefront API (`/api/2025-01/graphql.json`), which answers without a
 token, 250 products a page and a page a second. A query serves 25,000 products
 at most, so a longer walk starts again from the creation time it reached. The
 API tells whether a variant is available but not how many there are
-(`NoQuantityInventory`). A query refused in an answer of status 200, such as
+(`NoQuantityInventory`). It is asked as a buyer from the shop's own country:
+asked from none, Hobbiesville's counts copies its site shows as sold out. A
+query refused in an answer of status 200, such as
 `Throttled`, is asked again up to four times. A page that still fails fails
 the run.
 

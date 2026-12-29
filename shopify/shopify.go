@@ -20,11 +20,13 @@ type (
 	variant = storefront.Variant
 )
 
-func newClient(baseURL string) *storefront.Client {
-	return storefront.New(mtgban.NewHTTPClient(
+func newClient(s store) *storefront.Client {
+	client := storefront.New(mtgban.NewHTTPClient(
 		mtgban.WithHTTPHeaderTimeout(30*time.Second),
 		mtgban.WithHTTPTimeout(time.Minute),
-	), baseURL)
+	), s.url)
+	client.Country = s.country
+	return client
 }
 
 // Shopify prices the singles of one game a shop sells, converted to dollars at
@@ -52,7 +54,7 @@ func newScraper(b *matcher.Backend, s store) (*Shopify, error) {
 	return &Shopify{
 		backend:   b,
 		store:     s,
-		client:    newClient(s.url),
+		client:    newClient(s),
 		inventory: mtgban.InventoryRecord{},
 	}, nil
 }

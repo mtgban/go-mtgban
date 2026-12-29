@@ -145,3 +145,38 @@ func TestByID(t *testing.T) {
 		t.Errorf("got %v (%v), want products 1 and 3", products, err)
 	}
 }
+
+// TestCountry checks both queries name the buyer's country, and only when the
+// client has one.
+func TestCountry(t *testing.T) {
+	var query string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Query string `json:"query"`
+		}
+		err := json.NewDecoder(r.Body).Decode(&body)
+		if err != nil {
+			t.Error(err)
+		}
+		query = body.Query
+		fmt.Fprint(w, `{"data":{}}`)
+	}))
+	defer server.Close()
+
+	for _, test := range []struct{ country, want string }{
+		{"", ") {"},
+		{"CA", ") @inContext(country: CA) {"},
+	} {
+		c := New(server.Client(), server.URL)
+		c.Country = test.country
+		err := c.Products(t.Context(), "", func(Product) {})
+		head, _, _ := strings.Cut(query, "\n")
+		if err != nil || !strings.HasSuffix(head, test.want) {
+			t.Errorf("country %q: products asked with %q (%v)", test.country, head, err)
+		}
+		_, err = c.ByID(t.Context(), []string{"1"})
+		if err != nil || !strings.Contains(query, "[ID!]!"+test.want) {
+			t.Errorf("country %q: ids asked with %q (%v)", test.country, query, err)
+		}
+	}
+}
