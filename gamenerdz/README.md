@@ -13,20 +13,24 @@ crawls no retail record, so its buylist is read by wording alone.
 
 ## Sealed
 
-`gamenerdz_sealed` reads one product line, `Sealed`, which holds every game's
-sealed product beside accessories, books and board games. Magic, Lorcana and
-One Piece each search it once, for the words opening their products' names.
-`Pokemon` alone matches some thirty thousand records, mostly singles, and
+`gamenerdz_sealed` reads its two halves in two places. Retail comes off the
+store's own pages, `products.php?productId=`, one for each product whose id the
+datastore holds, ten seconds apart: the feed lists no sealed product that is in
+stock. A product without an id has no retail price, and its id has to be added
+by hand.
+
+The buylist comes off the feed's product line `Sealed`, which holds every game's
+sealed product beside accessories, books, board games and stray singles. Magic,
+Lorcana and One Piece each search it once, for the words opening their products'
+names. `Pokemon` alone matches some thirty thousand records, mostly singles, and
 crawling them all earns a 429, so Pokemon searches for one kind of product at a
 time (`Pokemon booster`, `Pokemon tin`) and keeps each product once.
 
-A product is matched by the storefront's `product_id`, which a datastore
-carries as `gamenerdzId`; the store publishes no TCGplayer id for sealed. The
-ids are kept in [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed),
-which collects them from this scraper's prices. A product whose id is not there
-yet is matched by its name.
-Neither mode lists the whole catalog (retail is what is in stock, the buylist
-what has an offer), so `MatchSealedCatalog` reads both.
+A product is matched by the storefront's `product_id`, which a datastore carries
+as `gamenerdzId`; the store publishes no TCGplayer id for sealed. The ids are
+kept in [non-mtg-sealed](https://github.com/mtgban/non-mtg-sealed). A product of
+the feed whose id is not there yet is matched by its name. `MatchSealedCatalog`
+reads the feed alone.
 
 What is no sealed product is skipped without a line by the words of its name:
 accessories (`sealedAccessory`), merchandise (`sealedMerchandise`) and comics
