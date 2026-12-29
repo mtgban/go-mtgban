@@ -47,6 +47,12 @@ func TestMagic(t *testing.T) {
 		{"Cloud Pirates (2)", "Portal 1", "Cloud Pirates|POR|46d|nonfoil"},
 		{"Abbey Matron", "Homelands", ""},
 		{"Emblem - Tamiyo, the Moon Sage", "Avacyn Restored", "Tamiyo, the Moon Sage Emblem|TAVR|8|nonfoil"},
+		// Lands numbered in the shops' own ways
+		{"Island - APAC Set 2 (Blue Pack)", "Promo: APAC Lands", "Island|PALP|7|nonfoil"},
+		{"Forest - Broceliande ES2", "Promo: Euro Land", "Forest|PELP|6|nonfoil"},
+		{"Swamp (314) - (Tall Grass)", "Mirage", "Swamp|MIR|342|nonfoil"},
+		{"Plains (334)", "Tempest", "Plains|TMP|334|nonfoil"},
+		{"Mountain (211)", "Portal", ""},
 		{"Thought Vessel - Future Frame", "Mystery Booster Commander Edition", "Thought Vessel|MBC|78|nonfoil"},
 		// Promos filed under the ordinary card's set
 		{"Chandra, Pyromaster - SDCC 2013 Exclusive Promo", "Magic 2014", "Chandra, Pyromaster|PSDC|132★|foil"},
