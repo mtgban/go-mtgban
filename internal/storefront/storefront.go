@@ -70,12 +70,13 @@ type Variant struct {
 const productFields = `id title handle vendor productType createdAt tags featuredImage { url }
 variants(first: 50) { pageInfo { hasNextPage } nodes { id title sku availableForSale price { amount currencyCode } } }`
 
-const productsQuery = `query($query: String!, $first: Int!, $after: String) {
+// Both queries take the context at the verb, see Client.context.
+const productsQuery = `query($query: String!, $first: Int!, $after: String)%s {
 products(first: $first, after: $after, sortKey: CREATED_AT, query: $query) {
 pageInfo { hasNextPage endCursor }
 nodes { ` + productFields + ` } } }`
 
-const nodesQuery = `query($ids: [ID!]!) { nodes(ids: $ids) { ... on Product { ` + productFields + ` } } }`
+const nodesQuery = `query($ids: [ID!]!)%s { nodes(ids: $ids) { ... on Product { ` + productFields + ` } } }`
 
 // Client reads one storefront.
 type Client struct {
@@ -85,6 +86,10 @@ type Client struct {
 	// PagePause is how long Products waits between two pages.
 	PagePause time.Duration
 
+	// Country is the code of the country to ask as a buyer from ("CA"). A shop
+	// asked from none counts copies it does not sell online as available.
+	Country string
+
 	// refusalPause grows by itself with each refusal.
 	refusalPause time.Duration
 }
@@ -92,6 +97,14 @@ type Client struct {
 // New returns a client of the shop at baseURL going out through httpClient.
 func New(httpClient *http.Client, baseURL string) *Client {
 	return &Client{http: httpClient, url: baseURL + graphQLPath, PagePause: pagePause, refusalPause: refusalPause}
+}
+
+// context is the directive naming the buyer's country, if there is one.
+func (c *Client) context() string {
+	if c.Country == "" {
+		return ""
+	}
+	return " @inContext(country: " + c.Country + ")"
 }
 
 // errRefused marks a query the storefront answered with an error.
@@ -171,6 +184,7 @@ type productPage struct {
 // the creation time it reached; products sharing that time are served twice
 // and handed over once.
 func (c *Client) Products(ctx context.Context, search string, fn func(Product)) error {
+	products := fmt.Sprintf(productsQuery, c.context())
 	seen := map[string]bool{}
 	since := ""
 	for {
@@ -185,7 +199,7 @@ func (c *Client) Products(ctx context.Context, search string, fn func(Product)) 
 		var after any
 		for served := 0; served+PageSize <= searchWindow; {
 			var page productPage
-			err := c.graphQL(ctx, productsQuery, map[string]any{"query": query, "first": PageSize, "after": after}, &page)
+			err := c.graphQL(ctx, products, map[string]any{"query": query, "first": PageSize, "after": after}, &page)
 			if err != nil {
 				return fmt.Errorf("after %d products: %w", len(seen), err)
 			}
@@ -220,7 +234,7 @@ func (c *Client) ByID(ctx context.Context, ids []string) ([]Product, error) {
 	var response struct {
 		Nodes []*Product `json:"nodes"`
 	}
-	err := c.graphQL(ctx, nodesQuery, map[string]any{"ids": ids}, &response)
+	err := c.graphQL(ctx, fmt.Sprintf(nodesQuery, c.context()), map[string]any{"ids": ids}, &response)
 	if err != nil {
 		return nil, err
 	}

@@ -39,7 +39,7 @@ func newSealedScraper(b *matcher.Backend, s store) (*Sealed, error) {
 	scraper := &Sealed{
 		backend:   b,
 		store:     s,
-		client:    newClient(s.url),
+		client:    newClient(s),
 		inventory: mtgban.InventoryRecord{},
 	}
 	scraper.placer = sealedname.NewPlacer(b, s.key+"Id", scraper.printf)
