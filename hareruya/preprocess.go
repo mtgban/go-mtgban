@@ -1,6 +1,7 @@
 package hareruya
 
 import (
+	"cmp"
 	"errors"
 	"path"
 	"regexp"
@@ -556,6 +557,9 @@ func Preprocess(b *matcher.Backend, product Product) (*matcher.InputCard, error)
 		}
 	}
 	variant = strings.TrimSpace(spaceSDCC(variant))
+	if foil && edition == "INV" && strings.Contains(variant, "Chinese") {
+		variant = cmp.Or(englishChineseArt[cardName], variant)
+	}
 	override, found := promoMap[edition][cardName][variant]
 	if found {
 		edition = override.Edition
@@ -1024,6 +1028,9 @@ func preprocess(b *matcher.Backend, title string) (*matcher.InputCard, error) {
 	//variant = strings.Replace(variant, "RetroF ", "Retro Frame ", 1)
 	//cardName = strings.TrimPrefix(cardName, "【Gold Frame】")
 
+	if foil && edition == "INV" && strings.Contains(variant, "Chinese") {
+		variant = cmp.Or(englishChineseArt[cardName], variant)
+	}
 	override, found := promoMap[edition][cardName][variant]
 	if found {
 		edition = override.Edition
@@ -1257,6 +1264,14 @@ var editionTable = map[string]string{
 	"MRD Arena": "PAL04",
 	"CHK Arena": "PAL05",
 	"RAV Arena": "PAL06",
+}
+
+// englishChineseArt numbers the Invasion cards whose Chinese alternate art was
+// also printed as an English foil. The word "Chinese" would ask the matcher for
+// the Chinese printing, which is right for the nonfoils sold under that name.
+var englishChineseArt = map[string]string{
+	"Soul Burn":       "124★",
+	"Urborg Skeleton": "134★",
 }
 
 var promoMap = map[string]map[string]map[string]struct {
