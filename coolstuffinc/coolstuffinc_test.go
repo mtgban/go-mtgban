@@ -294,7 +294,7 @@ func TestGradedSeller(t *testing.T) {
 // whose inventory is empty.
 func TestMarketNamesCarryTheGradedSeller(t *testing.T) {
 	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameOnePiece, matcher.GamePokemon, matcher.GameYuGiOh,
-		matcher.GameLorcana, matcher.GameRiftbound, matcher.GameGundam, matcher.GamePalworld} {
+		matcher.GameLorcana, matcher.GameRiftbound, matcher.GameGundam} {
 		t.Run(fmt.Sprintf("%q", game), func(t *testing.T) {
 			csi, err := NewScraper(&matcher.Backend{Game: game})
 			if err != nil {

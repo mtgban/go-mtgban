@@ -447,10 +447,7 @@ func sealedGameID(game matcher.Game) (int, error) {
 	id, found := ctGames[game]
 	// An unknown game would not error anywhere later: its listings would
 	// simply all fail the language read and the scraper would run empty.
-	// Palworld is the one game the shared table carries that this side has
-	// never been built for, so it is refused here rather than left out of
-	// the table the market scraper reads too.
-	if !found || game == matcher.GamePalworld {
+	if !found {
 		return 0, fmt.Errorf("unsupported game %q", game)
 	}
 	return id, nil
@@ -542,19 +539,19 @@ var accessoryWords = map[int]string{
 	CategoryMagicDeckBoxes: "deck box", CategoryYuGiOhDeckBoxes: "deck box",
 	CategoryPokemonDeckBoxes: "", CategoryLorcanaDeckBoxes: "deck box",
 	CategoryOnePieceDeckBoxes: "", CategoryRiftboundDeckBoxes: "",
-	CategoryGundamDeckBoxes: "", CategoryPalworldDeckBoxes: "deck box",
+	CategoryGundamDeckBoxes: "",
 
 	CategoryMagicSleeves: "sleeve", CategoryYuGiOhSleeves: "sleeve",
 	CategoryPokemonSleeves: "", CategoryLorcanaSleeves: "sleeve",
 	CategoryOnePieceSleeves: "sleeve", CategoryRiftboundSleeves: "sleeve",
 	CategoryFleshAndBloodSleeves: "sleeve",
-	CategoryGundamSleeves:        "sleeve", CategoryPalworldSleeves: "sleeve",
+	CategoryGundamSleeves:        "sleeve",
 
 	CategoryMagicPlaymats: "playmat", CategoryYuGiOhPlaymats: "",
 	CategoryPokemonPlaymats: "", CategoryLorcanaPlaymats: "playmat",
 	CategoryOnePiecePlaymats: "playmat", CategoryRiftboundPlaymats: "playmat",
 	CategoryFleshAndBloodPlaymats: "playmat",
-	CategoryGundamPlaymats:        "playmat", CategoryPalworldPlaymats: "playmat",
+	CategoryGundamPlaymats:        "playmat",
 
 	CategoryMagicAlbums: "album", CategoryYuGiOhAlbums: "",
 	CategoryPokemonAlbums: "", CategoryLorcanaAlbums: "",

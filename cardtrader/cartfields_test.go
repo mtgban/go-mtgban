@@ -81,7 +81,6 @@ func TestListingFields(t *testing.T) {
 	p.Properties.RiftboundFoil = true
 	p.Properties.OnePieceLanguage = "jp"
 	p.Properties.YuGiOhLanguage = "de"
-	p.Properties.PalworldLanguage = "en"
 	p.Properties.FabLanguage = "en"
 	p.Properties.FabFoilNew = "Rainbow Foil"
 	p.Properties.FirstEdition = true
@@ -106,7 +105,6 @@ func TestListingFields(t *testing.T) {
 		{"Flesh and Blood", GameFleshAndBlood, "fab_foil_new=Rainbow+Foil&fab_language=en&first_edition=true"},
 		{"Pokemon", GamePokemon, "first_edition=true&pokemon_language=en&pokemon_reverse="},
 		{"Gundam", GameGundam, "gundam_language=en"},
-		{"Palworld", GamePalworld, "palworld_language=en"},
 	} {
 		props := listingFields(tc.gameID, p)["Properties"]
 		if props != tc.want {

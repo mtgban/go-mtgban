@@ -1,8 +1,6 @@
 package cardtrader
 
 import (
-	"slices"
-
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
@@ -10,17 +8,13 @@ import (
 // SecretToken is the environment variable bantool reads the API token from.
 const SecretToken = "CARDTRADER_TOKEN_BEARER"
 
-// sealedGames are the games ctGames answers for that bantool schedules a
-// Card Trader sealed run under.
-var sealedGames = []matcher.Game{
+// registeredGames are the games both scrapers register for: every one
+// ctGames holds.
+var registeredGames = []matcher.Game{
 	matcher.GameMagic, matcher.GameLorcana, matcher.GameRiftbound,
 	matcher.GameOnePiece, matcher.GamePokemon, matcher.GameYuGiOh,
 	matcher.GameFleshAndBlood, matcher.GameGundam,
 }
-
-// registeredGames are the games of a singles run: Palworld as well, whose
-// sealed product NewScraperSealed refuses.
-var registeredGames = append(slices.Clone(sealedGames), matcher.GamePalworld)
 
 func init() {
 	mtgban.Register("cardtrader", registeredGames,
@@ -42,7 +36,7 @@ func init() {
 			return scraper, nil
 		})
 
-	mtgban.Register("cardtrader_sealed", sealedGames,
+	mtgban.Register("cardtrader_sealed", registeredGames,
 		func(b *matcher.Backend, opts mtgban.Options) (mtgban.Scraper, error) {
 			token, err := opts.Secret(SecretToken)
 			if err != nil {

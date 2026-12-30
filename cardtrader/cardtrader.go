@@ -882,7 +882,7 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 				theCard.ID = cmp.Or(twins[lang.printed], theCard.ID)
 			}
 		case GameLorcana, GameRiftbound, GameOnePiece, GameYuGiOh, GameFleshAndBlood,
-			GamePokemon, GameGundam, GamePalworld:
+			GamePokemon, GameGundam:
 			if gameLanguage(ct.gameID, product) != "en" {
 				continue
 			}
@@ -896,9 +896,6 @@ func (ct *Market) processProducts(channel chan<- resultChan, bpID int, products 
 			number := blueprint.Properties.Number
 			if number == "" {
 				number = product.Properties.Number
-			}
-			if ct.gameID == GamePalworld {
-				number = palworldNumber(ct.backend, blueprint, number)
 			}
 			theCard = &matcher.InputCard{
 				Name:      gameName(ct.backend, ct.gameID, blueprint),
@@ -1140,7 +1137,7 @@ func listingFields(gameID int, product Product) map[string]string {
 // listingProperties are the properties_hash keys and values that tell one
 // game's listings of a blueprint apart beside the condition: the language,
 // and the finish where the game names it, a false flag as an empty value.
-// Gundam and Palworld name no finish: the blueprint is the printing.
+// Gundam names no finish: the blueprint is the printing.
 func listingProperties(gameID int, product Product) url.Values {
 	props := product.Properties
 	values := url.Values{}
@@ -1170,8 +1167,6 @@ func listingProperties(gameID int, product Product) url.Values {
 		setFlag(values, "first_edition", props.FirstEdition)
 	case GameGundam:
 		values.Set("gundam_language", props.GundamLanguage)
-	case GamePalworld:
-		values.Set("palworld_language", props.PalworldLanguage)
 	}
 	return values
 }

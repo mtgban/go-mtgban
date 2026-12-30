@@ -102,7 +102,6 @@ var stores = []store{
 			matcher.GameOnePiece:  {5248, 5320},
 			matcher.GameRiftbound: {5519, 5520},
 			matcher.GameGundam:    {5483, 5484},
-			matcher.GamePalworld:  {5765, 5766},
 		},
 	},
 	{
@@ -289,7 +288,6 @@ var stores = []store{
 			matcher.GameOnePiece:  {16193},
 			matcher.GameRiftbound: {16426, 16428},
 			matcher.GameGundam:    {16403},
-			matcher.GamePalworld:  {16703},
 		},
 	},
 	{
@@ -333,7 +331,6 @@ var stores = []store{
 			matcher.GameLorcana:       6523,
 			matcher.GameOnePiece:      6409,
 			matcher.GameGundam:        6761,
-			matcher.GamePalworld:      6918,
 			matcher.GameFleshAndBlood: 6295,
 		},
 		buys:   []matcher.Game{matcher.GameMagic, matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameOnePiece},

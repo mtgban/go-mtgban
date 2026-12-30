@@ -31,7 +31,6 @@ var gameBrands = map[matcher.Game]*regexp.Regexp{
 	matcher.GameLorcana:       regexp.MustCompile(`(?i)(?:\bdisney )?\blorcana\b(?: tcg\b)?`),
 	matcher.GameRiftbound:     regexp.MustCompile(`(?i)\[?\briftbound\b(?::? league of legends\b)?(?: (?:tcg|trading card game)\b)?\]?`),
 	matcher.GameGundam:        regexp.MustCompile(`(?i)\[?\bgundam(?:cg)?\b(?: (?:trading )?(?:card game|tcg|cg)\b)?\]?`),
-	matcher.GamePalworld:      regexp.MustCompile(`(?i)\bpalworld\b(?: [to]cg\b)?`),
 	matcher.GameFleshAndBlood: regexp.MustCompile(`(?i)\bflesh (?:and|&) blood\b(?: tcg\b)?`),
 }
 
@@ -236,9 +235,6 @@ var wordings = map[matcher.Game][]wording{
 		{regexp.MustCompile(`(?i)- deck\b`), "Champion Deck"},
 		{regexp.MustCompile(`(?i)(?:\b(?:champion|showdown) decks?\b[: -]*)?\b(\w+) vs?\.? (\w+)(?: showdown decks?)?$`), "Showdown Decks: $1 vs $2"},
 		{regexp.MustCompile(`(?i)\bproving grounds\b(?: box set\b)?`), "Origins - Proving Grounds Box Set"},
-	},
-	matcher.GamePalworld: {
-		{regexp.MustCompile(`(?i)[\[(]?\b1st edition\b[\])]?`), " "},
 	},
 	matcher.GameGundam: {
 		{regexp.MustCompile(`(?i)\bultimate deck\b`), "Starter Deck"},
