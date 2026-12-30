@@ -180,12 +180,12 @@ func TestPlaceProductsOncePerID(t *testing.T) {
 }
 
 // TestMatchSealedCatalogRefusesMagic pins the games the export refuses before
-// it downloads anything: Magic, whose sealed map is ids alone, and a game the
-// sealed scraper is not registered for.
+// it downloads anything: Magic, whose sealed map is ids alone, and a game
+// Cardmarket is not read for.
 func TestMatchSealedCatalogRefusesMagic(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GamePalworld} {
+	for _, game := range []matcher.Game{matcher.GameMagic, "nonsense"} {
 		b := &matcher.Backend{Game: game}
 		matches, err := MatchSealedCatalog(ctx, b, nil)
 		if err == nil {

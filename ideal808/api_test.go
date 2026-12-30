@@ -171,7 +171,7 @@ func TestSameRun(t *testing.T) {
 }
 
 func TestNewScraperRefusesOtherGames(t *testing.T) {
-	_, err := NewScraper(&matcher.Backend{Game: matcher.GamePalworld})
+	_, err := NewScraper(&matcher.Backend{Game: "nonsense"})
 	if err == nil {
 		t.Error("a game the shop does not sell was taken")
 	}

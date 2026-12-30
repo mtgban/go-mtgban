@@ -153,7 +153,7 @@ func TestTheRunsLogIsPrintedWithThePrefixAndTheCountsIndented(t *testing.T) {
 }
 
 func TestAGameWithoutATitleMatcherIsRefused(t *testing.T) {
-	for _, game := range []string{"", "palworld", "nonsense"} {
+	for _, game := range []string{"", "fleshandblood", "nonsense"} {
 		f := &fake{}
 		d, out := harness(f, "postgres://x")
 		code := run(context.Background(), []string{"match", "-game", game, "-datastore", "m.json"}, d)

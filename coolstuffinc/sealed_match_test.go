@@ -196,7 +196,7 @@ func TestMatchSealedCatalogOnePerID(t *testing.T) {
 func TestMatchSealedCatalogRefuses(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameGundam, matcher.GamePalworld, matcher.GameFleshAndBlood} {
+	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GameGundam, matcher.GameFleshAndBlood} {
 		matches, err := MatchSealedCatalog(ctx, &matcher.Backend{Game: game})
 		if err == nil {
 			t.Errorf("%s: got %d matches, want an error", game, len(matches))

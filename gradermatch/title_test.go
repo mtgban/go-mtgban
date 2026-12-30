@@ -557,7 +557,7 @@ func TestEveryGameHasWordsAndAVersion(t *testing.T) {
 			t.Errorf("Version(%s) = %q", game, Version(game))
 		}
 	}
-	if Version(matcher.GamePalworld) != "" {
-		t.Errorf("a game with no title matcher has version %q", Version(matcher.GamePalworld))
+	if Version(matcher.GameFleshAndBlood) != "" {
+		t.Errorf("a game with no title matcher has version %q", Version(matcher.GameFleshAndBlood))
 	}
 }
