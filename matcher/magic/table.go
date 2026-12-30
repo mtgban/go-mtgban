@@ -191,6 +191,11 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"74f9c35d-1c6b-4cbe-a7e3-af7f56776496": {{"tcgplayerProductId", "638174", ""}},       // PLST NEO-341, the id of NEO-100
 	"5e253dbc-10b3-4f0e-9bdf-9187b19a7132": {{"tcgplayerProductId", "726499", "729983"}}, // PLST 2XM-40
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {{"tcgplayerProductId", "77445", "259704"}},  // PHEL 208
+	// Cardmarket sells these misprints apart from the card they carry the id of
+	"0c59579a-326b-4f82-ac33-1f4912db367b": {{"mcmId", "5851", "254760"}}, // 4ED 107†
+	"320906ee-791a-41c0-9b28-9a287cdb3340": {{"mcmId", "5852", "254761"}}, // 4ED 134†
+	"72bf17a8-d30d-4ac4-b052-7226de1b9679": {{"mcmId", "8069", "878087"}}, // MIR 120†
+	"d2bea2ea-04d3-4835-843a-ebbed0ef5831": {{"mcmId", "8138", "267759"}}, // MIR 87†
 	// Cardmarket products: the intro pack cards from Khans to Eldritch Moon,
 	// but for Origins and Battle for Zendikar, swap theirs with their
 	// prerelease copies, and PSTX 245s repeats 245p's
