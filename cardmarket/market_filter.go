@@ -21,7 +21,7 @@ import (
 // (see banAPIURL - a snapshot fetched from the wrong host reads as "nothing
 // passed the filter," not as "unfiltered"), Lorcana, Riftbound, Flesh and Blood
 // and One Piece all fit their budget unfiltered too, but only clear this filter
-// on 9-26% of their own priced uuids - the rest is bulk commons a live call is
+// on 12-28% of their own priced uuids - the rest is bulk commons a live call is
 // wasted on, and every call spends the one daily allowance this app token
 // shares across every game. One Piece's own snapshot host is a separate backend
 // deployment from every other game's subdomain, confirmed by its own
@@ -66,10 +66,10 @@ var marketFilterVendors = []string{"CK", "SCG", "CSI"}
 
 // marketCandidateThreshold is the flat Cardmarket trend price above which a
 // card is worth a live call on its own, no spread required.
-const marketCandidateThreshold = 7.0
+const marketCandidateThreshold = 4.0
 
 // marketCandidates computes the pre-filter's candidate set for b's uuids:
-// Cardmarket's own trend price over $7; or an Arbit-style spread - a US
+// Cardmarket's own trend price over $4; or an Arbit-style spread - a US
 // buylist vendor's price against that same trend price - over 20%; or a
 // Mismatch-style spread - Cardmarket's trend against TCG market retail -
 // over 80%. What decides whether a live call is worth spending is whether
@@ -152,10 +152,10 @@ type banPrice struct {
 // "foil" for an "_f"-suffixed one, "etched" for an etched printing - so the
 // order below is a defensive tiebreak rather than a real choice.
 //
-// Etched has to be read: 1,195 of Magic's 151,959 MKMTrend-priced uuids answer
+// Etched has to be read: 1,206 of Magic's 159,467 MKMTrend-priced uuids answer
 // under "etched" alone, and without it every one of them reads as zero, which
 // marketCandidate takes as "this game's snapshot does not price it" and refuses
-// outright. 346 of those clear the flat threshold on their own, so the
+// outright. 498 of those clear the flat threshold on their own, so the
 // pre-filter would drop them before any spread is even considered.
 func (p *banPrice) value() float64 {
 	if p == nil {

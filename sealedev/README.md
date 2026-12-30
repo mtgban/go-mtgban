@@ -123,12 +123,11 @@ thin market can be priced at anything.
 
 **Cardmarket** is the larger estimate, and `mkm.go` is entirely about it.
 Cardmarket's market scraper only spends a live API call where one is worth
-spending - a trend price over $7, or a wide enough spread, see
+spending - a trend price over its floor, or a wide enough spread, see
 `cardmarket.marketCandidates` - so **most of the catalog has a published
-guide price and no usable market price** (129,720 of the 151,466
-Magic cards carrying a guide entry, measured 2026-09-22). A search page can
-leave that blank. An EV cannot: a card with no price counts as zero, not as
-unknown, and a booster is mostly cards that were never polled.
+guide price and no usable market price**. A search page can leave that
+blank. An EV cannot: a card with no price counts as zero, not as unknown, and
+a booster is mostly cards that were never polled.
 
 So the gap is filled from the guide's Low and Trend columns. Trend, scaled, is
 the estimate; Low is a floor rather than half of an average. The scale is

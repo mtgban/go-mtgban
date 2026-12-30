@@ -402,7 +402,7 @@ condition missing from it does not mean no UK seller has one.
 Every game but Gundam is restricted to a candidate set (`marketCandidates`)
 computed from a snapshot
 of `mtgban`'s own published prices, before `Market` ever queries Cardmarket
-live: a card whose Cardmarket trend is over $7, or an Arbit-style spread
+live: a card whose Cardmarket trend is over $4, or an Arbit-style spread
 of a buylist vendor (CK → SCG → CSI, first available) over that trend by
 more than 20%, or a Mismatch-style spread of that trend over TCG Market by
 more than 80% - each spread leg guarded by a
