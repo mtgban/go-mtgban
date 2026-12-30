@@ -1023,7 +1023,11 @@ var atqVariants = map[string]map[string]string{
 
 		"horizon uneven stripes": "82d",
 
-		"level horizon": "82d",
+		"level horizon":        "82d",
+		"even terraces":        "82b",
+		"uneven terraces":      "82d",
+		"no horizon, no tower": "82a",
+		"no horizon, tower":    "82c",
 	},
 	"Urza's Mine": {
 		"aq084": "83a",
@@ -1150,6 +1154,8 @@ var pal01Variants = map[string]map[string]string{
 	"Forest": {
 		"arena 2001 foil":                  "1",
 		"arena 2002 foil":                  "11",
+		"arena foil - ice age":             "1",
+		"arena foil - beta":                "11",
 		"arena ia":                         "1",
 		"arena beta":                       "11",
 		"arena 2001 ice age":               "1",
@@ -1955,12 +1961,15 @@ var femVariants = map[string]map[string]string{
 		"rob alexander - sarpadian empires flavor text": "49a",
 		"glove": "49c",
 		"rob alexander - orcish veteran flavor text": "49c",
+		"alexander - claw":                           "49c",
+		"alexander - spear":                          "49a",
 	},
 	"Combat Medic": {
-		"fe133": "1a",
-		"fe134": "1b",
-		"fe135": "1c",
-		"fe136": "1d",
+		"fe133":    "1a",
+		"fe134":    "1b",
+		"fe135":    "1c",
+		"fe136":    "1d",
+		"van camp": "1b",
 	},
 	"Dwarven Soldier": {
 		"fe107":           "53a",
@@ -2148,8 +2157,10 @@ var femVariants = map[string]map[string]string{
 		"female knight bryon wackwitz art": "16a",
 		"male knight bryon wackwitz art":   "16b",
 
-		"horse facing right": "16a",
-		"horse facing left":  "16b",
+		"horse facing right":       "16a",
+		"horse facing left":        "16b",
+		"wackwitz - female knight": "16a",
+		"wackwitz - male knight":   "16b",
 	},
 	"Spore Cloud": {
 		"fe083": "72a",
@@ -2189,7 +2200,9 @@ var femVariants = map[string]map[string]string{
 		"sky":                              "27b",
 		"earth":                            "27c",
 
-		"no sun": "27a",
+		"no sun":             "27a",
+		"alexander - lake":   "27a",
+		"alexander - sunset": "27b",
 	},
 	"Vodalian Mage": {
 		"poole": "30b",
@@ -2455,6 +2468,7 @@ var hmlVariants = map[string]map[string]string{
 		"glowing":           "61b",
 
 		"version 2": "61b",
+		"no horses": "61b",
 	},
 	"Ambush Party": {
 		"doorway":        "63a",
@@ -2637,6 +2651,7 @@ var hmlVariants = map[string]map[string]string{
 		"runes":             "30b",
 
 		"version 2": "30b",
+		"pickaxe":   "30a",
 	},
 	"Memory Lapse": {
 		"male":           "32a",
