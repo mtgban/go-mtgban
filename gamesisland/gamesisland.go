@@ -69,17 +69,16 @@ func (g *GamesIsland) printf(format string, args ...any) {
 }
 
 // Info describes this seller.
-func (g *GamesIsland) Info() mtgban.ScraperInfo {
-	return mtgban.ScraperInfo{
-		Name:                "Games Island",
-		Shorthand:           "GISealed",
-		Family:              "GI",
-		CountryFlag:         "EU",
-		Game:                g.backend.Game,
-		SealedMode:          true,
-		NoQuantityInventory: true,
-		InventoryTimestamp:  &g.updated,
-	}
+func (g *GamesIsland) Info() (info mtgban.ScraperInfo) {
+	info.Name = "Games Island"
+	info.Shorthand = "GISealed"
+	info.Family = "GI"
+	info.CountryFlag = "EU"
+	info.Game = g.backend.Game
+	info.SealedMode = true
+	info.NoQuantityInventory = true
+	info.InventoryTimestamp = &g.updated
+	return
 }
 
 // Inventory returns the listings collected by Load.
