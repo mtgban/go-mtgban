@@ -49,5 +49,5 @@ placed by the shop's id where the datastore holds it, and by name otherwise
 (`internal/sealedname`). Only the "New" copies are priced, not the open or
 damaged boxes. The buylist has a few products of Magic's.
 
-Riftbound's sealed product was for pickup in the store alone when read, and of
-Palworld there was one box, so neither is run.
+Riftbound's sealed product was for pickup in the store alone when read, so it
+is not run.

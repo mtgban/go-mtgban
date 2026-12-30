@@ -34,7 +34,6 @@ var stores = []store{
 			matcher.GameGundam:    {113763},
 			matcher.GameLorcana:   {87789, 87788, 87790, 121971},
 			matcher.GameOnePiece:  {40070},
-			matcher.GamePalworld:  {122136},
 			matcher.GamePokemon:   {1269},
 			matcher.GameRiftbound: {114939},
 			matcher.GameYuGiOh:    {1276},

@@ -1,10 +1,10 @@
 # coolstuffinc
 
 Prices Cool Stuff Inc's singles and sealed product, buy and sell, across
-Magic, Lorcana, Riftbound, Yu-Gi-Oh, One Piece, Pokemon, Gundam and
-Palworld. Registered as bantool targets under `coolstuffinc` for every one
+Magic, Lorcana, Riftbound, Yu-Gi-Oh, One Piece, Pokemon and Gundam.
+Registered as bantool targets under `coolstuffinc` for every one
 of those games (`singlesGames`) and `coolstuffinc_sealed` for all but
-Gundam and Palworld (`sealedGames`), built by `NewScraper(b)` and
+Gundam (`sealedGames`), built by `NewScraper(b)` and
 `NewScraperSealed(b)` for the backend's game. No Flesh and Blood shelf
 exists here - that is Star City Games' territory, see
 `starcitygames/README.md` - and no credential is needed: the only setting
@@ -406,19 +406,6 @@ from the shelf collision this section is about.
   product id the starter deck reprints (ST05, ST07, ST08, and most of all
   the Destiny Ignition ST09) the storefront shelves under the card's first
   set, told apart only by a description of the art.
-- **Palworld**: `palworld.go` - the storefront
-  sometimes glues a rarity code onto the number's tail
-  (`"EBP01-025RR"`), inconsistently even with itself (plain-spaced on one
-  shelf, glued on another). Its buylist sometimes leaves the number empty
-  and writes it in the note, so that feed reads `buylistVariation`.
-  `palworldBaseRarities` is an *enumerated allow-list* of codes that are
-  safe to split off, deliberately excluding the rarities (OSR, SP, SR,
-  SSP, TSP, TSR) the catalog numbers as printings of their own - splitting
-  those apart would answer the base card for a parallel. A rarity code
-  nobody here has heard of is left glued to the number rather than
-  guessed at. The LA Release Party souls are named "Soul - Dawn of
-  Palpagos" with a colour tail where the catalog names every Soul promo
-  "Soul" (`palworldSpellings`).
 - **Lorcana**: `lorcana.go` - a storefront
   misspelling (`lorcanaSpellings`, exact-keyed for the reason
   `csiSpellings` gives, and the more so here: a name is a character and a
@@ -451,9 +438,9 @@ from the shelf collision this section is about.
   `matcher.Game` has no constant for either game yet (`matcher/game.go`),
   so `csiGames` can't map them. Whoever adds either game to `matcher`
   should check back here; the shelf name is already known.
-- `coolstuffinc_sealed` is not registered for Gundam or Palworld
+- `coolstuffinc_sealed` is not registered for Gundam
   (`sealedGames` in `register.go`), though `NewScraperSealed` itself would
-  accept either game (both are in `csiGames`).
+  accept it (it is in `csiGames`).
 
 ## Environment
 
@@ -464,6 +451,6 @@ from the shelf collision this section is about.
 - Tests load a live datastore per game through `gametest.Backend`, which
   reads each game's file once and skips a test whose variable is unset. Every game has tests here, gated on
   `ALLPRINTINGS5_PATH`, `POKEMON_PATH`, `ONEPIECE_PATH`, `RIFTBOUND_PATH`,
-  `YUGIOH_PATH`, `LORCANA_PATH`, `GUNDAM_PATH` and `PALWORLD_PATH`. CI runs
+  `YUGIOH_PATH`, `LORCANA_PATH` and `GUNDAM_PATH`. CI runs
   `coolstuffinc/...` under each non-Magic game's job, and the Magic job's
   repo-wide `go test ./... -v` picks up the Magic tests.

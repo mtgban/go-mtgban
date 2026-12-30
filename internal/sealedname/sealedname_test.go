@@ -244,13 +244,6 @@ func TestFind(t *testing.T) {
 			{"Riftbound Radiance Booster Box", "Radiance - Booster Display", ""},
 			{"Riftbound TCG Vendetta - Champion Deck: Zed VS Shen", "Vendetta - Showdown Decks: Zed vs Shen", ""},
 		}},
-		{matcher.GamePalworld, []string{
-			"PB01|Dawn of Palpagos|Dawn of Palpagos Booster Box",
-			"PB01|Dawn of Palpagos|Dawn of Palpagos Booster Box (2nd Edition)",
-		}, []listing{
-			{"Dawn of Palpagos - Booster Box (Palworld OCG) (1st Edition)", "Dawn of Palpagos Booster Box", ""},
-			{"Dawn of Palpagos - Booster Box (Palworld OCG) (2nd Edition)", "Dawn of Palpagos Booster Box (2nd Edition)", ""},
-		}},
 		{matcher.GameLorcana, []string{
 			"12|Wilds Unknown|Disney Lorcana: Wilds Unknown 2-Player Starter Set",
 			"12|Wilds Unknown|Disney Lorcana: Wilds Unknown 2-Player Starter Set Display",

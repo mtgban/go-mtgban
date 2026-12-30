@@ -69,7 +69,7 @@ more than one is left out without a log line.
 ## Sealed
 
 `magicmadhouse_sealed` walks the categories in its row's `sealed`, for the four
-games above and for One Piece, Riftbound, Gundam and Palworld. A product is
+games above and for One Piece, Riftbound and Gundam. A product is
 found by the shop's id where the datastore holds it, and by name otherwise
 (`internal/sealedname`, see [shopify](../shopify/README.md#sealed)).
 

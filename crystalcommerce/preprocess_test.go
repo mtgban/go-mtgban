@@ -81,13 +81,6 @@ func TestLorcana(t *testing.T) {
 	})
 }
 
-func TestPalworld(t *testing.T) {
-	testListings(t, matcher.GamePalworld, []listed{
-		{"Rayhound - Soaring Flash - EBP02-005 - Foil", "Legends Awaken", "Rayhound - Soaring Flash|BP02|EBP02-005|foil"},
-		{"Rayhound - Soaring Flash - EBP02-005SR - Foil", "Legends Awaken", "Rayhound - Soaring Flash|BP02|EBP02-005SR|foil"},
-	})
-}
-
 func TestGundamBrackets(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameGundam)
 	for _, tc := range []struct{ name, category, product string }{

@@ -8,12 +8,11 @@ import (
 // singlesGames are the games "coolstuffinc" registers for.
 var singlesGames = []matcher.Game{
 	matcher.GameMagic, matcher.GameLorcana, matcher.GameRiftbound, matcher.GameOnePiece,
-	matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameGundam, matcher.GamePalworld,
+	matcher.GamePokemon, matcher.GameYuGiOh, matcher.GameGundam,
 }
 
 // sealedGames are the games "coolstuffinc_sealed" registers for: every
-// singles game but Gundam and Palworld, which this storefront sells no
-// sealed product of.
+// singles game but Gundam, which this storefront sells no sealed product of.
 var sealedGames = []matcher.Game{
 	matcher.GameMagic, matcher.GameLorcana, matcher.GameRiftbound, matcher.GameOnePiece,
 	matcher.GamePokemon, matcher.GameYuGiOh,

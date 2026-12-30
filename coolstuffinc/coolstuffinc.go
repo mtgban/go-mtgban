@@ -48,7 +48,6 @@ const (
 	GameStarWarsUnlimited = "swu"
 	GamePokemon           = "pokemon"
 	GameGundam            = "gundam"
-	GamePalworld          = "palworld"
 )
 
 // csiGames is what the two constructors are built through: it names the
@@ -63,7 +62,6 @@ var csiGames = map[matcher.Game]string{
 	matcher.GameOnePiece:  GameOnePiece,
 	matcher.GamePokemon:   GamePokemon,
 	matcher.GameGundam:    GameGundam,
-	matcher.GamePalworld:  GamePalworld,
 }
 
 var deductions = []float64{1, 1, 0.75}
@@ -523,7 +521,6 @@ var retailResolvers = map[matcher.Game]func(csi *Coolstuffinc, l sellListing) (*
 	matcher.GamePokemon:   retailPokemon,
 	matcher.GameOnePiece:  retailOnePiece,
 	matcher.GameGundam:    retailGundam,
-	matcher.GamePalworld:  retailPalworld,
 	matcher.GameRiftbound: retailRiftbound,
 	matcher.GameLorcana:   retailLorcana,
 }
@@ -536,7 +533,6 @@ var buylistResolvers = map[matcher.Game]func(csi *Coolstuffinc, p CSIPriceEntry)
 	matcher.GamePokemon:   buylistPokemon,
 	matcher.GameOnePiece:  buylistOnePiece,
 	matcher.GameGundam:    buylistGundam,
-	matcher.GamePalworld:  buylistPalworld,
 	matcher.GameRiftbound: buylistRiftbound,
 	matcher.GameLorcana:   buylistLorcana,
 }

@@ -14,7 +14,7 @@ import (
 )
 
 // sealedGames names the game a sealed row files its product under. Flesh
-// and Blood's and Palworld's rows carry no TCGplayer id to match by.
+// and Blood's rows carry no TCGplayer id to match by.
 var sealedGames = map[matcher.Game]string{
 	matcher.GameMagic:     "Magic: The Gathering",
 	matcher.GamePokemon:   "Pokemon",
