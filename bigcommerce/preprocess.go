@@ -25,6 +25,9 @@ type listing struct {
 	// filed is the set of a promo or a reprint, whose code has another.
 	filed string
 
+	// faces are what a token has on each side.
+	faces []tokenFace
+
 	// total is how many cards the set of a Pokemon card numbers.
 	total string
 

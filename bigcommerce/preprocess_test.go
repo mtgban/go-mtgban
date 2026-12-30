@@ -96,6 +96,12 @@ func TestMagic(t *testing.T) {
 		{"Zombie Army Token #9 | War of the Spark", "ME-WAR-409T", kind("Tokens"), "Zombie Army|TWAR|9|nonfoil"},
 		{"Zombie Token (#7) | Innistrad", "ME-ISD-407T", kind("Tokens"), "Zombie|TISD|7|nonfoil"},
 		{"Zendikar Rising Double-Faced Token #7 | Zendikar Rising", "ME-ZNR-419T", kind("Tokens"), ""},
+		{"Walker Token (#149) (Secret Lair - The Walking Dead) (Secret Lair - The Walking Dead) | Secret Lair Drops", "ME-SLD-A0149T", kind("Tokens (Foil)"), "Walker|SLD|149|foil"},
+		{"Magic 2014 Garruk Emblem | Magic 2014 Core Set", "ME-M14-413T", kind("Tokens"), "Garruk, Caller of Beasts Emblem|TM14|13|nonfoil"},
+		{"Modern Horizons Elemental (#8) // Elephant Token | Modern Horizons", "ME-MH1-439T", kind("Tokens"), "Elemental // Elephant|TMH1|8//12|nonfoil"},
+		{"The Brothers' War - Soldier #9 / Powerstone Token (foil) | The Brothers' War", "ME-BRO-TA08", kind("Tokens (Foil)"), "Powerstone // Soldier|TBRO|7//9|foil"},
+		// Two tokens have the name
+		{"Warrior // Food Token | Universes Beyond: Doctor Who", "ME-WHO-T017", kind("Tokens"), ""},
 		{"Island (#27) Azorius Guild Kit - Island | Ravnica Allegiance Guild Kits", "ME-GK2-027C", nil, "Island|GK2|27|nonfoil"},
 		// The letter of an attraction or a neon ink is part of the number
 		{"Centrifuge (3/6) | Unfinity", "ME-UNF-203RA", nil, "Centrifuge|UNF|203a|nonfoil"},
@@ -147,6 +153,7 @@ func TestPokemonStamped(t *testing.T) {
 func TestTokenNumbers(t *testing.T) {
 	for sku, want := range map[string][]string{
 		"ME-ZEN-408T": {"8", "408"},
+		"ME-ZEN-903T": {"3", "103", "403", "503", "903"},
 		"ME-HOU-001T": {"1"},
 		"ME-HOU-399T": {"399"},
 	} {

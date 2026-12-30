@@ -21,10 +21,6 @@ var magicSKURE = regexp.MustCompile(`^M[EX]-([A-Z0-9]{3,4})-(T?)([A-J]?)(\d{1,5}
 // hashRE finds the number a basic land's title has, "Forest #411".
 var hashRE = regexp.MustCompile(`#(\d+[a-z]?)`)
 
-// tokenTitleRE finds the name in a token's title, "Commander Masters - Clue
-// Token".
-var tokenTitleRE = regexp.MustCompile(`^.+ - (.+?)(?: Token)?$`)
-
 // guildKitRE finds what a guild kit's land has after its name, "Island (#27)
 // Azorius Guild Kit - Island".
 var guildKitRE = regexp.MustCompile(` \w+ Guild Kit( -)? .+$`)
@@ -64,11 +60,6 @@ func readMagic(p product) (listing, error) {
 	l.name = cmp.Or(misspelt[matcher.GameMagic][title], misspelt[matcher.GameMagic][l.name], l.name)
 	l.foil = slices.ContainsFunc(append([]string{kind}, l.words...), saysFoil)
 
-	token := tokenTitleRE.FindStringSubmatch(l.name)
-	if token != nil && strings.HasPrefix(kind, "Token") {
-		l.name = token[1]
-	}
-
 	m := magicSKURE.FindStringSubmatch(p.SKU)
 	reprint := strings.Contains(title, "The List Reprint")
 	promo := m != nil && !plane && (strings.HasPrefix(m[5], "P") || m[5] == "AM")
@@ -91,11 +82,12 @@ func readMagic(p product) (listing, error) {
 	}
 	switch {
 	case m[5] == "T":
-		// The older sets' count from 400
-		if n > 400 {
-			l.numbers = append(l.numbers, strconv.Itoa(n-400))
+		// The older sets' count from 400, and their foils from further on
+		for _, base := range []int{900, 800, 500, 400, 0} {
+			if n > base {
+				l.numbers = append(l.numbers, strconv.Itoa(n-base))
+			}
 		}
-		l.numbers = append(l.numbers, strconv.Itoa(n))
 	case plane && slices.Contains([]string{"ARC", "HOP", "PC2"}, m[1]):
 		l.setCode = "O" + m[1]
 		if len(l.words) > 0 {
@@ -130,6 +122,13 @@ func readMagic(p product) (listing, error) {
 	if letter != "" {
 		l.numbers = []string{digits(l.numbers[0]) + strings.ToLower(letter)}
 	}
+	if l.token {
+		l.faces = tokenFaces(title)
+		l.name = l.faces[0].name
+		l.foil = l.foil || strings.Contains(title, " Foil Token")
+		return l, nil
+	}
+
 	hash := hashRE.FindStringSubmatch(title)
 	if hash != nil {
 		// Of the arts of a land some titles count from 1, and some codes
@@ -144,9 +143,6 @@ func readMagic(p product) (listing, error) {
 		l.words = slices.DeleteFunc(l.words, func(word string) bool { return strings.HasPrefix(word, "#") })
 	}
 	l.name = guildKitRE.ReplaceAllString(l.name, "")
-	if l.token {
-		l.name = strings.TrimPrefix(l.name, edition+" ")
-	}
 	return l, nil
 }
 
@@ -196,6 +192,12 @@ func cutLast(s, sep string) (before, after string, found bool) {
 // matchMagic asks the matcher for the printing of a listing, and settles what
 // it refuses by the one card the listing's set has under its name and number.
 func matchMagic(b *matcher.Backend, l listing) (string, error) {
+	if l.token {
+		cardID, err := matchToken(b, l)
+		if err != nil || cardID != "" {
+			return cardID, err
+		}
+	}
 	cardID, err := matchWorded(b, l)
 	if err == nil || errors.Is(err, matcher.ErrUnsupported) || l.token {
 		return cardID, err

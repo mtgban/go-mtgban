@@ -47,7 +47,10 @@ Mystery Booster cards are filed in The List, under the number of the set they
 come from. Of several, those of sets released after Mystery Booster are ruled
 out.
 
-Summary, code, punch and checklist cards are skipped without a log line.
+A token is looked for on the set's own sheet by its name and number, and one of
+two sides by both. A pair the datastore does not have is left out without a log
+line, unless another set has it. Summary, code, punch and checklist cards are
+skipped too.
 
 **Pokemon.** The title has the number, and the shop's field the set. League
 promos, alternate arts and theme deck prints share the number of the set's
