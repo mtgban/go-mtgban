@@ -1,6 +1,7 @@
 package cardmarket
 
 import (
+	"cmp"
 	"testing"
 
 	cm "github.com/mtgban/go-cardmarket"
@@ -10,7 +11,7 @@ import (
 
 // TestMarketFilterParamsCoverage pins which games are filtered: measured
 // live against each game's own snapshot (see banAPIURL), every non-Magic game
-// clears this filter on only 9-26% of its own priced uuids, so it is worth
+// clears this filter on only 12-30% of its own priced uuids, so it is worth
 // applying wherever it can be measured, not only where the catalog would
 // otherwise miss its budget.
 func TestMarketFilterParamsCoverage(t *testing.T) {
@@ -167,12 +168,14 @@ func TestMarketCandidatesThresholds(t *testing.T) {
 	// one keyed the same way so the arithmetic is exercised without
 	// depending on go-cardmarket's own constant values. The type is the
 	// library's; the number deliberately is not.
+	var lowFloorID cm.Game = 2 // every other game's params: a $1 floor alone
 	saved := marketFilterParams
 	marketFilterParams = map[cm.Game]struct {
 		floor   float64
 		minDiff float64
 	}{
-		gameID: {floor: 3.0, minDiff: 2.0},
+		gameID:     {floor: 3.0, minDiff: 2.0},
+		lowFloorID: {floor: 1.0},
 	}
 	defer func() { marketFilterParams = saved }()
 
@@ -189,17 +192,18 @@ func TestMarketCandidatesThresholds(t *testing.T) {
 
 	tests := []struct {
 		name string
+		game cm.Game // gameID when zero
 		snap *banSnapshot
 		want bool
 	}{
 		{
-			name: "flat price over the $7 threshold is a candidate on its own",
-			snap: &banSnapshot{Retail: map[string]map[string]*banPrice{"u": retail(7.01, 0)}},
+			name: "flat price over the $4 threshold is a candidate on its own",
+			snap: &banSnapshot{Retail: map[string]map[string]*banPrice{"u": retail(4.01, 0)}},
 			want: true,
 		},
 		{
-			name: "flat price at exactly $7 is not (strictly greater)",
-			snap: &banSnapshot{Retail: map[string]map[string]*banPrice{"u": retail(7.00, 0)}},
+			name: "flat price at exactly $4 is not (strictly greater)",
+			snap: &banSnapshot{Retail: map[string]map[string]*banPrice{"u": retail(4.00, 0)}},
 			want: false,
 		},
 		{
@@ -248,9 +252,10 @@ func TestMarketCandidatesThresholds(t *testing.T) {
 		},
 		{
 			name: "a mismatch spread over 80% against TCG market is a candidate",
-			// mkm=6, tcg=3 (at the floor): spread=100%, diff=$3
+			// mkm=2, tcg=1 (at the floor): spread=100%
+			game: lowFloorID,
 			snap: &banSnapshot{
-				Retail: map[string]map[string]*banPrice{"u": retail(6, 3)},
+				Retail: map[string]map[string]*banPrice{"u": retail(2, 1)},
 			},
 			want: true,
 		},
@@ -274,7 +279,7 @@ func TestMarketCandidatesThresholds(t *testing.T) {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			got := marketCandidate(gameID, "u", tt.snap)
+			got := marketCandidate(cmp.Or(tt.game, gameID), "u", tt.snap)
 			if got != tt.want {
 				t.Errorf("candidate = %v, want %v", got, tt.want)
 			}

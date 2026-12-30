@@ -7,8 +7,8 @@ import (
 )
 
 // Cardmarket's market scraper prices only the cards worth a live call - a
-// trend price over $7, or a spread wide enough to pay for one, see
-// cardmarket's marketCandidates - so about 86% of the catalog carries the
+// trend price over its floor, or a spread wide enough to pay for one, see
+// cardmarket's marketCandidates - so most of the catalog carries the
 // published guide's Low and Trend columns and no market price at all. An EV
 // cannot have holes the way a search page can: a card with no price counts as
 // zero rather than as unknown, and a booster is mostly cards the scraper
