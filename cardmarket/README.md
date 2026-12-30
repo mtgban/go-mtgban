@@ -361,8 +361,8 @@ outright.
 **A second, Powerseller-only view.** Market implements `mtgban.Market`
 (`MarketNames`/`InfoForScraper`), the same interface `cardtrader.Market`
 uses to split into "Card Trader"/"Card Trader Zero"/"Card Trader 1DR" -
-every entry gets one of two fixed `SellerName`s, `"Cardmarket"` or
-`"Cardmarket Powersellers"`, with the article's own username moved to
+every entry gets one of three fixed `SellerName`s, `"Cardmarket"`,
+`"Cardmarket Powersellers"` or `"Cardmarket UK"`, with the article's own username moved to
 `CustomFields["SubSellerName"]` instead. The Powerseller bucket holds its
 own independent cheapest-per-condition view, live-restricted to German and
 Dutch sellers whose `isCommercial` reads `2` - confirmed directly against
@@ -383,13 +383,21 @@ contributes nothing to this bucket, the same as a product neither Zero nor
 registration for this:
 `UnfoldScrapers` (already called for every scraper) dumps one output file
 per `MarketNames` entry automatically, keyed by `InfoForScraper`'s own
-Shorthand (`MKM`, `MKMPS`).
+Shorthand (`MKM`, `MKMPS`, `MKMUK`).
 
 The Powerseller bucket's links narrow the same way,
 `sellerCountry=7%2C23&sellerType=2`, so they open on the sellers the price was
 drawn from rather than on a cheaper one the bucket turned away. The bucket
 and its links both read `mkmPowersellerCountries`, so they cannot name
 different countries.
+
+**A UK view, for free.** `excludedCountries` keeps United Kingdom sellers out
+of the main bucket, and the `"Cardmarket UK"` bucket holds the cheapest of them
+per condition instead, with links narrowed by `sellerCountry=13`. It is filled
+only from the pages the other two buckets read: it plays no part in
+`shouldStopPaging`, so it costs no request, and a UK listing past the last page
+read is missed. A price in it is the lowest UK listing seen, and a printing or
+condition missing from it does not mean no UK seller has one.
 
 ## The offline pre-filter
 

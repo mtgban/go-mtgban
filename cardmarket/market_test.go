@@ -101,6 +101,8 @@ func TestMkmConditionMapping(t *testing.T) {
 func TestAcceptArticle(t *testing.T) {
 	ukSeller := cm.Article{Price: 5, Condition: "NM"}
 	ukSeller.Seller.Address.Country = "GB"
+	swissSeller := cm.Article{Price: 5, Condition: "NM"}
+	swissSeller.Seller.Address.Country = "CH"
 
 	tests := []struct {
 		name     string
@@ -122,8 +124,14 @@ func TestAcceptArticle(t *testing.T) {
 		},
 		{
 			name:    "a seller in an excluded country is dropped",
-			article: ukSeller,
+			article: swissSeller,
 			wantOK:  false,
+		},
+		{
+			name:     "a UK seller is accepted, for the bucket of its own",
+			article:  ukSeller,
+			wantOK:   true,
+			wantCond: mtgban.NM,
 		},
 		{
 			name:    "a seller on vacation is dropped",
@@ -402,14 +410,35 @@ func TestPowersellerLink(t *testing.T) {
 	}
 }
 
-// TestMarketNames pins the two sub-sellers Market splits its inventory
+// TestIsUKSeller pins which sellers the UK bucket takes off the main one.
+func TestIsUKSeller(t *testing.T) {
+	for country, want := range map[string]bool{"GB": true, "CH": false, "D": false, "": false} {
+		article := cm.Article{}
+		article.Seller.Address.Country = country
+		if got := isUKSeller(article); got != want {
+			t.Errorf("isUKSeller(%q) = %v, want %v", country, got, want)
+		}
+	}
+}
+
+// TestUKLink pins the link beside a UK price to the United Kingdom's sellers.
+func TestUKLink(t *testing.T) {
+	opt := cm.URLOption{Signed: cm.None, Altered: cm.None, Language: cm.LanguageEnglish}
+	got := cm.BuildURL(cm.GameMagic, 250689, withUKSellers(opt))
+	want := cm.BuildURL(cm.GameMagic, 250689, opt) + "&sellerCountry=13"
+	if got != want {
+		t.Errorf("UK link = %s\nwant %s", got, want)
+	}
+}
+
+// TestMarketNames pins the sub-sellers Market splits its inventory
 // into, the same shape cardtrader.Market's three storefronts use.
 func TestMarketNames(t *testing.T) {
 	mkm, err := NewScraperMarket(&matcher.Backend{Game: "magic"}, "token", "secret")
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := []string{"Cardmarket", "Cardmarket Powersellers"}
+	want := []string{"Cardmarket", "Cardmarket Powersellers", "Cardmarket UK"}
 	got := mkm.MarketNames()
 	if len(got) != len(want) {
 		t.Fatalf("MarketNames() = %v, want %v", got, want)
@@ -422,8 +451,8 @@ func TestMarketNames(t *testing.T) {
 }
 
 // TestInfoForScraper pins each sub-seller's own Name/Shorthand, and that
-// everything else (Game, CountryFlag, InventoryTimestamp) still comes
-// through from the base Info().
+// everything else (Game, InventoryTimestamp) still comes through from the
+// base Info(), the flag included for all but the UK's.
 func TestInfoForScraper(t *testing.T) {
 	mkm, err := NewScraperMarket(&matcher.Backend{Game: "magic"}, "token", "secret")
 	if err != nil {
@@ -432,9 +461,11 @@ func TestInfoForScraper(t *testing.T) {
 	tests := []struct {
 		name          string
 		wantShorthand string
+		wantFlag      string
 	}{
-		{"Cardmarket", "MKM"},
-		{"Cardmarket Powersellers", "MKMPS"},
+		{"Cardmarket", "MKM", "EU"},
+		{"Cardmarket Powersellers", "MKMPS", "EU"},
+		{"Cardmarket UK", "MKMUK", "GB"},
 	}
 	for _, tt := range tests {
 		info := mkm.InfoForScraper(tt.name)
@@ -443,6 +474,9 @@ func TestInfoForScraper(t *testing.T) {
 		}
 		if info.Shorthand != tt.wantShorthand {
 			t.Errorf("InfoForScraper(%q).Shorthand = %q, want %q", tt.name, info.Shorthand, tt.wantShorthand)
+		}
+		if info.CountryFlag != tt.wantFlag {
+			t.Errorf("InfoForScraper(%q).CountryFlag = %q, want %q", tt.name, info.CountryFlag, tt.wantFlag)
 		}
 		if info.Game != matcher.GameMagic {
 			t.Errorf("InfoForScraper(%q).Game = %q, want %q", tt.name, info.Game, matcher.GameMagic)
