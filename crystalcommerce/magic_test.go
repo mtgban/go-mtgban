@@ -107,6 +107,8 @@ func TestMagicFrames(t *testing.T) {
 		{"Wilhelt, the Rotcleaver - Retro Frame Foil", "Secret Lair Drop Series", "Wilhelt, the Rotcleaver|SLD|862|foil"},
 		// Not the textured foil
 		{"Tyvar, the Pummeler - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|nonfoil"},
+		{"Tyvar, the Pummeler - Foil - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|foil"},
+		{"Valgavoth, Terror Eater - Textured Foil - Showcase", "Duskmourn: House of Horror", "Valgavoth, Terror Eater|DSK|407|foil"},
 		// A set of nothing but showcase cards goes without saying
 		{"Archive Trap", "Outlaws of Thunder Junction: Breaking News", "Archive Trap|OTP|7|nonfoil"},
 		{"Coram, the Undertaker (19) - Foil Etched", "Commander: Modern Horizons 3", "Coram, the Undertaker|M3C|19|etched"},
