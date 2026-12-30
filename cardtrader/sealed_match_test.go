@@ -175,12 +175,12 @@ func TestMatchSealedCatalogSortsNumerically(t *testing.T) {
 }
 
 // TestMatchSealedCatalogRefuses pins what the export turns down before it
-// fetches anything: Magic, whose sealed map is ids alone, a game the sealed
-// scraper is not registered for, and a missing token.
+// fetches anything: Magic, whose sealed map is ids alone, a game Card Trader
+// is not read for, and a missing token.
 func TestMatchSealedCatalogRefuses(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	for _, game := range []matcher.Game{matcher.GameMagic, matcher.GamePalworld} {
+	for _, game := range []matcher.Game{matcher.GameMagic, "nonsense"} {
 		b := &matcher.Backend{Game: game}
 		matches, err := MatchSealedCatalog(ctx, b, "token")
 		if err == nil {

@@ -68,14 +68,14 @@ func (f fixtureTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 // row id on the sale listing, and the PPQID on the buylist, which also keeps
 // the set id and name CSI sorts a sell order by.
 func TestInstanceIDs(t *testing.T) {
-	b := gametest.Backend(t, matcher.GamePalworld)
+	b := gametest.Backend(t, matcher.GameGundam)
 
 	csi, err := NewScraper(b)
 	if err != nil {
 		t.Fatal(err)
 	}
-	searchFixture(t, "testdata/palworld_search.html")
-	got := searchResults(t, csi, "1st Edition Dawn of Palpagos")
+	searchFixture(t, "testdata/gundam_search.html")
+	got := searchResults(t, csi, "GD01 - Newtype Rising")
 	if len(got) != 1 {
 		t.Fatalf("sale listing sent %d offers, want 1", len(got))
 	}
@@ -84,8 +84,8 @@ func TestInstanceIDs(t *testing.T) {
 	}
 
 	csi.client = &http.Client{Transport: fixtureTransport{
-		csiBuylistLink + csi.shelf:            "testdata/palworld_editions.html",
-		fmt.Sprintf(csiBuylistURL, csi.shelf): "testdata/palworld_buylist.json",
+		csiBuylistLink + csi.shelf:            "testdata/gundam_editions.html",
+		fmt.Sprintf(csiBuylistURL, csi.shelf): "testdata/gundam_buylist.json",
 	}}
 	err = csi.parseBL(context.Background())
 	if err != nil {
@@ -95,7 +95,7 @@ func TestInstanceIDs(t *testing.T) {
 	for _, entries := range csi.buylist {
 		for _, entry := range entries {
 			ids = append(ids, entry.InstanceID)
-			if entry.CustomFields["CSIItemSetID"] != "212011" || entry.CustomFields["CSIName"] != "Helzephyr - Wings of the Moonless Night (OSR)" {
+			if entry.CustomFields["CSIItemSetID"] != "212011" || entry.CustomFields["CSIName"] != "Gundam Heavyarms (GD01-034)" {
 				t.Errorf("buylist set id and name = %q, %q", entry.CustomFields["CSIItemSetID"], entry.CustomFields["CSIName"])
 			}
 		}

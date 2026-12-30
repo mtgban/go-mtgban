@@ -144,10 +144,10 @@ func TestEveryMarketplaceGameHasATitleMatcherToo(t *testing.T) {
 		t.Errorf("marketplace games without a title matcher: %v", lonely)
 	}
 
-	registerMarketplace(t, matcher.GamePalworld, "ebay-palworld-1", Verdict{})
+	registerMarketplace(t, matcher.GameFleshAndBlood, "ebay-fleshandblood-1", Verdict{})
 	lonely = marketGamesWithoutTitleMatcher()
-	if !slices.Equal(lonely, []matcher.Game{matcher.GamePalworld}) {
-		t.Errorf("with a palworld reading: %v, want palworld alone", lonely)
+	if !slices.Equal(lonely, []matcher.Game{matcher.GameFleshAndBlood}) {
+		t.Errorf("with a Flesh and Blood reading: %v, want it alone", lonely)
 	}
 }
 

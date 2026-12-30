@@ -22,9 +22,9 @@ func (f transportFunc) RoundTrip(req *http.Request) (*http.Response, error) {
 // blueprints in catalog order however the expansions finish, and skips the
 // one that fails, counting it.
 func TestBlueprintsForGameIDOrder(t *testing.T) {
-	expansions := `[{"id":1,"game_id":26,"name":"One"},{"id":2,"game_id":26,"name":"Two"},` +
-		`{"id":9,"game_id":1,"name":"Magic"},{"id":3,"game_id":26,"name":"Three"},` +
-		`{"id":4,"game_id":26,"name":"Four"},{"id":5,"game_id":26,"name":"Five"}]`
+	expansions := `[{"id":1,"game_id":23,"name":"One"},{"id":2,"game_id":23,"name":"Two"},` +
+		`{"id":9,"game_id":1,"name":"Magic"},{"id":3,"game_id":23,"name":"Three"},` +
+		`{"id":4,"game_id":23,"name":"Four"},{"id":5,"game_id":23,"name":"Five"}]`
 
 	// The first expansion answers only once the third has, so the two
 	// finish out of catalog order.
@@ -61,7 +61,7 @@ func TestBlueprintsForGameIDOrder(t *testing.T) {
 		logs = append(logs, fmt.Sprintf(format, a...))
 	}
 
-	blueprints, _, err := BlueprintsForGameID(context.Background(), client, GamePalworld, "", 4, logf)
+	blueprints, _, err := BlueprintsForGameID(context.Background(), client, GameGundam, "", 4, logf)
 	if err != nil {
 		t.Fatal(err)
 	}

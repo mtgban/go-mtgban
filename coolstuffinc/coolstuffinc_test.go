@@ -313,11 +313,10 @@ func TestMarketNamesCarryTheGradedSeller(t *testing.T) {
 // TestUnfoldSkipsTheEmptyGradedSeller pins what makes it safe to answer with
 // the graded seller for every game: a game holding no graded copy publishes
 // nothing extra, because the split drops a seller whose inventory is empty.
-// Palworld is that game today.
 func TestUnfoldSkipsTheEmptyGradedSeller(t *testing.T) {
-	csi, err := NewScraper(&matcher.Backend{Game: matcher.GamePalworld})
+	csi, err := NewScraper(&matcher.Backend{Game: matcher.GameGundam})
 	if err != nil {
-		t.Fatalf("NewScraper(GamePalworld) = %v", err)
+		t.Fatalf("NewScraper(GameGundam) = %v", err)
 	}
 	csi.inventory["some-uuid"] = []mtgban.InventoryEntry{{
 		Conditions: mtgban.NM,

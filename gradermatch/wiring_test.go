@@ -318,7 +318,7 @@ func TestARefusedRunSendsNothing(t *testing.T) {
 	}{
 		{"no matcher", matcher.GameMagic, nil, Options{}, "no matcher"},
 		{"negative batch", matcher.GameMagic, matched(), Options{Batch: -1}, "batch -1 is negative"},
-		{"no title matcher", matcher.GamePalworld, matched(), Options{}, "has no title matcher"},
+		{"no title matcher", matcher.GameFleshAndBlood, matched(), Options{}, "has no title matcher"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			db, rec := openRecorder(t, 1)
