@@ -105,6 +105,10 @@ func matchMagic(b *matcher.Backend, l listing) (string, error) {
 		in.Edition = "Launch Party & Release Event Promos"
 	}
 	if slices.Contains(basicLands, l.name) {
+		if l.edition == "Promos - Judge" && slices.Equal(l.words, []string{"Judge Promo"}) {
+			// Pastimes words those of 2014 "Full Art" and "DCI Judge Promo"
+			in.Edition = "Judge Gift Cards 2023"
+		}
 		id, err := landPrint(b, l, in.Edition)
 		if id != "" || err != nil {
 			return id, err
