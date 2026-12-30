@@ -659,6 +659,16 @@ func Preprocess(b *matcher.Backend, bp *Blueprint) (*matcher.InputCard, error) {
 			if !strings.HasSuffix(variant, "s") {
 				variant += "s"
 			}
+		// The English foils: the shelf's "Chinese" names only their art, and
+		// the Skeleton's blueprint gives the 120 misprinted on the card.
+		case "Soul Burn", "Urborg Skeleton":
+			if bp.Version == "English Foil" {
+				edition = "Invasion"
+				variant = "124★"
+				if cardName == "Urborg Skeleton" {
+					variant = "134★"
+				}
+			}
 		}
 	default:
 		if strings.HasPrefix(edition, "Secret Lair Commander Deck") {
