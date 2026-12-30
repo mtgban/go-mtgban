@@ -359,6 +359,28 @@ func languageSet(b *matcher.Backend, edition, language string) string {
 	return ""
 }
 
+// laterEventPromo finds the one tournament promo of a card the Pro Tour's own
+// set lacks, as TCGplayer files it with them.
+func laterEventPromo(b *matcher.Backend, name string) *matcher.Card {
+	if len(b.MatchInSet(name, "PPRO")) != 0 {
+		return nil
+	}
+	var found []matcher.Card
+	for _, code := range []string{"P15A", "PRCQ", "PR23", "SLP", "LTR"} {
+		for _, card := range b.MatchInSet(name, code) {
+			// This set holds the promo beside the plain printing
+			if code == "LTR" && !card.HasPromoType(PromoTypePlayPromo) && !card.HasPromoType(PromoTypeTourney) {
+				continue
+			}
+			found = append(found, card)
+		}
+	}
+	if len(found) != 1 {
+		return nil
+	}
+	return &found[0]
+}
+
 // AdjustEdition normalizes the edition a storefront published toward a set
 // name. See matcher.GameRules.
 func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
@@ -581,6 +603,12 @@ func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
 		} else if len(b.MatchInSet(inCard.Name, "H2R")) != 0 {
 			edition = b.Sets["H2R"].Name
 		}
+
+	// Shops file the promos of later events with those of the Pro Tour
+	case inCard.Contains("Pro Tour Promo") && laterEventPromo(b, inCard.Name) != nil:
+		card := laterEventPromo(b, inCard.Name)
+		edition = b.Sets[card.SetCode].Name
+		variation = card.Number
 
 	// Clash pack promos
 	case (inCard.Contains("Clash") || isGenericPromo(b, inCard)) && len(b.MatchInSet(inCard.Name, "CP1")) == 1:
