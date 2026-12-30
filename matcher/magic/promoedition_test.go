@@ -24,6 +24,11 @@ func TestPromoEditionDescriptions(t *testing.T) {
 		{"Flusterstorm", "Promo: Buy-A-Box", "Modern Horizons 3 Buy-a-Box", "MH3", "496", true},
 		{"Glissa, the Traitor", "Promo", "Oversized Player Rewards Promo", "P11", "96", false},
 		{"Wurmcoil Engine", "Promo", "Oversized Player Rewards Promo", "P10", "223", false},
+		{"Gandalf the White", "Pro Tour Promos", "", "LTR", "299", false},
+		{"Gandalf the White", "The Lord of the Rings: Tales of Middle-earth", "", "LTR", "19", false},
+		{"Sauron, the Dark Lord", "Pro Tour Promos", "", "LTR", "301", true},
+		{"Sleight of Hand", "Unique and Miscellaneous Promos", "Pro Tour Promo", "SLP", "25", false},
+		{"Liliana of the Veil", "Pro Tour Promos", "", "PPRO", "2015", true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			in := matcher.InputCard{Name: tt.name, Edition: tt.edition, Variation: tt.variation, Foil: tt.foil}
