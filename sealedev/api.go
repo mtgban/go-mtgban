@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
 	"github.com/mtgban/go-mtgban/tcgplayer"
 )
@@ -82,7 +83,9 @@ func cheaperGrade(entries []v2Entry) float64 {
 // every other store as readPrice reads it.
 func readSide(b *matcher.Backend, side map[string]map[string]map[string][]v2Entry) map[string]map[string]float64 {
 	out := make(map[string]map[string]float64, len(side))
-	for uuid, finishes := range side {
+	for id, finishes := range side {
+		// The site may run another release, which spells ids its own way
+		uuid := magic.CurrentID(b, id)
 		co, err := b.GetUUID(uuid)
 		if err != nil {
 			continue

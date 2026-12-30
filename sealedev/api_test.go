@@ -255,6 +255,31 @@ func TestReadSideTakesTheCheaperItemLowGrade(t *testing.T) {
 	}
 }
 
+// TestReadSideKnowsAnotherReleasesIDs pins a price filed under the id another
+// release gives the card.
+func TestReadSideKnowsAnotherReleasesIDs(t *testing.T) {
+	b := installCards(t, map[string]*matcher.CardObject{
+		"card":     {Card: matcher.Card{Name: "Card", SetCode: "AAA", Finish: "nonfoil"}},
+		"foil":     {Card: matcher.Card{Name: "Foil", SetCode: "AAA", Finish: "foil"}, Foil: true},
+		"suffix_f": {Card: matcher.Card{Name: "Suffix", SetCode: "AAA", Finish: "foil"}, Foil: true},
+	})
+	price := map[string][]v2Entry{"CK": {{"NM", 10}}}
+	prices := readSide(b, map[string]map[string]map[string][]v2Entry{
+		"card_nf": {"nonfoil": price},
+		"card_f":  {"foil": price},
+		"foil_f":  {"foil": price},
+		"suffix":  {"foil": price},
+	})
+	if len(prices) != 3 {
+		t.Errorf("priced %d cards, want 3", len(prices))
+	}
+	for _, id := range []string{"card", "foil", "suffix_f"} {
+		if prices[id]["CK"] != 10 {
+			t.Errorf("CK on %s = %v, want 10", id, prices[id]["CK"])
+		}
+	}
+}
+
 // valueFromCache is the sum the whole value rests on: weighted by probability
 // for the deterministic pass, unweighted for one simulated draw.
 func TestValueFromCache(t *testing.T) {
