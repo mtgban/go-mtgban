@@ -17,7 +17,6 @@ import (
 	_ "github.com/mtgban/go-mtgban/matcher/lorcana"
 	_ "github.com/mtgban/go-mtgban/matcher/magic"
 	_ "github.com/mtgban/go-mtgban/matcher/onepiece"
-	_ "github.com/mtgban/go-mtgban/matcher/palworld"
 	_ "github.com/mtgban/go-mtgban/matcher/pokemon"
 	_ "github.com/mtgban/go-mtgban/matcher/riftbound"
 	_ "github.com/mtgban/go-mtgban/matcher/yugioh"

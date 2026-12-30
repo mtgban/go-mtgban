@@ -83,8 +83,8 @@ type Set struct {
 	//
 	// Only four games say it: Magic and Pokemon print it on the card,
 	// Lorcana publishes it as cardCounts.base and Riftbound as
-	// collectorNumberMax. Yu-Gi-Oh, Flesh and Blood, One Piece, Gundam and
-	// Palworld publish no set size at all, and nothing here may invent one
+	// collectorNumberMax. Yu-Gi-Oh, Flesh and Blood, One Piece and
+	// Gundam publish no set size at all, and nothing here may invent one
 	// from the highest number carried - the alternate arts and parallel
 	// rares run past the base run, which is the very thing this measures.
 	// Beware a count that looks like one and is not: YGOPRODeck's

@@ -6,7 +6,7 @@ lives in `~/src/claude-scratchpad/ci-sweep/<date>/<tag>/`.
 
 Datastore env vars: `ALLPRINTINGS5_PATH`, `FLESHANDBLOOD_PATH`, `YUGIOH_PATH`,
 `POKEMON_PATH`, `ONEPIECE_PATH`, `LORCANA_PATH`, `RIFTBOUND_PATH`,
-`GUNDAM_PATH`, `PALWORLD_PATH`. Source them with
+`GUNDAM_PATH`. Source them with
 `set -a; . ~/src/go-mtgban/.env; set +a` and never echo their neighbours.
 
 ## A. Catalog-style replay (Star City, Cool Stuff, Strike Zone …)

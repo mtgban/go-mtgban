@@ -14,8 +14,8 @@ Most of the work goes into solving identity: deciding which exact printing a
 store means when no two stores describe it the same way.
 
 The supported trading-card games are Magic: The Gathering, Disney Lorcana,
-Riftbound, One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, Gundam, and
-Palworld. Scheduled runs, each one scraper for one game, refresh prices at
+Riftbound, One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, and Gundam.
+Scheduled runs, each one scraper for one game, refresh prices at
 least once a day, and a corpus of recorded listings pins down how cards
 match.
 

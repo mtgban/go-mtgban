@@ -61,7 +61,7 @@ and `www.mtgban.com` are the same host**.
 
 ```bash
 set -a; . ~/src/go-mtgban/.env; set +a
-# hosts: www (== magic), lorcana, onepiece, pokemon, yugioh, fleshandblood, riftbound, gundam, palworld
+# hosts: www (== magic), lorcana, onepiece, pokemon, yugioh, fleshandblood, riftbound, gundam
 curl -sL -m 240 --get \
   --data-urlencode "sig=$BAN_SIG" \
   --data-urlencode "source=$src" \

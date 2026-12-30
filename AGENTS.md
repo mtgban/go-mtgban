@@ -4,7 +4,7 @@ Guidance for AI coding agents working on **go-mtgban**, a trading-card
 market-data platform: scrape store inventories and buylists, normalize every
 listing to a canonical card identity, then compute arbitrage across stores.
 The supported games are Magic: The Gathering, Lorcana, Riftbound, One
-Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, Gundam, and Palworld. Read
+Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, and Gundam. Read
 `SPECIFICATIONS.md` for the full architecture and `docs/adr/` for the
 reasoning behind the load-bearing decisions.
 
@@ -89,7 +89,6 @@ matcher/riftbound/         Riftbound rules, loader, replay corpus
 matcher/fleshandblood/     Flesh and Blood rules, loader, replay corpus
 matcher/gundam/            Gundam rules, loader, replay corpus
 matcher/onepiece/          One Piece rules, loader, replay corpus
-matcher/palworld/          Palworld rules, loader, replay corpus
 matcher/pokemon/           Pokemon rules, loader, replay corpus
 matcher/yugioh/            Yu-Gi-Oh rules, loader, replay corpus
 matcher/games/             meta-package that blank-imports every game
@@ -221,11 +220,11 @@ environment variables:
   vegassingles, and wisdomguild), and `slabtitle`'s Magic tests. Magic is the
   one game whose datastore is not built by `datastore-gen`.
 - `LORCANA_PATH`, `RIFTBOUND_PATH`, `ONEPIECE_PATH`, `YUGIOH_PATH`,
-  `FLESHANDBLOOD_PATH`, `POKEMON_PATH`, `GUNDAM_PATH`, and `PALWORLD_PATH` -
+  `FLESHANDBLOOD_PATH`, `POKEMON_PATH`, and `GUNDAM_PATH` -
   one datastore per remaining game, all built by
   `github.com/mtgban/datastore-gen`. Each feeds its matching
   `matcher/<game>` suite (`matcher/lorcana`, `matcher/riftbound`,
-  and so on), and all but Flesh and Blood and Palworld feed `slabtitle`.
+  and so on), and all but Flesh and Blood feed `slabtitle`.
 
 Every suite, Magic and core `matcher` included, loads its datastore
 lazily, once per test binary, and calls
@@ -316,7 +315,6 @@ go test ./matcher/onepiece/       -update-onepiece
 go test ./matcher/yugioh/         -update-yugioh
 go test ./matcher/fleshandblood/ -update-fleshandblood
 go test ./matcher/gundam/         -update-gundam
-go test ./matcher/palworld/       -update-palworld
 go test ./matcher/pokemon/        -update-pokemon
 ```
 
@@ -514,7 +512,7 @@ Each game package ships `rules.go` (its `GameRules` implementation), a
 whose `init()` calls `matcher.RegisterGame(name, Load)` - the
 `database/sql` driver idiom - under the name of its own package: `magic`,
 `lorcana`, `riftbound`, `onepiece`, `yugioh`, `fleshandblood`, `pokemon`,
-`gundam`, and `palworld`.
+and `gundam`.
 
 The consequence is that **a game only exists if something imports it**. A
 consumer blank-imports the games it needs, or blank-imports
@@ -553,7 +551,7 @@ keeps it:
 - `Load` reads only the `{"meta":…,"data":…}` envelope. It refuses
   anything else, and any card missing its id or name, as "not a <Game>
   datastore". The per-finish loaders (One Piece, Yu-Gi-Oh, Flesh and
-  Blood, Pokemon, Gundam, Palworld) also refuse an entry with no finish and
+  Blood, Pokemon, Gundam) also refuse an entry with no finish and
   check the envelope's `game`; Lorcana and Riftbound, which publish a
   `printings` list per card, skip a card with no usable printing and check
   no `game`. A card filed in a set the file does not list is skipped.
@@ -576,7 +574,7 @@ keeps it:
 - `IsOversized` comes from the game's oversized promo type (Pokemon also
   reads the Jumbo Cards set, `PR-1528`). `Language` is
   `cmp.Or(card.Language, "English")`, since core's filter drops a
-  non-English candidate; Riftbound, Gundam and Palworld, whose datastores
+  non-English candidate; Riftbound and Gundam, whose datastores
   publish no language, set `"English"` outright. `Complete` sorts `AllSets`
   before `IndexSets`.
 - `b.Rarities` and `b.Colors` are the datastore's `properties` orders,
@@ -617,7 +615,7 @@ all but Pokemon for `FilterPrintings`, which Pokemon uses to hold oversized
 and metal-card listings to those printings. All of them
 implement their own `Prefilter`, `AdjustName`, `AliasEdition`, `FilterCards`
 and `PlainNumber`, which is where a game's actual vocabulary - its editions
-and its number shapes - lives, and all but Lorcana, Palworld and Riftbound
+and its number shapes - lives, and all but Lorcana and Riftbound
 their own `AdjustEdition`;
 `DefaultRules.AdjustEdition` applies the game's `AliasEdition` and nothing
 else. Finishes are

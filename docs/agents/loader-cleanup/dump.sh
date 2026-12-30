@@ -10,7 +10,7 @@ python3 "$here/gen_dump.py" "$checkout" >/dev/null
 rm -rf "$out" && mkdir -p "$out"
 set -a; . "${ENV_FILE:-$HOME/src/go-mtgban/.env}"; set +a
 if [ -n "${P:-}" ]; then
-  for g in lorcana riftbound onepiece yugioh fleshandblood pokemon gundam palworld; do
+  for g in lorcana riftbound onepiece yugioh fleshandblood pokemon gundam; do
     export "$(echo $g | tr a-z A-Z)_PATH=$P/$g.json"
   done
 fi

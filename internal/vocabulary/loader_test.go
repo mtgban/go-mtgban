@@ -112,7 +112,7 @@ func TestLoadersRefuse(t *testing.T) {
 			[][2]string{{`"riftboundCardGallery"`, `"masthead"`}, {`{"id":"S","name":"S"}`, ``}, {riftboundCard, ``}, {`"id":"a"`, `"id":""`}, {`"name":"A"`, `"name":""`}},
 		},
 	}
-	for _, game := range []matcher.Game{matcher.GameOnePiece, matcher.GameYuGiOh, matcher.GameFleshAndBlood, matcher.GamePokemon, matcher.GameGundam, matcher.GamePalworld} {
+	for _, game := range []matcher.Game{matcher.GameOnePiece, matcher.GameYuGiOh, matcher.GameFleshAndBlood, matcher.GamePokemon, matcher.GameGundam} {
 		rows[game] = row{flat(game), flatDefects(game)}
 	}
 	for _, game := range matcher.AllGames {

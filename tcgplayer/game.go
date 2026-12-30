@@ -76,7 +76,6 @@ var tcgGames = map[matcher.Game]int{
 	matcher.GameFleshAndBlood: tcgplayer.CategoryFleshAndBlood,
 	matcher.GamePokemon:       tcgplayer.CategoryPokemon,
 	matcher.GameGundam:        tcgplayer.CategoryGundam,
-	matcher.GamePalworld:      tcgplayer.CategoryPalworld,
 }
 
 // NewScraperGame returns a singles scraper for one game, authenticated with a

@@ -10,7 +10,7 @@ import sys
 
 root = sys.argv[1]
 GAMES = ["lorcana", "riftbound", "onepiece", "yugioh", "fleshandblood",
-         "pokemon", "gundam", "palworld"]
+         "pokemon", "gundam"]
 
 # Fixtures outside matcher/<game> name their game where a test opens them.
 # cardmarket's datastoreBackend(t, "<game>", fixture) calls are read below;

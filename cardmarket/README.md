@@ -2,9 +2,7 @@
 
 Prices Cardmarket for Magic, Lorcana, Riftbound, One Piece, Yu-Gi-Oh,
 Flesh and Blood, Pokemon and Gundam, via the scrapers below, built on
-`github.com/mtgban/go-cardmarket`, the signed API client. Palworld is not
-wired: `go-cardmarket` names it (`GamePalworld`) among the sealed-only games
-that publish no catalog file, and `mkmGames` does not map it. Many of
+`github.com/mtgban/go-cardmarket`, the signed API client. Many of
 `go-cardmarket`'s own `Game*` constants name games `mtgban` has never
 modeled at all; see "Known gaps".
 
@@ -463,9 +461,8 @@ carries it.
   Pony, Dragon Ball Super, Star Wars Destiny, Digimon, Battle Spirits Saga,
   Star Wars Unlimited, Cyberpunk, Sorcery: Contested Realm, Naruto Mythos,
   Shadowverse: Evolve, Grand Archive, Hololive, Elestrals, Godzilla and
-  Bluthelden. `mkmGames` covers every game `matcher/games` blank-imports
-  but Palworld, which Cardmarket sells as sealed only and publishes no
-  catalog file for; adding any other game needs the full "Adding a game"
+  Bluthelden. `mkmGames` covers every game `matcher/games` blank-imports;
+  adding any other game needs the full "Adding a game"
   checklist in `AGENTS.md` first; this package is the last, not the first,
   step.
 - **Index cannot price Yu-Gi-Oh's 1st Edition apart.** Cardmarket keeps
