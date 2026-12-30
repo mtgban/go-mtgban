@@ -133,12 +133,6 @@ jobs:
       uri: "b2://mtgban-datastore/gundam/gundam.json.xz"
     secrets: inherit
 
-  cache-palworld:
-    uses: ./.github/workflows/cache-b2.yml
-    with:
-      uri: "b2://mtgban-datastore/palworld/palworld.json.xz"
-    secrets: inherit
-
   cache-onepiece:
     uses: ./.github/workflows/cache-b2.yml
     with:
@@ -437,41 +431,6 @@ jobs:
         run: |
           go test ./matcher/gundam/... ./slabtitle/... ./gradermatch/... ./cmd/auctionmatch/... ./cmd/gradermatch/... ./ebaymatch/... ./cmd/ebaymatch/... ./internal/matchrun/... ./cardtrader/... ./miniaturemarket/... ./coolstuffinc/... ./games401/... ./shopify/... ./crystalcommerce/... ./ideal808/... ./internal/vocabulary/... -v
 
-  test-palworld:
-    needs: cache-palworld
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v7
-
-      - name: Install golang
-        uses: actions/setup-go@v7
-        with:
-          go-version-file: go.mod
-
-      - name: Cache Palworld Datastore
-        uses: actions/cache/restore@v6
-        with:
-          path: "datastore/"
-          key: ${{ needs.cache-palworld.outputs.key }}
-          fail-on-cache-miss: true
-
-      # A red run states exactly which datastore bytes it tested against,
-      # diffable against the bucket or a local build; a golden failure is
-      # diagnosed by fingerprint instead of by guessing which version of a
-      # datastore the run happened to hold.
-      - name: Datastore fingerprint
-        run: |
-          sha256sum ${{ needs.cache-palworld.outputs.filepath }}
-          ls -l datastore/
-
-      - name: Test
-        env:
-          PALWORLD_PATH: "${{ github.workspace }}/${{ needs.cache-palworld.outputs.filepath }}"
-        run: |
-          go test ./matcher/palworld/... ./coolstuffinc/... ./crystalcommerce/... ./internal/vocabulary/... -v
-
   test-onepiece:
     needs: cache-onepiece
     runs-on: ubuntu-latest
@@ -620,7 +579,7 @@ jobs:
   mtgban-ci:
     needs: [style, test-nodatastore, test-magic, test-lorcana,
             test-riftbound, test-onepiece, test-yugioh, test-fleshandblood,
-            test-pokemon, test-gundam, test-palworld]
+            test-pokemon, test-gundam]
     if: always()
     runs-on: ubuntu-latest
 

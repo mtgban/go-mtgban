@@ -282,7 +282,6 @@ var Games = map[matcher.Game]string{
 	matcher.GameGundam:        "GUNDAM_PATH",
 	matcher.GameLorcana:       "LORCANA_PATH",
 	matcher.GameOnePiece:      "ONEPIECE_PATH",
-	matcher.GamePalworld:      "PALWORLD_PATH",
 	matcher.GamePokemon:       "POKEMON_PATH",
 	matcher.GameRiftbound:     "RIFTBOUND_PATH",
 	matcher.GameYuGiOh:        "YUGIOH_PATH",

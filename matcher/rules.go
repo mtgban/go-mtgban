@@ -90,7 +90,7 @@ type GameRules interface {
 	// code - Flesh and Blood, One Piece, Gundam, Yu-Gi-Oh - everything but
 	// the ordinal itself, through PlainOrdinal. A number reduced to nothing
 	// is answered two ways, and each game says which: the games numbering
-	// behind a code, Palworld among them, yield nothing for a number
+	// behind a code yield nothing for a number
 	// carrying no ordinal, since a word like DON is not the ordinal a
 	// search folds towards, while Magic, Pokemon and Lorcana hand such a
 	// number back, there being no other number for a person to write. The

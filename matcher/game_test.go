@@ -25,7 +25,6 @@ func TestGameNames(t *testing.T) {
 		{matcher.GameFleshAndBlood, "fleshandblood"},
 		{matcher.GamePokemon, "pokemon"},
 		{matcher.GameGundam, "gundam"},
-		{matcher.GamePalworld, "palworld"},
 	} {
 		if string(tt.game) != tt.want {
 			t.Errorf("game is %q, want %q", string(tt.game), tt.want)
@@ -34,8 +33,8 @@ func TestGameNames(t *testing.T) {
 			t.Errorf("%q is not in AllGames", tt.game)
 		}
 	}
-	if len(matcher.AllGames) != 9 {
-		t.Errorf("AllGames holds %d games, want 9; add the new one to this test too", len(matcher.AllGames))
+	if len(matcher.AllGames) != 8 {
+		t.Errorf("AllGames holds %d games, want 8; add the new one to this test too", len(matcher.AllGames))
 	}
 }
 

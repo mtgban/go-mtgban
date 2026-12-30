@@ -16,7 +16,6 @@ const (
 	GameFleshAndBlood Game = "fleshandblood"
 	GamePokemon       Game = "pokemon"
 	GameGundam        Game = "gundam"
-	GamePalworld      Game = "palworld"
 )
 
 // AllGames is every game above, in a settled order: the official list, for a
@@ -31,5 +30,4 @@ var AllGames = []Game{
 	GameFleshAndBlood,
 	GamePokemon,
 	GameGundam,
-	GamePalworld,
 }

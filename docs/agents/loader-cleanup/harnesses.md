@@ -25,7 +25,7 @@ def walk(x, path, out):
             walk(v, p, out)
     elif isinstance(x, list):
         for v in x: walk(v, path + '[]', out)
-for g in ['lorcana', 'riftbound', 'onepiece', 'yugioh', 'fleshandblood', 'pokemon', 'gundam', 'palworld']:
+for g in ['lorcana', 'riftbound', 'onepiece', 'yugioh', 'fleshandblood', 'pokemon', 'gundam']:
     data = json.load(open(env[g.upper() + '_PATH']))['data']
     if g == 'riftbound':
         data = [b for b in data['pageProps']['page']['blades'] if b['type'] == 'riftboundCardGallery'][0]
@@ -46,7 +46,7 @@ The `Card` fields each loader's literal sets, side by side:
 
 ```python
 import re
-games = ['lorcana', 'riftbound', 'onepiece', 'yugioh', 'fleshandblood', 'pokemon', 'gundam', 'palworld']
+games = ['lorcana', 'riftbound', 'onepiece', 'yugioh', 'fleshandblood', 'pokemon', 'gundam']
 def keys(src):
     i = src.index('matcher.Card{') + len('matcher.Card{'); depth, j = 1, i
     while depth:
@@ -159,7 +159,7 @@ func TestZZReplay(t *testing.T) {
 ```
 
 `ZZ_GAME=<game> ZZ_DIR=<dir> ZZ_OUT=<file> go test -count=1 -run '^TestZZReplay$' ./cardmarket/`
-on each side, then `diff`. Gundam and Palworld have no Cardmarket index.
+on each side, then `diff`. Gundam has no Cardmarket index.
 This replay skips the bridge and the game passes (`claimByID`, `giveWay`,
 `disownBridged`); to grade products rather than diff loaders, use the walk in
 `../cardmarket-census/`.
@@ -213,7 +213,7 @@ The catalog replay needs only an unpacked
 path and no other:
 
 ```sh
-unset LORCANA_PATH RIFTBOUND_PATH ONEPIECE_PATH YUGIOH_PATH FLESHANDBLOOD_PATH POKEMON_PATH GUNDAM_PATH PALWORLD_PATH
+unset LORCANA_PATH RIFTBOUND_PATH ONEPIECE_PATH YUGIOH_PATH FLESHANDBLOOD_PATH POKEMON_PATH GUNDAM_PATH
 <GAME>_PATH=<datastore> REPLAY_CATALOG=<catalog.json> REPLAY_OUT=<side>.txt \
   go test -count=1 -run '^TestReplayCatalogNames$' ./internal/vocabulary/
 ```

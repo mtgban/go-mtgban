@@ -8,8 +8,8 @@ inventories and buylists from many card stores and marketplaces,
 normalizes every listing to a canonical card identity, and computes arbitrage
 opportunities between them. Magic: The Gathering is the primary game; others
 are supported alongside it - Disney Lorcana, Riftbound (the League of
-Legends TCG), One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon, Gundam and
-Palworld - each with its own datastore, its own matching rules, and its own
+Legends TCG), One Piece, Yu-Gi-Oh, Flesh and Blood, Pokemon and
+Gundam - each with its own datastore, its own matching rules, and its own
 set of scraper targets.
 
 The system has three layers. `cmd/bantool` runs the scrapers under scheduled
@@ -28,7 +28,7 @@ internal/matchrun/                                   the loop all three share
 ─────────────────────────────────────────────
 matcher/                                             game-agnostic core
   + matcher/{magic,lorcana,riftbound,onepiece,     per-game loaders & rules
-      yugioh,fleshandblood,pokemon,gundam,palworld}    (one per game)
+      yugioh,fleshandblood,pokemon,gundam}             (one per game)
 ─────────────────────────────────────────────
 mtgban/                                              interfaces, records, analysis
 ```
@@ -357,7 +357,7 @@ The package is **game-agnostic core plus one package per game**. Core owns the
 `Backend` data model, the `Match()` skeleton, normalization, the search API and
 the sealed-product API; the `matcher/<game>` packages (`magic`,
 `lorcana`, `riftbound`, `onepiece`, `yugioh`, `fleshandblood`, `pokemon`,
-`gundam`, `palworld`) each own their datastore loader and the game-specific
+`gundam`) each own their datastore loader and the game-specific
 identification logic that core dispatches through the `GameRules` interface.
 The dependency runs one way only - the game packages import core, core never
 imports a game package - which is what keeps the vocabularies from bleeding
@@ -377,8 +377,8 @@ func RegisteredGames() []Game                  // registration order
 
 Each game package has a `register.go` whose `init()` calls `RegisterGame`,
 under the name of its own package - `"magic"`, `"lorcana"`, `"riftbound"`,
-`"onepiece"`, `"yugioh"`, `"fleshandblood"`, `"pokemon"`, `"gundam"`,
-`"palworld"` - so a consumer activates a game with a blank import and pays
+`"onepiece"`, `"yugioh"`, `"fleshandblood"`, `"pokemon"`, `"gundam"` -
+so a consumer activates a game with a blank import and pays
 for nothing it does not use:
 
 ```go
@@ -503,7 +503,7 @@ Lorcana, Pokemon and Riftbound read `BaseSetSize` from the datastore's
 `baseSetSize`; the other datastores publish none. Each loader sets a
 card's `Language` to `"English"` where the datastore names none (Lorcana,
 One Piece, Yu-Gi-Oh, Flesh and Blood and Pokemon through
-`cmp.Or(card.Language, "English")`; Riftbound, Gundam and Palworld, whose
+`cmp.Or(card.Language, "English")`; Riftbound and Gundam, whose
 datastores publish no language, always), on
 purpose: core `Match`'s language filter drops candidates whose `Language`
 differs from English whenever more than one survives, so leaving the field
@@ -536,7 +536,7 @@ every base card). Each printing is registered in the finishes its card's
 `printings` list publishes, keyed by `FinishSlug`; most of the game is sold
 in one finish only, and a card with no usable printing is skipped. The
 gallery publishes no language, so the loader sets `"English"` itself, as the
-Gundam and Palworld loaders do.
+Gundam loader does.
 
 **Building a backend.** A datastore game's loader calls
 `matcher.NewBackend(spaces...)` (`datastore.go`), which makes the maps and
@@ -824,7 +824,7 @@ The pipeline:
    aliases ("Alpha" → "Limited Edition Alpha", Universes Beyond names, …),
    variation-implies-edition rules ("Invocation" → Amonkhet Invocations),
    Commander-product parsing, and a terminal `default: switch inCard.Name` of
-   per-card fixups. Lorcana, Palworld and Riftbound keep the default
+   per-card fixups. Lorcana and Riftbound keep the default
    `AdjustEdition`, whose `AliasEdition` trims the storefront noise ("Disney Lorcana: …",
    "Riftbound: League of Legends …", a trailing "Singles"). Core then
    returns `ErrUnsupported` for a listing saying "Oversize" when the card
@@ -903,7 +903,7 @@ channel *and* a found-but-invalid-promo-tag signal.
 Each game package has the same shape: a `Load()` datastore converter, a
 `rules.go` holding the `GameRules` implementation, a `register.go` whose
 `init()` calls `RegisterGame`, and a golden replay suite
-kept inside the package. Lorcana and Palworld keep to those source files;
+kept inside the package. Lorcana keeps to those source files;
 the others add a `table.go` and/or a `promolabels.go` (the promo-type
 word list a game's storefronts spell out, checked against the published
 datastore by `internal/vocabulary`; One Piece keeps the table itself in
@@ -922,7 +922,7 @@ minting and lookups), `inputcard.go` (the promo wording a listing says),
 What differs between the games is how much identification logic each needs.
 
 The datastore loaders come in two shapes. One Piece, Yu-Gi-Oh, Flesh
-and Blood, Pokemon, Gundam and Palworld publish one entry per finish, folded
+and Blood, Pokemon and Gundam publish one entry per finish, folded
 into products with `GroupProducts` keyed by the TCGplayer id (else a
 per-game fallback: `fabId`, `tcgdexId`, the Yu-Gi-Oh number) and given their
 finishes by `SoldFinishes` (Yu-Gi-Oh files every run under its own slug
@@ -984,7 +984,7 @@ hooks its own catalog forces. `DefaultRules` implements the hooks
 `AdjustName`, `AliasEdition`, `FilterCards` and `PlainNumber` itself.
 `FinalizeCandidates` and `IsToken` fall through to `DefaultRules` - a
 genuine no-op - for all of them, and `FilterPrintings` for all but Pokemon.
-Lorcana, Palworld and Riftbound also take `DefaultRules.AdjustEdition`, which
+Lorcana and Riftbound also take `DefaultRules.AdjustEdition`, which
 applies the game's own `AliasEdition` and nothing else. A few override one hook further
 where their catalog has a real, narrow case to handle: Lorcana and Yu-Gi-Oh
 give `IsUnsupported` real logic at `StageWording` (Lorcana drops
@@ -1011,8 +1011,7 @@ public code ("OGN-066a/298" → "66a") and refuses promo sets unless explicitly
 targeted; One Piece, Yu-Gi-Oh, Flesh and Blood and Gundam share
 `matcher.PlainOrdinal` for the ordinal a person actually types
 (`PlainNumber`, §2.1's "Data model"), while Lorcana trims ★ and letters,
-Riftbound `*`, Pokemon letters and zero padding, and Palworld splits its
-code from the rarity tail.
+Riftbound `*`, and Pokemon letters and zero padding.
 
 ### 2.6 Sealed products (`matcher/sealed`) & search API (`matcher/api.go`)
 
@@ -1229,7 +1228,6 @@ that regenerates expectations after intentional changes:
 | Yu-Gi-Oh | `matcher/yugioh/matcher_test.go` | `matcher/yugioh/testdata/yugioh_test_data.json` | `YUGIOH_PATH` | `-update-yugioh` |
 | Flesh and Blood | `matcher/fleshandblood/matcher_test.go` | `matcher/fleshandblood/testdata/fleshandblood_test_data.json` | `FLESHANDBLOOD_PATH` | `-update-fleshandblood` |
 | Gundam | `matcher/gundam/matcher_test.go` | `matcher/gundam/testdata/gundam_test_data.json` | `GUNDAM_PATH` | `-update-gundam` |
-| Palworld | `matcher/palworld/matcher_test.go` | `matcher/palworld/testdata/palworld_test_data.json` | `PALWORLD_PATH` | `-update-palworld` |
 | Pokemon | `matcher/pokemon/matcher_test.go` | `matcher/pokemon/testdata/pokemon_test_data.json` | `POKEMON_PATH` | `-update-pokemon` |
 
 These are the regression harness for the heuristic tables. Run the relevant
@@ -2462,8 +2460,8 @@ duplicate listing once the card's own listing turns up.
 | Package | Service & auth | Notes |
 |---|---|---|
 | `tcgplayer` | OAuth via `go-tcgplayer` + cookie-authed marketplace APIs | The table-driven market, index and sealed scrapers every game prices through (see below), plus the SYP-list scraper (Magic, Pokemon, `QuantityPriority`; NM, or LP for a card listed in no NM); TCG Direct modeled as a Vendor with net-after-fees pricing. The per-seller scraper and the cookie, cart and seller clients are exported for tools and are not registered; `preprocess.go` is on no scrape path, only `cmd/tcgid4scryfall` calls it |
-| `cardmarket` | `Index` takes no credentials; `Market` and `Sealed` use OAuth 1.0 HMAC-SHA1 (gentle retry) | `Index` is a **Market** (`MarketNames → MKM Low/Trend`, `MetadataOnly`, `Family="MKM"`); `Market` prices live listings as `Cardmarket`/`Cardmarket Powersellers`/`Cardmarket UK` (`MKM`/`MKMPS`/`MKMUK`), strictly one request at a time and pre-filtered by the site's price snapshot (`BAN_API_KEY`); `Sealed` prices sealed product; `Index` and `Market` share the `resolver` and need the id catalog (`CARDMARKET_CATALOG_PATH`) and, per `BridgeUseOf`, the CardTrader bridge; EUR→USD; every game but Palworld, each built from an `matcher.Game` and mapped to Cardmarket's id inside the package |
-| `cardtrader` | Bearer token | `Market` (**Market**, seller tiers, each with a graded twin (`CTGraded`, `CT0Graded`, `CT1DRGraded`) whose slabs are read from the listing's description, `Family="CT"`, `CountryFlag="EU"`); every game, each built from a `matcher.Game` and mapped to Card Trader's id inside the package; `Sealed` mirror for all but Palworld; bulk upload + cart APIs |
+| `cardmarket` | `Index` takes no credentials; `Market` and `Sealed` use OAuth 1.0 HMAC-SHA1 (gentle retry) | `Index` is a **Market** (`MarketNames → MKM Low/Trend`, `MetadataOnly`, `Family="MKM"`); `Market` prices live listings as `Cardmarket`/`Cardmarket Powersellers`/`Cardmarket UK` (`MKM`/`MKMPS`/`MKMUK`), strictly one request at a time and pre-filtered by the site's price snapshot (`BAN_API_KEY`); `Sealed` prices sealed product; `Index` and `Market` share the `resolver` and need the id catalog (`CARDMARKET_CATALOG_PATH`) and, per `BridgeUseOf`, the CardTrader bridge; EUR→USD; every game, each built from an `matcher.Game` and mapped to Cardmarket's id inside the package |
+| `cardtrader` | Bearer token | `Market` (**Market**, seller tiers, each with a graded twin (`CTGraded`, `CT0Graded`, `CT1DRGraded`) whose slabs are read from the listing's description, `Family="CT"`, `CountryFlag="EU"`); every game, each built from a `matcher.Game` and mapped to Card Trader's id inside the package; `Sealed` mirror for all of them; bulk upload + cart APIs |
 | `cardkingdom` | Public pricelist via `go-cardkingdom`; the storefront through cloudscraper for slabs | Buylist at every condition from its published grade schedule, with price ratios; `CreditMultiplier 1.3`; out-of-stock listings kept for their link, with the `Card Kingdom (last known)` (`CKBLLast`) sub-vendor; singles + `sealed.go` + `graded.go` (slabs, as `CKGraded`, read page by page from the storefront) are separate scrapers |
 | `magicstronghold` | The shop's public JSON API, one request a set, a set a second | Canadian; Magic, Pokemon, One Piece, Lorcana, Riftbound and Flesh and Blood singles, retail and buylist (CAD); matched by the Scryfall id (Magic) or TCGplayer product id (the rest) in the picture's name and the finish, by name where the picture is the shop's own; bulk is left off the buylist, whose lower grades follow its published shares. `magicstronghold_sealed` prices sealed product by name, of Yu-Gi-Oh and Gundam too but not of Riftbound, and what the shop pays for it; see [magicstronghold/README.md](magicstronghold/README.md) |
 | `manapool` | Public JSON API | Scrapers `Manapool` (aggregate, `MatchID` by Scryfall id, `NoQuantityInventory`), `Graded` (slabs, as `MPGraded`, from the list of unique singles, whose grader and grade are fields of their own), `Index` (`MetadataOnly`) and `Sealed` |
@@ -2479,7 +2477,7 @@ duplicate listing once the card's own listing turns up.
 | `facetofacegames` | Partner API key (`F2F_KEY`), one daily NDJSON export per game | Canadian store, shorthand `F2F`, retail and buylist from one row each (CAD, retail only where `qty` has copies in stock, `CreditMultiplier 1.3`; a Played copy on sale is listed at SP, a foil's at MP; the buylist files a Played offer at SP and MP, a foil's at MP alone, and is floored as `abugames`' is); singles for Magic, Pokemon, Lorcana, Riftbound and Yu-Gi-Oh, sealed for those and One Piece. Magic matches by Scryfall id, with the TCGplayer id deciding where the two land on different cards (token sheets); the rest by TCGplayer id and finish, a Pokemon row only where its title writes the number of the printing the id names. Links append the partner id as `?dt_id=<id>` to the row's product page |
 | `shopify` | Tokenless Shopify Storefront API, a page a second | One scraper per row of its store table: `astralgames`, `axionnow`, `cardmonstergames`, `fusiongaming`, `gametheory`, `gamezilla`, `hairyt`, `hobbiesville`, `kingdomtitans`, `pokemonplug`, `smokeandmirrors`, `spankys`, `stompinggrounds`, `totalcards`, `trolltrader`, `unioncounty` and `wizardtower`; retail alone but for `hobbiesville`, whose StorePass buylist is read through `internal/storepass`, for Magic and the games its row names, in each price's own currency (`NoQuantityInventory`); matches by set code and collector number, then by wording, and Kingdom of the Titans by TCGplayer id. All but `cardmonstergames` and `gametheory` have a `_sealed` scraper too, as do `collectorstore`, `paladincards` and `thegamecapital`, which have no other row here, by the store's own id first, then by name; see [shopify/README.md](shopify/README.md) |
 | `ideal808` | The shop's own HTML product pages, 144 listings each, on one host for retail and one for the buylist, a page a second | Magic, Pokemon, Yu-Gi-Oh, One Piece, Lorcana, Riftbound, Flesh and Blood and Gundam singles, retail and buylist (USD); matched by the TCGplayer product id in the picture's name and the finish; the buylist's lower grades follow its published shares. `ideal808_sealed` prices the sealed product of all but Flesh and Blood by the same id, retail alone; see [ideal808/README.md](ideal808/README.md) |
-| `bigcommerce` | The storefront GraphQL API of the shops on BigCommerce, with the token their home page hands every visitor; one category walked per game, a page a second | One table row per shop, so far the UK's Magic Madhouse, shorthand `MMADHOUSE` (GBP): Magic, Pokemon, Yu-Gi-Oh and Lorcana singles, retail alone; the product code gives Magic and Lorcana numbers, the title the others'. `magicmadhouse_sealed` prices its sealed product, of those games and of One Piece, Riftbound, Gundam and Palworld, by the store's own id first, then by name; see [bigcommerce/README.md](bigcommerce/README.md) |
+| `bigcommerce` | The storefront GraphQL API of the shops on BigCommerce, with the token their home page hands every visitor; one category walked per game, a page a second | One table row per shop, so far the UK's Magic Madhouse, shorthand `MMADHOUSE` (GBP): Magic, Pokemon, Yu-Gi-Oh and Lorcana singles, retail alone; the product code gives Magic and Lorcana numbers, the title the others'. `magicmadhouse_sealed` prices its sealed product, of those games and of One Piece, Riftbound and Gundam, by the store's own id first, then by name; see [bigcommerce/README.md](bigcommerce/README.md) |
 | `cardsphere` | `CARDSPHERE_AUTH`, the value of the site's `cardsphere-remember-5` login cookie (one page every 3s) | Magic buylist-only, from members' standing offers; matches by Cardsphere id, through the Scryfall ids of the site's public daily pricing file where the datastore lacks one; an expired cookie fails the run; `BuyPrice ×0.87` fee **and** `CreditMultiplier 1.1` |
 | `mtgstocks` | Public API, fixed `curl` User-Agent | Unregistered, not run by bantool; MetadataOnly index (average/market interests) |
 
@@ -2501,7 +2499,6 @@ var tcgGames = map[matcher.Game]int{
     matcher.GameFleshAndBlood: tcgplayer.CategoryFleshAndBlood,
     matcher.GamePokemon:          tcgplayer.CategoryPokemon,
     matcher.GameGundam:           tcgplayer.CategoryGundam,
-    matcher.GamePalworld:         tcgplayer.CategoryPalworld,
 }
 ```
 
@@ -2537,7 +2534,7 @@ listing id; see [tokyomtg/README.md](tokyomtg/README.md)), `miniaturemarket` (se
 and listed in store credit, so a price is divided by the `CreditMultiplier 1.3`
 before it is published as cash; every set walked under the 2,880 rows each listing
 stops at),
-`bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh and Palworld,
+`bazaarofmagic_sealed` (EUR, Dutch, every game but Yu-Gi-Oh,
 by the store's own id first, then by name),
 `strikezone` (category pages, Magic, Lorcana, Pokemon and Flesh and Blood, no
 identifiers), `wisdomguild` (JPY, Magic retail alone: the cheapest in-line

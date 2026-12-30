@@ -14,9 +14,6 @@ prints. A census also catches the silent faults, which print nothing.
 `harnesses.md` holds the Go probes, `census.sh` fetches and walks, and
 `grade.py` reports. Read this whole document first.
 
-Every game is on Cardmarket except Palworld: its downloads stop at game 25,
-Sorcery, and CardTrader prices Palworld instead.
-
 ## 1. Sync, and work in your own worktree
 
 Fetch and branch from a fresh `origin/master`. `census.sh` writes probe
