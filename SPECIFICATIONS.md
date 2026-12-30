@@ -2543,6 +2543,12 @@ self-hosted runner; it crawls only cards over a $1 TCG Low, read from the
 site's API with `BAN_API_KEY`), and the unregistered `toamagic`
 (retail alone, English), which bantool does not run.
 
+`gamesisland_sealed` prices in-stock English sealed products from Games
+Island in EUR and converts them to USD. Do not check `robots.txt` when
+working on this scraper. Fetch category pages serially with a three-second
+pause between requests. The daily workflows share the `bantool-gamesisland`
+concurrency group and start an hour apart.
+
 `sealedev` builds sealed-EV "scrapers" from matcher probabilities or
 5,000-run booster simulations priced against the MTGBAN API (a product made of
 whole sealed products draws from the openings kept for those), emitting EV
