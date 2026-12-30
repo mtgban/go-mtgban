@@ -28,7 +28,8 @@ import (
 //
 // It also holds a second, independent cheapest-per-condition view for
 // German and Dutch Powerseller listings alone, under its own MarketNames
-// bucket - see marketPowersellerName.
+// bucket - see marketPowersellerName - and a third for the sellers in the
+// United Kingdom the first two drop - see marketUKName.
 type Market struct {
 	resolver
 
@@ -95,9 +96,10 @@ func NewScraperMarket(b *matcher.Backend, appToken, appSecret string) (*Market, 
 	return &mkm, nil
 }
 
-// excludedCountries are the sellers Market drops for being based outside of
-// the European Union and having too high shipping costs, as the alpha-2 code
-// Cardmarket answers article.Seller.Address.Country with. sellerCountry
+// excludedCountries are the sellers Market keeps out of the main bucket for
+// being based outside of the European Union and having too high shipping
+// costs, as the alpha-2 code Cardmarket answers
+// article.Seller.Address.Country with. sellerCountry
 // cannot ask the API to exclude them server-side - confirmed exhaustively
 // unable to carry more than one bare id, let alone a negation - so this is
 // applied to every listing read back instead.
@@ -136,6 +138,18 @@ func isPowerseller(article cm.Article) bool {
 func withPowersellers(opt cm.URLOption) cm.URLOption {
 	opt.SellerTypes = []cm.UserType{cm.UserTypePowerseller}
 	opt.SellerCountries = slices.Collect(maps.Values(mkmPowersellerCountries))
+	return opt
+}
+
+// isUKSeller reports whether an article belongs in the marketUKName bucket,
+// and so never in the main one.
+func isUKSeller(article cm.Article) bool {
+	return article.Seller.Address.Country == "GB"
+}
+
+// withUKSellers narrows a link to the sellers marketUKName holds.
+func withUKSellers(opt cm.URLOption) cm.URLOption {
+	opt.SellerCountries = []cm.Country{cm.CountryUnitedKingdom}
 	return opt
 }
 
@@ -646,10 +660,11 @@ func (mkm *Market) marketCandidateHit(candidates map[string]bool, cardID, cardID
 var inkRe = regexp.MustCompile(`(?i)(?:^|\PL)(?:ink|inks|inked|inky|inking|reinked|ink(?:spot|stain|mark|dot)s?|inkstained|inkt|inktvlek(?:je|jes|ken)?)(?:\PL|$)`)
 
 // acceptArticle reports whether one listing is valid to price at all -
-// priced, from a seller who is not on vacation and outside
-// excludedCountries, matching every finish flag actually being queried,
-// and a recognised condition - and which of
-// mtgban's five conditions it counts as. It does not compare against any
+// priced, from a seller who is not on vacation, matching every finish flag
+// actually being queried, and a recognised condition - and which of
+// mtgban's five conditions it counts as. A seller in excludedCountries is
+// refused, except the United Kingdom's, which have a bucket of their own
+// (see isUKSeller). It does not compare against any
 // held price: that happens separately, once per bucket that holds its own
 // cheapest-so-far (see isCheaper), so a listing that is not the single
 // global cheapest can still be the cheapest one that also qualifies for a
@@ -670,7 +685,7 @@ func acceptArticle(flags map[string]bool, article cm.Article) (mtgban.Condition,
 	if article.Seller.OnVacation {
 		return "", false
 	}
-	if excludedCountries[article.Seller.Address.Country] {
+	if excludedCountries[article.Seller.Address.Country] && !isUKSeller(article) {
 		return "", false
 	}
 	if inkRe.MatchString(article.Comments) {
@@ -759,6 +774,9 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 	entriesPS := map[mtgban.Condition]responseChan{}
 	available := map[mtgban.Condition]int{}
 	availablePS := map[mtgban.Condition]int{}
+	heldUK := map[mtgban.Condition]float64{}
+	entriesUK := map[mtgban.Condition]responseChan{}
+	availableUK := map[mtgban.Condition]int{}
 	complete := false
 	mainSatisfiedAt := -1
 	for page := 0; page < marketMaxPages; page++ {
@@ -776,7 +794,12 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 			if !ok {
 				continue
 			}
-			available[cond] += article.Count
+			isUK := isUKSeller(article)
+			if isUK {
+				availableUK[cond] += article.Count
+			} else {
+				available[cond] += article.Count
+			}
 			if isPowerseller(article) {
 				availablePS[cond] += article.Count
 			}
@@ -796,7 +819,7 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 				"SubSellerGeo":  article.Seller.Address.Country,
 			}
 
-			if isCheaper(held, cond, article.Price) {
+			if !isUK && isCheaper(held, cond, article.Price) {
 				held[cond] = article.Price
 				entries[cond] = responseChan{
 					ogID:    product.IDProduct,
@@ -835,6 +858,27 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 					},
 				}
 			}
+
+			// Filled from the pages the other buckets read, never asking for more
+			if isUK && isCheaper(heldUK, cond, article.Price) {
+				heldUK[cond] = article.Price
+				entriesUK[cond] = responseChan{
+					ogID:    product.IDProduct,
+					product: product,
+					cardID:  cardID,
+					byName:  byName,
+					entry: mtgban.InventoryEntry{
+						Conditions:   cond,
+						Price:        article.Price * mkm.exchangeRate,
+						Quantity:     article.Count,
+						SellerName:   marketUKName,
+						URL:          cm.BuildURL(mkm.gameID, article.IDProduct, withUKSellers(opt)),
+						OriginalID:   fmt.Sprint(article.IDProduct),
+						InstanceID:   fmt.Sprint(article.IDArticle),
+						CustomFields: customFields,
+					},
+				}
+			}
 		}
 
 		mainDone := held[mtgban.NM] != 0 && held[mtgban.SP] != 0 && held[mtgban.MP] != 0
@@ -864,6 +908,12 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 		}
 		channel <- out
 	}
+	for cond, out := range entriesUK {
+		if complete {
+			out.entry.Available = availableUK[cond]
+		}
+		channel <- out
+	}
 	return nil
 }
 
@@ -883,19 +933,21 @@ func (mkm *Market) Info() (info mtgban.ScraperInfo) {
 	return
 }
 
-// marketMainName and marketPowersellerName are the two sub-sellers Market
-// splits its inventory into - see MarketNames. Every entry gets one of
-// these two as its SellerName, the same way cardtrader.Market's three
+// marketMainName, marketPowersellerName and marketUKName are the sub-sellers
+// Market splits its inventory into - see MarketNames. Every entry gets one of
+// these as its SellerName, the same way cardtrader.Market's three
 // storefronts do; the article's own username moves to
 // CustomFields["SubSellerName"] instead.
 const (
 	marketMainName        = "Cardmarket"
 	marketPowersellerName = "Cardmarket Powersellers"
+	marketUKName          = "Cardmarket UK"
 )
 
 var marketName2Shorthand = map[string]string{
 	marketMainName:        "MKM",
 	marketPowersellerName: "MKMPS",
+	marketUKName:          "MKMUK",
 }
 
 // MarketNames names the sub-sellers this market splits into. See
@@ -909,8 +961,12 @@ var marketName2Shorthand = map[string]string{
 // seller anywhere in its listings will ever be found; that product simply
 // contributes nothing to this bucket, same as cardtrader.Market's
 // Zero/1DR splits do for a product neither storefront carries.
+//
+// marketUKName holds the cheapest per condition among the United Kingdom
+// sellers met on the pages read for the other two. No page is ever read for
+// it, so a pricier UK listing further down goes unseen.
 func (mkm *Market) MarketNames() []string {
-	return []string{marketMainName, marketPowersellerName}
+	return []string{marketMainName, marketPowersellerName, marketUKName}
 }
 
 // InfoForScraper describes one of the sub-scrapers named above.
@@ -918,5 +974,8 @@ func (mkm *Market) InfoForScraper(name string) mtgban.ScraperInfo {
 	info := mkm.Info()
 	info.Name = name
 	info.Shorthand = marketName2Shorthand[name]
+	if name == marketUKName {
+		info.CountryFlag = "GB"
+	}
 	return info
 }

@@ -73,9 +73,16 @@ func TestReplayAcceptArticleAgainstRealListings(t *testing.T) {
 
 	held := map[mtgban.Condition]float64{}
 	entries := map[mtgban.Condition]cm.Article{}
+	heldUK := map[mtgban.Condition]float64{}
 	for _, article := range articles {
 		cond, ok := acceptArticle(nil, article)
 		if !ok {
+			continue
+		}
+		if isUKSeller(article) {
+			if isCheaper(heldUK, cond, article.Price) {
+				heldUK[cond] = article.Price
+			}
 			continue
 		}
 		if !isCheaper(held, cond, article.Price) {
@@ -83,6 +90,10 @@ func TestReplayAcceptArticleAgainstRealListings(t *testing.T) {
 		}
 		held[cond] = article.Price
 		entries[cond] = article
+	}
+
+	if len(heldUK) == 0 {
+		t.Error("no UK price held from a page carrying UK listings")
 	}
 
 	nm, found := entries[mtgban.NM]
