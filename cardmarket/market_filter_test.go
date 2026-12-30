@@ -110,6 +110,39 @@ func TestBanPriceDecodesEtched(t *testing.T) {
 	}
 }
 
+// TestBanSnapshotKnowsAnotherReleasesIDs pins a snapshot keyed by the ids
+// another release gives the cards.
+func TestBanSnapshotKnowsAnotherReleasesIDs(t *testing.T) {
+	b := &matcher.Backend{UUIDs: map[string]*matcher.CardObject{
+		"card": {Card: matcher.Card{Finish: matcher.FinishNonfoil}},
+		"foil": {Card: matcher.Card{Finish: matcher.FinishFoil}, Foil: true},
+
+		// Listed in foil alone when the snapshot's plain id was made
+		"grown_nf": {Card: matcher.Card{Finish: matcher.FinishNonfoil}},
+		"grown_f":  {Card: matcher.Card{Finish: matcher.FinishFoil}, Foil: true},
+	}}
+	const body = `{"retail":{"card_nf":{"MKMTrend":{"regular":1}},"foil_f":{"MKMTrend":{"foil":2}},
+		"grown":{"MKMTrend":{"foil":4}}},
+		"buylist":{"foil_f":{"CK":{"foil":3}}}}`
+	snap, err := parseBanSnapshot([]byte(body), matcher.GameMagic)
+	if err != nil {
+		t.Fatal(err)
+	}
+	snap.respell(b)
+	if got := snap.retail("card", "MKMTrend"); got != 1 {
+		t.Errorf("nonfoil trend = %v, want 1", got)
+	}
+	if got := snap.retail("foil", "MKMTrend"); got != 2 {
+		t.Errorf("foil trend = %v, want 2", got)
+	}
+	if got := snap.firstBuylist("foil", []string{"CK"}); got != 3 {
+		t.Errorf("foil buylist = %v, want 3", got)
+	}
+	if got := snap.retail("grown_nf", "MKMTrend"); got != 0 {
+		t.Errorf("nonfoil trend = %v, want none from the foil's price", got)
+	}
+}
+
 func TestBanPriceValue(t *testing.T) {
 	tests := []struct {
 		name string

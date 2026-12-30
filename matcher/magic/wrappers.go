@@ -1,8 +1,48 @@
 package magic
 
 import (
+	"strings"
+
 	"github.com/mtgban/go-mtgban/matcher"
 )
+
+// finishSuffixes are the endings an id names its finish by, in the order a
+// plain id is tried in.
+var finishSuffixes = []struct{ suffix, finish string }{
+	{suffixNonfoil, matcher.FinishNonfoil},
+	{suffixFoil, matcher.FinishFoil},
+	{suffixEtched, matcher.FinishEtched},
+}
+
+// CurrentID returns a card id as this datastore spells it, for an id that
+// comes from outside it: a store's dump, a saved list, another release's
+// prices. A plain id may name its card in any finish, nonfoil first, while a
+// suffixed one stands for that finish alone, so a finish this datastore does
+// not list is never answered with the one it does. An id it cannot place,
+// another game's included, is returned unchanged.
+func CurrentID(b *matcher.Backend, id string) string {
+	_, found := b.UUIDs[id]
+	if found {
+		return id
+	}
+	for _, f := range finishSuffixes {
+		_, found := b.UUIDs[id+f.suffix]
+		if found {
+			return id + f.suffix
+		}
+	}
+	for _, f := range finishSuffixes {
+		plain, cut := strings.CutSuffix(id, f.suffix)
+		if !cut {
+			continue
+		}
+		co, found := b.UUIDs[plain]
+		if found && co.Finish == f.finish {
+			return plain
+		}
+	}
+	return id
+}
 
 // The Has*Printing helpers answer whether any printing of a name carries a
 // given Magic treatment, delegating to the core generic with the Magic

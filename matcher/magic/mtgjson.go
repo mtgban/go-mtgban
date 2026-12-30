@@ -2286,8 +2286,9 @@ func duplicateCards(sets map[string]*Set, base, code, tag string, numbers []stri
 }
 
 const (
-	suffixFoil   = "_f"
-	suffixEtched = "_e"
+	suffixNonfoil = "_nf"
+	suffixFoil    = "_f"
+	suffixEtched  = "_e"
 )
 
 // colorNames spells MTGJSON's color letters by name ("W" is "white"), the

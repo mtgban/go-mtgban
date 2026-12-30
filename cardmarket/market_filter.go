@@ -6,12 +6,15 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"net/http"
+	"slices"
 	"strings"
 
 	cm "github.com/mtgban/go-cardmarket"
 
 	"github.com/mtgban/go-mtgban/matcher"
+	"github.com/mtgban/go-mtgban/matcher/magic"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
@@ -195,11 +198,45 @@ func (snap *banSnapshot) firstBuylist(uuid string, sources []string) float64 {
 	return 0
 }
 
-// loadBanSnapshot fetches game's own price snapshot, the one the offline
+// finish is the finish the price came under, the wire's own word for it.
+func (p *banPrice) finish() string {
+	switch {
+	case p == nil:
+		return ""
+	case p.Regular != 0:
+		return matcher.FinishNonfoil
+	case p.Foil != 0:
+		return matcher.FinishFoil
+	}
+	return matcher.FinishEtched
+}
+
+// respell files every price under the id b knows its card by: the site may
+// run another release, which spells ids its own way. A plain id can stand
+// for a finish b no longer lists first, so a price that came under another
+// finish than the card's is dropped.
+func (snap *banSnapshot) respell(b *matcher.Backend) {
+	for _, side := range []map[string]map[string]*banPrice{snap.Retail, snap.Buylist} {
+		for _, id := range slices.Collect(maps.Keys(side)) {
+			uuid := magic.CurrentID(b, id)
+			if uuid == id {
+				continue
+			}
+			prices := side[id]
+			delete(side, id)
+			maps.DeleteFunc(prices, func(_ string, price *banPrice) bool {
+				return price.finish() != b.UUIDs[uuid].Finish
+			})
+			side[uuid] = prices
+		}
+	}
+}
+
+// loadBanSnapshot fetches the price snapshot of b's game, the one the offline
 // pre-filter reads. sig authenticates it - bantool reads it from the
 // BAN_API_KEY env var, the same key sealedev's own price loader uses.
-func loadBanSnapshot(ctx context.Context, game matcher.Game, sig string) (*banSnapshot, error) {
-	link := fmt.Sprintf(banAPIURL, game, sig)
+func loadBanSnapshot(ctx context.Context, b *matcher.Backend, sig string) (*banSnapshot, error) {
+	link := fmt.Sprintf(banAPIURL, b.Game, sig)
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet, link, http.NoBody)
 	if err != nil {
 		return nil, err
@@ -219,7 +256,12 @@ func loadBanSnapshot(ctx context.Context, game matcher.Game, sig string) (*banSn
 	if err != nil {
 		return nil, err
 	}
-	return parseBanSnapshot(data, game)
+	snap, err := parseBanSnapshot(data, b.Game)
+	if err != nil {
+		return nil, err
+	}
+	snap.respell(b)
+	return snap, nil
 }
 
 // parseBanSnapshot decodes one game's price snapshot body, split out from

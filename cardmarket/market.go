@@ -266,7 +266,7 @@ func (mkm *Market) Load(ctx context.Context) error {
 	if _, filtered := marketFilterParams[mkm.gameID]; filtered {
 		switch {
 		case mkm.banPriceKey != "":
-			snap, err := loadBanSnapshot(ctx, mkm.backend.Game, mkm.banPriceKey)
+			snap, err := loadBanSnapshot(ctx, mkm.backend, mkm.banPriceKey)
 			if err != nil {
 				return fmt.Errorf("loading the price snapshot to pre-filter this catalog: %w", err)
 			}
