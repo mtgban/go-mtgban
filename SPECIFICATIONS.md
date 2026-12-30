@@ -2546,7 +2546,10 @@ site's API with `BAN_API_KEY`), and the unregistered `toamagic`
 `gamesisland_sealed` prices in-stock English sealed products from Games
 Island in EUR and converts them to USD. Do not check `robots.txt` when
 working on this scraper. Fetch category pages serially with a three-second
-pause between requests. The daily workflows share the `bantool-gamesisland`
+pause between requests. Identify the Go client with a User-Agent and stop
+on a validation page. The numeric basket wrapper id is the product's
+`OriginalID`. Match `gamesislandId` first, skip ignored ids, then resolve
+by name only on products without a Games Island id. The daily workflows share the `bantool-gamesisland`
 concurrency group and start an hour apart.
 
 `sealedev` builds sealed-EV "scrapers" from matcher probabilities or

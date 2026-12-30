@@ -21,6 +21,8 @@ import (
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+const sealedIDName = "gamesislandId"
+
 const category = "https://games-island.eu/c/"
 
 type catalog struct {
@@ -52,6 +54,7 @@ func init() {
 // GamesIsland holds the last complete inventory.
 type GamesIsland struct {
 	backend     *matcher.Backend
+	productMap  map[string]string
 	logCallback mtgban.LogCallbackFunc
 	inventory   mtgban.InventoryRecord
 	updated     time.Time
@@ -59,7 +62,18 @@ type GamesIsland struct {
 
 // NewScraperSealed matches Games Island listings against b.
 func NewScraperSealed(b *matcher.Backend) *GamesIsland {
-	return &GamesIsland{backend: b}
+	g := &GamesIsland{backend: b, productMap: map[string]string{}}
+	for _, uuid := range b.GetSealedUUIDs() {
+		co, err := b.GetUUID(uuid)
+		if err != nil {
+			continue
+		}
+		id := co.Identifiers[sealedIDName]
+		if id != "" {
+			g.productMap[id] = uuid
+		}
+	}
+	return g
 }
 
 func (g *GamesIsland) printf(format string, args ...any) {
@@ -97,6 +111,7 @@ func (g *GamesIsland) Load(ctx context.Context) error {
 		mtgban.WithHTTPCheckRedirect(func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }),
 	)
 	inv := mtgban.InventoryRecord{}
+	priced := map[string]mtgban.SealedVia{}
 	seen := map[string]bool{}
 	c := catalogs[g.backend.Game]
 	for _, shelf := range c.shelves {
@@ -117,6 +132,7 @@ func (g *GamesIsland) Load(ctx context.Context) error {
 			if err != nil {
 				return err
 			}
+			req.Header.Set("User-Agent", "go-mtgban/1.0 (+https://github.com/mtgban/go-mtgban)")
 			resp, err := client.Do(req)
 			if err != nil {
 				return err
@@ -125,7 +141,7 @@ func (g *GamesIsland) Load(ctx context.Context) error {
 				resp.Body.Close()
 				return fmt.Errorf("%s: %s", page, resp.Status)
 			}
-			next, err := g.parse(resp.Body, req.URL, inv, rate)
+			next, err := g.parse(resp.Body, req.URL, inv, priced, rate)
 			resp.Body.Close()
 			if err != nil {
 				return fmt.Errorf("%s: %w", page, err)
@@ -133,6 +149,8 @@ func (g *GamesIsland) Load(ctx context.Context) error {
 			page = next
 		}
 	}
+	byID, bridged, named := mtgban.CountSealedVia(priced)
+	g.printf("Priced %d products by id, %d through a bridge, %d by name", byID, bridged, named)
 	if len(inv) == 0 {
 		return mtgban.ErrInventoryLoad
 	}
@@ -187,13 +205,67 @@ func productName(game matcher.Game, title string) string {
 	return name + " " + extra
 }
 
-func (g *GamesIsland) parse(r io.Reader, base *url.URL, inv mtgban.InventoryRecord, rate float64) (string, error) {
+// The wrapper and basket form share the numeric product id on each shelf.
+var wrapperID = regexp.MustCompile(`^result-wrapper_buy_form_([0-9]+)$`)
+
+var errValidation = errors.New("Games Island returned a browser validation page instead of products")
+
+func (g *GamesIsland) matchProduct(id, title string) mtgban.SealedMatch {
+	m := mtgban.SealedMatch{StoreID: id, Name: title}
+	name := productName(g.backend.Game, title)
+	if name == "" {
+		m.Via = mtgban.SealedSkipped
+		return m
+	}
+	if uuid, ok := g.productMap[id]; ok {
+		m.UUID = uuid
+		m.Via = mtgban.SealedByID
+		return m
+	}
+	if g.backend.IgnoresSealedID(sealedIDName, id) {
+		m.Via = mtgban.SealedSkipped
+		m.Reason = mtgban.SealedIgnored
+		return m
+	}
+	uuid, err := g.backend.ResolveSealed(name)
+	m.Via = mtgban.SealedRefused
+	if err != nil {
+		if errors.Is(err, matcher.ErrUnsupported) {
+			m.Via = mtgban.SealedSkipped
+			return m
+		}
+		m.Reason = err.Error()
+		var alias *matcher.AliasingError
+		if errors.As(err, &alias) {
+			m.Reason = fmt.Sprintf("%v %v", err, alias.Probe())
+		}
+		return m
+	}
+	co, err := g.backend.GetUUID(uuid)
+	if err != nil {
+		m.Reason = err.Error()
+		return m
+	}
+	if co.Identifiers[sealedIDName] != "" {
+		m.Reason = "product holds its own id"
+		return m
+	}
+	m.UUID = uuid
+	m.Via = mtgban.SealedByName
+	return m
+}
+
+func (g *GamesIsland) parse(r io.Reader, base *url.URL, inv mtgban.InventoryRecord, priced map[string]mtgban.SealedVia, rate float64) (string, error) {
 	doc, err := goquery.NewDocumentFromReader(r)
 	if err != nil {
 		return "", err
 	}
 	products := doc.Find("#p-l .p-c")
 	if products.Length() == 0 {
+		text := strings.ToLower(doc.Text())
+		if strings.Contains(text, "validating") || strings.Contains(text, "captcha") {
+			return "", errValidation
+		}
 		return "", errors.New("missing product list")
 	}
 	for _, row := range products.EachIter() {
@@ -202,8 +274,16 @@ func (g *GamesIsland) parse(r io.Reader, base *url.URL, inv mtgban.InventoryReco
 		}
 		link := row.Find("a.title")
 		title := strings.TrimSpace(link.Text())
-		name := productName(g.backend.Game, title)
-		if name == "" {
+		id := ""
+		parts := wrapperID.FindStringSubmatch(row.AttrOr("id", ""))
+		if parts != nil {
+			id = parts[1]
+		}
+		match := g.matchProduct(id, title)
+		if match.Via == mtgban.SealedRefused {
+			g.printf("%s %q: %s", id, title, match.Reason)
+		}
+		if match.UUID == "" {
 			continue
 		}
 		u, err := base.Parse(link.AttrOr("href", ""))
@@ -215,20 +295,16 @@ func (g *GamesIsland) parse(r io.Reader, base *url.URL, inv mtgban.InventoryReco
 		if err != nil || price <= 0 {
 			return "", fmt.Errorf("invalid price %q for %q", raw, title)
 		}
-		id, err := g.backend.ResolveSealed(name)
+		err = inv.AddUnique(match.UUID, &mtgban.InventoryEntry{Price: price * rate, URL: u.String(), OriginalID: id})
 		if err != nil {
-			var alias *matcher.AliasingError
-			if errors.As(err, &alias) {
-				g.printf("%s: %v %v", title, err, alias.Probe())
-			} else if !errors.Is(err, matcher.ErrUnsupported) {
-				g.printf("%s: %v", title, err)
-			}
+			g.printf("%s %q: %v", id, title, err)
 			continue
 		}
-		err = inv.Add(id, &mtgban.InventoryEntry{Price: price * rate, URL: u.String()})
-		if err != nil {
-			g.printf("%s: %v", title, err)
+		key := id
+		if key == "" {
+			key = u.String()
 		}
+		priced[key] = match.Via
 	}
 	next := doc.Find(`[rel="next"][href], .pagination .next a[href]`).First().AttrOr("href", "")
 	if next == "" {
