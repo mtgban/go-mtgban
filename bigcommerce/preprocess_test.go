@@ -97,9 +97,22 @@ func TestMagic(t *testing.T) {
 		{"Zombie Token (#7) | Innistrad", "ME-ISD-407T", kind("Tokens"), "Zombie|TISD|7|nonfoil"},
 		{"Zendikar Rising Double-Faced Token #7 | Zendikar Rising", "ME-ZNR-419T", kind("Tokens"), ""},
 		{"Island (#27) Azorius Guild Kit - Island | Ravnica Allegiance Guild Kits", "ME-GK2-027C", nil, "Island|GK2|27|nonfoil"},
-		// Several printings fit
-		{"Centrifuge (3/6) | Unfinity", "ME-UNF-203RA", nil, ""},
+		// The letter of an attraction or a neon ink is part of the number
+		{"Centrifuge (3/6) | Unfinity", "ME-UNF-203RA", nil, "Centrifuge|UNF|203a|nonfoil"},
+		{"Cavern of Souls (Blue Neon Ink) | Lost Caverns of Ixalan", "ME-LCI-410CM", nil, "Cavern of Souls|LCI|410c|foil"},
+		// Oversized cards are filed in sets of their own, or in the deck's
+		{"Plane - The Dark Barony | Planechase", "ME-HOP-832P", nil, "The Dark Barony|OHOP|6|nonfoil"},
+		{"Plane - Esper | March of the Machine Commander", "ME-MOC-049P", nil, "Esper|MOC|49|nonfoil"},
+		{"Numot, the Devastator (Oversized Foil) | Commander", "ME-CMD-915O", nil, "Numot, the Devastator|OCMD|215|foil"},
+		// The set has the card once, whatever its number says
+		{"Horned Turtle | Portal", "ME-POR-058C", nil, "Horned Turtle|POR|57|nonfoil"},
+		{"Goblin Warchief (FNM foil) | Promotional Cards", "ME-016-GOB", nil, "Goblin Warchief|F16|5|foil"},
+		// Mystery Booster cannot have a later set's card
+		{"Colossal Dreadmaw | Mystery Booster", "ME-MB1-D05C", nil, "Colossal Dreadmaw|PLST|XLN-180|nonfoil"},
+		{"Plains (#290) (foil) - Condition: Mint / Near Mint | Ravnica: City of Guilds", "ME-RAV-790C", nil, "Plains|RAV|290|foil"},
+		{"Strip Mine (Even Terraces) | Antiquities", "ME-ATQ-086R", nil, "Strip Mine|ATQ|82b|nonfoil"},
 		// Not a card
+		{"Blink (Front Summary Card) | Jumpstart 2022", "ME-J22-T01", nil, ""},
 		{"Reality Fracture Play Booster Box | Reality Fracture", "WTCD59200001B", nil, ""},
 	})
 }

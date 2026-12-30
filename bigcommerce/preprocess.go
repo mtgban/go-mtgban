@@ -22,6 +22,9 @@ type listing struct {
 	setCode string
 	numbers []string
 
+	// filed is the set of a promo or a reprint, whose code has another.
+	filed string
+
 	// total is how many cards the set of a Pokemon card numbers.
 	total string
 

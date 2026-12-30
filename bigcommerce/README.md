@@ -37,9 +37,17 @@ or none.
 adds 500 to the number, `ME-ZEN-735C` of 235, or has a letter for its
 hundreds, `ME-WOE-C78R` of 278. `MX` is a card of The List, and a `T` a token.
 The number is used where the set has the card under it. Promos, and some old
-sets, are numbered the shop's own way, so their wording decides. An `AM` code
-is an Ampersand promo, which has the number of the set's own foil. Mystery
-Booster cards are filed in The List.
+sets, are numbered the shop's own way, so their wording decides, and after it
+the set the promo's event has. A card the set has only once needs neither. An
+`AM` code is an Ampersand promo, which has the number of the set's own foil.
+The last letter of an attraction's code is that of its number, and an `O` is an
+oversized card, filed like most planes and schemes in a set of its own.
+
+Mystery Booster cards are filed in The List, under the number of the set they
+come from. Of several, those of sets released after Mystery Booster are ruled
+out.
+
+Summary, code, punch and checklist cards are skipped without a log line.
 
 **Pokemon.** The title has the number, and the shop's field the set. League
 promos, alternate arts and theme deck prints share the number of the set's
