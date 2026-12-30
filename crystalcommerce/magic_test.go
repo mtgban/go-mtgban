@@ -53,6 +53,8 @@ func TestMagic(t *testing.T) {
 		{"Swamp (314) - (Tall Grass)", "Mirage", "Swamp|MIR|342|nonfoil"},
 		{"Plains (334)", "Tempest", "Plains|TMP|334|nonfoil"},
 		{"Mountain (211)", "Portal", ""},
+		{"Forest - Foil (Judge Promo)", "Promos - Judge", "Forest|P23|10|foil"},
+		{"Forest - Full Art - Foil DCI Judge Promo", "Promos - Judge", "Forest|J14|5★|foil"},
 		{"Thought Vessel - Future Frame", "Mystery Booster Commander Edition", "Thought Vessel|MBC|78|nonfoil"},
 		{"Brainstorm - Borderless", "Teenage Mutant Ninja Turtles Eternal-Legal", "Brainstorm|PZA|4|nonfoil"},
 		// Told by the year, and by what a pack could hold
