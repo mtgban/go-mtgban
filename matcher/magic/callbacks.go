@@ -499,7 +499,7 @@ var simpleFilterCallbacks = map[string]cardFilterCallback{
 	"PGRN": draftweekendCheck,
 	"PRNA": draftweekendCheck,
 
-	"G14": judgeLandCheck,
+	"J14": judgeLandCheck,
 	"P23": judgeLandCheck,
 }
 
@@ -524,15 +524,11 @@ var complexFilterCallbacks = map[string][]cardFilterCallback{
 	"PLST": {listNumberCompare, listEditionCheck},
 }
 
+// judgeLandCheck tells the lands Judge Academy gave out in 2023 from those of
+// 2014, which a listing means unless it says otherwise.
 func judgeLandCheck(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Card) bool {
-	if (inCard.Contains("14") && !strings.HasSuffix(card.Number, SuffixSpecial)) ||
-		inCard.Contains("23") && strings.HasSuffix(card.Number, SuffixSpecial) {
-		return true
-	} else if !inCard.Contains("14") && strings.HasSuffix(card.Number, SuffixSpecial) ||
-		!inCard.Contains("23") && !strings.HasSuffix(card.Number, SuffixSpecial) {
-		return true
-	}
-	return false
+	is2023 := inCard.Contains("23") || inCard.Contains("Academy")
+	return is2023 != (card.SetCode == "P23")
 }
 
 func listNumberCompare(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Card) bool {
