@@ -447,6 +447,8 @@ var simpleFilterCallbacks = map[string]cardFilterCallback{
 
 	"BRO": babOrBuyaboxRetroCheck,
 
+	"DSK": doubleExposureCheck,
+
 	"THB": foilMisprint,
 	"STX": foilMisprint,
 	"SHM": foilMisprint,
@@ -878,6 +880,12 @@ func etchedCheck(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Ca
 		return true
 	}
 	return false
+}
+
+// Duskmourn's double exposures go by number, since only their foils are tagged
+func doubleExposureCheck(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Card) bool {
+	num, _ := strconv.Atoi(card.Number)
+	return inCard.Contains("Double Exposure") != (num >= 351 && num <= 367)
 }
 
 func thickDisplayCheck(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Card) bool {

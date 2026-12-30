@@ -98,13 +98,6 @@ func preprocess(b *matcher.Backend, cardName, edition, variant string) (*matcher
 		if strings.Contains(variant, "Retro") {
 			edition = "BRR"
 		}
-	case "Duskmourn: House of Horror":
-		// A legend's showcase is its double exposure; the textured showcase
-		// says so.
-		if strings.Contains(variant, "Showcase") && !strings.Contains(variant, "Textured") &&
-			hasDoubleExposure(b, cardName) {
-			variant = strings.Replace(variant, "Showcase", "Borderless", 1)
-		}
 	case "Mystery Booster Cards":
 		// A listing naming its original set, "Mortify (C18)", says which,
 		// unless it names it by a code the datastore does not use ("DVD").
@@ -197,19 +190,6 @@ func emblemName(b *matcher.Backend, edition, walker string) string {
 		return found[0]
 	}
 	return name
-}
-
-// hasDoubleExposure reports whether Duskmourn prints cardName with a double
-// exposure, which only its foil names.
-func hasDoubleExposure(b *matcher.Backend, cardName string) bool {
-	ids, _ := b.SearchEquals(cardName)
-	for _, id := range ids {
-		co, err := b.GetUUID(id)
-		if err == nil && co.SetCode == "DSK" && slices.Contains(co.PromoTypes, magic.PromoTypeDoubleExposure) {
-			return true
-		}
-	}
-	return false
 }
 
 // secretLairSet answers the one Secret Lair set printing cardName when Secret

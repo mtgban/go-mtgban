@@ -37,6 +37,12 @@ func TestMatch(t *testing.T) {
 		{binderPOS, "Trokin High Guard [The List]", "NM-Mint", "LIST-P02-TROKIN-HIGH-GUARD-EN-NF-1", "Trokin High Guard|PLST|P02-26|nonfoil"},
 		{binderPOS, "Sphinx's Revelation (Retro) (Serialized) [Ravnica Remastered]", "LP+ Moncton Foil", "RVR-383-RETRO-SERIALIZED-EN-FO-1", "Sphinx's Revelation|RVR|383z|foil"},
 		{binderPOS, "Noble Hierarch (Toppers) [Double Masters]", "Near Mint", "Z0MTGDouble1-0Noble Hierarch", "Noble Hierarch|2XM|352|nonfoil"},
+		// The double exposure, not the textured foil nor the regular card
+		{binderPOS, "Tyvar, the Pummeler (Showcase) [Duskmourn: House of Horror]", "Near Mint", "Z0MTGDuskMrn-0Tyvar, the Pummeler", "Tyvar, the Pummeler|DSK|353|nonfoil"},
+		{binderPOS, "Kaito, Bane of Nightmares (Showcase) [Duskmourn: House of Horror]", "Near Mint Foil", "Z0MTGDuskMrn-F5Kaito, Bane of Nightmares", "Kaito, Bane of Nightmares|DSK|354|foil"},
+		{binderPOS, "Kaito, Bane of Nightmares (Showcase) (Textured) [Duskmourn: House of Horror]", "Near Mint Foil", "Z0MTGDuskMrn-F5Kaito, Bane of Nightmares", "Kaito, Bane of Nightmares|DSK|409|foil"},
+		{binderPOS, "Kaito, Bane of Nightmares (Borderless) [Duskmourn: House of Horror]", "Near Mint", "Z0MTGDuskMrn-0Kaito, Bane of Nightmares", "Kaito, Bane of Nightmares|DSK|328|nonfoil"},
+		{binderPOS, "Marina Vendrell (Showcase) [Duskmourn: House of Horror]", "Near Mint Foil", "Z0MTGDuskMrn-F5Marina Vendrell", "Marina Vendrell|DSK|360|foil"},
 		// A treated foil under the number of the card's other foil
 		{binderPOS, "Vesuva (Halo Foil) [Secret Lair Countdown Kit]", "Near Mint Foil", "SLC-22-HF-EN-FO-1", "Vesuva|SLC|49|foil"},
 		{binderPOS, "Morska, Undersea Sleuth (Display Commander) [Murders at Karlov Manor Commander]", "LP+ Fredericton Foil", "MKC-51-EN-FO-4", "Morska, Undersea Sleuth|MKC|51|etched"},

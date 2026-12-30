@@ -526,6 +526,11 @@ func (Rules) AdjustEdition(b *matcher.Backend, inCard *matcher.InputCard) {
 	case inCard.Edition == "Commander Legends" && isShowcase(inCard):
 		variation = "Etched"
 
+	// Only the textured foil of a double exposure wears the showcase frame
+	case inCard.Edition == "Duskmourn: House of Horror" && isShowcase(inCard) && !inCard.Contains("Textured") &&
+		b.HasPrinting(inCard.Name, "promo_type", PromoTypeDoubleExposure, "DSK"):
+		variation = strings.Replace(variation, "Showcase", "Double Exposure", 1)
+
 	// Planechase deduplication
 	case inCard.Contains("Planechase") && len(b.MatchInSet(inCard.Name, "DCI")) != 0 && (isRelease(inCard) || isDCIPromo(inCard) || isWPNGateway(inCard)):
 		edition = b.Sets["DCI"].Name

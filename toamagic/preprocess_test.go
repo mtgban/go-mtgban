@@ -30,6 +30,7 @@ func TestListingResolvesToItsPrinting(t *testing.T) {
 		{"Niko, Light of Hope", "Duskmourn: House of Horror", "Foil Showcase", "DSK", "355", true},
 		{"Niko, Light of Hope", "Duskmourn: House of Horror", "Textured Foil Showcase", "DSK", "410", true},
 		{"Kona, Rescue Beastie", "Duskmourn: House of Horror", "Showcase", "DSK", "358", false},
+		{"Kaito, Bane of Nightmares", "Duskmourn: House of Horror", "Showcase", "DSK", "354", false},
 		{"Come Back Wrong", "Duskmourn: House of Horror", "Showcase", "DSK", "309", false},
 		{"The Aetherspark", "Aetherdrift", "First-Place Foil", "DFT", "496", true},
 		{"Valkyrie's Call", "Foundations", "Mana Foil Borderless", "FDN", "371", true},
