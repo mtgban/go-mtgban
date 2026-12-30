@@ -242,6 +242,11 @@ func isGalaxyFoil(c *matcher.InputCard) bool {
 	return matcher.Contains(c.Variation, "Galaxy")
 }
 
+// isRainbowFoil reports a rainbow foil, which a double rainbow foil is not.
+func isRainbowFoil(c *matcher.InputCard) bool {
+	return c.Contains("Rainbow") && !c.Contains("Double Rainbow")
+}
+
 // isSurgeFoil reports the surge foiling, in either field.
 func isSurgeFoil(c *matcher.InputCard) bool {
 	return strings.Contains(strings.ToLower(c.Variation), "surge") ||

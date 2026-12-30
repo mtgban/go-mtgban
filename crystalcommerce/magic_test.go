@@ -99,6 +99,12 @@ func TestMagicFrames(t *testing.T) {
 		{"Lair of the Hydra - Dungeon Module", "Adventures in the Forgotten Realms", "Lair of the Hydra|AFR|356|nonfoil"},
 		{"Samwise the Stouthearted - Foil - Bundle Promo", "Promo: Bundle", "Samwise the Stouthearted|LTR|449|foil"},
 		{"Chandra's Regulator - Core Set 2020 Bundle Promo", "Promo: Bundle", "Chandra's Regulator|PM20|131|foil"},
+		// Not the bonus card, a foil of its own
+		{"Wilhelt, the Rotcleaver - Rainbow Foil", "Secret Lair Drop Series", "Wilhelt, the Rotcleaver|SLD|2285★|foil"},
+		{"Kiora, Behemoth Beckoner - Rainbow Foil", "Secret Lair Drop Series", "Kiora, Behemoth Beckoner|SLD|1700★|foil"},
+		{"Lava Dart - Rainbow Foil", "Secret Lair Drop Series", "Lava Dart|SLD|2037★|foil"},
+		{"Lava Dart - Raised Foil", "Secret Lair Drop Series", "Lava Dart|SLD|2042|foil"},
+		{"Wilhelt, the Rotcleaver - Retro Frame Foil", "Secret Lair Drop Series", "Wilhelt, the Rotcleaver|SLD|862|foil"},
 		// Not the textured foil
 		{"Tyvar, the Pummeler - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|nonfoil"},
 		// A set of nothing but showcase cards goes without saying
