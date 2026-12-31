@@ -2285,7 +2285,7 @@ func duplicateCards(sets map[string]*Set, base, code, tag string, numbers []stri
 }
 
 const (
-	suffixNonfoil = "_nf"
+	suffixNonfoil = "_n"
 	suffixFoil    = "_f"
 	suffixEtched  = "_e"
 )

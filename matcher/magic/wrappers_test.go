@@ -15,7 +15,7 @@ func TestCurrentID(t *testing.T) {
 		"etchedonly": matcher.FinishEtched,
 		"copy_alt":   matcher.FinishNonfoil,
 
-		"new_nf":    matcher.FinishNonfoil,
+		"new_n":     matcher.FinishNonfoil,
 		"new_f":     matcher.FinishFoil,
 		"newfoil_f": matcher.FinishFoil,
 		"newetch_e": matcher.FinishEtched,
@@ -25,22 +25,22 @@ func TestCurrentID(t *testing.T) {
 
 	for id, want := range map[string]string{
 		"both":         "both",
-		"both_nf":      "both",
+		"both_n":       "both",
 		"both_f":       "both_f",
 		"foilonly_f":   "foilonly",
 		"etchedonly_e": "etchedonly",
-		"copy_alt_nf":  "copy_alt",
-		"new":          "new_nf",
+		"copy_alt_n":   "copy_alt",
+		"new":          "new_n",
 		"newfoil":      "newfoil_f",
 		"newetch":      "newetch_e",
 		"unknown":      "unknown",
 		"":             "",
 
 		// A finish the card is not listed in is not its other one
-		"both_e":      "both_e",
-		"foilonly_nf": "foilonly_nf",
-		"copy_alt_f":  "copy_alt_f",
-		"new_e":       "new_e",
+		"both_e":     "both_e",
+		"foilonly_n": "foilonly_n",
+		"copy_alt_f": "copy_alt_f",
+		"new_e":      "new_e",
 	} {
 		got := CurrentID(b, id)
 		if got != want {
