@@ -490,7 +490,7 @@ language maps (`LanguageCode2LanguageTag` and its inverse).
   (LEGITA/DRKITA/4EDALT, the foreign black-border language sets such as
   FBBFR and FWBDE from `languageSets`, `packLike`, and the SLD/PURL JPN
   language dupes; see `docs/foreign-black-border-languages.md`). Every copy's UUID
-  carries its tag (`_ita`, `_alt`, `_jpn`); only a copy filed in its
+  carries its tag (`_ita`, `_a`, `_jpn`); only a copy filed in its
   original's set carries it on the number too, and a copy in the original's
   language loses a tie to it (`FinalizeCandidates`).
 - Same-name double-faced cards collapse to one name, flagged via
@@ -605,8 +605,13 @@ A few of those deserve their own note:
 **UUID scheme and finishes.** The source datastore's UUID identifies a
 printing; a card that exists in several finishes registers each one
 explicitly in `Card.FoilUUIDs`, a finish → UUID map the loaders populate.
-Magic's carry a suffix there (`_f` for foil, `_e` for etched, and
-split foil printings also carry `★`/`†` number suffixes). The datastore games
+Magic's are the printing's uuid plus the finish, always: `_n` for nonfoil,
+`_f` for foil, `_e` for etched, even where the printing is sold in one finish
+(split foil printings also carry `★`/`†` number suffixes). An Alternate Fourth
+Edition copy, nonfoil alone, is the printing's uuid plus `_a`. mtgjson's bare
+uuid is therefore no card id of ours, only an external one (`IDSpaceMTGJSON`),
+and a sealed product keeps its uuid as is. `magic.CurrentID(b, id)` reads an id
+that another release spelled, bare ones included. The datastore games
 key every finish by the name TCGplayer prices it under (`FinishSlug`:
 `nonfoil`, `coldfoil`, `1steditionholofoil`), read off the finish the entry
 publishes and never off its uuid; `nonfoil` and `foil` also name the printings

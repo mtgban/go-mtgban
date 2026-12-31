@@ -2,7 +2,7 @@
 
 **Status:** Accepted
 **Date:** 2026-06-28 (amended 2026-08-08 for the game-agnostic matcher;
-2026-09-14 for the `mtgban.Game` type)
+2026-09-14 for the `mtgban.Game` type; 2026-12-31 for finishes in Magic ids)
 **Deciders:** Maintainer (Vittorio Giovara)
 
 > **Amendment note.** The decision below was not reversed; the world it
@@ -67,7 +67,7 @@ process.
 Every record keys on a single canonical identity — the **mtgmatcher UUID**.
 Its value is the native card id of whichever game's datastore is loaded:
 
-- **Magic:** the MTGJSON `uuid` (`mtgmatcher/magic/mtgjson.go`).
+- **Magic:** the MTGJSON `uuid` plus the finish (`mtgmatcher/magic/mtgjson.go`).
 - **Lorcana:** the LorcanaJSON numeric card id rendered as a decimal string —
   the loader sets `UUID: fmt.Sprint(card.ID)` in `mtgmatcher/lorcana/lorcana.go`
   — so a Lorcana uuid looks like `1040`.
@@ -81,8 +81,8 @@ the uuid scheme comes along with it, because the loader is what mints the
 uuids.)*
 
 A uuid identifies a **(printing, finish) pair**, not merely a printing. Magic
-lets the nonfoil printing keep mtgjson's bare id and suffixes the others — `_f`
-for foil, `_e` for etched, both declared in `mtgmatcher/backend.go`. Every
+suffixes mtgjson's bare id with the finish, always — `_n` for nonfoil, `_f`
+for foil, `_e` for etched (see the 2026-12-31 amendment). Every
 datastore game takes its uuids as datastore-gen publishes them: one per
 printing TCGplayer prices, ending in that printing's name, as Ariel - Singing
 Mermaid's `1951`, `1951_coldfoil` and `1951_holofoil` do. A loader reads the
@@ -206,3 +206,21 @@ loader attaches its rules through `Backend.Complete`. `ExternalIdentifiers`
 is one map per id space (MTGJSON, Scryfall, TCGplayer, Multiverse,
 Cardmarket); a bare id walks the first three, and the other two answer only
 through `ConvertID`. Every game keeps a replay corpus beside its rules.
+
+## Amendment (2026-12-31)
+
+A Magic uuid names its finish always: `X_n`, `X_f`, `X_e`, where `X` is
+mtgjson's uuid, or the one the loader mints for a language copy or a token
+pairing. An Alternate Fourth Edition copy is `X_a`: the set was never sold in
+foil, so the letter stands for its finish too. Sealed products keep their bare
+uuid.
+
+The bare `X` used to go to whichever finish came first: nonfoil, else foil,
+else etched. When mtgjson added or dropped a finish, `X` came to mean another
+card, and everything stored under it (prices, alerts, saved lists) followed
+the wrong one. That happened to 104 ids between 2026-10-28 and 2026-11-22.
+
+`_n` is spelled out, rather than left bare, so that a bare id is never one of
+ours: an id written before this change is recognizable as old, and code that
+confuses mtgjson's ids with ours fails on every card instead of only on the
+foil-only ones. `magic.CurrentID` reads an id in either spelling.

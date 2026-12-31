@@ -280,9 +280,9 @@ func TestDerivedTokenPairTakesItsFaceProduct(t *testing.T) {
 		number string
 		faces  []string
 	}{
-		{"94180", false, "Angel // Cat", "1//2", []string{"20ac0df6-bb34-549c-8fa5-5d43da39e9de"}},
-		{"94696", false, "Elf Warrior // Gargoyle", "24//27", []string{"07163036-315e-554a-bfc0-16028503d1be"}},
-		{"533867", true, "Dog // Cat", "1516//1517", []string{"b038f379-b2fa-52ba-b9f9-b689ab164edd", "d455d547-bb4c-5999-8561-b7cbe0ac2871"}},
+		{"94180", false, "Angel // Cat", "1//2", []string{"20ac0df6-bb34-549c-8fa5-5d43da39e9de_n"}},
+		{"94696", false, "Elf Warrior // Gargoyle", "24//27", []string{"07163036-315e-554a-bfc0-16028503d1be_n"}},
+		{"533867", true, "Dog // Cat", "1516//1517", []string{"b038f379-b2fa-52ba-b9f9-b689ab164edd_f", "d455d547-bb4c-5999-8561-b7cbe0ac2871_f"}},
 	} {
 		id, err := testBackend.MatchID(probe.tcgID, probe.foil)
 		if err != nil {
@@ -519,7 +519,7 @@ func TestMatchTokenPairingAnchorsEitherHalf(t *testing.T) {
 	realDatastore(t)
 
 	const scryfallID = "29c4e4f2-0040-4490-b357-660d729ad9cc"
-	const wantUUID = "8eb8dc6d-0fe3-594e-91ad-92ffc189e4a9"
+	const wantUUID = "8eb8dc6d-0fe3-594e-91ad-92ffc189e4a9_n"
 	if testBackend.ConvertID(matcher.IDSpaceScryfall, scryfallID) == "" {
 		t.Fatal("Cat (C17) scryfallId not present in this datastore")
 	}
@@ -826,6 +826,7 @@ func TestDeriveTokenPairsCrossSetFallsBackRatherThanDrops(t *testing.T) {
 	face := func(uuid, setCode, name string) *matcher.CardObject {
 		return &matcher.CardObject{Card: matcher.Card{
 			UUID: uuid, SetCode: setCode, Name: name, Number: "1", Layout: "token",
+			Identifiers: map[string]string{"mtgjsonId": uuid},
 		}}
 	}
 	const a, b = "00000000-0000-5000-8000-00000000000a", "00000000-0000-5000-8000-00000000000b"
@@ -843,7 +844,7 @@ func TestDeriveTokenPairsCrossSetFallsBackRatherThanDrops(t *testing.T) {
 		"TBBB": {Code: "TBBB", ParentCode: "BBB"},
 	}
 
-	derived := deriveTokenPairs(sets, uuids, map[string]string{})
+	derived := deriveTokenPairs(sets, uuids, map[string]string{}, nil)
 	if len(derived) != 1 {
 		t.Fatalf("deriveTokenPairs minted %d pairings, want 1: a pairing whose faces share no ancestor must fall back rather than drop the row", len(derived))
 	}
@@ -894,7 +895,7 @@ func TestDeriveTokenPairsLeavesFaceProductOfAnotherShape(t *testing.T) {
 	sets, uuids := heldFaceFixture(true)
 	tcgIDs := map[string]string{"1": a}
 
-	derived := deriveTokenPairs(sets, uuids, tcgIDs)
+	derived := deriveTokenPairs(sets, uuids, tcgIDs, nil)
 	if len(derived) != 1 {
 		t.Fatalf("deriveTokenPairs minted %d pairings, want 1", len(derived))
 	}
@@ -914,7 +915,7 @@ func TestDeriveTokenPairsRefusesOutsideHolder(t *testing.T) {
 		sets, uuids := heldFaceFixture(false, c)
 		tcgIDs := map[string]string{"1": first}
 
-		derived := deriveTokenPairs(sets, uuids, tcgIDs)
+		derived := deriveTokenPairs(sets, uuids, tcgIDs, nil)
 		if len(derived) != 1 {
 			t.Fatalf("filed at %s: deriveTokenPairs minted %d pairings, want 1", first, len(derived))
 		}
@@ -1022,7 +1023,7 @@ func TestTokenPairAgrees(t *testing.T) {
 
 	pairUUID := func(a, z string) string {
 		key := newPairKey(a, z)
-		return tokenPairUUID(key.a, key.b)
+		return ownUUID(tokenPairUUID(key.a, key.b), matcher.FinishNonfoil)
 	}
 	list := pairUUID("d0f1bef6-bb56-5f70-b3a9-3987d529b675", "f8ca07e3-9212-555d-984f-2551a9c6bb34")
 	surge := pairUUID("014c729a-bbdc-5569-afe8-7155ec517de7", "12701ec9-8bdf-585d-9209-edbca76e2122")
@@ -1040,7 +1041,7 @@ func TestTokenPairAgrees(t *testing.T) {
 		{list, "Citizen // Citizen", false},
 		{list, "Cat", false},
 		{surge, "Spawn Token (16/23) (Surge Foil) // Blue Horror Token (20/23)", true},
-		{"d0f1bef6-bb56-5f70-b3a9-3987d529b675", "Cat // Citizen", false},
+		{"d0f1bef6-bb56-5f70-b3a9-3987d529b675_n", "Cat // Citizen", false},
 	} {
 		got := TokenPairAgrees(testBackend, tt.uuid, tt.name)
 		if got != tt.want {

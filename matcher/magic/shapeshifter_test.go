@@ -17,10 +17,10 @@ func TestShapeshifterTokenRenameKeepsRealCardByEdition(t *testing.T) {
 		edition string
 		want    string
 	}{
-		{"4ED", "53b8c030-d92e-5d30-96a6-0ae6ff682aeb"},
-		{"5ED", "9a040a5b-4d0f-59b6-bce6-7ceb53f8f97a"},
-		{"ATQ", "484f1f05-d8e9-5ef3-a8b8-07a9edc23f5e"},
-		{"Renaissance", "800d535e-6894-5995-affa-bbc23345caac"},
+		{"4ED", "53b8c030-d92e-5d30-96a6-0ae6ff682aeb_n"},
+		{"5ED", "9a040a5b-4d0f-59b6-bce6-7ceb53f8f97a_n"},
+		{"ATQ", "484f1f05-d8e9-5ef3-a8b8-07a9edc23f5e_n"},
+		{"Renaissance", "800d535e-6894-5995-affa-bbc23345caac_n"},
 	} {
 		in := &matcher.InputCard{Name: "Shapeshifter", Edition: tc.edition}
 		id, err := b.Match(in)

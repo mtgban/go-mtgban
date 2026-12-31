@@ -180,7 +180,7 @@ func TestProcessEntryMovesSkuFaceToSheet(t *testing.T) {
 		edition, setCode string
 		want             string
 	}{
-		{Card{ID: "738567", Name: "Spirit Token (2/19) // Treasure Token (17/19)", Quantity: 1, Price: "0.49", TCGplayerID: 5434620}, "af3f43ba-5ccd-5df8-bb7b-5b26307c67b1", "Kamigawa: Neon Dynasty", "NEO", "Spirit // Treasure"},
+		{Card{ID: "738567", Name: "Spirit Token (2/19) // Treasure Token (17/19)", Quantity: 1, Price: "0.49", TCGplayerID: 5434620}, "af3f43ba-5ccd-5df8-bb7b-5b26307c67b1_n", "Kamigawa: Neon Dynasty", "NEO", "Spirit // Treasure"},
 	} {
 		mint := NewScraper(b)
 		mint.processEntry(map[int]string{tt.card.TCGplayerID: tt.face}, tt.card, "Mint", "Regular", "English", tt.edition, tt.setCode, "")
@@ -215,9 +215,9 @@ func TestTwoFacedSheetWithNoPairingIsRefused(t *testing.T) {
 		edition, setCode string
 		want             int
 	}{
-		{Card{ID: "510745", Name: "Horror Token (3/5) // Zombie Token (20/25)", Quantity: 1, Price: "0.49", TCGplayerID: 3410572}, "Regular", "4e2f8a4e-3cee-52fc-a283-322c715a93de", "Archenemy: Nicol Bolas", "E01", 0},
+		{Card{ID: "510745", Name: "Horror Token (3/5) // Zombie Token (20/25)", Quantity: 1, Price: "0.49", TCGplayerID: 3410572}, "Regular", "4e2f8a4e-3cee-52fc-a283-322c715a93de_n", "Archenemy: Nicol Bolas", "E01", 0},
 		{Card{ID: "720985", Name: "Dog Illusion Token (3/19) // Emblem Lolth, Spider Queen (17/19)", Quantity: 1, Price: "0.49"}, "Foil", "", "Adventures in the Forgotten Realms", "AFR", 0},
-		{Card{ID: "680646", Name: "Treasure Token (Lunar New Year 2018 Promo) // (Happy Lunar New Year!)", Quantity: 1, Price: "0.49", TCGplayerID: 3642264}, "Foil", "237a0941-3118-512d-a40d-a42c0c518c5a", "Promo: Unique and Miscellaneous", "PMSC", 1},
+		{Card{ID: "680646", Name: "Treasure Token (Lunar New Year 2018 Promo) // (Happy Lunar New Year!)", Quantity: 1, Price: "0.49", TCGplayerID: 3642264}, "Foil", "237a0941-3118-512d-a40d-a42c0c518c5a_f", "Promo: Unique and Miscellaneous", "PMSC", 1},
 	} {
 		mint := NewScraper(b)
 		sku2uuid := map[int]string{}
@@ -237,7 +237,7 @@ func TestTwoFacedSheetWithNoPairingIsRefused(t *testing.T) {
 func TestSheetOfOtherFacesIsRefused(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 
-	const neoSpirit = "af3f43ba-5ccd-5df8-bb7b-5b26307c67b1"
+	const neoSpirit = "af3f43ba-5ccd-5df8-bb7b-5b26307c67b1_n"
 	for _, tt := range []struct {
 		name, finish     string
 		face             string

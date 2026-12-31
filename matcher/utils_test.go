@@ -559,10 +559,10 @@ func TestAlias(t *testing.T) {
 	}
 	// These are ZEN Forest 246, 247, 248, 249
 	outCards := []string{
-		"8b2b4813-187c-53d1-8ee6-d9109ce4c427",
-		"7c0ffc88-34ff-5436-bfe7-ac9f1dd62888",
-		"59cea094-ebc9-5afa-bdf3-f0cc832a2136",
-		"41d883ae-9018-5218-887e-502b03a2b89f",
+		"8b2b4813-187c-53d1-8ee6-d9109ce4c427_n",
+		"7c0ffc88-34ff-5436-bfe7-ac9f1dd62888_n",
+		"59cea094-ebc9-5afa-bdf3-f0cc832a2136_n",
+		"41d883ae-9018-5218-887e-502b03a2b89f_n",
 	}
 
 	_, err := b.Match(inCard)

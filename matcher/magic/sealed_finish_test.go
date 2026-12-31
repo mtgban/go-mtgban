@@ -10,7 +10,7 @@ import (
 // are spelled the way MTGJSON publishes them: an etched one carries no foil
 // flag, as with the Etched bonus card of a Secret Lair drop.
 func TestContentsContainCardFinish(t *testing.T) {
-	const uuid = "fb7fcf6c-e9b4-5ac2-be9f-4e55b126f4f5"
+	const uuid = "fb7fcf6c-e9b4-5ac2-be9f-4e55b126f4f5_n"
 	for _, tc := range []struct {
 		entry string
 		want  string

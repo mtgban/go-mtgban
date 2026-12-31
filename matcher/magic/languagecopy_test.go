@@ -145,7 +145,7 @@ func TestDuplicateListsItsCodeOnce(t *testing.T) {
 		}},
 	}
 
-	duplicate(sets, "Alternate Fourth Edition", "4ED", "4EDALT", "ALT", "1995-04-01")
+	duplicate(sets, "Alternate Fourth Edition", "4ED", "4EDALT", "A", "1995-04-01")
 
 	for _, code := range []string{"LEA", "4ED"} {
 		for _, card := range sets[code].Cards {
@@ -168,6 +168,33 @@ func TestDuplicateListsItsCodeOnce(t *testing.T) {
 				t.Errorf("4ED %s lost its %s", sets["4ED"].Cards[i].Number, tag)
 			}
 		}
+	}
+}
+
+// A listing that names no edition is the original's, not its alternate copy's.
+func TestOriginalOverAlternateCopy(t *testing.T) {
+	realDatastore(t)
+
+	for edition, want := range map[string]string{
+		"":                         "008f142f-f9c0-507b-802f-5f2d4b715cad_n",
+		"Alternate Fourth Edition": "008f142f-f9c0-507b-802f-5f2d4b715cad_a",
+	} {
+		got, err := testBackend.Match(&matcher.InputCard{Name: "Swords to Plowshares", Edition: edition, Variation: "52"})
+		if err != nil || got != want {
+			t.Errorf("%q: got %q, %v, want %s", edition, got, err, want)
+		}
+	}
+}
+
+// A card sold in foil and etched alone is the foil where a listing names no
+// finish, so the foil's id must come before the etched one's.
+func TestFoilStandsForFoilAndEtched(t *testing.T) {
+	realDatastore(t)
+
+	const want = "9f7b84bd-568d-573e-90e7-bd32652e6fbf_f"
+	got, err := testBackend.Match(&matcher.InputCard{Name: "Ephemerate", Edition: "Modern Horizons 1 Timeshifts"})
+	if err != nil || got != want {
+		t.Errorf("got %q, %v, want %s", got, err, want)
 	}
 }
 
@@ -394,16 +421,16 @@ func TestLanguageSetsFromVendorIDs(t *testing.T) {
 	realDatastore(t)
 	for _, tt := range []struct{ scryfallID, language, want string }{
 		// FBB Badlands, mtgjson's French scan
-		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "", "e8cb1f71-56a7-5cbf-8f93-99cf78386545"},
-		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "Italian", "e8cb1f71-56a7-5cbf-8f93-99cf78386545"},
-		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "French", "77f91bd3-4a2b-55f1-a9e9-7359771d0582"},
-		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "German", "6610e802-6f8a-5180-ac9b-537dc63736a7"},
+		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "", "e8cb1f71-56a7-5cbf-8f93-99cf78386545_n"},
+		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "Italian", "e8cb1f71-56a7-5cbf-8f93-99cf78386545_n"},
+		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "French", "77f91bd3-4a2b-55f1-a9e9-7359771d0582_n"},
+		{"2fb67912-3d3d-40d4-8aa0-141a8025b037", "German", "6610e802-6f8a-5180-ac9b-537dc63736a7_n"},
 		// 4BB Counterspell, mtgjson's Spanish scan
-		{"79976df3-e989-4f99-8534-dca962f85e3d", "Japanese", "b40a855d-6dcb-5225-8888-421f680a03af"},
-		{"79976df3-e989-4f99-8534-dca962f85e3d", "Spanish", "70d94ab6-6a48-5c29-91ae-a7625bff07d9"},
+		{"79976df3-e989-4f99-8534-dca962f85e3d", "Japanese", "b40a855d-6dcb-5225-8888-421f680a03af_n"},
+		{"79976df3-e989-4f99-8534-dca962f85e3d", "Spanish", "70d94ab6-6a48-5c29-91ae-a7625bff07d9_n"},
 		// REN Yotian Soldier, by the German scan Card Trader's blueprint names
-		{"790ca247-bcd1-40a3-9b3e-720fc5fcc37d", "French", "e10242cb-58d6-565d-b9ff-5bd64055ff0f"},
-		{"790ca247-bcd1-40a3-9b3e-720fc5fcc37d", "German", "1be6bdc9-a884-5c89-a990-bba633a4a288"},
+		{"790ca247-bcd1-40a3-9b3e-720fc5fcc37d", "French", "e10242cb-58d6-565d-b9ff-5bd64055ff0f_n"},
+		{"790ca247-bcd1-40a3-9b3e-720fc5fcc37d", "German", "1be6bdc9-a884-5c89-a990-bba633a4a288_n"},
 	} {
 		in := matcher.InputCard{ID: tt.scryfallID, Language: tt.language}
 		id, err := testBackend.Match(&in)

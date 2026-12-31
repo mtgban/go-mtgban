@@ -109,9 +109,9 @@ func TestMagicPrintings(t *testing.T) {
 	r := &resolver{backend: b, gameID: cm.GameMagic}
 
 	for id, want := range map[int][]string{
-		249456: {"b62bd4c3-8dc6-580f-8ba6-6ad5dcdae6f4"},
-		22804:  {"283db89c-0433-5b67-b376-01c6aa2646c1", "32fa4b3e-318b-5ade-bb55-2d13214ebbbf"},
-		272488: {"6d974ddd-afbf-53f1-a5a6-190162fbad06", "9c4a6da7-4427-5379-85ff-7121dcc4dc03", "a0a9e2ae-b768-51ef-a002-71ccb6c3ceee", "aeb3807a-6bae-5382-8823-f1c884f1a46d"},
+		249456: {"b62bd4c3-8dc6-580f-8ba6-6ad5dcdae6f4_n"},
+		22804:  {"283db89c-0433-5b67-b376-01c6aa2646c1_n", "32fa4b3e-318b-5ade-bb55-2d13214ebbbf_n"},
+		272488: {"6d974ddd-afbf-53f1-a5a6-190162fbad06_n", "9c4a6da7-4427-5379-85ff-7121dcc4dc03_n", "a0a9e2ae-b768-51ef-a002-71ccb6c3ceee_n", "aeb3807a-6bae-5382-8823-f1c884f1a46d_n"},
 	} {
 		if got := r.magicPrintings(id); !slices.Equal(got, want) {
 			t.Errorf("%d: %v, want %v", id, got, want)

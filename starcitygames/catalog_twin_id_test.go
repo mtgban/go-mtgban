@@ -32,7 +32,7 @@ func TestCatalogWordingBeatsTwinID(t *testing.T) {
 				Set: "Ravnica Remastered", Finish: "Double Rainbow Foil",
 				FinishGroup: "Alt Foil", CollectorNumber: "313", Language: "English",
 				ScryfallID: "631a15c2-0a6d-4859-91e9-a08a7e756054", TCGPlayerID: "530801"},
-			want: "ff706d32-ee22-5e83-bd31-223ea1d853e7",
+			want: "ff706d32-ee22-5e83-bd31-223ea1d853e7_f",
 		},
 		{
 			desc: "the plain twin itself keeps its id",
@@ -50,7 +50,7 @@ func TestCatalogWordingBeatsTwinID(t *testing.T) {
 				Set: "Promo", Finish: "Double Rainbow Foil", FinishGroup: "Alt Foil",
 				CollectorNumber: "001", Language: "English",
 				ScryfallID: "120e2b4b-afc7-4bf0-a09f-568e08f6bd8f", TCGPlayerID: "594545"},
-			want: "4f2c5045-ee0c-5e16-bd37-76d782e052e3",
+			want: "4f2c5045-ee0c-5e16-bd37-76d782e052e3_f",
 		},
 		{
 			desc: "a rainbowfoil serialized headliner the finish still calls double rainbow",
@@ -59,7 +59,7 @@ func TestCatalogWordingBeatsTwinID(t *testing.T) {
 				Set: "Secrets of Strixhaven", Finish: "Double Rainbow Foil",
 				FinishGroup: "Alt Foil", CollectorNumber: "306", Language: "English",
 				ScryfallID: "ef371352-ec8f-4da4-9085-67195068fb79", TCGPlayerID: "689798"},
-			want: "66843b36-7479-586e-aec8-59d1fddfe3a1",
+			want: "66843b36-7479-586e-aec8-59d1fddfe3a1_f",
 		},
 		{
 			desc: "an Ampersand promo wearing the promo-pack sibling's ids",
@@ -68,7 +68,7 @@ func TestCatalogWordingBeatsTwinID(t *testing.T) {
 				Set: "Promo", Finish: "Foil", FinishGroup: "Foil",
 				CollectorNumber: "004", Language: "English",
 				ScryfallID: "b0477339-1a1f-45f3-a9ba-704de1a788cc", TCGPlayerID: "244202"},
-			want: "1cdf2ed5-fc69-519d-a46f-21bbd5d93318",
+			want: "1cdf2ed5-fc69-519d-a46f-21bbd5d93318_f",
 		},
 		{
 			desc: "an Ampersand promo of a card with no promo-pack sibling",
@@ -76,7 +76,7 @@ func TestCatalogWordingBeatsTwinID(t *testing.T) {
 				Game: "Magic: The Gathering", ProductType: ProductTypeSingles,
 				Set: "Promo", Finish: "Foil", FinishGroup: "Foil",
 				CollectorNumber: "015", Language: "English"},
-			want: "589b2875-1693-50ec-9f2f-504ef54ce965",
+			want: "589b2875-1693-50ec-9f2f-504ef54ce965_f",
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {

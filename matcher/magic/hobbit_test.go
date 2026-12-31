@@ -38,11 +38,11 @@ func TestHalflingBorderlessPrereleaseIsLTROnly(t *testing.T) {
 		foil      bool
 		want      string
 	}{
-		{"Borderless", false, "11e51251-1d60-5abf-a995-7c89ed80f6ac"},
+		{"Borderless", false, "11e51251-1d60-5abf-a995-7c89ed80f6ac_n"},
 		{"Borderless", true, "11e51251-1d60-5abf-a995-7c89ed80f6ac_f"},
-		{"Borderless Surge Foil", true, "c1b2ac14-984b-5d6f-bea1-e2f449943a06"},
-		{"Boxtopper", false, "11e51251-1d60-5abf-a995-7c89ed80f6ac"},
-		{"Surge Foil", true, "c1b2ac14-984b-5d6f-bea1-e2f449943a06"},
+		{"Borderless Surge Foil", true, "c1b2ac14-984b-5d6f-bea1-e2f449943a06_f"},
+		{"Boxtopper", false, "11e51251-1d60-5abf-a995-7c89ed80f6ac_n"},
+		{"Surge Foil", true, "c1b2ac14-984b-5d6f-bea1-e2f449943a06_f"},
 	} {
 		in := &matcher.InputCard{
 			Name:      "Delighted Halfling",

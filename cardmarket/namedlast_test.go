@@ -313,7 +313,7 @@ func TestNamedLastOnePerPrinting(t *testing.T) {
 func TestCollectPricesOneProductPerMagicPrinting(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 
-	const plain, foil = "00a85170-a441-5911-bc5b-626e7e8cb5ec", "00a85170-a441-5911-bc5b-626e7e8cb5ec_f"
+	const plain, foil = "00a85170-a441-5911-bc5b-626e7e8cb5ec_n", "00a85170-a441-5911-bc5b-626e7e8cb5ec_f"
 	extras := cm.Product{IDProduct: 774875, Name: "Beast Within", Number: "223", ExpansionName: "Commander: Modern Horizons 3: Extras"}
 	extras.Expansion.IDExpansion = 1
 	base := cm.Product{IDProduct: 772984, Name: "Beast Within", Number: "223", ExpansionName: "Commander: Modern Horizons 3"}

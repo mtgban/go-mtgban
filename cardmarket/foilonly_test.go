@@ -137,12 +137,12 @@ func TestResolveUUIDsFoilOnlyShelf(t *testing.T) {
 		uuid                string
 		wantCard, wantFoil  string
 	}{
-		{737046, "Champions of Minas Tirith (V.2)", "412", holiday, "98cba698-44ab-5e8a-8b53-0b3ce52055ae", "LTC 412 foil", "LTC 412 foil"},
-		{737499, "Boromir, Warden of the Tower (V.2)", "455", holiday, "95dbc038-e376-5baa-ac6e-13ad4f876e2b", "LTR 455 foil", "LTR 455 foil"},
-		{774790, "Talon Gates of Madara (V.2)", "82", m3c, "9d648f31-1b88-5276-a9e9-597a81e68b3e", "M3C 82★ foil", "M3C 82★ foil"},
-		{738041, "Eagle of Deliverance (V.2)", "829", holiday, "ab52a745-6c92-5260-9555-79e3a725ac9c", "LTR 829 nonfoil", "LTR 829 nonfoil"},
-		{771323, "Coram, the Undertaker (V.3)", "27", m3c, "18a9a4b6-6953-5cc3-a1db-194ca5ecaf08", "M3C 27 nonfoil", "M3C 27 foil"},
-		{772487, "Azlask, the Swelling Scourge (V.2)", "17", m3c, "12d79207-f3e8-5ef8-b736-b4f979cc1c42", "M3C 17 etched", "M3C 17 etched"},
+		{737046, "Champions of Minas Tirith (V.2)", "412", holiday, "98cba698-44ab-5e8a-8b53-0b3ce52055ae_n", "LTC 412 foil", "LTC 412 foil"},
+		{737499, "Boromir, Warden of the Tower (V.2)", "455", holiday, "95dbc038-e376-5baa-ac6e-13ad4f876e2b_n", "LTR 455 foil", "LTR 455 foil"},
+		{774790, "Talon Gates of Madara (V.2)", "82", m3c, "9d648f31-1b88-5276-a9e9-597a81e68b3e_n", "M3C 82★ foil", "M3C 82★ foil"},
+		{738041, "Eagle of Deliverance (V.2)", "829", holiday, "ab52a745-6c92-5260-9555-79e3a725ac9c_n", "LTR 829 nonfoil", "LTR 829 nonfoil"},
+		{771323, "Coram, the Undertaker (V.3)", "27", m3c, "18a9a4b6-6953-5cc3-a1db-194ca5ecaf08_n", "M3C 27 nonfoil", "M3C 27 foil"},
+		{772487, "Azlask, the Swelling Scourge (V.2)", "17", m3c, "12d79207-f3e8-5ef8-b736-b4f979cc1c42_e", "M3C 17 etched", "M3C 17 etched"},
 	} {
 		product := &cm.Product{IDProduct: tt.id, Name: tt.name, Number: tt.number, ExpansionName: tt.shelf}
 		cardID, cardIDFoil := r.resolveUUIDs(product, []string{tt.uuid})

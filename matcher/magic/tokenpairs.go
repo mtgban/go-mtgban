@@ -27,6 +27,16 @@ func tokenPairUUID(uuidLo, uuidHi string) string {
 	return uuid.NewSHA1(namespace, []byte(uuidHi)).String()
 }
 
+// pairUUIDOf is the bare uuid of the pairing of two faces, built from
+// mtgjson's uuids so that it does not depend on the finishes of either face.
+func pairUUIDOf(coA, coB *matcher.CardObject) string {
+	lo, hi := coA.Identifiers["mtgjsonId"], coB.Identifiers["mtgjsonId"]
+	if hi < lo {
+		lo, hi = hi, lo
+	}
+	return tokenPairUUID(lo, hi)
+}
+
 // pairKey identifies a physical pairing by its two uuids, always ordered
 // a < b so the same pairing hashes the same way regardless of which face's
 // tokenProducts entry it was read from.
@@ -46,7 +56,7 @@ func newPairKey(u1, u2 string) pairKey {
 // unless every printing holding it is one of the pairing's own faces and
 // tokenProducts names the id as no other product: the faces then lose the
 // id to the pairing. tcgIDs records each derived entity's own ids at its base sibling.
-func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject, tcgIDs map[string]string) []Card {
+func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject, tcgIDs map[string]string, own map[string]string) []Card {
 	// pairIDs / idPairs: an id claimed by more than one pairing is
 	// ambiguous - refuse it (same rule as crossSetProductIDs).
 	pairIDs := map[pairKey]map[string]bool{}
@@ -164,8 +174,8 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 		var best pairKey
 		bestScore := -1
 		for i, key := range sorted {
-			co1, found1 := uuids[key.a]
-			co2, found2 := uuids[key.b]
+			co1, found1 := uuids[cmp.Or(own[key.a], key.a)]
+			co2, found2 := uuids[cmp.Or(own[key.b], key.b)]
 			if !found1 || !found2 {
 				consistent = false
 				break
@@ -199,8 +209,8 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 
 	var derived []Card
 	for _, key := range keys {
-		co1, found1 := uuids[key.a]
-		co2, found2 := uuids[key.b]
+		co1, found1 := uuids[cmp.Or(own[key.a], key.a)]
+		co2, found2 := uuids[cmp.Or(own[key.b], key.b)]
 		if !found1 || !found2 {
 			continue
 		}
@@ -240,7 +250,7 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 		claim := func(card Card, usableIDs []int) {
 			for _, n := range usableIDs {
 				id := strconv.Itoa(n)
-				tcgIDs[id] = card.UUID
+				tcgIDs[id] = ownUUID(card.UUID, finishesOf(card)[0])
 				for _, face := range [...]*matcher.CardObject{co1, co2} {
 					if face.Identifiers["tcgplayerProductId"] == id {
 						delete(face.Identifiers, "tcgplayerProductId")
@@ -288,7 +298,7 @@ func deriveTokenPairs(sets map[string]*Set, uuids map[string]*matcher.CardObject
 		if len(treatments) > 0 && !plainFoil {
 			foilAs := make([]string, len(treatments))
 			for i, t := range treatments {
-				foilAs[i] = treatedTokenPairUUID(card.UUID, t)
+				foilAs[i] = ownUUID(treatedTokenPairUUID(card.UUID, t), matcher.FinishFoil)
 			}
 			card.Identifiers["tokenPairFoilTreatments"] = strings.Join(foilAs, ",")
 		}
@@ -498,9 +508,9 @@ func parentChain(sets map[string]*Set, code string) []string {
 // buildDerivedCard builds the combined Card. usableIDs may be empty:
 // tokenProducts already confirms the pairing; a TCGplayer id is optional.
 func buildDerivedCard(co1, co2 *matcher.CardObject, home string, usableIDs []int) Card {
-	uuidLo, uuidHi := co1.UUID, co2.UUID
-	if uuidHi < uuidLo {
-		uuidLo, uuidHi = uuidHi, uuidLo
+	partA, partB := co1, co2
+	if partB.Identifiers["mtgjsonId"] < partA.Identifiers["mtgjsonId"] {
+		partA, partB = partB, partA
 	}
 
 	// The uuid is built from lexical order so it survives mtgjson
@@ -516,7 +526,7 @@ func buildDerivedCard(co1, co2 *matcher.CardObject, home string, usableIDs []int
 	// a cross-set pairing. Match never reads it; scrapers cut it on "//" to
 	// compare a listing's face numbers.
 	number := first.Number + "//" + second.Number
-	pairUUID := tokenPairUUID(uuidLo, uuidHi)
+	pairUUID := pairUUIDOf(partA, partB)
 
 	ids := make([]string, len(usableIDs))
 	for i, n := range usableIDs {
@@ -525,8 +535,8 @@ func buildDerivedCard(co1, co2 *matcher.CardObject, home string, usableIDs []int
 
 	identifiers := map[string]string{
 		"derivedTokenPair": "true",
-		"tokenPairPartA":   uuidLo,
-		"tokenPairPartB":   uuidHi,
+		"tokenPairPartA":   partA.UUID,
+		"tokenPairPartB":   partB.UUID,
 		"tokenSetCode":     home,
 	}
 	if len(ids) > 0 {
@@ -608,7 +618,7 @@ func buildTreatedCard(pair Card, co1, co2 *matcher.CardObject, t treatment, usab
 	treated := buildDerivedCard(co1, co2, pair.SetCode, usableIDs)
 	if t.face != "" {
 		face, partner := co1, co2
-		if t.face == co2.UUID {
+		if t.face == co2.Identifiers["mtgjsonId"] {
 			face, partner = co2, co1
 		}
 		treated.Name = face.Name + " // " + partner.Name
@@ -654,14 +664,14 @@ func TreatedTokenPairing(b *matcher.Backend, id, promoType, faceName string) str
 		case nameA == nameB:
 			return ""
 		case name == nameA:
-			t.face = partA
+			t.face = coA.Identifiers["mtgjsonId"]
 		case name == nameB:
-			t.face = partB
+			t.face = coB.Identifiers["mtgjsonId"]
 		default:
 			return ""
 		}
 	}
-	treated := treatedTokenPairUUID(tokenPairUUID(partA, partB), t)
+	treated := ownUUID(treatedTokenPairUUID(pairUUIDOf(coA, coB), t), matcher.FinishFoil)
 	_, err = b.GetUUID(treated)
 	if err != nil {
 		return ""
@@ -792,12 +802,8 @@ func buildTokenPairIndices(b *matcher.Backend) tokenPairIndicesData {
 		// uuid - otherwise iteration order would publish two different
 		// ids for one physical pairing.
 		id := co.Identifiers["tcgplayerProductId"]
-		if id == "" && partA != "" && partB != "" {
-			baseLo, baseHi := partA, partB
-			if baseHi < baseLo {
-				baseLo, baseHi = baseHi, baseLo
-			}
-			id = tokenPairUUID(baseLo, baseHi)
+		if id == "" && errA == nil && errB == nil {
+			id = ownUUID(pairUUIDOf(coA, coB), finishesOf(Card{Finishes: co.Finishes})[0])
 		}
 
 		if errA == nil && errB == nil {

@@ -89,12 +89,12 @@ var PriceListTest = `
 `
 
 var priceListResults = []string{
-	"3b00adaa-962a-5316-9b9d-e12e0284f87f",
-	"18441809-3027-5c19-b373-a85a5629aba1",
-	"2b1f73ca-a54d-5735-9404-16b397ca88a3",
-	"12c30aa1-9fcd-542b-a0e8-6d0897c50b76",
-	"e192bff2-ab8a-5daa-a657-ccf199ac30a8",
-	"1554d6ae-839b-5de1-ba12-88d2c66f28c3",
+	"3b00adaa-962a-5316-9b9d-e12e0284f87f_n",
+	"18441809-3027-5c19-b373-a85a5629aba1_n",
+	"2b1f73ca-a54d-5735-9404-16b397ca88a3_n",
+	"12c30aa1-9fcd-542b-a0e8-6d0897c50b76_n",
+	"e192bff2-ab8a-5daa-a657-ccf199ac30a8_n",
+	"1554d6ae-839b-5de1-ba12-88d2c66f28c3_n",
 	"1554d6ae-839b-5de1-ba12-88d2c66f28c3_f",
 }
 
@@ -290,7 +290,7 @@ func TestPreprocessTokenPairing(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "1729f21d-82b0-562d-b5dc-ddab2db5d772"
+	const want = "1729f21d-82b0-562d-b5dc-ddab2db5d772_n"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the derived Angel // Cat pairing", theCard, cardID, co)
@@ -316,7 +316,7 @@ func TestPreprocessTokenPairingParenthetical(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "b3c5b550-44af-59e4-babb-5bf622a5914a"
+	const want = "b3c5b550-44af-59e4-babb-5bf622a5914a_n"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the derived Eldrazi // Eldrazi Spawn pairing", theCard, cardID, co)
@@ -343,7 +343,7 @@ func TestPreprocessTokenPairingSecondHalfAnchored(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "8eb8dc6d-0fe3-594e-91ad-92ffc189e4a9"
+	const want = "8eb8dc6d-0fe3-594e-91ad-92ffc189e4a9_n"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the derived Cat // Cat Warrior pairing", theCard, cardID, co)
@@ -369,7 +369,7 @@ func TestPreprocessTokenPairingBySetNumber(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "f22a0867-a8fe-502c-ab7d-b41fb57fc3e9"
+	const want = "f22a0867-a8fe-502c-ab7d-b41fb57fc3e9_n"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the derived Soldier // Kobolds of Kher Keep Token pairing", theCard, cardID, co)
@@ -392,7 +392,7 @@ func TestPreprocessSurgeFoilStarredDuplicate(t *testing.T) {
 		// The Astartes Warrior on its back, T40K 12, is filed nonfoil
 		// only, so no pairing of the two is sold in foil
 		{"SFT40K-015", "b19d2866-87e7-40ab-9684-0593caeb223e", "Plaguebearer of Nurgle Token // Astartes Warrior Token", ""},
-		{"SFT40K-016", "bc938f2e-2d6e-4afd-9a88-34eeaf0b51e3", "Spawn Token // Plaguebearer of Nurgle Token", "57472526-d8d2-554f-8e42-c7c7b36d7de1"},
+		{"SFT40K-016", "bc938f2e-2d6e-4afd-9a88-34eeaf0b51e3", "Spawn Token // Plaguebearer of Nurgle Token", "57472526-d8d2-554f-8e42-c7c7b36d7de1_f"},
 	} {
 		t.Run(tt.sku, func(t *testing.T) {
 			theCard, err := Preprocess(b, cardkingdom.Product{
@@ -521,7 +521,7 @@ func TestPreprocessTokenSheetPairs(t *testing.T) {
 				Name:       "Emblem (Nixilis) - Zombie (Black) Token",
 				Edition:    "Commander 2014",
 			},
-			want: "b7c1cfb6-550e-5d4f-a7fc-88a41cced5d5",
+			want: "b7c1cfb6-550e-5d4f-a7fc-88a41cced5d5_n",
 		},
 		{
 			desc: "an emblem in the variation",
@@ -532,7 +532,7 @@ func TestPreprocessTokenSheetPairs(t *testing.T) {
 				Edition:    "Modern Event Deck",
 				Variation:  "Elspeth, Knight-Errant",
 			},
-			want: "abc55646-c4b7-5786-a695-9ed06a31f543",
+			want: "abc55646-c4b7-5786-a695-9ed06a31f543_n",
 		},
 		{
 			desc: "a double-faced token the id names",
@@ -544,7 +544,7 @@ func TestPreprocessTokenSheetPairs(t *testing.T) {
 				Variation:  "FNM Foil",
 				IsFoil:     true,
 			},
-			want: "942f48a1-c4aa-5d19-9c4f-3fcce06d77f8",
+			want: "942f48a1-c4aa-5d19-9c4f-3fcce06d77f8_f",
 		},
 		{
 			desc: "The List's own copy of the face",
@@ -554,7 +554,7 @@ func TestPreprocessTokenSheetPairs(t *testing.T) {
 				Edition:   "Mystery Booster/The List",
 				Variation: "022 // 004",
 			},
-			want: "46e091d8-5c18-5a6a-962d-75fad308ea66",
+			want: "46e091d8-5c18-5a6a-962d-75fad308ea66_n",
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
@@ -671,7 +671,7 @@ func TestPreprocessTokenSheetWithoutTokenWord(t *testing.T) {
 				Name:       "Dungeon of the Mad Mage // Tomb of Annihilation",
 				Edition:    "Mystery Booster/The List",
 			},
-			want: "a3776053-a614-5c21-81f0-b6ed2d719c5c",
+			want: "a3776053-a614-5c21-81f0-b6ed2d719c5c_n",
 		},
 		{
 			desc: "faces whose names say neither word",
@@ -858,7 +858,7 @@ func TestPreprocessEmblems(t *testing.T) {
 				Variation: "Sorin, Lord of Innistrad",
 			},
 			name: "Sorin, Lord of Innistrad Emblem",
-			uuid: "1d0792f5-6ed6-5385-9a96-87b472909d1c",
+			uuid: "1d0792f5-6ed6-5385-9a96-87b472909d1c_n",
 		},
 		{
 			desc: "a parenthetical short name against the full one",
@@ -868,7 +868,7 @@ func TestPreprocessEmblems(t *testing.T) {
 				Edition: "Amonkhet",
 			},
 			name: "Gideon of the Trials Emblem",
-			uuid: "84f5dfde-13b4-5244-9a34-938d9e470857",
+			uuid: "84f5dfde-13b4-5244-9a34-938d9e470857_n",
 		},
 		{
 			// CK numbers this G6 printing 006A, so the number cannot
@@ -881,7 +881,7 @@ func TestPreprocessEmblems(t *testing.T) {
 				Variation: "Ral",
 			},
 			name: "Ral, Izzet Viceroy Emblem",
-			uuid: "2bcf14e3-ff8f-58b7-acbd-9f96dd49ee6d",
+			uuid: "2bcf14e3-ff8f-58b7-acbd-9f96dd49ee6d_n",
 		},
 	} {
 		t.Run(tt.desc, func(t *testing.T) {
@@ -924,7 +924,7 @@ func TestPreprocessSplitCard(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "609b3e64-4e46-595c-a99d-bcbb04691d4f"
+	const want = "609b3e64-4e46-595c-a99d-bcbb04691d4f_n"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the Time Spiral Remastered split card", theCard, cardID, co)
@@ -956,7 +956,7 @@ func TestPreprocessTexturedFoilSplitCard(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Match(%v) = %v", theCard, err)
 	}
-	const want = "94f58721-0540-530a-a179-bb7240b5b2e3"
+	const want = "94f58721-0540-530a-a179-bb7240b5b2e3_f"
 	if cardID != want {
 		co, _ := b.GetUUID(cardID)
 		t.Errorf("Match(%v) = %s (%v), want the OTP textured foil printing", theCard, cardID, co)
@@ -975,7 +975,7 @@ func TestMatchPrereleaseSKU(t *testing.T) {
 		if err != nil {
 			t.Fatalf("matchPrereleaseSKU: %v", err)
 		}
-		const want = "1e5da536-89b0-5682-8ac2-c48ccd4853e6"
+		const want = "1e5da536-89b0-5682-8ac2-c48ccd4853e6_f"
 		if cardID != want {
 			co, _ := b.GetUUID(cardID)
 			t.Errorf("matchPrereleaseSKU = %s (%v), want the P9ED release promo", cardID, co)

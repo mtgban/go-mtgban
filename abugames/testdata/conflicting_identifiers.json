@@ -20,7 +20,7 @@
       "display_title": "Inferno (Portuguese Copyright)",
       "simple_title": "Inferno"
     },
-    "uuid": "a64c5a3b-f77b-50d9-b01c-1735809a2fb8",
+    "uuid": "a64c5a3b-f77b-50d9-b01c-1735809a2fb8_n",
     "without_ids": true
   },
   {
@@ -41,7 +41,7 @@
       "display_title": "Game of Chaos (Portuguese Copyright)",
       "simple_title": "Game of Chaos"
     },
-    "uuid": "577ae165-cfb3-5a7b-b6fc-2c3d5f42292b",
+    "uuid": "577ae165-cfb3-5a7b-b6fc-2c3d5f42292b_n",
     "without_ids": true
   },
   {
@@ -65,7 +65,7 @@
       "display_title": "Manabarbs (Portuguese Copyright)",
       "simple_title": "Manabarbs"
     },
-    "uuid": "4d8b1e13-856b-5961-880a-ebff6efabef9",
+    "uuid": "4d8b1e13-856b-5961-880a-ebff6efabef9_n",
     "without_ids": true
   },
   {
@@ -89,7 +89,7 @@
       "display_title": "Shivan Dragon (Portuguese Copyright)",
       "simple_title": "Shivan Dragon"
     },
-    "uuid": "2f118c2e-da99-54a6-894b-5c948d74b0f4",
+    "uuid": "2f118c2e-da99-54a6-894b-5c948d74b0f4_n",
     "without_ids": true
   },
   {
@@ -113,7 +113,7 @@
       "display_title": "Ironclaw Curse (Portuguese Copyright)",
       "simple_title": "Ironclaw Curse"
     },
-    "uuid": "dacd6e5e-bb13-5cd2-abce-2ba553c36840",
+    "uuid": "dacd6e5e-bb13-5cd2-abce-2ba553c36840_n",
     "without_ids": true
   },
   {
@@ -137,7 +137,7 @@
       "display_title": "Everythingamajig (f Scry The List) - FOIL",
       "simple_title": "Everythingamajig"
     },
-    "uuid": "56c7b720-a483-574d-be25-66be58aba029",
+    "uuid": "56c7b720-a483-574d-be25-66be58aba029_f",
     "without_ids": true
   },
   {
@@ -161,7 +161,7 @@
       "display_title": "Everythingamajig (a Move The List) - FOIL",
       "simple_title": "Everythingamajig"
     },
-    "uuid": "0db15fc1-8d74-5371-9950-0556f56ab363",
+    "uuid": "0db15fc1-8d74-5371-9950-0556f56ab363_f",
     "without_ids": true
   },
   {
@@ -185,7 +185,7 @@
       "display_title": "Ineffable Blessing (a Flavorful or Bland) - (The List) FOIL ",
       "simple_title": "Ineffable Blessing"
     },
-    "uuid": "c7ae756f-75b8-5142-a57c-0fb857464713",
+    "uuid": "c7ae756f-75b8-5142-a57c-0fb857464713_f",
     "without_ids": true
   },
   {
@@ -209,7 +209,7 @@
       "display_title": "Ineffable Blessing (c Bordered) - FOIL (The List)",
       "simple_title": "Ineffable Blessing"
     },
-    "uuid": "60209c55-7456-5616-adea-8b8925a88062",
+    "uuid": "60209c55-7456-5616-adea-8b8925a88062_f",
     "without_ids": true
   },
   {
@@ -233,7 +233,7 @@
       "display_title": "As Luck Would Have It - (The List) FOIL ",
       "simple_title": "As Luck Would Have It"
     },
-    "uuid": "aabf9d35-5d14-56b1-8bbe-424de570f50b",
+    "uuid": "aabf9d35-5d14-56b1-8bbe-424de570f50b_f",
     "without_ids": true
   },
   {
@@ -257,7 +257,7 @@
       "display_title": "B-I-N-G-O (The List) - FOIL",
       "simple_title": "B-I-N-G-O"
     },
-    "uuid": "e383111c-fd23-5c10-a669-4a3cc3dfa595",
+    "uuid": "e383111c-fd23-5c10-a669-4a3cc3dfa595_f",
     "without_ids": true
   },
   {
@@ -281,7 +281,7 @@
       "display_title": "Shivan Dragon",
       "simple_title": "Shivan Dragon"
     },
-    "uuid": "7a24a4dd-a3e5-5b06-b133-ad4fd6293eb0",
+    "uuid": "7a24a4dd-a3e5-5b06-b133-ad4fd6293eb0_n",
     "without_ids": false
   },
   {
@@ -305,7 +305,7 @@
       "display_title": "Sakura-Tribe Elder (European Junior Series) - FOIL",
       "simple_title": "Sakura-Tribe Elder"
     },
-    "uuid": "d89c1fd3-c643-5b3b-bee4-636423ae5d43",
+    "uuid": "d89c1fd3-c643-5b3b-bee4-636423ae5d43_f",
     "without_ids": false
   },
   {
@@ -329,7 +329,7 @@
       "display_title": "Very Cryptic Command (b Untap)",
       "simple_title": "Very Cryptic Command"
     },
-    "uuid": "7d4c7d8b-0be9-55db-93f4-22a78866defe",
+    "uuid": "7d4c7d8b-0be9-55db-93f4-22a78866defe_n",
     "without_ids": false
   },
   {
@@ -353,7 +353,7 @@
       "display_title": "Powerbalance (Bundle Promo) - FOIL",
       "simple_title": "Powerbalance"
     },
-    "uuid": "377020f2-f3eb-5ae2-8952-913c23198025",
+    "uuid": "377020f2-f3eb-5ae2-8952-913c23198025_f",
     "without_ids": false
   },
   {
@@ -377,7 +377,7 @@
       "display_title": "Web-Warriors (Borderless)",
       "simple_title": "Web-Warriors"
     },
-    "uuid": "237bedb2-14f0-5666-8f79-d846e8dac927",
+    "uuid": "237bedb2-14f0-5666-8f79-d846e8dac927_n",
     "without_ids": false
   },
   {
@@ -401,7 +401,7 @@
       "display_title": "Luka Stadium | Strixhaven Stadium",
       "simple_title": "Strixhaven Stadium"
     },
-    "uuid": "e8b82cd5-fecd-5015-84ee-8e5b2457a636",
+    "uuid": "e8b82cd5-fecd-5015-84ee-8e5b2457a636_n",
     "without_ids": false
   }
 ]
