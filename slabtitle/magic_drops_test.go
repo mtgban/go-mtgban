@@ -24,7 +24,34 @@ func TestMagicReadsASecretLairDropNameBesideItsPrinting(t *testing.T) {
 			Ambiguous, 715976, "", ReasonUnexplained},
 		{titled("2025 MTG Final Fantasy Masters Of The Universe Foil Vivi Ornitier #0570 CGC 10"),
 			Ambiguous, 656848, "", ReasonUnexplained},
+		// A drop whose foil has a name of its own ("Raised Foil").
+		{titled("2025 MTG SLD Mana Symbiote Raised Foil Swamp #1952 CGC 9.5"),
+			Matched, 653165, "Foil", ""},
 	})
+}
+
+// A sealed product names one drop, the words it opens with, the partner and
+// the finish it ends with aside; a bundle of drops names none.
+func TestMagicReadsADropNameOffItsProduct(t *testing.T) {
+	var vocabulary magicWords
+	err := readData("data/magic_words.json", &vocabulary)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for product, want := range map[string]string{
+		"Secret Lair Drop A Box of Rocks":                                            "a box of rocks",
+		"Secret Lair Drop Secret Lair x Creepshow Foil":                              "creepshow",
+		"Secret Lair Drop Showcase Neon Dynasty Neon Ink Foil":                       "showcase neon dynasty",
+		"Secret Lair Drop Dan Frazier Is Back Again The Allied Talismans Etched":     "dan frazier is back again the allied talismans",
+		"Secret Lair Commander Deck Raining Cats and Dogs":                           "raining cats and dogs",
+		"Secret Lair Bundle Spookydrop 2023 Fill My Cauldron with Almost Everything": "",
+		"Dominaria Draft Booster Box":                                                "",
+	} {
+		got := vocabulary.dropName(product)
+		if got != want {
+			t.Errorf("dropName(%q) = %q, want %q", product, got, want)
+		}
+	}
 }
 
 // A drop's name is said only beside "Foil", and names the product that sells

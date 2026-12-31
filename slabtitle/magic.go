@@ -112,6 +112,14 @@ type magicWords struct {
 	// drops' cards are sold foil and nonfoil. A title stating no finish that
 	// FinishOnLabel reads as the regular card says the name too.
 	DropPrinting string `json:"drop_printing"`
+	// DropProducts are the words the name of a drop's sealed product opens
+	// with, the drop's own name after them ("Secret Lair Drop Creepshow
+	// Foil"), DropPartner what may stand between ("Secret Lair x"), and
+	// DropFinishes the finishes it may end with. A bundle of drops opens with
+	// none of them, so it names no drop.
+	DropProducts []string `json:"drop_products"`
+	DropPartner  string   `json:"drop_partner"`
+	DropFinishes []string `json:"drop_finishes"`
 	// Languages map a language word to the language the catalog states.
 	Languages map[string]string `json:"languages"`
 	// Printings map a finish word to the TCGplayer printing it names.
@@ -199,8 +207,8 @@ type magicProduct struct {
 	numbers, plainNumbers []string
 	// tags are its treatment tags, the plain ones aside.
 	tags []string
-	// drops are the names of the Secret Lair drops its entries are of, as
-	// words, each also cut at a colon ("Masters of the Universe").
+	// drops are the names of the Secret Lair drops its entries are sold in,
+	// as words, each also cut in two at every word (dropParts).
 	drops []string
 	// language is the language of its entries, languageMixed for several;
 	// ownLanguage is whether it is a product of its own in a language other
@@ -280,6 +288,9 @@ type Magic struct {
 	promoTags                  []string
 	// dropPrinting is the printing a title states for a drop name to be said.
 	dropPrinting string
+	// dropNames are the whole names of the drops, as words, by the uuid of
+	// the sealed product selling each (dropName).
+	dropNames map[string]string
 	// magicHouseOnly is what only the house reading reads.
 	magicHouseOnly
 	// rejectNames are the card and set names, spelled by words, whose reject,
@@ -322,6 +333,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		typeWords:     map[string]string{},
 		languages:     map[string]string{},
 		printings:     map[string]string{},
+		dropNames:     map[string]string{},
 	}
 	m.cardKey = keyedBy(func(number string) string { return numberOf(collectorNumber(number)) })
 	var aliasFile magicAliases
@@ -384,6 +396,12 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 				graderWords[phrase] = true
 			}
 			setNames[phrase] = true
+		}
+		for _, sealed := range set.SealedProduct {
+			name := vocabulary.dropName(sealed.Name)
+			if name != "" {
+				m.dropNames[sealed.UUID] = name
+			}
 		}
 		setYear := 0
 		if len(set.ReleaseDate) >= 4 {
@@ -637,8 +655,10 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 		for _, tag := range slices.Concat(card.FrameEffects, card.PromoTypes) {
 			tags[tag] = true
 		}
-		for _, drop := range card.Subsets {
-			unit.drops = append(unit.drops, dropNames(drop)...)
+		for _, sources := range card.SourceProducts {
+			for _, source := range sources {
+				unit.drops = append(unit.drops, dropParts(m.dropNames[source])...)
+			}
 		}
 		if tag := m.borderTags[card.BorderColor]; tag != "" {
 			tags[tag] = true
@@ -677,16 +697,42 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 	unit.drops = longestFirst(slices.Compact(slices.Sorted(slices.Values(unit.drops))))
 }
 
-// dropNames answers a Secret Lair drop's name as words, and each part a
-// colon cuts it into from either end: "Stardew Valley: Life in Pelican
-// Town" is also "stardew valley" and "life in pelican town".
-func dropNames(drop string) []string {
-	out := []string{magicWordsOf(drop)}
-	parts := strings.Split(drop, ": ")
-	for i := 1; i < len(parts); i++ {
-		out = append(out, magicWordsOf(strings.Join(parts[:i], " ")), magicWordsOf(strings.Join(parts[i:], " ")))
+// dropName answers the name of the Secret Lair drop a sealed product sells,
+// as words, "" for a product that is no one drop: "Secret Lair Drop Secret
+// Lair x Creepshow Foil" is "creepshow".
+func (vocabulary *magicWords) dropName(product string) string {
+	product = magicWordsOf(product)
+	for _, opening := range phrases(vocabulary.DropProducts) {
+		name, found := strings.CutPrefix(product, opening+" ")
+		if !found {
+			continue
+		}
+		name = strings.TrimPrefix(name, words(vocabulary.DropPartner)+" ")
+		for _, finish := range phrases(vocabulary.DropFinishes) {
+			plain, cut := strings.CutSuffix(name, " "+finish)
+			if cut {
+				return plain
+			}
+		}
+		return name
 	}
-	return slices.DeleteFunc(out, func(name string) bool { return name == "" })
+	return ""
+}
+
+// dropParts answers a drop's name and what each of its words cuts it into
+// from either end: a product's name does not mark where a franchise ends, so
+// "stardew valley life in pelican town" is also "stardew valley" and "life
+// in pelican town", and "stardew" and "town" as well.
+func dropParts(name string) []string {
+	if name == "" {
+		return nil
+	}
+	out := []string{name}
+	list := strings.Fields(name)
+	for i := 1; i < len(list); i++ {
+		out = append(out, strings.Join(list[:i], " "), strings.Join(list[i:], " "))
+	}
+	return out
 }
 
 // setWideTags answers the tags every product of a set carries: the set's
