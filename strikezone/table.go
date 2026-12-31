@@ -175,6 +175,9 @@ var cardTable = map[string]string{
 
 	// Secret Lair printings the store tells apart by treatment alone.
 	"Whispersilk Cloak (Rainbow Foil)":          "Whispersilk Cloak (1574)",
+	"Distant Melody (Rainbow Foil)":             "Distant Melody (1464)",
+	"Scheming Symmetry (Rainbow Foil)":          "Scheming Symmetry (1520)",
+	"Windfall (Rainbow Foil)":                   "Windfall (2182)",
 	"Fleshbag Marauder (Sketch Showcase)":       "Fleshbag Marauder (725)",
 	"Huntmaster of the Fells (Sketch Showcase)": "Huntmaster of the Fells (700)",
 	"Lava Dart (Rainbow Foil)":                  "Lava Dart (2037)",

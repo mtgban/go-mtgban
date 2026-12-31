@@ -1188,17 +1188,7 @@ func laquatusMisprint(b *matcher.Backend, inCard *matcher.InputCard, card *match
 	return false
 }
 
-// soldAsRainbow reports whether a Secret Lair card is a rainbow foil: one so
-// tagged, or the foil the loader splits off for its own TCGplayer product.
-func soldAsRainbow(card matcher.Card) bool {
-	return card.HasPromoType(PromoTypeRainbowFoil) ||
-		card.Identifiers["tcgplayerAlternativeFoilProductId"] != "" && card.HasFinish(matcher.FinishFoil)
-}
-
 func sldVariant(b *matcher.Backend, inCard *matcher.InputCard, card *matcher.Card) bool {
-	if isRainbowFoil(inCard) && slices.ContainsFunc(b.MatchInSet(card.Name, card.SetCode), soldAsRainbow) {
-		return !soldAsRainbow(*card)
-	}
 	if inCard.Contains("Raised") && b.HasPrinting(card.Name, "promo_type", PromoTypeRaisedFoil, "SLD") {
 		return !card.HasPromoType(PromoTypeRaisedFoil)
 	}
