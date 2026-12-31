@@ -1746,7 +1746,7 @@ func (r *resolver) magicPrintings(id int) []string {
 			}
 			// A printing's foil and etched siblings share its
 			// identifiers, mtgjsonId included, so it is listed once.
-			printing := cmp.Or(co.Identifiers["mtgjsonId"], uuid)
+			printing := cmp.Or(r.backend.ConvertID(matcher.IDSpaceMTGJSON, co.Identifiers["mtgjsonId"]), uuid)
 			if !slices.Contains(r.mcmPrintings[mcmID], printing) {
 				r.mcmPrintings[mcmID] = append(r.mcmPrintings[mcmID], printing)
 			}
