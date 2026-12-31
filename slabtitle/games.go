@@ -25,10 +25,9 @@ const (
 	// YuGiOhVersion: yugioh-14 matches no print by a name only it spells where
 	// the title's year names its twin print (a reprint or its original).
 	YuGiOhVersion = "yugioh-14"
-	// MagicVersion: magic-14 reads a Fanatics title of a numbered card's CGC
-	// slab that states no finish as the regular card, a Secret Lair drop's
-	// name too.
-	MagicVersion = "magic-14"
+	// MagicVersion: magic-15 reads a Secret Lair drop's name, and each part of
+	// it, off the sealed products selling the card.
+	MagicVersion = "magic-15"
 	// GundamVersion: gundam-13 leaves a title naming both the foil and the
 	// plain printing open between them.
 	GundamVersion = "gundam-13"

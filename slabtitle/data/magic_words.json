@@ -150,6 +150,23 @@
   ],
   "promo_tags": ["bundle"],
   "drop_printing": "Foil",
+  "drop_products": ["Secret Lair Drop", "Secret Lair Commander Deck"],
+  "drop_partner": "Secret Lair x",
+  "drop_finishes": [
+    "Foil",
+    "Non Foil",
+    "Rainbow Foil",
+    "Galaxy Foil",
+    "Confetti Foil",
+    "Raised Foil",
+    "Gilded Foil",
+    "Halo Foil",
+    "Textured Foil",
+    "Neon Ink Foil",
+    "Etched",
+    "Etched Foil",
+    "Foil Etched"
+  ],
   "finish_on_label": {
     "graders": ["CGC"],
     "sources": ["fanatics"],

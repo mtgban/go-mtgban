@@ -1494,6 +1494,7 @@ year names no other (`TestYuGiOhHoldsANameOnlyOneTwinSpellsToTheYear`).
 | Key | Effect | Test |
 |---|---|---|
 | `drop_printing` | the name of a card's Secret Lair drop is explained only where the title states this printing ("Foil") or is read as the regular card: a drop's cards are sold foil and nonfoil | `TestMagicReadsASecretLairDropNameBesideItsPrinting` |
+| `drop_products`, `drop_partner`, `drop_finishes` | a card's drops are named by the sealed products selling it: the words such a product opens with, those that may follow ("Secret Lair x") and the finish it may end with are taken off its name | `TestMagicReadsADropNameOffItsProduct` |
 | `promo_words`, `promo_tags` | "Promo" is explained on a card carrying one of the tags ("bundle") as on a promo set's, and picks it over no other copy | `TestMagicReadsPromoOnABundleCard` |
 | `finish_on_label` | a numbered card's title naming no finish is the regular card, for the graders and houses listed; house reading only | `TestMagicReadsACGCFanaticsTitleNamingNoFinishAsTheRegularCard` |
 

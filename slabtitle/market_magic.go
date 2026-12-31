@@ -13,7 +13,7 @@ import (
 // titles: the slab read anywhere in the title, sellers' words, tags and marks
 // taken out (data/market.json, data/market_magic.json) and the card read by
 // its name and set as the house reading does.
-const MagicMarketVersion = "ebay-magic-8"
+const MagicMarketVersion = "ebay-magic-9"
 
 // marketMagicData is the Magic marketplace reading's own word list.
 const marketMagicData = "data/market_magic.json"
@@ -199,11 +199,7 @@ func magicKnownPhrases(m *Magic) []string {
 		}
 	}
 	add(slices.Collect(maps.Keys(m.byName))...)
-	for _, units := range m.bySet {
-		for _, unit := range units {
-			add(unit.drops...)
-		}
-	}
+	add(slices.Collect(maps.Values(m.dropNames))...)
 	for _, named := range m.setPhrases {
 		add(named...)
 	}
