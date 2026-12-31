@@ -173,7 +173,6 @@ type Card struct {
 	SetCode             string              `json:"setCode"`
 	SourceProducts      map[string][]string `json:"sourceProducts"`
 	Side                string              `json:"side"`
-	Subsets             []string            `json:"subsets"`
 	Types               []string            `json:"types"`
 	Subtypes            []string            `json:"subtypes"`
 	Supertypes          []string            `json:"supertypes"`

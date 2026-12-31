@@ -166,7 +166,6 @@ type Card struct {
 	SetCode             string              `json:"setCode"`
 	SourceProducts      map[string][]string `json:"sourceProducts"`
 	Side                string              `json:"side"`
-	Subsets             []string            `json:"subsets"`
 	Types               []string            `json:"types"`
 	Subtypes            []string            `json:"subtypes"`
 	Supertypes          []string            `json:"supertypes"`
@@ -2343,7 +2342,6 @@ func toMtgCard(c Card) matcher.Card {
 		SetCode:             c.SetCode,
 		SourceProducts:      c.SourceProducts,
 		Side:                c.Side,
-		Subsets:             c.Subsets,
 		Types:               c.Types,
 		Subtypes:            c.Subtypes,
 		Supertypes:          c.Supertypes,
