@@ -14,6 +14,10 @@ var finishSuffixes = []struct{ suffix, finish string }{
 	{suffixEtched, matcher.FinishEtched},
 }
 
+// altSuffixes are the two spellings of an Alternate Fourth Edition copy's id.
+// That set is nonfoil alone, so neither names a finish.
+var altSuffixes = [][2]string{{"_alt", "_a"}, {"_a", "_alt"}}
+
 // CurrentID returns a card id as this datastore spells it, for an id that
 // comes from outside it: a store's dump, a saved list, another release's
 // prices. A plain id may name its card in any finish, nonfoil first, while a
@@ -24,6 +28,16 @@ func CurrentID(b *matcher.Backend, id string) string {
 	_, found := b.UUIDs[id]
 	if found {
 		return id
+	}
+	for _, alt := range altSuffixes {
+		plain, cut := strings.CutSuffix(id, alt[0])
+		if !cut {
+			continue
+		}
+		_, found := b.UUIDs[plain+alt[1]]
+		if found {
+			return plain + alt[1]
+		}
 	}
 	for _, f := range finishSuffixes {
 		_, found := b.UUIDs[id+f.suffix]
