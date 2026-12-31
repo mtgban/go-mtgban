@@ -265,10 +265,10 @@ func TestReadSideKnowsAnotherReleasesIDs(t *testing.T) {
 	})
 	price := map[string][]v2Entry{"CK": {{"NM", 10}}}
 	prices := readSide(b, map[string]map[string]map[string][]v2Entry{
-		"card_nf": {"nonfoil": price},
-		"card_f":  {"foil": price},
-		"foil_f":  {"foil": price},
-		"suffix":  {"foil": price},
+		"card_n": {"nonfoil": price},
+		"card_f": {"foil": price},
+		"foil_f": {"foil": price},
+		"suffix": {"foil": price},
 	})
 	if len(prices) != 3 {
 		t.Errorf("priced %d cards, want 3", len(prices))
