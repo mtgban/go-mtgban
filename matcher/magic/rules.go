@@ -1891,6 +1891,71 @@ func flavoredPrinting(inCard *matcher.InputCard, cards []matcher.Card) []matcher
 	return named
 }
 
+// firstRainbowFoil is the release date of the first Secret Lair rainbow foils.
+const firstRainbowFoil = "2023-08-28"
+
+// maybeRainbowFoil reports whether a Secret Lair printing is a rainbow foil,
+// or could be one: MTGJSON leaves many untagged, and those look the same as
+// any other printing sold only in foil with no treatment named.
+func maybeRainbowFoil(card matcher.Card) bool {
+	if !card.HasFinish(matcher.FinishFoil) {
+		return false
+	}
+	if card.HasPromoType(PromoTypeRainbowFoil) || card.Identifiers["tcgplayerAlternativeFoilProductId"] != "" {
+		return true
+	}
+	return !card.HasFinish(matcher.FinishNonfoil) &&
+		card.OriginalReleaseDate >= firstRainbowFoil &&
+		!slices.ContainsFunc(card.PromoTypes, isOtherFoil)
+}
+
+// isOtherFoil reports whether a promo type names a foil that is not rainbow.
+func isOtherFoil(promoType string) bool {
+	switch promoType {
+	case PromoTypeDoubleRainbow, PromoTypeGilded, PromoTypeStepAndCompleat:
+		return true
+	}
+	return strings.HasSuffix(promoType, "foil") || strings.HasPrefix(promoType, PromoTypeNeonInk)
+}
+
+// rainbowPrintings returns the printings a Secret Lair listing sold as a
+// rainbow foil may be, narrowed by the treatments it names, and nothing for
+// any other listing.
+func rainbowPrintings(b *matcher.Backend, inCard *matcher.InputCard, cards []matcher.Card) []matcher.Card {
+	if !sameSet(cards) || cards[0].SetCode != "SLD" || !isRainbowFoil(inCard) {
+		return nil
+	}
+	// Shops do spell out a retro frame and a thick display copy
+	rainbows := filterCards(cards, func(card matcher.Card) bool {
+		return maybeRainbowFoil(card) && !retroCheck(b, inCard, &card) && !thickDisplayCheck(b, inCard, &card)
+	})
+
+	elements := append([]promoTypeElement{borderlessTreatment, extendedArtTreatment, showcaseTreatment}, promoTypeElements...)
+	for _, element := range elements {
+		if element.PromoType == PromoTypeRainbowFoil || !element.claimedBy(b, inCard) {
+			continue
+		}
+		named := filterCards(rainbows, func(card matcher.Card) bool {
+			return element.carriedBy(&card)
+		})
+		if len(named) > 0 {
+			rainbows = named
+		}
+	}
+	return rainbows
+}
+
+// filterCards returns the cards that pass keep, in a slice of their own.
+func filterCards(cards []matcher.Card, keep func(matcher.Card) bool) []matcher.Card {
+	var kept []matcher.Card
+	for _, card := range cards {
+		if keep(card) {
+			kept = append(kept, card)
+		}
+	}
+	return kept
+}
+
 // namesFlavor reports whether the listing names the flavor the printing is
 // sold under, in its wording or in the name it arrived with.
 func namesFlavor(inCard *matcher.InputCard, card matcher.Card) bool {
@@ -2039,6 +2104,14 @@ func (Rules) FilterCards(b *matcher.Backend, inCard *matcher.InputCard, candidat
 	}
 	if len(outCards) > 1 {
 		outCards = unflavoredPrinting(inCard, outCards)
+	}
+	// What a rainbow foil listing leaves unsaid, its border or its frame, does
+	// not tell one rainbow foil from another, so the filters below have no say
+	if len(outCards) > 1 {
+		rainbows := rainbowPrintings(b, inCard, outCards)
+		if len(rainbows) > 0 {
+			return rainbows
+		}
 	}
 
 	// Sort through the array of promo types

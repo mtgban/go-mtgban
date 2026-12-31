@@ -4031,6 +4031,15 @@ var ed3Variants = map[string]map[string]string{
 }
 
 var sldVariants = map[string]map[string]string{
+	// The other foil of each, 7041 or 882, is no rainbow foil, though nothing
+	// in MTGJSON says so
+	"Council's Judgment": {"rainbow foil": "1635★"},
+	"Reconnaissance":     {"rainbow foil": "1575★"},
+	"Soul Warden":        {"rainbow foil": "1708★"},
+	"Winds of Abandon":   {"rainbow foil": "1817★"},
+	"Culling the Weak":   {"rainbow foil": "1818★"},
+	"Young Wolf":         {"rainbow foil": "1820★"},
+
 	"Serum Visions": {
 		"secret lair 29 collantes": "29",
 		"secret lair 30 dxtr":      "30",

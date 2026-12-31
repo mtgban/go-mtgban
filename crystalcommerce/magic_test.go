@@ -107,6 +107,23 @@ func TestMagicFrames(t *testing.T) {
 		{"Lava Dart - Rainbow Foil", "Secret Lair Drop Series", "Lava Dart|SLD|2037★|foil"},
 		{"Lava Dart - Raised Foil", "Secret Lair Drop Series", "Lava Dart|SLD|2042|foil"},
 		{"Wilhelt, the Rotcleaver - Retro Frame Foil", "Secret Lair Drop Series", "Wilhelt, the Rotcleaver|SLD|862|foil"},
+		// Several rainbow foils, told apart by number alone
+		{"Mulldrifter (1887) - Rainbow Foil", "Secret Lair Drop Series", "Mulldrifter|SLD|1887|foil"},
+		{"Mulldrifter (168) - Rainbow Foil", "Secret Lair Drop Series", "Mulldrifter|SLD|168★|foil"},
+		{"Mulldrifter - Rainbow Foil", "Secret Lair Drop Series", ""},
+		{"Resculpt - Rainbow Foil", "Secret Lair Drop Series", ""},
+		{"Mirage Mirror - Rainbow Foil", "Secret Lair Drop Series", ""},
+		{"Scion of Draco - Rainbow Foil", "Secret Lair Drop Series", ""},
+		{"Consecrated Sphinx (7023) - Rainbow Foil", "Secret Lair Drop Series", "Consecrated Sphinx|SLD|7023|foil"},
+		{"Consecrated Sphinx (2028) - Rainbow Foil", "Secret Lair Drop Series", "Consecrated Sphinx|SLD|2028★|foil"},
+		{"Consecrated Sphinx - Rainbow Foil", "Secret Lair Drop Series", ""},
+		// One rainbow foil, beside foils that cannot be
+		{"Pack Rat - Rainbow Foil", "Secret Lair Drop Series", "Pack Rat|SLD|1307|foil"},
+		{"Fact or Fiction - Rainbow Foil", "Secret Lair Drop Series", "Fact or Fiction|SLD|1995★|foil"},
+		{"Go-Shintai of Life's Origin - Rainbow Foil", "Secret Lair Drop Series", "Go-Shintai of Life's Origin|SLD|1825|foil"},
+		// One rainbow foil, beside a foil MTGJSON does not name
+		{"Reconnaissance - Rainbow Foil", "Secret Lair Drop Series", "Reconnaissance|SLD|1575★|foil"},
+		{"Winds of Abandon - Rainbow Foil", "Secret Lair Drop Series", "Winds of Abandon|SLD|1817★|foil"},
 		// Not the textured foil
 		{"Tyvar, the Pummeler - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|nonfoil"},
 		{"Tyvar, the Pummeler - Foil - Showcase", "Duskmourn: House of Horror", "Tyvar, the Pummeler|DSK|353|foil"},
