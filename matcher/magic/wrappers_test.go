@@ -19,6 +19,7 @@ func TestCurrentID(t *testing.T) {
 		"new_f":     matcher.FinishFoil,
 		"newfoil_f": matcher.FinishFoil,
 		"newetch_e": matcher.FinishEtched,
+		"newcopy_a": matcher.FinishNonfoil,
 	} {
 		b.UUIDs[id] = &matcher.CardObject{Card: matcher.Card{Finish: finish}}
 	}
@@ -29,7 +30,9 @@ func TestCurrentID(t *testing.T) {
 		"both_f":       "both_f",
 		"foilonly_f":   "foilonly",
 		"etchedonly_e": "etchedonly",
-		"copy_alt_n":   "copy_alt",
+		"copy_a":       "copy_alt",
+		"newcopy_alt":  "newcopy_a",
+		"other_alt":    "other_alt",
 		"new":          "new_n",
 		"newfoil":      "newfoil_f",
 		"newetch":      "newetch_e",
