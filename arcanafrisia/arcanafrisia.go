@@ -4,15 +4,21 @@ package arcanafrisia
 import (
 	"context"
 	"fmt"
+	"net/http"
 	"time"
 
 	"github.com/mtgban/go-mtgban/matcher"
 	"github.com/mtgban/go-mtgban/mtgban"
 )
 
+// The set walk is some 1,200 small pages, read two at a time.
+const defaultConcurrency = 2
+
 // Arcanafrisia prices what Arcana Frisia buys; they publish no sale prices.
 type Arcanafrisia struct {
-	logCallback mtgban.LogCallbackFunc
+	logCallback    mtgban.LogCallbackFunc
+	maxConcurrency int
+	client         *http.Client
 
 	backend *matcher.Backend
 
@@ -24,6 +30,8 @@ type Arcanafrisia struct {
 func NewScraper(b *matcher.Backend) *Arcanafrisia {
 	af := Arcanafrisia{backend: b}
 	af.buylist = mtgban.BuylistRecord{}
+	af.client = mtgban.NewHTTPClient()
+	af.maxConcurrency = defaultConcurrency
 	return &af
 }
 
@@ -58,20 +66,75 @@ func (af *Arcanafrisia) Load(ctx context.Context) error {
 		return err
 	}
 
-	cards, cut, err := GetBuylist(ctx)
+	feed, cut, err := GetBuylist(ctx, af.client)
 	if err != nil {
 		return err
 	}
-	af.printf("Found %d buylist entries", len(cards))
+	af.printf("Found %d buylist entries in the feed", len(feed))
 	if cut {
-		af.printf("buylist feed was cut short after %d complete entries", len(cards))
+		af.printf("buylist feed was cut short after %d complete entries", len(feed))
 	}
 
-	af.price(cards, rate)
+	cards, err := af.walkSets(ctx)
+	if err != nil {
+		return err
+	}
+	af.printf("Found %d offers in the set pages", len(cards))
+
+	af.price(withFeed(cards, feed), rate)
 
 	af.buylistDate = time.Now()
 
 	return nil
+}
+
+// walkSets reads the offers of every set, failing unless all of them are read,
+// as a partial list would be published as the whole buylist.
+func (af *Arcanafrisia) walkSets(ctx context.Context) ([]Card, error) {
+	sets, err := getSets(ctx, af.client)
+	if err != nil {
+		return nil, err
+	}
+
+	var cards []Card
+	lost := mtgban.WorkerPool(ctx, af.maxConcurrency, sets,
+		func(ctx context.Context, path string, results chan<- []Card) error {
+			offers, err := getSet(ctx, af.client, path)
+			if err != nil {
+				return err
+			}
+			results <- offers
+			return nil
+		},
+		func(offers []Card) {
+			cards = append(cards, offers...)
+		},
+		af.printf,
+	)
+	if lost > 0 {
+		return nil, fmt.Errorf("%d of %d sets could not be read", lost, len(sets))
+	}
+	// Nothing bought anywhere means the pages changed, not the store's mind
+	if len(cards) == 0 {
+		return nil, fmt.Errorf("no offer found in %d sets", len(sets))
+	}
+	return cards, nil
+}
+
+// withFeed adds to the set pages' offers the ones only the feed has: the lower
+// grades, and the second finish of a card bought in both.
+func withFeed(cards, feed []Card) []Card {
+	type offer struct{ id, finish, condition string }
+	held := map[offer]bool{}
+	for _, card := range cards {
+		held[offer{card.ScryfallID, card.Finish, card.Condition}] = true
+	}
+	for _, card := range feed {
+		if !held[offer{card.ScryfallID, card.Finish, card.Condition}] {
+			cards = append(cards, card)
+		}
+	}
+	return cards
 }
 
 // price records the cards at rate to USD, each by its Scryfall id.
