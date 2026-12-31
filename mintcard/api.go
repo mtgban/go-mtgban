@@ -36,6 +36,9 @@ type MintProductList struct {
 	Ack       string   `json:"Ack"`
 	Products  MintData `json:"Products"`
 	Timestamp string   `json:"Timestamp"`
+
+	// What the store says went wrong, when Ack is not "Success"
+	Errors json.RawMessage `json:"Errors"`
 }
 
 const (
@@ -68,15 +71,19 @@ func NewMintClient(ctx context.Context) (*MintClient, error) {
 	}
 	defer resp.Body.Close()
 
-	var authData map[string]string
+	var authData struct {
+		Ack    string          `json:"Ack"`
+		Token  string          `json:"Token"`
+		Errors json.RawMessage `json:"Errors"`
+	}
 	err = json.NewDecoder(resp.Body).Decode(&authData)
 	if err != nil {
 		return nil, fmt.Errorf("unmarshal error: %w", err)
 	}
-	if authData["Ack"] != "Success" {
-		return nil, fmt.Errorf("invalid request: %v", authData)
+	if authData.Ack != "Success" {
+		return nil, fmt.Errorf("token request refused: %s %s", authData.Ack, authData.Errors)
 	}
-	mint.token = authData["Token"]
+	mint.token = authData.Token
 
 	return &mint, nil
 }
@@ -103,7 +110,7 @@ func (mint *MintClient) GetProductList(ctx context.Context) (MintData, error) {
 		return nil, fmt.Errorf("unmarshal error: %w", err)
 	}
 	if productlist.Ack != "Success" {
-		return nil, fmt.Errorf("invalid request: %v", productlist)
+		return nil, fmt.Errorf("price list refused: %s %s", productlist.Ack, productlist.Errors)
 	}
 
 	return productlist.Products, nil
