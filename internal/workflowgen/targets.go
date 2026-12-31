@@ -259,7 +259,9 @@ the later Pokemon and YuGiOh jobs use the same group too.`,
 	{Game: "magic", Store: "manapool_index", Cron: "20 * * * *", Affiliate: "MP_PARTNER"},
 	{Game: "magic", Store: "manapool_sealed", Cron: "15 * * * *", Affiliate: "MP_PARTNER"},
 	{Game: "magic", Store: "miniaturemarket_sealed", Cron: "56 8,20 * * *", Group: "bantool-miniaturemarket", Affiliate: "MM_PARTNER"},
-	{Game: "magic", Store: "mintcard", Cron: "37 19 * * *", Affiliate: "MINT_PARTNER"},
+	// The store refuses the price list from about 00:30 to 01:00 UTC every
+	// day, and GitHub starts a run hours after its cron
+	{Game: "magic", Store: "mintcard", Cron: "41 6 * * *", Affiliate: "MINT_PARTNER"},
 	{Game: "magic", Store: "mtgseattle", Cron: "38 19 * * *"},
 	{Game: "magic", Store: "nextridge_sealed", Cron: "3 5 * * *", Group: "bantool-nextridge"},
 	{Game: "magic", Store: "pastimes", Cron: "30 8 * * *", Group: "bantool-pastimes"},
