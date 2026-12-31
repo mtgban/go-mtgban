@@ -5,7 +5,7 @@ on:
   repository_dispatch:
     types: [magic-mintcard, magic-all]
   schedule:
-    - cron: "37 19 * * *"
+    - cron: "41 6 * * *"
 
 permissions:
   contents: read
