@@ -421,6 +421,31 @@ func TestIsUKSeller(t *testing.T) {
 	}
 }
 
+// TestUKPrice prices a UK listing from its pounds, and from its euros only
+// where it has none.
+func TestUKPrice(t *testing.T) {
+	mkm := &Market{exchangeRate: 2, gbpRate: 3}
+	eur := cm.ArticlePrice{Price: 10, CurrencyCode: "EUR"}
+	for _, tt := range []struct {
+		name   string
+		prices []cm.ArticlePrice
+		want   float64
+	}{
+		{"pounds", []cm.ArticlePrice{eur, {Price: 8, CurrencyCode: "GBP"}}, 24},
+		{"no pounds", []cm.ArticlePrice{eur}, 20},
+		{"pounds at zero", []cm.ArticlePrice{eur, {CurrencyCode: "GBP"}}, 20},
+		{"no prices", nil, 20},
+	} {
+		got := mkm.ukPrice(cm.Article{Price: 10, CurrencyCode: "EUR", Prices: tt.prices})
+		if got != tt.want {
+			t.Errorf("%s: got %v, want %v", tt.name, got, tt.want)
+		}
+	}
+	if mkm.ukListings != 4 || mkm.ukNoGBP["EUR"] != 3 {
+		t.Errorf("counted %d listings, %v without pounds", mkm.ukListings, mkm.ukNoGBP)
+	}
+}
+
 // TestUKLink pins the link beside a UK price to the United Kingdom's sellers.
 func TestUKLink(t *testing.T) {
 	opt := cm.URLOption{Signed: cm.None, Altered: cm.None, Language: cm.LanguageEnglish}
@@ -452,7 +477,7 @@ func TestMarketNames(t *testing.T) {
 
 // TestInfoForScraper pins each sub-seller's own Name/Shorthand, and that
 // everything else (Game, InventoryTimestamp) still comes through from the
-// base Info(), the flag included for all but the UK's.
+// base Info(), the flag and currency included for all but the UK's.
 func TestInfoForScraper(t *testing.T) {
 	mkm, err := NewScraperMarket(&matcher.Backend{Game: "magic"}, "token", "secret")
 	if err != nil {
@@ -462,11 +487,14 @@ func TestInfoForScraper(t *testing.T) {
 		name          string
 		wantShorthand string
 		wantFlag      string
+		wantCurrency  string
+		wantRate      float64
 	}{
-		{"Cardmarket", "MKM", "EU"},
-		{"Cardmarket Powersellers", "MKMPS", "EU"},
-		{"Cardmarket UK", "MKMUK", "GB"},
+		{"Cardmarket", "MKM", "EU", "EUR", 2},
+		{"Cardmarket Powersellers", "MKMPS", "EU", "EUR", 2},
+		{"Cardmarket UK", "MKMUK", "GB", "GBP", 3},
 	}
+	mkm.exchangeRate, mkm.gbpRate = 2, 3
 	for _, tt := range tests {
 		info := mkm.InfoForScraper(tt.name)
 		if info.Name != tt.name {
@@ -477,6 +505,9 @@ func TestInfoForScraper(t *testing.T) {
 		}
 		if info.CountryFlag != tt.wantFlag {
 			t.Errorf("InfoForScraper(%q).CountryFlag = %q, want %q", tt.name, info.CountryFlag, tt.wantFlag)
+		}
+		if info.Currency != tt.wantCurrency || info.CurrencyRate != tt.wantRate {
+			t.Errorf("InfoForScraper(%q) is in %q at %v, want %q at %v", tt.name, info.Currency, info.CurrencyRate, tt.wantCurrency, tt.wantRate)
 		}
 		if info.Game != matcher.GameMagic {
 			t.Errorf("InfoForScraper(%q).Game = %q, want %q", tt.name, info.Game, matcher.GameMagic)

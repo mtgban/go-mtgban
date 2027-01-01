@@ -395,7 +395,10 @@ per condition instead, with links narrowed by `sellerCountry=13`. It is filled
 only from the pages the other two buckets read: it plays no part in
 `shouldStopPaging`, so it costs no request, and a UK listing past the last page
 read is missed. A price in it is the lowest UK listing seen, and a printing or
-condition missing from it does not mean no UK seller has one.
+condition missing from it does not mean no UK seller has one. It is priced from
+the pounds in each listing's `prices`, falling back to its euros where it quotes
+none; the run logs how many did. Many of them would say those sellers are worth
+a closer look.
 
 ## The offline pre-filter
 

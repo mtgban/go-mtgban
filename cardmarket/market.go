@@ -47,6 +47,13 @@ type Market struct {
 	exchangeRate  float64
 	inventory     mtgban.InventoryRecord
 
+	// gbpRate converts the pounds marketUKName is priced in to dollars.
+	gbpRate float64
+	// ukListings counts the UK listings read, and ukNoGBP those quoting no
+	// pounds, by the currency they do quote.
+	ukListings int
+	ukNoGBP    map[string]int
+
 	client *cm.Client
 
 	// bounced counts requests since the last one that came back a usable
@@ -145,6 +152,22 @@ func withPowersellers(opt cm.URLOption) cm.URLOption {
 // and so never in the main one.
 func isUKSeller(article cm.Article) bool {
 	return article.Seller.Address.Country == "GB"
+}
+
+// ukPrice is a UK listing's price in dollars, from the pounds Cardmarket
+// quotes it in, or from its euros where it quotes none.
+func (mkm *Market) ukPrice(article cm.Article) float64 {
+	mkm.ukListings++
+	for _, price := range article.Prices {
+		if price.CurrencyCode == "GBP" && price.Price > 0 {
+			return price.Price * mkm.gbpRate
+		}
+	}
+	if mkm.ukNoGBP == nil {
+		mkm.ukNoGBP = map[string]int{}
+	}
+	mkm.ukNoGBP[article.CurrencyCode]++
+	return article.Price * mkm.exchangeRate
 }
 
 // withUKSellers narrows a link to the sellers marketUKName holds.
@@ -256,11 +279,14 @@ func (mkm *Market) Load(ctx context.Context) error {
 		return err
 	}
 
-	rate, err := mtgban.GetExchangeRate(ctx, "EUR")
+	rates, err := mtgban.GetExchangeRates(ctx)
 	if err != nil {
 		return err
 	}
-	mkm.exchangeRate = rate
+	if rates["eur"] == 0 || rates["gbp"] == 0 {
+		return errors.New("no EUR or GBP exchange rate in response")
+	}
+	mkm.exchangeRate, mkm.gbpRate = rates["eur"], rates["gbp"]
 
 	var candidates map[string]bool
 	if _, filtered := marketFilterParams[mkm.gameID]; filtered {
@@ -325,6 +351,7 @@ func (mkm *Market) walkCatalog(ctx context.Context, candidates map[string]bool) 
 	}
 	mkm.printf("Total number of requests: %d", mkm.client.RequestNo())
 	mkm.printf("Total number of prices found: %d", len(mkm.inventory))
+	mkm.printf("Read %d UK listings, those with no GBP price by the currency they quote: %v", mkm.ukListings, mkm.ukNoGBP)
 	mkm.inventoryDate = time.Now()
 	return nil
 }
@@ -795,7 +822,9 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 				continue
 			}
 			isUK := isUKSeller(article)
+			var priceUK float64
 			if isUK {
+				priceUK = mkm.ukPrice(article)
 				availableUK[cond] += article.Count
 			} else {
 				available[cond] += article.Count
@@ -860,8 +889,8 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 			}
 
 			// Filled from the pages the other buckets read, never asking for more
-			if isUK && isCheaper(heldUK, cond, article.Price) {
-				heldUK[cond] = article.Price
+			if isUK && isCheaper(heldUK, cond, priceUK) {
+				heldUK[cond] = priceUK
 				entriesUK[cond] = responseChan{
 					ogID:    product.IDProduct,
 					product: product,
@@ -869,7 +898,7 @@ func (mkm *Market) queryOnePrinting(ctx context.Context, channel chan<- response
 					byName:  byName,
 					entry: mtgban.InventoryEntry{
 						Conditions:   cond,
-						Price:        article.Price * mkm.exchangeRate,
+						Price:        priceUK,
 						Quantity:     article.Count,
 						SellerName:   marketUKName,
 						URL:          cm.BuildURL(mkm.gameID, article.IDProduct, withUKSellers(opt)),
@@ -977,6 +1006,7 @@ func (mkm *Market) InfoForScraper(name string) mtgban.ScraperInfo {
 	info.Shorthand = marketName2Shorthand[name]
 	if name == marketUKName {
 		info.CountryFlag = "GB"
+		info.Currency, info.CurrencyRate = "GBP", mkm.gbpRate
 	}
 	return info
 }
