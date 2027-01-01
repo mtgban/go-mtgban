@@ -249,6 +249,7 @@ func (mkm *Sealed) Load(ctx context.Context) error {
 
 	mkm.addPrintRuns(&lookup, productList)
 	placed := mkm.placeProducts(productList, lookup)
+	mkm.logMissingIDs(productList, lookup.byID)
 	if placed.resolved > 0 {
 		mkm.printf("Resolved %d more sealed products by name", placed.resolved)
 	}
@@ -289,6 +290,31 @@ func (mkm *Sealed) Load(ctx context.Context) error {
 	mkm.printPriced(placed)
 	mkm.inventoryDate = time.Now()
 	return nil
+}
+
+// logMissingIDs names each product whose mcmId, a key of byID, is not in
+// Cardmarket's sealed product list: Cardmarket withdrew it, or the id is
+// wrong. The product goes unpriced, and outside Magic the id still keeps every
+// other listing off it.
+func (mkm *Sealed) logMissingIDs(productList []cm.ProductList, byID map[int][]string) {
+	// An empty catalog is a broken fetch, not every id withdrawn
+	if len(productList) == 0 {
+		return
+	}
+	listed := map[int]bool{}
+	for _, product := range productList {
+		listed[product.IDProduct] = true
+	}
+	for _, id := range slices.Sorted(maps.Keys(byID)) {
+		if listed[id] {
+			continue
+		}
+		co, err := mkm.backend.GetUUID(byID[id][0])
+		if err != nil {
+			continue
+		}
+		mkm.printf("%s holds mcmId %d, which Cardmarket does not list as sealed", co, id)
+	}
 }
 
 // addResult records one listing processProduct found.
