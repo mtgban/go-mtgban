@@ -1,0 +1,26 @@
+name: fleshandblood / gamesisland_sealed
+
+on:
+  workflow_dispatch: {}
+  repository_dispatch:
+    types: [fleshandblood-gamesisland_sealed, fleshandblood-all]
+  schedule:
+    - cron: "17 1 * * *"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bantool-gamesisland
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  deploy:
+    name: ${{ github.workflow }}
+    uses: ./.github/workflows/run-bantool.yml
+    with:
+      store: gamesisland_sealed
+      game: "fleshandblood"
+      datastore-filepath: b2://mtgban-datastore/fleshandblood/fleshandblood.json.xz
+    secrets: inherit

@@ -56,6 +56,7 @@ import (
 	_ "github.com/mtgban/go-mtgban/facetofacegames"
 	_ "github.com/mtgban/go-mtgban/gamenerdz"
 	_ "github.com/mtgban/go-mtgban/games401"
+	_ "github.com/mtgban/go-mtgban/gamesisland"
 	_ "github.com/mtgban/go-mtgban/hareruya"
 	_ "github.com/mtgban/go-mtgban/ideal808"
 	_ "github.com/mtgban/go-mtgban/magicstronghold"
