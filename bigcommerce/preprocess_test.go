@@ -83,7 +83,7 @@ func TestMagic(t *testing.T) {
 		// The foil of a token has a letter for its tens, and its number is the
 		// card's own
 		{"Aetherdrift Commander - Angel of Sanctions Token (Foil) | Aetherdrift Commander", "ME-DRC-TA1", kind("Tokens (Foil)"), "Angel of Sanctions Token|TDRC|1|foil"},
-		{"Star Trek - Treasure (#39) Token (Surge Foil) | Star Trek", "ME-TRK-TA39", kind("Tokens (Foil)"), ""},
+		{"Star Trek - Treasure (#39) Token (Surge Foil) | Star Trek", "ME-TRK-TA39", kind("Tokens (Foil)"), "Treasure|TTRK|39|foil"},
 		{"Disa the Restless (Etched Foil Display Commander) | Modern Horizons 3 Commander", "ME-M3C-144M", nil, "Disa the Restless|M3C|144|etched"},
 		{"Teetering Peaks (FNM foil) | Promotional Cards", "ME-011-TEE", nil, "Teetering Peaks|F11|9|foil"},
 		{"Revenant (Stronghold Prerelease) | Promotional Cards", "ME-STH-001P", nil, "Revenant|PSTH|68|nonfoil"},

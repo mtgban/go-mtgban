@@ -423,19 +423,40 @@ func TestPreprocessSurgeFoilStarredDuplicate(t *testing.T) {
 	}
 }
 
-// TestPreprocessTokenSheetLacksNumber pins a surge-foil sku naming a number
-// the Star Trek token sheet does not hold: its one Treasure is 26.
-func TestPreprocessTokenSheetLacksNumber(t *testing.T) {
+// TestPreprocessTokenSurgeFoil pins a surge-foil sku to the token of its own
+// number, beside the plain Treasure at 26, and refuses a number the Star Trek
+// token sheet does not hold.
+func TestPreprocessTokenSurgeFoil(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
-	theCard, err := Preprocess(b, cardkingdom.Product{
-		SKU:       "SFTTRK-0039",
-		Name:      "Treasure Token",
-		Variation: "0039 - Surge Foil",
-		Edition:   "Star Trek",
-		IsFoil:    true,
-	})
+	product := func(number string) cardkingdom.Product {
+		return cardkingdom.Product{
+			SKU:       "SFTTRK-" + number,
+			Name:      "Treasure Token",
+			Variation: number + " - Surge Foil",
+			Edition:   "Star Trek",
+			IsFoil:    true,
+		}
+	}
+
+	theCard, err := Preprocess(b, product("0039"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	cardID, err := b.Match(theCard)
+	if err != nil {
+		t.Fatalf("Match(%v) = %v", theCard, err)
+	}
+	co, err := b.GetUUID(cardID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if co.SetCode != "TTRK" || co.Number != "39" || !co.Foil {
+		t.Errorf("Match(%v) = %v, want the foil TTRK 39", theCard, co)
+	}
+
+	theCard, err = Preprocess(b, product("0040"))
 	if !errors.Is(err, matcher.ErrCardWrongVariant) {
-		t.Fatalf("Preprocess = %v, %v, want ErrCardWrongVariant", theCard, err)
+		t.Errorf("Preprocess = %v, %v, want ErrCardWrongVariant", theCard, err)
 	}
 }
 
