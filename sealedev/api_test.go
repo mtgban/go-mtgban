@@ -88,6 +88,8 @@ func TestReadPriceFallsBackToPlayed(t *testing.T) {
 	}{
 		{"near mint", []v2Entry{{"NM", 2}, {"SP", 3}}, 2},
 		{"played only", []v2Entry{{"SP", 3}, {"MP", 1}}, 3},
+		{"unpriced near mint", []v2Entry{{"NM", 0}, {"SP", 3}}, 3},
+		{"zero index price", []v2Entry{{"", 0}}, 0},
 		{"index", []v2Entry{{"", 4}}, 4},
 		{"worse than played only", []v2Entry{{"MP", 1}, {"HP", 0.5}}, 0},
 		{"nothing", nil, 0},

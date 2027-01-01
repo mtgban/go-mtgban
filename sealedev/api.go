@@ -53,11 +53,13 @@ const (
 	MaxSinglePrice = 10000.0
 )
 
-// readPrice is the price a store's entries give a card: near mint, else
-// lightly played, an index price counting as near mint. The API lists
-// conditions best first, so the first of these is the one.
+// readPrice takes the first positive near mint, lightly played, or index
+// price. The API lists conditions best first.
 func readPrice(entries []v2Entry) float64 {
 	for _, e := range entries {
+		if e.Price <= 0 {
+			continue
+		}
 		switch e.Condition {
 		case "NM", "SP", "":
 			return e.Price
