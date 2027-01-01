@@ -186,9 +186,26 @@ func magicSetCodes(m *Magic, notCodes []string) (map[string]string, error) {
 	return out, nil
 }
 
+// dropEndings answers the ends of a drop's name a title may give alone ("A Lot
+// To Learn", "Friendship Is Magic"), of two words or more. An opening is not
+// one: "Magic The Baseballing" opens as the game's name does. Nor is an end
+// holding a language ("Electric Entourage Japanese"), which is the title's.
+func (m *Magic) dropEndings(name string) []string {
+	var out []string
+	list := strings.Fields(name)
+	for i := 1; i < len(list)-1; i++ {
+		end := strings.Join(list[i:], " ")
+		if !slices.ContainsFunc(m.languagePhrases, func(language string) bool { return hasPhrase(end, language) }) {
+			out = append(out, end)
+		}
+	}
+	return out
+}
+
 // magicKnownPhrases answers the phrases the Magic reading knows, spelled by
 // words: the card names, the set namings, the vocabulary's words, Secret
-// Lair drops, the game's names, label letters and the aliases' wordings.
+// Lair drops and their endings, the game's names, label letters and the
+// aliases' wordings.
 func magicKnownPhrases(m *Magic) []string {
 	known := map[string]bool{}
 	add := func(list ...string) {
@@ -201,6 +218,9 @@ func magicKnownPhrases(m *Magic) []string {
 	add(slices.Collect(maps.Keys(m.byName))...)
 	for _, named := range m.dropNames {
 		add(named...)
+		for _, name := range named {
+			add(m.dropEndings(name)...)
+		}
 	}
 	for _, named := range m.setPhrases {
 		add(named...)
