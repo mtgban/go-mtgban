@@ -179,7 +179,11 @@ with its `Slab`; it is named for its store, so the flag and the shorthand
 are what tell it apart), `AuctionMode` (a live auction house: every price is a
 bid, not an ask, so callers leave it out of price comparisons, which `Arbit`
 and `Mismatch` do not do for them; ADR-0007), `CreditMultiplier`
-(store-credit ratio), `DomesticOnly` (the store ships what it sells only within
+(store-credit ratio), `Currency` and `CurrencyRate` (the currency a store
+quotes where that is not USD, and the dollars per unit every price of the run
+was converted at, from which `LocalPrice` gives the store's own price back;
+empty where the prices do not share one currency and rate, as Card Trader's do
+not), `DomesticOnly` (the store ships what it sells only within
 its own country or region, the US where `CountryFlag` is empty; it says nothing
 of where the store buys from), `Family` (the store's short code, shared by all
 its scrapers and required by `NewScraper`; lowercased, it is the store's key in

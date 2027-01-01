@@ -5,6 +5,7 @@ package mtgban
 import (
 	"context"
 	"fmt"
+	"math"
 	"strings"
 	"time"
 
@@ -149,6 +150,13 @@ type ScraperInfo struct {
 	// of where the store buys from.
 	DomesticOnly bool `json:"domestic_only,omitempty"`
 
+	// The currency the store quotes, upper case; empty where that is USD, or
+	// where its prices do not all share one. CurrencyRate is the dollars one
+	// unit of it was worth when the prices were converted, the same for every
+	// price of the run. See LocalPrice.
+	Currency     string  `json:"currency,omitempty"`
+	CurrencyRate float64 `json:"currency_rate,omitempty"`
+
 	// Timestamp of the last Inventory() execution
 	InventoryTimestamp *time.Time `json:"inventory_ts,omitempty"`
 
@@ -187,6 +195,20 @@ type ScraperInfo struct {
 
 	// Which game the scraper belongs to
 	Game matcher.Game `json:"game"`
+}
+
+// LocalPrice turns one of the scraper's USD prices back into the one the
+// store quotes, in Currency, to the cent, or to the yen. It reports false
+// where the scraper names no currency of its own.
+func (info ScraperInfo) LocalPrice(usd float64) (float64, bool) {
+	if info.Currency == "" || info.CurrencyRate <= 0 {
+		return 0, false
+	}
+	units := 100.0
+	if info.Currency == "JPY" {
+		units = 1
+	}
+	return math.Round(usd/info.CurrencyRate*units) / units, true
 }
 
 // Condition is the grade of an entry, spelled as the records and the dumps
