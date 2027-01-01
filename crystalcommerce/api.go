@@ -44,6 +44,8 @@ type product struct {
 	category string
 	path     string
 	variants []variant
+	// pickupOnly marks what the shop hands over in store and never ships.
+	pickupOnly bool
 }
 
 // variant is one condition of a product.
@@ -130,7 +132,8 @@ func (c *client) page(ctx context.Context, side half, categories []int, page int
 // products hands fn everything one half has of the categories. The walk ends at the
 // first page adding nothing, so a shop serving fewer products a page than asked
 // for is still read whole. What sells or arrives meanwhile shifts the pages
-// after it; a product served twice is handed over once.
+// after it; a product served twice is handed over once. What a shop sells only in
+// store is passed over.
 func (c *client) products(ctx context.Context, side half, categories []int, fn func(product)) error {
 	seen := map[string]bool{}
 	for page := 1; ; page++ {
@@ -143,6 +146,9 @@ func (c *client) products(ctx context.Context, side half, categories []int, fn f
 			if !seen[p.id] {
 				seen[p.id] = true
 				added = true
+				if side == retail && p.pickupOnly {
+					continue
+				}
 				fn(p)
 			}
 		}
@@ -186,6 +192,7 @@ func parsePage(r io.Reader, side half) ([]product, error) {
 			// A shop without that layout has the best of them in another
 			p.variants = read(s.Find("div.list-variants.list div.variant-row"))
 		}
+		p.pickupOnly = isPickupOnly(s)
 		products = append(products, p)
 	})
 	doc.Find("ul.product-results li.product").Each(func(_ int, s *goquery.Selection) {
@@ -207,7 +214,14 @@ func parseResult(s *goquery.Selection, link string, read func(*goquery.Selection
 	p.category = strings.TrimSpace(s.Find(`h4.title span[itemprop="name"] span, span.cat-name`).First().Text())
 	p.name = strings.TrimSpace(name.Contents().First().Text())
 	p.variants = read(s.Find("div.variants-container.list div.variant-row"))
+	p.pickupOnly = isPickupOnly(s)
 	return p
+}
+
+// isPickupOnly reads the badge both themes put on a product, over all of its
+// variants.
+func isPickupOnly(s *goquery.Selection) bool {
+	return s.Find("span.store-pickup").Length() > 0
 }
 
 // boughtRe is how many copies a shop takes: "Limit 17", "Buylist Limit 5" and

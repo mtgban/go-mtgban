@@ -131,12 +131,20 @@ func testProduct(id string) string {
 	return `<li class="product"><a itemprop="url" href="/catalog/a/b/` + id + `"></a><h4 class="name">` + id + `</h4></li>`
 }
 
-// TestProducts walks a shop whose stock moved a page on while it was read.
+// testPickup is a product sold only in store.
+func testPickup(id string) string {
+	return strings.Replace(testProduct(id), "<h4", `<span class="badge store-pickup">In-Store Pickup Only</span><h4`, 1)
+}
+
+// TestProducts walks a shop whose stock moved a page on while it was read, and
+// which has a page of products sold only in store.
 func TestProducts(t *testing.T) {
 	pages := map[string]string{
 		"1": `<ul class="products">` + testProduct("1") + testProduct("2") + `</ul>`,
 		"2": `<ul class="products">` + testProduct("2") + testProduct("3") + `</ul>`,
-		"3": `<p class="no-product"></p>`,
+		"3": `<ul class="products">` + testPickup("4") + testPickup("5") + `</ul>`,
+		"4": `<ul class="products">` + testProduct("6") + `</ul>`,
+		"5": `<p class="no-product"></p>`,
 	}
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query()
@@ -153,7 +161,7 @@ func TestProducts(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !slices.Equal(got, []string{"1", "2", "3"}) {
+	if !slices.Equal(got, []string{"1", "2", "3", "6"}) {
 		t.Errorf("got %v", got)
 	}
 }
