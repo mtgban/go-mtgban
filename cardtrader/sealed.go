@@ -609,7 +609,12 @@ func (ct *Sealed) Load(ctx context.Context) error {
 	if ct.targetEdition != "" {
 		ct.printf("-> only targeting edition %s", ct.targetEdition)
 	}
-	blueprintsRaw, expansionsRaw, err := BlueprintsForGameID(ctx, ct.client, ct.gameID, ct.targetEdition, ct.maxConcurrency, ct.printf)
+	var skips expansionSkips
+	logf := func(format string, a ...any) {
+		ct.printf(format, a...)
+		skips.logf(format, a...)
+	}
+	blueprintsRaw, expansionsRaw, err := BlueprintsForGameID(ctx, ct.client, ct.gameID, ct.targetEdition, ct.maxConcurrency, logf)
 	if err != nil {
 		return err
 	}
@@ -620,11 +625,38 @@ func (ct *Sealed) Load(ctx context.Context) error {
 	ct.printf("Parsing %d expansions", len(expansions))
 
 	placed := ct.placeBlueprints(blueprints)
+	// An id missing from part of the catalog may be in the rest of it
+	if ct.targetEdition == "" && skips.err() == nil {
+		ct.logMissingIDs(blueprints)
+	}
 	ct.priceSealed(ctx, placed, expansions)
 
 	ct.inventoryDate = time.Now()
 
 	return nil
+}
+
+// logMissingIDs names each product whose cardtraderId is none of the sealed
+// blueprints, which have to be the game's whole catalog: CardTrader withdrew
+// the blueprint, or the id is wrong. The product goes unpriced, and outside
+// Magic the id still keeps every other blueprint off it.
+func (ct *Sealed) logMissingIDs(blueprints map[int]*Blueprint) {
+	// An empty catalog is a broken fetch, not every id withdrawn
+	if len(blueprints) == 0 {
+		return
+	}
+	productMap := ct.backend.BuildSealedProductMap("cardtraderId")
+	for _, id := range slices.Sorted(maps.Keys(productMap)) {
+		_, listed := blueprints[id]
+		if listed {
+			continue
+		}
+		co, err := ct.backend.GetUUID(productMap[id][0])
+		if err != nil {
+			continue
+		}
+		ct.printf("%s holds cardtraderId %d, which CardTrader does not list as sealed", co, id)
+	}
 }
 
 // priceSealed reads every expansion's listings onto the placed blueprints,

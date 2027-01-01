@@ -51,3 +51,27 @@ func TestSealedPricedLine(t *testing.T) {
 		t.Errorf("logged %q, want %q", logs, want)
 	}
 }
+
+// TestSealedMissingIDs pins that a product is named when its id is not in
+// the product list, and that one whose id is listed is not.
+func TestSealedMissingIDs(t *testing.T) {
+	mkm, err := newSealedMatcher(sealedMatchBackend(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs []string
+	mkm.logCallback = func(format string, a ...any) {
+		logs = append(logs, fmt.Sprintf(format, a...))
+	}
+	byID := mkm.newLookup().byID
+	mkm.logMissingIDs(sealedMatchCatalog, byID)
+	mkm.logMissingIDs(nil, byID)
+	if len(logs) != 0 {
+		t.Errorf("logged %q with every id listed, or none", logs)
+	}
+	mkm.logMissingIDs(sealedMatchCatalog[2:], byID)
+	want := []string{"[MKMSealed] [OP01] Romance Dawn - Booster Box holds mcmId 1, which Cardmarket does not list as sealed"}
+	if !slices.Equal(logs, want) {
+		t.Errorf("logged %q, want %q", logs, want)
+	}
+}

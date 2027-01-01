@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"slices"
 	"testing"
 
 	"github.com/mtgban/go-mtgban/mtgban"
@@ -75,5 +76,30 @@ func TestSealedPricedLine(t *testing.T) {
 	}
 	if said != 1 || logs[len(logs)-1] != want {
 		t.Errorf("logged %q, want it to end on %q, once", logs, want)
+	}
+}
+
+// TestSealedMissingIDs pins that a product is named when its id is none of
+// the blueprints, and that one whose id is listed is not.
+func TestSealedMissingIDs(t *testing.T) {
+	ct, err := newSealedMatcher(sealedMatchBackend())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var logs []string
+	ct.logCallback = func(format string, a ...any) {
+		logs = append(logs, fmt.Sprintf(format, a...))
+	}
+	blueprints := sealedMatchBlueprints()
+	ct.logMissingIDs(blueprints)
+	ct.logMissingIDs(nil)
+	if len(logs) != 0 {
+		t.Errorf("logged %q with every id listed, or none", logs)
+	}
+	delete(blueprints, 100)
+	ct.logMissingIDs(blueprints)
+	want := []string{"[CTSealed] [GD05] Freedom Ascension Booster Box holds cardtraderId 100, which CardTrader does not list as sealed"}
+	if !slices.Equal(logs, want) {
+		t.Errorf("logged %q, want %q", logs, want)
 	}
 }

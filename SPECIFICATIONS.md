@@ -1094,6 +1094,10 @@ products by id, <n> through a bridge, <n> by name", counting each store
 product it priced once. It counts distinct store products with a recorded
 price, which is why its total can differ from a scraper's older "Priced N"
 line, which counts uuids or listings.
+Cardmarket and CardTrader, whose catalogs a run reads whole, also log each
+product whose id the store does not list as sealed; CardTrader only when every
+expansion's blueprints were read. The other stores' runs see only what is listed
+at the time, where a missing id says no more than that.
 
 **Ancillary ids on sealed products.** `matcher.Open` takes
 `matcher.WithSealedIDs(ids, report)`, the file non-mtg-sealed publishes for
