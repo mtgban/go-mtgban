@@ -167,6 +167,22 @@
     "Etched Foil",
     "Foil Etched"
   ],
+  "drop_aliases": [
+    {"from": "Vol", "to": "Volume"},
+    {"from": "Marvel's", "to": "Marvel"},
+    {"from": "40000", "to": "40,000"},
+    {"from": "DandD", "to": "D&D"},
+    {"from": "Liler Walkers", "to": "Li'l'ler Walkers"},
+    {"from": "City Styles 2", "to": "City Styles II"},
+    {"from": "Return to Mystical Archive", "to": "Return to the Mystical Archive"},
+    {"from": "All Will Be One Step and Compleat", "to": "All Will Be One"},
+    {"from": "Streets of New Capenna", "to": "Streets of New Capenna Gilded Foil Edition"},
+    {"from": "Monty Python Monty Python", "to": "Monty Python"},
+    {"from": "The Hobbit He Who Walks Unseen", "to": "He Who Walks Unseen"},
+    {"from": "Extra Life 2023 Ponies", "to": "Ponies"},
+    {"from": "v02jpg", "to": "v02.jpg"},
+    {"from": "PixelSnowLandsjpg", "to": "PixelSnowLands.jpg"}
+  ],
   "finish_on_label": {
     "graders": ["CGC"],
     "sources": ["fanatics"],

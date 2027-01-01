@@ -54,6 +54,19 @@ func TestMagicReadsADropNameOffItsProduct(t *testing.T) {
 	}
 }
 
+// A drop's name counts as said in its own wording where the product selling
+// the card words it otherwise (DropAliases), and in the product's.
+func TestMagicReadsADropNameItsProductWordsOtherwise(t *testing.T) {
+	checkMagic(t, magic(t), []magicCase{
+		{titled("2022 MTG SLD Warhammer 40,000: Orks Foil Skysovereign, Consul Flagship #1029 PSA 10"),
+			Matched, 450602, "Foil", ""},
+		{titled("2020 MTG SLD Theros Stargazing Volume II Foil Kruphix, God of Horizons #73 PSA 10"),
+			Matched, 209385, "Foil", ""},
+		{titled("2020 MTG SLD Theros Stargazing Vol. II Foil Kruphix, God of Horizons #73 PSA 10"),
+			Matched, 209385, "Foil", ""},
+	})
+}
+
 // A drop's name is said only beside "Foil", and names the product that sells
 // that foil: "Foil" on a card sold etched and nonfoil, or nonfoil only, names
 // no printing, and "Non-Foil" leaves the drop's name unexplained. An etched
