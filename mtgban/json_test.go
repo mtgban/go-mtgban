@@ -16,6 +16,8 @@ func testScraperInfo() ScraperInfo {
 		Name:               "Test Store",
 		Shorthand:          "TS",
 		CountryFlag:        "EU",
+		Currency:           "EUR",
+		CurrencyRate:       1.1734,
 		InventoryTimestamp: &ts,
 		BuylistTimestamp:   &ts,
 	}
@@ -69,8 +71,39 @@ func TestReadSellerFromJSONRoundTrip(t *testing.T) {
 	if !sameInventory(got, want) {
 		t.Errorf("inventory did not round-trip:\n got %v\nwant %v", got, want)
 	}
-	if seller.Info().Shorthand != "TS" {
-		t.Errorf("info did not round-trip: %+v", seller.Info())
+	info := seller.Info()
+	if info.Shorthand != "TS" || info.Currency != "EUR" || info.CurrencyRate != 1.1734 {
+		t.Errorf("info did not round-trip: %+v", info)
+	}
+}
+
+// Every price a store quotes comes back from its USD conversion unchanged.
+func TestLocalPrice(t *testing.T) {
+	for _, tt := range []struct {
+		currency string
+		rate     float64
+		units    float64
+	}{
+		{"CAD", 0.7312894, 100},
+		{"EUR", 1.1734091, 100},
+		{"GBP", 1.3478213, 100},
+		{"JPY", 0.0063871, 1},
+	} {
+		info := ScraperInfo{Currency: tt.currency, CurrencyRate: tt.rate}
+		for i := range 100000 {
+			want := float64(i) / tt.units
+			got, ok := info.LocalPrice(want * tt.rate)
+			if !ok || got != want {
+				t.Fatalf("%s: LocalPrice(%v * rate) = %v, %v", tt.currency, want, got, ok)
+			}
+		}
+	}
+
+	for _, info := range []ScraperInfo{{}, {Currency: "CAD"}} {
+		got, ok := info.LocalPrice(10)
+		if ok {
+			t.Errorf("LocalPrice on %q at %v = %v, want none", info.Currency, info.CurrencyRate, got)
+		}
 	}
 }
 
