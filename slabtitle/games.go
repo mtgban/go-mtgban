@@ -25,9 +25,9 @@ const (
 	// YuGiOhVersion: yugioh-14 matches no print by a name only it spells where
 	// the title's year names its twin print (a reprint or its original).
 	YuGiOhVersion = "yugioh-14"
-	// MagicVersion: magic-15 reads a Secret Lair drop's name, and each part of
-	// it, off the sealed products selling the card.
-	MagicVersion = "magic-15"
+	// MagicVersion: magic-16 reads a Secret Lair drop's name as its titles word
+	// it where the sealed products selling the card word it otherwise.
+	MagicVersion = "magic-16"
 	// GundamVersion: gundam-13 leaves a title naming both the foil and the
 	// plain printing open between them.
 	GundamVersion = "gundam-13"

@@ -120,6 +120,9 @@ type magicWords struct {
 	DropProducts []string `json:"drop_products"`
 	DropPartner  string   `json:"drop_partner"`
 	DropFinishes []string `json:"drop_finishes"`
+	// DropAliases map a wording of the products' names to the one the drop, and
+	// so its titles, may have ("40000" to "40,000"). Each names the drop too.
+	DropAliases []alias `json:"drop_aliases"`
 	// Languages map a language word to the language the catalog states.
 	Languages map[string]string `json:"languages"`
 	// Printings map a finish word to the TCGplayer printing it names.
@@ -288,9 +291,9 @@ type Magic struct {
 	promoTags                  []string
 	// dropPrinting is the printing a title states for a drop name to be said.
 	dropPrinting string
-	// dropNames are the whole names of the drops, as words, by the uuid of
-	// the sealed product selling each (dropName).
-	dropNames map[string]string
+	// dropNames are the whole names of each drop, as words, by the uuid of
+	// the sealed product selling it (dropNamings).
+	dropNames map[string][]string
 	// magicHouseOnly is what only the house reading reads.
 	magicHouseOnly
 	// rejectNames are the card and set names, spelled by words, whose reject,
@@ -333,7 +336,7 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 		typeWords:     map[string]string{},
 		languages:     map[string]string{},
 		printings:     map[string]string{},
-		dropNames:     map[string]string{},
+		dropNames:     map[string][]string{},
 	}
 	m.cardKey = keyedBy(func(number string) string { return numberOf(collectorNumber(number)) })
 	var aliasFile magicAliases
@@ -398,9 +401,9 @@ func NewMagic(b *matcher.Backend) (*Magic, error) {
 			setNames[phrase] = true
 		}
 		for _, sealed := range set.SealedProduct {
-			name := vocabulary.dropName(sealed.Name)
-			if name != "" {
-				m.dropNames[sealed.UUID] = name
+			named := vocabulary.dropNamings(sealed.Name)
+			if len(named) > 0 {
+				m.dropNames[sealed.UUID] = named
 			}
 		}
 		setYear := 0
@@ -657,7 +660,9 @@ func (m *Magic) describe(unit *magicProduct, plain map[string]bool, languages ma
 		}
 		for _, sources := range card.SourceProducts {
 			for _, source := range sources {
-				unit.drops = append(unit.drops, dropParts(m.dropNames[source])...)
+				for _, name := range m.dropNames[source] {
+					unit.drops = append(unit.drops, dropParts(name)...)
+				}
 			}
 		}
 		if tag := m.borderTags[card.BorderColor]; tag != "" {
@@ -719,14 +724,30 @@ func (vocabulary *magicWords) dropName(product string) string {
 	return ""
 }
 
+// dropNamings answers the names of the drop a sealed product sells: its own
+// (dropName), then that name in each other wording of DropAliases.
+func (vocabulary *magicWords) dropNamings(product string) []string {
+	name := vocabulary.dropName(product)
+	if name == "" {
+		return nil
+	}
+	out := []string{name}
+	for _, rewrite := range vocabulary.DropAliases {
+		for _, name := range out {
+			worded := replacePhrase(name, words(rewrite.From), words(rewrite.To))
+			if worded != name {
+				out = append(out, worded)
+			}
+		}
+	}
+	return out
+}
+
 // dropParts answers a drop's name and what each of its words cuts it into
 // from either end: a product's name does not mark where a franchise ends, so
 // "stardew valley life in pelican town" is also "stardew valley" and "life
 // in pelican town", and "stardew" and "town" as well.
 func dropParts(name string) []string {
-	if name == "" {
-		return nil
-	}
 	out := []string{name}
 	list := strings.Fields(name)
 	for i := 1; i < len(list); i++ {

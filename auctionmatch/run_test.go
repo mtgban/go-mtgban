@@ -542,7 +542,7 @@ func TestEachGameIsMatchedWithItsOwnVersion(t *testing.T) {
 		{matcher.GamePokemon, "Pokemon", "pokemon-27", "pokemon"},
 		{matcher.GameOnePiece, "One-Piece", "onepiece-17", "onepiece"},
 		{matcher.GameYuGiOh, "Yugioh", "yugioh-14", "yugioh"},
-		{matcher.GameMagic, "Magic", "magic-15", "magic"},
+		{matcher.GameMagic, "Magic", "magic-16", "magic"},
 		{matcher.GameGundam, "Gundam", "gundam-13", "gundam"},
 		{matcher.GameRiftbound, "Riftbound", "riftbound-13", "riftbound"},
 		{matcher.GameLorcana, "Lorcana", "lorcana-12", "lorcana"},
