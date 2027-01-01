@@ -32,6 +32,7 @@ type Sealed struct {
 	disableBuylist bool
 
 	backend *matcher.Backend
+	rate    float64
 	client  *Client
 	game    string
 
@@ -76,6 +77,7 @@ func (s *Sealed) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	s.rate = rate
 	rows, err := s.client.Prices(ctx, GameSealed)
 	if err != nil {
 		return err
@@ -389,6 +391,7 @@ func (s *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "F2FSealed"
 	info.Family = family
 	info.CountryFlag = "CA"
+	info.Currency, info.CurrencyRate = "CAD", s.rate
 	info.InventoryTimestamp = &s.inventoryDate
 	info.BuylistTimestamp = &s.buylistDate
 	// Store credit is 30% more than the cash offer.

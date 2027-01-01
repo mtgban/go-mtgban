@@ -731,6 +731,7 @@ func (mkm *Index) Info() (info mtgban.ScraperInfo) {
 	info.Name = "Card Market Index"
 	info.Shorthand = "MKMIndex"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", mkm.exchangeRate
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.MetadataOnly = true
 	info.Family = family

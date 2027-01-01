@@ -25,7 +25,8 @@ type Sealed struct {
 	placer  *sealedname.Placer
 
 	// rates converts each currency to dollars, keyed in lower case.
-	rates map[string]float64
+	rates  map[string]float64
+	quoted quoted
 
 	inventoryDate time.Time
 	inventory     mtgban.InventoryRecord
@@ -175,6 +176,7 @@ func (s *Sealed) add(uuid string, p product) bool {
 			s.printf("%s %q: %v", lastPart(p.ID), p.Title, err)
 			return false
 		}
+		s.quoted.add(v.Price.CurrencyCode)
 		return true
 	}
 	return false
@@ -220,5 +222,6 @@ func (s *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.SealedMode = true
 	info.NoQuantityInventory = true
 	info.InventoryTimestamp = &s.inventoryDate
+	s.quoted.describe(&info, s.rates)
 	return
 }

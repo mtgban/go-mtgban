@@ -24,6 +24,7 @@ type CardRush struct {
 	disableBuylist bool
 
 	backend *matcher.Backend
+	rate    float64
 
 	inventoryDate time.Time
 	inventory     mtgban.InventoryRecord
@@ -98,6 +99,7 @@ func (cr *CardRush) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	cr.rate = rate
 
 	var errs []error
 	if !cr.disableRetail {
@@ -304,6 +306,7 @@ func (cr *CardRush) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CR"
 	info.Family = "CR"
 	info.CountryFlag = "JP"
+	info.Currency, info.CurrencyRate = "JPY", cr.rate
 	info.InventoryTimestamp = &cr.inventoryDate
 	info.BuylistTimestamp = &cr.buylistDate
 	info.Game = cr.backend.Game

@@ -775,13 +775,6 @@ func (ha *Hareruya) getCardSets(ctx context.Context) ([]string, error) {
 }
 
 func (ha *Hareruya) scrape(ctx context.Context, mode string) error {
-	rate, err := mtgban.GetExchangeRate(ctx, "JPY")
-	if err != nil {
-		return err
-	}
-	ha.exchangeRate = rate
-	ha.printf("Received JPY rate of %f", rate)
-
 	cardSets, err := ha.getCardSets(ctx)
 	if err != nil {
 		return err
@@ -883,6 +876,13 @@ func (ha *Hareruya) SetConfig(opt mtgban.ScraperOptions) {
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (ha *Hareruya) Load(ctx context.Context) error {
+	rate, err := mtgban.GetExchangeRate(ctx, "JPY")
+	if err != nil {
+		return err
+	}
+	ha.exchangeRate = rate
+	ha.printf("Received JPY rate of %f", rate)
+
 	var errs []error
 
 	if !ha.disableRetail {
@@ -949,6 +949,7 @@ func (ha *Hareruya) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "HA"
 	info.Family = family
 	info.CountryFlag = "JP"
+	info.Currency, info.CurrencyRate = "JPY", ha.exchangeRate
 	info.InventoryTimestamp = &ha.inventoryDate
 	info.BuylistTimestamp = &ha.buylistDate
 	info.Game = ha.backend.Game

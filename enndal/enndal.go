@@ -25,6 +25,7 @@ type Enndal struct {
 	disableBuylist bool
 
 	backend *matcher.Backend
+	rate    float64
 
 	inventoryDate time.Time
 	inventory     mtgban.InventoryRecord
@@ -91,6 +92,7 @@ func (en *Enndal) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	en.rate = rate
 
 	var errs []error
 	if !en.disableRetail {
@@ -373,6 +375,7 @@ func (en *Enndal) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "ENN"
 	info.Family = "ENN"
 	info.CountryFlag = "JP"
+	info.Currency, info.CurrencyRate = "JPY", en.rate
 	info.InventoryTimestamp = &en.inventoryDate
 	info.BuylistTimestamp = &en.buylistDate
 	info.CreditMultiplier = 1.2

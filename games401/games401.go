@@ -536,6 +536,7 @@ func (g *Games401) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "401"
 	info.Family = "401"
 	info.CountryFlag = "CA"
+	info.Currency, info.CurrencyRate = "CAD", g.rate
 	info.InventoryTimestamp = &g.inventoryDate
 	info.BuylistTimestamp = &g.buylistDate
 	// Store credit is 130% of the cash offer on every offer of a dollar or

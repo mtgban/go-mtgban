@@ -39,7 +39,8 @@ type Shopify struct {
 	client  *storefront.Client
 
 	// rates converts each currency to dollars, keyed in lower case.
-	rates map[string]float64
+	rates  map[string]float64
+	quoted quoted
 
 	inventoryDate time.Time
 	inventory     mtgban.InventoryRecord
@@ -155,7 +156,29 @@ func (s *Shopify) processProduct(p product) {
 		})
 		if err != nil {
 			s.printf("%v", err)
+			continue
 		}
+		s.quoted.add(v.Price.CurrencyCode)
+	}
+}
+
+// quoted is the currencies a run's prices were quoted in.
+type quoted map[string]bool
+
+func (q *quoted) add(currency string) {
+	if *q == nil {
+		*q = quoted{}
+	}
+	(*q)[strings.ToUpper(currency)] = true
+}
+
+// describe names the currency on info where every price was quoted in the one.
+func (q quoted) describe(info *mtgban.ScraperInfo, rates map[string]float64) {
+	if len(q) != 1 || q["USD"] {
+		return
+	}
+	for currency := range q {
+		info.Currency, info.CurrencyRate = currency, rates[strings.ToLower(currency)]
 	}
 }
 
@@ -168,12 +191,15 @@ func lastPart(gid string) string {
 func (s *Shopify) Load(ctx context.Context) error {
 	rates, err := mtgban.GetExchangeRates(ctx)
 	if err != nil {
-		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
+		return err
 	}
 	s.rates = rates
+	return s.loadInventory(ctx)
+}
 
+func (s *Shopify) loadInventory(ctx context.Context) error {
 	products := 0
-	err = s.client.Products(ctx, "available_for_sale:true AND "+s.store.games[s.backend.Game], func(p product) {
+	err := s.client.Products(ctx, "available_for_sale:true AND "+s.store.games[s.backend.Game], func(p product) {
 		products++
 		if p.Variants.PageInfo.HasNextPage {
 			s.printf("%q has more than the %d variants read", p.Title, len(p.Variants.Nodes))
@@ -206,5 +232,6 @@ func (s *Shopify) Info() (info mtgban.ScraperInfo) {
 	info.DomesticOnly = s.store.domesticOnly
 	info.NoQuantityInventory = true
 	info.InventoryTimestamp = &s.inventoryDate
+	s.quoted.describe(&info, s.rates)
 	return
 }

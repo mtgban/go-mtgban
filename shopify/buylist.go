@@ -73,9 +73,15 @@ func (b *buyer) SetConfig(opt mtgban.ScraperOptions) {
 
 // Load fetches everything this scraper offers. See mtgban.Scraper.
 func (b *buyer) Load(ctx context.Context) error {
+	rates, err := mtgban.GetExchangeRates(ctx)
+	if err != nil {
+		return err
+	}
+	b.rates = rates
+
 	var errs []error
 	if !b.disableRetail {
-		errs = append(errs, b.Shopify.Load(ctx))
+		errs = append(errs, b.loadInventory(ctx))
 	}
 	if !b.disableBuylist {
 		err := b.loadBuylist(ctx)
@@ -87,11 +93,6 @@ func (b *buyer) Load(ctx context.Context) error {
 }
 
 func (b *buyer) loadBuylist(ctx context.Context) error {
-	rates, err := mtgban.GetExchangeRates(ctx)
-	if err != nil {
-		return err
-	}
-	b.rates = rates
 	b.refused, b.unread = 0, 0
 
 	crawler := storepass.Crawler{
@@ -180,7 +181,9 @@ func (b *buyer) processOffers(sp storepass.Product) {
 		})
 		if err != nil {
 			b.printf("%v", err)
+			continue
 		}
+		b.quoted.add(currency)
 	}
 }
 

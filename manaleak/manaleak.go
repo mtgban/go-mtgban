@@ -788,6 +788,7 @@ func (ml *Manaleak) Info() (info mtgban.ScraperInfo) {
 	info.Family = "ML"
 	info.Game = ml.backend.Game
 	info.CountryFlag = "GB"
+	info.Currency, info.CurrencyRate = "GBP", ml.rate
 	info.InventoryTimestamp = &ml.inventoryDate
 	info.BuylistTimestamp = &ml.buylistDate
 	return

@@ -353,6 +353,7 @@ func (bom *BazaarOfMagic) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "BM"
 	info.Family = "BM"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", bom.rate
 	info.DomesticOnly = true
 	info.InventoryTimestamp = &bom.inventoryDate
 	info.BuylistTimestamp = &bom.buylistDate

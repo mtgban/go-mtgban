@@ -37,6 +37,7 @@ type Sealed struct {
 	logCallback mtgban.LogCallbackFunc
 
 	backend *matcher.Backend
+	rate    float64
 	client  *http.Client
 
 	// productMap holds the datastore's products by the store's id.
@@ -330,6 +331,7 @@ func (bom *Sealed) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	bom.rate = rate
 	rows, err := getStock(ctx, bom.client, sealedCategories[bom.backend.Game])
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
@@ -384,6 +386,7 @@ func (bom *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "BMSealed"
 	info.Family = "BM"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", bom.rate
 	info.DomesticOnly = true
 	info.InventoryTimestamp = &bom.inventoryDate
 	info.SealedMode = true

@@ -35,6 +35,7 @@ type FaceToFace struct {
 	disableBuylist bool
 
 	backend *matcher.Backend
+	rate    float64
 	client  *Client
 	game    string
 
@@ -79,6 +80,7 @@ func (f *FaceToFace) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	f.rate = rate
 	rows, err := f.client.Prices(ctx, f.game)
 	if err != nil {
 		return err
@@ -241,6 +243,7 @@ func (f *FaceToFace) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "F2F"
 	info.Family = family
 	info.CountryFlag = "CA"
+	info.Currency, info.CurrencyRate = "CAD", f.rate
 	info.InventoryTimestamp = &f.inventoryDate
 	info.BuylistTimestamp = &f.buylistDate
 	// Store credit is 30% more than the cash offer.

@@ -360,6 +360,7 @@ func (cgc *Cardgamecorner) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CGC"
 	info.Family = "CGC"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", cgc.exchangeRate
 	info.DomesticOnly = true
 	info.InventoryTimestamp = &cgc.inventoryDate
 	info.Game = cgc.backend.Game
