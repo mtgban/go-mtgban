@@ -297,6 +297,7 @@ func (cgc *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CGCSealed"
 	info.Family = "CGC"
 	info.CountryFlag = "EU"
+	info.DomesticOnly = true
 	info.InventoryTimestamp = &cgc.inventoryDate
 	info.SealedMode = true
 	info.NoQuantityInventory = true

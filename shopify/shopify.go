@@ -203,6 +203,7 @@ func (s *Shopify) Info() (info mtgban.ScraperInfo) {
 	info.Family = s.store.shorthand
 	info.Game = s.backend.Game
 	info.CountryFlag = s.store.country
+	info.DomesticOnly = s.store.domesticOnly
 	info.NoQuantityInventory = true
 	info.InventoryTimestamp = &s.inventoryDate
 	return

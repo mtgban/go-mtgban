@@ -384,6 +384,7 @@ func (bom *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "BMSealed"
 	info.Family = "BM"
 	info.CountryFlag = "EU"
+	info.DomesticOnly = true
 	info.InventoryTimestamp = &bom.inventoryDate
 	info.SealedMode = true
 	info.NoQuantityInventory = true

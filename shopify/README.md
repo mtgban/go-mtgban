@@ -22,6 +22,11 @@ query refused in an answer of status 200, such as
 `Throttled`, is asked again up to four times. A page that still fails fails
 the run.
 
+A shop's `/meta.json` lists where it ships in `ships_to_countries`, `*` being
+the rest of the world. One listing only its own country is marked
+`domesticOnly` in its row. Stomping Grounds' singles shop is such a one; the
+shop its sealed product sells on ships abroad.
+
 ## Buylists
 
 Hobbiesville's is the only one read, by `buyer` in `buylist.go`. StorePass

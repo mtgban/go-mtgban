@@ -13,6 +13,10 @@ type store struct {
 	currency  string
 	url       string
 
+	// domesticOnly marks a shop that ships only within its country, and
+	// sealedDomesticOnly one that ships its sealed product so.
+	domesticOnly, sealedDomesticOnly bool
+
 	// games are the categories holding the shop's singles of each game, as
 	// the search box of its home page numbers them.
 	games map[matcher.Game]int
@@ -121,7 +125,7 @@ var stores = []store{
 	},
 	{
 		key: "gamekeeper", name: "Game Keeper", shorthand: "GKEEPER", country: "CA",
-		currency: "CAD", url: "https://www.gamekeeperonline.com",
+		currency: "CAD", url: "https://www.gamekeeperonline.com", domesticOnly: true,
 		games: map[matcher.Game]int{
 			matcher.GameMagic:     8,
 			matcher.GamePokemon:   1983,
@@ -360,7 +364,7 @@ var stores = []store{
 	},
 	{
 		key: "lesecretdeskorrigans", name: "Le Secret des Korrigans", shorthand: "LSDK", country: "CA",
-		currency: "CAD", url: "https://www.lesecretdeskorrigans.com",
+		currency: "CAD", url: "https://www.lesecretdeskorrigans.com", sealedDomesticOnly: true,
 		games: map[matcher.Game]int{
 			matcher.GameMagic:     8,
 			matcher.GamePokemon:   226,

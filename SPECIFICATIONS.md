@@ -179,8 +179,10 @@ with its `Slab`; it is named for its store, so the flag and the shorthand
 are what tell it apart), `AuctionMode` (a live auction house: every price is a
 bid, not an ask, so callers leave it out of price comparisons, which `Arbit`
 and `Mismatch` do not do for them; ADR-0007), `CreditMultiplier`
-(store-credit ratio), `Family` (the store's short code, shared by all its
-scrapers and required by `NewScraper`; lowercased, it is the store's key in
+(store-credit ratio), `DomesticOnly` (the store ships what it sells only within
+its own country or region, the US where `CountryFlag` is empty; it says nothing
+of where the store buys from), `Family` (the store's short code, shared by all
+its scrapers and required by `NewScraper`; lowercased, it is the store's key in
 the site's API plans, so it never changes), plus
 `InventoryTimestamp`/`BuylistTimestamp` (`*time.Time`; **nil = never
 loaded** - used as the load-completion sentinel).
@@ -2772,11 +2774,10 @@ target that is not registered. It also checks that each file's
 `repository_dispatch` types are exactly `<game>-<store>, <game>-all`. Set the
 right `ScraperInfo` flags (`MetadataOnly`, `QuantityPriority`,
 `NoQuantityInventory`, `SealedMode`, `GradedMode`, `AuctionMode`,
-`CreditMultiplier`, `CountryFlag`, `Family`, `Game`). A sealed scraper must
-also publish the store's ids and match by them (§2.6; the checklist is in
-`AGENTS.md`). The hard part is always
-preprocessing - which is why matcher's typed errors, variant tables, and
-per-set callbacks exist.
+`CreditMultiplier`, `CountryFlag`, `DomesticOnly`, `Family`, `Game`). A sealed
+scraper must also publish the store's ids and match by them (§2.6; the
+checklist is in `AGENTS.md`). The hard part is always preprocessing - which is
+why matcher's typed errors, variant tables, and per-set callbacks exist.
 
 **Adding a game**: create `matcher/<game>/` with a `Load(io.Reader)
 (*matcher.Backend, error)` that refuses anything that is not its game's

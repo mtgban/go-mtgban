@@ -144,6 +144,11 @@ type ScraperInfo struct {
 	// Symbol for worldwide stores
 	CountryFlag string `json:"country,omitempty"`
 
+	// The store ships what it sells only within its own country or region,
+	// the one of CountryFlag, or the US where that is empty. It says nothing
+	// of where the store buys from.
+	DomesticOnly bool `json:"domestic_only,omitempty"`
+
 	// Timestamp of the last Inventory() execution
 	InventoryTimestamp *time.Time `json:"inventory_ts,omitempty"`
 

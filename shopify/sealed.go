@@ -215,6 +215,8 @@ func (s *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Family = s.store.shorthand
 	info.Game = s.backend.Game
 	info.CountryFlag = s.store.country
+	// Another shop ships by its own rules.
+	info.DomesticOnly = s.store.domesticOnly && s.store.sealedURL == ""
 	info.SealedMode = true
 	info.NoQuantityInventory = true
 	info.InventoryTimestamp = &s.inventoryDate
