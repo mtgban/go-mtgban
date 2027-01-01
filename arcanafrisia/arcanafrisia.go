@@ -15,6 +15,7 @@ type Arcanafrisia struct {
 	logCallback mtgban.LogCallbackFunc
 
 	backend *matcher.Backend
+	rate    float64
 
 	buylistDate time.Time
 	buylist     mtgban.BuylistRecord
@@ -57,6 +58,7 @@ func (af *Arcanafrisia) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	af.rate = rate
 
 	cards, cut, err := GetBuylist(ctx)
 	if err != nil {
@@ -115,6 +117,7 @@ func (af *Arcanafrisia) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "AF"
 	info.Family = "AF"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", af.rate
 	info.BuylistTimestamp = &af.buylistDate
 	info.Game = af.backend.Game
 	return

@@ -230,6 +230,7 @@ func (ms *MagicStronghold) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "MSTRONG"
 	info.Family = "MSTRONG"
 	info.CountryFlag = "CA"
+	info.Currency, info.CurrencyRate = "CAD", ms.rate
 	info.Game = ms.backend.Game
 	info.InventoryTimestamp = &ms.inventoryDate
 	info.BuylistTimestamp = &ms.buylistDate

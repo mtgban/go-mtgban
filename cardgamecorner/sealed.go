@@ -25,6 +25,7 @@ type Sealed struct {
 	logCallback mtgban.LogCallbackFunc
 
 	backend *matcher.Backend
+	rate    float64
 	client  *client
 
 	// productMap holds the datastore's products by the store's id, and
@@ -246,6 +247,7 @@ func (cgc *Sealed) Load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	cgc.rate = rate
 	products, err := cgc.client.getSealed(ctx)
 	if err != nil {
 		return fmt.Errorf("%w: %w", mtgban.ErrInventoryLoad, err)
@@ -297,6 +299,7 @@ func (cgc *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "CGCSealed"
 	info.Family = "CGC"
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", cgc.rate
 	info.DomesticOnly = true
 	info.InventoryTimestamp = &cgc.inventoryDate
 	info.SealedMode = true

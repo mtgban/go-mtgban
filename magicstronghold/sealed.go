@@ -227,6 +227,7 @@ func (s *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "MSTRONGSealed"
 	info.Family = "MSTRONG"
 	info.CountryFlag = "CA"
+	info.Currency, info.CurrencyRate = "CAD", s.rate
 	info.Game = s.backend.Game
 	info.SealedMode = true
 	info.InventoryTimestamp = &s.inventoryDate

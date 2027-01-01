@@ -38,6 +38,7 @@ type WisdomGuild struct {
 	logCallback mtgban.LogCallbackFunc
 
 	backend *matcher.Backend
+	rate    float64
 	banKey  string
 
 	inventoryDate time.Time
@@ -212,6 +213,7 @@ func (wg *WisdomGuild) load(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
+	wg.rate = rate
 	siteSets, err := GetSets(ctx, wg.client)
 	if err != nil {
 		return err
@@ -471,6 +473,7 @@ func (wg *WisdomGuild) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "WG"
 	info.Family = "WG"
 	info.CountryFlag = "JP"
+	info.Currency, info.CurrencyRate = "JPY", wg.rate
 	info.InventoryTimestamp = &wg.inventoryDate
 	info.Game = wg.backend.Game
 	return

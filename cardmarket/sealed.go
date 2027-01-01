@@ -744,6 +744,7 @@ func (mkm *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "MKMSealed"
 	info.Family = family
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", mkm.exchangeRate
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.SealedMode = true
 	info.Game = mkm.backend.Game

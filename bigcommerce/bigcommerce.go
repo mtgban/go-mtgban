@@ -138,6 +138,9 @@ func (bc *BigCommerce) Info() (info mtgban.ScraperInfo) {
 	info.Family = bc.store.shorthand
 	info.Game = bc.backend.Game
 	info.CountryFlag = bc.store.country
+	if bc.store.currency != "USD" {
+		info.Currency, info.CurrencyRate = bc.store.currency, bc.rate
+	}
 	info.InventoryTimestamp = &bc.inventoryDate
 	return
 }

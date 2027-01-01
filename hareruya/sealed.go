@@ -266,6 +266,7 @@ func (ha *Sealed) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "HASealed"
 	info.Family = family
 	info.CountryFlag = "JP"
+	info.Currency, info.CurrencyRate = "JPY", ha.exchangeRate
 	info.InventoryTimestamp = &ha.inventoryDate
 	info.BuylistTimestamp = &ha.buylistDate
 	info.SealedMode = true

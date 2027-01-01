@@ -928,6 +928,7 @@ func (mkm *Market) Info() (info mtgban.ScraperInfo) {
 	info.Shorthand = "MKM"
 	info.Family = family
 	info.CountryFlag = "EU"
+	info.Currency, info.CurrencyRate = "EUR", mkm.exchangeRate
 	info.InventoryTimestamp = &mkm.inventoryDate
 	info.Game = mkm.backend.Game
 	return
