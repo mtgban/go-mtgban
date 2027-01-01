@@ -686,7 +686,8 @@ in `matcher/api.go`: `GetUUIDs`, `GetUUIDsInSet`, `GetSealedUUIDsInSet`,
    `.github/workflows/README.md` says what a row holds.
 5. Set the right `ScraperInfo` flags: `MetadataOnly`, `QuantityPriority`,
    `NoQuantityInventory`, `SealedMode`, `GradedMode`, `AuctionMode`,
-   `CreditMultiplier`, `CountryFlag`, `Family`, and `Game` - every scraper sets
+   `CreditMultiplier`, `CountryFlag`, `DomesticOnly` (the store ships only
+   within its own country), `Family`, and `Game` - every scraper sets
    `Game` explicitly, `matcher.GameMagic` included; nothing reads as Magic
    by default. `Family` is the store's short code (`CK`, `TCG`), the same
    on every scraper of that store and on every game; `mtgban.NewScraper`

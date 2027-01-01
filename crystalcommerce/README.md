@@ -33,6 +33,10 @@ shops shelve with the singles.
 
 Brute Force Games is on the platform too, and has no row: it shows no prices.
 
+The platform does not publish where a shop ships, so `domesticOnly` is set in a
+row by hand. `sealedDomesticOnly` is for a shop that ships its singles abroad
+but not its sealed product, as Le Secret des Korrigans does.
+
 ## Buylist
 
 `/buylist/advanced_search` lists what a shop buys the way the retail search

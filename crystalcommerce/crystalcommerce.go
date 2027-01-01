@@ -208,6 +208,7 @@ func (cc *CrystalCommerce) Info() (info mtgban.ScraperInfo) {
 	info.Family = cc.store.shorthand
 	info.Game = cc.backend.Game
 	info.CountryFlag = cc.store.country
+	info.DomesticOnly = cc.store.domesticOnly
 	info.InventoryTimestamp = &cc.inventoryDate
 	return
 }

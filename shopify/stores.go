@@ -16,6 +16,9 @@ type store struct {
 	country   string
 	url       string
 
+	// domesticOnly marks a shop at url that ships only within its country.
+	domesticOnly bool
+
 	// sealedURL is the shop its sealed product sells on, where that is another.
 	sealedURL string
 
@@ -112,7 +115,7 @@ func shelves(path string, names ...string) string {
 
 var stores = []store{
 	{
-		key: "astralgames", name: "Astral Comics & Games", shorthand: "ASTRAL",
+		key: "astralgames", name: "Astral Comics & Games", shorthand: "ASTRAL", domesticOnly: true,
 		url: "https://www.astralgamesonline.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic: mtgSingles,
@@ -141,7 +144,7 @@ var stores = []store{
 		read: cardCompanion, readGame: companionGame,
 	},
 	{
-		key: "cardmonstergames", name: "Card Monster Games", shorthand: "CMG",
+		key: "cardmonstergames", name: "Card Monster Games", shorthand: "CMG", domesticOnly: true,
 		url:   "https://cardmonstergames.com",
 		games: map[matcher.Game]string{matcher.GameMagic: mtgSingles},
 		read:  gradeTitle,
@@ -183,7 +186,7 @@ var stores = []store{
 		read: binderPOS, readGame: bracketGame,
 	},
 	{
-		key: "gametheory", name: "Game Theory", shorthand: "GTHEORY",
+		key: "gametheory", name: "Game Theory", shorthand: "GTHEORY", domesticOnly: true,
 		url: "https://shop.gametheorystore.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic: mtgSingles,
@@ -191,7 +194,7 @@ var stores = []store{
 		read: binderPOS,
 	},
 	{
-		key: "gamezilla", name: "Gamezilla", shorthand: "GZILLA", country: "CA",
+		key: "gamezilla", name: "Gamezilla", shorthand: "GZILLA", country: "CA", domesticOnly: true,
 		url: "https://gamezilla.ca",
 		games: map[matcher.Game]string{
 			matcher.GameMagic:    mtgSingles,
@@ -280,7 +283,7 @@ var stores = []store{
 	},
 	{
 		// It shelves nothing by game, so its Pokemon goes by name alone.
-		key: "paladincards", name: "Paladin Cards", shorthand: "PALADIN",
+		key: "paladincards", name: "Paladin Cards", shorthand: "PALADIN", domesticOnly: true,
 		url: "https://paladincards20.com",
 		sealed: map[matcher.Game]string{
 			matcher.GamePokemon: "NOT tag:'Supply' AND NOT tag:'Yu-Gi-Oh!' AND NOT tag:'Hololive'",
@@ -301,7 +304,7 @@ var stores = []store{
 		readGame:       bracketGame,
 	},
 	{
-		key: "smokeandmirrors", name: "Smoke and Mirrors Hobby", shorthand: "SMOKE",
+		key: "smokeandmirrors", name: "Smoke and Mirrors Hobby", shorthand: "SMOKE", domesticOnly: true,
 		url: "https://www.smokeandmirrorshobby.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic:    mtgSingles,
@@ -335,7 +338,7 @@ var stores = []store{
 		read: hashSKU, readGame: bracketGame,
 	},
 	{
-		key: "stompinggrounds", name: "Stomping Grounds", shorthand: "SG",
+		key: "stompinggrounds", name: "Stomping Grounds", shorthand: "SG", domesticOnly: true,
 		url: "https://singles.stompinggroundstcg.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic:         mtgSingles,
@@ -397,7 +400,7 @@ var stores = []store{
 		read: dashTitle, readGame: dashGame,
 	},
 	{
-		key: "unioncounty", name: "Union County Games", shorthand: "UCG", country: "GB",
+		key: "unioncounty", name: "Union County Games", shorthand: "UCG", country: "GB", domesticOnly: true,
 		url: "https://www.unioncountygames.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic:     cardCompanionMagic,
@@ -414,7 +417,7 @@ var stores = []store{
 		read: cardCompanion, readGame: companionGame,
 	},
 	{
-		key: "wizardtower", name: "Wizard's Tower", shorthand: "WTOWER", country: "CA",
+		key: "wizardtower", name: "Wizard's Tower", shorthand: "WTOWER", country: "CA", domesticOnly: true,
 		url: "https://www.wizardtower.com",
 		games: map[matcher.Game]string{
 			matcher.GameMagic:   "product_type:'Magic the Gathering Singles'",
