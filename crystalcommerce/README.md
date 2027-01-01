@@ -28,8 +28,9 @@ Two page designs are in use, told apart by the markup of each result. A variant
 is described by grade and language in either order, and a shop with several
 branches adds the branch: "Light Play: Tucson, English". Amazing MTG sometimes
 gives the branch alone, which is filed as SP for its price. What is picked up in
-store, signed or graded is left out, and so are the sleeves, boxes and decks some
-shops shelve with the singles.
+store, by its grade or by the badge a shop puts on the whole product, signed or
+graded is left out, and so are the sleeves, boxes and decks some shops shelve
+with the singles.
 
 Brute Force Games is on the platform too, and has no row: it shows no prices.
 
