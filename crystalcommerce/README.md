@@ -55,7 +55,8 @@ stating a limit of 0 is left out.
 
 The retail and the buylist of a shop load on their own, so one failing keeps the
 other. A shop whose buylist held next to nothing of a game has it left out of
-`buys`, and so has Magic at The End Games, whose search of it times out.
+`buys`, and so has Magic at The End Games, whose search of it times out. Le
+Secret des Korrigans has none: it takes what it buys in person alone.
 
 ## Sealed
 
