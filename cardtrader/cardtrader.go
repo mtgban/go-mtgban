@@ -168,7 +168,7 @@ var reSlabTag = regexp.MustCompile(`^\[([^\]]+)\]`)
 // reSlabOpening is a description that opens by naming the slab and its score,
 // "BGS 8.5 (9 - 8 - 8.5 - 8.5)", "[PSA 10] graded": sellers who leave the
 // graded flag off still word it so.
-var reSlabOpening = regexp.MustCompile(`(?i)^[\s(\[]*` + slabOpeningWords + slabGraderExpr + `[\s:=()\[\]-]*` +
+var reSlabOpening = regexp.MustCompile(`(?i)^[\s(\[*#-]*` + slabOpeningWords + slabGraderExpr + `[\s:=()\[\]-]*` +
 	slabOpeningWords + slabScoreExpr + slabScoreEnd)
 
 // reSlabRaw reads the rest of a description past its opening score as calling
