@@ -181,6 +181,12 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"d99ba62f-bb47-464b-81bb-7b262339bf7b": {{"tcgplayerProductId", "", "738962"}}, // PMEI 2026-24
 	"f11f8ba8-d516-491a-9138-4b3638b0ad62": {{"tcgplayerProductId", "", "738014"}}, // PMEI 2026-31
 	"91a7f124-79af-45c2-a43d-7004bbda3045": {{"tcgplayerProductId", "", "725290"}}, // PMEI 2026-26
+	"2fd034aa-35b3-4122-bd7d-f7a466b5c3fd": {{"tcgplayerProductId", "", "739925"}}, // PMEI 2026-25
+	"0ee28cd1-b50d-4de5-8d07-0e22cd9b011b": {{"tcgplayerProductId", "", "686470"}}, // OUNK 20240603
+	"72d646af-0572-49fb-bb40-2390f40ed709": {{"tcgplayerProductId", "", "686471"}}, // OUNK 20250201
+	"864746af-2a6c-49d8-953d-6e2dfa9e2c2a": {{"tcgplayerProductId", "", "686479"}}, // OUNK 20240610
+	"61aa1c16-3491-4549-983d-448aecaebb8a": {{"tcgplayerProductId", "", "686482"}}, // OUNK 20250207
+	"6a88e7e7-a6f9-4ef2-b817-710546d3e8be": {{"tcgplayerProductId", "", "686486"}}, // OUNK 20250210
 	"9c9285e2-628a-40e6-a765-e1a609a27146": {{"tcgplayerProductId", "", "738992"}}, // HHO 26
 	"9538bf7c-f6d9-4fb1-bc52-baac6983ab73": {{"tcgplayerProductId", "", "738994"}}, // HHO 26p
 	// TCGplayer products given to the wrong printing
@@ -191,6 +197,14 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"74f9c35d-1c6b-4cbe-a7e3-af7f56776496": {{"tcgplayerProductId", "638174", ""}},       // PLST NEO-341, the id of NEO-100
 	"5e253dbc-10b3-4f0e-9bdf-9187b19a7132": {{"tcgplayerProductId", "726499", "729983"}}, // PLST 2XM-40
 	"c1995b46-cd88-470d-89ec-37ffb6596348": {{"tcgplayerProductId", "77445", "259704"}},  // PHEL 208
+	"b97e7318-f916-4556-9f89-dda7914359c1": {{"tcgplayerProductId", "2372", ""}},         // 5ED 267†, the id of 267
+	"f398f676-f079-44b9-a6c4-5a9d5dd6bbdc": {{"tcgplayerProductId", "165008", "165007"}}, // WC01 ab335
+	"1b82c807-dbda-42b3-a1a1-0c4ef72f1683": {{"tcgplayerProductId", "165012", "165008"}}, // WC01 ab335a
+	"39180d5d-9e76-4ea3-a906-aeb28974e7a6": {{"tcgplayerProductId", "165007", "165012"}}, // WC01 ab335b
+	"2472bfbc-ab29-455d-8ce4-7faa2cd33abc": {{"tcgplayerProductId", "165091", "165090"}}, // WC01 jt343
+	"5d3b9039-ffd0-4265-9854-9c722c88a40f": {{"tcgplayerProductId", "165090", "165091"}}, // WC01 jt343a
+	"913e6724-4860-4795-a079-f8141e25f225": {{"tcgplayerProductId", "165080", "165078"}}, // WC01 jt347
+	"eeacc55d-d548-498a-8bc6-ac1ddcade841": {{"tcgplayerProductId", "165078", "165080"}}, // WC01 jt347a
 	// Cardmarket sells these misprints apart from the card they carry the id of
 	"0c59579a-326b-4f82-ac33-1f4912db367b": {{"mcmId", "5851", "254760"}}, // 4ED 107†
 	"320906ee-791a-41c0-9b28-9a287cdb3340": {{"mcmId", "5852", "254761"}}, // 4ED 134†
@@ -198,7 +212,8 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"d2bea2ea-04d3-4835-843a-ebbed0ef5831": {{"mcmId", "8138", "267759"}}, // MIR 87†
 	// Cardmarket products: the intro pack cards from Khans to Eldritch Moon,
 	// but for Origins and Battle for Zendikar, swap theirs with their
-	// prerelease copies, and PSTX 245s repeats 245p's
+	// prerelease copies, PSTX 245s repeats 245p's, and four promo pack cards
+	// repeat their prerelease's
 	"6daabdc2-e8a8-41a6-a9f0-1973d9c31d39": {{"mcmId", "272058", "272208"}}, // PFRF 11
 	"dc2d84b1-c6db-43af-ba8f-b9b90ceee1a3": {{"mcmId", "272208", "272058"}}, // PFRF 11s
 	"6720bc67-1aa5-4b80-b497-a8cea0d0e268": {{"mcmId", "272067", "272210"}}, // PFRF 50
@@ -258,6 +273,10 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"a6b1c3de-bba4-4f73-830d-fa71cecf767f": {{"mcmId", "291259", "290941"}}, // PEMN 176
 	"085e9225-1ae4-4113-8659-7eb22ddae47b": {{"mcmId", "290941", "291259"}}, // PEMN 176s
 	"b1c8b04d-00d9-4d01-ae0c-e794d07aa28e": {{"mcmId", "560927", "560579"}}, // PSTX 245s
+	"dfc5c8bf-3914-46f7-95cf-748d6b5ac2cf": {{"mcmId", "836996", "836997"}}, // PEOE 24p
+	"fd41f497-5afd-4917-9b6b-d0b58b2c6673": {{"mcmId", "765412", "765413"}}, // POTJ 133p
+	"75dc8fc4-a99e-40e3-a587-632c3b5a9b2c": {{"mcmId", "730699", "730700"}}, // PWOE 146p
+	"085022c1-9b7f-4a4f-aeab-e65412a638e4": {{"mcmId", "730735", "730736"}}, // PWOE 206p
 	"eac4bcea-7012-4e26-8aef-4b57a1c804f2": {{"mcmId", "792883", "792882"}}, // PLST M20-193
 	"62a3fc08-6d95-43da-8479-4289018c2d58": {{"mcmId", "901974", "724726"}}, // PLST GPT-19
 	"a00881c4-5bef-47b1-ad00-eb7422bd2225": {{"mcmId", "918180", "673905"}}, // PLST JUD-72
@@ -276,6 +295,9 @@ var scryfallCorrections = map[string][]struct{ tag, was, is string }{
 	"94352ffb-d716-484d-b018-4e1c033ef2f3": {{"mcmId", "789421", "788429"}}, // DSK 230
 	"f0c32b23-0586-4ac2-9304-d90b4636e7ae": {{"mcmId", "789419", "788128"}}, // DSK 337
 	"4fda5116-4124-4103-a329-2b397c0d62e4": {{"mcmId", "798328", "789328"}}, // PDSK 3s
+	// Given the product of a card in Cardmarket's Promos expansion
+	"eb9a95ba-4c64-4547-b497-d06f3b9a397f": {{"mcmId", "691578", "685718"}}, // 30A 277
+	"ea3fee06-e337-4301-86f1-ec9b1a25bffc": {{"mcmId", "691579", "682430"}}, // 30A 83
 	// Rinascimento's Urza lands, each given the products of another art
 	"f0b8934e-9ff0-4c3e-987e-9c4fb1445b77": {{"tcgplayerProductId", "182427", "182425"}, {"mcmId", "19399", "19401"}}, // RIN 175, clawed sphere
 	"d2de2721-7f82-4cef-bca7-ac04dbb3779c": {{"tcgplayerProductId", "182425", "182426"}, {"mcmId", "19401", "19398"}}, // RIN 176, tower
