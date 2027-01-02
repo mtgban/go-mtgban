@@ -15,10 +15,12 @@ import (
 
 // ABUCard is one card as ABU's catalog describes it.
 type ABUCard struct {
-	ID           string `json:"id"`
-	ProductID    string `json:"product_id"`
-	DisplayTitle string `json:"display_title"`
-	SimpleTitle  string `json:"simple_title"`
+	ID        string `json:"id"`
+	ProductID string `json:"product_id"`
+	// ParentIDs names the plain product a picture card is a copy of.
+	ParentIDs    []int64 `json:"parent_id"`
+	DisplayTitle string  `json:"display_title"`
+	SimpleTitle  string  `json:"simple_title"`
 
 	CompleteDescription string `json:"complete_description"`
 
@@ -50,15 +52,18 @@ type ABUCard struct {
 type ABUProduct struct {
 	Grouped struct {
 		ProductID struct {
-			Count  int `json:"ngroups"`
-			Groups []struct {
-				GroupValue string `json:"groupValue"`
-				Doclist    struct {
-					Docs []ABUCard `json:"docs"`
-				} `json:"doclist"`
-			} `json:"groups"`
+			Count  int        `json:"ngroups"`
+			Groups []ABUGroup `json:"groups"`
 		} `json:"product_id"`
 	} `json:"grouped"`
+}
+
+// ABUGroup is one product's listings, one for each condition.
+type ABUGroup struct {
+	GroupValue string `json:"groupValue"`
+	Doclist    struct {
+		Docs []ABUCard `json:"docs"`
+	} `json:"doclist"`
 }
 
 // ABUResponse is what the catalog endpoint answers with.
@@ -77,7 +82,7 @@ const (
 	// abuFieldList restricts Solr responses to the fields ABUCard decodes.
 	// Without it each doc returns all ~56 stored fields (oracle text, ebay
 	// metadata, images, ...), inflating the page payload ~9x.
-	abuFieldList = "id,product_id,display_title,simple_title,complete_description," +
+	abuFieldList = "id,product_id,parent_id,display_title,simple_title,complete_description," +
 		"magic_edition_sort,condition,layout,rarity,language,title," +
 		"card_number,price,quantity,sub_qty,buy_list_quantity," +
 		"buy_price,trade_price,scryfall_id,tcgplayer_id,multiverseid," +
