@@ -182,6 +182,7 @@ var productLinks = map[int]int{
 	890094: 735277, // Flesh and Blood Take Aim (Red) Marvel, TCGplayer's TPN049
 	890095: 735278, // Flesh and Blood Take Aim (Yellow) Marvel, TCGplayer's TPN050
 	890096: 735279, // Flesh and Blood Take Aim (Blue) Marvel, TCGplayer's TPN051
+	924006: 740065, // Riftbound Sona, Harmonious 073a, TCGplayer's 037a
 }
 
 // errNoPrinting marks a product no route named a printing of ours for. It
