@@ -8,7 +8,7 @@ import (
 
 // TestFabListingID pins that a Flesh and Blood listing lands only on a
 // printing in its own treatment, whatever the print run: Volzar's Regular
-// copies are not its Cold Foil token (ROS021), since a Normal printing
+// copies are not its Cold Foil token (ROS021) but the Normal pairing that
 // carries that number as a face. A treatment no printing at the number is
 // sold in names nothing, so the blueprint's own product stands, unless a
 // promo printing was reached by name rather than by that product. A sibling
@@ -22,7 +22,7 @@ func TestFabListingID(t *testing.T) {
 	b := &matcher.Backend{UUIDs: map[string]*matcher.CardObject{
 		"ros021_coldfoil":           {Card: matcher.Card{UUID: "ros021_coldfoil", Finish: "Cold Foil", Number: "ROS021", Identifiers: map[string]string{"tcgplayerProductId": "565399"}}, Foil: true},
 		"ros009_584673_coldfoil":    {Card: matcher.Card{UUID: "ros009_584673_coldfoil", Finish: "Cold Foil", Number: "ROS009", Identifiers: map[string]string{"tcgplayerProductId": "584673"}}, Foil: true},
-		"ros009_ros021_normal":      {Card: matcher.Card{Finish: "Normal", Number: "ROS009//ROS021"}},
+		"ros009_ros021_normal":      {Card: matcher.Card{UUID: "ros009_ros021_normal", Finish: "Normal", Number: "ROS009//ROS021"}},
 		"her009_1steditioncoldfoil": {Card: matcher.Card{Finish: "1st Edition Cold Foil", Number: "HER009"}, Foil: true},
 		"wtr001_normal":             {Card: matcher.Card{Finish: "Normal", Number: "WTR001"}},
 		"wtr001_unlimitednormal":    {Card: matcher.Card{Finish: "Unlimited Edition Normal", Number: "WTR001"}},
@@ -44,7 +44,7 @@ func TestFabListingID(t *testing.T) {
 		listed            map[string]bool
 		want              string
 	}{
-		{"ros021_coldfoil", "Regular", 0, nil, ""},
+		{"ros021_coldfoil", "Regular", 0, nil, "ros009_ros021_normal"},
 		{"ros021_coldfoil", "Cold Foil", 0, nil, "ros021_coldfoil"},
 		{"ros021_coldfoil", "Gold Foil", 0, nil, "ros021_coldfoil"},
 		{"her009_1steditioncoldfoil", "Cold Foil", 0, nil, "her009_1steditioncoldfoil"},

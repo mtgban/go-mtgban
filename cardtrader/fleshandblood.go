@@ -248,6 +248,8 @@ func fabTreatment(product Product) string {
 // may be the one meant, so it counts as unlisted and never answers. Picked out
 // of several, the sibling may add no promo type to the listing's printing: a
 // special version can have a blueprint of its own that carries no product id.
+// A lone sibling that is a double-sided pairing is the listing's own: it is
+// one printing whichever face a blueprint names.
 // siblings is the fabNumbers index of the same backend and listed the
 // fabListedIDs of its blueprints.
 func fabListingID(b *matcher.Backend, siblings map[string][]*matcher.CardObject, listed map[string]bool, cardID string, tcgID int, product Product) string {
@@ -273,6 +275,9 @@ func fabListingID(b *matcher.Backend, siblings map[string][]*matcher.CardObject,
 	others := fabTreatmentAtNumber(siblings, co, want)
 	if len(others) == 0 {
 		return cardID
+	}
+	if len(others) == 1 && strings.Contains(others[0].Number, "//") {
+		return others[0].UUID
 	}
 	var unlisted []*matcher.CardObject
 	for _, other := range others {

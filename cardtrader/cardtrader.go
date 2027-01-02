@@ -168,7 +168,7 @@ var reSlabTag = regexp.MustCompile(`^\[([^\]]+)\]`)
 // reSlabOpening is a description that opens by naming the slab and its score,
 // "BGS 8.5 (9 - 8 - 8.5 - 8.5)", "[PSA 10] graded": sellers who leave the
 // graded flag off still word it so.
-var reSlabOpening = regexp.MustCompile(`(?i)^[\s(\[]*` + slabOpeningWords + slabGraderExpr + `[\s:=()\[\]-]*` +
+var reSlabOpening = regexp.MustCompile(`(?i)^[\s(\[*#-]*` + slabOpeningWords + slabGraderExpr + `[\s:=()\[\]-]*` +
 	slabOpeningWords + slabScoreExpr + slabScoreEnd)
 
 // reSlabRaw reads the rest of a description past its opening score as calling
@@ -350,6 +350,10 @@ func listingRunFinish(gameID int, product Product) string {
 // tcgIDOverrides corrects a blueprint's own TCGplayerID where it names a
 // sibling card, or supplies one Card Trader sends none for at all.
 var tcgIDOverrides = map[int]int{
+	// No id sent at all.
+	215683: 225901, // Rhinar, Reckless Rampage, CRU001
+	356923: 678611, // Team Rocket's Mewtwo ex (Premier Ball League)
+	402408: 454534, // Nami, OP01-016, Foil Reprint
 	// Flesh and Blood: the id names the other half of a printed pair.
 	334549: 633634, // Saltwater Swell (Yellow), Lost Treasure | Cold Foil
 	334550: 633633, // Saltwater Swell (Blue), Lost Treasure | Cold Foil
