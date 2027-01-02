@@ -6,6 +6,8 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -57,18 +59,28 @@ func (abu *ABUGames) printf(format string, a ...any) {
 	}
 }
 
-func (abu *ABUGames) processEntry(product *ABUProduct, add func(resultChan)) error {
-	for _, group := range product.Grouped.ProductID.Groups {
+// pictureParent is the id of the plain product a picture card group is a copy
+// of, or empty for any other group.
+func pictureParent(group *ABUGroup) string {
+	doc := &group.Doclist.Docs[0]
+	if len(doc.ParentIDs) == 0 || !slices.Contains(doc.Features, "Actual Picture Card") {
+		return ""
+	}
+	return strconv.FormatInt(doc.ParentIDs[0], 10)
+}
+
+// processEntry reads groups, recording in mintOnSale the products with a MINT
+// copy on sale. A picture card is graded by its plain product, so its group
+// has to come after that one's.
+func (abu *ABUGames) processEntry(groups []ABUGroup, mintOnSale map[string]bool, add func(resultChan)) error {
+	for _, group := range groups {
 		// hasMintGrade4Retail feeds abuRetailCondition; buylist ignores it.
-		var hasMintGrade4Retail bool
+		hasMintGrade4Retail := mintOnSale[pictureParent(&group)]
 		for _, doc := range group.Doclist.Docs {
 			if doc.Condition == "MINT" && !isSlab(&doc) && (doc.SellQuantity > 0 || doc.SubSellQuantity > 0) && doc.SellPrice > 0 {
 				hasMintGrade4Retail = true
+				mintOnSale[group.GroupValue] = true
 			}
-		}
-
-		if len(group.Doclist.Docs) == 0 {
-			continue
 		}
 
 		theCard, err := preprocess(abu.backend, &group.Doclist.Docs[0])
@@ -276,7 +288,7 @@ func (abu *ABUGames) processEntry(product *ABUProduct, add func(resultChan)) err
 }
 
 // abuRetailCondition maps ABU's condition to our grade for a sale listing.
-// A group with a MINT copy on sale is a four-step scale, NM read as SP;
+// A product with a MINT copy on sale is a four-step scale, NM read as SP;
 // otherwise PLD and HP read a grade up unless lowerGrade or foil is set.
 func abuRetailCondition(condition string, hasMintGrade4Retail, lowerGrade, foil bool) (mtgban.Condition, error) {
 	switch condition {
@@ -357,18 +369,29 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 	// Each page starts after the last product of the one before: Solr's
 	// cost for a start offset grows with it, past the 30s ABU's proxy allows.
 	var after string
+	var pictures []ABUGroup
+	mintOnSale := map[string]bool{}
 	for page := 0; ; page++ {
 		abu.printf("Processing page %d/%d", page, count/maxEntryPerRequest)
 		product, err := abu.client.GetProduct(ctx, filter, after)
 		if err != nil {
 			return fmt.Errorf("page %d, the catalog is incomplete: %w", page, err)
 		}
-		err = abu.processEntry(product, add)
+
+		groups := product.Grouped.ProductID.Groups
+		plain := make([]ABUGroup, 0, len(groups))
+		for _, group := range groups {
+			if pictureParent(&group) != "" {
+				pictures = append(pictures, group)
+			} else {
+				plain = append(plain, group)
+			}
+		}
+		err = abu.processEntry(plain, mintOnSale, add)
 		if err != nil {
 			return err
 		}
 
-		groups := product.Grouped.ProductID.Groups
 		if len(groups) < maxEntryPerRequest {
 			break
 		}
@@ -377,6 +400,10 @@ func (abu *ABUGames) Load(ctx context.Context) error {
 			return fmt.Errorf("page %d did not move past product %s", page, after)
 		}
 		after = last
+	}
+	err = abu.processEntry(pictures, mintOnSale, add)
+	if err != nil {
+		return err
 	}
 
 	// A grade on this buylist is the lowest ABU takes at that price, so a PLD

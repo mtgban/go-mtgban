@@ -50,11 +50,12 @@ func TestGetProductReadsIdentifiers(t *testing.T) {
 	}
 }
 
-// catalogPage answers a page of n empty groups, numbered from first.
+// catalogPage answers a page of n groups numbered from first, each a scheme,
+// which is refused before any datastore is read.
 func catalogPage(first, n int) *http.Response {
 	groups := make([]string, n)
 	for i := range groups {
-		groups[i] = fmt.Sprintf(`{"groupValue":"%d","doclist":{"docs":[]}}`, first+i)
+		groups[i] = fmt.Sprintf(`{"groupValue":"%d","doclist":{"docs":[{"layout":"Scheme"}]}}`, first+i)
 	}
 	body := fmt.Sprintf(`{"grouped":{"product_id":{"ngroups":1500,"groups":[%s]}}}`, strings.Join(groups, ","))
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body)), Header: make(http.Header)}
