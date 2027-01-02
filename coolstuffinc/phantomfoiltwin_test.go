@@ -13,7 +13,7 @@ func TestMagicPhantomFoilTwin(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
 
 	// Luxury Suite (Marvel Super Heroes Commander) - MSC 482, nonfoil only.
-	const uuid = "2eeef31e-a769-5ea5-a0c5-5affcc82b92b"
+	const uuid = "2eeef31e-a769-5ea5-a0c5-5affcc82b92b_n"
 	co, err := b.GetUUID(uuid)
 	if err != nil {
 		t.Fatalf("GetUUID(%s) = %v", uuid, err)

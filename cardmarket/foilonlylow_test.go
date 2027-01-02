@@ -15,7 +15,7 @@ import (
 // printing with no foil of its own keeps that Low.
 func TestEmitPricesFoilOnlyProduct(t *testing.T) {
 	b := gametest.Backend(t, matcher.GameMagic)
-	const plain, foil = "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f", "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f_f"
+	const plain, foil = "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f_n", "6b193b04-ca18-5b08-ad0f-fc5c08e3a65f_f"
 	for _, tc := range []struct {
 		cardIDFoil       string
 		wantPlain, wantF int

@@ -15,8 +15,8 @@ func TestTokenFaceKeepsCardName(t *testing.T) {
 	for _, tt := range []struct {
 		face, edition, want string
 	}{
-		{"Night", "Apocalypse", "0a18d581-5298-5a3a-9608-236e52a15ad6"},
-		{"Night", "Dominaria Remastered", "b048e268-99f2-50d9-bccb-68ecf7ec3e38"},
+		{"Night", "Apocalypse", "0a18d581-5298-5a3a-9608-236e52a15ad6_n"},
+		{"Night", "Dominaria Remastered", "b048e268-99f2-50d9-bccb-68ecf7ec3e38_n"},
 	} {
 		t.Run(tt.face, func(t *testing.T) {
 			in := matcher.InputCard{Name: tt.face, Edition: tt.edition}

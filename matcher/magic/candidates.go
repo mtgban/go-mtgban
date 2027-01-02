@@ -123,22 +123,21 @@ func (Rules) FinalizeCandidates(b *matcher.Backend, inCard *matcher.InputCard, c
 	return cards
 }
 
-// originalOverCopy drops a copy minted from another candidate in the same
-// language, which only a listing naming the copy's set tells apart from the
-// original; the other language copies are left to the language check.
+// originalOverCopy drops an Alternate Fourth Edition copy whose original is a
+// candidate too, as only a listing naming the copy's set tells them apart; the
+// language copies are left to the language check.
 func originalOverCopy(cards []matcher.Card) []matcher.Card {
 	languages := map[string]string{}
 	for _, card := range cards {
-		languages[card.UUID] = card.Language
+		if !strings.HasSuffix(card.UUID, suffixAlt) {
+			languages[card.Identifiers["mtgjsonId"]] = card.Language
+		}
 	}
 	var out []matcher.Card
 	for _, card := range cards {
-		base, tag, found := strings.Cut(card.UUID, "_")
-		if found && langs[strings.ToUpper(tag)] != "" {
-			language, isCopy := languages[base]
-			if isCopy && language == card.Language {
-				continue
-			}
+		original := languages[card.Identifiers["mtgjsonId"]]
+		if strings.HasSuffix(card.UUID, suffixAlt) && original == card.Language {
+			continue
 		}
 		out = append(out, card)
 	}

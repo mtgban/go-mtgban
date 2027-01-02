@@ -58,8 +58,8 @@ func TestMatchIDFinishTwinKeepsLanguage(t *testing.T) {
 		foil     bool
 		want     string
 	}{
-		{"10E Drudge Skeletons", "d9902515-6292-5a4a-9bde-a7616ad5f0bc", false, "2d080e75-7e1b-5f75-9c8f-18d02a4710dd"},
-		{"7ED Raise Dead", "25fdc9a4-fe3c-5a51-b09c-d2b3420ec619", true, "f7731317-6e2c-587a-80b0-304df2d2973b"},
+		{"10E Drudge Skeletons", "d9902515-6292-5a4a-9bde-a7616ad5f0bc_f", false, "2d080e75-7e1b-5f75-9c8f-18d02a4710dd_n"},
+		{"7ED Raise Dead", "25fdc9a4-fe3c-5a51-b09c-d2b3420ec619_n", true, "f7731317-6e2c-587a-80b0-304df2d2973b_f"},
 	}
 	for _, test := range tests {
 		got, err := b.MatchID(test.id, test.foil)
@@ -72,11 +72,11 @@ func TestMatchIDFinishTwinKeepsLanguage(t *testing.T) {
 	}
 
 	// The Chinese Simplified 139s is not the twin of the English 139★
-	english, err := b.GetUUID("d9902515-6292-5a4a-9bde-a7616ad5f0bc")
+	english, err := b.GetUUID("d9902515-6292-5a4a-9bde-a7616ad5f0bc_f")
 	if err != nil {
 		t.Fatal(err)
 	}
-	chinese, err := b.GetUUID("1bd70275-068f-5ec2-bc8e-4c5817a1e625")
+	chinese, err := b.GetUUID("1bd70275-068f-5ec2-bc8e-4c5817a1e625_n")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -376,9 +376,9 @@ func TestProcessProductsRefusesTokenSheetOnAFace(t *testing.T) {
 		{207099, "Walker // Walker", "Secret Lair Drop Series", "148/149", "", 224148, true, ""},
 		{207102, "Walker // Walker", "Secret Lair Drop Series", "151/152", "", 224342, true, ""},
 		// TGK1 Soldier #2 is mtgjson's own "Soldier // Soldier"
-		{49709, "Soldier // Soldier", "GRN Guild Kit", "T 06/02", "", 0, false, "224a0989-8681-5f95-9eb7-a25f876f239a"},
+		{49709, "Soldier // Soldier", "GRN Guild Kit", "T 06/02", "", 0, false, "224a0989-8681-5f95-9eb7-a25f876f239a_n"},
 		// The same number twice is one token
-		{232511, "Treasure // Treasure", "Starter Commander Decks", "T 25/25", "", 450776, false, "2f915341-9443-5456-9d12-675221e92e1e"},
+		{232511, "Treasure // Treasure", "Starter Commander Decks", "T 25/25", "", 450776, false, "2f915341-9443-5456-9d12-675221e92e1e_n"},
 	} {
 		bp := tokenBlueprint(tt.id, tt.name, tt.edition, tt.number, tt.scryfall)
 		bp.GameID = GameMagic
@@ -440,7 +440,7 @@ func TestTokenSheetOnFaceReadsCardTraderSpacing(t *testing.T) {
 	// Blueprint 149464's own name is "Walker // Walker", spaced here the
 	// way 276925 is; SLD Walker #149 is its printing.
 	walker := tokenBlueprint(149464, "Walker //Walker", "Secret Lair Drop Series", "149", "b4c637c4-c1cc-4852-9561-78add390ef52")
-	if tokenSheetOnFace(b, &walker, "50fcb456-82d6-5452-8318-8a58a6ee5f0f") {
+	if tokenSheetOnFace(b, &walker, "50fcb456-82d6-5452-8318-8a58a6ee5f0f_f") {
 		t.Errorf("blueprint %d on its one printing is refused, want it kept", walker.ID)
 	}
 }
@@ -457,10 +457,10 @@ func TestProcessProductsLandsRippleOnItsFirstFace(t *testing.T) {
 		number string
 		want   string
 	}{
-		{291190, "Ape // Plant", "T 14/26", "b9e07d10-e219-5b6a-9227-6883b436a806"},
-		{291204, "Eldrazi // Spirit", "T 01/05", "18420df5-ffb7-556d-b515-9d1859275d28"},
-		{291238, "Spirit // Eldrazi", "T 05/01", "d3b721e5-61af-58c6-8e5b-5e5377e87d25"},
-		{290367, "Phyrexian Myr // Servo", "T 07/33", "6f284ab0-cee9-55fe-a9dd-ddd62658cbec"},
+		{291190, "Ape // Plant", "T 14/26", "b9e07d10-e219-5b6a-9227-6883b436a806_f"},
+		{291204, "Eldrazi // Spirit", "T 01/05", "18420df5-ffb7-556d-b515-9d1859275d28_f"},
+		{291238, "Spirit // Eldrazi", "T 05/01", "d3b721e5-61af-58c6-8e5b-5e5377e87d25_f"},
+		{290367, "Phyrexian Myr // Servo", "T 07/33", "6f284ab0-cee9-55fe-a9dd-ddd62658cbec_f"},
 	} {
 		bp := tokenBlueprint(tt.id, tt.name, "Commander: Modern Horizons 3 Collectors", tt.number, "")
 		bp.GameID = GameMagic

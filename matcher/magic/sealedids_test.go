@@ -132,8 +132,8 @@ func TestSealedIDsLeaveAClaimedTCGplayerIDAlone(t *testing.T) {
 		t.Errorf("s3 holds tcgplayerProductId %q, want none", got)
 	}
 	got, err := b.MatchID("100")
-	if err != nil || got != "c1" {
-		t.Errorf("MatchID(100) = %q, %v, want c1", got, err)
+	if err != nil || got != "c1_n" {
+		t.Errorf("MatchID(100) = %q, %v, want c1_n", got, err)
 	}
 	if want := (matcher.SealedIDReport{Conflicts: 1}); report != want {
 		t.Errorf("report = %+v, want %+v", report, want)
@@ -156,8 +156,8 @@ func TestSealedIDsGiveASharedNewTCGplayerIDToTheLowerUUID(t *testing.T) {
 
 func TestSealedIDsSkipUnknownUUIDs(t *testing.T) {
 	plain := openSealedIDs(t)
-	b, report := merged(t, `{"c1":{"csiId":"1"},"nope":{"csiId":"2"}}`)
-	if got := b.UUIDs["c1"].Identifiers["csiId"]; got != "" {
+	b, report := merged(t, `{"c1_n":{"csiId":"1"},"nope":{"csiId":"2"}}`)
+	if got := b.UUIDs["c1_n"].Identifiers["csiId"]; got != "" {
 		t.Errorf("card c1 holds csiId %q, want none", got)
 	}
 	if !bytes.Equal(snapshot(t, b), snapshot(t, plain)) {

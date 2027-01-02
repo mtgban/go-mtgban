@@ -106,35 +106,35 @@ func TestResolveMagicAnchorsTokenPairAtFaces(t *testing.T) {
 		{&cm.Product{
 			IDProduct: 286424, Name: "Zombie Token (B 2/2) // Elephant Token (G 3/3)",
 			ExpansionName: "Commander 2015", Number: "T 14/8", Rarity: "Token",
-		}, "e0ba2c37-fcb7-540a-80a5-cb0e94491667"}, // TC15 8//14
+		}, "e0ba2c37-fcb7-540a-80a5-cb0e94491667_n"}, // TC15 8//14
 		{&cm.Product{
 			IDProduct: 294192, Name: "Bird Token (W 1/1) // Spirit Token (W 1/1)",
 			ExpansionName: "Commander 2016", Number: "T 2/6", Rarity: "Token",
-		}, "21844837-1928-5553-8723-256d30cf5b08"}, // TC16 2//6
+		}, "21844837-1928-5553-8723-256d30cf5b08_n"}, // TC16 2//6
 		{&cm.Product{
 			IDProduct: 652363, Name: "Lightning Rager (R 5/1) // Rogue (B 2/2)",
 			ExpansionName: "Commander: Streets of New Capenna: Extras", Number: "T 19/7", Rarity: "Token",
-		}, "ce2ae58c-c9e2-5c99-8318-11103660194c"}, // TSNC 7//19, Lightning Rager in TNCC
+		}, "ce2ae58c-c9e2-5c99-8318-11103660194c_n"}, // TSNC 7//19, Lightning Rager in TNCC
 		{&cm.Product{
 			IDProduct: 773674, Name: "Spirit Token (C 2/2) // Eldrazi Token (C 10/10)",
 			ExpansionName: "Modern Horizons 3: Tokens", Number: "CT 5/1", Rarity: "Token",
-		}, "f26387bf-b51c-5a0b-88f4-53b41db6b633"}, // TM3C 1//5
+		}, "f26387bf-b51c-5a0b-88f4-53b41db6b633_n"}, // TM3C 1//5
 		{&cm.Product{
 			IDProduct: 754261, Name: "Tiny Token (G 2/2) // Eldrazi Token (C 10/10)",
 			ExpansionName: "Murders at Karlov Manor: Tokens", Number: "CT 21/1", Rarity: "Token",
-		}, "97e1f28f-a559-5824-8a1b-8bddeb70b61d"}, // TMKC 1//21
+		}, "97e1f28f-a559-5824-8a1b-8bddeb70b61d_n"}, // TMKC 1//21
 		{&cm.Product{
 			IDProduct: 874503, Name: "Ooze Token (G 2/2) // Clue Token",
 			ExpansionName: "Teenage Mutant Ninja Turtles: Tokens", Number: "CT 1/2", Rarity: "Token",
-		}, "838447ec-5bb2-52fa-a426-ca675b2be9ac"}, // TTMC 1//2
+		}, "838447ec-5bb2-52fa-a426-ca675b2be9ac_n"}, // TTMC 1//2
 		{&cm.Product{
 			IDProduct: 910900, Name: "Incubator Token // Phyrexian Token (A 0/0)",
 			ExpansionName: "Reality Fracture: Tokens", Number: "CT13", Rarity: "Token",
-		}, "8e938e0e-390c-50ea-ad96-fac4ad190fe2"}, // TFRC 13
+		}, "8e938e0e-390c-50ea-ad96-fac4ad190fe2_n"}, // TFRC 13
 		{&cm.Product{
 			IDProduct: 810462, Name: "Energy Reserve // Energy Reserve",
 			ExpansionName: "Aetherdrift: Tokens", Number: "CT17", Rarity: "Token",
-		}, "8088ff7f-cb4c-5dbe-a0e6-d26399bdb831"}, // TDRC 17
+		}, "8088ff7f-cb4c-5dbe-a0e6-d26399bdb831_n"}, // TDRC 17
 	} {
 		cardID, _, _, err := resolveMagic(res, tt.product)
 		if err != nil || cardID != tt.want {
@@ -158,9 +158,9 @@ func TestPlaceMappedTokenPairOverFace(t *testing.T) {
 		want    string
 	}{
 		{719964, cm.CatalogProduct{Name: "Plant Token (G 0/2) // Chandra, Roaring Flame Emblem", Number: "T 6/14", Rarity: "Token"},
-			"Secret Lair Commander Deck: From Cute to Brute", "befe10ef-5a07-5aa0-a52b-1e011f46ebf0"},
+			"Secret Lair Commander Deck: From Cute to Brute", "befe10ef-5a07-5aa0-a52b-1e011f46ebf0_n"},
 		{366031, cm.CatalogProduct{Name: "Wurm Token (G 5/5 Trample) // Saproling Token (G 1/1)", Number: "T 09/08", Rarity: "Token"},
-			"Guilds of Ravnica: Guild Kits", "bdab3e0b-5513-5899-a4fa-f19ef6fc6d87"},
+			"Guilds of Ravnica: Guild Kits", "bdab3e0b-5513-5899-a4fa-f19ef6fc6d87_n"},
 	} {
 		got := res.placeMapped(tt.id, tt.mapped, cm.Expansion{Name: tt.edition})
 		if got.cardID != tt.want {
@@ -184,7 +184,7 @@ func TestResolveMappedRefusesLoneFace(t *testing.T) {
 		{781728, cm.CatalogProduct{Name: "Angel Token (W 3/3) // Spirit Token (W 1/1)", Number: "T 1/1341", Rarity: "Token"},
 			"Secret Lair Commander Deck: Angels: They're Just Like Us but Cooler", ""},
 		{359440, cm.CatalogProduct{Name: "Mowu Token // Mowu Token", Number: "T 01/02", Rarity: "Token"},
-			"Global Series Jiang Yanggu & Mu Yanling", "10024b0a-7812-5c34-9f04-58ccd5c1520b"},
+			"Global Series Jiang Yanggu & Mu Yanling", "10024b0a-7812-5c34-9f04-58ccd5c1520b_f"},
 	} {
 		got := res.resolveMapped(tt.id, tt.mapped, cm.Expansion{Name: tt.edition})
 		if got.cardID != tt.want {

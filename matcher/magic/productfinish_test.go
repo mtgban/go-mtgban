@@ -73,25 +73,25 @@ func TestMatchIDFinishProduct(t *testing.T) {
 			desc:   "a card's product answers its nonfoil",
 			id:     "3040",
 			finish: "Normal",
-			want:   "25fdc9a4-fe3c-5a51-b09c-d2b3420ec619",
+			want:   "25fdc9a4-fe3c-5a51-b09c-d2b3420ec619_n",
 		},
 		{
 			desc:   "and its star foil, not the alt-art starred beside it",
 			id:     "3040",
 			finish: "Foil",
-			want:   "f7731317-6e2c-587a-80b0-304df2d2973b",
+			want:   "f7731317-6e2c-587a-80b0-304df2d2973b_f",
 		},
 		{
 			desc:   "whichever of the two the id files at",
 			id:     "3064",
 			finish: "Normal",
-			want:   "f7f1ae2c-2abb-5387-b2b0-587855c6fdc5",
+			want:   "f7f1ae2c-2abb-5387-b2b0-587855c6fdc5_n",
 		},
 		{
 			desc:   "a star foil with no product of its own is its card's",
 			id:     "95037",
 			finish: "Foil",
-			want:   "fa59488e-a199-58cb-92bd-ff0e29c92278",
+			want:   "fa59488e-a199-58cb-92bd-ff0e29c92278_f",
 		},
 		{
 			desc:   "but an etched star twin is not, being sold as a product of its own",
@@ -109,7 +109,7 @@ func TestMatchIDFinishProduct(t *testing.T) {
 			desc:   "and from the one the id files at where that one is",
 			id:     "126455",
 			finish: "Normal",
-			want:   "24d3dea3-444a-5bbe-bc8d-733fd1d4a9c5",
+			want:   "24d3dea3-444a-5bbe-bc8d-733fd1d4a9c5_n",
 		},
 		{
 			desc:   "an etched product's foil is the etched printing",
@@ -127,13 +127,13 @@ func TestMatchIDFinishProduct(t *testing.T) {
 			desc:   "a printing sold only etched answers foil with it",
 			id:     "277297",
 			finish: "Foil",
-			want:   "5e9b2e4b-da3a-5692-83b8-d4def2f7f958",
+			want:   "5e9b2e4b-da3a-5692-83b8-d4def2f7f958_e",
 		},
 		{
 			desc:   "by its Scryfall id too",
 			id:     "e1721464-f9e5-434a-b8e6-9c8157199264",
 			finish: "Foil",
-			want:   "5e9b2e4b-da3a-5692-83b8-d4def2f7f958",
+			want:   "5e9b2e4b-da3a-5692-83b8-d4def2f7f958_e",
 		},
 		{
 			desc:   "a Scryfall id names the card a surge foil is filed apart from",
@@ -149,7 +149,7 @@ func TestMatchIDFinishProduct(t *testing.T) {
 		},
 		{
 			desc:   "a uuid names one printing and never reaches the one filed apart",
-			id:     "f05e1a10-75dd-5beb-8760-02260e219a97",
+			id:     "f05e1a10-75dd-5beb-8760-02260e219a97_n",
 			finish: "Foil",
 			err:    matcher.ErrCardWrongFinish,
 		},

@@ -25,18 +25,18 @@ func TestPlausiblePrintingDefersOnImplausibleWCD(t *testing.T) {
 		cardID        string
 		want          bool
 	}{
-		{"a WCD product whose only candidate is a Brothers' War printing", "WCD 2000: Janosch Kühn", "a1a10730-b01e-5b6f-a9a4-1ae999729ef4", false},
-		{"a WCD product whose candidate is its own WC00 printing", "WCD 2000: Janosch Kühn", "e2b509c6-cb8a-5170-b0cb-7093e0823747", true},
-		{"a Pro Tour 1996 product whose only candidate is a Brothers' War printing", "Pro Tour 1996: Mark Justice", "a1a10730-b01e-5b6f-a9a4-1ae999729ef4", false},
-		{"a Pro Tour 1996 product whose candidate is its own PTC printing", "Pro Tour 1996: Mark Justice", "693c127a-d748-5fc8-9b6e-94c3448a7ac3", true},
-		{"an Oversized product whose only candidate is an ordinary-sized printing", "Oversized 6x9 Promos", "bf14fe40-3e5c-5790-bb75-4c8221c04883", false},
-		{"a Foreign Black Bordered product whose only candidate is Final Fantasy's Plains", "Foreign Black Bordered", "920b17b6-beb9-510d-982a-01941cd2420d", false},
-		{"a Foreign Black Bordered product whose candidate is its own FBB printing", "Foreign Black Bordered", "046f7759-47f4-5a8a-9627-ccb953da9394", true},
-		{"a Foreign White Bordered product whose candidate is an FBB printing", "Foreign White Bordered", "046f7759-47f4-5a8a-9627-ccb953da9394", false},
-		{"a Foreign White Bordered product whose candidate is its own FWB printing", "Foreign White Bordered", "c9c4287a-9733-5ec9-9715-711c2e692004", true},
-		{"an expansion neither guard constrains", "Judge Rewards Promos", "bf14fe40-3e5c-5790-bb75-4c8221c04883", true},
-		{"a Portal product whose candidate is the Simplified Chinese alternate art", "Portal", "e019addd-eaf5-5aa7-865c-3c2c9a76f6e3", false},
-		{"the alternate art's own shelf", "Simplified Chinese Alternate Art Cards", "e019addd-eaf5-5aa7-865c-3c2c9a76f6e3", true},
+		{"a WCD product whose only candidate is a Brothers' War printing", "WCD 2000: Janosch Kühn", "a1a10730-b01e-5b6f-a9a4-1ae999729ef4_f", false},
+		{"a WCD product whose candidate is its own WC00 printing", "WCD 2000: Janosch Kühn", "e2b509c6-cb8a-5170-b0cb-7093e0823747_n", true},
+		{"a Pro Tour 1996 product whose only candidate is a Brothers' War printing", "Pro Tour 1996: Mark Justice", "a1a10730-b01e-5b6f-a9a4-1ae999729ef4_f", false},
+		{"a Pro Tour 1996 product whose candidate is its own PTC printing", "Pro Tour 1996: Mark Justice", "693c127a-d748-5fc8-9b6e-94c3448a7ac3_n", true},
+		{"an Oversized product whose only candidate is an ordinary-sized printing", "Oversized 6x9 Promos", "bf14fe40-3e5c-5790-bb75-4c8221c04883_n", false},
+		{"a Foreign Black Bordered product whose only candidate is Final Fantasy's Plains", "Foreign Black Bordered", "920b17b6-beb9-510d-982a-01941cd2420d_n", false},
+		{"a Foreign Black Bordered product whose candidate is its own FBB printing", "Foreign Black Bordered", "046f7759-47f4-5a8a-9627-ccb953da9394_n", true},
+		{"a Foreign White Bordered product whose candidate is an FBB printing", "Foreign White Bordered", "046f7759-47f4-5a8a-9627-ccb953da9394_n", false},
+		{"a Foreign White Bordered product whose candidate is its own FWB printing", "Foreign White Bordered", "c9c4287a-9733-5ec9-9715-711c2e692004_n", true},
+		{"an expansion neither guard constrains", "Judge Rewards Promos", "bf14fe40-3e5c-5790-bb75-4c8221c04883_n", true},
+		{"a Portal product whose candidate is the Simplified Chinese alternate art", "Portal", "e019addd-eaf5-5aa7-865c-3c2c9a76f6e3_n", false},
+		{"the alternate art's own shelf", "Simplified Chinese Alternate Art Cards", "e019addd-eaf5-5aa7-865c-3c2c9a76f6e3_n", true},
 		{"an empty id decides nothing either way", "WCD 2000: Janosch Kühn", "", true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -65,12 +65,12 @@ func TestResolveUUIDsDefersOnImplausibleOversized(t *testing.T) {
 		{
 			"21364 Nether Shadow handed the ordinary 30A printing",
 			cm.Product{IDProduct: 21364, Name: "Nether Shadow (V.2)", ExpansionName: "Oversized 6x9 Promos"},
-			[]string{"bf14fe40-3e5c-5790-bb75-4c8221c04883"},
+			[]string{"bf14fe40-3e5c-5790-bb75-4c8221c04883_n"},
 		},
 		{
 			"21387 Swords to Plowshares handed the ordinary 30A printing",
 			cm.Product{IDProduct: 21387, Name: "Swords to Plowshares (V.2)", ExpansionName: "Oversized 6x9 Promos"},
-			[]string{"e411a1e9-bc7a-58bb-b436-b0b45b37f27a"},
+			[]string{"e411a1e9-bc7a-58bb-b436-b0b45b37f27a_n"},
 		},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
@@ -100,23 +100,23 @@ func TestResolveUUIDsFollowsTheProductNumber(t *testing.T) {
 	}{
 		{
 			cm.Product{IDProduct: 664915, Name: "Consecrated Sphinx (V.1)", Number: "345", ExpansionName: "Double Masters 2022: Extras"},
-			[]string{"bf3e52bb-4017-5760-8db6-838ee858421d"},
-			"106eb1f8-1452-55cd-8bfb-7db43bc5a3ce", "106eb1f8-1452-55cd-8bfb-7db43bc5a3ce_f",
+			[]string{"bf3e52bb-4017-5760-8db6-838ee858421d_e"},
+			"106eb1f8-1452-55cd-8bfb-7db43bc5a3ce_n", "106eb1f8-1452-55cd-8bfb-7db43bc5a3ce_f",
 		},
 		{
 			cm.Product{IDProduct: 664250, Name: "Consecrated Sphinx (V.2)", Number: "427", ExpansionName: "Double Masters 2022: Extras"},
-			[]string{"106eb1f8-1452-55cd-8bfb-7db43bc5a3ce"},
-			"bf3e52bb-4017-5760-8db6-838ee858421d", "bf3e52bb-4017-5760-8db6-838ee858421d",
+			[]string{"106eb1f8-1452-55cd-8bfb-7db43bc5a3ce_n"},
+			"bf3e52bb-4017-5760-8db6-838ee858421d_e", "bf3e52bb-4017-5760-8db6-838ee858421d_e",
 		},
 		{
 			cm.Product{IDProduct: 901974, Name: "Storm Herd", Number: "33", ExpansionName: "Secret Lair Commander Deck: Hatsune Miku"},
-			[]string{"56b79d54-af4c-5151-850f-0b1e07aac546", "b33a6875-f8a5-5757-a3b3-8fe7171d331d"},
-			"b33a6875-f8a5-5757-a3b3-8fe7171d331d", "b33a6875-f8a5-5757-a3b3-8fe7171d331d",
+			[]string{"56b79d54-af4c-5151-850f-0b1e07aac546_n", "b33a6875-f8a5-5757-a3b3-8fe7171d331d_n"},
+			"b33a6875-f8a5-5757-a3b3-8fe7171d331d_n", "b33a6875-f8a5-5757-a3b3-8fe7171d331d_n",
 		},
 		{
 			cm.Product{IDProduct: 1993, Name: "Deftblade Elite", Number: "12", ExpansionName: "Legions"},
-			[]string{"a8b3fc41-5f35-5fe2-bc74-7e015a836fd3", "9d950aec-8dab-5ef3-9265-464123dfdc47"},
-			"9d950aec-8dab-5ef3-9265-464123dfdc47", "9d950aec-8dab-5ef3-9265-464123dfdc47_f",
+			[]string{"a8b3fc41-5f35-5fe2-bc74-7e015a836fd3_n", "9d950aec-8dab-5ef3-9265-464123dfdc47_n"},
+			"9d950aec-8dab-5ef3-9265-464123dfdc47_n", "9d950aec-8dab-5ef3-9265-464123dfdc47_f",
 		},
 	} {
 		cardID, cardIDFoil := r.resolveUUIDs(&tt.product, tt.uuids)
@@ -140,10 +140,10 @@ func TestResolveUUIDsKeepsTokenProductsOnTokens(t *testing.T) {
 		uuid    string
 		kept    bool
 	}{
-		{"Nissa emblem handed the BLC 84 card", cm.Product{IDProduct: 372511, Name: "Nissa, Who Shakes the World Emblem", ExpansionName: "War of the Spark", Rarity: "Token"}, "e4c4a598-77f3-5773-bf87-5acbf1cc4916", false},
-		{"Nissa emblem handed its own TWAR 19 token", cm.Product{IDProduct: 372511, Name: "Nissa, Who Shakes the World Emblem", ExpansionName: "War of the Spark", Rarity: "Token"}, "7f8a2b3a-365f-5825-8d10-4ce16e3cd201", true},
-		{"Capitoline Triad emblem handed the ACR 1 card", cm.Product{IDProduct: 775672, Name: "The Capitoline Triad Emblem", ExpansionName: "Universes Beyond: Assassin's Creed: Tokens", Rarity: "Token"}, "d1c00a42-14a5-5480-a704-b1c457f177db", false},
-		{"a card product keeps its own card", cm.Product{IDProduct: 778271, Name: "Nissa, Who Shakes the World (V.1)", ExpansionName: "Commander: Bloomburrow"}, "e4c4a598-77f3-5773-bf87-5acbf1cc4916", true},
+		{"Nissa emblem handed the BLC 84 card", cm.Product{IDProduct: 372511, Name: "Nissa, Who Shakes the World Emblem", ExpansionName: "War of the Spark", Rarity: "Token"}, "e4c4a598-77f3-5773-bf87-5acbf1cc4916_n", false},
+		{"Nissa emblem handed its own TWAR 19 token", cm.Product{IDProduct: 372511, Name: "Nissa, Who Shakes the World Emblem", ExpansionName: "War of the Spark", Rarity: "Token"}, "7f8a2b3a-365f-5825-8d10-4ce16e3cd201_n", true},
+		{"Capitoline Triad emblem handed the ACR 1 card", cm.Product{IDProduct: 775672, Name: "The Capitoline Triad Emblem", ExpansionName: "Universes Beyond: Assassin's Creed: Tokens", Rarity: "Token"}, "d1c00a42-14a5-5480-a704-b1c457f177db_n", false},
+		{"a card product keeps its own card", cm.Product{IDProduct: 778271, Name: "Nissa, Who Shakes the World (V.1)", ExpansionName: "Commander: Bloomburrow"}, "e4c4a598-77f3-5773-bf87-5acbf1cc4916_n", true},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			cardID, cardIDFoil := r.resolveUUIDs(&tt.product, []string{tt.uuid})

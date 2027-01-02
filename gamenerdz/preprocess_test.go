@@ -957,9 +957,9 @@ func TestResolveProductRetailLinkedToAnotherCard(t *testing.T) {
 		finish  string
 		landed  bool
 	}{
-		{"84952e72-e45d-57dd-8b29-9f2e53949724", "Gruul Guildgate (RNA-249) - Ravnica Allegiance", "MTG-RNA-249-6NUARTU9FH", "foil", false},
-		{"f942bbc8-da13-5983-a60e-5c0f98852d73", "Airbender Lesson (TLA-008) - Avatar: The Last Airbender Foil", "MTG-TLA-008-F-8T1BMOCB1O", "foil", true},
-		{"f71d2683-7f4c-584e-b5b8-dc87440b719c", "Treacherous Terain (LIST-C16-47) - The List", "MTG-PLST-C16-47-AK6D7ICGZV", "nonfoil", true},
+		{"84952e72-e45d-57dd-8b29-9f2e53949724_f", "Gruul Guildgate (RNA-249) - Ravnica Allegiance", "MTG-RNA-249-6NUARTU9FH", "foil", false},
+		{"f942bbc8-da13-5983-a60e-5c0f98852d73_n", "Airbender Lesson (TLA-008) - Avatar: The Last Airbender Foil", "MTG-TLA-008-F-8T1BMOCB1O", "foil", true},
+		{"f71d2683-7f4c-584e-b5b8-dc87440b719c_n", "Treacherous Terain (LIST-C16-47) - The List", "MTG-PLST-C16-47-AK6D7ICGZV", "nonfoil", true},
 	}
 	for _, tt := range tests {
 		co, err := b.GetUUID(tt.uuid)

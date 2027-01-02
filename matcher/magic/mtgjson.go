@@ -1,6 +1,7 @@
 package magic
 
 import (
+	"cmp"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -566,11 +567,16 @@ func skipSet(set *Set) bool {
 	return false
 }
 
-func generateUUIDsMap(sets map[string]*Set) (map[string]*matcher.CardObject, []string, []string, map[string][]string) {
+func generateUUIDsMap(sets map[string]*Set) (map[string]*matcher.CardObject, []string, []string, map[string][]string, map[string]string) {
 	uuids := map[string]*matcher.CardObject{}
+	own := adoptOwnUUIDs(sets)
 	for _, set := range sets {
-		for _, card := range set.Cards {
+		for i, card := range set.Cards {
 			generateCardUUIDs(card, uuids, set.Name)
+			set.Cards[i].UUID = own[card.UUID]
+		}
+		for i, card := range set.Tokens {
+			set.Tokens[i].UUID = cmp.Or(own[card.UUID], card.UUID)
 		}
 		for _, product := range set.SealedProduct {
 			generateSealedUUIDs(product, uuids, set.Name)
@@ -590,7 +596,7 @@ func generateUUIDsMap(sets map[string]*Set) (map[string]*matcher.CardObject, []s
 	}
 
 	// Keep slices sorted for more reproducible results
-	sort.Strings(allUUIDs)
+	slices.SortFunc(allUUIDs, comparePrintings(uuids))
 	sort.Strings(allSealedUUIDs)
 
 	setSealedUUIDs := map[string][]string{}
@@ -599,110 +605,154 @@ func generateUUIDsMap(sets map[string]*Set) (map[string]*matcher.CardObject, []s
 		setSealedUUIDs[code] = append(setSealedUUIDs[code], uuid)
 	}
 
-	return uuids, allUUIDs, allSealedUUIDs, setSealedUUIDs
+	return uuids, allUUIDs, allSealedUUIDs, setSealedUUIDs, own
 }
 
-// Append "_f" and "_e" to uuids, unless etched is the only printing.
-// If it's not etched, append "_f", unless foil is the only printing.
-// Leave uuids unchanged, if there is a single printing of any kind.
+// ownUUID is the uuid of a printing in one finish: the printing's own plus
+// the finish's suffix, whatever else the printing is sold in, so that a
+// finish mtgjson adds or drops never moves another one's uuid. A foil split
+// off its card (SuffixSpecial) carries its suffix already, and an Alternate
+// Fourth Edition copy's stands for its only finish too.
+func ownUUID(uuid, finish string) string {
+	if strings.HasSuffix(uuid, suffixFoil) || strings.HasSuffix(uuid, suffixAlt) {
+		return uuid
+	}
+	switch finish {
+	case matcher.FinishNonfoil:
+		return uuid + suffixNonfoil
+	case matcher.FinishFoil:
+		return uuid + suffixFoil
+	case matcher.FinishEtched:
+		return uuid + suffixEtched
+	}
+	return uuid
+}
+
+// finishesOf lists the finishes a printing is sold in, the one that stands
+// for the whole printing first.
+func finishesOf(card Card) []string {
+	var finishes []string
+	for _, finish := range []string{matcher.FinishNonfoil, matcher.FinishFoil, matcher.FinishEtched} {
+		if card.HasFinish(finish) {
+			finishes = append(finishes, finish)
+		}
+	}
+	if len(finishes) == 0 {
+		finishes = append(finishes, matcher.FinishNonfoil)
+	}
+	return finishes
+}
+
+// adoptOwnUUIDs rewrites every reference to a card by its bare uuid to the
+// uuid of the finish that stands for the printing, and returns that mapping.
+// tokenProducts keeps the bare ones, which deriveTokenPairs mints from.
+func adoptOwnUUIDs(sets map[string]*Set) map[string]string {
+	own := map[string]string{}
+	for _, set := range sets {
+		for _, card := range set.Cards {
+			own[card.UUID] = ownUUID(card.UUID, finishesOf(card)[0])
+		}
+	}
+	name := func(uuid string) string {
+		return cmp.Or(own[uuid], uuid)
+	}
+	var contents func(map[string][]SealedContent)
+	contents = func(byKind map[string][]SealedContent) {
+		for kind, items := range byKind {
+			for i := range items {
+				if kind == "card" {
+					items[i].UUID = name(items[i].UUID)
+				}
+				for _, config := range items[i].Configs {
+					contents(config)
+				}
+			}
+		}
+	}
+	for _, set := range sets {
+		for i := range set.Cards {
+			card := &set.Cards[i]
+			card.Variations = slices.Clone(card.Variations)
+			for j := range card.Variations {
+				card.Variations[j] = name(card.Variations[j])
+			}
+			card.ForeignData = slices.Clone(card.ForeignData)
+			for j := range card.ForeignData {
+				card.ForeignData[j].UUID = name(card.ForeignData[j].UUID)
+			}
+		}
+		for i := range set.Decks {
+			d := &set.Decks[i]
+			for _, list := range [][]DeckCard{
+				d.MainBoard, d.SideBoard, d.Commander, d.DisplayCommander, d.Planes, d.Schemes, d.Tokens,
+			} {
+				for j := range list {
+					list[j].UUID = name(list[j].UUID)
+				}
+			}
+		}
+		for _, booster := range set.Booster {
+			for sheetName, sheet := range booster.Sheets {
+				cards := make(map[string]int, len(sheet.Cards))
+				for uuid, weight := range sheet.Cards {
+					cards[name(uuid)] = weight
+				}
+				sheet.Cards = cards
+				booster.Sheets[sheetName] = sheet
+			}
+		}
+		for i := range set.SealedProduct {
+			contents(set.SealedProduct[i].Contents)
+		}
+	}
+	return own
+}
+
+// comparePrintings orders card ids by printing. Whoever wants any one finish of
+// a card takes the first id it finds, so the finish that stands for the whole
+// printing leads, an Alternate Fourth Edition copy comes behind its original,
+// and the other finishes follow.
+func comparePrintings(uuids map[string]*matcher.CardObject) func(a, b string) int {
+	rank := func(plain, uuid string) int {
+		if uuid == plain+suffixAlt {
+			return 1
+		}
+		for _, f := range finishSuffixes {
+			_, found := uuids[plain+f.suffix]
+			if found && uuid == plain+f.suffix {
+				return 0
+			}
+			if found {
+				break
+			}
+		}
+		return 2
+	}
+	return func(a, b string) int {
+		plainA, _, _ := strings.Cut(a, "_")
+		plainB, _, _ := strings.Cut(b, "_")
+		if plainA != plainB {
+			return strings.Compare(plainA, plainB)
+		}
+		return cmp.Or(rank(plainA, a)-rank(plainB, b), strings.Compare(a, b))
+	}
+}
+
+// generateCardUUIDs files a printing once per finish it is sold in.
 func generateCardUUIDs(card Card, uuids map[string]*matcher.CardObject, edition string) {
-	// The co value below is reused and tweaked between insertions, so each
-	// map entry gets its own copy (save's parameter) to point at
-	save := func(uuid string, co matcher.CardObject) {
-		uuids[uuid] = &co
+	finishes := finishesOf(card)
+	siblings := map[string]string{}
+	for _, finish := range finishes {
+		siblings[finish] = ownUUID(card.UUID, finish)
 	}
-	// Register the uuid each finish resolves to, mirroring the suffix rules
-	// applied below, so output() can pull it instead of re-deriving the suffix.
-	finishUUIDs := map[string]string{}
-	switch {
-	case card.HasFinish(matcher.FinishEtched):
-		if card.HasFinish(matcher.FinishNonfoil) {
-			finishUUIDs[matcher.FinishNonfoil] = card.UUID
-		}
-		if card.HasFinish(matcher.FinishFoil) {
-			if card.HasFinish(matcher.FinishNonfoil) {
-				finishUUIDs[matcher.FinishFoil] = card.UUID + suffixFoil
-			} else {
-				finishUUIDs[matcher.FinishFoil] = card.UUID
-			}
-		}
-		if card.HasFinish(matcher.FinishNonfoil) || card.HasFinish(matcher.FinishFoil) {
-			finishUUIDs[matcher.FinishEtched] = card.UUID + suffixEtched
-		} else {
-			finishUUIDs[matcher.FinishEtched] = card.UUID
-		}
-	case card.HasFinish(matcher.FinishFoil):
-		if card.HasFinish(matcher.FinishNonfoil) {
-			finishUUIDs[matcher.FinishNonfoil] = card.UUID
-			finishUUIDs[matcher.FinishFoil] = card.UUID + suffixFoil
-		} else {
-			finishUUIDs[matcher.FinishFoil] = card.UUID
-		}
-	default:
-		finishUUIDs[matcher.FinishNonfoil] = card.UUID
-	}
-
-	// Shared card object. Every uuid saved below names the finish it carries;
-	// the plain one is the finish each branch starts from, and the branches
-	// that move on to a foil or an etched uuid rename it as they go.
-	base := toMtgCard(card)
-	base.FoilUUIDs = finishUUIDs
-	base.Finish = matcher.FinishNonfoil
-	co := matcher.CardObject{
-		Card:    base,
-		Edition: edition,
-	}
-
-	if card.HasFinish(matcher.FinishEtched) {
-		uuid := card.UUID
-
-		// Etched + Nonfoil [+ Foil]
-		if card.HasFinish(matcher.FinishNonfoil) {
-			save(uuid, co)
-		}
-
-		// Etched + Foil
-		if card.HasFinish(matcher.FinishFoil) {
-			// Set the main property
-			co.Foil = true
-			co.Finish = matcher.FinishFoil
-			// Make sure "_f" is appended if a different version exists
-			if card.HasFinish(matcher.FinishNonfoil) {
-				uuid = card.UUID + suffixFoil
-				co.UUID = uuid
-			}
-			save(uuid, co)
-		}
-
-		// Etched
-		// Set the main properties
-		co.Foil = false
-		co.Etched = true
-		co.Finish = matcher.FinishEtched
-		// If there are alternative finishes, always append the suffix
-		if card.HasFinish(matcher.FinishNonfoil) || card.HasFinish(matcher.FinishFoil) {
-			uuid = card.UUID + suffixEtched
-			co.UUID = uuid
-		}
-		save(uuid, co)
-	} else if card.HasFinish(matcher.FinishFoil) {
-		uuid := card.UUID
-
-		// Foil [+ Nonfoil]
-		if card.HasFinish(matcher.FinishNonfoil) {
-			save(uuid, co)
-
-			// Update the uuid for the *next* finish type
-			uuid = card.UUID + suffixFoil
-			co.UUID = uuid
-		}
-
-		co.Foil = true
-		co.Finish = matcher.FinishFoil
-		save(uuid, co)
-	} else {
-		// Single printing, use as-is
-		save(card.UUID, co)
+	for _, finish := range finishes {
+		co := matcher.CardObject{Card: toMtgCard(card), Edition: edition}
+		co.UUID = siblings[finish]
+		co.FoilUUIDs = siblings
+		co.Finish = finish
+		co.Foil = finish == matcher.FinishFoil
+		co.Etched = finish == matcher.FinishEtched
+		uuids[co.UUID] = &co
 	}
 }
 
@@ -1396,7 +1446,7 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 
 	duplicate(ap.Data, "Legends Italian", "LEG", "LEGITA", "ITA", "1995-09-01")
 	duplicate(ap.Data, "The Dark Italian", "DRK", "DRKITA", "ITA", "1995-08-01")
-	duplicate(ap.Data, "Alternate Fourth Edition", "4ED", "4EDALT", "ALT", "1995-04-01")
+	duplicate(ap.Data, "Alternate Fourth Edition", "4ED", "4EDALT", "A", "1995-04-01")
 	allSets = append(allSets, "LEGITA", "DRKITA", "4EDALT")
 	for _, ls := range languageSets {
 		base := ap.Data[ls.base]
@@ -1425,7 +1475,7 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 	}
 
 	// Generate the unique identifiers for singles and products
-	uuids, allUUIDs, allSealedUUIDs, setSealedUUIDs := generateUUIDsMap(ap.Data)
+	uuids, allUUIDs, allSealedUUIDs, setSealedUUIDs, own := generateUUIDsMap(ap.Data)
 
 	// Remove promo tags that apply to a single finish only
 	filterInvalidPromoTypes(ap.Data, uuids)
@@ -1445,9 +1495,9 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 		card := uuids[uuid]
 
 		// The identifiers are shared by every finish sibling, so each id
-		// files at the base sibling - the unsuffixed uuid every branch of
-		// generateCardUUIDs starts from - except the etched product id,
-		// which names the etched printing specifically.
+		// files at the base sibling - the first finish the printing is sold
+		// in - except the etched product id, which names the etched printing
+		// specifically.
 		baseUUID := card.UUID
 		for _, finish := range []string{matcher.FinishNonfoil, matcher.FinishFoil, matcher.FinishEtched} {
 			id, found := card.FoilUUIDs[finish]
@@ -1477,12 +1527,18 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 			if !found {
 				continue
 			}
-			// A language copy files only the ids mtgjson gave it: TCGplayer
-			// sells it under the English products, and the other ids it
-			// cloned from the original its mtgjsonId names are the original's
-			original, found := uuids[card.Identifiers["mtgjsonId"]]
-			if found && card.Language != original.Language &&
-				(filing.space == matcher.IDSpaceTCGplayer || original.Identifiers[filing.tag] == id) {
+			// A copy files only the ids the original its mtgjsonId names does
+			// not have, and one in another language no TCGplayer id at all:
+			// TCGplayer sells it under the English products
+			original, found := uuids[own[card.Identifiers["mtgjsonId"]]]
+			if found && baseUUID != original.UUID &&
+				(original.Identifiers[filing.tag] == id ||
+					card.Language != original.Language && filing.space == matcher.IDSpaceTCGplayer) {
+				continue
+			}
+			// A foil split off its card leaves it the ids they share
+			plain, found := uuids[strings.TrimSuffix(baseUUID, suffixFoil)+suffixNonfoil]
+			if found && plain.UUID != baseUUID && plain.Identifiers[filing.tag] == id {
 				continue
 			}
 			// Skip if already loaded
@@ -1555,12 +1611,18 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 	mSets := make(map[string]*matcher.Set, len(ap.Data))
 	for k, v := range ap.Data {
 		mSets[k] = toMtgSet(v)
+		for i := range mSets[k].Cards {
+			card := &mSets[k].Cards[i]
+			if co, found := uuids[card.UUID]; found {
+				card.FoilUUIDs = co.FoilUUIDs
+			}
+		}
 	}
 
 	// Mint the combined entity of every two-sided token sheet whose pairing
 	// resolves safely, and file it for a search by its name, either face
 	// first, and by each face's. Match reaches one by id alone (tokenpairs.go).
-	derivedCards := deriveTokenPairs(ap.Data, uuids, externalIDs[matcher.IDSpaceTCGplayer])
+	derivedCards := deriveTokenPairs(ap.Data, uuids, externalIDs[matcher.IDSpaceTCGplayer], own)
 
 	for _, card := range derivedCards {
 		edition := card.SetCode
@@ -1570,7 +1632,8 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 		generateCardUUIDs(card, uuids, edition)
 
 		first, second, _ := strings.Cut(card.Name, " // ")
-		for _, uuid := range []string{card.UUID, card.UUID + suffixFoil} {
+		for _, finish := range finishesOf(card) {
+			uuid := ownUUID(card.UUID, finish)
 			_, minted := uuids[uuid]
 			if !minted {
 				continue
@@ -1591,7 +1654,7 @@ func (ap *AllPrintings) newBackend() *matcher.Backend {
 			}
 		}
 	}
-	sort.Strings(allUUIDs)
+	slices.SortFunc(allUUIDs, comparePrintings(uuids))
 
 	var b matcher.Backend
 
@@ -1917,7 +1980,7 @@ func contentsContainCard(sets map[string]*Set, contents map[string][]SealedConte
 var langs = map[string]string{
 	"JPN": "Japanese",
 	"ITA": "Italian",
-	"ALT": "English",
+	"A":   "English",
 	"FR":  "French",
 	"DE":  "German",
 	"ES":  "Spanish",
@@ -2288,6 +2351,9 @@ const (
 	suffixNonfoil = "_n"
 	suffixFoil    = "_f"
 	suffixEtched  = "_e"
+
+	// suffixAlt marks an Alternate Fourth Edition copy, nonfoil alone
+	suffixAlt = "_a"
 )
 
 // colorNames spells MTGJSON's color letters by name ("W" is "white"), the

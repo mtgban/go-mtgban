@@ -1,6 +1,6 @@
 [
     {
-        "uuid": "3ef6edae-e899-521c-a731-3aeeff8b154e",
+        "uuid": "3ef6edae-e899-521c-a731-3aeeff8b154e_n",
         "description": "error_no_edition",
         "input": {
             "name": "The Great Henge (Extended Art)"
@@ -62,7 +62,7 @@
         }
     },
     {
-        "uuid": "54246804-4196-54aa-b8c2-5db7cc754529",
+        "uuid": "54246804-4196-54aa-b8c2-5db7cc754529_n",
         "description": "tok_parent_edition_alias",
         "input": {
             "name": "Earthshaker Khenra Token",
@@ -70,7 +70,7 @@
         }
     },
     {
-        "uuid": "f1a551ec-bdba-5acc-a5ac-60b5b5f283e8",
+        "uuid": "f1a551ec-bdba-5acc-a5ac-60b5b5f283e8_n",
         "description": "tok_parent_edition_bat",
         "input": {
             "name": "Bat Token",
@@ -78,7 +78,7 @@
         }
     },
     {
-        "uuid": "ec839858-a219-5655-9287-f662e425ea49",
+        "uuid": "ec839858-a219-5655-9287-f662e425ea49_n",
         "description": "tok_parent_edition_commander",
         "input": {
             "name": "Bat (002) // Vampire (004) Double-sided Token",
@@ -86,7 +86,7 @@
         }
     },
     {
-        "uuid": "335a7198-afd5-582a-a988-51b077a203f6",
+        "uuid": "335a7198-afd5-582a-a988-51b077a203f6_n",
         "description": "tok_parent_edition_morph",
         "input": {
             "name": "Morph",
@@ -124,7 +124,7 @@
         "error": "unsupported",
         "description": "error_unsupported_language_id",
         "input": {
-            "id": "91946740-2846-5b8b-b8b7-f112bad19290",
+            "id": "91946740-2846-5b8b-b8b7-f112bad19290_n",
             "language": "Japanese"
         }
     },
@@ -146,25 +146,25 @@
         }
     },
     {
-        "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d",
+        "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d_n",
         "description": "id_lookup_mtgjson",
         "input": {
-            "id": "f3a94132-ce71-5556-bfd3-1461601a810d"
+            "id": "f3a94132-ce71-5556-bfd3-1461601a810d_n"
         }
     },
     {
         "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d_f",
         "description": "id_lookup_foil",
         "input": {
-            "id": "f3a94132-ce71-5556-bfd3-1461601a810d",
+            "id": "f3a94132-ce71-5556-bfd3-1461601a810d_n",
             "foil": true
         }
     },
     {
-        "uuid": "b2f56602-e85a-588f-a4be-40b6e56f44f7",
+        "uuid": "b2f56602-e85a-588f-a4be-40b6e56f44f7_f",
         "description": "id_lookup_alt_foil",
         "input": {
-            "id": "be665b02-1cf2-50c6-8861-85da921bc853",
+            "id": "be665b02-1cf2-50c6-8861-85da921bc853_n",
             "foil": true
         }
     },
@@ -172,33 +172,33 @@
         "uuid": "095ecbbf-7e08-5bc7-85f9-7d830b9141a2_f",
         "description": "id_lookup_variant_ea_foil",
         "input": {
-            "id": "095ecbbf-7e08-5bc7-85f9-7d830b9141a2",
+            "id": "095ecbbf-7e08-5bc7-85f9-7d830b9141a2_n",
             "foil": true
         }
     },
     {
-        "uuid": "0b77872e-c4eb-54f4-8f63-57fcf68e682a",
+        "uuid": "0b77872e-c4eb-54f4-8f63-57fcf68e682a_n",
         "description": "id_lookup_non_foil",
         "input": {
-            "id": "7a6610cf-7d53-5e4b-bb76-9be1708d3892"
+            "id": "7a6610cf-7d53-5e4b-bb76-9be1708d3892_f"
         }
     },
     {
-        "uuid": "38fc8e52-821b-5701-a5bd-7402ee13a51c",
+        "uuid": "38fc8e52-821b-5701-a5bd-7402ee13a51c_n",
         "description": "id_lookup_multi_variants",
         "input": {
-            "id": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7"
+            "id": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7_f"
         }
     },
     {
-        "uuid": "91cff9f4-41ec-5359-8723-dd2e6ba6efc4",
+        "uuid": "91cff9f4-41ec-5359-8723-dd2e6ba6efc4_n",
         "description": "id_lookup_scryfall",
         "input": {
             "id": "0535c823-f6e9-4a2f-8adf-f69b6f0fea1f"
         }
     },
     {
-        "uuid": "efdbf638-dbe6-5813-ba0b-dafbac1e1468",
+        "uuid": "efdbf638-dbe6-5813-ba0b-dafbac1e1468_n",
         "description": "id_lookup_tcg",
         "input": {
             "id": "239436"
@@ -208,7 +208,7 @@
         "uuid": "9f35aba6-72d9-565b-bb8b-2ba628282b2e_e",
         "description": "id_lookup_etched",
         "input": {
-            "id": "9f35aba6-72d9-565b-bb8b-2ba628282b2e",
+            "id": "9f35aba6-72d9-565b-bb8b-2ba628282b2e_n",
             "variant": "Etched"
         }
     },
@@ -216,19 +216,19 @@
         "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d_f",
         "description": "id_lookup_foil_in_variant",
         "input": {
-            "id": "f3a94132-ce71-5556-bfd3-1461601a810d",
+            "id": "f3a94132-ce71-5556-bfd3-1461601a810d_n",
             "variant": "foil"
         }
     },
     {
-        "uuid": "f2d765fe-326b-503b-a878-16d68e836dcb",
+        "uuid": "f2d765fe-326b-503b-a878-16d68e836dcb_f",
         "description": "id_lookup_promos_clash",
         "input": {
-            "id": "f2d765fe-326b-503b-a878-16d68e836dcb"
+            "id": "f2d765fe-326b-503b-a878-16d68e836dcb_f"
         }
     },
     {
-        "uuid": "11a30ea2-b647-5636-8185-e5564e0b2b8e",
+        "uuid": "11a30ea2-b647-5636-8185-e5564e0b2b8e_f",
         "description": "id_lookup_base_separated_from_galaxy",
         "input": {
             "id": "cfac7625-4c7b-4417-930e-f0de536a34f0",
@@ -236,15 +236,15 @@
         }
     },
     {
-        "uuid": "3f70b4a7-2f84-5610-a256-6c6bbb5796c0",
+        "uuid": "3f70b4a7-2f84-5610-a256-6c6bbb5796c0_e",
         "description": "id_lookup_separate_etched",
         "input": {
-            "id": "49dff80a-61b3-5550-af95-8d3cce7686e2",
+            "id": "49dff80a-61b3-5550-af95-8d3cce7686e2_n",
             "variant": "Etched"
         }
     },
     {
-        "uuid": "88efa464-925a-5de1-a66a-5cdf8d159277",
+        "uuid": "88efa464-925a-5de1-a66a-5cdf8d159277_n",
         "description": "id_lookup_allinone_nonfoil",
         "input": {
             "id": "e0d18742-d661-4223-8880-9ed995379b2e"
@@ -270,7 +270,7 @@
         "uuid": "6912d3c4-7f91-5d77-b3a8-707cc4722c3f_f",
         "description": "id_lookup_lots_of_variants",
         "input": {
-            "id": "6912d3c4-7f91-5d77-b3a8-707cc4722c3f",
+            "id": "6912d3c4-7f91-5d77-b3a8-707cc4722c3f_n",
             "foil": true
         }
     },
@@ -292,7 +292,7 @@
         }
     },
     {
-        "uuid": "fb083deb-30ea-5ff4-8aa8-cee8531cd7ec",
+        "uuid": "fb083deb-30ea-5ff4-8aa8-cee8531cd7ec_n",
         "description": "number_dupes_fullart_land",
         "input": {
             "name": "Swamp",
@@ -301,7 +301,7 @@
         }
     },
     {
-        "uuid": "aed5fe79-ddec-5bf7-93b3-63a042faf863",
+        "uuid": "aed5fe79-ddec-5bf7-93b3-63a042faf863_n",
         "description": "number_dupes_fullart_land_could_be_confused_with_suffix",
         "input": {
             "name": "Island",
@@ -310,7 +310,7 @@
         }
     },
     {
-        "uuid": "4fb5d3f7-cc7b-5502-8906-555ba919bd02",
+        "uuid": "4fb5d3f7-cc7b-5502-8906-555ba919bd02_n",
         "description": "number_dupes_nonfullart_land_could_be_confused_with_suffix",
         "input": {
             "name": "Forest",
@@ -319,7 +319,7 @@
         }
     },
     {
-        "uuid": "df3a4387-62c5-5fcc-a675-1c5e04d6103b",
+        "uuid": "df3a4387-62c5-5fcc-a675-1c5e04d6103b_n",
         "description": "number_dupes_complex_number_variant",
         "input": {
             "name": "Plains",
@@ -328,7 +328,7 @@
         }
     },
     {
-        "uuid": "a7d7f03a-d876-52aa-97f6-44d371226533",
+        "uuid": "a7d7f03a-d876-52aa-97f6-44d371226533_n",
         "description": "number_dupes_alternative_complex_number_variant",
         "input": {
             "name": "Brothers Yamazaki",
@@ -337,7 +337,7 @@
         }
     },
     {
-        "uuid": "aacfd47d-9b20-52ad-a62c-cba3414357ad",
+        "uuid": "aacfd47d-9b20-52ad-a62c-cba3414357ad_n",
         "description": "number_dupes_second_alternative_complex_number_variant",
         "input": {
             "name": "Brothers Yamazaki",
@@ -346,7 +346,7 @@
         }
     },
     {
-        "uuid": "c7f233d4-0770-5b10-9836-b4034047a9f8",
+        "uuid": "c7f233d4-0770-5b10-9836-b4034047a9f8_n",
         "description": "number_dupes_borderless_lands",
         "input": {
             "name": "Plains",
@@ -354,7 +354,7 @@
         }
     },
     {
-        "uuid": "af8f1ee0-f235-5e76-9994-60c8d809da47",
+        "uuid": "af8f1ee0-f235-5e76-9994-60c8d809da47_f",
         "description": "number_dupes_weekend_lands",
         "input": {
             "name": "Island",
@@ -363,7 +363,7 @@
         }
     },
     {
-        "uuid": "7b64a5cf-a4c9-5391-bbba-0dd945281569",
+        "uuid": "7b64a5cf-a4c9-5391-bbba-0dd945281569_f",
         "description": "number_dupes_mps_lands_2006",
         "input": {
             "name": "Swamp",
@@ -372,7 +372,7 @@
         }
     },
     {
-        "uuid": "77321166-66e1-5e9a-b630-35dcddb4b818",
+        "uuid": "77321166-66e1-5e9a-b630-35dcddb4b818_n",
         "description": "number_dupes_mps_lands_2009",
         "input": {
             "name": "Island",
@@ -381,7 +381,7 @@
         }
     },
     {
-        "uuid": "053c8559-8ab8-5a1a-9444-6140b41470c4",
+        "uuid": "053c8559-8ab8-5a1a-9444-6140b41470c4_n",
         "description": "number_dupes_plains_from_set_with_special_cards_and_C_to_be_ignored",
         "input": {
             "name": "Plains",
@@ -390,7 +390,7 @@
         }
     },
     {
-        "uuid": "5675b6f8-ca15-5455-aaf7-56dfb038ec52",
+        "uuid": "5675b6f8-ca15-5455-aaf7-56dfb038ec52_n",
         "description": "number_dupes_nonfullart_land_with_incomplete_number",
         "input": {
             "name": "Forest",
@@ -399,7 +399,7 @@
         }
     },
     {
-        "uuid": "b2f53204-4357-56e7-a8f4-7f29ed9e674c",
+        "uuid": "b2f53204-4357-56e7-a8f4-7f29ed9e674c_n",
         "description": "number_dupes_land_with_letter",
         "input": {
             "name": "Forest B",
@@ -407,7 +407,7 @@
         }
     },
     {
-        "uuid": "d0fbb33b-cd41-5fb7-8518-382dd07860d1",
+        "uuid": "d0fbb33b-cd41-5fb7-8518-382dd07860d1_n",
         "description": "number_dupes_forest_F",
         "input": {
             "name": "Forest F",
@@ -415,7 +415,7 @@
         }
     },
     {
-        "uuid": "4fb5d3f7-cc7b-5502-8906-555ba919bd02",
+        "uuid": "4fb5d3f7-cc7b-5502-8906-555ba919bd02_n",
         "description": "number_dupes_intro_land",
         "input": {
             "name": "Forest",
@@ -424,7 +424,7 @@
         }
     },
     {
-        "uuid": "057df7fb-238d-55b1-93dd-ec76548a0fca",
+        "uuid": "057df7fb-238d-55b1-93dd-ec76548a0fca_n",
         "description": "number_dupes_land_with_collectors_number",
         "input": {
             "name": "Forest 277",
@@ -432,7 +432,7 @@
         }
     },
     {
-        "uuid": "19a31a18-1d66-585b-b145-e638345ffad9",
+        "uuid": "19a31a18-1d66-585b-b145-e638345ffad9_n",
         "description": "number_dupes_jp_land_full",
         "input": {
             "name": "Island",
@@ -449,7 +449,7 @@
         }
     },
     {
-        "uuid": "eeeea359-07bc-5a6e-937a-c581e6097d0d",
+        "uuid": "eeeea359-07bc-5a6e-937a-c581e6097d0d_e",
         "description": "number_dupes_number_and_tag_etched",
         "input": {
             "name": "Griselbrand",
@@ -458,7 +458,7 @@
         }
     },
     {
-        "uuid": "e771d473-2b2e-54c9-824e-1e309cdf42ec",
+        "uuid": "e771d473-2b2e-54c9-824e-1e309cdf42ec_e",
         "description": "number_dupes__tag_etched_only",
         "input": {
             "name": "Demonlord Belzenlok",
@@ -467,7 +467,7 @@
         }
     },
     {
-        "uuid": "2c28317d-3a8b-56ce-9467-e52270a234ea",
+        "uuid": "2c28317d-3a8b-56ce-9467-e52270a234ea_f",
         "description": "number_dupes__number_and_tag_compleat",
         "input": {
             "name": "Shadowborn Apostle",
@@ -476,7 +476,7 @@
         }
     },
     {
-        "uuid": "7f054dc5-611f-5cf9-8211-7106a158f84e",
+        "uuid": "7f054dc5-611f-5cf9-8211-7106a158f84e_f",
         "description": "number_dupes__tag_compleat_only",
         "input": {
             "name": "Virulent Sliver",
@@ -485,7 +485,7 @@
         }
     },
     {
-        "uuid": "7f054dc5-611f-5cf9-8211-7106a158f84e",
+        "uuid": "7f054dc5-611f-5cf9-8211-7106a158f84e_f",
         "description": "number_dupes_number_correct",
         "input": {
             "name": "Virulent Sliver",
@@ -494,7 +494,7 @@
         }
     },
     {
-        "uuid": "61158e3c-73ed-5fdc-80b4-67ce53f7d249",
+        "uuid": "61158e3c-73ed-5fdc-80b4-67ce53f7d249_f",
         "description": "number_dupes_number_and_tag_rainbow",
         "input": {
             "name": "Shattergang Brothers",
@@ -504,7 +504,7 @@
         }
     },
     {
-        "uuid": "f32e01cc-5930-5319-a6c0-72628a1f571a",
+        "uuid": "f32e01cc-5930-5319-a6c0-72628a1f571a_n",
         "description": "number_dupes_number_only",
         "input": {
             "name": "Shattergang Brothers",
@@ -513,7 +513,7 @@
         }
     },
     {
-        "uuid": "084501f1-884f-56ab-b879-bcdcde480ff1",
+        "uuid": "084501f1-884f-56ab-b879-bcdcde480ff1_n",
         "description": "number_dupes_foildupe_nonfoil",
         "input": {
             "name": "Doom Blade",
@@ -530,7 +530,7 @@
         }
     },
     {
-        "uuid": "7b18dbc4-ab53-57b4-b0cb-08ee6c7aae12",
+        "uuid": "7b18dbc4-ab53-57b4-b0cb-08ee6c7aae12_n",
         "description": "number_goes_beyond_first_year",
         "input": {
             "name": "Forest",
@@ -539,7 +539,7 @@
         }
     },
     {
-        "uuid": "bf0aa055-3635-5efd-930d-4f0a7caaa411",
+        "uuid": "bf0aa055-3635-5efd-930d-4f0a7caaa411_n",
         "description": "names_transform_card",
         "input": {
             "name": "Daybreak Ranger / Nightfall Predator",
@@ -547,7 +547,7 @@
         }
     },
     {
-        "uuid": "7e6e9448-42ab-58e1-828a-ebef7b5ada77",
+        "uuid": "7e6e9448-42ab-58e1-828a-ebef7b5ada77_f",
         "description": "names_aftermath_card",
         "input": {
             "name": "Commit to Memory",
@@ -556,7 +556,7 @@
         }
     },
     {
-        "uuid": "0ad9df53-068e-5bbd-9a83-d0dc4168ce6e",
+        "uuid": "0ad9df53-068e-5bbd-9a83-d0dc4168ce6e_n",
         "description": "names_split_card",
         "input": {
             "name": "Fire // Ice",
@@ -564,7 +564,7 @@
         }
     },
     {
-        "uuid": "88400e25-72b6-54b9-8e0d-40851b42bcdd",
+        "uuid": "88400e25-72b6-54b9-8e0d-40851b42bcdd_n",
         "description": "names_flip_card_not_really",
         "input": {
             "name": "Journey to Eternity",
@@ -572,7 +572,7 @@
         }
     },
     {
-        "uuid": "7170634e-89fc-5e19-b7e6-ae4393b143d5",
+        "uuid": "7170634e-89fc-5e19-b7e6-ae4393b143d5_f",
         "description": "names_flip_card",
         "input": {
             "name": "Startled Awake - Persistent Nightmare",
@@ -581,7 +581,7 @@
         }
     },
     {
-        "uuid": "7170634e-89fc-5e19-b7e6-ae4393b143d5",
+        "uuid": "7170634e-89fc-5e19-b7e6-ae4393b143d5_f",
         "description": "names_flip_card_half",
         "input": {
             "name": "Startled Awake",
@@ -590,7 +590,7 @@
         }
     },
     {
-        "uuid": "6081d8fd-26e1-5e6a-9c98-417d03214856",
+        "uuid": "6081d8fd-26e1-5e6a-9c98-417d03214856_n",
         "description": "names_meld_card",
         "input": {
             "name": "Bruna, the Fading Light",
@@ -598,7 +598,7 @@
         }
     },
     {
-        "uuid": "46b6d569-0deb-58e3-af91-f4652dd709bc",
+        "uuid": "46b6d569-0deb-58e3-af91-f4652dd709bc_f",
         "description": "names_meld_card_b",
         "input": {
             "name": "Gisela, the Broken Blade | Brisela, Voice of Nightmares",
@@ -607,7 +607,7 @@
         }
     },
     {
-        "uuid": "98a0d909-5db8-53b2-9e5a-080a9b7e94e8",
+        "uuid": "98a0d909-5db8-53b2-9e5a-080a9b7e94e8_n",
         "description": "names_triple_card",
         "input": {
             "name": "Smelt // Herd // Saw",
@@ -615,7 +615,7 @@
         }
     },
     {
-        "uuid": "17100b0d-3b74-5329-a832-dfad07d5c35b",
+        "uuid": "17100b0d-3b74-5329-a832-dfad07d5c35b_n",
         "description": "names_double_card_with_lots_of_matches_first",
         "input": {
             "name": "Start",
@@ -623,7 +623,7 @@
         }
     },
     {
-        "uuid": "2b29b236-1f37-5d41-b15e-a4fafe265885",
+        "uuid": "2b29b236-1f37-5d41-b15e-a4fafe265885_n",
         "description": "names_double_card_with_lots_of_matches_second",
         "input": {
             "name": "Start",
@@ -631,7 +631,7 @@
         }
     },
     {
-        "uuid": "c98bf90b-e3b8-5a16-a797-73391ca6e4d6",
+        "uuid": "c98bf90b-e3b8-5a16-a797-73391ca6e4d6_n",
         "description": "names_parenthesis_in_the_name",
         "input": {
             "name": "Erase (Not the Urza's Legacy One)",
@@ -639,7 +639,7 @@
         }
     },
     {
-        "uuid": "451ac233-9ba8-59db-8fff-6962e0b173f6",
+        "uuid": "451ac233-9ba8-59db-8fff-6962e0b173f6_n",
         "description": "names_parenthesis_in_the_name_and_variant",
         "input": {
             "name": "B.F.M. (Big Furry Monster)",
@@ -648,7 +648,7 @@
         }
     },
     {
-        "uuid": "33b10155-90dc-5846-9c82-af414ba6c1e5",
+        "uuid": "33b10155-90dc-5846-9c82-af414ba6c1e5_n",
         "description": "names_custom_name_for_variant",
         "input": {
             "name": "B.F.M. Left",
@@ -656,7 +656,7 @@
         }
     },
     {
-        "uuid": "fb3bdc21-d1c3-5fa2-8ea6-3ff48b11a5bc",
+        "uuid": "fb3bdc21-d1c3-5fa2-8ea6-3ff48b11a5bc_f",
         "description": "names_number_in_the_name",
         "input": {
             "name": "Serum Visions (30)",
@@ -664,7 +664,7 @@
         }
     },
     {
-        "uuid": "fb1d716c-e9c9-53d7-abd6-c49a8c860711",
+        "uuid": "fb1d716c-e9c9-53d7-abd6-c49a8c860711_n",
         "description": "names_original_edition_plist_in_the_name",
         "input": {
             "name": "Plains (Amonkhet)",
@@ -672,7 +672,7 @@
         }
     },
     {
-        "uuid": "f193238a-07a8-53b6-8383-e30e95353891",
+        "uuid": "f193238a-07a8-53b6-8383-e30e95353891_n",
         "description": "names_ignore_b_side_face_foil_consequences",
         "input": {
             "name": "Curse of the Fire Penguin",
@@ -680,21 +680,21 @@
         }
     },
     {
-        "uuid": "591c29a1-c671-5a53-b754-88a9aaa6e726",
+        "uuid": "591c29a1-c671-5a53-b754-88a9aaa6e726_n",
         "description": "names_binderpos_syntax",
         "input": {
             "name": "Callous Bloodmage (Extended) [Strixhaven: School of Mages]"
         }
     },
     {
-        "uuid": "5e255230-447d-5262-9006-d600e9c661a3",
+        "uuid": "5e255230-447d-5262-9006-d600e9c661a3_n",
         "description": "names_binderpos_syntax_setcode",
         "input": {
             "name": "Lotus Cobra (Showcase) [ZNR]"
         }
     },
     {
-        "uuid": "d8a65e0b-37e8-50b3-99b5-b9460552e822",
+        "uuid": "d8a65e0b-37e8-50b3-99b5-b9460552e822_f",
         "description": "names_binderpos_syntax_bab",
         "input": {
             "name": "Champion of the Perished [BABP]"
@@ -717,7 +717,7 @@
         }
     },
     {
-        "uuid": "4d3e619d-0b1d-5aab-89f9-fbdbed01bdda",
+        "uuid": "4d3e619d-0b1d-5aab-89f9-fbdbed01bdda_n",
         "description": "names_tcgcollection_syntax_promopack",
         "input": {
             "name": "Shark Typhoon [PPIKO]",
@@ -725,7 +725,7 @@
         }
     },
     {
-        "uuid": "4df6612d-7a84-54a5-8fc0-00438fb3e1d3",
+        "uuid": "4df6612d-7a84-54a5-8fc0-00438fb3e1d3_f",
         "description": "names_dual_face_card_wrong_ed",
         "input": {
             "name": "Propaganda",
@@ -734,7 +734,7 @@
         }
     },
     {
-        "uuid": "16015cde-4407-5b6a-b12b-62808c71be8b",
+        "uuid": "16015cde-4407-5b6a-b12b-62808c71be8b_n",
         "description": "names_dual_face_card_different_name",
         "input": {
             "name": "Hawkins National Laboratory",
@@ -742,7 +742,7 @@
         }
     },
     {
-        "uuid": "9f9c49af-02d5-5219-8827-98b857cfae3f",
+        "uuid": "9f9c49af-02d5-5219-8827-98b857cfae3f_f",
         "description": "names_dfc_sld_has_thick_variant",
         "input": {
             "name": "Zndrsplt, Eye of Wisdom // Zndrsplt, Eye of Wisdom",
@@ -750,7 +750,7 @@
         }
     },
     {
-        "uuid": "e93f698b-5d46-54cc-ad04-6ba93a3bca57",
+        "uuid": "e93f698b-5d46-54cc-ad04-6ba93a3bca57_n",
         "description": "names_renames_with_reprints_first",
         "input": {
             "name": "Cybertron",
@@ -758,7 +758,7 @@
         }
     },
     {
-        "uuid": "a45a4e2c-1437-51dd-837a-5e62520c3e2d",
+        "uuid": "a45a4e2c-1437-51dd-837a-5e62520c3e2d_n",
         "description": "names_renames_with_reprints_second",
         "input": {
             "name": "Summoner's Rift",
@@ -775,7 +775,7 @@
         }
     },
     {
-        "uuid": "b30a3061-ce20-54eb-b25c-7520aa76f8b7",
+        "uuid": "b30a3061-ce20-54eb-b25c-7520aa76f8b7_n",
         "description": "names_split_cards",
         "input": {
             "name": "Scavenger Regent",
@@ -784,7 +784,7 @@
         }
     },
     {
-        "uuid": "b30a3061-ce20-54eb-b25c-7520aa76f8b7",
+        "uuid": "b30a3061-ce20-54eb-b25c-7520aa76f8b7_n",
         "description": "names_split_cards_full",
         "input": {
             "name": "Scavenger Regent // Exude Toxin",
@@ -793,7 +793,7 @@
         }
     },
     {
-        "uuid": "e452b3bc-4618-538f-80a1-403b65eed48e",
+        "uuid": "e452b3bc-4618-538f-80a1-403b65eed48e_n",
         "description": "incorrect_edition_but_card_has_a_single_printing",
         "input": {
             "name": "Camel",
@@ -801,7 +801,7 @@
         }
     },
     {
-        "uuid": "c0439fdf-36e9-5578-94c0-36a056ede97d",
+        "uuid": "c0439fdf-36e9-5578-94c0-36a056ede97d_f",
         "description": "incorrect_edition_set_name_does_not_interfere_with_number",
         "input": {
             "name": "Death Baron",
@@ -811,7 +811,7 @@
         }
     },
     {
-        "uuid": "ff963a6c-5c2c-5d51-a75b-abce3e819db1",
+        "uuid": "ff963a6c-5c2c-5d51-a75b-abce3e819db1_n",
         "description": "incorrect_edition_but_salvageable_plain",
         "input": {
             "name": "Polluted Mire",
@@ -819,7 +819,7 @@
         }
     },
     {
-        "uuid": "b6698d85-bcd9-5262-a91d-2b3eb746e24c",
+        "uuid": "b6698d85-bcd9-5262-a91d-2b3eb746e24c_f",
         "description": "incorrect_edition_but_salvageable_and_could_alias_other_cards",
         "input": {
             "name": "Garruk Wildspeaker",
@@ -827,7 +827,7 @@
         }
     },
     {
-        "uuid": "96e2bf05-f2a0-5c60-b241-3f63f6923d0d",
+        "uuid": "96e2bf05-f2a0-5c60-b241-3f63f6923d0d_n",
         "description": "incorrect_edition_but_correct_number",
         "input": {
             "name": "Swamp",
@@ -836,7 +836,7 @@
         }
     },
     {
-        "uuid": "70d57c64-c2a1-52e8-a807-bc965fb2ddb7",
+        "uuid": "70d57c64-c2a1-52e8-a807-bc965fb2ddb7_n",
         "description": "incorrect_edition_but_salvageable_missing_only_a_chunk",
         "input": {
             "name": "No One Will Hear Your Cries",
@@ -844,7 +844,7 @@
         }
     },
     {
-        "uuid": "bbf6d05e-9aed-55b3-99a1-2d99feea6961",
+        "uuid": "bbf6d05e-9aed-55b3-99a1-2d99feea6961_f",
         "description": "incorrect_edition_belongs_to_a_foilonly_subset",
         "input": {
             "name": "Zur's Weirding",
@@ -853,7 +853,7 @@
         }
     },
     {
-        "uuid": "8067d275-fb65-5277-b812-8cf33604a788",
+        "uuid": "8067d275-fb65-5277-b812-8cf33604a788_f",
         "description": "incorrect_edition_year_should_not_interfere",
         "input": {
             "name": "Yule Ooze",
@@ -862,7 +862,7 @@
         }
     },
     {
-        "uuid": "fbdf9d58-2746-5ed5-ad97-0a9780d066ca",
+        "uuid": "fbdf9d58-2746-5ed5-ad97-0a9780d066ca_f",
         "description": "incorrect_edition_champs_and_states",
         "input": {
             "name": "Mutavault",
@@ -871,7 +871,7 @@
         }
     },
     {
-        "uuid": "15bd27f2-c842-5f2c-9862-d3a8d36143b7",
+        "uuid": "15bd27f2-c842-5f2c-9862-d3a8d36143b7_n",
         "description": "incorrect_edition_champ_in_variant_but_not_champs_and_states",
         "input": {
             "name": "Champion of Lambholt",
@@ -880,7 +880,7 @@
         }
     },
     {
-        "uuid": "2126fb89-1eab-5d06-a7d9-953db1242849",
+        "uuid": "2126fb89-1eab-5d06-a7d9-953db1242849_f",
         "description": "incorrect_edition_mismatching_year",
         "input": {
             "name": "Mountain",
@@ -890,7 +890,7 @@
         }
     },
     {
-        "uuid": "5e7c2039-a072-5907-8053-74f518384e8a",
+        "uuid": "5e7c2039-a072-5907-8053-74f518384e8a_n",
         "description": "incorrect_edition_not_grand_prix_but_magic_fest",
         "input": {
             "name": "Lightning Bolt",
@@ -899,7 +899,7 @@
         }
     },
     {
-        "uuid": "a6e7bc06-ea7d-5186-8dd4-d95086e4e8d2",
+        "uuid": "a6e7bc06-ea7d-5186-8dd4-d95086e4e8d2_n",
         "description": "incorrect_edition_apac_lands",
         "input": {
             "name": "Forest",
@@ -908,7 +908,7 @@
         }
     },
     {
-        "uuid": "7760d40f-2afd-5552-b59f-7d395ed4b7be",
+        "uuid": "7760d40f-2afd-5552-b59f-7d395ed4b7be_n",
         "description": "incorrect_edition_euro_lands",
         "input": {
             "name": "Plains",
@@ -917,7 +917,7 @@
         }
     },
     {
-        "uuid": "44c98b84-1a4b-5101-912a-c26a87463cc5",
+        "uuid": "44c98b84-1a4b-5101-912a-c26a87463cc5_n",
         "description": "incorrect_edition_euro_lands_comma",
         "input": {
             "name": "Island",
@@ -926,7 +926,7 @@
         }
     },
     {
-        "uuid": "afa31d2e-b5a2-5557-9a94-0a1d46ab9026",
+        "uuid": "afa31d2e-b5a2-5557-9a94-0a1d46ab9026_f",
         "description": "incorrect_edition_incorrect_shortcode",
         "input": {
             "name": "Collected Company",
@@ -935,7 +935,7 @@
         }
     },
     {
-        "uuid": "9d3e0596-a001-51ac-922a-e4b11cd09126",
+        "uuid": "9d3e0596-a001-51ac-922a-e4b11cd09126_n",
         "description": "promo_packs_m20_lands",
         "input": {
             "name": "Plains",
@@ -943,7 +943,7 @@
         }
     },
     {
-        "uuid": "f37a6201-033a-58b3-a816-94bf813891b7",
+        "uuid": "f37a6201-033a-58b3-a816-94bf813891b7_n",
         "description": "promo_packs_m20_lands_variant",
         "input": {
             "name": "Swamp",
@@ -952,7 +952,7 @@
         }
     },
     {
-        "uuid": "338a6aea-1d26-5a37-87f8-42de7ce9dc2b",
+        "uuid": "338a6aea-1d26-5a37-87f8-42de7ce9dc2b_n",
         "description": "promo_pack_in_promos_with_pw_stamp",
         "input": {
             "name": "Zendikar Resurgent",
@@ -960,7 +960,7 @@
         }
     },
     {
-        "uuid": "61ca0be6-5672-5d82-a9df-b10d15fc6be1",
+        "uuid": "61ca0be6-5672-5d82-a9df-b10d15fc6be1_n",
         "description": "promo_pack_in_expansion_with_inverted_frame",
         "input": {
             "name": "Alseid of Life's Bounty",
@@ -968,7 +968,7 @@
         }
     },
     {
-        "uuid": "d6a7fe98-1a0b-569f-9a49-f012698fe2ba",
+        "uuid": "d6a7fe98-1a0b-569f-9a49-f012698fe2ba_n",
         "description": "promo_pack_in_promos_with_inverted_frame",
         "input": {
             "name": "Negate",
@@ -976,7 +976,7 @@
         }
     },
     {
-        "uuid": "beb3990e-ee5c-51e0-9651-e1e5a5f336c0",
+        "uuid": "beb3990e-ee5c-51e0-9651-e1e5a5f336c0_n",
         "description": "promo_pack_nonpromo_card_that_may_have_a_promo_pack_version",
         "input": {
             "name": "Slaying Fire",
@@ -984,7 +984,7 @@
         }
     },
     {
-        "uuid": "d3ca5ef5-78d2-5bf1-b10b-10119df615a7",
+        "uuid": "d3ca5ef5-78d2-5bf1-b10b-10119df615a7_n",
         "description": "promo_pack_with_duplication",
         "input": {
             "name": "Sorcerous Spyglass",
@@ -993,7 +993,7 @@
         }
     },
     {
-        "uuid": "3438d2d9-4e87-573a-bc3f-28e703fe47ee",
+        "uuid": "3438d2d9-4e87-573a-bc3f-28e703fe47ee_n",
         "description": "promo_pack_nonpromo_pack_is_fine_too",
         "input": {
             "name": "Sorcerous Spyglass",
@@ -1001,7 +1001,7 @@
         }
     },
     {
-        "uuid": "0b473d58-3a60-5ed6-8de6-02866f43d125",
+        "uuid": "0b473d58-3a60-5ed6-8de6-02866f43d125_f",
         "description": "promo_pack_so_many_variants_and_untagged",
         "input": {
             "name": "Teferi, Master of Time",
@@ -1010,7 +1010,7 @@
         }
     },
     {
-        "uuid": "4f1f9adc-1aee-5d28-97c3-e44e51e38879",
+        "uuid": "4f1f9adc-1aee-5d28-97c3-e44e51e38879_n",
         "description": "promo_pack_so_many_variants_and_tagged",
         "input": {
             "name": "Teferi, Master of Time",
@@ -1019,7 +1019,7 @@
         }
     },
     {
-        "uuid": "4f1f9adc-1aee-5d28-97c3-e44e51e38879",
+        "uuid": "4f1f9adc-1aee-5d28-97c3-e44e51e38879_n",
         "description": "promo_pack_only_number_tagged",
         "input": {
             "name": "Teferi, Master of Time",
@@ -1028,7 +1028,7 @@
         }
     },
     {
-        "uuid": "f877637f-fde4-52c8-a7be-ca5c494c38f3",
+        "uuid": "f877637f-fde4-52c8-a7be-ca5c494c38f3_n",
         "description": "promo_pack_core_2020",
         "input": {
             "name": "Temple of Triumph",
@@ -1036,7 +1036,7 @@
         }
     },
     {
-        "uuid": "351ae10e-91ac-5baa-90b2-cbf1555d9de6",
+        "uuid": "351ae10e-91ac-5baa-90b2-cbf1555d9de6_n",
         "description": "promo_pack_core_2021_main",
         "input": {
             "name": "Temple of Triumph",
@@ -1044,7 +1044,7 @@
         }
     },
     {
-        "uuid": "e2033df0-b1b5-5b9b-90cb-bf738cda501b",
+        "uuid": "e2033df0-b1b5-5b9b-90cb-bf738cda501b_n",
         "description": "promo_pack_core_2021_alt",
         "input": {
             "name": "Temple of Mystery",
@@ -1053,7 +1053,7 @@
         }
     },
     {
-        "uuid": "24a266a1-c13e-5790-a649-b03139d47ccc",
+        "uuid": "24a266a1-c13e-5790-a649-b03139d47ccc_n",
         "description": "promo_pack_core_old",
         "input": {
             "name": "Heroic Intervention",
@@ -1061,7 +1061,7 @@
         }
     },
     {
-        "uuid": "7165c42c-7210-5564-b5a9-e666de59034a",
+        "uuid": "7165c42c-7210-5564-b5a9-e666de59034a_n",
         "description": "promo_pack_tagged_in_core",
         "input": {
             "name": "Eliminate",
@@ -1070,7 +1070,7 @@
         }
     },
     {
-        "uuid": "1b5e2821-8feb-5a16-bdd1-11a301ce9087",
+        "uuid": "1b5e2821-8feb-5a16-bdd1-11a301ce9087_n",
         "description": "promo_pack_wrong_edition",
         "input": {
             "name": "Dragonsguard Elite",
@@ -1079,7 +1079,7 @@
         }
     },
     {
-        "uuid": "6650c7e1-fdce-59d5-b8ee-d16b674397f3",
+        "uuid": "6650c7e1-fdce-59d5-b8ee-d16b674397f3_f",
         "description": "promo_pack_playpromo",
         "input": {
             "name": "Fell Stinger",
@@ -1087,7 +1087,7 @@
         }
     },
     {
-        "uuid": "151082c2-730d-559a-b2f0-2051065e3b6c",
+        "uuid": "151082c2-730d-559a-b2f0-2051065e3b6c_n",
         "description": "promo_pack_imprecise_number",
         "input": {
             "name": "Steel Leaf Champion",
@@ -1096,7 +1096,7 @@
         }
     },
     {
-        "uuid": "151082c2-730d-559a-b2f0-2051065e3b6c",
+        "uuid": "151082c2-730d-559a-b2f0-2051065e3b6c_n",
         "description": "promo_pack_precise_number",
         "input": {
             "name": "Steel Leaf Champion",
@@ -1105,7 +1105,7 @@
         }
     },
     {
-        "uuid": "ade05a63-24a2-5618-aa7f-bf25c6093c8a",
+        "uuid": "ade05a63-24a2-5618-aa7f-bf25c6093c8a_n",
         "description": "promo_pack_precise_number_not_tagged",
         "input": {
             "name": "Rumor Gatherer",
@@ -1114,7 +1114,7 @@
         }
     },
     {
-        "uuid": "8d9f230c-ad3f-5b5f-9132-96368bb04ace",
+        "uuid": "8d9f230c-ad3f-5b5f-9132-96368bb04ace_f",
         "description": "prerelease_old",
         "input": {
             "name": "Glory",
@@ -1123,7 +1123,7 @@
         }
     },
     {
-        "uuid": "45f8e8cc-db7e-5448-b5b5-c49b9e43efbd",
+        "uuid": "45f8e8cc-db7e-5448-b5b5-c49b9e43efbd_f",
         "description": "prerelease_in_promos_before_the_date_but_without_s_suffix",
         "input": {
             "name": "Scourge of Fleets",
@@ -1132,7 +1132,7 @@
         }
     },
     {
-        "uuid": "51be1904-c38c-5303-b2b7-d889aeb66819",
+        "uuid": "51be1904-c38c-5303-b2b7-d889aeb66819_f",
         "description": "prerelease_with_s_suffix",
         "input": {
             "name": "Pristine Skywise",
@@ -1141,7 +1141,7 @@
         }
     },
     {
-        "uuid": "09f6ce54-cfba-5e7f-b2c1-c36f95e26ab1",
+        "uuid": "09f6ce54-cfba-5e7f-b2c1-c36f95e26ab1_f",
         "description": "prerelease_JPN_with_s_suffix",
         "input": {
             "name": "Ugin, the Ineffable",
@@ -1150,7 +1150,7 @@
         }
     },
     {
-        "uuid": "a8a8aac9-b986-5fbe-be9d-511fb272f6d8",
+        "uuid": "a8a8aac9-b986-5fbe-be9d-511fb272f6d8_f",
         "description": "prerelease_JPN_with_s_suffix_but_number_could_interfere",
         "input": {
             "name": "Teyo, the Shieldmage",
@@ -1159,7 +1159,7 @@
         }
     },
     {
-        "uuid": "f0b33b7b-f42c-5dc2-9e1a-da941ddb811a",
+        "uuid": "f0b33b7b-f42c-5dc2-9e1a-da941ddb811a_f",
         "description": "prerelease_JPN_with_another_reprint_promo_set",
         "input": {
             "name": "Nissa, Who Shakes the World",
@@ -1168,7 +1168,7 @@
         }
     },
     {
-        "uuid": "5849e009-a208-59e0-b2dc-230b053bf015",
+        "uuid": "5849e009-a208-59e0-b2dc-230b053bf015_f",
         "description": "prerelease_in_promos_after_the_date_but_without_s_suffix",
         "input": {
             "name": "Astral Drift",
@@ -1177,7 +1177,7 @@
         }
     },
     {
-        "uuid": "7efa76e4-a6a8-5f6c-a337-9d88acc1d593",
+        "uuid": "7efa76e4-a6a8-5f6c-a337-9d88acc1d593_f",
         "description": "prerelease_with_duplication",
         "input": {
             "name": "Sorcerous Spyglass",
@@ -1186,7 +1186,7 @@
         }
     },
     {
-        "uuid": "b6b19a5b-bd1b-59d0-a668-fa6dc0b0059f",
+        "uuid": "b6b19a5b-bd1b-59d0-a668-fa6dc0b0059f_f",
         "description": "prerelease_with_duplication_and_normalization",
         "input": {
             "name": "Blast Zone",
@@ -1195,7 +1195,7 @@
         }
     },
     {
-        "uuid": "6b0ad772-5c2b-59b2-9a51-5296d3383077",
+        "uuid": "6b0ad772-5c2b-59b2-9a51-5296d3383077_n",
         "description": "prerelease_lubu_dedup_july",
         "input": {
             "name": "Lu Bu, Master-at-Arms",
@@ -1204,7 +1204,7 @@
         }
     },
     {
-        "uuid": "c3371edb-da62-5153-a202-e391364b88c7",
+        "uuid": "c3371edb-da62-5153-a202-e391364b88c7_f",
         "description": "prerelease_number_missing_suffix",
         "input": {
             "name": "Bonders' Enclave",
@@ -1213,7 +1213,7 @@
         }
     },
     {
-        "uuid": "e5ffc105-ff51-5ace-9f4a-dbe3cdb1e52e",
+        "uuid": "e5ffc105-ff51-5ace-9f4a-dbe3cdb1e52e_f",
         "description": "prerelease_with_edition_containing_another",
         "input": {
             "name": "Gishath, Sun's Avatar",
@@ -1222,7 +1222,7 @@
         }
     },
     {
-        "uuid": "3077b363-0e55-5201-8dda-d90acbbde060",
+        "uuid": "3077b363-0e55-5201-8dda-d90acbbde060_f",
         "description": "prerelease_with_edition_containing_main",
         "input": {
             "name": "Gishath, Sun's Avatar",
@@ -1231,7 +1231,7 @@
         }
     },
     {
-        "uuid": "395175ba-4c35-5879-b913-fc0986aba61f",
+        "uuid": "395175ba-4c35-5879-b913-fc0986aba61f_f",
         "description": "prerelease_with_edition_with_number",
         "input": {
             "name": "Unmarked Grave",
@@ -1240,7 +1240,7 @@
         }
     },
     {
-        "uuid": "09cb87f1-e41f-5a2a-954b-b917c1297874",
+        "uuid": "09cb87f1-e41f-5a2a-954b-b917c1297874_f",
         "description": "prerelease_edition_star_with_reprint",
         "input": {
             "name": "Consuming Aberration",
@@ -1249,7 +1249,7 @@
         }
     },
     {
-        "uuid": "a0c99852-b08e-5f09-9f48-317f2253df15",
+        "uuid": "a0c99852-b08e-5f09-9f48-317f2253df15_n",
         "description": "jpn_alt_nonJPN_version",
         "input": {
             "name": "Vraska, Swarm's Eminence",
@@ -1257,7 +1257,7 @@
         }
     },
     {
-        "uuid": "bfbf2df1-007f-500a-bfe5-1310ad1bad5d",
+        "uuid": "bfbf2df1-007f-500a-bfe5-1310ad1bad5d_n",
         "description": "jpn_alt_variant",
         "input": {
             "name": "Vraska, Swarm's Eminence",
@@ -1266,7 +1266,7 @@
         }
     },
     {
-        "uuid": "2f4942dd-d6d7-5b79-8dd9-91c9cd0daf1c",
+        "uuid": "2f4942dd-d6d7-5b79-8dd9-91c9cd0daf1c_n",
         "description": "jpn_alt_but_number_could_interfere",
         "input": {
             "name": "Teyo, the Shieldmage",
@@ -1275,7 +1275,7 @@
         }
     },
     {
-        "uuid": "fc82e07b-fa39-56ec-8b31-3e5837753347",
+        "uuid": "fc82e07b-fa39-56ec-8b31-3e5837753347_n",
         "description": "jpn_alt_nonJPN_but_number_is",
         "input": {
             "name": "The Wanderer",
@@ -1284,7 +1284,7 @@
         }
     },
     {
-        "uuid": "46153afe-5e05-5082-852a-648c03924bcf",
+        "uuid": "46153afe-5e05-5082-852a-648c03924bcf_n",
         "description": "borderless_nonborderless",
         "input": {
             "name": "Oko, Thief of Crowns",
@@ -1292,7 +1292,7 @@
         }
     },
     {
-        "uuid": "f203bad8-9c07-507c-9699-fc8fec69e2d2",
+        "uuid": "f203bad8-9c07-507c-9699-fc8fec69e2d2_n",
         "description": "borderless_variant",
         "input": {
             "name": "Oko, Thief of Crowns",
@@ -1301,7 +1301,7 @@
         }
     },
     {
-        "uuid": "09618c19-c87e-51e2-959c-8b176156c9ca",
+        "uuid": "09618c19-c87e-51e2-959c-8b176156c9ca_n",
         "description": "borderless_but_from_a_funny_set",
         "input": {
             "name": "Sap Sucker",
@@ -1309,7 +1309,7 @@
         }
     },
     {
-        "uuid": "1b30ae75-338a-574f-9232-e0b119f8a6a5",
+        "uuid": "1b30ae75-338a-574f-9232-e0b119f8a6a5_f",
         "description": "borderless_boxtopper",
         "input": {
             "name": "Ancient Tomb",
@@ -1317,7 +1317,7 @@
         }
     },
     {
-        "uuid": "f2bfda59-3560-55a7-80a1-9d19f1a1d163",
+        "uuid": "f2bfda59-3560-55a7-80a1-9d19f1a1d163_n",
         "description": "borderless_but_also_alternative",
         "input": {
             "name": "Doubling Season",
@@ -1325,7 +1325,7 @@
         }
     },
     {
-        "uuid": "a9e37c90-1112-53ea-a442-27897a256f76",
+        "uuid": "a9e37c90-1112-53ea-a442-27897a256f76_f",
         "description": "borderless_textured",
         "input": {
             "name": "Emrakul, the Aeons Torn",
@@ -1334,7 +1334,7 @@
         }
     },
     {
-        "uuid": "d0d78dd8-cbe2-5387-8433-5ce7e4ef0d11",
+        "uuid": "d0d78dd8-cbe2-5387-8433-5ce7e4ef0d11_n",
         "description": "borderless_textured_non_borderless",
         "input": {
             "name": "Liliana, the Last Hope",
@@ -1343,7 +1343,7 @@
         }
     },
     {
-        "uuid": "f0f79ddd-ed23-5531-affa-70ebd0a297b2",
+        "uuid": "f0f79ddd-ed23-5531-affa-70ebd0a297b2_f",
         "description": "borderless_textured_showcase",
         "input": {
             "name": "Ivy, Gleeful Spellthief",
@@ -1352,7 +1352,7 @@
         }
     },
     {
-        "uuid": "cd131db0-d77b-5048-9f45-69e660389e9a",
+        "uuid": "cd131db0-d77b-5048-9f45-69e660389e9a_f",
         "description": "borderless_decouple_double_masters_promos",
         "input": {
             "name": "Wrath of God",
@@ -1361,7 +1361,7 @@
         }
     },
     {
-        "uuid": "c67e23df-18de-5668-83f8-4fc9c23299bf",
+        "uuid": "c67e23df-18de-5668-83f8-4fc9c23299bf_n",
         "description": "boxtopper_nonextendedart_variant",
         "input": {
             "name": "Heliod's Intervention",
@@ -1369,7 +1369,7 @@
         }
     },
     {
-        "uuid": "39b197ca-526c-5aa4-be3c-97b5db042efc",
+        "uuid": "39b197ca-526c-5aa4-be3c-97b5db042efc_n",
         "description": "boxtopper_extendedart_variant",
         "input": {
             "name": "Heliod's Intervention",
@@ -1378,7 +1378,7 @@
         }
     },
     {
-        "uuid": "7bab8861-40c1-5895-91d7-504b0eaaeae1",
+        "uuid": "7bab8861-40c1-5895-91d7-504b0eaaeae1_n",
         "description": "boxtopper_extendedart_vs_bab",
         "input": {
             "name": "Orah, Skyclave Hierophant",
@@ -1387,7 +1387,7 @@
         }
     },
     {
-        "uuid": "fce0a486-fb7e-5e33-bea2-573c4e6529be",
+        "uuid": "fce0a486-fb7e-5e33-bea2-573c4e6529be_f",
         "description": "boxtopper_bab_vs_extendedart",
         "input": {
             "name": "Orah, Skyclave Hierophant",
@@ -1397,7 +1397,7 @@
         }
     },
     {
-        "uuid": "51c8a322-0601-51ed-b5f9-bebb5d97b5d9",
+        "uuid": "51c8a322-0601-51ed-b5f9-bebb5d97b5d9_n",
         "description": "showcase_nonshowcase_variant",
         "input": {
             "name": "Brazen Borrower",
@@ -1405,7 +1405,7 @@
         }
     },
     {
-        "uuid": "66819bb9-e044-512b-921e-7a5a82be79f5",
+        "uuid": "66819bb9-e044-512b-921e-7a5a82be79f5_n",
         "description": "showcase_variant",
         "input": {
             "name": "Brazen Borrower",
@@ -1414,7 +1414,7 @@
         }
     },
     {
-        "uuid": "f082ca30-a227-5c88-b95a-37ca03cefcd9",
+        "uuid": "f082ca30-a227-5c88-b95a-37ca03cefcd9_n",
         "description": "showcase_borderless",
         "input": {
             "name": "Zagoth Triome",
@@ -1423,7 +1423,7 @@
         }
     },
     {
-        "uuid": "cb0847b3-ef9b-560c-9cbd-37e91acfd86d",
+        "uuid": "cb0847b3-ef9b-560c-9cbd-37e91acfd86d_n",
         "description": "showcase_correct_number_but_no_tag",
         "input": {
             "name": "Renata, Called to the Hunt",
@@ -1432,7 +1432,7 @@
         }
     },
     {
-        "uuid": "79f546ad-9452-5880-b095-9496480a9561",
+        "uuid": "79f546ad-9452-5880-b095-9496480a9561_n",
         "description": "showcase_dfc_with_possible_dracula",
         "input": {
             "name": "Voldaren Bloodcaster",
@@ -1441,7 +1441,7 @@
         }
     },
     {
-        "uuid": "e621d8f1-11ea-5f82-bf85-ae07aef1733d",
+        "uuid": "e621d8f1-11ea-5f82-bf85-ae07aef1733d_n",
         "description": "showcase_possible_phyrexian_not_it",
         "input": {
             "name": "Urabrask, Heretic Praetor",
@@ -1450,7 +1450,7 @@
         }
     },
     {
-        "uuid": "cdca0e63-4e54-5618-8b84-6a79c20dc742",
+        "uuid": "cdca0e63-4e54-5618-8b84-6a79c20dc742_n",
         "description": "showcase_possible_phyrexian_it",
         "input": {
             "name": "Urabrask, Heretic Praetor",
@@ -1459,7 +1459,7 @@
         }
     },
     {
-        "uuid": "4c10387e-abef-5de0-990f-053af3a67ff4",
+        "uuid": "4c10387e-abef-5de0-990f-053af3a67ff4_n",
         "description": "showcase_rename_aliasing_oilslick",
         "input": {
             "name": "Etali, Primal Conqueror // Etali, Primal Sicknes",
@@ -1478,7 +1478,7 @@
         }
     },
     {
-        "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d",
+        "uuid": "f3a94132-ce71-5556-bfd3-1461601a810d_n",
         "description": "reskin_nongodzilla_variant",
         "input": {
             "name": "Sprite Dragon",
@@ -1495,7 +1495,7 @@
         }
     },
     {
-        "uuid": "7a8fdc89-bdd8-5f81-8fe1-af8c5663907f",
+        "uuid": "7a8fdc89-bdd8-5f81-8fe1-af8c5663907f_n",
         "description": "reskin_godzilla_variant",
         "input": {
             "name": "Sprite Dragon",
@@ -1504,7 +1504,7 @@
         }
     },
     {
-        "uuid": "7a8fdc89-bdd8-5f81-8fe1-af8c5663907f",
+        "uuid": "7a8fdc89-bdd8-5f81-8fe1-af8c5663907f_n",
         "description": "reskin_godzilla_variant_alt_name",
         "input": {
             "name": "Dorat, the Perfect Pet",
@@ -1512,7 +1512,7 @@
         }
     },
     {
-        "uuid": "eaf748e5-ed61-504f-8799-bd52eb3ea9cd",
+        "uuid": "eaf748e5-ed61-504f-8799-bd52eb3ea9cd_f",
         "description": "reskin_godzilla_variant_promo",
         "input": {
             "name": "Hangarback Walker",
@@ -1521,7 +1521,7 @@
         }
     },
     {
-        "uuid": "eaf748e5-ed61-504f-8799-bd52eb3ea9cd",
+        "uuid": "eaf748e5-ed61-504f-8799-bd52eb3ea9cd_f",
         "description": "reskin_godzilla_variant_reskin_name",
         "input": {
             "name": "Mechagodzilla Battle Fortress",
@@ -1529,7 +1529,7 @@
         }
     },
     {
-        "uuid": "fd9ff43c-fee9-5bdb-ab0a-d4c55f2178fd",
+        "uuid": "fd9ff43c-fee9-5bdb-ab0a-d4c55f2178fd_n",
         "description": "reskin_godzilla_variant_japanese",
         "input": {
             "name": "Dirge Bat",
@@ -1538,7 +1538,7 @@
         }
     },
     {
-        "uuid": "fd9ff43c-fee9-5bdb-ab0a-d4c55f2178fd",
+        "uuid": "fd9ff43c-fee9-5bdb-ab0a-d4c55f2178fd_n",
         "description": "reskin_godzilla_variant_japanese_alt",
         "input": {
             "name": "Battra, Terror of the City",
@@ -1547,7 +1547,7 @@
         }
     },
     {
-        "uuid": "5df3565b-ab85-5cc7-83c4-9cd3bb5674da",
+        "uuid": "5df3565b-ab85-5cc7-83c4-9cd3bb5674da_n",
         "description": "reskin_godzilla_variant_jpn_name",
         "input": {
             "name": "Mothra's Giant Cocoon",
@@ -1555,7 +1555,7 @@
         }
     },
     {
-        "uuid": "5df3565b-ab85-5cc7-83c4-9cd3bb5674da",
+        "uuid": "5df3565b-ab85-5cc7-83c4-9cd3bb5674da_n",
         "description": "reskin_godzilla_long_variant_jpn",
         "input": {
             "name": "Mysterious Egg",
@@ -1564,7 +1564,7 @@
         }
     },
     {
-        "uuid": "ccd21ae8-ca0b-529c-8dd4-006e4834b09c",
+        "uuid": "ccd21ae8-ca0b-529c-8dd4-006e4834b09c_n",
         "description": "reskin_dracula_series",
         "input": {
             "name": "Savior of Ollenbock",
@@ -1573,7 +1573,7 @@
         }
     },
     {
-        "uuid": "ee52dc1d-3c5b-5fba-ae84-e2017c039deb",
+        "uuid": "ee52dc1d-3c5b-5fba-ae84-e2017c039deb_n",
         "description": "reskin_dracula_series_dfc",
         "input": {
             "name": "Voldaren Bloodcaster",
@@ -1582,7 +1582,7 @@
         }
     },
     {
-        "uuid": "6a3c769c-af38-5fcc-adb7-126dad4f7f86",
+        "uuid": "6a3c769c-af38-5fcc-adb7-126dad4f7f86_n",
         "description": "dfc_reprint_flavor",
         "input": {
             "name": "The AllSpark",
@@ -1591,7 +1591,7 @@
         }
     },
     {
-        "uuid": "7beb2d19-5f06-5d83-a9bb-312627934e55",
+        "uuid": "7beb2d19-5f06-5d83-a9bb-312627934e55_n",
         "description": "dfc_reprint_reskin",
         "input": {
             "name": "Blightsteel Colossus",
@@ -1600,7 +1600,7 @@
         }
     },
     {
-        "uuid": "ff9fd322-ceac-5456-8012-f927248a3ce0",
+        "uuid": "ff9fd322-ceac-5456-8012-f927248a3ce0_n",
         "description": "dfc_reprint_number_dfc",
         "input": {
             "name": "Darksteel Colossus",
@@ -1609,7 +1609,7 @@
         }
     },
     {
-        "uuid": "08585c69-7aa0-540e-8474-c975207abd3c",
+        "uuid": "08585c69-7aa0-540e-8474-c975207abd3c_f",
         "description": "dfc_reprint_number_normal",
         "input": {
             "name": "Darksteel Colossus",
@@ -1618,7 +1618,7 @@
         }
     },
     {
-        "uuid": "88d06769-564f-5474-a0a4-50b95b409224",
+        "uuid": "88d06769-564f-5474-a0a4-50b95b409224_n",
         "description": "dfc_rename_might_interfere_with_sld",
         "input": {
             "name": "Delver of Secrets",
@@ -1626,7 +1626,7 @@
         }
     },
     {
-        "uuid": "807e8a59-a21f-571b-bd4d-582820105fab",
+        "uuid": "807e8a59-a21f-571b-bd4d-582820105fab_n",
         "description": "dfc_plains_same_name",
         "input": {
             "name": "Plains",
@@ -1634,7 +1634,7 @@
         }
     },
     {
-        "uuid": "d429117f-4b10-5e66-ad2f-e233252a034a",
+        "uuid": "d429117f-4b10-5e66-ad2f-e233252a034a_n",
         "description": "arn_light_variant",
         "input": {
             "name": "Wyluli Wolf",
@@ -1643,7 +1643,7 @@
         }
     },
     {
-        "uuid": "184eabef-2042-5e2d-a2b3-96921e251de0",
+        "uuid": "184eabef-2042-5e2d-a2b3-96921e251de0_n",
         "description": "arn_dark_variant",
         "input": {
             "name": "Oubliette",
@@ -1652,7 +1652,7 @@
         }
     },
     {
-        "uuid": "184eabef-2042-5e2d-a2b3-96921e251de0",
+        "uuid": "184eabef-2042-5e2d-a2b3-96921e251de0_n",
         "description": "arn_dark_variant_implied",
         "input": {
             "name": "Oubliette",
@@ -1660,7 +1660,7 @@
         }
     },
     {
-        "uuid": "3dd0bd56-5340-5542-8457-646b9acd58ff",
+        "uuid": "3dd0bd56-5340-5542-8457-646b9acd58ff_n",
         "description": "arn_no_variant",
         "input": {
             "name": "Abu Ja'far",
@@ -1668,7 +1668,7 @@
         }
     },
     {
-        "uuid": "ab071a55-aec9-5b7c-8f8e-133f1f902152",
+        "uuid": "ab071a55-aec9-5b7c-8f8e-133f1f902152_n",
         "description": "arn_dark_variant_in_name",
         "input": {
             "name": "Army of Allah (2)",
@@ -1676,7 +1676,7 @@
         }
     },
     {
-        "uuid": "7a5ab36e-15b0-51d1-87c0-b4b3a5cd93a2",
+        "uuid": "7a5ab36e-15b0-51d1-87c0-b4b3a5cd93a2_n",
         "description": "arn_light_variant_in_name",
         "input": {
             "name": "Army of Allah (2†)",
@@ -1684,7 +1684,7 @@
         }
     },
     {
-        "uuid": "e8cad79a-2808-52a0-9504-469eab1d2486",
+        "uuid": "e8cad79a-2808-52a0-9504-469eab1d2486_f",
         "description": "variant_with_no_special_tag",
         "input": {
             "name": "Will Kenrith",
@@ -1693,7 +1693,7 @@
         }
     },
     {
-        "uuid": "a5d41107-bb39-5a10-ad0a-66513a31aa4d",
+        "uuid": "a5d41107-bb39-5a10-ad0a-66513a31aa4d_n",
         "description": "variant_kaya_is_special",
         "input": {
             "name": "Kaya, Ghost Assassin",
@@ -1701,7 +1701,7 @@
         }
     },
     {
-        "uuid": "e0a1d531-00b4-587e-bfde-49de60e78f8e",
+        "uuid": "e0a1d531-00b4-587e-bfde-49de60e78f8e_f",
         "description": "variant_kaya_is_very_special",
         "input": {
             "name": "Kaya, Ghost Assassin",
@@ -1710,7 +1710,7 @@
         }
     },
     {
-        "uuid": "b33e380c-0615-5559-93da-2ba3610d2b68",
+        "uuid": "b33e380c-0615-5559-93da-2ba3610d2b68_n",
         "description": "variant_too_many_variants",
         "input": {
             "name": "Tamiyo's Journal",
@@ -1718,7 +1718,7 @@
         }
     },
     {
-        "uuid": "eb08862e-454a-510e-90f4-04e5adc335d5",
+        "uuid": "eb08862e-454a-510e-90f4-04e5adc335d5_f",
         "description": "variant_too_many_variants_foil",
         "input": {
             "name": "Tamiyo's Journal",
@@ -1727,7 +1727,7 @@
         }
     },
     {
-        "uuid": "9b53ce45-735c-5247-b744-9fcac2dbdc4b",
+        "uuid": "9b53ce45-735c-5247-b744-9fcac2dbdc4b_n",
         "description": "variant_too_many_variants_what_did_i_say",
         "input": {
             "name": "Tamiyo's Journal",
@@ -1736,7 +1736,7 @@
         }
     },
     {
-        "uuid": "7a9a79d8-c997-55b7-8a52-f8b54d5b60ee",
+        "uuid": "7a9a79d8-c997-55b7-8a52-f8b54d5b60ee_n",
         "description": "variant_custom",
         "input": {
             "name": "Urza's Tower",
@@ -1745,7 +1745,7 @@
         }
     },
     {
-        "uuid": "825770fb-6760-5b0d-993f-0dfe58b55aa6",
+        "uuid": "825770fb-6760-5b0d-993f-0dfe58b55aa6_n",
         "description": "variant_number_with_suffix_in_variant",
         "input": {
             "name": "Arcane Denial",
@@ -1754,7 +1754,7 @@
         }
     },
     {
-        "uuid": "0aad334d-ac52-54b1-a044-1dd3641a6569",
+        "uuid": "0aad334d-ac52-54b1-a044-1dd3641a6569_n",
         "description": "variant_one_funny_variant",
         "input": {
             "name": "Secret Base",
@@ -1763,7 +1763,7 @@
         }
     },
     {
-        "uuid": "4e62e057-32c2-55e6-bbe7-ddf0d0391d6b",
+        "uuid": "4e62e057-32c2-55e6-bbe7-ddf0d0391d6b_n",
         "description": "variant_single_printintg_multiple_variants",
         "input": {
             "name": "Taste of Paradise",
@@ -1772,7 +1772,7 @@
         }
     },
     {
-        "uuid": "a7aacf96-8097-51a0-a50b-09d258edbc51",
+        "uuid": "a7aacf96-8097-51a0-a50b-09d258edbc51_n",
         "description": "variant_artist_last_name_too_many_s",
         "input": {
             "name": "Simic Signet",
@@ -1781,7 +1781,7 @@
         }
     },
     {
-        "uuid": "b8551573-9c09-5dc2-a440-d260fcbe6fad",
+        "uuid": "b8551573-9c09-5dc2-a440-d260fcbe6fad_n",
         "description": "variant_unstable_letter",
         "input": {
             "name": "Very Cryptic Command",
@@ -1790,7 +1790,7 @@
         }
     },
     {
-        "uuid": "23550282-bb05-5958-8b43-e1b81b32a630",
+        "uuid": "23550282-bb05-5958-8b43-e1b81b32a630_f",
         "description": "variant_number_and_surge",
         "input": {
             "name": "Sol Ring",
@@ -1799,7 +1799,7 @@
         }
     },
     {
-        "uuid": "ca4dfea2-1832-5cf9-a91f-792d85a19cd3",
+        "uuid": "ca4dfea2-1832-5cf9-a91f-792d85a19cd3_f",
         "description": "variant_number_and_surge_no_suffix",
         "input": {
             "name": "The Swarmlord",
@@ -1808,7 +1808,7 @@
         }
     },
     {
-        "uuid": "b473055a-bbc2-56bc-8000-a6eec3d2bbf1",
+        "uuid": "b473055a-bbc2-56bc-8000-a6eec3d2bbf1_n",
         "description": "variant_number_missing_name_if_aggressive",
         "input": {
             "name": "Specimen 73 - Hornet Queen",
@@ -1817,7 +1817,7 @@
         }
     },
     {
-        "uuid": "1b3a28ad-41ca-587a-9feb-5f40154976da_alt",
+        "uuid": "1b3a28ad-41ca-587a-9feb-5f40154976da_a",
         "description": "variant_number_fourth_alt",
         "input": {
             "name": "Swamp",
@@ -1826,7 +1826,7 @@
         }
     },
     {
-        "uuid": "0b5151a5-ada5-5045-a7a9-ecbe69593f69",
+        "uuid": "0b5151a5-ada5-5045-a7a9-ecbe69593f69_f",
         "description": "fnm_normal",
         "input": {
             "name": "Aether Hub",
@@ -1835,7 +1835,7 @@
         }
     },
     {
-        "uuid": "c72fd89d-60f2-59a5-9f77-8d138aebd38c",
+        "uuid": "c72fd89d-60f2-59a5-9f77-8d138aebd38c_f",
         "description": "fnm_plus_year",
         "input": {
             "name": "Goblin Warchief",
@@ -1844,7 +1844,7 @@
         }
     },
     {
-        "uuid": "43805f80-743b-57ef-8f99-3ad19631120e",
+        "uuid": "43805f80-743b-57ef-8f99-3ad19631120e_f",
         "description": "fnm_with_promo_alias",
         "input": {
             "name": "Reliquary Tower",
@@ -1853,7 +1853,7 @@
         }
     },
     {
-        "uuid": "ad497aaa-2367-55c3-a599-ad038a3b1b7e",
+        "uuid": "ad497aaa-2367-55c3-a599-ad038a3b1b7e_f",
         "description": "fnm_nonpromo_with_fnm_alias",
         "input": {
             "name": "Reliquary Tower",
@@ -1861,7 +1861,7 @@
         }
     },
     {
-        "uuid": "588fba1e-9027-500d-ba10-83b79404a8a3",
+        "uuid": "588fba1e-9027-500d-ba10-83b79404a8a3_f",
         "description": "fnm_wrong_info",
         "input": {
             "name": "Shanna, Sisay's Legacy",
@@ -1870,7 +1870,7 @@
         }
     },
     {
-        "uuid": "8c9f9179-3a9f-51a0-8443-dfb19508b74c",
+        "uuid": "8c9f9179-3a9f-51a0-8443-dfb19508b74c_f",
         "description": "fnm_with_inverted_frame",
         "input": {
             "name": "Dovin's Veto",
@@ -1879,7 +1879,7 @@
         }
     },
     {
-        "uuid": "c136db2b-2e01-5e83-9eea-c40c05a24efe",
+        "uuid": "c136db2b-2e01-5e83-9eea-c40c05a24efe_f",
         "description": "arena_normal",
         "input": {
             "name": "Enlightened Tutor",
@@ -1888,7 +1888,7 @@
         }
     },
     {
-        "uuid": "6667e7b7-f067-573f-ba33-69f836a02b47",
+        "uuid": "6667e7b7-f067-573f-ba33-69f836a02b47_f",
         "description": "arena_with_year",
         "input": {
             "name": "Mountain",
@@ -1897,7 +1897,7 @@
         }
     },
     {
-        "uuid": "abcb6c78-34f0-5654-a3bd-1116bb870f76",
+        "uuid": "abcb6c78-34f0-5654-a3bd-1116bb870f76_f",
         "description": "arena_no_year",
         "input": {
             "name": "Forest",
@@ -1906,7 +1906,7 @@
         }
     },
     {
-        "uuid": "c8914a27-d1d2-5a60-95f7-c5517ad91caa",
+        "uuid": "c8914a27-d1d2-5a60-95f7-c5517ad91caa_f",
         "description": "arena_misprint",
         "input": {
             "name": "Island",
@@ -1915,7 +1915,7 @@
         }
     },
     {
-        "uuid": "c8914a27-d1d2-5a60-95f7-c5517ad91caa",
+        "uuid": "c8914a27-d1d2-5a60-95f7-c5517ad91caa_f",
         "description": "arena_misprint_alt",
         "input": {
             "name": "Island",
@@ -1924,7 +1924,7 @@
         }
     },
     {
-        "uuid": "d879ae07-3ac7-5f03-a873-ce66d38fd61b",
+        "uuid": "d879ae07-3ac7-5f03-a873-ce66d38fd61b_f",
         "description": "arena_land_with_number",
         "input": {
             "name": "Forest",
@@ -1933,7 +1933,7 @@
         }
     },
     {
-        "uuid": "8ba3c9bf-e5b0-5008-9755-267c97c4b81f",
+        "uuid": "8ba3c9bf-e5b0-5008-9755-267c97c4b81f_f",
         "description": "judge_normal",
         "input": {
             "name": "Tradewind Rider",
@@ -1942,7 +1942,7 @@
         }
     },
     {
-        "uuid": "a5af462e-afe3-53b5-9d9f-ab836e00b5ce",
+        "uuid": "a5af462e-afe3-53b5-9d9f-ab836e00b5ce_f",
         "description": "judge_with_year",
         "input": {
             "name": "Vindicate",
@@ -1951,7 +1951,7 @@
         }
     },
     {
-        "uuid": "818ab3df-bb0b-58b0-a15e-3daa53dafb15",
+        "uuid": "818ab3df-bb0b-58b0-a15e-3daa53dafb15_f",
         "description": "judge_with_set",
         "input": {
             "name": "Vampiric Tutor",
@@ -1960,7 +1960,7 @@
         }
     },
     {
-        "uuid": "ab1c9ddc-a955-5952-921a-fe55cd597522",
+        "uuid": "ab1c9ddc-a955-5952-921a-fe55cd597522_f",
         "description": "judge_star",
         "input": {
             "name": "Mountain",
@@ -1969,7 +1969,7 @@
         }
     },
     {
-        "uuid": "8fa8096a-91c3-5755-8ec5-9be33e36618c",
+        "uuid": "8fa8096a-91c3-5755-8ec5-9be33e36618c_f",
         "description": "judge_not_misprint",
         "input": {
             "name": "Plains",
@@ -1978,7 +1978,7 @@
         }
     },
     {
-        "uuid": "539dceb9-8dd6-5f13-b535-91553f19944b",
+        "uuid": "539dceb9-8dd6-5f13-b535-91553f19944b_f",
         "description": "judge_other_version",
         "input": {
             "name": "Plains",
@@ -1987,7 +1987,7 @@
         }
     },
     {
-        "uuid": "4b8eb39c-6b31-5da8-9b13-9a53b4772d90",
+        "uuid": "4b8eb39c-6b31-5da8-9b13-9a53b4772d90_f",
         "description": "sdcc_main",
         "input": {
             "name": "Liliana Vess",
@@ -1996,7 +1996,7 @@
         }
     },
     {
-        "uuid": "4b8eb39c-6b31-5da8-9b13-9a53b4772d90",
+        "uuid": "4b8eb39c-6b31-5da8-9b13-9a53b4772d90_f",
         "description": "sdcc_extended_name",
         "input": {
             "name": "Liliana Vess",
@@ -2005,7 +2005,7 @@
         }
     },
     {
-        "uuid": "64614b74-7b1a-5b4d-b1b1-72af112cc287",
+        "uuid": "64614b74-7b1a-5b4d-b1b1-72af112cc287_n",
         "description": "textless_normal",
         "input": {
             "name": "Fireball",
@@ -2014,7 +2014,7 @@
         }
     },
     {
-        "uuid": "ff38f32e-71cc-5305-ba7c-c75c99a258e1",
+        "uuid": "ff38f32e-71cc-5305-ba7c-c75c99a258e1_f",
         "description": "gateway_normal",
         "input": {
             "name": "Lava Axe",
@@ -2023,7 +2023,7 @@
         }
     },
     {
-        "uuid": "db9b31f8-e602-5930-9b52-dee275646f80",
+        "uuid": "db9b31f8-e602-5930-9b52-dee275646f80_f",
         "description": "wpn_normal",
         "input": {
             "name": "Curse of Thirst",
@@ -2032,7 +2032,7 @@
         }
     },
     {
-        "uuid": "db9b31f8-e602-5930-9b52-dee275646f80",
+        "uuid": "db9b31f8-e602-5930-9b52-dee275646f80_f",
         "description": "maybe_gateway_or_wpn",
         "input": {
             "name": "Curse of Thirst",
@@ -2041,7 +2041,7 @@
         }
     },
     {
-        "uuid": "9f91350e-c7e4-566f-b353-da466d46573d",
+        "uuid": "9f91350e-c7e4-566f-b353-da466d46573d_e",
         "description": "moonlit_land_wpn",
         "input": {
             "name": "Island",
@@ -2050,7 +2050,7 @@
         }
     },
     {
-        "uuid": "4c17977b-5aca-5b0a-a456-4d4a0d5e42a1",
+        "uuid": "4c17977b-5aca-5b0a-a456-4d4a0d5e42a1_n",
         "description": "heros_path_promo",
         "input": {
             "name": "The Explorer",
@@ -2059,7 +2059,7 @@
         }
     },
     {
-        "uuid": "0dd114e6-2a55-5338-9b6d-a4da134e4660",
+        "uuid": "0dd114e6-2a55-5338-9b6d-a4da134e4660_n",
         "description": "duels_of_the_pw",
         "input": {
             "name": "Vigor",
@@ -2068,7 +2068,7 @@
         }
     },
     {
-        "uuid": "47ccb61a-3662-5dde-968d-24ae77e072c5",
+        "uuid": "47ccb61a-3662-5dde-968d-24ae77e072c5_f",
         "description": "duels_of_the_pw_with_year",
         "input": {
             "name": "Ogre Battledriver",
@@ -2077,7 +2077,7 @@
         }
     },
     {
-        "uuid": "58625b64-eba5-5e6b-aa79-c5f06039214d",
+        "uuid": "58625b64-eba5-5e6b-aa79-c5f06039214d_f",
         "description": "clash_pack",
         "input": {
             "name": "Temple of Mystery",
@@ -2086,7 +2086,7 @@
         }
     },
     {
-        "uuid": "58625b64-eba5-5e6b-aa79-c5f06039214d",
+        "uuid": "58625b64-eba5-5e6b-aa79-c5f06039214d_f",
         "description": "clash_pack_alt",
         "input": {
             "name": "Temple of Mystery",
@@ -2094,7 +2094,7 @@
         }
     },
     {
-        "uuid": "218dee6b-c9ca-5d09-bec2-5517467db69b",
+        "uuid": "218dee6b-c9ca-5d09-bec2-5517467db69b_f",
         "description": "variant_has_no_useful_info",
         "input": {
             "name": "Zombie Apocalypse",
@@ -2104,7 +2104,7 @@
         }
     },
     {
-        "uuid": "73ba75f6-9f27-5c75-9646-634e2f26bea7",
+        "uuid": "73ba75f6-9f27-5c75-9646-634e2f26bea7_f",
         "description": "variant_has_no_useful_info_may_trigger_dupes_if_incorrectly_handled",
         "input": {
             "name": "Unclaimed Territory",
@@ -2114,7 +2114,7 @@
         }
     },
     {
-        "uuid": "40a038b4-87c9-552e-966b-d4dacac5ec38",
+        "uuid": "40a038b4-87c9-552e-966b-d4dacac5ec38_n",
         "description": "unknown_promo",
         "input": {
             "name": "Trueheart Duelist",
@@ -2133,7 +2133,7 @@
         }
     },
     {
-        "uuid": "35c17fee-50a9-5273-ba96-492b156cbfff",
+        "uuid": "35c17fee-50a9-5273-ba96-492b156cbfff_n",
         "description": "magicfest_textless",
         "input": {
             "name": "Path to Exile",
@@ -2142,7 +2142,7 @@
         }
     },
     {
-        "uuid": "eed6da3e-91f8-58e4-ae7e-cb16a2c9fbed",
+        "uuid": "eed6da3e-91f8-58e4-ae7e-cb16a2c9fbed_f",
         "description": "magicfest_could_alias_slp",
         "input": {
             "name": "Swords to Plowshares",
@@ -2152,7 +2152,7 @@
         }
     },
     {
-        "uuid": "a95b64f0-9976-592f-b7ad-aa09158aa63c",
+        "uuid": "a95b64f0-9976-592f-b7ad-aa09158aa63c_n",
         "description": "bfz_std_with_wrong_info",
         "input": {
             "name": "Sunken Hollow",
@@ -2161,7 +2161,7 @@
         }
     },
     {
-        "uuid": "decc16dd-0325-50ae-bd43-07ad43d75753",
+        "uuid": "decc16dd-0325-50ae-bd43-07ad43d75753_f",
         "description": "lunar_promo",
         "input": {
             "name": "Sethron, Hurloon General",
@@ -2170,7 +2170,7 @@
         }
     },
     {
-        "uuid": "c2c63eb2-f0fd-5a09-a81b-28e99eb3115b",
+        "uuid": "c2c63eb2-f0fd-5a09-a81b-28e99eb3115b_f",
         "description": "lunar_generic_year_of",
         "input": {
             "name": "Dragonlord's Servant",
@@ -2179,7 +2179,7 @@
         }
     },
     {
-        "uuid": "7f0cf9b2-d30e-5fe1-ab97-3a204624ee14",
+        "uuid": "7f0cf9b2-d30e-5fe1-ab97-3a204624ee14_f",
         "description": "duels_xbox_promo",
         "input": {
             "name": "Soul of Ravnica",
@@ -2188,7 +2188,7 @@
         }
     },
     {
-        "uuid": "02e61365-9958-58fb-a1ff-58f182ffb6ea",
+        "uuid": "02e61365-9958-58fb-a1ff-58f182ffb6ea_f",
         "description": "promo_mixed_in_set",
         "input": {
             "name": "Fabricate",
@@ -2197,7 +2197,7 @@
         }
     },
     {
-        "uuid": "b84b4b86-e8ed-5a6f-adc6-026b64ea0ddf",
+        "uuid": "b84b4b86-e8ed-5a6f-adc6-026b64ea0ddf_f",
         "description": "promo_draft_weekend",
         "input": {
             "name": "Ramunap Excavator",
@@ -2206,7 +2206,7 @@
         }
     },
     {
-        "uuid": "f00b678c-b98a-55dc-863a-f99e0909de31",
+        "uuid": "f00b678c-b98a-55dc-863a-f99e0909de31_n",
         "description": "promo_store_champtioniship",
         "input": {
             "name": "Mortify",
@@ -2215,7 +2215,7 @@
         }
     },
     {
-        "uuid": "ec6031e8-8d33-547c-b446-3bd0112a931d",
+        "uuid": "ec6031e8-8d33-547c-b446-3bd0112a931d_f",
         "description": "release_but_it_is_a_promo",
         "input": {
             "name": "Valakut, the Molten Pinnacle",
@@ -2225,7 +2225,7 @@
         }
     },
     {
-        "uuid": "674e74e5-e5ad-56b4-acc7-ffd550d9b36d",
+        "uuid": "674e74e5-e5ad-56b4-acc7-ffd550d9b36d_f",
         "description": "release_but_it_is_from_launch_parties",
         "input": {
             "name": "Vexing Shusher",
@@ -2235,7 +2235,7 @@
         }
     },
     {
-        "uuid": "dbfdf3b7-4eb9-5a78-b1fb-6db73491d59f",
+        "uuid": "dbfdf3b7-4eb9-5a78-b1fb-6db73491d59f_f",
         "description": "release_events",
         "input": {
             "name": "Shriekmaw",
@@ -2245,7 +2245,7 @@
         }
     },
     {
-        "uuid": "7f43c4bb-2b38-5a05-9ce2-e2042009af0e",
+        "uuid": "7f43c4bb-2b38-5a05-9ce2-e2042009af0e_f",
         "description": "release_but_there_is_a_prerelease_too",
         "input": {
             "name": "Identity Thief",
@@ -2255,7 +2255,7 @@
         }
     },
     {
-        "uuid": "734e9eb3-d86b-564d-9553-4ffb48b5e13a",
+        "uuid": "734e9eb3-d86b-564d-9553-4ffb48b5e13a_f",
         "description": "release_prerelease_but_there_is_a_release_too",
         "input": {
             "name": "Identity Thief",
@@ -2265,7 +2265,7 @@
         }
     },
     {
-        "uuid": "1498e66b-3ddf-54e1-a4c4-a76a664a4bf1",
+        "uuid": "1498e66b-3ddf-54e1-a4c4-a76a664a4bf1_n",
         "description": "release_nonpromo_version",
         "input": {
             "name": "Identity Thief",
@@ -2273,7 +2273,7 @@
         }
     },
     {
-        "uuid": "7f43c4bb-2b38-5a05-9ce2-e2042009af0e",
+        "uuid": "7f43c4bb-2b38-5a05-9ce2-e2042009af0e_f",
         "description": "release_too_much_info",
         "input": {
             "name": "Identity Thief",
@@ -2282,7 +2282,7 @@
         }
     },
     {
-        "uuid": "624bd5c5-876e-5bf8-88a4-53e941287eef",
+        "uuid": "624bd5c5-876e-5bf8-88a4-53e941287eef_f",
         "description": "release_retro_not_set",
         "input": {
             "name": "Lavinia, Foil to Conspiracy",
@@ -2292,7 +2292,7 @@
         }
     },
     {
-        "uuid": "f98ccf15-cddb-5666-90ed-d86063a75848",
+        "uuid": "f98ccf15-cddb-5666-90ed-d86063a75848_f",
         "description": "release_but_its_actually_draft",
         "input": {
             "name": "Simic Ascendancy",
@@ -2301,7 +2301,7 @@
         }
     },
     {
-        "uuid": "a536bd96-be01-5095-949a-f85adef490fa",
+        "uuid": "a536bd96-be01-5095-949a-f85adef490fa_f",
         "description": "release_but_its_really_prerelease",
         "input": {
             "name": "Simic Ascendancy",
@@ -2310,7 +2310,7 @@
         }
     },
     {
-        "uuid": "b84b4b86-e8ed-5a6f-adc6-026b64ea0ddf",
+        "uuid": "b84b4b86-e8ed-5a6f-adc6-026b64ea0ddf_f",
         "description": "release_but_tagged_as_draft_weekend",
         "input": {
             "name": "Ramunap Excavator",
@@ -2319,7 +2319,7 @@
         }
     },
     {
-        "uuid": "412013dc-8a6a-54f8-beb7-77b56baa5057",
+        "uuid": "412013dc-8a6a-54f8-beb7-77b56baa5057_f",
         "description": "launch_in_the_set_itself",
         "input": {
             "name": "Scholar of the Lost Trove",
@@ -2328,7 +2328,7 @@
         }
     },
     {
-        "uuid": "bcd861de-1206-5df9-a2c5-e6a3464b37b8",
+        "uuid": "bcd861de-1206-5df9-a2c5-e6a3464b37b8_f",
         "description": "launch_in_the_set_wrong_edition",
         "input": {
             "name": "Chord of Calling",
@@ -2337,7 +2337,7 @@
         }
     },
     {
-        "uuid": "9940c435-2bf3-50e8-9e9b-ce3651bfb6f6",
+        "uuid": "9940c435-2bf3-50e8-9e9b-ce3651bfb6f6_f",
         "description": "launch_but_also_has_bab_tag_attached",
         "input": {
             "name": "Lotus Bloom",
@@ -2346,7 +2346,7 @@
         }
     },
     {
-        "uuid": "53a89e07-979b-5bb6-9a09-9b643b48ac2d",
+        "uuid": "53a89e07-979b-5bb6-9a09-9b643b48ac2d_f",
         "description": "launch_but_isAlternative_false",
         "input": {
             "name": "Kibo, Uktabi Prince",
@@ -2355,7 +2355,7 @@
         }
     },
     {
-        "uuid": "ad5c0740-144d-58fd-8fde-e2f3aee52fc8",
+        "uuid": "ad5c0740-144d-58fd-8fde-e2f3aee52fc8_f",
         "description": "bab_marked_as_promo_but_it_is_really_in_the_set",
         "input": {
             "name": "Impervious Greatwurm",
@@ -2365,7 +2365,7 @@
         }
     },
     {
-        "uuid": "eaae1532-4362-54f9-8855-477ce59eab99",
+        "uuid": "eaae1532-4362-54f9-8855-477ce59eab99_n",
         "description": "bab_marked_as_promo_but_it_is_really_in_the_set_set_is_not_expansion",
         "input": {
             "name": "Flusterstorm",
@@ -2374,7 +2374,7 @@
         }
     },
     {
-        "uuid": "2ded6de3-83f3-530b-af2c-54e9408e0b7e",
+        "uuid": "2ded6de3-83f3-530b-af2c-54e9408e0b7e_f",
         "description": "bab_from_mh3_may_alias_mh1",
         "input": {
             "name": "Flusterstorm",
@@ -2383,7 +2383,7 @@
         }
     },
     {
-        "uuid": "c36c2a16-d6b7-51c9-8c94-e505ab618d66",
+        "uuid": "c36c2a16-d6b7-51c9-8c94-e505ab618d66_f",
         "description": "bab_marked_as_promo_but_it's_really_in_the_set_set_is_core",
         "input": {
             "name": "Rienne Angel of Rebirth",
@@ -2392,7 +2392,7 @@
         }
     },
     {
-        "uuid": "cf72208c-ac68-55d4-bb68-66487d682749",
+        "uuid": "cf72208c-ac68-55d4-bb68-66487d682749_f",
         "description": "bab_old_style_it_is_in_Promos",
         "input": {
             "name": "Sylvan Caryatid",
@@ -2402,7 +2402,7 @@
         }
     },
     {
-        "uuid": "e548ac74-e9a5-5a0e-9401-32cc5a74dc6b",
+        "uuid": "e548ac74-e9a5-5a0e-9401-32cc5a74dc6b_f",
         "description": "bab_but_also_pro_tour",
         "input": {
             "name": "Surgical Extraction",
@@ -2412,7 +2412,7 @@
         }
     },
     {
-        "uuid": "9aa8535c-407e-5c43-a8bd-1adf83dbafcb",
+        "uuid": "9aa8535c-407e-5c43-a8bd-1adf83dbafcb_f",
         "description": "bab_but_also_in_normal_set",
         "input": {
             "name": "Mirran Crusader",
@@ -2422,7 +2422,7 @@
         }
     },
     {
-        "uuid": "daa40fb0-cd50-5c75-bee6-1b6adafbb590",
+        "uuid": "daa40fb0-cd50-5c75-bee6-1b6adafbb590_f",
         "description": "bab_in_separate_set_with_wrong_info",
         "input": {
             "name": "Growing Rites of Itlimoc",
@@ -2431,7 +2431,7 @@
         }
     },
     {
-        "uuid": "66468e25-da7d-56e7-8ae8-542eeadfbb5f",
+        "uuid": "66468e25-da7d-56e7-8ae8-542eeadfbb5f_f",
         "description": "bab_generic_promo_edition",
         "input": {
             "name": "Dragonsguard Elite",
@@ -2440,7 +2440,7 @@
         }
     },
     {
-        "uuid": "3c188337-5046-5441-a875-6adbb970ccd6",
+        "uuid": "3c188337-5046-5441-a875-6adbb970ccd6_f",
         "description": "bab_reprinted",
         "input": {
             "name": "Relic Seeker",
@@ -2448,7 +2448,7 @@
         }
     },
     {
-        "uuid": "8d93fe3c-e3d1-52e0-8cc5-1dd3c8b01c01",
+        "uuid": "8d93fe3c-e3d1-52e0-8cc5-1dd3c8b01c01_f",
         "description": "bab_neo",
         "input": {
             "name": "Satoru Umezawa",
@@ -2456,7 +2456,7 @@
         }
     },
     {
-        "uuid": "372145ed-c7a8-5494-b1e6-6f5aec74d7c0",
+        "uuid": "372145ed-c7a8-5494-b1e6-6f5aec74d7c0_n",
         "description": "bundle_nonpromo_in_the_same_set",
         "input": {
             "name": "Piper of the Swarm",
@@ -2464,7 +2464,7 @@
         }
     },
     {
-        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454",
+        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454_f",
         "description": "bundle_in_the_same_set",
         "input": {
             "name": "Piper of the Swarm",
@@ -2473,7 +2473,7 @@
         }
     },
     {
-        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454",
+        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454_f",
         "description": "bundle_in_the_same_set_but_unknown_set",
         "input": {
             "name": "Piper of the Swarm",
@@ -2482,7 +2482,7 @@
         }
     },
     {
-        "uuid": "cb8c4745-f3d2-51d6-87ab-71612430ae5f",
+        "uuid": "cb8c4745-f3d2-51d6-87ab-71612430ae5f_n",
         "description": "nonbundle_in_the_same_set_but_special_version",
         "input": {
             "name": "Piper of the Swarm",
@@ -2491,7 +2491,7 @@
         }
     },
     {
-        "uuid": "40ccb40a-60f4-5df4-8eff-f8c1efcea7f5",
+        "uuid": "40ccb40a-60f4-5df4-8eff-f8c1efcea7f5_f",
         "description": "bundle_generic_promo_edition",
         "input": {
             "name": "Yusri, Fortune's Flame",
@@ -2500,7 +2500,7 @@
         }
     },
     {
-        "uuid": "b335008d-c678-52cd-8f87-7fc71832365b",
+        "uuid": "b335008d-c678-52cd-8f87-7fc71832365b_f",
         "description": "bundle_perfect_promo_edition_but_wrong",
         "input": {
             "name": "Charix, the Raging Isle",
@@ -2509,7 +2509,7 @@
         }
     },
     {
-        "uuid": "64a0d121-4a0b-5015-bcf2-985a996f196f",
+        "uuid": "64a0d121-4a0b-5015-bcf2-985a996f196f_n",
         "description": "homelands_flavor",
         "input": {
             "name": "Abbey Matron",
@@ -2518,7 +2518,7 @@
         }
     },
     {
-        "uuid": "5a8aacf9-dfb4-5d3a-a36e-87b2ef6cca43",
+        "uuid": "5a8aacf9-dfb4-5d3a-a36e-87b2ef6cca43_n",
         "description": "homelands_flavor_alt",
         "input": {
             "name": "Folk of An-Havva",
@@ -2527,7 +2527,7 @@
         }
     },
     {
-        "uuid": "2f01f5b8-6fe8-510e-8c35-3b209dbd41ce",
+        "uuid": "2f01f5b8-6fe8-510e-8c35-3b209dbd41ce_n",
         "description": "homelands_flavor_with_extra",
         "input": {
             "name": "Memory Lapse",
@@ -2536,7 +2536,7 @@
         }
     },
     {
-        "uuid": "a860ebd5-1f8a-54b8-bf83-473fd7594a15",
+        "uuid": "a860ebd5-1f8a-54b8-bf83-473fd7594a15_n",
         "description": "fem_artist",
         "input": {
             "name": "Armor Thrull",
@@ -2545,7 +2545,7 @@
         }
     },
     {
-        "uuid": "d4324874-0c9d-5d2e-936c-d24b8f5de060",
+        "uuid": "d4324874-0c9d-5d2e-936c-d24b8f5de060_n",
         "description": "fem_artist_incomplete",
         "input": {
             "name": "Icatian Javelineers",
@@ -2554,7 +2554,7 @@
         }
     },
     {
-        "uuid": "46015c37-2fbb-5d1c-b4f5-8378e777fb6f",
+        "uuid": "46015c37-2fbb-5d1c-b4f5-8378e777fb6f_n",
         "description": "fem_variant_is_number_suffix",
         "input": {
             "name": "Homarid Warrior",
@@ -2563,7 +2563,7 @@
         }
     },
     {
-        "uuid": "1e5e8355-c4c0-552c-a000-ad80e603844e",
+        "uuid": "1e5e8355-c4c0-552c-a000-ad80e603844e_n",
         "description": "fem_variant_is_polluted",
         "input": {
             "name": "Basal Thrull",
@@ -2572,7 +2572,7 @@
         }
     },
     {
-        "uuid": "0ecf4a89-44f9-5c9a-9ecd-422702e44ef2",
+        "uuid": "0ecf4a89-44f9-5c9a-9ecd-422702e44ef2_n",
         "description": "duel_decks_variant",
         "input": {
             "name": "Goblin Rabblemaster",
@@ -2580,7 +2580,7 @@
         }
     },
     {
-        "uuid": "f4ca3eba-d073-5a83-8732-c5d465b06a11",
+        "uuid": "f4ca3eba-d073-5a83-8732-c5d465b06a11_n",
         "description": "duel_decks_variant_with_number",
         "input": {
             "name": "Forest",
@@ -2589,7 +2589,7 @@
         }
     },
     {
-        "uuid": "6f0451a1-0a71-58b0-b84e-7760a27478f7",
+        "uuid": "6f0451a1-0a71-58b0-b84e-7760a27478f7_n",
         "description": "duel_decks_variant_with_mb1_tag",
         "input": {
             "name": "Elvish Warrior",
@@ -2598,7 +2598,7 @@
         }
     },
     {
-        "uuid": "12420bff-ce07-5ce1-8f72-03af7df3f1ef",
+        "uuid": "12420bff-ce07-5ce1-8f72-03af7df3f1ef_n",
         "description": "duel_decks_dda_in_variant",
         "input": {
             "name": "Flamewave Invoker",
@@ -2607,7 +2607,7 @@
         }
     },
     {
-        "uuid": "3626181e-e565-5dfa-8c59-2d02e47beff3",
+        "uuid": "3626181e-e565-5dfa-8c59-2d02e47beff3_n",
         "description": "duel_decks_dda_in_variant_inverted",
         "input": {
             "name": "Flamewave Invoker",
@@ -2616,7 +2616,7 @@
         }
     },
     {
-        "uuid": "d27ba6c4-6fbf-5933-99eb-3709f26107ae",
+        "uuid": "d27ba6c4-6fbf-5933-99eb-3709f26107ae_f",
         "description": "duel_decks_dda_variant is unrelated",
         "input": {
             "name": "Akroma, Angel of Wrath",
@@ -2625,7 +2625,7 @@
         }
     },
     {
-        "uuid": "40aa273e-59d2-52f8-a26d-56fcd614a12a",
+        "uuid": "40aa273e-59d2-52f8-a26d-56fcd614a12a_n",
         "description": "duel_decks_dda_all_in_edition",
         "input": {
             "name": "Skirk Fire Marshal",
@@ -2634,7 +2634,7 @@
         }
     },
     {
-        "uuid": "8882a58b-a123-5c16-bd10-a86c6faf4155",
+        "uuid": "8882a58b-a123-5c16-bd10-a86c6faf4155_f",
         "description": "duel_decks_variant_jpn",
         "input": {
             "name": "Jace Beleren",
@@ -2643,7 +2643,7 @@
         }
     },
     {
-        "uuid": "8882a58b-a123-5c16-bd10-a86c6faf4155",
+        "uuid": "8882a58b-a123-5c16-bd10-a86c6faf4155_f",
         "description": "duel_decks_jpn_number",
         "input": {
             "name": "Jace Beleren",
@@ -2652,7 +2652,7 @@
         }
     },
     {
-        "uuid": "796f148f-c47a-5cc3-86bf-46352a179d9b",
+        "uuid": "796f148f-c47a-5cc3-86bf-46352a179d9b_n",
         "description": "duel_decks_variant_real_edition_in_variant",
         "input": {
             "name": "Corrupt",
@@ -2661,7 +2661,7 @@
         }
     },
     {
-        "uuid": "fa38c2a6-7dd3-5910-aa7c-5aaad13f24a0",
+        "uuid": "fa38c2a6-7dd3-5910-aa7c-5aaad13f24a0_n",
         "description": "duel_decks_edition_and_number_in_variant",
         "input": {
             "name": "Forest",
@@ -2670,7 +2670,7 @@
         }
     },
     {
-        "uuid": "3bc39616-8759-51eb-ab74-cf8271c339f6",
+        "uuid": "3bc39616-8759-51eb-ab74-cf8271c339f6_n",
         "description": "deckmasters_number_in_variant_with_other_text",
         "input": {
             "name": "Phyrexian War Beast",
@@ -2679,7 +2679,7 @@
         }
     },
     {
-        "uuid": "3bc39616-8759-51eb-ab74-cf8271c339f6",
+        "uuid": "3bc39616-8759-51eb-ab74-cf8271c339f6_n",
         "description": "deckmasters_use_first_if_empty",
         "input": {
             "name": "Phyrexian War Beast",
@@ -2687,7 +2687,7 @@
         }
     },
     {
-        "uuid": "7a6610cf-7d53-5e4b-bb76-9be1708d3892",
+        "uuid": "7a6610cf-7d53-5e4b-bb76-9be1708d3892_f",
         "description": "deckmasters_variant_foil",
         "input": {
             "name": "Incinerate",
@@ -2697,7 +2697,7 @@
         }
     },
     {
-        "uuid": "0b77872e-c4eb-54f4-8f63-57fcf68e682a",
+        "uuid": "0b77872e-c4eb-54f4-8f63-57fcf68e682a_n",
         "description": "deckmasters_variant_non_foil",
         "input": {
             "name": "Incinerate",
@@ -2705,7 +2705,7 @@
         }
     },
     {
-        "uuid": "982dabaa-9e5c-5a15-9fc2-cb4de4f13f11",
+        "uuid": "982dabaa-9e5c-5a15-9fc2-cb4de4f13f11_f",
         "description": "deckmasters_foil_variant_but_untagged",
         "input": {
             "name": "Icy Manipulator",
@@ -2714,7 +2714,7 @@
         }
     },
     {
-        "uuid": "1e8ea8c6-c40a-5206-8e54-8d174a09169b",
+        "uuid": "1e8ea8c6-c40a-5206-8e54-8d174a09169b_f",
         "description": "champs_and_states_but_is_gateway",
         "input": {
             "name": "Dauntless Dourbark",
@@ -2723,7 +2723,7 @@
         }
     },
     {
-        "uuid": "79cbb056-116f-53b6-83ff-6af010bf6e49",
+        "uuid": "79cbb056-116f-53b6-83ff-6af010bf6e49_f",
         "description": "champs_and_states_main",
         "input": {
             "name": "Voidslime",
@@ -2732,7 +2732,7 @@
         }
     },
     {
-        "uuid": "0c99ba44-73d6-535d-b68e-3dcc690aadd6",
+        "uuid": "0c99ba44-73d6-535d-b68e-3dcc690aadd6_f",
         "description": "champs_and_states_not_champs",
         "input": {
             "name": "Ghalta, Primal Hunger",
@@ -2741,7 +2741,7 @@
         }
     },
     {
-        "uuid": "82b14a71-55ba-57d3-8d4b-597a801e4d65",
+        "uuid": "82b14a71-55ba-57d3-8d4b-597a801e4d65_n",
         "description": "idw_normal",
         "input": {
             "name": "Wash Out",
@@ -2750,7 +2750,7 @@
         }
     },
     {
-        "uuid": "e473e14a-eda6-559a-bfc5-4b23931747e5",
+        "uuid": "e473e14a-eda6-559a-bfc5-4b23931747e5_n",
         "description": "idw_also_magazine",
         "input": {
             "name": "Duress",
@@ -2759,7 +2759,7 @@
         }
     },
     {
-        "uuid": "c964334d-1153-55da-87d2-b986282af243",
+        "uuid": "c964334d-1153-55da-87d2-b986282af243_f",
         "description": "idw_but_also_magazine",
         "input": {
             "name": "Duress",
@@ -2768,7 +2768,7 @@
         }
     },
     {
-        "uuid": "2a0a421a-418d-519c-b316-04e8071c36d7",
+        "uuid": "2a0a421a-418d-519c-b316-04e8071c36d7_n",
         "description": "japanese_magazine_insert",
         "input": {
             "name": "Shivan Dragon",
@@ -2777,7 +2777,7 @@
         }
     },
     {
-        "uuid": "7d5ea62e-47af-5802-a24f-8090ba028f18",
+        "uuid": "7d5ea62e-47af-5802-a24f-8090ba028f18_f",
         "description": "magazine_insert_not_tagged_jpn",
         "input": {
             "name": "Lava Coil",
@@ -2785,7 +2785,7 @@
         }
     },
     {
-        "uuid": "cf72208c-ac68-55d4-bb68-66487d682749",
+        "uuid": "cf72208c-ac68-55d4-bb68-66487d682749_f",
         "description": "magazine_insert_in_generic_promo",
         "input": {
             "name": "Sylvan Caryatid",
@@ -2793,7 +2793,7 @@
         }
     },
     {
-        "uuid": "2a0b743d-9c41-56fc-8d2b-60c3b718d233",
+        "uuid": "2a0b743d-9c41-56fc-8d2b-60c3b718d233_f",
         "description": "magazine_insert_as_resale",
         "input": {
             "name": "Beast Whisperer",
@@ -2801,7 +2801,7 @@
         }
     },
     {
-        "uuid": "72e00dcd-a413-5536-9ccc-47e2e3409a18",
+        "uuid": "72e00dcd-a413-5536-9ccc-47e2e3409a18_f",
         "description": "resale_promo",
         "input": {
             "name": "Broodmate Dragon",
@@ -2810,7 +2810,7 @@
         }
     },
     {
-        "uuid": "9163d6c1-b733-5796-8386-ed7d925783b1",
+        "uuid": "9163d6c1-b733-5796-8386-ed7d925783b1_f",
         "description": "resale_number",
         "input": {
             "name": "Park Heights Pegasus",
@@ -2819,7 +2819,7 @@
         }
     },
     {
-        "uuid": "9a72fcfd-5d43-55fb-8ade-8476d38f506b",
+        "uuid": "9a72fcfd-5d43-55fb-8ade-8476d38f506b_n",
         "description": "coreset_normal",
         "input": {
             "name": "Guttersnipe",
@@ -2827,7 +2827,7 @@
         }
     },
     {
-        "uuid": "b1781259-65cf-5045-84a8-d30e5356dca9",
+        "uuid": "b1781259-65cf-5045-84a8-d30e5356dca9_n",
         "description": "coreset_lowercase_m14",
         "input": {
             "name": "Chandra, Pyromaster",
@@ -2835,7 +2835,7 @@
         }
     },
     {
-        "uuid": "5b9af6c1-4171-5068-9d30-50f0e0a56327",
+        "uuid": "5b9af6c1-4171-5068-9d30-50f0e0a56327_n",
         "description": "coreset_lowercase_m15",
         "input": {
             "name": "Chandra, Pyromaster",
@@ -2843,7 +2843,7 @@
         }
     },
     {
-        "uuid": "d36e37ff-9b07-50a4-9cb1-451caa554159",
+        "uuid": "d36e37ff-9b07-50a4-9cb1-451caa554159_n",
         "description": "wcd_pick_the_first_one_if_not_enough_info",
         "input": {
             "name": "Ancient Tomb",
@@ -2852,7 +2852,7 @@
         }
     },
     {
-        "uuid": "d50a6f25-d392-55e6-a34e-f83ad2b89c33",
+        "uuid": "d50a6f25-d392-55e6-a34e-f83ad2b89c33_n",
         "description": "wcd_with_number",
         "input": {
             "name": "Plains",
@@ -2861,7 +2861,7 @@
         }
     },
     {
-        "uuid": "8a913b69-514f-5b49-9b10-50630fbef759",
+        "uuid": "8a913b69-514f-5b49-9b10-50630fbef759_n",
         "description": "wcd_with_number_ed",
         "input": {
             "name": "Mountain",
@@ -2870,7 +2870,7 @@
         }
     },
     {
-        "uuid": "ae03bc21-485c-5175-9a41-7fc5421d62ef",
+        "uuid": "ae03bc21-485c-5175-9a41-7fc5421d62ef_n",
         "description": "wcd_with_variant_simple",
         "input": {
             "name": "Memory Lapse",
@@ -2879,7 +2879,7 @@
         }
     },
     {
-        "uuid": "09ec16b3-b9b3-5be4-ba2c-7b52dc330b05",
+        "uuid": "09ec16b3-b9b3-5be4-ba2c-7b52dc330b05_n",
         "description": "wcd_with_variant_embedded_in_number",
         "input": {
             "name": "Plains",
@@ -2888,7 +2888,7 @@
         }
     },
     {
-        "uuid": "70dc718c-b23b-51a8-b9d8-36433a438d79",
+        "uuid": "70dc718c-b23b-51a8-b9d8-36433a438d79_n",
         "description": "wcd_with_player_name_aliasing",
         "input": {
             "name": "Cursed Scroll",
@@ -2897,7 +2897,7 @@
         }
     },
     {
-        "uuid": "19a00cd2-3fdd-5b82-9eab-b561d94e362a",
+        "uuid": "19a00cd2-3fdd-5b82-9eab-b561d94e362a_n",
         "description": "wcd_with_correct_number",
         "input": {
             "name": "Strip Mine",
@@ -2906,7 +2906,7 @@
         }
     },
     {
-        "uuid": "f87e1c26-4767-5738-95d2-3fc36b77db04",
+        "uuid": "f87e1c26-4767-5738-95d2-3fc36b77db04_n",
         "description": "wcd_with_correct_number_and_zero",
         "input": {
             "name": "Cabal Therapy",
@@ -2915,7 +2915,7 @@
         }
     },
     {
-        "uuid": "c1db27a8-7128-5b2c-bf2e-9db972aa54e2",
+        "uuid": "c1db27a8-7128-5b2c-bf2e-9db972aa54e2_n",
         "description": "wcd_with_correct_number_and_three_letters",
         "input": {
             "name": "Ancient Tomb",
@@ -2924,7 +2924,7 @@
         }
     },
     {
-        "uuid": "fbd3ea3e-80cb-5f55-b41e-5730aff46c6a",
+        "uuid": "fbd3ea3e-80cb-5f55-b41e-5730aff46c6a_n",
         "description": "wcd_with_correct_original_number",
         "input": {
             "name": "Order of Leitbur",
@@ -2933,7 +2933,7 @@
         }
     },
     {
-        "uuid": "df552574-7dbd-5bc3-bcd9-ba8d9c745b41",
+        "uuid": "df552574-7dbd-5bc3-bcd9-ba8d9c745b41_n",
         "description": "wcd_with_correct_sideboard_number",
         "input": {
             "name": "Krosan Reclamation",
@@ -2942,7 +2942,7 @@
         }
     },
     {
-        "uuid": "0e1e5130-d97a-56f5-9188-5df2f9e965e1",
+        "uuid": "0e1e5130-d97a-56f5-9188-5df2f9e965e1_n",
         "description": "wcd_only_the_year",
         "input": {
             "name": "Karplusan Forest",
@@ -2951,7 +2951,7 @@
         }
     },
     {
-        "uuid": "15d4bf85-0746-59c5-83e7-1f40646672b8",
+        "uuid": "15d4bf85-0746-59c5-83e7-1f40646672b8_n",
         "description": "wcd_minimal_info",
         "input": {
             "name": "City of Brass",
@@ -2959,7 +2959,7 @@
         }
     },
     {
-        "uuid": "c831b7f4-6c7e-58f2-90b3-344d78a7297f",
+        "uuid": "c831b7f4-6c7e-58f2-90b3-344d78a7297f_n",
         "description": "wcd_ptc_dupe",
         "input": {
             "name": "Circle of Protection: Green",
@@ -2968,7 +2968,7 @@
         }
     },
     {
-        "uuid": "a237310c-464d-58d5-9387-f53e283378c4",
+        "uuid": "a237310c-464d-58d5-9387-f53e283378c4_n",
         "description": "wcd_ptc_dupe_alt",
         "input": {
             "name": "Circle of Protection: Green",
@@ -2977,7 +2977,7 @@
         }
     },
     {
-        "uuid": "8bee4e23-793c-51ef-845e-e492f72c9f0d",
+        "uuid": "8bee4e23-793c-51ef-845e-e492f72c9f0d_n",
         "description": "wcd_single_printing",
         "input": {
             "name": "Covetous Dragon",
@@ -2994,7 +2994,7 @@
         }
     },
     {
-        "uuid": "dcc4ee11-6a61-55f0-966a-d19732010ffa",
+        "uuid": "dcc4ee11-6a61-55f0-966a-d19732010ffa_f",
         "description": "foil_only_booster_alternate",
         "input": {
             "name": "Skyship Weatherlight",
@@ -3004,7 +3004,7 @@
         }
     },
     {
-        "uuid": "4b375581-c43d-5bd1-b990-a0fa496b8262",
+        "uuid": "4b375581-c43d-5bd1-b990-a0fa496b8262_f",
         "description": "foil_only_booster_clean",
         "input": {
             "name": "Time Stop",
@@ -3022,7 +3022,7 @@
         }
     },
     {
-        "uuid": "474cf6a0-9d91-59f1-aef8-2b0b8b5e23a5",
+        "uuid": "474cf6a0-9d91-59f1-aef8-2b0b8b5e23a5_f",
         "description": "foil_only_duplicate_foil_number",
         "input": {
             "name": "Plains",
@@ -3032,7 +3032,7 @@
         }
     },
     {
-        "uuid": "153d08d8-2466-59fb-9ebe-801aeda30d66",
+        "uuid": "153d08d8-2466-59fb-9ebe-801aeda30d66_f",
         "description": "foil_only_number_star",
         "input": {
             "name": "Island",
@@ -3042,7 +3042,7 @@
         }
     },
     {
-        "uuid": "73b7e8ec-6b0c-5c35-92ca-dc0cd1156456",
+        "uuid": "73b7e8ec-6b0c-5c35-92ca-dc0cd1156456_n",
         "description": "portal_starter_deck",
         "input": {
             "name": "Blaze",
@@ -3051,7 +3051,7 @@
         }
     },
     {
-        "uuid": "e410cea1-ca02-5fce-b4e9-ad8b6dfb6a30",
+        "uuid": "e410cea1-ca02-5fce-b4e9-ad8b6dfb6a30_n",
         "description": "portal_starter_deck_alt",
         "input": {
             "name": "Raging Goblin",
@@ -3060,7 +3060,7 @@
         }
     },
     {
-        "uuid": "399a36ae-aba7-5c74-9d57-74e6d4c66ea4",
+        "uuid": "399a36ae-aba7-5c74-9d57-74e6d4c66ea4_n",
         "description": "portal_demo_game",
         "input": {
             "name": "Cloud Pirates",
@@ -3069,7 +3069,7 @@
         }
     },
     {
-        "uuid": "9c6f7fe2-544c-5d92-b5c7-777a5c944561",
+        "uuid": "9c6f7fe2-544c-5d92-b5c7-777a5c944561_n",
         "description": "portal_simplified_chinese_no_alias",
         "input": {
             "name": "Assassin's Blade",
@@ -3077,7 +3077,7 @@
         }
     },
     {
-        "uuid": "dfcf1cd5-61e9-56db-b3c0-7e84c4f05b96",
+        "uuid": "dfcf1cd5-61e9-56db-b3c0-7e84c4f05b96_n",
         "description": "portal_simplified_chinese_number",
         "input": {
             "name": "Blaze",
@@ -3086,7 +3086,7 @@
         }
     },
     {
-        "uuid": "bb3decb2-05b5-5a0f-8727-246a69b76e77",
+        "uuid": "bb3decb2-05b5-5a0f-8727-246a69b76e77_n",
         "description": "mb1list_player_rewards",
         "input": {
             "name": "Negate",
@@ -3095,7 +3095,7 @@
         }
     },
     {
-        "uuid": "da9ffa0a-86bb-511b-8614-17ff0cb522d2",
+        "uuid": "da9ffa0a-86bb-511b-8614-17ff0cb522d2_n",
         "description": "mb1list_only_in_list",
         "input": {
             "name": "Scroll Rack",
@@ -3103,7 +3103,7 @@
         }
     },
     {
-        "uuid": "3201c108-4dd0-533f-b24b-3c31a60f04c1",
+        "uuid": "3201c108-4dd0-533f-b24b-3c31a60f04c1_n",
         "description": "mb1list_only_in_mb1",
         "input": {
             "name": "Mana Crypt",
@@ -3111,7 +3111,7 @@
         }
     },
     {
-        "uuid": "562aefe2-614b-534c-8ef5-6038b2245484",
+        "uuid": "562aefe2-614b-534c-8ef5-6038b2245484_n",
         "description": "mb1list_in_both_undistinguishable",
         "input": {
             "name": "Living Death",
@@ -3119,7 +3119,7 @@
         }
     },
     {
-        "uuid": "7a2bd73e-f1c8-55ea-8c29-75694b67a3a2",
+        "uuid": "7a2bd73e-f1c8-55ea-8c29-75694b67a3a2_n",
         "description": "mb1list_tagged_ea",
         "input": {
             "name": "Imperious Perfect",
@@ -3128,7 +3128,7 @@
         }
     },
     {
-        "uuid": "9caf9b6a-7474-502b-8686-5dee4ca7098e",
+        "uuid": "9caf9b6a-7474-502b-8686-5dee4ca7098e_n",
         "description": "mb1list_tagged_full_edition_name",
         "input": {
             "name": "Imperious Perfect",
@@ -3147,7 +3147,7 @@
         }
     },
     {
-        "uuid": "e095c5ed-75bc-5131-8d8d-1604eb2d5eb0",
+        "uuid": "e095c5ed-75bc-5131-8d8d-1604eb2d5eb0_n",
         "description": "mb1list_list_nonfoil",
         "input": {
             "name": "Helix Pinnacle",
@@ -3156,7 +3156,7 @@
         }
     },
     {
-        "uuid": "a8cec241-cf8b-532e-88b8-8bae60c2cc59",
+        "uuid": "a8cec241-cf8b-532e-88b8-8bae60c2cc59_n",
         "description": "mb1list_explicit_list",
         "input": {
             "name": "Scourge of the Throne",
@@ -3164,7 +3164,7 @@
         }
     },
     {
-        "uuid": "ed42e3c2-a70b-5419-b1a2-0772979e41a0",
+        "uuid": "ed42e3c2-a70b-5419-b1a2-0772979e41a0_f",
         "description": "mb1list_explicit_variant_list",
         "input": {
             "name": "Thought Vessel",
@@ -3173,7 +3173,7 @@
         }
     },
     {
-        "uuid": "ef018e83-134b-55eb-8b84-d2acd404d195",
+        "uuid": "ef018e83-134b-55eb-8b84-d2acd404d195_n",
         "description": "mb1list_only_part_of_number",
         "input": {
             "name": "Lightning Bolt (141)",
@@ -3181,7 +3181,7 @@
         }
     },
     {
-        "uuid": "22ae6810-1bd8-5b7c-a285-28d04c750a07",
+        "uuid": "22ae6810-1bd8-5b7c-a285-28d04c750a07_n",
         "description": "mb1list_has_two_variants_ok",
         "input": {
             "name": "Phantom Centaur",
@@ -3189,7 +3189,7 @@
         }
     },
     {
-        "uuid": "e703725b-8e35-5b35-834c-e30b82ec6913",
+        "uuid": "e703725b-8e35-5b35-834c-e30b82ec6913_n",
         "description": "mb1list_has_two_variants_misprint",
         "input": {
             "name": "Phantom Centaur",
@@ -3198,7 +3198,7 @@
         }
     },
     {
-        "uuid": "29bd0d99-395d-52b7-b63d-8d9b8ee991a0",
+        "uuid": "29bd0d99-395d-52b7-b63d-8d9b8ee991a0_f",
         "description": "mb1list_wrong_edition_and_foil",
         "input": {
             "name": "Sheltering Ancient",
@@ -3207,7 +3207,7 @@
         }
     },
     {
-        "uuid": "b7b18e3b-c963-5a7b-a231-068992ad27a8",
+        "uuid": "b7b18e3b-c963-5a7b-a231-068992ad27a8_n",
         "description": "mb1list_commander_deck_nonfoil",
         "input": {
             "name": "Desolate Lighthouse",
@@ -3215,7 +3215,7 @@
         }
     },
     {
-        "uuid": "96472135-42b3-5127-8e18-240d592cce1e",
+        "uuid": "96472135-42b3-5127-8e18-240d592cce1e_n",
         "description": "mb1list_thelist_polluting_older_sets",
         "input": {
             "name": "Rafiq of the Many",
@@ -3233,7 +3233,7 @@
         }
     },
     {
-        "uuid": "219b0f63-c6f8-5c00-8b41-f54530f48560",
+        "uuid": "219b0f63-c6f8-5c00-8b41-f54530f48560_n",
         "description": "mb1list_thelist_mistag_sld",
         "input": {
             "name": "Arvinox, the Mind Flail",
@@ -3241,7 +3241,7 @@
         }
     },
     {
-        "uuid": "219b0f63-c6f8-5c00-8b41-f54530f48560",
+        "uuid": "219b0f63-c6f8-5c00-8b41-f54530f48560_n",
         "description": "mb1list_thelist_correcttag_sld",
         "input": {
             "name": "Arvinox, the Mind Flail",
@@ -3249,7 +3249,7 @@
         }
     },
     {
-        "uuid": "d465de12-cc8b-58a8-aa5f-3b9d2b13adca",
+        "uuid": "d465de12-cc8b-58a8-aa5f-3b9d2b13adca_n",
         "description": "mb1list_thelist_correcttag_not_slx",
         "input": {
             "name": "Mind Flayer, the Shadow",
@@ -3257,7 +3257,7 @@
         }
     },
     {
-        "uuid": "61b8865c-4e98-53dd-a92f-c610aa3a25a2",
+        "uuid": "61b8865c-4e98-53dd-a92f-c610aa3a25a2_f",
         "description": "mb1list_sld_edh",
         "input": {
             "name": "Bloodline Keeper / Lord of Lineage",
@@ -3266,7 +3266,7 @@
         }
     },
     {
-        "uuid": "d465de12-cc8b-58a8-aa5f-3b9d2b13adca",
+        "uuid": "d465de12-cc8b-58a8-aa5f-3b9d2b13adca_n",
         "description": "mb1list_thelist_correcttag_alt",
         "input": {
             "name": "Mind Flayer, the Shadow",
@@ -3274,7 +3274,7 @@
         }
     },
     {
-        "uuid": "e383111c-fd23-5c10-a669-4a3cc3dfa595",
+        "uuid": "e383111c-fd23-5c10-a669-4a3cc3dfa595_f",
         "description": "mb1list_thelist_unfinity",
         "input": {
             "name": "B-I-N-G-O",
@@ -3282,7 +3282,7 @@
         }
     },
     {
-        "uuid": "96879e5a-5bfa-5a6a-b186-d545bcd890c3",
+        "uuid": "96879e5a-5bfa-5a6a-b186-d545bcd890c3_n",
         "description": "mb1list_phed_reprint",
         "input": {
             "name": "Yusri, Fortune's Flame",
@@ -3290,7 +3290,7 @@
         }
     },
     {
-        "uuid": "b53acf86-e0ef-5d20-9ce8-b876a91a4091",
+        "uuid": "b53acf86-e0ef-5d20-9ce8-b876a91a4091_n",
         "description": "mb1list_explicit_num",
         "input": {
             "name": "Forest",
@@ -3299,7 +3299,7 @@
         }
     },
     {
-        "uuid": "ffd6051f-450b-5ad4-8908-c250261dadf7",
+        "uuid": "ffd6051f-450b-5ad4-8908-c250261dadf7_n",
         "description": "mb1list_explicit_dupe",
         "input": {
             "name": "Laboratory Maniac",
@@ -3308,7 +3308,7 @@
         }
     },
     {
-        "uuid": "ffd6051f-450b-5ad4-8908-c250261dadf7",
+        "uuid": "ffd6051f-450b-5ad4-8908-c250261dadf7_n",
         "description": "mb1list_explicit_dupe_extended",
         "input": {
             "name": "Laboratory Maniac",
@@ -3317,7 +3317,7 @@
         }
     },
     {
-        "uuid": "ef018e83-134b-55eb-8b84-d2acd404d195",
+        "uuid": "ef018e83-134b-55eb-8b84-d2acd404d195_n",
         "description": "mb1list_edition_may_confuse_number",
         "input": {
             "name": "Lightning Bolt",
@@ -3326,7 +3326,7 @@
         }
     },
     {
-        "uuid": "cd86f7dc-5e04-56c6-9b10-2e8d2714b63f",
+        "uuid": "cd86f7dc-5e04-56c6-9b10-2e8d2714b63f_n",
         "description": "mb1list_explicit_zeros",
         "input": {
             "name": "Harmonize",
@@ -3335,7 +3335,7 @@
         }
     },
     {
-        "uuid": "c91ecb8e-c3ea-528e-b770-8ac4c33dda02",
+        "uuid": "c91ecb8e-c3ea-528e-b770-8ac4c33dda02_n",
         "description": "mb1list_could_alias_with_170",
         "input": {
             "name": "Nature's Lore",
@@ -3344,7 +3344,7 @@
         }
     },
     {
-        "uuid": "e1553981-a57c-5654-a78e-4390b312010b",
+        "uuid": "e1553981-a57c-5654-a78e-4390b312010b_n",
         "description": "mb1list_reprints_in_slu",
         "input": {
             "name": "Barkchannel Pathway // Tidechannel Pathway",
@@ -3353,7 +3353,7 @@
         }
     },
     {
-        "uuid": "884602a8-7f3f-5c9f-8c05-38402833eba9",
+        "uuid": "884602a8-7f3f-5c9f-8c05-38402833eba9_n",
         "description": "mb1list_incorrect_sld_right_number",
         "input": {
             "name": "Swords to Plowshares",
@@ -3362,7 +3362,7 @@
         }
     },
     {
-        "uuid": "f3f73551-7892-5527-a2d6-0534974eecde",
+        "uuid": "f3f73551-7892-5527-a2d6-0534974eecde_n",
         "description": "mb1list_samenumericportion_but_conflicting_nonpromo",
         "input": {
             "name": "Strangleroot Geist",
@@ -3371,7 +3371,7 @@
         }
     },
     {
-        "uuid": "f3f73551-7892-5527-a2d6-0534974eecde",
+        "uuid": "f3f73551-7892-5527-a2d6-0534974eecde_n",
         "description": "mb1list_samenumericportion_but_conflicting_setname",
         "input": {
             "name": "Strangleroot Geist",
@@ -3380,7 +3380,7 @@
         }
     },
     {
-        "uuid": "6005537d-54e2-505b-8742-510eb35b5603",
+        "uuid": "6005537d-54e2-505b-8742-510eb35b5603_n",
         "description": "mb1list_samenumericportion_but_conflicting_gameday",
         "input": {
             "name": "Strangleroot Geist",
@@ -3389,7 +3389,7 @@
         }
     },
     {
-        "uuid": "6005537d-54e2-505b-8742-510eb35b5603",
+        "uuid": "6005537d-54e2-505b-8742-510eb35b5603_n",
         "description": "mb1list_samenumericportion_but_conflicting_promo",
         "input": {
             "name": "Strangleroot Geist",
@@ -3398,7 +3398,7 @@
         }
     },
     {
-        "uuid": "89d7f595-d549-526a-ba83-6f976f6c542c",
+        "uuid": "89d7f595-d549-526a-ba83-6f976f6c542c_f",
         "description": "misprints_prerelease_with_multiple_misprints_dark",
         "input": {
             "name": "Laquatus's Champion",
@@ -3407,7 +3407,7 @@
         }
     },
     {
-        "uuid": "7c3cac05-a2a1-5e74-8a5f-dc73a3f3b013",
+        "uuid": "7c3cac05-a2a1-5e74-8a5f-dc73a3f3b013_f",
         "description": "misprints_prerelease_with_multiple_misprints_nondark",
         "input": {
             "name": "Laquatus's Champion",
@@ -3416,7 +3416,7 @@
         }
     },
     {
-        "uuid": "5351f6ca-4c00-57c4-ba43-272f6eb622df",
+        "uuid": "5351f6ca-4c00-57c4-ba43-272f6eb622df_f",
         "description": "misprints_prerelease_with_multiple_misprints_normal",
         "input": {
             "name": "Laquatus's Champion",
@@ -3425,7 +3425,7 @@
         }
     },
     {
-        "uuid": "07d0a735-dec4-5b23-a5d5-6b9f0d7a9625",
+        "uuid": "07d0a735-dec4-5b23-a5d5-6b9f0d7a9625_n",
         "description": "misprints_normalcard_has_misprint",
         "input": {
             "name": "Thunderheads",
@@ -3433,7 +3433,7 @@
         }
     },
     {
-        "uuid": "469f6976-ec7d-590d-8e57-573f2fb7c37d",
+        "uuid": "469f6976-ec7d-590d-8e57-573f2fb7c37d_f",
         "description": "misprints_normalcard_is_misprint",
         "input": {
             "name": "Thunderheads",
@@ -3443,7 +3443,7 @@
         }
     },
     {
-        "uuid": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7",
+        "uuid": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7_f",
         "description": "misprints_eacard_is_misprint_always",
         "input": {
             "name": "Temple of Abandon",
@@ -3453,7 +3453,7 @@
         }
     },
     {
-        "uuid": "38fc8e52-821b-5701-a5bd-7402ee13a51c",
+        "uuid": "38fc8e52-821b-5701-a5bd-7402ee13a51c_n",
         "description": "misprints_eacard_nonfoil_is_not_misprint",
         "input": {
             "name": "Temple of Abandon",
@@ -3462,7 +3462,7 @@
         }
     },
     {
-        "uuid": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7",
+        "uuid": "a67c3cd2-d09d-5c2e-807b-5f4772c367e7_f",
         "description": "misprints_eacard_number",
         "input": {
             "name": "Temple of Abandon",
@@ -3472,7 +3472,7 @@
         }
     },
     {
-        "uuid": "0dfd6f8d-f7e6-5aba-ab2b-88fb15e8aeb3",
+        "uuid": "0dfd6f8d-f7e6-5aba-ab2b-88fb15e8aeb3_n",
         "description": "cmr_duplicates_main",
         "input": {
             "name": "Return to Dust",
@@ -3480,7 +3480,7 @@
         }
     },
     {
-        "uuid": "5d1ddb47-9191-5527-a695-458bf67ec2f9",
+        "uuid": "5d1ddb47-9191-5527-a695-458bf67ec2f9_n",
         "description": "cmr_duplicates_decks_actually",
         "input": {
             "name": "Return to Dust",
@@ -3489,7 +3489,7 @@
         }
     },
     {
-        "uuid": "57ec163e-2368-5a73-abef-f1851339ae58",
+        "uuid": "57ec163e-2368-5a73-abef-f1851339ae58_n",
         "description": "cmr_duplicates_ea",
         "input": {
             "name": "Return to Dust",
@@ -3498,7 +3498,7 @@
         }
     },
     {
-        "uuid": "cc3d585e-6835-5442-a227-7cdc23b6a839",
+        "uuid": "cc3d585e-6835-5442-a227-7cdc23b6a839_n",
         "description": "cmr_duplicates_decks_notreally",
         "input": {
             "name": "Acidic Slime",
@@ -3516,7 +3516,7 @@
         }
     },
     {
-        "uuid": "acaf7712-434a-5a18-a1c9-1f92081a7ca1",
+        "uuid": "acaf7712-434a-5a18-a1c9-1f92081a7ca1_e",
         "description": "cmr_duplicates_etched_foil_one",
         "input": {
             "name": "Yurlok of Scorch Thrash",
@@ -3526,7 +3526,7 @@
         }
     },
     {
-        "uuid": "3777b628-6807-51dc-855a-12224af0f4a8",
+        "uuid": "3777b628-6807-51dc-855a-12224af0f4a8_e",
         "description": "cmr_duplicates_etched_foil_two",
         "input": {
             "name": "Nevinyrral, Urborg Tyrant",
@@ -3535,7 +3535,7 @@
         }
     },
     {
-        "uuid": "0f8e79b8-c429-5e9d-bb51-849c114bf5de",
+        "uuid": "0f8e79b8-c429-5e9d-bb51-849c114bf5de_f",
         "description": "cmr_duplicates_bab",
         "input": {
             "name": "Mana Confluence",
@@ -3544,7 +3544,7 @@
         }
     },
     {
-        "uuid": "e511d4fa-81ee-5879-a9fd-fe2217aba7b3",
+        "uuid": "e511d4fa-81ee-5879-a9fd-fe2217aba7b3_e",
         "description": "cmr_etched_not_launch",
         "input": {
             "name": "Sengir, the Dark Baron",
@@ -3553,7 +3553,7 @@
         }
     },
     {
-        "uuid": "472e2abd-2edd-5369-9a0d-6b843361361e",
+        "uuid": "472e2abd-2edd-5369-9a0d-6b843361361e_n",
         "description": "extras_come_before",
         "input": {
             "name": "Seasoned Dungeoneer",
@@ -3561,7 +3561,7 @@
         }
     },
     {
-        "uuid": "350929d4-a62a-5d53-921f-3f0d42f70fe9",
+        "uuid": "350929d4-a62a-5d53-921f-3f0d42f70fe9_n",
         "description": "extras_come_before_alt",
         "input": {
             "name": "Elminster",
@@ -3569,7 +3569,7 @@
         }
     },
     {
-        "uuid": "d285f4d8-b5b6-514a-86d5-e7866fe54f5e",
+        "uuid": "d285f4d8-b5b6-514a-86d5-e7866fe54f5e_n",
         "description": "extras_normal",
         "input": {
             "name": "Black Market Connections",
@@ -3587,7 +3587,7 @@
         }
     },
     {
-        "uuid": "60319026-82e9-55e9-9f21-25a9d173238b",
+        "uuid": "60319026-82e9-55e9-9f21-25a9d173238b_f",
         "description": "boosterfun_e_is_not_etched",
         "input": {
             "name": "Cavern of Souls",
@@ -3596,7 +3596,7 @@
         }
     },
     {
-        "uuid": "9fce4a02-01ec-5dc3-a3e9-92646a69e6fd",
+        "uuid": "9fce4a02-01ec-5dc3-a3e9-92646a69e6fd_n",
         "description": "planechase_planes",
         "input": {
             "name": "The Hippodrome",
@@ -3604,7 +3604,7 @@
         }
     },
     {
-        "uuid": "b4067278-0d0e-53ee-9e4a-d880c56f6e56",
+        "uuid": "b4067278-0d0e-53ee-9e4a-d880c56f6e56_n",
         "description": "planechase_planes_oversize",
         "input": {
             "name": "Feeding Grounds",
@@ -3613,7 +3613,7 @@
         }
     },
     {
-        "uuid": "a82e3d86-2ffb-593d-88b5-16db79ce2025",
+        "uuid": "a82e3d86-2ffb-593d-88b5-16db79ce2025_n",
         "description": "boosterfun_variant",
         "input": {
             "name": "Shadowspear",
@@ -3631,7 +3631,7 @@
         }
     },
     {
-        "uuid": "4986aa22-de4e-5f16-88bd-f378f8071905",
+        "uuid": "4986aa22-de4e-5f16-88bd-f378f8071905_n",
         "description": "boosterfun_variant_but_custom_setsize",
         "input": {
             "name": "Abrade",
@@ -3639,7 +3639,7 @@
         }
     },
     {
-        "uuid": "3aa21396-8dcd-5f9a-9243-677182293d4a",
+        "uuid": "3aa21396-8dcd-5f9a-9243-677182293d4a_n",
         "description": "boosterfun_variant_but_needs_tags",
         "input": {
             "name": "Pollywog Symbiote",
@@ -3647,7 +3647,7 @@
         }
     },
     {
-        "uuid": "e1b8fc9f-e974-51cd-972f-624b3e9d0c1b",
+        "uuid": "e1b8fc9f-e974-51cd-972f-624b3e9d0c1b_n",
         "description": "intropack_dedup_normal",
         "input": {
             "name": "Wind Drake",
@@ -3655,7 +3655,7 @@
         }
     },
     {
-        "uuid": "992c07f2-f9b9-5c7a-a66c-efd497c3c9b2",
+        "uuid": "992c07f2-f9b9-5c7a-a66c-efd497c3c9b2_n",
         "description": "intropack_dedup_intro",
         "input": {
             "name": "Wind Drake",
@@ -3664,7 +3664,7 @@
         }
     },
     {
-        "uuid": "bcf2f96c-821e-5b2e-8a2d-5df7ab7e902a",
+        "uuid": "bcf2f96c-821e-5b2e-8a2d-5df7ab7e902a_e",
         "description": "display_commander_separate",
         "input": {
             "name": "Osgir, the Reconstructor",
@@ -3673,7 +3673,7 @@
         }
     },
     {
-        "uuid": "352094fb-6dc2-5b86-b48d-b59818d30443",
+        "uuid": "352094fb-6dc2-5b86-b48d-b59818d30443_e",
         "description": "display_commander_internal_etched",
         "input": {
             "name": "Perrie, the Pulverizer",
@@ -3682,7 +3682,7 @@
         }
     },
     {
-        "uuid": "2ef3715f-fcb9-5385-a161-962c83ae5bab",
+        "uuid": "2ef3715f-fcb9-5385-a161-962c83ae5bab_n",
         "description": "display_commander_sld",
         "input": {
             "name": "Zndrsplt, Eye of Wisdom // Zndrsplt, Eye of Wisdom",
@@ -3691,7 +3691,7 @@
         }
     },
     {
-        "uuid": "678a79aa-21ee-517f-8be5-da9349c85662",
+        "uuid": "678a79aa-21ee-517f-8be5-da9349c85662_n",
         "description": "etching_present_in_name",
         "input": {
             "name": "Elesh Norn // The Argent Etchings",
@@ -3700,7 +3700,7 @@
         }
     },
     {
-        "uuid": "5476c579-9498-559f-8ce9-1cea7d3c79de",
+        "uuid": "5476c579-9498-559f-8ce9-1cea7d3c79de_f",
         "description": "secret_lair_sticker",
         "input": {
             "name": "Plains",
@@ -3709,7 +3709,7 @@
         }
     },
     {
-        "uuid": "11a30ea2-b647-5636-8185-e5564e0b2b8e",
+        "uuid": "11a30ea2-b647-5636-8185-e5564e0b2b8e_f",
         "description": "secret_lair_finish_upgrade",
         "input": {
             "name": "Lightning Greaves",
@@ -3719,7 +3719,7 @@
         }
     },
     {
-        "uuid": "21a3ecdb-e282-5f28-a464-3cf7bb5e900d",
+        "uuid": "21a3ecdb-e282-5f28-a464-3cf7bb5e900d_f",
         "description": "secret_lair_numbered_sticker",
         "input": {
             "name": "Plains // Battlefield Forge",
@@ -3728,7 +3728,7 @@
         }
     },
     {
-        "uuid": "c694a639-b62a-5ea2-8e2f-2cbb649b3fee",
+        "uuid": "c694a639-b62a-5ea2-8e2f-2cbb649b3fee_n",
         "description": "secret_lair_dedup_nonfoil",
         "input": {
             "name": "Goblin Matron",
@@ -3737,7 +3737,7 @@
         }
     },
     {
-        "uuid": "ea633847-dd70-565a-bad1-dd778d9b8797",
+        "uuid": "ea633847-dd70-565a-bad1-dd778d9b8797_f",
         "description": "secret_lair_dedup_foil",
         "input": {
             "name": "Goblin Matron",
@@ -3747,7 +3747,7 @@
         }
     },
     {
-        "uuid": "de38eca4-0829-5e71-b79a-14b64339f928",
+        "uuid": "de38eca4-0829-5e71-b79a-14b64339f928_f",
         "description": "secret_lair_number_side_of_sld_of_mb1list",
         "input": {
             "name": "Angel of the Ruins",
@@ -3757,7 +3757,7 @@
         }
     },
     {
-        "uuid": "c49d0575-0833-5b66-bacf-de5eccda930c",
+        "uuid": "c49d0575-0833-5b66-bacf-de5eccda930c_n",
         "description": "mbplist_with_sld_same_number",
         "input": {
             "name": "Birds of Paradise",
@@ -3766,7 +3766,7 @@
         }
     },
     {
-        "uuid": "8f29700d-0193-53c9-b26d-2345fa446a40",
+        "uuid": "8f29700d-0193-53c9-b26d-2345fa446a40_n",
         "description": "mb1plist_with_timeshift_keyword",
         "input": {
             "name": "silence",
@@ -3775,7 +3775,7 @@
         }
     },
     {
-        "uuid": "960ab9ae-076b-5130-971f-373682a8f470",
+        "uuid": "960ab9ae-076b-5130-971f-373682a8f470_f",
         "description": "secret_lair_normal_step_number",
         "input": {
             "name": "Phyrexian Crusader",
@@ -3794,7 +3794,7 @@
         }
     },
     {
-        "uuid": "7e4ea12d-3f85-5256-bb56-bacde38c4ee4",
+        "uuid": "7e4ea12d-3f85-5256-bb56-bacde38c4ee4_n",
         "description": "secret_lair_misleading_set_name_right_number",
         "input": {
             "name": "Death's Shadow",
@@ -3803,7 +3803,7 @@
         }
     },
     {
-        "uuid": "2204fa4d-32e6-50b0-9339-55f668732d6f",
+        "uuid": "2204fa4d-32e6-50b0-9339-55f668732d6f_f",
         "description": "secret_lair_dfcsamename_renamed",
         "input": {
             "name": "Sol Ring",
@@ -3812,7 +3812,7 @@
         }
     },
     {
-        "uuid": "d21e4d29-ac69-59c5-a2d8-abe854a34426",
+        "uuid": "d21e4d29-ac69-59c5-a2d8-abe854a34426_f",
         "description": "secret_lair_rainbow_dedup",
         "input": {
             "name": "Obeka, Brute Chronologist",
@@ -3821,7 +3821,7 @@
         }
     },
     {
-        "uuid": "21a429cb-eaa5-5cfc-af12-e58da7730173",
+        "uuid": "21a429cb-eaa5-5cfc-af12-e58da7730173_n",
         "description": "secret_lair_token_alias",
         "input": {
             "name": "Food",
@@ -3840,7 +3840,7 @@
         }
     },
     {
-        "uuid": "f441e048-448a-516f-be06-bf0b14bf068f",
+        "uuid": "f441e048-448a-516f-be06-bf0b14bf068f_n",
         "description": "secret_lair_countdown_year",
         "input": {
             "name": "Ponder",
@@ -3849,7 +3849,7 @@
         }
     },
     {
-        "uuid": "e3343aa0-6cb4-504f-9ba1-010a00655335",
+        "uuid": "e3343aa0-6cb4-504f-9ba1-010a00655335_n",
         "description": "secret_lair_could_mix_with_plst",
         "input": {
             "name": "Contagion Engine",
@@ -3858,7 +3858,7 @@
         }
     },
     {
-        "uuid": "0f9ce191-2205-551b-8ce5-0cc9916853f3",
+        "uuid": "0f9ce191-2205-551b-8ce5-0cc9916853f3_n",
         "description": "secret_lair_slu_wrong_edition_strict",
         "input": {
             "name": "Arid Mesa",
@@ -3867,7 +3867,7 @@
         }
     },
     {
-        "uuid": "9d826d71-e2fe-52c3-925b-9a46c937935c",
+        "uuid": "9d826d71-e2fe-52c3-925b-9a46c937935c_n",
         "description": "secret_lair_dont_alias_slx",
         "input": {
             "name": "Themberchaud",
@@ -3876,7 +3876,7 @@
         }
     },
     {
-        "uuid": "0f9ce191-2205-551b-8ce5-0cc9916853f3",
+        "uuid": "0f9ce191-2205-551b-8ce5-0cc9916853f3_n",
         "description": "secret_lair_slu_wrong_edition_relax",
         "input": {
             "name": "Arid Mesa",
@@ -3884,7 +3884,7 @@
         }
     },
     {
-        "uuid": "dc318732-0dfa-546b-b42e-0d7b3c6bfda6",
+        "uuid": "dc318732-0dfa-546b-b42e-0d7b3c6bfda6_f",
         "description": "secret_lair_risk_of_aliasing_plst",
         "input": {
             "name": "Amulet of Vigor",
@@ -3893,7 +3893,7 @@
         }
     },
     {
-        "uuid": "4cf23946-f0df-561f-a0c5-da6ba0844347",
+        "uuid": "4cf23946-f0df-561f-a0c5-da6ba0844347_n",
         "description": "secret_lair_does_alias_plst",
         "input": {
             "name": "Beast Whisperer",
@@ -3901,7 +3901,7 @@
         }
     },
     {
-        "uuid": "b603099b-7901-5f49-887a-8e72ed8b9ff1",
+        "uuid": "b603099b-7901-5f49-887a-8e72ed8b9ff1_n",
         "description": "secret_lair_gets_alias_plst",
         "input": {
             "name": "Beast Whisperer",
@@ -3909,7 +3909,7 @@
         }
     },
     {
-        "uuid": "594f0e3b-7fc7-53a3-b222-42162734eb6d",
+        "uuid": "594f0e3b-7fc7-53a3-b222-42162734eb6d_f",
         "description": "secret_lair_could_alias_galaxy",
         "input": {
             "name": "Command Tower",
@@ -3918,7 +3918,7 @@
         }
     },
     {
-        "uuid": "0fe1a2c4-046f-59ce-90ea-361ca21c96da",
+        "uuid": "0fe1a2c4-046f-59ce-90ea-361ca21c96da_n",
         "description": "secret_lair_plst_or_slx",
         "input": {
             "name": "Elmar, Ulvenwald Informant",
@@ -3926,7 +3926,7 @@
         }
     },
     {
-        "uuid": "1b97396f-1f60-5be6-b940-e04d58240b4d",
+        "uuid": "1b97396f-1f60-5be6-b940-e04d58240b4d_n",
         "description": "secret_lair_slx_or_plst",
         "input": {
             "name": "Elmar, Ulvenwald Informant",
@@ -3934,7 +3934,7 @@
         }
     },
     {
-        "uuid": "688bf216-ebe2-5383-b800-51ed39998c87",
+        "uuid": "688bf216-ebe2-5383-b800-51ed39998c87_f",
         "description": "secret_lair_deck_with_number",
         "input": {
             "name": "Commander's Plate",
@@ -3943,7 +3943,7 @@
         }
     },
     {
-        "uuid": "7499c3c7-8227-53a6-828e-788bcde1fa47",
+        "uuid": "7499c3c7-8227-53a6-828e-788bcde1fa47_n",
         "description": "secret_lair_token_rename",
         "input": {
             "name": "The Black Beast of Aaargh",
@@ -3961,7 +3961,7 @@
         }
     },
     {
-        "uuid": "5507e55e-f034-51f2-8d4c-83008f18a950",
+        "uuid": "5507e55e-f034-51f2-8d4c-83008f18a950_n",
         "description": "empty_variant_cause_showcase",
         "input": {
             "name": "Niv-Mizzet Reborn",
@@ -3969,7 +3969,7 @@
         }
     },
     {
-        "uuid": "41bcaa56-5cb1-5d08-bff0-fe76d752fdf6",
+        "uuid": "41bcaa56-5cb1-5d08-bff0-fe76d752fdf6_n",
         "description": "commander_with_planes",
         "input": {
             "name": "The Great Forest",
@@ -3978,7 +3978,7 @@
         }
     },
     {
-        "uuid": "95a84f80-3513-5091-a8fe-4239e61b3506",
+        "uuid": "95a84f80-3513-5091-a8fe-4239e61b3506_f",
         "description": "halofoil_showcase",
         "input": {
             "name": "Coppercoat Vanguard",
@@ -3987,7 +3987,7 @@
         }
     },
     {
-        "uuid": "299bd0f7-15c0-512b-96b0-341bf45f7d64",
+        "uuid": "299bd0f7-15c0-512b-96b0-341bf45f7d64_n",
         "description": "missing_prerelease_showcase",
         "input": {
             "name": "Goro-Goro and Satoru",
@@ -3996,7 +3996,7 @@
         }
     },
     {
-        "uuid": "f87da7e0-10e5-5cae-917e-6e5a92f7880c",
+        "uuid": "f87da7e0-10e5-5cae-917e-6e5a92f7880c_f",
         "description": "besteffort_untagged_promo_anypromoset",
         "input": {
             "name": "Acidic Slime",
@@ -4005,7 +4005,7 @@
         "wildcard": true
     },
     {
-        "uuid": "21beeb79-a0e0-5809-94df-25e44b45220f",
+        "uuid": "21beeb79-a0e0-5809-94df-25e44b45220f_f",
         "description": "besteffort_untagged_promo_clashpack",
         "input": {
             "name": "Courser of Kruphix",
@@ -4014,7 +4014,7 @@
         "wildcard": true
     },
     {
-        "uuid": "c6c2a57b-1422-54f5-be68-1d64328e3679",
+        "uuid": "c6c2a57b-1422-54f5-be68-1d64328e3679_f",
         "description": "besteffort_untagged_promo_expansion",
         "input": {
             "name": "Adorned Pouncer",
@@ -4023,7 +4023,7 @@
         "wildcard": true
     },
     {
-        "uuid": "faf229ab-b135-5c37-abb7-dbf68a1dad9b",
+        "uuid": "faf229ab-b135-5c37-abb7-dbf68a1dad9b_f",
         "description": "besteffort_untagged_promo_coreset",
         "input": {
             "name": "Alhammarret, High Arbiter",
@@ -4032,7 +4032,7 @@
         "wildcard": true
     },
     {
-        "uuid": "bcd861de-1206-5df9-a2c5-e6a3464b37b8",
+        "uuid": "bcd861de-1206-5df9-a2c5-e6a3464b37b8_f",
         "description": "besteffort_untagged_promo_masters",
         "input": {
             "name": "Chord of Calling",
@@ -4041,7 +4041,7 @@
         "wildcard": true
     },
     {
-        "uuid": "0f8e79b8-c429-5e9d-bb51-849c114bf5de",
+        "uuid": "0f8e79b8-c429-5e9d-bb51-849c114bf5de_f",
         "description": "besteffort_untagged_promo_draft",
         "input": {
             "name": "Mana Confluence",
@@ -4050,7 +4050,7 @@
         "wildcard": true
     },
     {
-        "uuid": "dcc4ee11-6a61-55f0-966a-d19732010ffa",
+        "uuid": "dcc4ee11-6a61-55f0-966a-d19732010ffa_f",
         "description": "besteffort_untagged_promo_nonpromo",
         "input": {
             "name": "Skyship Weatherlight",
@@ -4059,7 +4059,7 @@
         "wildcard": true
     },
     {
-        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454",
+        "uuid": "37fdc0d7-976d-5e5e-af6c-ee6b50795454_f",
         "description": "besteffort_untagged_promo_bundle",
         "input": {
             "name": "Piper of the Swarm",
@@ -4068,7 +4068,7 @@
         "wildcard": true
     },
     {
-        "uuid": "63ef8762-36b8-5891-97ae-744d0e5d3f78",
+        "uuid": "63ef8762-36b8-5891-97ae-744d0e5d3f78_f",
         "description": "besteffort_untagged_promo_bab",
         "input": {
             "name": "Realmwalker",
@@ -4077,7 +4077,7 @@
         "wildcard": true
     },
     {
-        "uuid": "1cb28add-17dd-5e08-9d02-7d6c2275a1fa",
+        "uuid": "1cb28add-17dd-5e08-9d02-7d6c2275a1fa_f",
         "description": "besteffort_untagged_promo_not_boxtopper",
         "input": {
             "name": "Batterskull",
@@ -4086,7 +4086,7 @@
         "wildcard": true
     },
     {
-        "uuid": "12b9c3de-91f6-5591-bb9e-c9297b76a1a7",
+        "uuid": "12b9c3de-91f6-5591-bb9e-c9297b76a1a7_n",
         "description": "besteffort_untagged_promo_gameday",
         "input": {
             "name": "Power Word Kill",
@@ -4096,7 +4096,7 @@
         "wildcard": true
     },
     {
-        "uuid": "fe9dbfd3-6aaa-57af-90c9-e0f4427dce97",
+        "uuid": "fe9dbfd3-6aaa-57af-90c9-e0f4427dce97_n",
         "description": "custom_language_number",
         "input": {
             "name": "Urza's Power Plant",
@@ -4105,7 +4105,7 @@
         }
     },
     {
-        "uuid": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b",
+        "uuid": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b_n",
         "description": "custom_language_tag",
         "input": {
             "name": "Sylvan Library",
@@ -4113,10 +4113,10 @@
         }
     },
     {
-        "uuid": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b",
+        "uuid": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b_n",
         "description": "custom_language_id_lookup",
         "input": {
-            "id": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b"
+            "id": "4cec7ccc-ece6-56b0-8ed2-3b5df716537b_n"
         }
     },
     {
@@ -4128,7 +4128,7 @@
         }
     },
     {
-        "uuid": "f2aa69f2-db69-5564-8661-d51855c6796a",
+        "uuid": "f2aa69f2-db69-5564-8661-d51855c6796a_n",
         "description": "sta_double_variant_normal",
         "input": {
             "name": "Demonic Tutor",
@@ -4136,7 +4136,7 @@
         }
     },
     {
-        "uuid": "b076bded-cee7-5f26-b9d8-3540918f68fa",
+        "uuid": "b076bded-cee7-5f26-b9d8-3540918f68fa_n",
         "description": "sta_double_variant_jpn",
         "input": {
             "name": "Demonic Tutor",
@@ -4145,7 +4145,7 @@
         }
     },
     {
-        "uuid": "b076bded-cee7-5f26-b9d8-3540918f68fa",
+        "uuid": "b076bded-cee7-5f26-b9d8-3540918f68fa_n",
         "description": "sta_double_variant_jpn_number",
         "input": {
             "name": "Demonic Tutor",
@@ -4182,7 +4182,7 @@
         }
     },
     {
-        "uuid": "6c82bc6b-0e97-5283-ae43-e5d16f53e19a",
+        "uuid": "6c82bc6b-0e97-5283-ae43-e5d16f53e19a_n",
         "description": "sta_double_variant_japanese_noforeigndata",
         "input": {
             "name": "Negate",
@@ -4209,7 +4209,7 @@
         }
     },
     {
-        "uuid": "54146218-c228-5e3f-b7de-58fe8df5aabd",
+        "uuid": "54146218-c228-5e3f-b7de-58fe8df5aabd_n",
         "description": "sta_number_with_just_alt",
         "input": {
             "name": "Swords to Plowshares",
@@ -4218,7 +4218,7 @@
         }
     },
     {
-        "uuid": "de7f21d1-dadd-512c-94a6-eb2e7d237306",
+        "uuid": "de7f21d1-dadd-512c-94a6-eb2e7d237306_n",
         "description": "mh2_beyond_retro",
         "input": {
             "name": "Blacksmith's Skill",
@@ -4226,7 +4226,7 @@
         }
     },
     {
-        "uuid": "31492d9b-e4cd-55f1-b9ce-71dfc66dda4f",
+        "uuid": "31492d9b-e4cd-55f1-b9ce-71dfc66dda4f_f",
         "description": "mh2_h1r_foil",
         "input": {
             "name": "Archmage's Charm",
@@ -4244,7 +4244,7 @@
         }
     },
     {
-        "uuid": "2d7d2e89-b5f2-5326-ba37-a1b5832937fd",
+        "uuid": "2d7d2e89-b5f2-5326-ba37-a1b5832937fd_n",
         "description": "mb1playtest_first_printing",
         "input": {
             "name": "Soulmates",
@@ -4252,7 +4252,7 @@
         }
     },
     {
-        "uuid": "3d8882da-a9e9-50f9-8bca-f79f0f9f2383",
+        "uuid": "3d8882da-a9e9-50f9-8bca-f79f0f9f2383_n",
         "description": "mb1playtest_second_printing",
         "input": {
             "name": "Soulmates",
@@ -4261,7 +4261,7 @@
         }
     },
     {
-        "uuid": "a3f3de35-f107-57a5-aa87-74195a77795f",
+        "uuid": "a3f3de35-f107-57a5-aa87-74195a77795f_n",
         "description": "mb1playtest_alt_first_printing",
         "input": {
             "name": "Baneslayer Aspirant",
@@ -4269,7 +4269,7 @@
         }
     },
     {
-        "uuid": "60ff6d75-8c6f-56af-8106-39b777824bad",
+        "uuid": "60ff6d75-8c6f-56af-8106-39b777824bad_n",
         "description": "mb1playtest_alt_second_printing",
         "input": {
             "name": "Baneslayer Aspirant",
@@ -4277,7 +4277,7 @@
         }
     },
     {
-        "uuid": "dd9ca932-57da-5922-9fb0-20618924f31d",
+        "uuid": "dd9ca932-57da-5922-9fb0-20618924f31d_n",
         "description": "mb1playtest_not_plist",
         "input": {
             "name": "Puresteel Angel",
@@ -4286,7 +4286,7 @@
         }
     },
     {
-        "uuid": "bae00b36-86e6-5d01-a240-21d6da4c4246",
+        "uuid": "bae00b36-86e6-5d01-a240-21d6da4c4246_n",
         "description": "mb1playtest_plist",
         "input": {
             "name": "Puresteel Angel",
@@ -4294,7 +4294,7 @@
         }
     },
     {
-        "uuid": "3f69e09e-11e0-5299-9384-811c264a97ae",
+        "uuid": "3f69e09e-11e0-5299-9384-811c264a97ae_n",
         "description": "tok_sld",
         "input": {
             "name": "Faerie Rogue Token",
@@ -4303,7 +4303,7 @@
         }
     },
     {
-        "uuid": "237a0941-3118-512d-a40d-a42c0c518c5a",
+        "uuid": "237a0941-3118-512d-a40d-a42c0c518c5a_f",
         "description": "tok_treasure",
         "input": {
             "name": "Treasure Token",
@@ -4312,7 +4312,7 @@
         }
     },
     {
-        "uuid": "9dfd9bba-809e-55e9-809e-69285b7a9b35",
+        "uuid": "9dfd9bba-809e-55e9-809e-69285b7a9b35_n",
         "description": "tok_herospath_card",
         "input": {
             "name": "Altar of Mogis",
@@ -4320,7 +4320,7 @@
         }
     },
     {
-        "uuid": "6cb626db-ed5e-5cd3-9f29-35fa8eb31b8c",
+        "uuid": "6cb626db-ed5e-5cd3-9f29-35fa8eb31b8c_n",
         "description": "tok_herospath_token",
         "input": {
             "name": "Snapping Fang Head",
@@ -4328,7 +4328,7 @@
         }
     },
     {
-        "uuid": "8904fd5b-295f-557d-9d48-d70471c59df0",
+        "uuid": "8904fd5b-295f-557d-9d48-d70471c59df0_n",
         "description": "tok_oversize",
         "input": {
             "name": "Avacyn, Angel of Hope",
@@ -4347,7 +4347,7 @@
         }
     },
     {
-        "uuid": "deb0e4bd-0431-526c-8ad7-d10716d4d58f",
+        "uuid": "deb0e4bd-0431-526c-8ad7-d10716d4d58f_n",
         "description": "tok_dungeon",
         "input": {
             "name": "Lost Mine of Phandelver",
@@ -4355,7 +4355,7 @@
         }
     },
     {
-        "uuid": "4b4026c0-114f-55c2-a520-9eab77881ee6",
+        "uuid": "4b4026c0-114f-55c2-a520-9eab77881ee6_f",
         "description": "tok_commander",
         "input": {
             "name": "Azusa, Lost but Seeking",
@@ -4364,7 +4364,7 @@
         }
     },
     {
-        "uuid": "3efed27e-93fc-564b-a358-9ead4a13bac3",
+        "uuid": "3efed27e-93fc-564b-a358-9ead4a13bac3_n",
         "description": "tok_league",
         "input": {
             "name": "Soldier",
@@ -4373,7 +4373,7 @@
         }
     },
     {
-        "uuid": "4ec88554-f174-556b-98eb-9c315caafb77",
+        "uuid": "4ec88554-f174-556b-98eb-9c315caafb77_n",
         "description": "tok_mps",
         "input": {
             "name": "Angel Token",
@@ -4381,7 +4381,7 @@
         }
     },
     {
-        "uuid": "18e320e5-9766-5783-b74a-a7208e05068a",
+        "uuid": "18e320e5-9766-5783-b74a-a7208e05068a_n",
         "description": "tok_bear",
         "input": {
             "name": "Bear",
@@ -4390,7 +4390,7 @@
         }
     },
     {
-        "uuid": "d98a1805-56ab-5ef2-b496-391468d5ff21",
+        "uuid": "d98a1805-56ab-5ef2-b496-391468d5ff21_n",
         "description": "tok_emblem",
         "input": {
             "name": "Ajani, Sleeper Agent Emblem",
@@ -4398,7 +4398,7 @@
         }
     },
     {
-        "uuid": "36ef3448-d5b3-5687-a0b1-972d37dc9ff7",
+        "uuid": "36ef3448-d5b3-5687-a0b1-972d37dc9ff7_n",
         "description": "tok_oversized",
         "input": {
             "name": "Lightning Bolt",
@@ -4407,7 +4407,7 @@
         }
     },
     {
-        "uuid": "d7621fd8-dfff-526d-908b-32faad3eef69",
+        "uuid": "d7621fd8-dfff-526d-908b-32faad3eef69_f",
         "description": "tok_actual_card",
         "input": {
             "name": "Lightning Bolt",
@@ -4415,7 +4415,7 @@
         }
     },
     {
-        "uuid": "6cf6586d-f193-5686-9e69-388d187e7e7c",
+        "uuid": "6cf6586d-f193-5686-9e69-388d187e7e7c_n",
         "description": "tok_commas_no",
         "input": {
             "name": "Glimpse the Unthinkable",
@@ -4423,7 +4423,7 @@
         }
     },
     {
-        "uuid": "cacb0e73-a5cd-5b03-98d9-3195a7be6ffe",
+        "uuid": "cacb0e73-a5cd-5b03-98d9-3195a7be6ffe_n",
         "description": "tok_commas",
         "input": {
             "name": "Glimpse, the Unthinkable",
@@ -4431,7 +4431,7 @@
         }
     },
     {
-        "uuid": "841679dc-4fad-59e6-a1f6-f736a3be4b2f",
+        "uuid": "841679dc-4fad-59e6-a1f6-f736a3be4b2f_n",
         "description": "neo_separate_etched_variant_normal",
         "input": {
             "name": "Blade of the Oni",
@@ -4449,7 +4449,7 @@
         }
     },
     {
-        "uuid": "e885d0d4-7a5c-5f81-8621-64115ec6b475",
+        "uuid": "e885d0d4-7a5c-5f81-8621-64115ec6b475_e",
         "description": "noe_separate_etched_variant_etched",
         "input": {
             "name": "Blade of the Oni",
@@ -4458,7 +4458,7 @@
         }
     },
     {
-        "uuid": "e97bac27-b2ee-5d13-acc3-187ead365879",
+        "uuid": "e97bac27-b2ee-5d13-acc3-187ead365879_n",
         "description": "duplicate_name_nec",
         "input": {
             "name": "Unquenchable Fury",
@@ -4466,7 +4466,7 @@
         }
     },
     {
-        "uuid": "b515bbb3-e4b8-5d29-a661-0851e58e64d2",
+        "uuid": "b515bbb3-e4b8-5d29-a661-0851e58e64d2_n",
         "description": "duplicate_name_tok",
         "input": {
             "name": "Unquenchable Fury",
@@ -4474,7 +4474,7 @@
         }
     },
     {
-        "uuid": "b515bbb3-e4b8-5d29-a661-0851e58e64d2",
+        "uuid": "b515bbb3-e4b8-5d29-a661-0851e58e64d2_n",
         "description": "duplicate_name_wrong_edition",
         "input": {
             "name": "Unquenchable Fury",
@@ -4483,7 +4483,7 @@
         }
     },
     {
-        "uuid": "81099d80-6a55-5eae-b50e-150e300d5fc7",
+        "uuid": "81099d80-6a55-5eae-b50e-150e300d5fc7_n",
         "description": "duplicate_name_mkm",
         "input": {
             "name": "Red Herring",
@@ -4491,7 +4491,7 @@
         }
     },
     {
-        "uuid": "8f3f48e4-f635-5bfb-b44a-2032d9eb5e18",
+        "uuid": "8f3f48e4-f635-5bfb-b44a-2032d9eb5e18_n",
         "description": "duplicate_name_cmb1",
         "input": {
             "name": "Red Herring",
@@ -4499,7 +4499,7 @@
         }
     },
     {
-        "uuid": "80ca86c8-8661-55bb-a400-bd1a39cb2323",
+        "uuid": "80ca86c8-8661-55bb-a400-bd1a39cb2323_f",
         "description": "unf_galaxy",
         "input": {
             "name": "Robo-Pinata",
@@ -4509,7 +4509,7 @@
         }
     },
     {
-        "uuid": "694f2922-092f-5f8e-9a6a-d7ddb7d99487",
+        "uuid": "694f2922-092f-5f8e-9a6a-d7ddb7d99487_n",
         "description": "unf_stickers",
         "input": {
             "name": "Urza's Dark Cannonball",
@@ -4517,7 +4517,7 @@
         }
     },
     {
-        "uuid": "694f2922-092f-5f8e-9a6a-d7ddb7d99487",
+        "uuid": "694f2922-092f-5f8e-9a6a-d7ddb7d99487_n",
         "description": "unf_sticker_sheets",
         "input": {
             "name": "Urza's Dark Cannonball Sticker Sheet",
@@ -4525,7 +4525,7 @@
         }
     },
     {
-        "uuid": "5a2b4057-bf9b-5598-ba95-f7beda0bcfe3",
+        "uuid": "5a2b4057-bf9b-5598-ba95-f7beda0bcfe3_n",
         "description": "unf_attractions",
         "input": {
             "name": "Bumper Cars",
@@ -4534,7 +4534,7 @@
         }
     },
     {
-        "uuid": "0def53d4-b985-5b7b-8ba1-4941eaf78fdf",
+        "uuid": "0def53d4-b985-5b7b-8ba1-4941eaf78fdf_n",
         "description": "unf_attractions_number",
         "input": {
             "name": "Information Booth",
@@ -4543,7 +4543,7 @@
         }
     },
     {
-        "uuid": "40ff777d-b64a-53c5-8954-9737ef41fe45",
+        "uuid": "40ff777d-b64a-53c5-8954-9737ef41fe45_n",
         "description": "unf_attractions_dashes",
         "input": {
             "name": "Memory Test (5-6)",
@@ -4551,7 +4551,7 @@
         }
     },
     {
-        "uuid": "c9f5f07b-3646-5f2e-ae29-5f8798a4e239",
+        "uuid": "c9f5f07b-3646-5f2e-ae29-5f8798a4e239_f",
         "description": "unf_blanks",
         "input": {
             "name": "Wizards of the _______",
@@ -4560,7 +4560,7 @@
         }
     },
     {
-        "uuid": "0608ab2f-66a6-55c0-9117-bd831ebf6f48",
+        "uuid": "0608ab2f-66a6-55c0-9117-bd831ebf6f48_f",
         "description": "unf_galaxy_borderless",
         "input": {
             "name": "Watery Grave",
@@ -4569,7 +4569,7 @@
         }
     },
     {
-        "uuid": "22d7ef95-42b3-5cdf-8882-c070a4982dc3",
+        "uuid": "22d7ef95-42b3-5cdf-8882-c070a4982dc3_n",
         "description": "unf_borderlessc_card_implied",
         "input": {
             "name": "Temple Garden",
@@ -4577,7 +4577,7 @@
         }
     },
     {
-        "uuid": "533e84f0-05f5-50c9-856d-f9db6dfd787c",
+        "uuid": "533e84f0-05f5-50c9-856d-f9db6dfd787c_f",
         "description": "unf_dupe_galaxy",
         "input": {
             "name": "Space Beleren",
@@ -4586,7 +4586,7 @@
         }
     },
     {
-        "uuid": "e652bab7-775e-5ec0-9707-2641e9d4217d",
+        "uuid": "e652bab7-775e-5ec0-9707-2641e9d4217d_n",
         "description": "unf_dupe_borderless",
         "input": {
             "name": "Space Beleren",
@@ -4595,7 +4595,7 @@
         }
     },
     {
-        "uuid": "147668b5-b081-5aad-b715-a11539bd2749",
+        "uuid": "147668b5-b081-5aad-b715-a11539bd2749_f",
         "description": "unf_lotr_surge_reskin",
         "input": {
             "name": "Yavimaya, Cradle of Growth",
@@ -4605,7 +4605,7 @@
         }
     },
     {
-        "uuid": "cd122077-902e-5cce-a873-30da9a058930",
+        "uuid": "cd122077-902e-5cce-a873-30da9a058930_n",
         "description": "unf_borderless_and_showcase",
         "input": {
             "name": "Spark Rupture",
@@ -4614,7 +4614,7 @@
         }
     },
     {
-        "uuid": "915ca991-1d1b-557b-bb42-fe0d5afb9b50",
+        "uuid": "915ca991-1d1b-557b-bb42-fe0d5afb9b50_n",
         "description": "simplified_chinese_alt",
         "input": {
             "name": "Taunt",
@@ -4622,7 +4622,7 @@
         }
     },
     {
-        "uuid": "766ba887-5246-57d2-b376-657c528113b9",
+        "uuid": "766ba887-5246-57d2-b376-657c528113b9_n",
         "description": "simplified_chinese_main",
         "input": {
             "name": "Coffin Puppets",
@@ -4630,7 +4630,7 @@
         }
     },
     {
-        "uuid": "2ebe4799-b0d6-5e10-b2aa-41bfb3764c2f",
+        "uuid": "2ebe4799-b0d6-5e10-b2aa-41bfb3764c2f_n",
         "description": "simplified_chinese_short_alt",
         "input": {
             "name": "Mountain",
@@ -4639,7 +4639,7 @@
         }
     },
     {
-        "uuid": "c72c683a-c014-5de4-a8d1-0e034dab2d3b",
+        "uuid": "c72c683a-c014-5de4-a8d1-0e034dab2d3b_n",
         "description": "brr_schematic",
         "input": {
             "name": "Wurmcoil Engine",
@@ -4648,7 +4648,7 @@
         }
     },
     {
-        "uuid": "bc7bf2ae-8508-536f-94f5-2d76c0bed706",
+        "uuid": "bc7bf2ae-8508-536f-94f5-2d76c0bed706_f",
         "description": "brr_serialized_schematic",
         "input": {
             "name": "Chromatic Star",
@@ -4657,7 +4657,7 @@
         }
     },
     {
-        "uuid": "e8c93a99-ef44-56e7-a2f8-6de8008d1c3b",
+        "uuid": "e8c93a99-ef44-56e7-a2f8-6de8008d1c3b_n",
         "description": "bot_shatteredglass_not",
         "input": {
             "name": "Megatron, Tyrant // Megatron, Destructive Force",
@@ -4665,7 +4665,7 @@
         }
     },
     {
-        "uuid": "0ee3c442-0b35-5dec-8693-c4d0875c6e47",
+        "uuid": "0ee3c442-0b35-5dec-8693-c4d0875c6e47_n",
         "description": "bot_shatteredglass_yes",
         "input": {
             "name": "Megatron, Tyrant // Megatron, Destructive Force",
@@ -4674,7 +4674,7 @@
         }
     },
     {
-        "uuid": "aff50d55-5c85-5871-b7b5-20f00bf6f617",
+        "uuid": "aff50d55-5c85-5871-b7b5-20f00bf6f617_f",
         "description": "one_step_wrong_edition",
         "input": {
             "name": "Urabrask, Heretic Praetor",
@@ -4683,7 +4683,7 @@
         }
     },
     {
-        "uuid": "d54d0c03-a5ba-531d-97ae-4c065a3bbf11",
+        "uuid": "d54d0c03-a5ba-531d-97ae-4c065a3bbf11_f",
         "description": "one_step_normal_tag",
         "input": {
             "name": "Thrummingbird",
@@ -4692,7 +4692,7 @@
         }
     },
     {
-        "uuid": "ec5bbe93-5a39-5d12-b9d5-2a310fee0d85",
+        "uuid": "ec5bbe93-5a39-5d12-b9d5-2a310fee0d85_n",
         "description": "one_showcase_tag",
         "input": {
             "name": "Thrummingbird",
@@ -4701,7 +4701,7 @@
         }
     },
     {
-        "uuid": "1ada23b6-f837-5c93-8be4-256481515379",
+        "uuid": "1ada23b6-f837-5c93-8be4-256481515379_f",
         "description": "one_many_tags",
         "input": {
             "name": "Island",
@@ -4711,7 +4711,7 @@
         }
     },
     {
-        "uuid": "b72c847f-81f7-508f-bdd8-8580cdd589af",
+        "uuid": "b72c847f-81f7-508f-bdd8-8580cdd589af_n",
         "description": "one_normal_tag",
         "input": {
             "name": "Migloz, Maze Crusher",
@@ -4719,7 +4719,7 @@
         }
     },
     {
-        "uuid": "81f3f988-934e-5aa0-8938-9aa7393b52c2",
+        "uuid": "81f3f988-934e-5aa0-8938-9aa7393b52c2_n",
         "description": "one_incomplete_tag",
         "input": {
             "name": "Mondrak, Glory Dominus",
@@ -4728,7 +4728,7 @@
         }
     },
     {
-        "uuid": "1a21a7f0-f5f6-5107-906b-5a33b9f5532e",
+        "uuid": "1a21a7f0-f5f6-5107-906b-5a33b9f5532e_n",
         "description": "one_wrong_tag",
         "input": {
             "name": "Sheoldred, the Apocalypse",
@@ -4737,7 +4737,7 @@
         }
     },
     {
-        "uuid": "8685cc2b-7f3e-5f8c-abec-836cd70f21de",
+        "uuid": "8685cc2b-7f3e-5f8c-abec-836cd70f21de_f",
         "description": "one_missing_tag",
         "input": {
             "name": "Sheoldred, the Apocalypse",
@@ -4746,7 +4746,7 @@
         }
     },
     {
-        "uuid": "dab29a67-28a9-5847-a77e-1f0771b55be1",
+        "uuid": "dab29a67-28a9-5847-a77e-1f0771b55be1_f",
         "description": "one_phyrexian_bundle",
         "input": {
             "name": "Phyrexian Arena",
@@ -4755,7 +4755,7 @@
         }
     },
     {
-        "uuid": "35e7935c-755c-58d0-8d5f-a4a01640f66e",
+        "uuid": "35e7935c-755c-58d0-8d5f-a4a01640f66e_n",
         "description": "lotr_multiple_edition_renames_dash",
         "input": {
             "name": "Explore",
@@ -4764,7 +4764,7 @@
         }
     },
     {
-        "uuid": "33413ff7-336f-5340-888f-cbca91e3caa1",
+        "uuid": "33413ff7-336f-5340-888f-cbca91e3caa1_n",
         "description": "lotr_multiple_edition_renames_multi",
         "input": {
             "name": "Banish from Edoras",
@@ -4772,7 +4772,7 @@
         }
     },
     {
-        "uuid": "3b598e5f-d03f-5627-b70a-c2713065737e",
+        "uuid": "3b598e5f-d03f-5627-b70a-c2713065737e_n",
         "description": "lotr_prerelease_in_set_normal_nonfoil",
         "input": {
             "name": "Delighted Halfling",
@@ -4791,7 +4791,7 @@
         }
     },
     {
-        "uuid": "c830ff03-0753-5454-86b9-bb1ac22f8ddd",
+        "uuid": "c830ff03-0753-5454-86b9-bb1ac22f8ddd_f",
         "description": "lotr_prerelease_in_set_promos_no_number",
         "input": {
             "name": "Delighted Halfling",
@@ -4801,7 +4801,7 @@
         }
     },
     {
-        "uuid": "c830ff03-0753-5454-86b9-bb1ac22f8ddd",
+        "uuid": "c830ff03-0753-5454-86b9-bb1ac22f8ddd_f",
         "description": "lotr_prerelease_in_set_promos_number",
         "input": {
             "name": "Delighted Halfling",
@@ -4838,7 +4838,7 @@
         }
     },
     {
-        "uuid": "7013ac0b-f73b-5f67-a854-38dba4d4d394",
+        "uuid": "7013ac0b-f73b-5f67-a854-38dba4d4d394_n",
         "description": "language_only_non_english",
         "input": {
             "name": "Howltooth Hollow",
@@ -4846,7 +4846,7 @@
         }
     },
     {
-        "uuid": "92cdc45a-4135-5e7c-a177-a381f9b99e1c",
+        "uuid": "92cdc45a-4135-5e7c-a177-a381f9b99e1c_n",
         "description": "language_main",
         "input": {
             "name": "Solemn Simulacrum",
@@ -4866,7 +4866,7 @@
         }
     },
     {
-        "uuid": "2a367b36-f98b-55d2-8b67-ba1fba39bf6c",
+        "uuid": "2a367b36-f98b-55d2-8b67-ba1fba39bf6c_n",
         "description": "language_foreign_set",
         "input": {
             "name": "Ihsan's Shade",
@@ -4876,7 +4876,7 @@
         }
     },
     {
-        "uuid": "0d7fd981-f560-542c-92e5-92c364093ecc",
+        "uuid": "0d7fd981-f560-542c-92e5-92c364093ecc_f",
         "description": "mh3_serialized",
         "input": {
             "name": "Kozilek, the Broken Reality",
@@ -4885,7 +4885,7 @@
         }
     },
     {
-        "uuid": "48363234-28b0-5b70-98f7-21aca6f6e0c1",
+        "uuid": "48363234-28b0-5b70-98f7-21aca6f6e0c1_n",
         "description": "m3c_ripple_separate",
         "input": {
             "name": "Aether Refinery",
@@ -4904,7 +4904,7 @@
         }
     },
     {
-        "uuid": "ff342b26-3058-5373-aaa9-f20684f92031",
+        "uuid": "ff342b26-3058-5373-aaa9-f20684f92031_f",
         "description": "multi_promo_number_similar",
         "input": {
             "name": "Giada, Font of Hope",
@@ -4912,7 +4912,7 @@
         }
     },
     {
-        "uuid": "603edebc-a536-5987-aeeb-9a0202d06e79",
+        "uuid": "603edebc-a536-5987-aeeb-9a0202d06e79_f",
         "description": "ltr_serialized_might_mix_with_poster",
         "input": {
             "name": "Aragorn, the Uniter",
@@ -4921,7 +4921,7 @@
         }
     },
     {
-        "uuid": "9d1b6dca-03ce-5c5c-b0d4-ee294bb89421",
+        "uuid": "9d1b6dca-03ce-5c5c-b0d4-ee294bb89421_n",
         "description": "ltr_poster",
         "input": {
             "name": "Aragorn, the Uniter",
@@ -4950,7 +4950,7 @@
         }
     },
     {
-        "uuid": "a882532b-12ca-5959-956b-d2fa6dadd89d",
+        "uuid": "a882532b-12ca-5959-956b-d2fa6dadd89d_n",
         "description": "sld_secret_lair_drop_year_number",
         "input": {
             "name": "Sol Ring",
@@ -4959,7 +4959,7 @@
         }
     },
     {
-        "uuid": "93e2d1fb-1976-5e3f-b30c-e76a061e081a",
+        "uuid": "93e2d1fb-1976-5e3f-b30c-e76a061e081a_f",
         "description": "sld_collector_number_above_year_cap_not_misrouted_to_plst",
         "input": {
             "name": "Zada, Hedron Grinder",
@@ -4969,7 +4969,7 @@
         }
     },
     {
-        "uuid": "1acc5cf4-6e6f-5116-8e56-448f4e15ace8",
+        "uuid": "1acc5cf4-6e6f-5116-8e56-448f4e15ace8_n",
         "description": "plain_listing_skips_the_foil_only_treatment_of_the_same_set",
         "input": {
             "name": "Valor's Flagship",
@@ -4986,7 +4986,7 @@
         }
     },
     {
-        "uuid": "396d83ed-f449-56f0-887a-08b54ad55b07",
+        "uuid": "396d83ed-f449-56f0-887a-08b54ad55b07_n",
         "description": "language_fbb_is_forced_to_italian",
         "input": {
             "name": "Animate Wall",
@@ -4995,7 +4995,7 @@
         }
     },
     {
-        "uuid": "3b9c696b-8457-595b-a991-b0545c49b293",
+        "uuid": "3b9c696b-8457-595b-a991-b0545c49b293_n",
         "description": "language_4bb_is_forced_to_japanese",
         "input": {
             "name": "Alabaster Potion",

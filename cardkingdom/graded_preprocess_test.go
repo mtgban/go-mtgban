@@ -133,12 +133,12 @@ func TestMatchGradedSecretLairCountdown(t *testing.T) {
 		{
 			desc:  "a halofoil printing only Secret Lair Countdown carries",
 			title: "Hymn to Tourach (Secret Lair Halo Foil CGC Pristine 10) #9065",
-			want:  "5435a718-eefc-504e-8316-b187336a83f1",
+			want:  "5435a718-eefc-504e-8316-b187336a83f1_f",
 		},
 		{
 			desc:  "a nonfoil printing only Secret Lair Countdown carries",
 			title: "Elite Spellbinder (Secret Lair CGC Pristine 10) #7125",
-			want:  "a568851d-5da2-5089-8dab-a85db1796c3f",
+			want:  "a568851d-5da2-5089-8dab-a85db1796c3f_n",
 		},
 		{
 			// Dark Ritual has two ordinary Secret Lair printings, so the

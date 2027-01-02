@@ -110,9 +110,9 @@ func TestNarrowedIsTokenReachesRealCards(t *testing.T) {
 		name, edition, want string
 	}{
 		// Arcane Signet's Marvel flavor name, tripped Contains("Emblem")
-		{"Earth's Mightiest Emblem", "Secret Lair Drop", "b097a7b6-0700-5073-8fca-9572cddac774"},
+		{"Earth's Mightiest Emblem", "Secret Lair Drop", "b097a7b6-0700-5073-8fca-9572cddac774_f"},
 		// The front face of a Final Fantasy card, tripped Contains("Card ")
-		{"Sidequest: Card Collection", "Final Fantasy", "26f46851-383f-5188-949c-9b4fd8c5d05d"},
+		{"Sidequest: Card Collection", "Final Fantasy", "26f46851-383f-5188-949c-9b4fd8c5d05d_n"},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			in := matcher.InputCard{Name: tt.name, Edition: tt.edition}

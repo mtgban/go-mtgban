@@ -134,7 +134,7 @@ func TestResolveProduct(t *testing.T) {
 				FinishGroup: "Foil",
 				Language:    "English",
 			},
-			want: "2b0cfd28-e73e-5519-8aea-608854b0ef43",
+			want: "2b0cfd28-e73e-5519-8aea-608854b0ef43_f",
 		},
 		{
 			// Etched shares a Scryfall id with the plain foil; the "Etched"
