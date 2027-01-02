@@ -76,6 +76,10 @@ func TestFleshAndBlood(t *testing.T) {
 		{vendorGame, "Ash // Aether Ashwing [UPR043/UPR042] (Uprising)  Cold Foil", "Near Mint Cold Foil", "UPR043/UPR042-EN-CF-1", "Ash // Aether Ashwing|UPR|UPR043|coldfoil"},
 		// Sold in two print runs, neither named
 		{dashGame, "Flesh & Blood - Monarch - Arc Light Sentinel (Majestic) MON005", "Default Title", "FABMONSC-005", ""},
+		// A token named by one face, where one product has it and where several do
+		{dashGame, "Flesh & Blood - Heavy Hitters - Kayo - HVY002", "Default Title", "FABSC-HVY002", "Kayo // Rhinar|HVY|HVY002//HVY004|nonfoil"},
+		{dashGame, "Flesh & Blood - Heavy Hitters - Mandible Claw - HVY005", "Default Title", "FABSC-HVY005", ""},
+		{dashGame, "Flesh & Blood - Monarch - Phantasmify (Foil Promo) - LGS054", "Default Title", "FABSC-LGS054-P", "Phantasmify (Red)|PR|LGS054|rainbowfoil"},
 	})
 }
 
@@ -157,6 +161,10 @@ func TestPokemon(t *testing.T) {
 		{bracketGame, "Rare Candy (142/168) (League Promo) [Sun & Moon: Celestial Storm]", "Near Mint Reverse Holofoil", "", "Rare Candy|PR-1539|142|reverseholofoil"},
 		{dashGame, "Pokemon - Scarlet & Violet - Paldea Evolved - Mankey - 106/193 - (Cosmic Holo)", "NM", "PKMSCSV2-106-COSMIC-NM", "Mankey|MCAP|106|holofoil"},
 		{bracketGame, "Hau (120/149) (Pikachu Stamp #42) [Battle Academy 2020]", "LP+ Fredericton", "BAC20-120/149-PIKA42-EN-NH-4", "Hau|BTA|120|nonfoil"},
+		// A bracket ahead of the name
+		{dashGame, "Pokemon - Sun & Moon - Guardians Rising - (Reverse Holo) - Gligar - 67/145", "Default Title", "PKMSCGR-067R", "Gligar|SM02|67|reverseholofoil"},
+		{dashGame, "Pokemon - Black & White - Boundaries Crossed (Reverse Holo) - Rocky Helmet 133/149", "Default Title", "BCR133", "Rocky Helmet|BCR|133|reverseholofoil"},
+		{dashGame, "Pokemon - Trick or Trade (2023) - Duskull - 069/185", "Default Title", "PKMSC-TOT23-005", "Duskull|TTBB23|069|nonfoil"},
 		// A mega evolution of the XY sets, spelled as the later ones are
 		{dashGame, "Pokemon - XY - Flashfire - Mega Charizard EX - 13/106", "PL", "PKMXYFF13-PL", "M Charizard EX|FLF|13|holofoil"},
 		// A reprint keeping the number of the card it celebrates
@@ -222,6 +230,9 @@ func TestYuGiOh(t *testing.T) {
 		{dashGame, "Yu-Gi-Oh! - 2014 Mega-Tins - Brotherhood of the Fire Fist - Tiger King (Platinum Secret Rare) CT11-EN001", "NM", "YGOSC-CT11-EN001-PS-NM", "Brotherhood of the Fire Fist - Tiger King|CT11|CT11-EN001|limited"},
 		// Sold in two print runs, neither named
 		{dashGame, "Yu-Gi-Oh! - Primal Origin - Gazer Shark - 6/99", "Default Title", "YGOPO6", ""},
+		// The pack words its shatterfoils alone
+		{dashGame, "Yu-Gi-Oh! - Battle Pack 3 - Lord Poison - 9/237", "Default Title", "YGOSC3BP9", "Lord Poison|BP03|BP03-EN009|1stedition"},
+		{dashGame, "Yu-Gi-Oh! - Retro Pack 2 (2025) - Gravity Bind (Common) RP02-EN018", "Default Title", "", "Gravity Bind|RP02-24352|RP02-EN018|unlimited"},
 		// A reprint has the first print's numbers, and is told by the title or the SKU
 		{bracketGame, "Cross Porter [LODT-EN002] Common", "Lightly Played Unlimited", "LODT-EN002-1ST-EN-UL-3", "Cross Porter|LODT|LODT-EN002|unlimited"},
 		{bracketGame, "Cross Porter (25th Anniversary) [LODT-EN002] Common", "Lightly Played Unlimited", "LODT-EN002-REPRINT-EN-UL-3", "Cross Porter|LODT-23579|LODT-EN002|unlimited"},

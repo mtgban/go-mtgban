@@ -121,7 +121,7 @@ func (s *Shopify) processProduct(p product) {
 			s.printf("unread listing %q | %s | %s", p.Title, v.Title, v.SKU)
 			continue
 		}
-		if l.foreign && !l.japanese || l.signed {
+		if l.skip || l.foreign && !l.japanese || l.signed {
 			continue
 		}
 		cond, err := condition(l.grade)

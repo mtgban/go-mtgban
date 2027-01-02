@@ -76,6 +76,13 @@ The other games have readers of their own in `games.go`, each spelled as that
 shop's Magic is: `bracketGame`, `companionGame`, `codeGame`, `dashGame`,
 `pairGame`, `parenGame`, `skuGame` and `vendorGame`.
 
+Total Cards leaves much unsaid: Battle Pack 3 words its shatterfoils alone, as
+`(Foil)`, and a Flesh and Blood token goes by one of its two faces, taken where
+a single product has that face under that number and skipped otherwise. Three
+Yu-Gi-Oh! decks reprinted under their own numbers (`dashReprinted`) are skipped,
+for no title says which print it is. So are the art cards, stickers and energy
+bundles it files among the singles (`dashNoCardRE`).
+
 Grades follow `mtgban.ParseCondition`. Card Companion's scale is Troll
 Trader's: Excellent is SP, Good and Light Played MP, Played HP. Gamezilla
 names a branch after the grade, `LP+ Moncton`. Total Cards follows Cardmarket:
