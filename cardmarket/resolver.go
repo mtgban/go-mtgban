@@ -1478,7 +1478,7 @@ func (r *resolver) matchYugioh(product *cm.Product) (string, error) {
 			}
 		}
 	}
-	if id := r.yugiohTokenNumber(product); id != "" {
+	if id := r.yugiohPrefixedNumber(product); id != "" {
 		return id, nil
 	}
 	if carried && region != "" && tail != "" {

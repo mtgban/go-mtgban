@@ -519,5 +519,10 @@ func TestYugiohPromoLinks(t *testing.T) {
 		{367777, `Token: Mecha Phantom Beast - "Dracossack"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
 		{367778, `Token: Mecha Phantom Beast - "Harrliard"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
 		{851659, "Token: NEYMAR JR", "EFC1-TKN", "Promos", "EFC1", "EFC1-ENTKN", "Parallel Rare"},
+		{241907, "Sengenjin", "2004", "World Championship Series Promos", "G351", "WCS-EN403", "Super Rare"},
+		{241911, "Testament of the Arcane Lords (V.1 - Special)", "2006", "World Championship Series Promos", "G351", "WCPS-EN601", "Ultra Rare"},
+		{241914, "Get Your Game On!", "2007", "World Championship Series Promos", "G351", "WCPS-EN700", "Common"},
+		{241915, "Chimaera, the Master of Beasts (V.1 - Special)", "2007", "World Championship Series Promos", "G351", "WCPS-EN701", "Ultra Rare"},
+		{241916, "Emperor of Lightning", "2007", "World Championship Series Promos", "G351", "WCPS-EN702", "Ultra Rare"},
 	})
 }
