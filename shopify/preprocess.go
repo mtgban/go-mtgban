@@ -65,6 +65,10 @@ type listing struct {
 	grade   string
 	foreign bool
 
+	// skip marks a product to leave out: no single card, or one the title can
+	// never tell from another.
+	skip bool
+
 	// signed marks a copy that is signed, altered or graded.
 	signed bool
 
@@ -460,6 +464,10 @@ var (
 	// can stand in a group, "Hulk, Always Angry (Scene - Heroes United) - 0502"
 	dashTitleRE = regexp.MustCompile(`(?i)^Magic the Gathering - (.+) - ([^()](?:[^()]|\([^()]*\))*?)(?: -|- ) ?([^\s()]*\d[^\s()]*)(?:(?: -)? \(([^()]+)\))?$`)
 
+	// The number in an SKU, of a title with none: "MTGSC-BRC-024-EX",
+	// "MTGSC-PLIST-438" and "MTGSC-PLST/LGN-0066"
+	dashSKUNumberRE = regexp.MustCompile(`^MTG(?:SC)?-(?:BRCF?|PLI?ST(?:/[A-Z0-9]+)?)-(\d+)(?:-[A-Z]{2})?$`)
+
 	// "MTGSC-TRK-0190-917769", "MTG-KHM-322", "MTSCG-STXF-251", "MTGSCGRN130",
 	// "MTG-RNA244" and "MTGSCM19-262"
 	dashSKURE = regexp.MustCompile(`^MT(?:SCG|GSC|G)(?:-([A-Z0-9]{3,6})-|-?([A-Z0-9]{3})-?)\d`)
@@ -488,10 +496,37 @@ var cardmarketGrades = map[string]string{
 	"Default Title": "NM", "MT": "NM", "EX": "SP", "GD": "MP", "LP": "HP", "PL": "HP",
 }
 
+// dashForms are the other ways Total Cards closes a title, and the usual one.
+var dashForms = []struct {
+	re *regexp.Regexp
+	as string
+}{
+	{regexp.MustCompile(`Token Creature - ([^-]+) (\d+/\d+)$`), "$1 Token - $2"},
+	{regexp.MustCompile(` TOKEN (\d+/\d+)$`), " Token - $1"},
+	{regexp.MustCompile(` - (\d+/\d+) - Token$`), " Token - $1"},
+	{regexp.MustCompile(` - Sticker (\d+/\d+)$`), " - $1"},
+}
+
 // dashTitle reads Total Cards, which lists most cards in one grade it does
 // not name, and only stocks near mint there.
 func dashTitle(p product, v variant) (listing, bool) {
-	m := dashTitleRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\\'`, "'", `\'`, "'").Replace(p.Title))
+	if dashNoCardRE.MatchString(p.Title) {
+		return listing{skip: true}, true
+	}
+	title := strings.NewReplacer("–", "-", `\\'`, "'", `\'`, "'", "Conspracy", "Conspiracy").Replace(p.Title)
+	for _, form := range dashForms {
+		title = form.re.ReplaceAllString(title, form.as)
+	}
+	m := dashTitleRE.FindStringSubmatch(title)
+	number := dashSKUNumberRE.FindStringSubmatch(v.SKU)
+	if m == nil && number != nil {
+		bare, foil := strings.CutSuffix(title, " (Foil)")
+		title = bare + " - " + number[1]
+		if foil {
+			title += " (Foil)"
+		}
+		m = dashTitleRE.FindStringSubmatch(title)
+	}
 	if m == nil {
 		return listing{}, false
 	}

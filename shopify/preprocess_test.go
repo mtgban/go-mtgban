@@ -103,6 +103,12 @@ func TestMatch(t *testing.T) {
 		{dashTitle, "Magic The Gathering - The List - Aven Riftwatcher - 8/348", "Default Title", "MTGSC-PLIST-015", "Aven Riftwatcher|PLST|PLC-1|nonfoil"},
 		{dashTitle, "Magic The Gathering - Mystery - Adanto Vanguard - 10/1694", "Default Title", "MTG-MB1-010", "Adanto Vanguard|PLST|XLN-1|nonfoil"},
 		{dashTitle, "Magic the Gathering - Jace vs Vraska - Island - 39/88", "Default Title", "MTGSCDJV39", "Island|DDM|39|nonfoil"},
+		{dashTitle, "Magic The Gathering - Unfinity - Goblin Coward Parade - Sticker 17/48", "Default Title", "MTGSC-SUNF-017", "Goblin Coward Parade|SUNF|17|nonfoil"},
+		{dashTitle, "Magic The Gathering - Guilds of Ravnica - Elf Knight TOKEN 6/8", "Default Title", "MTGSCGRN279", "Elf Knight|TGRN|6|nonfoil"},
+		{dashTitle, "Magic The Gathering - Double Masters - Germ - 10/031 - Token", "Default Title", "MTG-T2XM-010", "Germ|T2XM|10|nonfoil"},
+		// The SKU has the number the title leaves out
+		{dashTitle, "Magic The Gathering - The List - Floodhound", "Default Title", "MTGSC-PLIST-438", "Floodhound|PLST|MH2-42|nonfoil"},
+		{dashTitle, "Magic The Gathering - The Brothers War - Commander - Disciple of Caelus Nin (Foil)", "Default Title", "MTGSC-BRCF-021", "Disciple of Caelus Nin|BRC|21|foil"},
 		// A box topper is not the set's own card, and is made in foil alone
 		{dashTitle, "Magic The Gathering - Ultimate Masters - Maelstrom Pulse - 24/40 (Box Topper Promo)", "Default Title", "MTGUMAPRO24", ""},
 		{dashTitle, "Magic The Gathering - Unfinity - Black Hole (Galaxy Foil) - 353/244", "Default Title", "MTGSC-UNF-353", "Black Hole|UNF|353|foil"},

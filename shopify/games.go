@@ -496,8 +496,45 @@ var dashGameNumberRE = regexp.MustCompile(`^(.+?)(?: -)? (\S*\d\S*)((?:(?: -)? \
 // "MegaLatios-EX", where the later ones are "ex".
 var megaRE = regexp.MustCompile(`^Mega ?(.+?)[ -]EX$`)
 
+// dashPromoRE is the number of a promo Flesh and Blood files in no set,
+// "LGS054-P" and "HER038".
+var dashPromoRE = regexp.MustCompile(`^(?:LGS|HER)\d{3}`)
+
+// dashForeignSKURE finds a copy in another language: "POKJPSC-23651",
+// "POKSC-M6A-GRA-907931-JPN-NM" and the Chinese "POKSC-30THC-DAR-908350-NM".
+var dashForeignSKURE = regexp.MustCompile(`^POKJPSC|-(?:JPN|KOR|30THC)(?:-|$)`)
+
 // colorTailRE is the colour a Yu-Gi-Oh! number closes with, "LDS1-EN023-Blue".
 var colorTailRE = regexp.MustCompile(`(\d) ?- ?(Green|Blue|Purple|Gold|Red|Bronze|Silver)$`)
+
+// dashEditions are the sets Total Cards names otherwise. The 2025 print of
+// Retro Pack 2 is TCGplayer's "2020 Date Reprint".
+var dashEditions = strings.NewReplacer(
+	"Retro Pack 2 (2025)", "Retro Pack 2 (2020 Date Reprint)",
+	"Trick or Trade (2023)", "Trick or Trade BOOster Bundle 2023",
+	" - Monarch Case Promo", "",
+)
+
+// dashNames are the names it misspells.
+var dashNames = strings.NewReplacer(
+	"Dragon's Of Legend", "Dragons of Legend Invocation Placeholder Card",
+	"Hood of the Red Sand", "Hood of Red Sand",
+	"Merfiful Retribution", "Merciful Retribution",
+	"Pour the Mould", "Pour the Mold",
+	"Smash with a Big Tree", "Smash with Big Tree",
+	"Stony Wootenhog", "Stony Woottonhog",
+	"Unworldy Bellow", "Unworldly Bellow",
+)
+
+// dashReprinted are the decks reprinted later under the same numbers, which
+// its titles do not tell apart.
+var dashReprinted = []string{
+	"Realm of Light Structure Deck", "Saga of Blue-Eyes White Dragon Structure Deck", "Yugi's Legendary Decks",
+}
+
+// dashNoCardRE finds what it sells among the singles that is no single card.
+var dashNoCardRE = regexp.MustCompile(`(?i) - (?:Art Card|Gateway Art Card|Sticker|Card Token|Art Promo|Double Faced Helper)\b(?: - \w+)?$| - Concept Art \(|` +
+	`\bField Cent(?:er|re)\b|\b\d+ Energy(?: Card Bundle)?\b(?: - |$)|Oversize Booster Exclusive| - (?:PSA|Beckett) \d`)
 
 // dashGame reads Total Cards: "Lorcana - Fabled - Louie - Chill Nephew
 // (Common) - 140/204". The set and the name can both hold a dash, so the
@@ -507,15 +544,26 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	if game == matcher.GameYuGiOh {
 		p.Title = colorTailRE.ReplaceAllString(p.Title, "$1 ($2)")
 	}
-	m := dashGameNumberRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\'`, "'", "â€™", "'").Replace(html.UnescapeString(p.Title)))
+	l.skip = dashNoCardRE.MatchString(p.Title)
+	l.foreign = foreignRE.MatchString(p.Title+" "+v.Title) || dashForeignSKURE.MatchString(v.SKU) ||
+		game == matcher.GamePokemon && asianSetRE.MatchString(p.Title)
+	if l.skip || l.foreign {
+		return l, true
+	}
+	m := dashGameNumberRE.FindStringSubmatch(strings.NewReplacer("–", "-", `\'`, "'", "‘", "'", "â€™", "'").Replace(html.UnescapeString(p.Title)))
 	if m == nil {
 		return l, false
 	}
 	_, path, found := strings.Cut(m[1], " - ")
+	path = dashNames.Replace(dashEditions.Replace(path))
+	promo := game == matcher.GameFleshAndBlood && dashPromoRE.MatchString(m[2])
+	if promo && !strings.Contains(path, " - ") {
+		path = "Promos - " + path
+	}
 	at := strings.LastIndex(path, " - ")
 	// A dash can stand inside the closing group, "(Secret Rare - Alternate Art)"
 	open := strings.LastIndex(path, " (")
-	if open > 0 && at > open {
+	if open > 0 && at > open && !strings.Contains(path[open:at], ")") {
 		at = strings.LastIndex(path[:open], " - ")
 	}
 	if !found || at < 0 {
@@ -523,10 +571,26 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 	}
 	name, _ := l.readGameGroups(game, path[at+3:])
 	l.name, l.edition = name, path[:at]
+	if promo {
+		// Filed under the set it came out beside
+		l.edition = "Promos"
+	}
+	if slices.Contains(dashReprinted, l.edition) {
+		l.skip = true
+		return l, true
+	}
+	if l.edition == "Battle Pack 3" {
+		// The pack prints each card in its own rarity and in shatterfoil
+		l.edition, l.variation = "Battle Pack 3: Monster League", "Common or Rare"
+		if strings.Contains(m[3], "(Foil)") {
+			l.variation, m[3] = "Shatterfoil Rare", ""
+		}
+	}
 	if game == matcher.GamePokemon {
-		edition, reversed := strings.CutSuffix(l.edition, " - (Reverse Holo)")
-		if reversed {
-			l.edition, l.finish = edition, "Reverse Holofoil"
+		edition, reversed := strings.CutSuffix(l.edition, " (Reverse Holo)")
+		name, led := strings.CutPrefix(l.name, "(Reverse Holo) ")
+		if reversed || led {
+			l.name, l.edition, l.finish = name, strings.TrimSuffix(edition, " -"), "Reverse Holofoil"
 		}
 		l.name = strings.TrimSuffix(strings.TrimSuffix(l.name, " SVP"), " MEP")
 		l.name = megaRE.ReplaceAllString(l.name, "M $1 EX")
@@ -592,8 +656,6 @@ func dashGame(game matcher.Game, p product, v variant) (listing, bool) {
 			l.variation = strings.TrimSpace(strings.Replace(l.variation, word, "", 1))
 		}
 	}
-	l.foreign = foreignRE.MatchString(p.Title+" "+v.Title) || strings.HasPrefix(v.SKU, "POKJPSC") ||
-		game == matcher.GamePokemon && asianSetRE.MatchString(p.Title)
 	// "First Edition / NM", "English / NM", "NM" or "First Edition"
 	l.grade = "NM"
 	for value := range strings.SplitSeq(v.Title, " / ") {
@@ -686,6 +748,12 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 	}
 	var failed error
 	for _, try := range nameTries(b.Game, l, set != nil) {
+		if b.Game == matcher.GameYuGiOh && try.nameGroup != "" && slices.ContainsFunc(b.Rarities, func(rarity string) bool {
+			return b.RarityLabel(rarity) == try.nameGroup
+		}) {
+			// A rarity is no part of a name
+			continue
+		}
 		co, err := matchName(b, try, set)
 		if err == nil {
 			return inGameFinish(b, co, try)
@@ -702,10 +770,45 @@ func matchGameTitle(b *matcher.Backend, l listing) (string, error) {
 			return inGameFinish(b, co, l)
 		}
 	}
+	if b.Game == matcher.GameFleshAndBlood && set != nil {
+		co, paired := facedToken(b, l, set)
+		if co != nil {
+			return inGameFinish(b, co, l)
+		}
+		if paired {
+			return "", matcher.ErrUnsupported
+		}
+	}
 	if l.number == "" {
 		return "", fmt.Errorf("no number in the title of %q", l.name)
 	}
 	return "", failed
+}
+
+// facedToken is the one two-sided card of a set that has the name and number
+// of a listing on either face, and whether any has: a token printed with
+// several backs is told by none of them. A marvel says so in its title.
+func facedToken(b *matcher.Backend, l listing, set *matcher.Set) (co *matcher.CardObject, paired bool) {
+	var held []*matcher.CardObject
+	for _, card := range set.Cards {
+		front, back, faced := strings.Cut(card.Name, " // ")
+		if !faced || card.Rarity == "marvel" || !matcher.Equals(front, l.name) && !matcher.Equals(back, l.name) ||
+			!slices.ContainsFunc(strings.FieldsFunc(card.Number, func(r rune) bool { return r == '/' }), func(number string) bool {
+				return sameGameNumber(number, l.number)
+			}) {
+			continue
+		}
+		one, err := b.GetUUID(card.UUID)
+		if err == nil {
+			held = append(held, one)
+		}
+	}
+	if len(held) == 0 || slices.ContainsFunc(held, func(one *matcher.CardObject) bool {
+		return matcher.PrintingKey(one.Card) != matcher.PrintingKey(held[0].Card)
+	}) {
+		return nil, len(held) > 0
+	}
+	return held[0], true
 }
 
 // soleInSet is the one printing the set of a listing holds under its name,
