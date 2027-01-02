@@ -10,10 +10,6 @@ var borderLanguages = []string{"French", "German", "Spanish", "Portuguese", "Kor
 
 var borderEditions = []string{"Revised", "4th Edition", "Renaissance"}
 
-// oldEditions are walked with their picture-card copies, which are most of
-// ABU's stock there; elsewhere a picture card is a duplicate listing.
-var oldEditions = []string{"Alpha", "Beta", "Unlimited", "Arabian Nights", "Antiquities", "Legends", "The Dark"}
-
 // oneOffLabels mark a single copy listed on its own, by serial. Its price is
 // not the printing's, so none of them is read.
 var oneOffLabels = []string{"Artist Signed", "Artist Signed Case", "Altered", "Miscut", "Printing Error"}
@@ -29,15 +25,14 @@ func anyOf(words []string) string {
 
 // singlesFilter selects every singles listing read, slabs included, for one
 // walk, inside the singles catalog abuBaseURL already holds it to. A sold
-// slab stays in the index, so only slabs in stock are asked for.
+// slab or picture card stays in the index, so only those in stock are asked
+// for. A picture card's stock is not in its plain listing's quantity.
 func singlesFilter() string {
-	old := anyOf(oldEditions)
 	return `+(language:` + anyOf(singlesLanguages) +
 		` OR (+language:` + anyOf(borderLanguages) + ` +magic_edition:` + anyOf(borderEditions) + `))` +
 		` -offline_item:true` +
 		` -magic_features:` + anyOf(oneOffLabels) +
 		` -location_section:"Signed"` +
-		` +((*:* -magic_features:("Actual Picture Card" OR "Graded") -magic_edition:` + old + `)` +
-		` OR (+magic_edition:` + old + ` -magic_features:"Graded")` +
-		` OR (+magic_features:"Graded" +quantity:[1 TO *]))`
+		` +((*:* -magic_features:("Actual Picture Card" OR "Graded"))` +
+		` OR quantity:[1 TO *])`
 }
