@@ -46,18 +46,19 @@ lists what it sells, by the same categories, 1,000 products a page. A row's
 credit against cash, one ratio for all it buys.
 
 A variant is an offer only with a form to sell it beside it: the shops list
-others with a wishlist button in its place. God's Arena has the form in one of
-a product's three layouts and the wishlist in the others for most of its
-buylist, and its product pages offer to buy none of those, so they are left out.
-A shop with no layout of every variant has the best of them read alone. The
-branches of a shop make the same offer, which is read once. An
+others with a wishlist button in its place. A product with the form in one of its
+layouts and the wishlist in the others is left out, for its own page does not
+offer to buy it. A shop with no layout of every variant has the best of them read
+alone. The branches of a shop make the same offer, which is read once. An
 offer stating no limit is kept with a quantity of 0, which means none, and one
 stating a limit of 0 is left out.
 
 The retail and the buylist of a shop load on their own, so one failing keeps the
 other. A shop whose buylist held next to nothing of a game has it left out of
 `buys`, and so has Magic at The End Games, whose search of it times out. Le
-Secret des Korrigans has none: it takes what it buys in person alone.
+Secret des Korrigans has none: it takes what it buys in person alone. Nor have
+L'arène des Dieux and Le Valet d'Coeur, which closed theirs: `/buylist` sends to
+`/inactive_buylist` there, while the search still answers with the old offers.
 
 ## Sealed
 
