@@ -489,6 +489,9 @@ func TestPokemonStampLinks(t *testing.T) {
 		{882903, "Gabite", "48", "Mysterious Treasures", "PR-1421", "48", ""},
 		{928739, "Greninja", "40", "BREAKpoint", "PR-1840", "040", ""},
 		{929178, "Dark Marowak", "7", "EX Team Rocket Returns", "PR-1840", "007", ""},
+		{450558, "Zebstrika", "82", "Lost Thunder", "PR-1539", "082", ""},
+		{866035, "Great Tusk ex", "SVP 072", "Paldean Fates", "MCAP", "072", ""},
+		{866037, "Iron Treads ex", "SVP 073", "Paldean Fates", "MCAP", "073", ""},
 	})
 }
 

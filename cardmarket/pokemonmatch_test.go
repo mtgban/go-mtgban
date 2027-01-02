@@ -145,18 +145,22 @@ func TestMatchPokemonOversized(t *testing.T) {
 }
 
 // pokemonPrizePackDatastore holds the Ogerpon ex two prize pack series both
-// printed, rows copied verbatim.
+// printed, and the Scarlet & Violet and Mega Evolution energies of one number,
+// rows copied verbatim.
 const pokemonPrizePackDatastore = `{"data": {
  "game": "pokemon",
  "sets": {"G22880": {"name": "Prize Pack Series Cards", "releaseDate": "2022-11-30"}},
  "cards": [
   {"externalLinks": {"tcgPlayerId": 619166}, "finish": "Holofoil", "id": "025-167_619166_holofoil", "name": "Teal Mask Ogerpon ex", "number": "025", "promoTypes": ["prizepackseries"], "rarity": "Double Rare", "setCode": "G22880", "total": "167", "variant": "Prize Pack Series 6", "watermark": "series 6"},
-  {"externalLinks": {"tcgPlayerId": 684109}, "finish": "Holofoil", "id": "025-167_684109_holofoil", "name": "Teal Mask Ogerpon ex", "number": "025", "promoTypes": ["prizepackseries"], "rarity": "Double Rare", "setCode": "G22880", "total": "167", "variant": "Prize Pack Series 7", "watermark": "series 7"}
+  {"externalLinks": {"tcgPlayerId": 684109}, "finish": "Holofoil", "id": "025-167_684109_holofoil", "name": "Teal Mask Ogerpon ex", "number": "025", "promoTypes": ["prizepackseries"], "rarity": "Double Rare", "setCode": "G22880", "total": "167", "variant": "Prize Pack Series 7", "watermark": "series 7"},
+  {"finish": "Normal", "id": "001_515640", "identifiers": {"tcgplayerProductId": "515640"}, "image": "https://tcgplayer-cdn.tcgplayer.com/product/515640_400w.jpg", "name": "Basic Grass Energy", "number": "001", "rarity": "Common", "setCode": "G22880", "type": "Basic Energy"},
+  {"finish": "Normal", "id": "001_677422", "identifiers": {"tcgplayerProductId": "677422"}, "image": "https://tcgplayer-cdn.tcgplayer.com/product/677422_400w.jpg", "name": "Basic Grass Energy - MEE 001", "number": "001", "rarity": "Common", "setCode": "G22880"}
  ]
 }}`
 
-// TestMatchPokemonPrizePackSeries pins that a prize pack shelf names its
-// series, which is all that tells the printings of one card apart.
+// TestMatchPokemonPrizePackSeries pins what tells the printings of one card
+// apart on a prize pack shelf: the series the shelf names, and for the basic
+// energies the set code in the number.
 func TestMatchPokemonPrizePackSeries(t *testing.T) {
 	b := datastoreBackend(t, "pokemon", pokemonPrizePackDatastore)
 
@@ -164,14 +168,16 @@ func TestMatchPokemonPrizePackSeries(t *testing.T) {
 	if err != nil {
 		t.Fatalf("NewScraperIndex(b) = %v", err)
 	}
-	for _, tt := range []struct{ shelf, want string }{
-		{"Play! Pokémon Prize Pack Series Six", "025-167_619166_holofoil"},
-		{"Play! Pokémon Prize Pack Series Seven", "025-167_684109_holofoil"},
+	for _, tt := range []struct{ shelf, name, number, want string }{
+		{"Play! Pokémon Prize Pack Series Six", "Teal Mask Ogerpon ex ", "TWM 025", "025-167_619166_holofoil"},
+		{"Play! Pokémon Prize Pack Series Seven", "Teal Mask Ogerpon ex ", "TWM 025", "025-167_684109_holofoil"},
+		{"Play! Pokémon Prize Pack Series Five", "Basic Grass Energy", "SVE 001", "001_515640"},
+		{"Play! Pokémon Prize Pack Series Nine", "Basic Grass Energy", "MEE 001", "001_677422"},
 	} {
-		product := cm.Product{Name: "Teal Mask Ogerpon ex ", Number: "TWM 025", ExpansionName: tt.shelf}
+		product := cm.Product{Name: tt.name, Number: tt.number, ExpansionName: tt.shelf}
 		got, err := mkm.matchPokemon(&product)
 		if err != nil || got != tt.want {
-			t.Errorf("matchPokemon(%q) = (%q, %v), want %q", tt.shelf, got, err, tt.want)
+			t.Errorf("matchPokemon(%q, %q) = (%q, %v), want %q", tt.shelf, tt.number, got, err, tt.want)
 		}
 	}
 }

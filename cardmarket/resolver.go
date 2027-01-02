@@ -1307,6 +1307,11 @@ func (r *resolver) matchPokemon(product *cm.Product) (string, error) {
 	// the series is asked for only when the number alone cannot tell.
 	word, onSeries := strings.CutPrefix(product.ExpansionName, pokemonPrizePack)
 	series, ordinal := ordinalWords[word]
+	// The Mega Evolution energies share name and bare number with the Scarlet
+	// & Violet ones; the datastore tells them apart by the code in the name.
+	if onSeries && strings.HasPrefix(number, "MEE ") {
+		name += " - " + number
+	}
 	if onSeries && ordinal && number != "" {
 		for _, edition := range editions {
 			candidates = append(candidates, candidate{edition, number + " Series " + strconv.Itoa(series), false, true, false})
