@@ -98,6 +98,7 @@ var tcgplayerIDWins = map[int]bool{
 var neverPrintedPromos = map[int]bool{
 	147674: true, // Kazandu Mammoth // Kazandu Valley
 	226839: true, // Splendid Reclamation
+	226846: true, // Creepy Puppeteer
 	226878: true, // Kessig Wolfrider
 	226898: true, // Savior of Ollenbock
 	226901: true, // Voldaren Bloodcaster // Bloodbat Summoner

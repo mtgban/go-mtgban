@@ -796,6 +796,20 @@ var unsupportedBlueprints = map[int]bool{
 	76619:  true, // Shadow of the Six Samurai - Shien, Oversized, sent SDWA-EN041's id
 	// Video game promos sold as Super Rare; TCGplayer sells the Ultra Rare only.
 	80134: true, // Supersonic Skull Flame, WB01-EN001
+	80136: true, // Skull Flame, WB01-EN002
+	85474: true, // Infernity Archfiend, WC09-EN001
+	85478: true, // Infernity Dwarf, WC09-EN002
+	85476: true, // Infernity Guardian, WC09-EN003
+	75605: true, // Stygian Security, WC10-EN002
+	78218: true, // Warm Worm, TF04-EN001
+	78220: true, // Worm Bait, TF04-EN002
+	78222: true, // Regretful Rebirth, TF04-EN003
+	78115: true, // Fleur Synchron, TF05-EN001
+	78117: true, // Chevalier de Fleur, TF05-EN002
+	78119: true, // Liberty at Last!, TF05-EN003
+	76688: true, // Ape Fighter, YDT1-EN001
+	76690: true, // Closed Forest, YDT1-EN002
+	76692: true, // Roaring Earth, YDT1-EN003
 	80138: true, // Burning Skull Head, WB01-EN003
 	75603: true, // Samurai Sword Baron, WC10-EN001
 	75607: true, // Stygian Sergeants, WC10-EN003
