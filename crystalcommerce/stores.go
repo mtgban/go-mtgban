@@ -225,8 +225,6 @@ var stores = []store{
 			matcher.GameRiftbound:     14531,
 			matcher.GameFleshAndBlood: 14198,
 		},
-		buys:   []matcher.Game{matcher.GameMagic},
-		credit: 1.2,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:         {12},
 			matcher.GamePokemon:       {385},
@@ -264,8 +262,6 @@ var stores = []store{
 		games: map[matcher.Game]int{
 			matcher.GameMagic: 8,
 		},
-		buys:   []matcher.Game{matcher.GameMagic},
-		credit: 1.25,
 		sealed: map[matcher.Game][]int{
 			matcher.GameMagic:     {12},
 			matcher.GamePokemon:   {385},
