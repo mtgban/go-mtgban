@@ -13,25 +13,27 @@ import (
 	"github.com/mtgban/go-mtgban/matcher"
 )
 
-// yugiohTokenPrefixes gives the collector number each Token Promos shelf's
-// tokens are numbered with. Cardmarket names a token by its art ("Grinder
-// Token", "Judge Token") and the datastore by the card it stands for ("Token:
-// Grinder Golem"), so only the number names the printing.
-var yugiohTokenPrefixes = map[string]string{
-	"Token Promos 1": "TKN1-EN",
-	"Token Promos 3": "TKN3-EN",
-	"Token Promos 4": "TKN4-EN",
+// yugiohNumberPrefixes gives the collector number prefix of the expansions
+// matched by number alone. Cardmarket names a token by its art ("Grinder
+// Token") where the datastore names the card it stands for ("Token: Grinder
+// Golem"), and the German calendars' rows carry both languages' names.
+var yugiohNumberPrefixes = map[string]string{
+	"Token Promos 1":       "TKN1-EN",
+	"Token Promos 3":       "TKN3-EN",
+	"Token Promos 4":       "TKN4-EN",
+	"Advent Calendar 2011": "AC11-DE",
+	"Advent Calendar 2014": "AC14-DE",
 }
 
 // yugiohArtToken matches the Legendary Duelists art tokens, which the
 // datastore names the other way round: "Art Token: Mai Valentine".
 var yugiohArtToken = regexp.MustCompile(`^(.+) Art Token$`)
 
-// yugiohTokenNumber answers the one printing of the product's shelf that
-// carries the number the shelf's token prefix gives it, and nothing when
-// there is none or the number is held twice.
-func (r *resolver) yugiohTokenNumber(product *cm.Product) string {
-	prefix := yugiohTokenPrefixes[product.ExpansionName]
+// yugiohPrefixedNumber answers the one printing of the product's shelf that
+// carries the number the shelf's prefix gives it, and nothing when there is
+// none or the number is held twice.
+func (r *resolver) yugiohPrefixedNumber(product *cm.Product) string {
+	prefix := yugiohNumberPrefixes[product.ExpansionName]
 	tail := numberTail.FindString(product.Number)
 	if prefix == "" || tail == "" {
 		return ""
@@ -146,6 +148,9 @@ var yugiohExpansions = map[string][]string{
 	"Ultimate Edition Promotional Cards: Series 2": {"UE02"},
 	"Fire Fists Special Edition":                   {"FFSE"},
 	"Duelist Pack Collection Tin 2010":             {"DPCT-192", "DPCT"},
+	"Advent Calendar 2011":                         {"AC11"},
+	"Advent Calendar 2014":                         {"AC14"},
+	"R Comic Book Promos":                          {"YR01", "YR04", "YR05"},
 }
 
 // yugiohShelfPatterns are the expansion families spelled one way per member,
@@ -313,8 +318,9 @@ func yugiohPrintNumber(product *cm.Product) (*cm.Product, error) {
 // ROD-EN002 (Cardmarket numbers them EN1 and 001), three Hidden Arsenal 1
 // Parallel Rares, which TCGplayer calls Duel Terminal, and the products whose
 // name or version the datastore spells otherwise: two misspelt names, the
-// original artwork of a card, the current name of another, and the tokens it
-// tells apart by name where Cardmarket numbers the version.
+// original artwork of a card, the current name of another, the tokens it
+// tells apart by name where Cardmarket numbers the version, and the World
+// Championship prize cards Cardmarket numbers by year.
 var yugiohPromoLinks = map[int]int{
 	104846: 23402, 245084: 478836,
 	103836: 22062,
@@ -323,6 +329,7 @@ var yugiohPromoLinks = map[int]int{
 	244606: 23322, 244607: 23323, 363275: 130171, 363276: 130170,
 	611464: 265618, 611467: 265616, 611468: 265620,
 	367405: 181785, 367777: 181783, 367778: 181784, 851659: 656253,
+	241907: 25352, 241911: 26596, 241914: 26597, 241915: 26598, 241916: 26599,
 }
 
 // yugiohNonEnglish holds the products Cardmarket shelves among the English

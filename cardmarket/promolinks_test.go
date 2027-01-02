@@ -489,6 +489,9 @@ func TestPokemonStampLinks(t *testing.T) {
 		{882903, "Gabite", "48", "Mysterious Treasures", "PR-1421", "48", ""},
 		{928739, "Greninja", "40", "BREAKpoint", "PR-1840", "040", ""},
 		{929178, "Dark Marowak", "7", "EX Team Rocket Returns", "PR-1840", "007", ""},
+		{450558, "Zebstrika", "82", "Lost Thunder", "PR-1539", "082", ""},
+		{866035, "Great Tusk ex", "SVP 072", "Paldean Fates", "MCAP", "072", ""},
+		{866037, "Iron Treads ex", "SVP 073", "Paldean Fates", "MCAP", "073", ""},
 	})
 }
 
@@ -516,5 +519,10 @@ func TestYugiohPromoLinks(t *testing.T) {
 		{367777, `Token: Mecha Phantom Beast - "Dracossack"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
 		{367778, `Token: Mecha Phantom Beast - "Harrliard"`, "026", "OTS Tournament Pack 9", "OP09", "OP09-EN026", "Super Rare"},
 		{851659, "Token: NEYMAR JR", "EFC1-TKN", "Promos", "EFC1", "EFC1-ENTKN", "Parallel Rare"},
+		{241907, "Sengenjin", "2004", "World Championship Series Promos", "G351", "WCS-EN403", "Super Rare"},
+		{241911, "Testament of the Arcane Lords (V.1 - Special)", "2006", "World Championship Series Promos", "G351", "WCPS-EN601", "Ultra Rare"},
+		{241914, "Get Your Game On!", "2007", "World Championship Series Promos", "G351", "WCPS-EN700", "Common"},
+		{241915, "Chimaera, the Master of Beasts (V.1 - Special)", "2007", "World Championship Series Promos", "G351", "WCPS-EN701", "Ultra Rare"},
+		{241916, "Emperor of Lightning", "2007", "World Championship Series Promos", "G351", "WCPS-EN702", "Ultra Rare"},
 	})
 }
