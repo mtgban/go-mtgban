@@ -201,7 +201,8 @@ func (ae *AtomicEmpire) addBuylist(cardID string, p *product) {
 		Conditions: mtgban.NM,
 		BuyPrice:   p.buyPrice,
 		Quantity:   p.buyLimit,
-		URL:        p.url(),
+		// A card's page shows what the shop pays only when asked
+		URL:        p.url() + "?buylist=1",
 		OriginalID: p.id,
 	})
 	if err != nil {
